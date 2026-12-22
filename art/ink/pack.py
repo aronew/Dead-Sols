@@ -88,7 +88,7 @@ def main():
         ims = list(ex.map(one, jobs, chunksize=2))
 
     # Shelf packing, tallest first.
-    pad, P = 2, a.page
+    pad, P = 4, a.page                               # room enough that neighbours never leak in when drawn small
     order = sorted(range(len(ims)), key=lambda k: -ims[k][0].shape[0])
     pages, spots = [], {}
     x = y = shelf = 0

@@ -28,7 +28,7 @@ Dodge at the last moment and time slows down, and your next hit does double dama
 
 ## Change something
 
-The art tools need [Blender 5](https://www.blender.org), [Krita 5](https://krita.org) and Python 3 with `python3 -m pip install numpy opencv-python OpenEXR`. The `.sh` scripts need a Unix shell; on Windows, use Git Bash. They look for Blender in the usual places on Linux, Mac and Windows, but have only been run on Linux so far.
+The art tools need [Blender 5.3](https://www.blender.org) or newer, [Krita 5](https://krita.org) and Python 3 with `python3 -m pip install numpy opencv-python OpenEXR`. The `.sh` scripts need a Unix shell; on Windows, use Git Bash. They look for Blender in the usual places on Linux, Mac and Windows, but have only been run on Linux so far.
 
 | To change | Do this |
 |---|---|

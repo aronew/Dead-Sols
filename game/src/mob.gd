@@ -17,7 +17,7 @@ var cooldown := 0
 var global_cd := 0              ## one second between any two attacks
 var breach := 0.0
 var micro := 0                  ## ticks of hit stun
-var flash := 0.0
+var flash := 0                 ## ticks left of the flat flash after a blow
 var bar := 0                    ## ticks the life bar stays up
 var dead := false
 var waiting := false            ## waiting for the new hour to reach it
@@ -60,8 +60,8 @@ func tick() -> void:
 	if not winding_up():
 		breach = maxf(breach - 20.0 / 60.0, 0.0)
 	micro = maxi(micro - 1, 0)
-	flash = maxf(flash - 0.16, 0.0)
-	sprite.set_flash(Color("fff6de"), flash)
+	flash = maxi(flash - 1, 0)
+	sprite.set_flash(Art.CREAM, 1.0 if flash > 0 else 0.0)      # held through the freeze, then gone. It never fades
 	hp_shown = lerpf(hp_shown, hp, 0.10)
 	think()
 	sprite.flip = dir < 0.0
@@ -94,7 +94,7 @@ func take(power: float, from: float, kick: float, crit: bool, big: bool) -> void
 		return
 	hp -= power
 	threat += power
-	flash = 1.0
+	flash = 3
 	bar = 150
 	var at := Vector2(clampf(hero.pos.x + from * 1.5, pos.x - half * 1.6, pos.x + half * 1.6) if from != 0.0 else pos.x, clampf(hero.pos.y - 1.15, pos.y - tall, pos.y - 0.3))
 	game.fx.star(at, 1.05 if big or crit else 0.72, crit)

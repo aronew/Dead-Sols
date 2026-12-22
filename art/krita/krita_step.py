@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 
 import cv2
@@ -66,15 +67,20 @@ def flatten(who, clip, tag, file):
     """Asks Krita for every frame of the file; keeps the first frame of each drawing as <tag>_00.png, <tag>_01.png ..."""
     c, holds = clip_info(who, clip)
     tmp = f"{ROOT}/build/krita/{who}/{clip}"
-    for f in glob.glob(f"{tmp}/seq*.png"):
-        os.remove(f)
     cmd = [krita_program(), file, "--export-sequence", "--export-filename", f"{tmp}/seq.png"]
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
         cmd = ["xvfb-run", "-a", *cmd]
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
-    seq = sorted(glob.glob(f"{tmp}/seq*.png"))
-    if len(seq) < sum(holds):
-        raise SystemExit(f"Krita exported {len(seq)} of {sum(holds)} frames.\n" + (r.stdout + r.stderr)[-800:])
+    for tries in range(6):                          # on a busy computer Krita starts before the file has loaded, and gives up
+        for f in glob.glob(f"{tmp}/seq*.png"):
+            os.remove(f)
+        time.sleep(3 * tries)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+        seq = sorted(glob.glob(f"{tmp}/seq*.png"))
+        if len(seq) >= sum(holds):
+            break
+    else:
+        raise SystemExit(f"Krita only exported {len(seq)} of {sum(holds)} frames. Your painting is safe in {os.path.relpath(file, ROOT)}. "
+                         "Close other heavy programs and run this again.\n" + (r.stdout + r.stderr)[-600:])
     out = []
     for i in range(c["count"]):
         out.append(f"{tmp}/{tag}_{i:02d}.png")
