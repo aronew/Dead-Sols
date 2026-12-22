@@ -99,6 +99,8 @@ func _ready() -> void:
 		if a.begins_with("--hour="):          # --hour=3   start at a later hour
 			hour = int(a.get_slice("=", 1))
 			hours.jump_to(hour - 1)
+		if a == "--bare":                     # no words or bars, for cover art
+			hud.visible = false
 		if a == "--touch":                    # the web page adds this on phones; it brings its own buttons
 			Pad.holding = "touch"
 		if a == "--trace":
@@ -144,9 +146,9 @@ func start() -> void:
 func populate(later := false) -> void:
 	var list: Array = room.data.enemies.duplicate()
 	if hour > 1:
-		list.append({"kind": "wisp", "x": 30, "y": 8})
+		list.append({"kind": "wisp", "x": 17, "y": 9})
 	if hour > 2:
-		list.append({"kind": "zealot", "x": 37, "y": 17})
+		list.append({"kind": "zealot", "x": 34, "y": 17})
 	for e: Dictionary in list:
 		var m: Mob = Wisp.new() if e.kind == "wisp" else Zealot.new()
 		m.game = self
@@ -190,6 +192,8 @@ func kick(v: Vector2) -> void:
 
 func _input(e: InputEvent) -> void:
 	Pad.watch(e)
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_M:
+		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
 
 
 func _physics_process(_d: float) -> void:

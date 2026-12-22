@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dead Sols</title>
+<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania with inked, hand-drawn looking art. You run, double jump, dodge through blows and chain sword hits in a ruined clockwork temple, then turn a great sundial that repaints the whole room from noon to dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<style>
+@font-face { font-family: "Marcellus SC"; src: url(MarcellusSC.woff) format("woff"); font-display: swap }
+@font-face { font-family: "Josefin Sans"; src: url(JosefinSans.woff) format("woff"); font-weight: 400; font-display: swap }
+@font-face { font-family: "Josefin Sans"; src: url(JosefinSans-SemiBold.woff) format("woff"); font-weight: 600; font-display: swap }
+:root { color-scheme: dark; --ink: #120f20; --deep: #2a2347; --cream: #fff3d6; --gold: #ffb52e; --red: #ff3b4e }
+* { box-sizing: border-box; min-width: 0 }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--cream); font: 400 17px/1.35 "Josefin Sans", "Trebuchet MS", sans-serif; overscroll-behavior: none }
+canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; outline: none; touch-action: none }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent }
+button:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px }
+
+/* cover */
+#cover { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; overflow: auto;
+  padding: max(20px, 5vmin) max(20px, 5vmin, env(safe-area-inset-right)) max(18px, 4vmin, env(safe-area-inset-bottom)) max(20px, 5vmin, env(safe-area-inset-left));
+  background: var(--ink) url(cover.jpg) 74% 40% / cover; clip-path: circle(150% at 74% 40%); transition: clip-path .7s cubic-bezier(.6, 0, .9, .4) }
+#cover.open { clip-path: circle(0% at 74% 40%); pointer-events: none }
+h1 { margin: 0; font: 400 clamp(52px, 14vmin, 150px)/.95 "Marcellus SC", Georgia, serif; -webkit-text-stroke: .17em var(--ink); paint-order: stroke fill; text-wrap: balance }
+h1 + p { margin: .35em 0 0; font-size: clamp(19px, 3.4vmin, 34px); -webkit-text-stroke: .34em var(--ink); paint-order: stroke fill }
+#foot { display: grid; gap: clamp(14px, 3vmin, 26px); justify-items: start }
+#play { position: relative; isolation: isolate; width: min(340px, 100%); height: 64px; background: var(--ink); transform: skewX(-24deg); margin-left: 16px; overflow: hidden }
+#play::before { content: ""; position: absolute; inset: 6px; background: var(--deep); z-index: -2 }
+#play i { position: absolute; inset: 6px; width: calc((100% - 12px) * var(--p, 0)); background: #d8506a; z-index: -1; transition: width .2s }
+#play span { display: block; transform: skewX(24deg); font-weight: 600; font-size: 21px }
+#play:disabled { cursor: default }
+#play.ready i { background: var(--gold); width: calc(100% - 12px) }
+#play.ready { color: var(--ink) }
+#play.ready span { font-size: 27px }
+#play.ready:hover i { background: var(--cream) }
+#say { margin: 0; min-height: 1.35em; -webkit-text-stroke: .3em var(--ink); paint-order: stroke fill }
+#say:empty { display: none }
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px }
+li { display: flex; align-items: center; gap: 12px; -webkit-text-stroke: .3em var(--ink); paint-order: stroke fill }
+kbd { font: 600 16px/1 "Josefin Sans", sans-serif; color: var(--ink); -webkit-text-stroke: 0; background: var(--gold); padding: 8px 12px 5px; transform: skewX(-24deg); box-shadow: 0 0 0 4px var(--ink) }
+kbd b { display: block; font-weight: 600; transform: skewX(24deg) }
+.phone { display: none }
+
+/* thumbs */
+#touch { position: fixed; inset: 0; pointer-events: none; display: none; user-select: none; -webkit-user-select: none }
+#stick { position: absolute; left: 0; bottom: 0; width: 45%; height: 66%; pointer-events: auto; touch-action: none }
+#stick i, #stick b { position: absolute; border-radius: 50%; translate: -50% -50% }
+#stick i { width: 116px; height: 116px; left: max(92px, calc(env(safe-area-inset-left) + 78px)); bottom: -20px; border: 3px solid #fff3d688; background: #120f2055 }
+#stick b { width: 50px; height: 50px; left: 58px; top: 58px; background: var(--cream); opacity: .85; box-shadow: 0 0 0 4px var(--ink) }
+#touch button { position: absolute; pointer-events: auto; touch-action: none; width: 74px; height: 74px; border-radius: 50%; background: #120f20aa; box-shadow: inset 0 0 0 3px var(--c, #fff3d6); font-weight: 600; font-size: 15px; padding-top: 3px }
+#touch button.small { width: 56px; height: 56px; font-size: 13px }
+#touch button.down { background: var(--c, #fff3d6); color: var(--ink) }
+#full { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: 10px; width: 44px; height: 44px; opacity: .45; display: none }
+#full:hover { opacity: 1 }
+#full svg { width: 22px; height: 22px; fill: none; stroke: var(--cream); stroke-width: 2.5 }
+@media (pointer: coarse) { .keys { display: none } .phone { display: block } #full { display: none !important } }
+@media (max-height: 420px) { #cover { justify-content: space-between; gap: 8px } h1 { font-size: 58px } }
+@media (max-width: 560px) { li { font-size: 16px } ul { gap: 9px 16px } }
+@media (prefers-reduced-motion: reduce) { #cover, #play i { transition: none } }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Dead Sols needs a browser that can draw games.</canvas>
+<div id="touch" aria-hidden="true">
+  <div id="stick"><i><b></b></i></div>
+  <button class="small" data-key="KeyF" style="right:178px;bottom:26px;--c:#ffb52e">Drink</button>
+  <button class="small" data-key="KeyE" style="right:112px;bottom:178px;--c:#ffb52e">Turn</button>
+  <button data-key="KeyK" style="right:20px;bottom:112px;--c:#8f9bff">Dodge</button>
+  <button data-key="KeyJ" style="right:104px;bottom:86px">Strike</button>
+  <button data-key="Space" style="right:22px;bottom:22px">Jump</button>
+</div>
+<button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+<main id="cover">
+  <div>
+    <h1>Dead Sols</h1>
+    <p>the sun stopped at noon</p>
+  </div>
+  <div id="foot">
+    <button id="play" disabled><i></i><span>Loading</span></button>
+    <p id="say" role="status"></p>
+    <ul class="keys">
+      <li><kbd><b>A D</b></kbd>run</li>
+      <li><kbd><b>Space</b></kbd>jump, twice</li>
+      <li><kbd><b>J</b></kbd>strike, or hold it</li>
+      <li><kbd><b>K</b></kbd>dodge through a blow</li>
+      <li><kbd><b>S + J</b></kbd>slam, in the air</li>
+      <li><kbd><b>F</b></kbd>drink</li>
+      <li><kbd><b>E</b></kbd>turn the dial</li>
+      <li><kbd><b>M</b></kbd>sound</li>
+    </ul>
+    <p class="phone" style="margin:0;-webkit-text-stroke:.3em var(--ink);paint-order:stroke fill">Best with the phone held sideways. The buttons appear when you start.</p>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const FILES = /*FILES*/{ "engine.wasm.gz": 1, "game.pck": 1 }/*END*/;       // bytes, filled in by web/build.sh
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const canvas = $('canvas'), play = $('play'), label = play.querySelector('span'), say = $('say');
+  const total = Object.values(FILES).reduce((a, b) => a + b, 0), mb = n => Math.round(n / 1048576);
+  const got = {};
+  let loaded = 0;
+
+  // ---- download everything first, so the bar tells the truth
+  async function fetchPart(name) {
+    const r = await fetch(name);
+    if (!r.ok || !r.body) throw new Error(name + ' answered ' + r.status);
+    const reader = r.body.getReader(), parts = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      loaded += value.length;
+      play.style.setProperty('--p', Math.min(1, loaded / total));
+      label.textContent = `Loading ${mb(loaded)} of ${mb(total)} MB`;
+    }
+    got[name] = new Blob(parts);
+  }
+  // The engine asks for its two files by name; hand it what is already here.
+  const realFetch = window.fetch;
+  window.fetch = function (what, how) {
+    const name = String(what && what.url || what).split('/').pop();
+    if (name === 'engine.wasm') {
+      const parts = Object.keys(got).filter(k => k.startsWith('engine.wasm')).sort();
+      let body = new Blob(parts.map(k => got[k])).stream();
+      if (parts[0].endsWith('.gz')) body = body.pipeThrough(new DecompressionStream('gzip'));
+      return Promise.resolve(new Response(body, { headers: { 'Content-Type': 'application/wasm' } }));
+    }
+    if (name === 'game.pck' && got[name]) return Promise.resolve(new Response(got[name]));
+    return realFetch.apply(this, arguments);
+  };
+  async function load() {
+    say.textContent = '';
+    loaded = 0;
+    play.disabled = true;
+    play.className = '';
+    try {
+      const missing = Engine.getMissingFeatures({ threads: false });
+      if (missing.length) throw new Error('This browser is missing ' + missing.join(', ') + '.');
+      await Promise.all(Object.keys(FILES).map(fetchPart));
+      play.disabled = false;
+      play.className = 'ready';
+      label.textContent = 'Play';
+      play.onclick = begin;
+    } catch (e) {
+      console.error(e);
+      play.disabled = false;
+      label.textContent = 'Try again';
+      say.textContent = e.message.startsWith('This browser') ? e.message : 'The download stopped: ' + e.message;
+      play.onclick = load;
+    }
+  }
+
+  // ---- keep the picture sharp but never bigger than the machine can fill
+  const ratio = window.devicePixelRatio || 1;
+  let budget = touch ? 1.6e6 : 3.7e6;
+  try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(ratio, Math.sqrt(budget / (innerWidth * innerHeight))) }); } catch (e) { /* fine without */ }
+  function watchSpeed() {
+    let last = 0, slow = 0, n = 0;
+    const step = now => {
+      if (last && now - last < 500) { n++; if (now - last > 23) slow++; }
+      last = now;
+      if (n === 180) {
+        if (slow > 90 && budget > 5e5) budget *= 0.6;
+        n = slow = 0;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // ---- start
+  async function begin() {
+    play.disabled = true;
+    label.textContent = 'Winding the clock';
+    if (touch) {
+      try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { /* not allowed here */ }
+    }
+    const engine = new Engine({ canvas, executable: 'engine', mainPack: 'game.pck', canvasResizePolicy: 2, focusCanvas: true, args: touch ? ['--', '--touch'] : [], fileSizes: {}, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });
+    try {
+      await engine.startGame();
+    } catch (e) {
+      console.error(e);
+      label.textContent = 'Could not start';
+      say.textContent = e && e.message || String(e);
+      return;
+    }
+    $('cover').classList.add('open');
+    setTimeout(() => $('cover').remove(), 900);
+    if (touch) { $('touch').style.display = 'block'; } else if (document.fullscreenEnabled) { $('full').style.display = 'block'; }
+    canvas.focus();
+    watchSpeed();
+  }
+  $('full').onclick = async () => {
+    try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch (e) { $('full').style.display = 'none'; }
+    canvas.focus();
+  };
+
+  // ---- thumbs: every button presses a key
+  const KEY = { Space: ' ', KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyK: 'k', KeyE: 'e', KeyF: 'f' };
+  const down = {};
+  const press = (code, on) => {
+    if (!!down[code] === on) return;
+    down[code] = on;
+    canvas.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, key: KEY[code], bubbles: true, cancelable: true }));
+  };
+  for (const b of document.querySelectorAll('#touch button')) {
+    const set = on => e => { e.preventDefault(); if (on) try { b.setPointerCapture(e.pointerId); } catch (x) { /* gone */ } b.classList.toggle('down', on); press(b.dataset.key, on); };
+    b.addEventListener('pointerdown', set(true));
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, set(false));
+  }
+  const stick = $('stick'), ring = stick.querySelector('i'), nub = stick.querySelector('b');
+  let from = null;
+  const steer = (x, y) => {
+    press('KeyA', x < -14); press('KeyD', x > 14); press('KeyS', y > 30);
+    const l = Math.hypot(x, y) || 1, k = Math.min(1, 40 / l);
+    nub.style.transform = `translate(${x * k}px, ${y * k}px)`;
+  };
+  stick.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    try { stick.setPointerCapture(e.pointerId); } catch (x) { /* gone */ }
+    const box = stick.getBoundingClientRect();
+    from = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    ring.style.left = e.clientX - box.left + 'px';
+    ring.style.bottom = 'auto';
+    ring.style.top = e.clientY - box.top + 'px';
+  });
+  stick.addEventListener('pointermove', e => { if (from && e.pointerId === from.id) steer(e.clientX - from.x, e.clientY - from.y); });
+  for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, e => { if (from && e.pointerId === from.id) { from = null; steer(0, 0); } });
+  document.addEventListener('contextmenu', e => e.preventDefault());
+
+  load();
+}
+</script>
+</body>
+</html>

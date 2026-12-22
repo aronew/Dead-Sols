@@ -104,31 +104,11 @@
   17
  ],
  "enemies": [
-  {
-   "kind": "zealot",
-   "x": 26,
-   "y": 15
-  },
-  {
-   "kind": "zealot",
-   "x": 37,
-   "y": 17
-  },
-  {
-   "kind": "wisp",
-   "x": 17,
-   "y": 10
-  },
-  {
-   "kind": "wisp",
-   "x": 43,
-   "y": 6
-  },
-  {
-   "kind": "zealot",
-   "x": 51,
-   "y": 14
-  }
+  {"kind": "zealot", "x": 26, "y": 15},
+  {"kind": "wisp", "x": 33, "y": 9},
+  {"kind": "zealot", "x": 38, "y": 17},
+  {"kind": "wisp", "x": 45, "y": 7},
+  {"kind": "zealot", "x": 51, "y": 14}
  ],
  "dial": [
   65,
