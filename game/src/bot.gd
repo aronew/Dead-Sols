@@ -20,7 +20,7 @@ func fill(pad: Pad) -> void:
 	t += 1
 	pad.clear()
 	var h: Hero = game.hero
-	if h.state == Hero.S.DEAD or t < 40:
+	if h.state == Hero.S.DEAD or t < 110:          # long enough to read the title
 		return
 	press_wait = maxi(press_wait - 1, 0)
 	if script_name == "idle":

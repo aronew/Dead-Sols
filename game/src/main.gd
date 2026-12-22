@@ -99,6 +99,8 @@ func _ready() -> void:
 		if a.begins_with("--hour="):          # --hour=3   start at a later hour
 			hour = int(a.get_slice("=", 1))
 			hours.jump_to(hour - 1)
+		if a == "--touch":                    # the web page adds this on phones; it brings its own buttons
+			Pad.holding = "touch"
 		if a == "--trace":
 			trace = true
 		if a.begins_with("--turn="):
@@ -184,6 +186,10 @@ func slow(n: int, rate: float) -> void:
 
 func kick(v: Vector2) -> void:
 	kick_v += v
+
+
+func _input(e: InputEvent) -> void:
+	Pad.watch(e)
 
 
 func _physics_process(_d: float) -> void:

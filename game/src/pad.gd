@@ -12,6 +12,9 @@ var dodge := false
 var heal := false
 var use := false
 
+## What the player is holding, so the hints name the right buttons: "keys", "pad" or "touch".
+static var holding := "keys"
+
 const KEYS := {
 	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],
 	"jump": [KEY_SPACE, KEY_Z], "attack": [KEY_J, KEY_X], "dodge": [KEY_K, KEY_SHIFT, KEY_C], "heal": [KEY_F, KEY_Q], "use": [KEY_E], "restart": [KEY_R],
@@ -48,6 +51,13 @@ static func register() -> void:
 	var right := InputEventMouseButton.new()
 	right.button_index = MOUSE_BUTTON_RIGHT
 	InputMap.action_add_event("dodge", right)
+
+
+static func watch(e: InputEvent) -> void:
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf((e as InputEventJoypadMotion).axis_value) > 0.5):
+		holding = "pad"
+	elif e is InputEventKey and holding == "pad":
+		holding = "keys"
 
 
 func read() -> void:

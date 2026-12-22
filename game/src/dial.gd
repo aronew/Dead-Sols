@@ -38,10 +38,3 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 0.26 * C, Art.INK, true, -1.0, true)
 	draw_circle(Vector2.ZERO, 0.21 * C, Color("d9a96c").lerp(Art.GOLD, glow), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)
-	if near:
-		var f := Art.ui_bold
-		var t := "E   turn back the hour"
-		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		var o := (at + Vector2(0, -8.15)) * C - Vector2(w * 0.5, 0)
-		draw_string_outline(f, o, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 12, Art.INK)
-		draw_string(f, o, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Art.CREAM)
