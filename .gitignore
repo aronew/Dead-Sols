@@ -5,3 +5,4 @@ __pycache__/
 game/export/
 .DS_Store
 *.log
+*.kra~

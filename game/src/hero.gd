@@ -467,6 +467,7 @@ func _dodge() -> void:
 func slipped() -> void:
 	if state == S.DODGE and st <= PERFECT and edge < 60:
 		edge = 75
+		game.note("perfect dodge")
 		game.slow(16, 0.30)
 		game.fx.rays(pos + Vector2(0, -1.0), 1.5)
 		Sfx.play("perfect", -5.0)
@@ -519,6 +520,7 @@ func hurt(power: float, from: float, at: Vector2) -> bool:
 	if invulnerable():
 		return false
 	hp -= power
+	game.note("hero hit for %d" % int(power))
 	safe = 42
 	dir = -from if from != 0.0 else dir
 	bump = Vector2(from * 0.20, -0.10)
@@ -555,6 +557,7 @@ func _try_heal() -> bool:
 	if not pad.heal or flasks <= 0 or not grounded or hp >= hp_max:
 		return false
 	flasks -= 1
+	game.note("drinks")
 	_go(S.HEAL)
 	vel.x = 0.0
 	sprite.play("idle", true)

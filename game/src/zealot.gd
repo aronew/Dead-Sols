@@ -153,12 +153,12 @@ func _warn() -> void:
 	Sfx.play("warn", -7.0)
 
 
-func _hit(power: float) -> void:
+func _hit(damage: float) -> void:
 	if area.intersects(hero.box()):
 		if hero.invulnerable():
 			hero.slipped()
 		else:
-			hero.hurt(power, signf(hero.pos.x - pos.x), hero.pos + Vector2(0, -1.0))
+			hero.hurt(damage * power, signf(hero.pos.x - pos.x), hero.pos + Vector2(0, -1.0))
 
 
 func _rest() -> void:

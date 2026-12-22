@@ -21,6 +21,7 @@ var flash := 0.0
 var bar := 0                    ## ticks the life bar stays up
 var dead := false
 var waiting := false            ## waiting for the new hour to reach it
+var power := 1.0                ## multiplies the damage of every attack; grows with the hour
 var heavy := 1.0                ## divides knockback
 var blood := Color("3a1f49")
 var shard_col := Art.BONE

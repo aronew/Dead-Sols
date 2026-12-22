@@ -42,6 +42,7 @@ var ticks := 0
 var shots: Array[int] = []
 var shot_dir := ""
 var film := Vector2i(-1, -1)
+var trace := false              ## print what happens, for checking balance without a screen
 var turn_at := -1               ## for captures: turn the dial at this tick
 var start_at := Vector2.ZERO    ## for captures: begin somewhere else
 var film_dir := ""
@@ -97,6 +98,8 @@ func _ready() -> void:
 		if a.begins_with("--hour="):          # --hour=3   start at a later hour
 			hour = int(a.get_slice("=", 1))
 			hours.jump_to(hour - 1)
+		if a == "--trace":
+			trace = true
 		if a.begins_with("--turn="):
 			turn_at = int(a.get_slice("=", 1))
 		if a.begins_with("--at="):
@@ -151,6 +154,7 @@ func populate(later := false) -> void:
 		m.fall_from = m.pos.y
 		m.dir = -1.0
 		var k := 1.0 + 0.12 * (hour - 1)
+		m.power = 1.0 + 0.18 * (hour - 1)
 		m.hp *= k
 		m.hp_max *= k
 		m.hp_shown = m.hp
@@ -236,6 +240,7 @@ func _world_tick() -> void:
 	dial.lit = mobs.is_empty()
 	dial.near = mobs.is_empty() and absf(hero.pos.x - dial.at.x) < 3.2 and absf(hero.pos.y - dial.at.y) < 1.0
 	if (dial.near and pad.use and ending == 0) or ticks == turn_at:
+		note("turns the dial")
 		dial.turn()
 		hour += 1
 		hero.hp = hero.hp_max
@@ -269,6 +274,18 @@ func _spread() -> void:
 				var s := 0.012 * (1.0 if a.pos.x >= b.pos.x else -1.0)
 				a.bump.x += s
 				b.bump.x -= s
+	# The hero and a walker lean off each other too, so a fight stays two silhouettes. Dodging still passes through.
+	if hero.state in [Hero.S.DODGE, Hero.S.MANTLE, Hero.S.SLAM, Hero.S.DEAD]:
+		return
+	for m in mobs:
+		if m.waiting or m.dead or not m.grounded or absf(m.pos.y - hero.pos.y) > 1.6:
+			continue
+		var d := hero.pos.x - m.pos.x
+		var room_left := absf(d) - 1.05
+		if room_left < 0.0:
+			var s := (1.0 if d >= 0.0 else -1.0) * minf(-room_left * 0.10, 0.05)
+			hero.step_x(s)
+			m.step_x(-s * (0.0 if m.armoured() else 0.8))
 
 
 func _cam_goal() -> Vector2:
@@ -392,7 +409,13 @@ func stagger_pack(who: Mob, wait: int) -> void:
 			m.cooldown = maxi(m.cooldown, wait)
 
 
+func note(what: String) -> void:
+	if trace:
+		print("%5d  %5.1fs  hour %d  life %3d  x %4.1f  left %d  %s" % [ticks, ticks / 60.0, hour, int(hero.hp), hero.pos.x, mobs.filter(func(q: Mob) -> bool: return not q.dead).size(), what])
+
+
 func mob_died(_m: Mob) -> void:
+	note("%s dies" % _m.kind)
 	freeze(6)
 	kick(Vector2(0, 0.10))
 	if mobs.filter(func(q: Mob) -> bool: return not q.dead).is_empty():
@@ -401,6 +424,7 @@ func mob_died(_m: Mob) -> void:
 
 
 func hero_died() -> void:
+	note("hero dies")
 	slow(60, 0.30)
 	ending = 170
 	Sfx.play("die", -2.0, 0.7)

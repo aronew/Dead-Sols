@@ -21,8 +21,16 @@ import ink  # noqa: E402
 
 
 def one(job):
-    path, ss, opts, over = job
-    if over and os.path.exists(over):
+    """One finished drawing, cropped. Kept in build/ink so a repack only inks what changed."""
+    path, ss, opts, over, keep = job
+    painted = bool(over) and os.path.exists(over)
+    src = over if painted else path
+    key = json.dumps([src, os.path.getmtime(src), os.path.getmtime(ink.__file__), os.path.getmtime(__file__), ss, opts], sort_keys=True)
+    if os.path.exists(keep):
+        z = np.load(keep)
+        if str(z["key"]) == key:
+            return z["crop"], int(z["x"]), int(z["y"])
+    if painted:
         import cv2
         im = cv2.imread(over, cv2.IMREAD_UNCHANGED)
         rgba = cv2.cvtColor(im, cv2.COLOR_BGRA2RGBA).astype(np.float32) / 255
@@ -41,7 +49,10 @@ def one(job):
     rgb, al = crop[..., :3].copy(), crop[..., 3]
     blur = cv2.blur(np.dstack([rgb * al[..., None], al]), (5, 5))
     rgb = np.where(al[..., None] > 0.004, rgb, blur[..., :3] / np.maximum(blur[..., 3:], 1e-4))
-    return (np.clip(np.dstack([rgb, al]), 0, 1) * 255 + 0.5).astype(np.uint8), int(x0), int(y0)
+    crop = (np.clip(np.dstack([rgb, al]), 0, 1) * 255 + 0.5).astype(np.uint8)
+    os.makedirs(os.path.dirname(keep), exist_ok=True)
+    np.savez_compressed(keep, key=key, crop=crop, x=x0, y=y0)
+    return crop, int(x0), int(y0)
 
 
 def main():
@@ -61,7 +72,7 @@ def main():
     for c in clips:
         for i in range(c["count"]):
             over = f"art/paintover/{a.name}/{c['name']}_{i:02d}.png"
-            jobs.append((f"{a.raw}/{c['name']}_{i:02d}.exr", c["ss"], opts, over))
+            jobs.append((f"{a.raw}/{c['name']}_{i:02d}.exr", c["ss"], opts, over, f"build/ink/{a.name}/{c['name']}_{i:02d}.npz"))
             where.append((c, i))
     with ProcessPoolExecutor(a.workers) as ex:
         ims = list(ex.map(one, jobs, chunksize=2))

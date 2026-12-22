@@ -77,7 +77,7 @@ func think() -> void:
 				if hero.invulnerable():
 					hero.slipped()
 				else:
-					hero.hurt(12.0, signf(aim.x), hero.pos + Vector2(0, -1.0))
+					hero.hurt(12.0 * power, signf(aim.x), hero.pos + Vector2(0, -1.0))
 				hit_done = true
 			if st >= DASH_TICKS or wall != 0 or grounded or ceiling:
 				if wall != 0 or grounded:
