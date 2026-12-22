@@ -48,7 +48,7 @@ func open(room_name: String, art_name: String) -> void:
 		var k: float = CELL / float(L.px)
 		for p: Dictionary in L.parts:
 			var s := Sprite2D.new()
-			s.texture = load(dir + p.file)
+			s.texture = Art.picture(dir + p.file)
 			s.centered = false
 			s.scale = Vector2(k, k)
 			s.position = Vector2(p.x, p.y) * k
@@ -66,7 +66,7 @@ func _place_props(parent: Node2D, pj: Dictionary, layer: String, order: String, 
 		var t: Dictionary = pj.textures[q.tex]
 		var p := Prop.new()
 		var s := Sprite2D.new()
-		s.texture = load(dir + t.file)
+		s.texture = Art.picture(dir + t.file)
 		s.centered = false
 		s.offset = -Vector2(t.pivot[0], t.pivot[1])
 		var k: float = CELL / float(t.px) * float(q.s)

@@ -11,7 +11,7 @@ var bed: AudioStreamPlayer
 func _ready() -> void:
 	for n in ["swing1", "swing2", "swing3", "axe", "hit1", "hit2", "hit3", "crit", "die", "jump", "jump2", "land", "step", "dodge", "perfect", "slam",
 			"hurt", "warn", "raise", "notice", "breach", "wisp", "dash", "drink"]:
-		streams[n] = load("res://sound/%s.wav" % n)
+		streams[n] = Art.sound("res://sound/%s.wav" % n)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -29,7 +29,7 @@ func play(n: String, db := -6.0, pitch := 1.0) -> void:
 
 func music() -> void:
 	bed = AudioStreamPlayer.new()
-	var s: AudioStreamOggVorbis = load("res://sound/music.ogg")
+	var s: AudioStreamOggVorbis = Art.song("res://sound/music.ogg")
 	s.loop = true
 	bed.stream = s
 	bed.volume_db = -9.0

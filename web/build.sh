@@ -1,24 +1,58 @@
 #!/usr/bin/env bash
-# Builds the browser version: exports the game and wraps it in web/index.html.  Result: game/export/page
-#   web/build.sh          then open it with:  python3 -m http.server -d game/export/page 8000
+# Builds the browser version. Result: game/export/page, a folder any web host can serve.
+#   web/build.sh            then open it with:  python3 -m http.server -d game/export/page 8000
+#   SPLIT=1 web/build.sh    also cuts the engine into two files, for hosts that limit the size of a file. The second half
+#                           holds the engine code this game never called while web/profile.js was recording it.
+#                           Needs wasm-split (from Binaryen) on the PATH.
+#   SPLIT=record web/build.sh   records web/engine.profile again first. Only needed after changing Godot version.
+# The page ships the game as plain files (pictures, sounds, fonts, and the scripts in one JSON) and packs them in memory.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=game/export/page; raw=game/export/web
-mkdir -p "$out" "$raw"; touch game/export/.gdignore
+rm -rf game/export/page; mkdir -p "$out" "$raw"; touch game/export/.gdignore
 godot --headless --path game --export-release "Web" export/web/index.html > "$raw/export.log" 2>&1 || { tail -20 "$raw/export.log"; exit 1; }
-if grep -rq "valid=false" game --include=*.import; then echo "a picture failed to import; open the project in Godot once and try again"; exit 1; fi
-gzip -9 -c "$raw/index.wasm" > "$out/engine.wasm.gz"
-cp "$raw/index.pck" "$out/game.pck"
 cp "$raw/index.js" "$out/engine.js"
 cp "$raw/index.audio.worklet.js" "$out/engine.audio.worklet.js"
 cp "$raw/index.audio.position.worklet.js" "$out/engine.audio.position.worklet.js"
+cp "$raw/index.wasm" "$out/engine.wasm"
 cp game/fonts/*.woff web/cover.jpg "$out/"
+# the engine and the fonts ask for their licences to travel with them
+{ echo "Dead Sols runs on Godot Engine and uses the fonts Marcellus SC and Josefin Sans. Their licences:"
+  for l in web/GODOT-LICENSE.txt game/fonts/MarcellusSC-LICENSE.txt game/fonts/JosefinSans-LICENSE.txt; do printf '\n\n----------\n\n'; cat "$l"; done; } > "$out/licences.txt"
 python3 - "$out" <<'P'
-import json, os, re, sys
-out = sys.argv[1]
-sizes = {f: os.path.getsize(f"{out}/{f}") for f in ("engine.wasm.gz", "game.pck")}
-page = open("web/index.html").read()
-page = re.sub(r"/\*FILES\*/.*?/\*END\*/", lambda m: json.dumps(sizes), page, flags=re.S)
-open(f"{out}/index.html", "w").write(page)
+import glob, json, os, re, shutil, sys
+out, g = sys.argv[1], "game"
+text = ["project.godot", "main.tscn", ".godot/global_script_class_cache.cfg"]
+for pat in ("src/*.gd", "src/*.gdshader", "rooms/*.json", "art/*.json", "art/*/*.json"):
+    text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}"))]
+json.dump({t: open(f"{g}/{t}").read() for t in text}, open(f"{out}/game.json", "w"), indent=0)
+for pat in ("icon.png", "art/*/*.png", "sound/*.wav", "sound/*.ogg", "fonts/*.woff"):
+    for f in sorted(glob.glob(f"{g}/{pat}")):
+        dst = f"{out}/game/{os.path.relpath(f, g)}"
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(f, dst)
 P
-du -h "$out"/* | sort -h | tail -4
+# writes the file list with sizes into the page, for the loading bar
+index() { python3 - "$out" <<'P'
+import glob, json, os, re, sys
+out = sys.argv[1]
+sizes = {os.path.relpath(f, out): os.path.getsize(f) for f in sorted(glob.glob(f"{out}/**/*", recursive=True)) if os.path.isfile(f)}
+need = {k: v for k, v in sizes.items() if k.startswith("game") or k.endswith(".wasm")}
+page = open("web/index.html").read()
+page = re.sub(r"/\*FILES\*/.*?/\*END\*/", lambda m: json.dumps(need, indent=1).replace("\n", ""), page, flags=re.S)
+open(f"{out}/index.html", "w").write(page)
+sizes["index.html"] = len(page)
+print(f"{len(sizes)} files, {sum(sizes.values()) / 1048576:.1f} MB; largest {max(sizes.values()) / 1048576:.1f} MB")
+P
+}
+index
+if [ -n "${SPLIT:-}" ]; then
+  has=(sign-ext mutable-globals nontrapping-float-to-int bulk-memory bulk-memory-opt call-indirect-overlong simd exception-handling reference-types multivalue)
+  if [ "$SPLIT" = record ]; then
+    wasm-split "${has[@]/#/--enable-}" --instrument "$raw/index.wasm" -o "$raw/record.wasm"
+    node web/profile.js "$raw/record.wasm" web/engine.profile
+  fi
+  wasm-split "${has[@]/#/--enable-}" --profile=web/engine.profile --no-placeholders --import-namespace=primary --export-prefix=% \
+    "$raw/index.wasm" -o1 "$out/engine.wasm" -o2 "$out/engine.2.wasm"
+  index
+fi

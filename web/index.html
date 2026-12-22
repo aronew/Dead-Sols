@@ -17,14 +17,15 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 button:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px }
 
 /* cover */
-#cover { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; overflow: auto;
-  padding: max(20px, 5vmin) max(20px, 5vmin, env(safe-area-inset-right)) max(18px, 4vmin, env(safe-area-inset-bottom)) max(20px, 5vmin, env(safe-area-inset-left));
+#cover { --side: max(20px, 5vmin); position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; overflow: auto; padding-top: max(20px, 5vmin);
   background: var(--ink) url(cover.jpg) 74% 40% / cover; clip-path: circle(150% at 74% 40%); transition: clip-path .7s cubic-bezier(.6, 0, .9, .4) }
 #cover.open { clip-path: circle(0% at 74% 40%); pointer-events: none }
 h1 { margin: 0; font: 400 clamp(52px, 14vmin, 150px)/.95 "Marcellus SC", Georgia, serif; -webkit-text-stroke: .17em var(--ink); paint-order: stroke fill; text-wrap: balance }
 h1 + p { margin: .35em 0 0; font-size: clamp(19px, 3.4vmin, 34px); -webkit-text-stroke: .34em var(--ink); paint-order: stroke fill }
-#foot { display: grid; gap: clamp(14px, 3vmin, 26px); justify-items: start }
-#play { position: relative; isolation: isolate; width: min(340px, 100%); height: 64px; background: var(--ink); transform: skewX(-24deg); margin-left: 16px; overflow: hidden }
+#cover > div { padding-inline: max(var(--side), env(safe-area-inset-left)) max(var(--side), env(safe-area-inset-right)) }
+#foot { background: var(--ink); padding-bottom: max(16px, 3vmin, env(safe-area-inset-bottom)) }
+#foot > * + * { margin-top: 14px }
+#play { position: relative; isolation: isolate; width: min(340px, 100%); height: 64px; background: var(--ink); transform: translateY(-50%) skewX(-24deg); margin: 0 0 -18px 14px; overflow: hidden; display: block }
 #play::before { content: ""; position: absolute; inset: 6px; background: var(--deep); z-index: -2 }
 #play i { position: absolute; inset: 6px; width: calc((100% - 12px) * var(--p, 0)); background: #d8506a; z-index: -1; transition: width .2s }
 #play span { display: block; transform: skewX(24deg); font-weight: 600; font-size: 21px }
@@ -33,11 +34,11 @@ h1 + p { margin: .35em 0 0; font-size: clamp(19px, 3.4vmin, 34px); -webkit-text-
 #play.ready { color: var(--ink) }
 #play.ready span { font-size: 27px }
 #play.ready:hover i { background: var(--cream) }
-#say { margin: 0; min-height: 1.35em; -webkit-text-stroke: .3em var(--ink); paint-order: stroke fill }
+#say, .phone { margin: 0 }
 #say:empty { display: none }
-ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px }
-li { display: flex; align-items: center; gap: 12px; -webkit-text-stroke: .3em var(--ink); paint-order: stroke fill }
-kbd { font: 600 16px/1 "Josefin Sans", sans-serif; color: var(--ink); -webkit-text-stroke: 0; background: var(--gold); padding: 8px 12px 5px; transform: skewX(-24deg); box-shadow: 0 0 0 4px var(--ink) }
+ul { list-style: none; margin: 0; padding: 0 0 0 5px; display: flex; flex-wrap: wrap; gap: 10px 22px }
+li { display: flex; align-items: center; gap: 13px }
+kbd { font: 600 16px/1 "Josefin Sans", sans-serif; color: var(--ink); background: var(--gold); padding: 8px 12px 5px; transform: skewX(-24deg) }
 kbd b { display: block; font-weight: 600; transform: skewX(24deg) }
 .phone { display: none }
 
@@ -53,8 +54,9 @@ kbd b { display: block; font-weight: 600; transform: skewX(24deg) }
 #full { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: 10px; width: 44px; height: 44px; opacity: .45; display: none }
 #full:hover { opacity: 1 }
 #full svg { width: 22px; height: 22px; fill: none; stroke: var(--cream); stroke-width: 2.5 }
+@media (max-aspect-ratio: 3/4) { #cover { background-position: 66% 40% } }
 @media (pointer: coarse) { .keys { display: none } .phone { display: block } #full { display: none !important } }
-@media (max-height: 420px) { #cover { justify-content: space-between; gap: 8px } h1 { font-size: 58px } }
+@media (max-height: 420px) { h1 { font-size: 58px } #play { height: 56px } }
 @media (max-width: 560px) { li { font-size: 16px } ul { gap: 9px 16px } }
 @media (prefers-reduced-motion: reduce) { #cover, #play i { transition: none } }
 </style>
@@ -87,15 +89,16 @@ kbd b { display: block; font-weight: 600; transform: skewX(24deg) }
       <li><kbd><b>F</b></kbd>drink</li>
       <li><kbd><b>E</b></kbd>turn the dial</li>
       <li><kbd><b>M</b></kbd>sound</li>
+      <li>A gamepad works too.</li>
     </ul>
-    <p class="phone" style="margin:0;-webkit-text-stroke:.3em var(--ink);paint-order:stroke fill">Best with the phone held sideways. The buttons appear when you start.</p>
+    <p class="phone">Best with the phone held sideways. The buttons appear when you start.</p>
   </div>
 </main>
 <script src="engine.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
-  const FILES = /*FILES*/{ "engine.wasm.gz": 1, "game.pck": 1 }/*END*/;       // bytes, filled in by web/build.sh
+  const FILES = /*FILES*/{ "engine.wasm": 1 }/*END*/;       // every file and its size, filled in by web/build.sh
   const touch = matchMedia('(pointer: coarse)').matches;
   const canvas = $('canvas'), play = $('play'), label = play.querySelector('span'), say = $('say');
   const total = Object.values(FILES).reduce((a, b) => a + b, 0), mb = n => Math.round(n / 1048576);
@@ -104,6 +107,7 @@ kbd b { display: block; font-weight: 600; transform: skewX(24deg) }
 
   // ---- download everything first, so the bar tells the truth
   async function fetchPart(name) {
+    if (got[name]) { loaded += FILES[name]; return; }
     const r = await fetch(name);
     if (!r.ok || !r.body) throw new Error(name + ' answered ' + r.status);
     const reader = r.body.getReader(), parts = [];
@@ -115,20 +119,49 @@ kbd b { display: block; font-weight: 600; transform: skewX(24deg) }
       play.style.setProperty('--p', Math.min(1, loaded / total));
       label.textContent = `Loading ${mb(loaded)} of ${mb(total)} MB`;
     }
-    got[name] = new Blob(parts);
+    got[name] = new Blob(parts, { type: r.headers.get('content-type') || '' });
   }
-  // The engine asks for its two files by name; hand it what is already here.
+  // A few at a time: browsers queue the rest anyway, and big files should not starve.
+  async function fetchAll() {
+    const names = Object.keys(FILES).sort((a, b) => FILES[b] - FILES[a]);
+    await Promise.all(Array.from({ length: 6 }, async () => { while (names.length) await fetchPart(names.shift()); }));
+  }
+
+  // Godot reads its project from one pack. Build it here from the plain files: pictures, sounds, fonts, and the scripts in game.json.
+  async function makePack() {
+    const enc = new TextEncoder(), files = Object.entries(JSON.parse(await got['game.json'].text())).map(([path, text]) => [path, enc.encode(text)]);
+    for (const name in got) if (name.startsWith('game/')) files.push([name.slice(5), new Uint8Array(await got[name].arrayBuffer())]);
+    let at = 112;                                              // the header is 112 bytes
+    const rows = files.map(([path, data]) => { const r = { name: enc.encode(path), data, at }; at = (at + data.length + 15) & ~15; return r; });
+    const out = new Uint8Array(at + 4 + rows.reduce((n, r) => n + 40 + r.name.length, 0)), v = new DataView(out.buffer);
+    const u32 = (p, n) => v.setUint32(p, n, true);             // sizes are 64-bit; the upper half stays zero
+    out.set(enc.encode('GDPC'));
+    [3, 4, 7, 0, 2].forEach((n, i) => u32(4 + i * 4, n));      // pack format 3, Godot 4.7, offsets count from the header
+    u32(24, 112); u32(32, at);
+    let p = at;
+    u32(p, rows.length); p += 4;
+    for (const r of rows) {
+      out.set(r.data, r.at);
+      u32(p, r.name.length); out.set(r.name, p + 4); p += 4 + r.name.length;
+      u32(p, r.at - 112); u32(p + 8, r.data.length); p += 36;
+    }
+    return out;
+  }
+  // The engine asks for its files by name; hand it what is already here.
   const realFetch = window.fetch;
   window.fetch = function (what, how) {
     const name = String(what && what.url || what).split('/').pop();
-    if (name === 'engine.wasm') {
-      const parts = Object.keys(got).filter(k => k.startsWith('engine.wasm')).sort();
-      let body = new Blob(parts.map(k => got[k])).stream();
-      if (parts[0].endsWith('.gz')) body = body.pipeThrough(new DecompressionStream('gzip'));
-      return Promise.resolve(new Response(body, { headers: { 'Content-Type': 'application/wasm' } }));
-    }
-    if (name === 'game.pck' && got[name]) return Promise.resolve(new Response(got[name]));
+    if (name === 'engine.wasm' && got[name]) return Promise.resolve(new Response(got[name], { headers: { 'Content-Type': 'application/wasm' } }));
+    if (name === 'game.pck') return makePack().then(b => new Response(b));
     return realFetch.apply(this, arguments);
+  };
+  // The engine can come in two halves (see web/build.sh). The second one plugs itself into the first.
+  const start = WebAssembly.instantiateStreaming;
+  WebAssembly.instantiateStreaming = async (answer, imports) => {
+    const first = await start.call(WebAssembly, answer, imports), rest = got['engine.2.wasm'];
+    if (rest) await start.call(WebAssembly, new Response(rest, { headers: { 'Content-Type': 'application/wasm' } }), { ...imports, primary: first.instance.exports });
+    window.engineParts = first.instance;
+    return first;
   };
   async function load() {
     say.textContent = '';
@@ -138,7 +171,7 @@ kbd b { display: block; font-weight: 600; transform: skewX(24deg) }
     try {
       const missing = Engine.getMissingFeatures({ threads: false });
       if (missing.length) throw new Error('This browser is missing ' + missing.join(', ') + '.');
-      await Promise.all(Object.keys(FILES).map(fetchPart));
+      await fetchAll();
       play.disabled = false;
       play.className = 'ready';
       label.textContent = 'Play';

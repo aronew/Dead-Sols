@@ -32,9 +32,36 @@ var ui_bold: FontFile
 func _enter_tree() -> void:
 	for who in ["hero", "zealot", "wisp"]:
 		sets[who] = _read_set(who)
-	title_font = load("res://fonts/MarcellusSC.woff")
-	ui_font = load("res://fonts/JosefinSans.woff")
-	ui_bold = load("res://fonts/JosefinSans-SemiBold.woff")
+	title_font = font("res://fonts/MarcellusSC.woff")
+	ui_font = font("res://fonts/JosefinSans.woff")
+	ui_bold = font("res://fonts/JosefinSans-SemiBold.woff")
+
+
+## Pictures, fonts and sounds normally come through Godot's importer. The web page ships the plain files instead,
+## so these four read the file itself when there is no imported copy.
+static func picture(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path)
+	var im := Image.load_from_file(path)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+
+
+static func font(path: String) -> FontFile:
+	if ResourceLoader.exists(path):
+		return load(path)
+	var f := FontFile.new()
+	f.data = FileAccess.get_file_as_bytes(path)
+	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
+	return f
+
+
+static func sound(path: String) -> AudioStream:
+	return load(path) if ResourceLoader.exists(path) else AudioStreamWAV.load_from_file(path)
+
+
+static func song(path: String) -> AudioStreamOggVorbis:
+	return load(path) if ResourceLoader.exists(path) else AudioStreamOggVorbis.load_from_file(path)
 
 
 static func read_json(path: String) -> Variant:
@@ -46,7 +73,7 @@ func _read_set(who: String) -> Dictionary:
 	var j: Dictionary = read_json(dir + who + ".json")
 	var pages: Array[Texture2D] = []
 	for p: String in j.pages:
-		pages.append(load(dir + p))
+		pages.append(picture(dir + p))
 	var k: float = CELL / float(j.px)
 	var out := {}
 	for n: String in j.clips:
