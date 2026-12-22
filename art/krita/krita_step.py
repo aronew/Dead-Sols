@@ -108,6 +108,8 @@ def do_send(who, clip):
     if who in OPTS:
         cmd += ["--opts", json.dumps(OPTS[who])]
     subprocess.run(cmd, cwd=ROOT, check=True)
+    if shutil.which("godot"):                        # an open Godot editor does this by itself
+        subprocess.run(["godot", "--headless", "--path", "game", "--import"], cwd=ROOT, capture_output=True, timeout=300)
 
 
 if __name__ == "__main__":

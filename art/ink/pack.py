@@ -100,16 +100,22 @@ def main():
         shelf = max(shelf, h + pad)
 
     os.makedirs(a.out, exist_ok=True)
-    for f in glob.glob(f"{a.out}/{a.name}_*.png"):
-        os.remove(f)
     import cv2
     names = []
     for i, pg in enumerate(pages):
         used = max(s[2] + s[4] for s in spots.values() if s[0] == i)
         pg = pg[:min(P, (used + 7) // 4 * 4)]
         fn = f"{a.name}_{i}.png"
-        cv2.imwrite(f"{a.out}/{fn}", cv2.cvtColor(pg, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_PNG_COMPRESSION, 9])
         names.append(fn)
+        # Godot may be open and watching: never leave a gap where the picture is missing, and leave equal pictures alone.
+        old = cv2.imread(f"{a.out}/{fn}", cv2.IMREAD_UNCHANGED)
+        new = cv2.cvtColor(pg, cv2.COLOR_RGBA2BGRA)
+        if old is None or old.shape != new.shape or (old != new).any():
+            cv2.imwrite(f"{a.out}/.{fn}", new, [cv2.IMWRITE_PNG_COMPRESSION, 9])
+            os.replace(f"{a.out}/.{fn}", f"{a.out}/{fn}")
+    for f in glob.glob(f"{a.out}/{a.name}_*.png"):
+        if os.path.basename(f) not in names:
+            os.remove(f)                             # a page left over from a bigger sheet
     out = dict(px=clips[0]["px"], pages=names, clips={})
     for k, (c, i) in enumerate(where):
         cl = out["clips"].setdefault(c["name"], dict(loop=c["loop"], events=c["events"], frames=[]))
@@ -121,7 +127,8 @@ def main():
             if isinstance(v, list):
                 fr[key] = [round(v[0], 3), round(-v[1], 3)]   # cells, y down
         cl["frames"].append(fr)
-    json.dump(out, open(f"{a.out}/{a.name}.json", "w"), separators=(",", ":"))
+    json.dump(out, open(f"{a.out}/.{a.name}.json", "w"), separators=(",", ":"))
+    os.replace(f"{a.out}/.{a.name}.json", f"{a.out}/{a.name}.json")
     print(a.name, len(ims), "frames on", len(pages), "pages")
 
 
