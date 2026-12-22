@@ -5,15 +5,18 @@
   python3 art/krita/krita_step.py send hero idle     brings back the drawings you changed and repacks the sprites
 
 The timeline runs at 60 frames a second with every drawing held as long as the game holds it, so playback in Krita
-is the real speed. Drawings you did not touch keep following the Blender render, so the 3D side stays editable.
+is the real speed. Drawings you did not touch keep following the Blender render. A drawing you have painted stops
+following it, so finish the pose in Blender before you paint.
 Krita is found on the PATH, in the usual install places, or through the KRITA variable.
 """
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import zipfile
 
 import cv2
 import numpy as np
@@ -22,8 +25,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path[:0] = [os.path.join(ROOT, "art/ink"), os.path.join(ROOT, "art/krita")]
 import ink  # noqa: E402
 import kra  # noqa: E402
-
-OPTS = {"wisp": dict(w_out=1.0, w_form=0.7)}
+from pack import OPTS  # noqa: E402
 
 
 def krita_program():
@@ -39,6 +41,25 @@ def clip_info(who, clip):
         raise SystemExit(f"{who} {clip} has not been rendered yet. Run: art/render.sh {who} {clip}")
     c = json.load(open(f))
     return c, [int(a["dur"]) for a in c["anchors"]]
+
+
+def refit(files, file, c):
+    """If the clip has been rendered with another window since the painting was started, moves the drawings to match."""
+    m = re.search(r"window ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)", zipfile.ZipFile(file).read("maindoc.xml").decode())
+    was, now, px = [float(v) for v in m.groups()] if m else c["window"], c["window"], c["px"]
+    w, h = round((now[2] - now[0]) * px), round((now[3] - now[1]) * px)
+    dx, dy = round((was[0] - now[0]) * px), round((now[3] - was[3]) * px)
+    for f in files:
+        im = cv2.imread(f, cv2.IMREAD_UNCHANGED)
+        if (dx, dy) == (0, 0) and im.shape[:2] == (h, w):
+            continue
+        if not m:
+            raise SystemExit(f"{file} is {im.shape[1]} x {im.shape[0]} but the clip is now {w} x {h}, and the file does not say where it was cut.")
+        out = np.zeros((h, w, 4), im.dtype)
+        x0, y0, x1, y1 = max(0, dx), max(0, dy), min(w, dx + im.shape[1]), min(h, dy + im.shape[0])
+        out[y0:y1, x0:x1] = im[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+        cv2.imwrite(f, out)
+    return files
 
 
 def flatten(who, clip, tag, file):
@@ -60,7 +81,7 @@ def flatten(who, clip, tag, file):
         shutil.copyfile(seq[sum(holds[:i])], out[-1])
     for f in seq:
         os.remove(f)
-    return out
+    return refit(out, file, c)
 
 
 def fresh(who, clip, path):
@@ -73,7 +94,7 @@ def fresh(who, clip, path):
         for k in parts:
             parts[k].append((np.clip(pieces[k], 0, 1) * 255 + 0.5).astype(np.uint8))
     h, w = parts["line"][0].shape[:2]
-    kra.write(path, w, h, [("PAINT HERE", [None] * c["count"])] + list(parts.items()), holds, title=f"{who} {clip}")
+    kra.write(path, w, h, [("PAINT HERE", [None] * c["count"])] + list(parts.items()), holds, title=f"{who} {clip}, window " + " ".join(f"{v:.6f}" for v in c["window"]))
     return c["count"], sum(holds)
 
 
@@ -104,12 +125,7 @@ def do_send(who, clip):
         elif os.path.exists(dst):
             os.remove(dst)
     print("painted drawings:", changed or "none")
-    cmd = [sys.executable, "art/ink/pack.py", f"build/raw/{who}", f"game/art/{who}", "--name", who]
-    if who in OPTS:
-        cmd += ["--opts", json.dumps(OPTS[who])]
-    subprocess.run(cmd, cwd=ROOT, check=True)
-    if shutil.which("godot"):                        # an open Godot editor does this by itself
-        subprocess.run(["godot", "--headless", "--path", "game", "--import"], cwd=ROOT, capture_output=True, timeout=300)
+    subprocess.run([sys.executable, "art/ink/pack.py", who], cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

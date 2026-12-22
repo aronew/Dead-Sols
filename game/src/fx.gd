@@ -39,6 +39,7 @@ var trail := Node2D.new()    ## afterimages; sits behind the characters
 var slashes: Array[Slash] = []
 var bits: Array[Bit] = []
 var room: Room
+var hours: Hours
 var rng := RandomNumberGenerator.new()
 
 
@@ -339,8 +340,8 @@ func _puff(b: Bit) -> void:
 	var u := float(b.t) / b.life
 	var r := b.size * (0.55 + 0.75 * minf(u * 3.0, 1.0)) * (1.0 - pow(u, 2.5)) * C
 	var p := b.pos * C
-	draw_circle(p, r + 2.2, Color("3d6672"), true, -1.0, true)
-	draw_circle(p, r, b.col, true, -1.0, true)
+	draw_circle(p, r + 2.2, hours.shade(0.36), true, -1.0, true)     # dust has the colour of the stone it comes from
+	draw_circle(p, r, hours.shade(0.90), true, -1.0, true)
 
 
 func _ring(b: Bit) -> void:

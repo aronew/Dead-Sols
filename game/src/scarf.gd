@@ -18,6 +18,7 @@ class Tail:
 
 var tails: Array[Tail] = []
 var clock := 0.0
+var flash := false            ## all cream for a moment, together with the hero
 var origin := Vector2.ZERO    ## the hero's feet this tick; drawing is relative to them
 
 
@@ -84,7 +85,10 @@ func tick(at_feet: Vector2, at: Vector2, dir: float, move: Vector2) -> void:
 
 func _draw() -> void:
 	for k in [1, 0]:
-		_ribbon(tails[k], SUN if k == 0 else SHADE, SHADE if k == 0 else Color("b04c22"))
+		if flash:
+			_ribbon(tails[k], Art.CREAM, Art.CREAM)
+		else:
+			_ribbon(tails[k], SUN if k == 0 else SHADE, SHADE if k == 0 else Color("b04c22"))
 
 
 ## All the ink goes down first and the colour on top of it, so a fold never cuts a black line through the cloth.

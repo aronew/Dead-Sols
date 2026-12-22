@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import godot  # noqa: E402
 import ink  # noqa: E402
 
 
@@ -195,7 +196,12 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     idx_path = f"{a.out}/layers.json"
     index = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
-    for name in a.layers.split(","):
+    asked = a.layers.split(",")
+    have = lambda n: os.path.exists(f"{a.raw}/{n}/layer.json")
+    for name in [n for n in ORDER if n in asked or (n == "sky" and "sun" in asked)]:
+        if not have("sun" if name == "sky" else name):
+            print(f"{name}: not rendered on this computer yet, so the game keeps the picture it has", flush=True)
+            continue
         if name == "sky":
             m = json.load(open(f"{a.raw}/sun/layer.json"))
             k = m["px"] / 72
@@ -226,8 +232,12 @@ def main():
         index[name] = dict(px=meta["px"], w=W, h=H, scroll=meta["scroll"], parts=parts)
         json.dump(index, open(idx_path, "w"), indent=1)
         print(name, f"{W}x{H}", len(parts), "parts", flush=True)
-    if os.path.exists(f"{a.raw}/props/layer.json"):
+    # lamps, flowers and the other small things that move need every layer, because each layer says where they stand
+    if all(have(n) for n in ("props", "mid", "near", "play", "front")):
         cut_props(a.raw, a.out, ["mid", "near", "play", "front"], a.workers)
+    else:
+        print("lamps, flowers and cogs stay where they are. Paint the whole room once to move them: art/paint.sh", os.path.basename(a.out), flush=True)
+    godot.refresh(a.out)
 
 
 if __name__ == "__main__":

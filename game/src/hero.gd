@@ -581,9 +581,11 @@ func _heal() -> void:
 # ------------------------------------------------------------------ which drawing to show
 func _animate() -> void:
 	sprite.rate = 1.0
-	var blink := safe > 0 and state != S.DEAD and state != S.HURT and (safe / 3) % 2 == 0
-	sprite.modulate.a = 0.45 if blink else 1.0
-	if state == S.HEAL:
+	var blink := safe > 0 and state != S.DEAD and state != S.HURT and safe % 12 < 5
+	scarf.flash = blink
+	if blink:                                   # still safe from the last blow: a flat strobe, never see-through
+		sprite.set_flash(Art.CREAM, 1.0)
+	elif state == S.HEAL:
 		sprite.set_flash(Art.GOLD, 0.55 * sin(PI * float(st) / HEAL_TICKS))
 	elif edge > 0:
 		sprite.set_flash(Art.GOLD, 0.16 + 0.12 * sin(edge * 0.6))

@@ -1,16 +1,18 @@
 """Renders a character's clips as raw data passes, ready for art/ink/pack.py.
 
-  blender -b -P art/blender/render_sprites.py -- hero --out build/raw/hero [--clips idle,run] [--px 144] [--ss 3]
-  blender -b -P art/blender/render_sprites.py -- hero --blend art/source/hero.blend     (save the editable scene)
-  blender -b art/source/hero.blend -P art/blender/render_sprites.py -- hero --use-open --out ...  (render YOUR edits)
+art/render.sh runs this. It does two different things:
+  blender -b -P art/blender/render_sprites.py -- hero --blend art/source/hero.blend      builds the Blender file from the scripts
+  blender -b art/source/hero.blend -P art/blender/render_sprites.py -- hero --use-open --out build/raw/hero [--clips idle,run]
 """
 import argparse
 import importlib
 import json
+import math
 import os
 import sys
 
 import bpy
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import inkmat as im  # noqa: E402
@@ -35,6 +37,11 @@ names = [c for c in a.clips.split(",") if c] or list(clips)
 
 if a.use_open:
     meta = json.loads(bpy.context.scene["clip_index"])
+    names = [c for c in names if c in meta] if not a.clips else names
+    for c in names:
+        if c not in meta:
+            sys.exit(f"This file has no clip called {c}. It has: {', '.join(meta)}")
+    im.ink_everything()
 elif simple:
     im.clean_scene()
     obs, meta, f = model.build(), {}, 1
@@ -58,17 +65,43 @@ else:
         f += len(c.frames) + 2
     bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, f
     bpy.context.scene["clip_index"] = json.dumps(meta)
+    bpy.context.scene["blade"] = D.get("blade", 1.45)
+
+
+def anchors_now():
+    """Where the scarf knot, the hand, the tip of the blade and so on are in this frame. Read from the bones, so they
+    follow any pose made by hand."""
+    arm = next((o for o in bpy.context.scene.objects if o.type == "ARMATURE" and "weapon" in o.pose.bones), None)
+    if arm is None:
+        return {}
+    at = lambda b, y=0.0: arm.matrix_world @ arm.pose.bones[b].matrix @ Vector((0, y, 0))
+    pts = dict(neck=at("neck", 0.03), head=at("head", 0.18), hips=at("hips"), hand=at("weapon"), tip=at("weapon", bpy.context.scene["blade"]),
+               footN=at("footN"), footF=at("footF"))
+    return {k: [round(v.x, 4), round(v.z, 4)] for k, v in pts.items()}
+
 
 x0, z0, x1, z1 = map(float, a.window.split(","))
+# Whole pixels only: then a wider window adds empty border and never moves the drawing, so paint-overs keep fitting.
+x0, z0, x1, z1 = math.floor(x0 * a.px) / a.px, math.floor(z0 * a.px) / a.px, math.ceil(x1 * a.px) / a.px, math.ceil(z1 * a.px) / a.px
 scale = a.px * a.ss
-w, h = int((x1 - x0) * a.px) * a.ss, int((z1 - z0) * a.px) * a.ss
+w, h = round((x1 - x0) * a.px) * a.ss, round((z1 - z0) * a.px) * a.ss
 im.setup_render(w, h, scale, ((x0 + x1) / 2, (z0 + z1) / 2), threads=a.threads)
 sc = bpy.context.scene
 
 if a.blend:
-    os.makedirs(os.path.dirname(a.blend), exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend), compress=True)
-    print("saved", a.blend)
+    im.save_for_editing(a.blend, f"""Every clip of {a.who} is on this timeline, one drawing per frame. The markers name the clips.
+Pose the bones, reshape the parts or change the colours, save, then run in the project folder:
+
+  art/render.sh {a.who}                  (or only some clips: art/render.sh {a.who} {",".join(list(meta)[:2])})
+  python3 art/ink/pack.py {a.who}
+
+The first command renders this file, the second inks it and packs it for the game.
+
+New parts: add any mesh and give it an ordinary material. Its Base Color becomes the flat colour. Shadow and ink lines are made for you.
+To make a part move with a bone: select the part, shift-click the rig, switch to Pose Mode, click the bone, then press Ctrl P and choose Bone.
+
+Keep the number of frames per clip. How long each drawing is held is set in art/blender/{"" if simple else "clips_"}{a.who}.py.
+""")
 
 if a.out:
     os.makedirs(a.out, exist_ok=True)
@@ -76,6 +109,7 @@ if a.out:
         m = meta[n]
         for i in range(m["count"]):
             sc.frame_set(m["start"] + i)
+            m["anchors"][i].update(anchors_now())
             sc.render.filepath = os.path.abspath(f"{a.out}/{n}_{i:02d}.exr")
             bpy.ops.render.render(write_still=True)
         json.dump(dict(name=n, px=a.px, ss=a.ss, window=[x0, z0, x1, z1], **m), open(f"{a.out}/{n}.json", "w"))

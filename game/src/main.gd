@@ -60,6 +60,7 @@ func _ready() -> void:
 	room.paint = hours.paint
 	room.open("noon_grave_01", "noon_grave")
 	fx.room = room
+	fx.hours = hours
 	mist.hours = hours
 	for n in ["sky", "sun", "far", "mid", "near", "play"]:
 		if n == "near":
@@ -77,9 +78,11 @@ func _ready() -> void:
 			glows.append(g)
 			add_child(g)
 	dial.at = Vector2(room.data.dial[0], room.data.dial[1])
+	dial.material = hours.paint
 	add_child(dial)
 	add_child(shade)
 	shade.draw.connect(_draw_shadows)
+	shade.material = hours.paint          # shadows change colour with the hour, like the stone they fall on
 	add_child(fx.trail)
 	add_child(actors)
 	add_child(room.over)

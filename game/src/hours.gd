@@ -7,6 +7,7 @@ const REACH := 2500.0           ## pixels; past every corner of the screen
 
 var list: Array = []
 var ramps: Array[ImageTexture] = []
+var tones: Array[Image] = []        ## the same colours, for scripts: asking the graphics card for them would stall it
 var paint := ShaderMaterial.new()   ## shared by every scenery sprite
 var index := 0
 var before := 0
@@ -28,6 +29,7 @@ func _init() -> void:
 			var b: Array = h.ramp[k + 1]
 			img.set_pixel(x, 0, Color(a[1]).lerp(Color(b[1]), clampf((u - a[0]) / (b[0] - a[0]), 0.0, 1.0)))
 		ramps.append(ImageTexture.create_from_image(img))
+		tones.append(img)
 	paint.shader = preload("res://src/hour.gdshader")
 	paint.set_shader_parameter("noon", ramps[0])
 	jump_to(0)
@@ -71,10 +73,10 @@ func mixed(key: String) -> Variant:
 	return lerpf(a, b, blend())
 
 
-## The colour the current hour gives to a brightness. Used for mist and other things drawn by code.
+## The colour the current hour gives to a brightness. Used for mist, dust and other things drawn by code.
 func shade(l: float) -> Color:
 	var x := int(clampf(l, 0.0, 1.0) * 255.0)
-	return ramps[before].get_image().get_pixel(x, 0).lerp(ramps[index].get_image().get_pixel(x, 0), blend())
+	return tones[before].get_pixel(x, 0).lerp(tones[index].get_pixel(x, 0), blend())
 
 
 func _apply() -> void:

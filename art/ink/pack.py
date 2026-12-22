@@ -1,6 +1,6 @@
 """Inks a folder of raw passes and packs them into sprite pages plus one JSON the game reads.
 
-  python3 art/ink/pack.py build/raw/hero game/art/hero --name hero
+  python3 art/ink/pack.py hero
 
 Each frame stores where it sits relative to the character's feet, how many ticks it is
 held, and anchor points (scarf, hand, blade tip) so effects can attach to the drawing.
@@ -17,12 +17,17 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import godot  # noqa: E402
 import ink  # noqa: E402
+
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OPTS = {"wisp": dict(w_out=1.0, w_form=0.7)}         # small characters need thinner lines
 
 
 def one(job):
     """One finished drawing, cropped. Kept in build/ink so a repack only inks what changed."""
-    path, ss, opts, over, keep = job
+    path, ss, opts, over, keep, size = job
     painted = bool(over) and os.path.exists(over)
     src = over if painted else path
     key = json.dumps([src, os.path.getmtime(src), os.path.getmtime(ink.__file__), os.path.getmtime(__file__), ss, opts], sort_keys=True)
@@ -33,6 +38,9 @@ def one(job):
     if painted:
         import cv2
         im = cv2.imread(over, cv2.IMREAD_UNCHANGED)
+        if im.shape[:2] != size:
+            raise SystemExit(f"{over} is {im.shape[1]} x {im.shape[0]}, but this clip is now rendered at {size[1]} x {size[0]}. "
+                             "Run art/krita/krita_step.py send for this clip again: it moves the painting to fit.")
         rgba = cv2.cvtColor(im, cv2.COLOR_BGRA2RGBA).astype(np.float32) / 255
     else:
         rgba = ink.ink(ink.read_passes(path), ss, **opts)
@@ -57,22 +65,24 @@ def one(job):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("raw")
-    ap.add_argument("out")
-    ap.add_argument("--name", required=True)
-    ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("name", help="hero, zealot or wisp")
+    ap.add_argument("--raw", help="folder with the raw passes, if not build/raw/<name>")
+    ap.add_argument("--out", help="folder for the finished sheet, if not game/art/<name>")
+    ap.add_argument("--workers", type=int, default=min(8, max(1, (os.cpu_count() or 4) - 1)))
     ap.add_argument("--page", type=int, default=2048)
-    ap.add_argument("--opts", default="{}")
     a = ap.parse_args()
-    opts = json.loads(a.opts)
+    os.chdir(ROOT)
+    a.raw, a.out, opts = a.raw or f"build/raw/{a.name}", a.out or f"game/art/{a.name}", OPTS.get(a.name, {})
     clips = [json.load(open(f)) for f in sorted(glob.glob(f"{a.raw}/*.json"))]
     if not clips:
-        raise SystemExit(f"no clips in {a.raw}")
+        raise SystemExit(f"Nothing in {a.raw} yet. Run: art/render.sh {a.name}")
     jobs, where = [], []
     for c in clips:
+        x0, z0, x1, z1 = c["window"]
+        size = (round((z1 - z0) * c["px"]), round((x1 - x0) * c["px"]))
         for i in range(c["count"]):
             over = f"art/paintover/{a.name}/{c['name']}_{i:02d}.png"
-            jobs.append((f"{a.raw}/{c['name']}_{i:02d}.exr", c["ss"], opts, over, f"build/ink/{a.name}/{c['name']}_{i:02d}.npz"))
+            jobs.append((f"{a.raw}/{c['name']}_{i:02d}.exr", c["ss"], opts, over, f"build/ink/{a.name}/{c['name']}_{i:02d}.npz", size))
             where.append((c, i))
     with ProcessPoolExecutor(a.workers) as ex:
         ims = list(ex.map(one, jobs, chunksize=2))
@@ -130,6 +140,10 @@ def main():
     json.dump(out, open(f"{a.out}/.{a.name}.json", "w"), separators=(",", ":"))
     os.replace(f"{a.out}/.{a.name}.json", f"{a.out}/{a.name}.json")
     print(a.name, len(ims), "frames on", len(pages), "pages")
+    painted = [f"{c['name']} {i}" for (c, i), j in zip(where, jobs) if os.path.exists(j[3])]
+    if painted:
+        print("painted by hand, so no longer following the 3D model:", ", ".join(painted))
+    godot.refresh(a.out)
 
 
 if __name__ == "__main__":

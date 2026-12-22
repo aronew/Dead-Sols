@@ -12,11 +12,16 @@ from mathutils import Vector
 # Direction *towards* the key light, camera space: up, left, towards the viewer.
 KEY_LIGHT = Vector((-0.45, -0.55, 0.80)).normalized()
 
+# The shadow tone of a colour is the lit tone times this, in linear light. It is the average of the hand-picked pairs.
+SHADOW = (0.44, 0.42, 0.58)
+
 _ids = {}
 
 
 def srgb(h):
-    """'#rrggbb' -> linear rgb tuple (Cycles works in linear)."""
+    """'#rrggbb' -> linear rgb tuple (Cycles works in linear). A tuple is taken as linear already."""
+    if not isinstance(h, str):
+        return tuple(h[:3])
     h = h.lstrip("#")
     out = []
     for i in (0, 2, 4):
@@ -49,14 +54,21 @@ def ink_material(name, flat, shade, part=None, weight=1.0, emissive=False,
     m.use_nodes = True
     nt = m.node_tree
     nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    emi = nt.nodes.new("ShaderNodeEmission")
+    emi.inputs["Color"].default_value = (*srgb(flat), 1)
+    nt.links.new(emi.outputs[0], out.inputs["Surface"])
+    m.diffuse_color = (*srgb(flat), 1)
+    _write_passes(nt, name, flat, shade, part, weight, emissive, bias, shadow_len, ao, crease, line, id_attr)
+    return m
+
+
+def _write_passes(nt, name, flat, shade, part=None, weight=1.0, emissive=False, bias=0.05, shadow_len=2.0, ao=0.0,
+                  crease=True, line=None, id_attr=False, picture=None, own_id=False):
+    """The nodes that write the data passes. picture: a colour socket to use as the lit tone. own_id: every object
+    that wears this material is its own line group."""
     N = nt.nodes.new
     L = nt.links.new
-
-    out = N("ShaderNodeOutputMaterial")
-    emi = N("ShaderNodeEmission")
-    emi.inputs["Color"].default_value = (*srgb(flat), 1)
-    L(emi.outputs[0], out.inputs["Surface"])
-    m.diffuse_color = (*srgb(flat), 1)
 
     def aov(nm, color=None, value=None):
         a = N("ShaderNodeOutputAOV")
@@ -67,8 +79,14 @@ def ink_material(name, flat, shade, part=None, weight=1.0, emissive=False,
             a.inputs["Value"].default_value = value
         return a
 
-    aov("flat", color=srgb(flat))
-    aov("shade", color=srgb(shade))
+    fl, sh = aov("flat", color=srgb(flat)), aov("shade", color=srgb(shade))
+    if picture:
+        dim = N("ShaderNodeVectorMath")
+        dim.operation = "MULTIPLY"
+        dim.inputs[1].default_value = SHADOW
+        L(picture, fl.inputs["Color"])
+        L(picture, dim.inputs[0])
+        L(dim.outputs[0], sh.inputs["Color"])
     ln = aov("linec", color=srgb(line) if line else (0.0, 0.0, 0.0))
     ln.inputs["Value"].default_value = 1.0 if line else 0.0
     idn = aov("idn", value=float(part_id(part or name)))
@@ -76,6 +94,12 @@ def ink_material(name, flat, shade, part=None, weight=1.0, emissive=False,
         at = N("ShaderNodeAttribute")
         at.attribute_name = "pid"
         L(at.outputs["Fac"], idn.inputs["Value"])
+    if own_id:
+        info, up = N("ShaderNodeObjectInfo"), N("ShaderNodeMath")
+        up.operation = "MULTIPLY_ADD"
+        up.inputs[1].default_value, up.inputs[2].default_value = 40000.0, 9000.0
+        L(info.outputs["Random"], up.inputs[0])
+        L(up.outputs[0], idn.inputs["Value"])
 
     geo = N("ShaderNodeNewGeometry")
     if emissive:
@@ -123,7 +147,35 @@ def ink_material(name, flat, shade, part=None, weight=1.0, emissive=False,
         a.samples = 12
         a.inputs["Distance"].default_value = ao
         L(a.outputs["AO"], aoa.inputs["Value"])
-    return m
+
+
+def ink_everything():
+    """Gives ordinary Blender materials the ink treatment, so parts added by hand are drawn like all the others. The Base
+    Color, or the picture plugged into it, becomes the lit tone, and the shadow tone is worked out from it."""
+    solid = {"MESH", "CURVE", "SURFACE", "META", "FONT"}
+    for k, ob in enumerate(bpy.context.scene.objects):
+        if ob.type not in solid:
+            continue
+        if not ob.data.materials:
+            ob.data.materials.append(None)
+        for s in ob.material_slots:
+            if s.material is None:
+                bare = bpy.data.materials.get("bare") or bpy.data.materials.new("bare")
+                s.material = bare
+        if ob.type == "MESH" and "pid" not in ob.data.attributes:      # the room materials read their line group from here
+            at = ob.data.attributes.new("pid", "FLOAT", "FACE")
+            at.data.foreach_set("value", [60000.0 + k] * len(ob.data.polygons))
+    for m in bpy.data.materials:
+        m.use_nodes = True
+        nt = m.node_tree
+        if not m.users or any(n.type == "OUTPUT_AOV" and n.aov_name == "flat" for n in nt.nodes):
+            continue
+        look = {n.type: n for n in nt.nodes}
+        n = look.get("BSDF_PRINCIPLED") or look.get("BSDF_DIFFUSE") or look.get("EMISSION")
+        sock = n and (n.inputs.get("Base Color") or n.inputs.get("Color"))
+        flat = tuple(sock.default_value[:3]) if sock else tuple(m.diffuse_color[:3])
+        _write_passes(nt, m.name, flat, tuple(c * d for c, d in zip(flat, SHADOW)), own_id=True, weight=1.0,
+                      emissive=bool(n) and n.type == "EMISSION", picture=sock.links[0].from_socket if sock and sock.is_linked else None)
 
 
 def setup_render(width, height, px_per_unit, center=(0, 0), pitch=0.0, dist=60.0, threads=0):
@@ -369,3 +421,30 @@ def holed(outer, holes, y0, y1):
 
 def circle(cx, cz, r, n=40):
     return [(cx + r * math.cos(2 * math.pi * k / n), cz + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
+def save_for_editing(path, notes):
+    """Saves the open scene as a .blend that is pleasant to work in: seen through the game's camera, in flat colours
+    with outlines, and with a text in the Scripting tab that says how to bring the changes into the game."""
+    import os
+    t = bpy.data.texts.get("READ ME") or bpy.data.texts.new("READ ME")
+    t.clear()
+    t.write(notes)
+    t.cursor_set(0)
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            for sp in area.spaces:
+                if sp.type == "TEXT_EDITOR":
+                    sp.text, sp.show_word_wrap, sp.show_syntax_highlight = t, True, False
+                if sp.type != "VIEW_3D":
+                    continue
+                sh = sp.shading
+                sh.type, sh.light, sh.color_type = "SOLID", "FLAT", "MATERIAL"
+                sh.show_object_outline, sh.object_outline_color = True, srgb("#120f20")
+                sh.show_shadows, sh.show_cavity = False, False
+                sh.background_type, sh.background_color = "VIEWPORT", srgb("#a9d8bc")
+                sp.region_3d.view_perspective = "CAMERA"
+                sp.overlay.show_floor = sp.overlay.show_axis_x = sp.overlay.show_axis_y = False
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(path), compress=True)
+    print("saved", path, flush=True)

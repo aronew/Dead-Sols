@@ -1,6 +1,7 @@
 """Renders one parallax layer of a room as a grid of data-pass tiles.
 
-  blender -b -P art/blender/paint.py -- noon_grave near --out build/raw/noon_grave --px 108 --ss 2
+art/paint.sh runs this. To look at a layer in Blender and add things of your own to it, save it first:
+  blender -b -P art/blender/paint.py -- noon_grave near --blend art/source/noon_grave_near.blend
 """
 import argparse
 import importlib
@@ -19,7 +20,7 @@ import kit  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("room")
 ap.add_argument("layer")
-ap.add_argument("--out", required=True)
+ap.add_argument("--out")
 ap.add_argument("--px", type=int, default=72)
 ap.add_argument("--ss", type=int, default=3)
 ap.add_argument("--tile", type=int, default=900)
@@ -28,6 +29,25 @@ ap.add_argument("--blend")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 room = importlib.import_module(a.room)
+
+
+def mine(path):
+    """What somebody added by hand: the collection MINE of the layer's Blender file. Everything else in that file is
+    rebuilt from the scripts, so hand-made things survive any change to the room's shape."""
+    col = None
+    if os.path.exists(path):
+        with bpy.data.libraries.load(os.path.abspath(path)) as (src, dst):
+            dst.collections = [c for c in src.collections if c == "MINE"]
+        col = dst.collections[0] if dst.collections else None
+        for lib in list(bpy.data.libraries):      # everything has been copied; let go of the file, so it can be saved again
+            bpy.data.libraries.remove(lib)
+    col = col or bpy.data.collections.new("MINE")
+    bpy.context.scene.collection.children.link(col)
+    if len(col.all_objects):
+        print(f"{a.layer}: {len(col.all_objects)} things added by hand", flush=True)
+    return col
+
+
 if a.layer == "props":
     w, h, slots = room.props_sheet()
     fn, sx, sy, shear = room.props, 0, 0, 0.0
@@ -44,12 +64,26 @@ ex = 0                    # output pixels painted past each end of the compositi
 if slots is None:
     room.ends(K, a.layer, w)
     ex = math.ceil(room.extra(sx) * a.px)
-K.build(a.layer, shear)
+made = K.build(a.layer, shear)
+mine(f"art/source/{a.room}_{a.layer}.blend")
 print(f"{a.layer}: {len(K.f)} faces, built in {time.time() - t:.1f}s", flush=True)
 if a.blend:
     im.setup_render(1920, 1080, 72, (w / 2, h / 2))
-    os.makedirs(os.path.dirname(a.blend), exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend), compress=True)
+    made.hide_select = True                   # so that clicks reach your own things, not the whole layer
+    bpy.context.view_layer.active_layer_collection = bpy.context.view_layer.layer_collection.children["MINE"]
+    im.save_for_editing(a.blend, f"""The {a.layer} layer of {a.room}, seen the way the game sees it. One unit is one cell.
+
+Add your own things to the collection MINE (it is selected, so new objects land there). Ordinary materials are fine: the Base Color, or the picture plugged into it, becomes the flat colour. Shadow and ink lines are made for you. Save, then run in the project folder:
+
+  LAYERS={a.layer} art/paint.sh {a.room}                 (DRAFT=1 in front of it for a quick look)
+
+Everything outside MINE is only here to look at. It is built by {a.layer}() in art/blender/{a.room}.py and made again every time. When the room has changed, this brings the file up to date and keeps MINE:
+
+  blender -b -P art/blender/paint.py -- {a.room} {a.layer} --blend art/source/{a.room}_{a.layer}.blend
+""")
+    if not a.out:
+        sys.exit()
+im.ink_everything()
 
 W, H = math.ceil(w * a.px) + 2 * ex, math.ceil(h * a.px)
 pad = 12   # output pixels of overlap so line widths and hatching meet cleanly

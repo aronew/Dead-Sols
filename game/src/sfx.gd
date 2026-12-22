@@ -9,11 +9,19 @@ var bed: AudioStreamPlayer
 
 
 func _ready() -> void:
+	# Several blows can land on the same tick. Leave room for that, and catch whatever still goes over.
+	AudioServer.add_bus(1)
+	AudioServer.set_bus_name(1, "Game")
+	AudioServer.set_bus_volume_db(1, -6.0)
+	var limit := AudioEffectHardLimiter.new()
+	limit.ceiling_db = -1.0
+	AudioServer.add_bus_effect(0, limit)
 	for n in ["swing1", "swing2", "swing3", "axe", "hit1", "hit2", "hit3", "crit", "die", "jump", "jump2", "land", "step", "dodge", "perfect", "slam",
 			"hurt", "warn", "raise", "notice", "breach", "wisp", "dash", "drink"]:
 		streams[n] = Art.sound("res://sound/%s.wav" % n)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
+		p.bus = "Game"
 		add_child(p)
 		pool.append(p)
 
@@ -29,6 +37,7 @@ func play(n: String, db := -6.0, pitch := 1.0) -> void:
 
 func music() -> void:
 	bed = AudioStreamPlayer.new()
+	bed.bus = "Game"
 	var s: AudioStreamOggVorbis = Art.song("res://sound/music.ogg")
 	s.loop = true
 	bed.stream = s
