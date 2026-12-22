@@ -1,7 +1,8 @@
 extends Node2D
 ## Runs the room: the clock (hit stop, slow motion), the camera, who hits whom, and the hour that repeats.
 
-const VIEW := Vector2(26.6667, 15.0)
+const VIEW := Vector2(26.6667, 15.0)  ## the view the room is composed for, in cells
+const WIDEST := 2560.0 / 1080.0       ## the widest window the painting still fills
 const FEET := 0.70              ## the floor sits this far down the screen; the scenery is composed around it
 const C := Art.CELL
 const SUN_AT := Vector2(16.2, 6.11)   ## the hole in the dead sun, in cells of its own layer
@@ -23,6 +24,7 @@ var mobs: Array[Mob] = []
 var pad := Pad.new()
 var bot: Bot
 
+var view := VIEW                ## what the window shows: always 15 high, and wider in a wide window
 var cam := Vector2.ZERO
 var cam_last := Vector2.ZERO
 var ground_y := 0.0
@@ -51,6 +53,8 @@ var film_dir := ""
 
 func _ready() -> void:
 	Pad.register()
+	_fit()
+	get_window().size_changed.connect(_fit)
 	rng.seed = 12
 	fx.rng.seed = 5
 	room.paint = hours.paint
@@ -309,6 +313,16 @@ func _spread() -> void:
 			m.step_x(-s * (0.0 if m.armoured() else 0.8))
 
 
+## A wide window shows more of the room instead of black bars.
+func _fit() -> void:
+	var win := get_window()
+	var shape := clampf(float(win.size.x) / maxf(win.size.y, 1.0), 16.0 / 9.0, WIDEST)
+	win.content_scale_size = Vector2i(roundi(1080.0 * shape), 1080)
+	view.x = win.content_scale_size.x / C
+	air.wide = view.x
+	mist.wide = view.x
+
+
 func _cam_goal() -> Vector2:
 	lead = lerpf(lead, hero.dir * 2.2 + clampf((hero.pos.x - hero.last.x) * 8.0, -1.6, 1.6), 0.045)
 	var y := ground_y
@@ -316,7 +330,7 @@ func _cam_goal() -> Vector2:
 		y = hero.pos.y
 	elif hero.pos.y < ground_y - 4.6:
 		y = hero.pos.y + 4.6
-	return Vector2(clampf(hero.pos.x + lead - VIEW.x * 0.5, 0.0, room.w - VIEW.x),
+	return Vector2(clampf(hero.pos.x + lead - view.x * 0.5, 0.0, room.w - view.x),
 		clampf(y - FEET * VIEW.y, 0.0, float(room.data.get("cam_bottom", room.h)) - VIEW.y))
 
 
@@ -355,7 +369,8 @@ func _process(delta: float) -> void:
 	for m in mobs:
 		m.place(alpha)
 	var at := cam_last.lerp(cam, alpha) + kick_at
-	room.scroll_to(at)
+	var past := (view.x - VIEW.x) * 0.5
+	room.scroll_to(at, past)
 	var here := -at * C
 	for n: Node2D in [actors, fx, fx.trail, shade, dial]:
 		n.position = here
@@ -366,7 +381,7 @@ func _process(delta: float) -> void:
 	mist.advance(delta, ground_y - at.y)
 	room.clear_view(Rect2(hero.position + here + Vector2(-34, -160), Vector2(68, 170)), delta)
 	room.animate(delta)
-	shafts.at = SUN_AT - at * Vector2(0.05, 0.04)
+	shafts.at = SUN_AT + Vector2(past * 0.95, 0) - at * Vector2(0.05, 0.04)
 	shafts.col = hours.mixed("ray")
 	shafts.advance(delta)
 	air.advance(delta, at)

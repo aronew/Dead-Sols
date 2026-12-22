@@ -15,13 +15,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOM = json.load(open(os.path.join(HERE, "../../game/rooms/noon_grave_01.json")))
 GRID = ROOM["grid"]
 W, H = len(GRID[0]), len(GRID)
-VIEW_W, VIEW_H = 1920 / 72, 15.0
+VIEW_W, VIEW_H = 1920 / 72, 15.0   # the view everything is composed for
+WIDEST = 2560 / 72                 # the widest window the painting still fills; wider ones get bars
 FEET = 0.70                        # the camera keeps the floor this far down the screen
 CAM_MAX = ROOM.get("cam_bottom", H) - VIEW_H
 
 
 def size(sx, sy):
     return VIEW_W + (W - VIEW_W) * sx, VIEW_H + (H - VIEW_H) * sy
+
+
+def extra(sx):
+    """Cells a layer is painted past each end of its composition. Slow layers need more, because they hardly scroll."""
+    return max(0.0, (WIDEST - VIEW_W) * (1 - sx) / 2)
 
 
 def line(name):
@@ -204,6 +210,42 @@ def front(K, w, h):
     # a few tall dead flowers rooted below the screen; thin stems, so nothing important hides behind them
     for i, (x, up, sc, fl) in enumerate(((17.2, 1.5, 1.0, 0), (18.5, 0.75, 0.82, 1), (19.4, 1.15, 0.9, 0), (43.4, 1.3, 1.0, 1), (44.6, 0.7, 0.85, 0), (71.4, 1.5, 1.0, 1), (72.6, 0.8, 0.85, 1))):
         K.prop("tall_" + "ab"[i % 2], x, g(x) + up - 7.6 * sc, sc, 0, bool(fl), "front", 0.7)
+
+
+def ends(K, name, w):
+    """Scenery past both ends, for wide windows. Drawn last, so the composed part never changes because of it."""
+    r = random.Random(41)
+    e = extra(LAYERS[name][1]) + 1.0
+    g = line(name)
+    if name == "far":
+        for x, step in ((-2.3, -1), (w + 2.1, 1)):
+            while -e - 1 < x < w + e + 1:
+                K.spire(x, g(x) - 1.6, r.uniform(5.0, 9.0), r.uniform(1.0, 2.0), r.uniform(2, 6))
+                x += step * r.uniform(1.0, 2.3)
+        b = g(w / 2) - 1.4
+        for k in (-1, 7):
+            K.arch(1.5 + k * 5.4, b, 4.6, 3.3 + 0.3 * math.sin(k), 0.5, 1.4, 0.32, "stoneD", 9)
+        K.put(im.box(-e, -1, 0.45, 1.5, b + 3.55, b + 4.0), "stone")
+        K.put(im.box(w + 1, w + e, 0.45, 1.5, b + 3.55, b + 4.0), "stone")
+    elif name == "mid":
+        for x, up, ww, to in ((-2.2, 7.4, 2.8, 3.0), (45.6, 4.6, 3.0, 40.6)):
+            K.block(x - ww / 2, x + ww / 2, 0.2, 2.2, g(x) - 1.5, g(x) + up, "stone", 0.0)
+            for z in range(1, int(up) + 1):
+                K.block(x - ww / 2 - 0.03, x + ww / 2 + 0.03, 0.15, 2.2, g(x) + z - 0.05, g(x) + z + 0.03, "stoneD", 0.0)
+            K.frieze(x - ww * 0.58, x + ww * 0.58, g(x) + up, 0.85, 0.0, 2.2, "stone", "stoneD", "brass")
+            K.cable((x, 0.4, g(x) + 4.0), (to, 0.4, g(to) + 4.6), 0.6, 0.035)
+    elif name == "near":
+        K.frieze(-e - 0.6, -0.05, 12.4, 1.4, 0.5, 2.0)
+        for z, rr, mat, y in ((g(3) + 1.5, 0.17, "copper", 1.9), (g(3) + 1.0, 0.11, "iron", 1.8)):
+            K.pipe([(-e - 0.6, z), (-1, z)], rr, mat, y=y)
+        for a, step in ((-1.0, -1.5), (w + 1, 1.5)):
+            for k in range(2):
+                x0, x1 = sorted((a + step * k, a + step * (k + 1)))
+                z = g((x0 + x1) / 2)
+                K.ring((x0 + x1) / 2, z + 0.42, 0.40, 0.55, 0.7, 1.0, "stoneD")
+                K.block(x0 - 0.09, x0 + 0.09, 0.68, 1.02, z - 0.6, z + 1.02, "stoneD", 0)
+                K.put(im.box(x0, x1, 0.6, 1.1, z + 0.99, z + 1.20), "stone")
+                K.put(im.box(x0, x1, 0.6, 1.1, z - 0.4, z - 0.16), "stoneD")
 
 
 # name: (builder, scroll x, scroll y, shear for visible floor tops)

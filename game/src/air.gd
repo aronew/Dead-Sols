@@ -17,6 +17,7 @@ class Petal:
 var petals: Array[Petal] = []
 var clock := 0.0
 var cam := Vector2.ZERO
+var wide := 26.6667      ## cells across the screen
 var rng := RandomNumberGenerator.new()
 
 
@@ -43,7 +44,7 @@ func advance(delta: float, at: Vector2) -> void:
 		var gust := 0.7 + 0.6 * sin(clock * 0.5 + q.p.x * 0.25)
 		q.p += Vector2(-1.15 * gust * q.depth, 0.55 * q.depth + 0.35 * sin(clock * q.rate + q.phase)) * delta
 		q.p -= move * q.depth
-		q.p.x = fposmod(q.p.x + 2.0, 31.0) - 2.0
+		q.p.x = fposmod(q.p.x + 2.0, wide + 4.3333) - 2.0
 		q.p.y = fposmod(q.p.y + 1.0, 17.0) - 1.0
 	queue_redraw()
 

@@ -40,6 +40,10 @@ t = time.time()
 K = kit.Kit(seed=sum(map(ord, a.layer)))
 K.shear = shear
 fn(K, w, h)
+ex = 0                    # output pixels painted past each end of the composition, for wide windows
+if slots is None:
+    room.ends(K, a.layer, w)
+    ex = math.ceil(room.extra(sx) * a.px)
 K.build(a.layer, shear)
 print(f"{a.layer}: {len(K.f)} faces, built in {time.time() - t:.1f}s", flush=True)
 if a.blend:
@@ -47,7 +51,7 @@ if a.blend:
     os.makedirs(os.path.dirname(a.blend), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend), compress=True)
 
-W, H = math.ceil(w * a.px), math.ceil(h * a.px)
+W, H = math.ceil(w * a.px) + 2 * ex, math.ceil(h * a.px)
 pad = 12   # output pixels of overlap so line widths and hatching meet cleanly
 out = f"{a.out}/{a.layer}"
 os.makedirs(out, exist_ok=True)
@@ -57,10 +61,10 @@ for ty in range(0, H, a.tile):
         tw, th = min(a.tile, W - tx), min(a.tile, H - ty)
         x0, y0, x1, y1 = tx - pad, ty - pad, tx + tw + pad, ty + th + pad
         im.setup_render((x1 - x0) * a.ss, (y1 - y0) * a.ss, a.px * a.ss,
-                        ((x0 + x1) / 2 / a.px, h - (y0 + y1) / 2 / a.px), threads=a.threads)
+                        (((x0 + x1) / 2 - ex) / a.px, h - (y0 + y1) / 2 / a.px), threads=a.threads)
         f = f"{out}/t_{len(tiles):03d}.exr"
         bpy.context.scene.render.filepath = os.path.abspath(f)
         bpy.ops.render.render(write_still=True)
         tiles.append(dict(file=f, x=tx, y=ty, w=tw, h=th))
-json.dump(dict(layer=a.layer, px=a.px, ss=a.ss, pad=pad, w=W, h=H, cells=[w, h], scroll=[sx, sy], tiles=tiles, props=K.props, slots=slots), open(f"{out}/layer.json", "w"))
+json.dump(dict(layer=a.layer, px=a.px, ss=a.ss, pad=pad, ex=ex, w=W, h=H, cells=[w, h], scroll=[sx, sy], tiles=tiles, props=K.props, slots=slots), open(f"{out}/layer.json", "w"))
 print(f"{a.layer}: {len(tiles)} tiles in {time.time() - t:.1f}s", flush=True)

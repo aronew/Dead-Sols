@@ -15,9 +15,9 @@ var ask := 0.0                  ## the prompt at the dial
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://src/veil.gdshader")
@@ -44,8 +44,9 @@ func _process(delta: float) -> void:
 	clear_shown = move_toward(clear_shown, 1.0 if game.mobs.is_empty() and game.clear_time > 50 and game.clear_time < 330 and not game.dial.near else 0.0, delta * 1.6)
 	ask = move_toward(ask, 1.0 if game.dial.near else 0.0, delta * 5.0)
 	var m := veil.material as ShaderMaterial
-	var c: Vector2 = (h.position + game.actors.position + Vector2(0, -80)) / Vector2(1920, 1080)
+	var c: Vector2 = (h.position + game.actors.position + Vector2(0, -80)) / size
 	m.set_shader_parameter("centre", c)
+	m.set_shader_parameter("shape", size.x / size.y)
 	m.set_shader_parameter("iris", iris * iris)
 	m.set_shader_parameter("hurt", game.hurt_flash)
 	m.set_shader_parameter("low", clampf(1.0 - h.hp / 35.0, 0.0, 1.0) * (0.5 + 0.2 * sin(Time.get_ticks_msec() * 0.006)))
@@ -101,24 +102,26 @@ func _draw() -> void:
 	var title: String = "Hour " + ROMAN[mini(game.hour, 12)]
 	var tw := Art.title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 	var plate := maxf(tw, left * 26.0) + 44.0
-	_slab(1852 - plate - 16, 40, plate, 44.0 + (34.0 if left > 0 else 0.0), Art.INK)
-	_text(Art.title_font, Vector2(1832 - tw, 74), title, 34, Art.CREAM, false, 0)
+	var edge := size.x - 68.0
+	_slab(edge - plate - 16, 40, plate, 44.0 + (34.0 if left > 0 else 0.0), Art.INK)
+	_text(Art.title_font, Vector2(edge - 20 - tw, 74), title, 34, Art.CREAM, false, 0)
 	for i in left:
-		var p := Vector2(1821 - i * 26, 98)
+		var p := Vector2(edge - 31 - i * 26, 98)
 		var d := PackedVector2Array([p + Vector2(0, -9), p + Vector2(7, 0), p + Vector2(0, 9), p + Vector2(-7, 0)])
 		draw_colored_polygon(d, Color("d8506a"))
 		d.append(d[0])
 		draw_polyline(d, Art.INK, 3.5, true)
+	var half := size.x * 0.5
 	if intro > 0.0:
 		var e := ease(intro, 0.4)
-		_text(Art.title_font, Vector2(1190, 330 - 16 * (1.0 - e)), "Dead Sols", 150, Color(Art.CREAM, e), true, 26)
-		_text(Art.ui_font, Vector2(1190, 384 - 16 * (1.0 - e)), "the sun stopped at noon", 38, Color(Art.CREAM, e), true, 12)
+		_text(Art.title_font, Vector2(half + 230, 330 - 16 * (1.0 - e)), "Dead Sols", 150, Color(Art.CREAM, e), true, 26)
+		_text(Art.ui_font, Vector2(half + 230, 384 - 16 * (1.0 - e)), "the sun stopped at noon", 38, Color(Art.CREAM, e), true, 12)
 		var rows: Array = {
 			"keys": [["A  D", "run"], ["Space", "jump, twice"], ["J", "strike"], ["K", "dodge through"], ["S + J", "slam, in the air"], ["F", "drink"]],
 			"pad": [["Stick", "run"], ["A", "jump, twice"], ["X", "strike"], ["B", "dodge through"], ["Down + X", "slam, in the air"], ["LB", "drink"]],
 			"touch": [],
 		}[Pad.holding]
-		var bx := 200.0
+		var bx := half - 760.0
 		for r: Array in rows:
 			_text(Art.ui_bold, Vector2(bx, 1010), r[0], 32, Color(Art.GOLD, e))
 			var w := Art.ui_bold.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
@@ -126,8 +129,8 @@ func _draw() -> void:
 			bx += w + 14 + Art.ui_font.get_string_size(r[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 52
 	if clear_shown > 0.0:
 		var e := ease(clear_shown, 0.4)
-		_text(Art.title_font, Vector2(960, 300), "The hour is yours", 86, Color(Art.CREAM, e), true, 22)
-		_text(Art.ui_font, Vector2(960, 350), "the great dial is awake, to the east", 34, Color(Art.CREAM, e), true, 12)
+		_text(Art.title_font, Vector2(half, 300), "The hour is yours", 86, Color(Art.CREAM, e), true, 22)
+		_text(Art.ui_font, Vector2(half, 350), "the great dial is awake, to the east", 34, Color(Art.CREAM, e), true, 12)
 	if ask > 0.0:
 		var key: String = {"keys": "E", "pad": "Y", "touch": "Turn"}[Pad.holding]
 		var what := "turn back the hour"
@@ -135,10 +138,10 @@ func _draw() -> void:
 		var ww := Art.ui_font.get_string_size(what, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 		var full_w := kw + ww + 58.0
 		var mid: Vector2 = h.position + game.actors.position + Vector2(0, -262 + 14 * (1.0 - ask) + 3.0 * sin(Time.get_ticks_msec() * 0.004))
-		var left_x := clampf(mid.x - full_w * 0.5, 40.0, 1880.0 - full_w)
+		var left_x := clampf(mid.x - full_w * 0.5, 40.0, size.x - 40.0 - full_w)
 		_slab(left_x - 14, mid.y - 34, full_w, 68, Color(Art.INK, ask))
 		_slab(left_x + 14, mid.y - 23, kw, 46, Color(Art.GOLD, ask))
 		_text(Art.ui_bold, Vector2(left_x + 24 + kw * 0.5, mid.y + 12), key, 34, Color(Art.INK, ask), true, 0)
 		_text(Art.ui_font, Vector2(left_x + kw + 42, mid.y + 11), what, 34, Color(Art.CREAM, ask), false, 0)
 	if h.state == Hero.S.DEAD and game.ending < 130:
-		_text(Art.title_font, Vector2(960, 320), "The day ends", 110, Color(Art.CREAM, clampf((130 - game.ending) / 30.0, 0, 1)), true, 24)
+		_text(Art.title_font, Vector2(half, 320), "The day ends", 110, Color(Art.CREAM, clampf((130 - game.ending) / 30.0, 0, 1)), true, 24)

@@ -26,7 +26,7 @@ def hexc(h):
 
 SKY = [(0.00, "#2F7F88"), (0.22, "#5BAFA6"), (0.45, "#A9D8BC"), (0.64, "#E6ECC6"), (0.80, "#FBE3B0"), (1.00, "#F4C498")]
 ORDER = ["sky", "sun", "far", "mid", "near", "play", "front"]
-VIEW = (1920, 1080)
+VIEW, WIDEST = (1920, 1080), 2560      # the composed view, and the widest window the painting fills
 
 # fog: how far towards the sky colour; mist: extra at the bottom; w*: half line widths at 72 px per cell
 LOOK = dict(
@@ -57,7 +57,7 @@ def ink_tile(job):
         o["hatch"] = dict(o["hatch"], spacing=o["hatch"]["spacing"] * k)
     for q in ("fog", "mist"):
         o.pop(q)
-    r = ink.ink(p, ss, ink_rgb=(0x12, 0x0F, 0x20), origin=((t["x"] - pad) * ss, (t["y"] - pad) * ss), noise=0.35,
+    r = ink.ink(p, ss, ink_rgb=(0x12, 0x0F, 0x20), origin=((t["x"] - meta.get("ex", 0) - pad) * ss, (t["y"] - pad) * ss), noise=0.35,
                 noise_cell=34 * k, depth_jump=0.09, **o)
     r = r[pad:pad + t["h"], pad:pad + t["w"]]
     return (np.clip(r, 0, 1) * 65535).astype(np.uint16)
@@ -159,11 +159,12 @@ def ground_fade(rgb, meta, room):
     return rgb * (1 - k) + hexc("#0F0C1B") * k
 
 
-def sky_image(w, h, sun_xy, sun_r):
-    """Hard-edged halo bands instead of a soft glow: reads as printed ink, not as a filter."""
+def sky_image(w, h, sun_xy, sun_r, x0=0):
+    """Hard-edged halo bands instead of a soft glow: reads as printed ink, not as a filter. x0: where the picture starts."""
     v = np.linspace(0, 1, h, dtype=np.float32)
     img = np.repeat(gradient(SKY, v)[:, None], w, 1)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    xx += x0
     d = np.hypot(xx - sun_xy[0], yy - sun_xy[1]) / sun_r
     warm = hexc("#FFF4D4")
     for r, k in ((2.35, 0.10), (1.92, 0.12), (1.55, 0.15), (1.26, 0.20)):
@@ -171,8 +172,8 @@ def sky_image(w, h, sun_xy, sun_r):
         img = img * (1 - e * k) + warm * e * k
     # flat cloud banks
     for i, (cy, amp, col, k, sd) in enumerate(((0.52, 26, "#FFF6DC", 0.45, 2), (0.66, 34, "#FFF1CF", 0.50, 5), (0.80, 40, "#FFE9C0", 0.55, 9))):
-        n = ink.value_noise(1, w, 170, sd, 3)[0] * 2 - 1
-        puff = np.abs(np.sin(np.arange(w) / (38.0 + 9 * i) + n * 5)) ** 0.7
+        n = ink.value_noise(1, w, 170, sd, 3, origin=(x0, 0))[0] * 2 - 1
+        puff = np.abs(np.sin(xx[0] / (38.0 + 9 * i) + n * 5)) ** 0.7
         top = cy * h - n * amp * 1.6 - puff * amp * 0.55
         e = np.clip((yy - top[None]) / 1.2, 0, 1)
         fade = np.clip(1 - (yy - top[None]) / (h * 0.16), 0, 1)
@@ -198,9 +199,9 @@ def main():
         if name == "sky":
             m = json.load(open(f"{a.raw}/sun/layer.json"))
             k = m["px"] / 72
-            w, h = int(VIEW[0] * k), int(VIEW[1] * k)
-            img = sky_image(w, h, (w * 0.56 * m["cells"][0] / (VIEW[0] / 72), m["h"] * 0.40), 6.3 * m["px"])
-            meta = dict(px=m["px"], w=w, h=h, scroll=[0, 0])
+            w, h, ex = int(WIDEST * k), int(VIEW[1] * k), int((WIDEST - VIEW[0]) / 2 * k)
+            img = sky_image(w, h, (VIEW[0] * k * 0.56 * m["cells"][0] / (VIEW[0] / 72), m["h"] * 0.40), 6.3 * m["px"], -ex)
+            meta = dict(px=m["px"], w=w, h=h, ex=ex, scroll=[0, 0])
         else:
             img, meta = stitch(a.raw, name, a.workers)
             img = grade(name, img, meta, room)
@@ -213,14 +214,15 @@ def main():
         im = np.dstack([np.where(al > 0, im[..., :3], (np.clip(blur, 0, 1) * 255).astype(np.uint8)), al])
         parts = []
         H, W = im.shape[:2]
-        for y in range(0, H, a.chunk):
-            for x in range(0, W, a.chunk):
-                c = im[y:y + a.chunk, x:x + a.chunk]
+        step = max(a.chunk, W) if name == "sky" else a.chunk
+        for y in range(0, H, step):
+            for x in range(0, W, step):
+                c = im[y:y + step, x:x + step]
                 if not c[..., 3].any():
                     continue
                 fn = f"{name}_{len(parts):02d}.png"
                 cv2.imwrite(f"{a.out}/{fn}", cv2.cvtColor(c, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_PNG_COMPRESSION, 6])
-                parts.append(dict(file=fn, x=x, y=y))
+                parts.append(dict(file=fn, x=x - meta.get("ex", 0), y=y))
         index[name] = dict(px=meta["px"], w=W, h=H, scroll=meta["scroll"], parts=parts)
         json.dump(index, open(idx_path, "w"), indent=1)
         print(name, f"{W}x{H}", len(parts), "parts", flush=True)

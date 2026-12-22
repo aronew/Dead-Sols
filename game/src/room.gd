@@ -132,9 +132,10 @@ func stir(at: Vector2, force: float, reach := 1.1) -> void:
 			p.bend_v += force * (1.0 - absf(d.x) / reach) * (3.0 if p.kind == "tuft" else 2.0)
 
 
-func scroll_to(cam: Vector2) -> void:
+## `past`: how far a wide window reaches beyond the composed view on each side. It keeps every layer centred on its composition.
+func scroll_to(cam: Vector2, past := 0.0) -> void:
 	for n: String in layers:
-		(layers[n] as Node2D).position = -cam * scroll[n] * CELL
+		(layers[n] as Node2D).position = (Vector2(past * (1.0 - scroll[n].x), 0) - cam * scroll[n]) * CELL
 	over.position = -cam * CELL
 
 

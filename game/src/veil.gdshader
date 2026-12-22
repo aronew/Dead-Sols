@@ -1,20 +1,36 @@
 shader_type canvas_item;
-// Full-screen frame: a hard-edged eclipse for transitions, a crimson rim when hurt, a faint ink frame always.
+// Full-screen effects, all hard-edged: an eclipse that opens and closes around the hero, and crimson teeth
+// around the screen when the hero is hurt. The teeth are redrawn every few frames, like drawn animation.
 uniform vec2 centre = vec2(0.5);
 uniform float iris = 1.0;
+uniform float shape = 1.7778;      // width of the window over its height
 uniform float hurt = 0.0;
 uniform float low = 0.0;
 
+const vec3 INK = vec3(0.071, 0.059, 0.125);
+const vec3 GOLD = vec3(1.0, 0.710, 0.180);
+const vec3 RED = vec3(1.0, 0.231, 0.306);
+
+float chance(float n) {
+	return fract(sin(n * 91.7 + 4.1) * 43758.55);
+}
+
 void fragment() {
-	vec2 p = (UV - centre) * vec2(1.7778, 1.0);
-	float r = iris * 2.4;
-	float shut = 1.0 - smoothstep(r - 0.002, r + 0.002, length(p));
-	vec2 q = (UV - 0.5) * 2.0;
-	float rim = pow(clamp(length(q * vec2(0.86, 0.92)) - 0.42, 0.0, 1.0), 1.8);
-	float red = clamp(rim * (hurt * 1.6 + low * 0.7), 0.0, 0.85);
-	float frame = smoothstep(0.80, 1.55, length(q)) * 0.30;
-	vec3 ink = vec3(0.059, 0.047, 0.106);
-	vec3 col = mix(ink, vec3(1.0, 0.23, 0.31), clamp(red * 3.0, 0.0, 1.0));
-	float a = max(red, frame);
-	COLOR = vec4(mix(ink, col, shut), max(a, 1.0 - shut));
+	float px = fwidth(UV.y);
+	// teeth: how deep the frame reaches in from the edge at this angle
+	vec2 q = (UV - 0.5) * vec2(shape, 1.0);
+	float turn = (atan(q.y, q.x) / TAU + 0.5) * 60.0;
+	float tooth = 1.0 - abs(fract(turn) - 0.5) * 2.0;
+	float drawing = floor(hurt * 8.0) + floor(TIME * 7.0) * step(hurt, 0.001);
+	float deep = (0.10 * floor(hurt * 8.0) / 8.0 + 0.030 * low) * (0.13 + tooth * (0.42 + 0.70 * chance(floor(turn) + drawing * 61.0)));
+	float edge = min(min(UV.x, 1.0 - UV.x) * shape, min(UV.y, 1.0 - UV.y));
+	float on = step(0.002, deep);
+	vec4 col = vec4(INK, on * (1.0 - smoothstep(-px, px, edge - deep - 0.0045)));
+	col.rgb = mix(col.rgb, RED, on * (1.0 - smoothstep(-px, px, edge - deep)));
+	// eclipse
+	float r = iris * 1.35 * shape;
+	float d = length((UV - centre) * vec2(shape, 1.0));
+	float shut = smoothstep(-px, px, d - r);
+	float rim = shut * (1.0 - smoothstep(-px, px, d - r - 0.007)) * step(0.004, iris);
+	COLOR = mix(col, vec4(mix(INK, GOLD, rim), 1.0), shut);
 }
