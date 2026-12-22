@@ -1,0 +1,621 @@
+class_name Hero
+extends Body
+## The Gnomon. Speeds and timings come from the roguevania kit, converted from 30 Hz steps to 60 Hz ticks.
+## Rule for everything here: the player's last press always wins as early as it can without breaking the drawing.
+
+enum S { MOVE, ATTACK, DODGE, SLAM, SLAM_LAND, MANTLE, HURT, HEAL, DEAD }
+
+const RUN := 0.0743             # per tick; with friction this settles at 9.86 cells per second
+const RAMP := 0.078
+const RAMP_START := 0.35        # first step already moves you
+const JUMP := 0.274             # held: 2.33 cells. tapped: 1.4
+const JUMP_HOLD := 0.018
+const HOLD_TICKS := 6
+const AIR_JUMP := 0.34          # 4.4 cells in total
+const COYOTE := 8               # a jump still works for 7 ticks after the ground is gone
+const JUMP_BUFFER := 9          # a jump pressed up to 7 ticks before landing still counts
+const ATTACK_BUFFER := 13
+const DODGE_BUFFER := 18
+const DODGE_TICKS := 24
+const DODGE_WAIT := 22
+const DODGE_PUSH := 0.1066
+const PERFECT := 15             # a hit dodged in the first quarter second counts as perfect
+const HEAL_TICKS := 40
+
+## hit: tick the blade lands. next: earliest tick for the next swing. free: earliest tick you can walk away.
+const SWINGS := {
+	"atk1": {hit = 6, next = 11, free = 16, power = 25.0, reach = Rect2(-0.3, -2.7, 3.0, 2.8), lunge = 0.20, stop = 3, kick = 0.10},
+	"atk2": {hit = 6, next = 11, free = 16, power = 30.0, reach = Rect2(-0.3, -2.9, 3.0, 3.0), lunge = 0.20, stop = 3, kick = 0.12},
+	"atk3": {hit = 14, next = 29, free = 27, power = 40.0, reach = Rect2(-0.6, -3.1, 3.6, 3.2), lunge = 0.44, stop = 6, kick = 0.26},
+	"air_atk": {hit = 6, next = 12, free = 14, power = 28.0, reach = Rect2(-0.5, -2.8, 3.1, 3.2), lunge = 0.0, stop = 3, kick = 0.10},
+}
+
+var game: Node
+var pad: Pad
+var sprite := InkSprite.new()
+var scarf := Scarf.new()
+
+var state := S.MOVE
+var st := 0                     ## ticks in this state
+var dir := 1.0
+var ramp := 0.0
+var coyote := 0
+var jump_buf := 0
+var attack_buf := 0
+var dodge_buf := 0
+var dodge_wait := 0
+var air_jumps := 1
+var air_swings := 0
+var hold := 0
+var swing := ""
+var swing_hits := {}
+var combo := 0
+var combo_left := 0
+var edge := 0                   ## ticks left of the perfect-dodge bonus
+var safe := 0                   ## ticks of mercy after being hurt
+var hp := 100.0
+var hp_max := 100.0
+var hp_shown := 100.0
+var flasks := 2
+var mantle_from := Vector2.ZERO
+var mantle_to := Vector2.ZERO
+var slam_from := 0.0
+var air_time := 0
+var step_index := -1
+
+
+func _init() -> void:
+	half = 0.34
+	tall = 1.85
+
+
+func _ready() -> void:
+	add_child(scarf)
+	add_child(sprite)
+	sprite.setup("hero")
+
+
+func spawn(at: Vector2) -> void:
+	pos = at
+	last = at
+	vel = Vector2.ZERO
+	bump = Vector2.ZERO
+	grounded = true
+	fall_from = at.y
+	hp = hp_max
+	hp_shown = hp
+	flasks = 2
+	safe = 0
+	edge = 0
+	dir = 1.0
+	jump_buf = 0                 # nothing pressed in the last life carries into this one
+	attack_buf = 0
+	dodge_buf = 0
+	dodge_wait = 0
+	coyote = 0
+	hold = 0
+	combo = 0
+	combo_left = 0
+	ramp = 0.0
+	_go(S.MOVE)
+	sprite.play("idle", true)
+	scarf.reset(pos + Vector2(0, -1.45))
+
+
+func _go(s: S) -> void:
+	state = s
+	st = 0
+
+
+func floor_gap() -> float:
+	return room.floor_below(pos.x, pos.y) - pos.y
+
+
+func invulnerable() -> bool:
+	return state == S.DODGE or state == S.DEAD or safe > 0
+
+
+# ------------------------------------------------------------------ one tick
+func tick() -> void:
+	_remember()
+	st += 1
+	match state:
+		S.MOVE: _move()
+		S.ATTACK: _attack()
+		S.DODGE: _dodge()
+		S.SLAM: _slam()
+		S.SLAM_LAND: _slam_land()
+		S.MANTLE: _mantle()
+		S.HURT: _hurt()
+		S.HEAL: _heal()
+		S.DEAD: physics()
+	air_time = 0 if grounded else air_time + 1
+	if grounded:
+		coyote = COYOTE
+		air_jumps = 1
+		air_swings = 0
+	_animate()
+	sprite.flip = dir < 0.0
+	sprite.tick()
+	scarf.tick(pos, pos + sprite.anchor("neck", Vector2(0, -1.45)), dir, pos - last)
+	hp_shown = lerpf(hp_shown, hp, 0.06)
+
+
+func _remember() -> void:
+	jump_buf = JUMP_BUFFER if pad.jump else maxi(jump_buf - 1, 0)
+	attack_buf = ATTACK_BUFFER if pad.attack else maxi(attack_buf - 1, 0)
+	dodge_buf = DODGE_BUFFER if pad.dodge else maxi(dodge_buf - 1, 0)
+	dodge_wait = maxi(dodge_wait - 1, 0)
+	coyote = maxi(coyote - 1, 0)
+	safe = maxi(safe - 1, 0)
+	edge = maxi(edge - 1, 0)
+	if combo_left > 0:
+		combo_left -= 1
+		if combo_left == 0:
+			combo = 0
+
+
+## While time is stopped the buttons still count, so nothing pressed during a hit is lost.
+func remember_only() -> void:
+	if pad.jump:
+		jump_buf = JUMP_BUFFER
+	if pad.attack:
+		attack_buf = ATTACK_BUFFER
+	if pad.dodge:
+		dodge_buf = DODGE_BUFFER
+
+
+func _run(control := 1.0) -> void:
+	if pad.x != 0.0:
+		if signf(pad.x) != dir:
+			ramp = 0.0
+			dir = signf(pad.x)
+		ramp = maxf(ramp, RAMP_START)
+		ramp += (1.0 - ramp) * RAMP
+		vel.x += RUN * ramp * pad.x * control
+	else:
+		ramp = 0.0
+
+
+func _move() -> void:
+	if _try_dodge() or _try_heal() or _try_attack():
+		return
+	_try_jump()
+	if hold > 0:
+		if pad.jump_held:
+			vel.y -= JUMP_HOLD
+			hold -= 1
+		else:
+			hold = 0
+	physics()
+	_landing()
+	_run()
+	if wall != 0 and _try_mantle():
+		return
+
+
+func _landing() -> void:
+	if landed <= 0.0:
+		return
+	hold = 0
+	if landed > 0.4:
+		var f := clampf(landed, 0.0, 9.0)
+		game.fx.land_dust(pos, f)
+		sprite.squash = Vector2(1.10 + f * 0.012, 0.90 - f * 0.012)
+		Sfx.play("land", -9.0 + f * 0.9)
+		game.room.stir(pos, dir * 0.4)
+		if state == S.MOVE:
+			sprite.play("land", true)
+		if f > 5.0:
+			game.kick(Vector2(0, 0.10))
+
+
+func _try_jump() -> bool:
+	if jump_buf <= 0:
+		return false
+	if grounded and pad.y > 0.5:
+		var cy := int(roundf(pos.y))
+		var on_wood := false
+		for cx in range(int(floorf(pos.x - half + 0.01)), int(floorf(pos.x + half - 0.01)) + 1):
+			if room.solid(cx, cy):
+				on_wood = false
+				break
+			on_wood = on_wood or room.one_way(cx, cy)
+		if on_wood:
+			jump_buf = 0
+			drop_y = float(cy)
+			grounded = false
+			coyote = 0
+			vel.y = 0.06
+			sprite.play("fall", true)
+			return true
+	if grounded or coyote > 0:
+		vel.y = -JUMP
+		hold = HOLD_TICKS
+		game.fx.dust(pos, -pad.x, 3, 0.13)
+		sprite.play("jump", true)
+		Sfx.play("jump", -10.0)
+	elif air_jumps > 0:
+		air_jumps -= 1
+		vel.y = -AIR_JUMP
+		bump.y = 0.0
+		hold = 0
+		game.fx.ring(pos + Vector2(0, -0.1), 0.95, Art.CREAM, 0.30, 14)
+		sprite.play("flip", true)
+		Sfx.play("jump2", -8.0)
+	else:
+		return false
+	jump_buf = 0
+	coyote = 0
+	grounded = false
+	drop_y = -99.0
+	sprite.squash = Vector2(0.88, 1.14)
+	if state != S.MOVE:
+		_go(S.MOVE)
+	return true
+
+
+# ------------------------------------------------------------------ mantle: ledges pull you up on their own
+func _try_mantle() -> bool:
+	if pad.x == 0.0 or signf(pad.x) != float(wall) or vel.y < -0.16:
+		return false
+	var cx := int(floorf(pos.x + (half + 0.1) * wall))
+	var top := -1
+	for cy in range(int(floorf(pos.y - 0.02)), int(floorf(pos.y - 1.75)) - 1, -1):
+		if room.solid(cx, cy):
+			top = cy
+	if top < 0:
+		return false
+	var rise := pos.y - float(top)
+	var limit := 1.05 if grounded else 1.75
+	if rise > limit or rise < 0.02:
+		return false
+	for k in range(1, 3):
+		if room.solid(cx, top - k) or room.solid(int(floorf(pos.x)), top - k):
+			return false
+	mantle_from = pos
+	mantle_to = Vector2(float(cx) + (half + 0.06 if wall > 0 else 1.0 - half - 0.06), float(top))
+	vel = Vector2.ZERO
+	bump = Vector2.ZERO
+	_go(S.MANTLE)
+	sprite.play("mantle", true)
+	Sfx.play("step", -8.0)
+	return true
+
+
+func _mantle() -> void:
+	var n := 7 if mantle_from.y - mantle_to.y < 1.1 else 10
+	var u := clampf(float(st) / n, 0.0, 1.0)
+	pos.y = lerpf(mantle_from.y, mantle_to.y, ease(minf(u * 1.5, 1.0), 0.45))
+	pos.x = lerpf(mantle_from.x, mantle_to.x, clampf(u * 1.9 - 0.9, 0.0, 1.0))
+	if st >= n:
+		pos = mantle_to
+		grounded = true
+		fall_from = pos.y
+		game.fx.dust(pos, -dir, 2, 0.11)
+		ramp = 0.6
+		vel.x = dir * 0.05
+		_go(S.MOVE)
+
+
+# ------------------------------------------------------------------ sword
+func _try_attack() -> bool:
+	if attack_buf <= 0:
+		return false
+	if not grounded and pad.y > 0.5 and room.floor_below(pos.x, pos.y) - pos.y > 1.2:
+		attack_buf = 0
+		_go(S.SLAM)
+		slam_from = pos.y
+		vel.y = -0.10
+		vel.x *= 0.3
+		hold = 0
+		sprite.play("slam_fall", true)
+		Sfx.play("swing3", -7.0, 0.8)
+		return true
+	attack_buf = 0
+	if pad.x != 0.0:
+		dir = signf(pad.x)
+	if grounded:
+		swing = ["atk1", "atk2", "atk3"][combo]
+	else:
+		swing = "air_atk"
+		if air_swings < 3:
+			vel.y *= 0.25
+		air_swings += 1
+	swing_hits = {}
+	hold = 0
+	_go(S.ATTACK)
+	sprite.play(swing, true)
+	return true
+
+
+func _attack() -> void:
+	var a: Dictionary = SWINGS[swing]
+	if _try_dodge():
+		return
+	if st > a.hit + 2 and jump_buf > 0 and (grounded or air_jumps > 0) and _try_jump():
+		return
+	if st == a.hit - 2 and grounded:
+		_lunge(a.lunge)
+	if st == a.hit:
+		_swing_fx()
+	if st >= a.hit and st < a.hit + 3:
+		var r: Rect2 = a.reach
+		if dir < 0.0:
+			r.position.x = -r.position.x - r.size.x
+		r.position += pos
+		var power: float = a.power
+		var crit := edge > 0
+		if crit:
+			power *= 2.0
+		var n: int = game.strike(r, power, dir, a.kick, swing_hits, crit, swing == "atk3")
+		if n > 0:
+			game.freeze(a.stop + (4 if crit else 0))
+			edge = 0
+			if not grounded:
+				vel.y = minf(vel.y, -0.05)
+	var float_ := 0.35 if (not grounded and air_swings <= 3 and st < 14) else 1.0
+	physics(float_)
+	if not grounded:
+		_run(0.85)
+	if landed > 0.0 and swing == "air_atk":
+		_landing()
+		if st > a.hit:
+			_go(S.MOVE)
+			return
+	if attack_buf > 0 and st >= a.next:
+		_advance()
+		_try_attack()
+		return
+	if st >= a.free and (pad.x != 0.0 or not grounded):
+		_advance()
+		_go(S.MOVE)
+		return
+	if sprite.finished():
+		_advance()
+		_go(S.MOVE)
+
+
+func _advance() -> void:
+	if swing in ["atk1", "atk2"]:
+		combo = 1 if swing == "atk1" else 2
+		combo_left = 24
+	else:
+		combo = 0
+		combo_left = 0
+
+
+func _lunge(power: float) -> void:
+	var ahead: float = game.gap_ahead(pos, dir)
+	if ahead < 1.5:
+		power *= clampf((ahead - 0.55), 0.0, 1.0)
+	elif pad.x == dir:
+		power *= 1.5
+	if not room.solid(int(floorf(pos.x + dir * (half + 0.4))), int(floorf(pos.y + 0.5))) and not room.one_way(int(floorf(pos.x + dir * (half + 0.4))), int(floorf(pos.y + 0.5))):
+		power = 0.0
+	vel.x += power * dir
+
+
+func _swing_fx() -> void:
+	match swing:
+		"atk1":
+			game.fx.slash(self, dir, Vector2(0.15, -1.30), Vector2(2.45, 1.95), -140, 46, 0.46, 8.0)
+			Sfx.play("swing1", -6.0)
+		"atk2":
+			game.fx.slash(self, dir, Vector2(0.10, -1.35), Vector2(2.40, 1.55), 128, -62, 0.46, -8.0)
+			Sfx.play("swing2", -6.0)
+		"atk3":
+			game.fx.slash(self, dir, Vector2(0.20, -1.15), Vector2(2.75, 2.55), -165, 30, 0.58, 0.0, false, 12)
+			game.fx.dust(pos + Vector2(dir * 2.2, 0), dir, 4, 0.16)
+			game.kick(Vector2(dir * 0.03, 0.09))
+			Sfx.play("swing3", -4.0)
+		"air_atk":
+			game.fx.slash(self, dir, Vector2(0.10, -1.35), Vector2(2.35, 2.05), -140, 62, 0.46, 6.0)
+			Sfx.play("swing1", -6.0, 1.08)
+	room.stir(pos + Vector2(dir * 1.4, 0), dir * 2.2, 1.9)
+
+
+# ------------------------------------------------------------------ dodge: always available, always safe
+func _try_dodge() -> bool:
+	if dodge_buf <= 0 or dodge_wait > 0 or state == S.DODGE:
+		return false
+	dodge_buf = 0
+	if pad.x != 0.0:
+		dir = signf(pad.x)
+	_go(S.DODGE)
+	vel.x = dir * 0.20
+	vel.y *= 0.2
+	bump = Vector2.ZERO
+	hold = 0
+	combo = 0
+	sprite.play("roll", true)
+	Sfx.play("dodge", -7.0)
+	if grounded:
+		game.fx.dust(pos, -dir, 4, 0.16)
+	return true
+
+
+func _dodge() -> void:
+	if st % 4 == 1:
+		game.fx.ghost(sprite, pos, Color("ffb52e") if edge > 0 else Color("5f74d6"))
+	if st > 9 and jump_buf > 0 and (grounded or coyote > 0 or air_jumps > 0):
+		dodge_wait = DODGE_WAIT
+		var keep := vel.x
+		if _try_jump():
+			vel.x = keep
+			ramp = 1.0
+			return
+	physics(0.55)
+	vel.x += DODGE_PUSH * dir * (1.0 if grounded else 0.8)
+	room.stir(pos, dir * 0.8)
+	if wall != 0 and _try_mantle():
+		dodge_wait = DODGE_WAIT
+		return
+	var crowded: bool = game.inside_mob(box()) and st < DODGE_TICKS + 8
+	if st >= DODGE_TICKS and not crowded:
+		vel.x *= 0.75
+		ramp = 0.8
+		dodge_wait = DODGE_WAIT
+		_go(S.MOVE)
+	elif st >= 16 and attack_buf > 0:
+		dodge_wait = DODGE_WAIT
+		_go(S.MOVE)
+		_try_attack()
+
+
+## Called when an enemy's hit passes through a dodge.
+func slipped() -> void:
+	if state == S.DODGE and st <= PERFECT and edge < 60:
+		edge = 75
+		game.slow(16, 0.30)
+		game.fx.rays(pos + Vector2(0, -1.0), 1.5)
+		Sfx.play("perfect", -5.0)
+
+
+# ------------------------------------------------------------------ slam: down + strike in the air
+func _slam() -> void:
+	if _try_dodge():
+		return
+	drop_y = pos.y + 3.0
+	if st > 5:
+		vel.y += 0.012
+	physics(1.6 if st > 5 else 0.1)
+	if st % 3 == 0 and st > 5:
+		game.fx.line(pos + Vector2(randf_range(-.4, .4), -1.6), pos + Vector2(randf_range(-.4, .4), -3.2), 8)
+	if grounded:
+		drop_y = -99.0
+		var fell := pos.y - slam_from
+		var big := fell >= 6.0
+		var r := 2.8 if big else 1.8
+		swing_hits = {}
+		var n: int = game.strike(Rect2(pos.x - r, pos.y - 1.8, r * 2.0, 2.2), 90.0 if big else 45.0, 0.0, 0.22, swing_hits, edge > 0, true)
+		edge = 0
+		game.fx.ring(pos, r * 1.15, Art.CREAM, 0.24, 18)
+		game.fx.land_dust(pos, 9.0)
+		game.kick(Vector2(0, 0.30 if big else 0.18))
+		game.freeze(7 if n > 0 else 3)
+		room.stir(pos, 1.6, 3.2)
+		room.stir(pos, -1.6, 3.2)
+		Sfx.play("slam", -1.0 if big else -4.0)
+		_go(S.SLAM_LAND)
+		sprite.play("slam_land", true)
+
+
+func _slam_land() -> void:
+	physics()
+	if _try_dodge():
+		return
+	if st > 7 and jump_buf > 0 and _try_jump():
+		return
+	if st > 10 and attack_buf > 0:
+		_try_attack()
+		return
+	if (st > 13 and pad.x != 0.0) or sprite.finished():
+		_go(S.MOVE)
+
+
+# ------------------------------------------------------------------ being hit, drinking, dying
+func hurt(power: float, from: float, at: Vector2) -> bool:
+	if invulnerable():
+		return false
+	hp -= power
+	safe = 42
+	dir = -from if from != 0.0 else dir
+	bump = Vector2(from * 0.20, -0.10)
+	vel = Vector2.ZERO
+	hold = 0
+	combo = 0
+	grounded = false
+	game.fx.star(at, 0.7)
+	game.fx.splat(pos + Vector2(0, -1.1), from, 8, Color("ff3b4e"))
+	game.freeze(8)
+	game.kick(Vector2(from * 0.16, 0.05))
+	game.hurt_flash = 1.0
+	Sfx.play("hurt", -3.0)
+	if hp <= 0.0:
+		hp = 0.0
+		_go(S.DEAD)
+		sprite.play("death", true)
+		game.hero_died()
+	else:
+		_go(S.HURT)
+		sprite.play("hurt", true)
+	return true
+
+
+func _hurt() -> void:
+	physics()
+	if st >= 8 and _try_dodge():
+		return
+	if st >= 15:
+		_go(S.MOVE)
+
+
+func _try_heal() -> bool:
+	if not pad.heal or flasks <= 0 or not grounded or hp >= hp_max:
+		return false
+	flasks -= 1
+	_go(S.HEAL)
+	vel.x = 0.0
+	sprite.play("idle", true)
+	Sfx.play("drink", -6.0)
+	return true
+
+
+func _heal() -> void:
+	physics()
+	if _try_dodge():
+		return
+	if st == 26:
+		hp = minf(hp + hp_max * 0.6, hp_max)
+		game.fx.rays(pos + Vector2(0, -1.1), 1.3)
+		Sfx.play("perfect", -12.0, 0.75)
+	if st >= HEAL_TICKS:
+		_go(S.MOVE)
+
+
+# ------------------------------------------------------------------ which drawing to show
+func _animate() -> void:
+	sprite.rate = 1.0
+	var blink := safe > 0 and state != S.DEAD and state != S.HURT and (safe / 3) % 2 == 0
+	sprite.modulate.a = 0.45 if blink else 1.0
+	if state == S.HEAL:
+		sprite.set_flash(Art.GOLD, 0.55 * sin(PI * float(st) / HEAL_TICKS))
+	elif edge > 0:
+		sprite.set_flash(Art.GOLD, 0.16 + 0.12 * sin(edge * 0.6))
+	else:
+		sprite.set_flash(Art.CREAM, 0.0)
+	if state != S.MOVE:
+		return
+	var n := sprite.clip.name
+	if grounded:
+		var speed := absf(pos.x - last.x) * 60.0 / 9.86
+		if pad.x != 0.0 and wall == 0:
+			if n not in ["run", "run_start"] or (n == "run_start" and sprite.finished()):
+				sprite.play("run" if n == "run_start" or n in ["roll", "land", "mantle"] else "run_start")
+			if sprite.clip.name == "run":
+				sprite.rate = clampf(speed * 1.28, 0.7, 1.4)
+				if sprite.index != step_index:
+					step_index = sprite.index
+					if step_index == 1 or step_index == 6:
+						Sfx.play("step", -17.0, randf_range(0.92, 1.1))
+						game.fx.puff(pos + Vector2(-dir * 0.1, -0.04), Vector2(-dir * 0.03, -0.012), 0.085, 12)
+						room.stir(pos, dir * 0.55, 0.8)
+		else:
+			if n == "run":
+				sprite.play("run_stop")
+			elif n in ["run_stop", "land"]:
+				if sprite.finished():
+					sprite.play("idle")
+			elif n != "idle":
+				sprite.play("idle")
+	else:
+		if n == "flip" and not sprite.finished():
+			return
+		if vel.y < -0.10:
+			if n not in ["jump", "flip"]:
+				sprite.play("jump")
+		elif vel.y < 0.08:
+			sprite.play("apex")
+		else:
+			sprite.play("fall")

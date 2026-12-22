@@ -1,0 +1,37 @@
+extends Node
+## Plays the synthesised sounds from a small pool of voices, with a little pitch drift so repeats never sound copied.
+
+const VOICES := 20
+var streams := {}
+var pool: Array[AudioStreamPlayer] = []
+var next := 0
+var bed: AudioStreamPlayer
+
+
+func _ready() -> void:
+	for n in ["swing1", "swing2", "swing3", "axe", "hit1", "hit2", "hit3", "crit", "die", "jump", "jump2", "land", "step", "dodge", "perfect", "slam",
+			"hurt", "warn", "raise", "notice", "breach", "wisp", "dash", "drink"]:
+		streams[n] = load("res://sound/%s.wav" % n)
+	for i in VOICES:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		pool.append(p)
+
+
+func play(n: String, db := -6.0, pitch := 1.0) -> void:
+	var p := pool[next]
+	next = (next + 1) % VOICES
+	p.stream = streams[n]
+	p.volume_db = db
+	p.pitch_scale = pitch * randf_range(0.96, 1.04)
+	p.play()
+
+
+func music() -> void:
+	bed = AudioStreamPlayer.new()
+	var s: AudioStreamOggVorbis = load("res://sound/music.ogg")
+	s.loop = true
+	bed.stream = s
+	bed.volume_db = -9.0
+	add_child(bed)
+	bed.play()

@@ -1,0 +1,211 @@
+"""Synthesises every sound in the game. No samples, no licences to track.
+
+  python3 tools/make_sounds.py            all sounds and the music bed
+  python3 tools/make_sounds.py hit1 warn  just these
+"""
+import os
+import sys
+
+import numpy as np
+import soundfile as sf
+from scipy.signal import butter, fftconvolve, lfilter, sosfilt
+
+SR = 44100
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../game/sound")
+rng = np.random.default_rng(7)
+T = lambda d: np.arange(int(d * SR)) / SR
+
+
+def noise(d):
+    return rng.standard_normal(int(d * SR))
+
+
+def band(x, lo, hi, order=2):
+    return sosfilt(butter(order, [lo, hi], "band", fs=SR, output="sos"), x)
+
+
+def low(x, f, order=2):
+    return sosfilt(butter(order, f, "low", fs=SR, output="sos"), x)
+
+
+def high(x, f, order=2):
+    return sosfilt(butter(order, f, "high", fs=SR, output="sos"), x)
+
+
+def env(n, a, d, p=1.0):
+    t = np.arange(n) / SR
+    return np.minimum(t / max(a, 1e-5), 1) * np.exp(-np.maximum(t - a, 0) / d) ** p
+
+
+def sweep(d, f0, f1, curve=1.0):
+    t = T(d)
+    f = f0 + (f1 - f0) * (t / d) ** curve
+    return np.sin(2 * np.pi * np.cumsum(f) / SR)
+
+
+def moving_band(x, f0, f1, q=2.2, curve=1.0):
+    """Noise through a sliding resonant band: the sound of something cutting the air."""
+    n, hop = len(x), 256
+    out, zi = np.zeros(n), np.zeros(2)
+    for i in range(0, n, hop):
+        f = f0 + (f1 - f0) * (i / n) ** curve
+        w = 2 * np.pi * min(f, SR * 0.45) / SR
+        al = np.sin(w) / (2 * q)
+        b, a = np.array([al, 0, -al]) / (1 + al), np.array([1, -2 * np.cos(w) / (1 + al), (1 - al) / (1 + al)])
+        out[i:i + hop], zi = lfilter(b, a, x[i:i + hop], zi=zi)
+    return out
+
+
+def bell(d, f, parts, decay):
+    t = T(d)
+    return sum(a * np.sin(2 * np.pi * f * r * t + p) * np.exp(-t / (decay * k)) for r, a, k, p in parts)
+
+
+STEEL = [(1, 1, 1, 0), (2.76, .7, .6, 1), (5.40, .5, .4, 2), (8.93, .35, .25, .5), (13.3, .2, .15, 1.2)]
+CHIME = [(1, 1, 1, 0), (2.0, .35, .7, .4), (3.01, .28, .5, 1), (4.2, .18, .35, 2), (6.8, .1, .2, 1)]
+
+
+def room(x, d=0.9, mix=0.16, tone=3800):
+    ir = low(noise(d) * np.exp(-T(d) / (d * 0.26)), tone)
+    ir /= np.sqrt(np.sum(ir ** 2))
+    wet = fftconvolve(x, ir)
+    y = np.zeros(len(wet))
+    y[:len(x)] = x
+    return y + wet * mix
+
+
+def pad(*xs):
+    n = max(len(x) for x in xs)
+    return sum(np.pad(x, (0, n - len(x))) for x in xs)
+
+
+def at(x, t):
+    return np.concatenate([np.zeros(int(t * SR)), x])
+
+
+def swing(d, f0, f1, ring, body):
+    x = moving_band(noise(d), f0, f1, 1.6, 0.6)
+    n = len(x)
+    e = np.sin(np.pi * np.minimum(np.arange(n) / n, 1) ** 0.55) ** 2
+    s = bell(d, ring, STEEL, 0.07) * 0.05 * env(n, 0.02, 0.10)
+    return x * e * 1.5 + s + low(noise(d), 260) * e * body
+
+
+def hit(weight, crack, tone):
+    d = 0.32
+    thud = sweep(d, 170 * tone, 46, 0.35) * env(int(d * SR), 0.001, 0.055 * weight)
+    c = band(noise(0.06), 900, 6500) * env(int(0.06 * SR), 0.0005, 0.010)
+    flesh = band(noise(0.12), 240, 1500) * env(int(0.12 * SR), 0.001, 0.026 * weight)
+    edge = bell(0.25, 1320 * tone, STEEL, 0.05) * 0.10
+    return pad(thud * 1.15, c * crack, flesh * 0.9, edge)
+
+
+SOUNDS = dict(
+    swing1=lambda: room(swing(0.20, 700, 3600, 1900, 0.5), 0.5, 0.08),
+    swing2=lambda: room(swing(0.20, 3300, 800, 1700, 0.5), 0.5, 0.08),
+    swing3=lambda: room(swing(0.30, 420, 2900, 1200, 1.1), 0.6, 0.12),
+    axe=lambda: room(pad(swing(0.34, 300, 1700, 640, 1.6), hit(1.5, 0.35, 0.7) * 0.8), 0.8, 0.16),
+    hit1=lambda: room(hit(1.0, 0.8, 1.0), 0.5, 0.10),
+    hit2=lambda: room(hit(1.0, 0.9, 1.16), 0.5, 0.10),
+    hit3=lambda: room(pad(hit(1.8, 1.0, 0.80), sweep(0.3, 90, 34) * env(int(.3 * SR), .001, .11) * 0.8), 0.7, 0.16),
+    crit=lambda: room(pad(hit(1.8, 1.2, 0.9), bell(0.7, 1568, CHIME, 0.20) * 0.35, bell(0.7, 2349, CHIME, 0.16) * 0.2), 0.9, 0.18),
+    die=lambda: room(pad(hit(2.2, 0.8, 0.7), at(moving_band(noise(0.55), 1500, 220, 2.0) * env(int(.55 * SR), .02, .16) * 1.6, 0.03),
+                         *[at(bell(0.18, f, STEEL, 0.03) * 0.13, t) for f, t in ((2100, .07), (2600, .13), (1850, .2), (3100, .27))]), 1.0, 0.2),
+    jump=lambda: moving_band(noise(0.14), 500, 1500, 1.4) * env(int(.14 * SR), .008, .04) * 1.4,
+    jump2=lambda: room(pad(moving_band(noise(0.20), 700, 2600, 1.8) * env(int(.2 * SR), .01, .06) * 1.4, bell(0.3, 880, CHIME, 0.06) * 0.16), 0.5, 0.1),
+    land=lambda: pad(low(noise(0.12), 420) * env(int(.12 * SR), .001, .026) * 2.6, band(noise(0.08), 1200, 4200) * env(int(.08 * SR), .002, .016) * 0.25),
+    step=lambda: pad(band(noise(0.07), 300, 1600) * env(int(.07 * SR), .001, .012) * 1.6, low(noise(0.07), 220) * env(int(.07 * SR), .001, .016) * 1.8),
+    dodge=lambda: room(moving_band(noise(0.32), 380, 1900, 1.1, 0.5) * np.sin(np.pi * (T(0.32) / 0.32) ** 0.45) ** 2 * 1.7, 0.5, 0.08),
+    perfect=lambda: room(pad(bell(1.1, 1174.7, CHIME, 0.32) * 0.5, at(bell(1.0, 1760, CHIME, 0.26) * 0.35, 0.05), sweep(0.5, 2600, 700) * env(int(.5 * SR), .001, .08) * 0.10), 1.4, 0.3),
+    slam=lambda: room(pad(sweep(0.6, 130, 28, 0.4) * env(int(.6 * SR), .001, .16) * 1.5, band(noise(0.3), 120, 2400) * env(int(.3 * SR), .001, .055) * 1.3, bell(0.5, 420, STEEL, 0.09) * 0.10), 1.1, 0.22),
+    hurt=lambda: room(pad(hit(1.6, 1.1, 0.85), sweep(0.35, 420, 120) * env(int(.35 * SR), .002, .09) * 0.5), 0.7, 0.14),
+    warn=lambda: room(pad(bell(0.5, 2217, STEEL, 0.10) * 0.45, bell(0.5, 3322, CHIME, 0.07) * 0.3), 0.8, 0.22),
+    raise_=lambda: room(moving_band(noise(0.5), 180, 900, 2.0) * np.sin(np.pi * T(0.5) / 0.5) ** 2 * 1.6, 0.6, 0.1),
+    notice=lambda: room(pad(bell(0.4, 330, STEEL, 0.07) * 0.5, at(bell(0.4, 247, STEEL, 0.09) * 0.5, 0.09)), 0.8, 0.2),
+    breach=lambda: room(pad(bell(2.4, 196, [(1, 1, 1, 0), (2.02, .8, .8, 1), (2.4, .6, .7, 2), (3.0, .5, .5, .3), (4.5, .35, .35, 1), (6.7, .2, .2, 2)], 0.75) * 0.6, hit(2.0, 1.2, 0.8)), 2.0, 0.3),
+    wisp=lambda: room(sweep(0.5, 520, 1240, 2.2) * np.sin(np.pi * T(0.5) / 0.5) ** 1.2 * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * T(0.5))) * 0.6, 0.7, 0.18),
+    dash=lambda: room(pad(moving_band(noise(0.35), 900, 3800, 3.0) * env(int(.35 * SR), .01, .10) * 1.6, sweep(0.35, 1300, 380) * env(int(.35 * SR), .004, .07) * 0.4), 0.6, 0.14),
+    drink=lambda: room(pad(*[at(sweep(0.09, 380 + 90 * k, 620 + 120 * k) * env(int(.09 * SR), .006, .025) * 0.6, 0.12 * k) for k in range(4)]), 0.6, 0.14),
+)
+
+
+def pluck(f, d, bright=0.5):
+    """Karplus-Strong string, damped: a dry thumb-piano colour."""
+    n = int(SR / f)
+    buf = low(rng.uniform(-1, 1, n * 4), 1200 + 5200 * bright)[-n:]
+    out = np.zeros(int(d * SR))
+    for i in range(0, len(out), n):
+        m = min(n, len(out) - i)
+        out[i:i + m] = buf[:m]
+        buf = 0.4985 * (buf + np.roll(buf, 1)) * 0.994
+    return out * np.minimum(np.arange(len(out)) / 60, 1)
+
+
+def music():
+    """A slow bed: low drone, a clock that is slightly tired, a few plucked notes in D dorian. Loops cleanly."""
+    beat = 60 / 72
+    bars, L = 16, 60 / 72 * 4 * 16
+    n = int(L * SR)
+    mix = np.zeros((n, 2))
+
+    def put(x, t, g=1.0, pan=0.0):
+        i = int(t * SR) % n
+        idx = (i + np.arange(len(x))) % n        # tails wrap round so the loop has no seam
+        np.add.at(mix[:, 0], idx, x * g * np.sqrt((1 - pan) / 2))
+        np.add.at(mix[:, 1], idx, x * g * np.sqrt((1 + pan) / 2))
+
+    N = lambda s: 146.83 * 2 ** (s / 12)          # D3
+    chords = [(-12, 0, 7, 10, 14), (-12, 0, 7, 9, 14), (-16, -4, 3, 8, 12), (-14, -2, 5, 9, 14)]
+    for k in range(8):
+        c = chords[k % 4]
+        d = beat * 8 + 3.0
+        t = T(d)
+        e = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.8
+        x = np.zeros((len(t), 2))
+        for q, s in enumerate(c):
+            for det in (-0.35, 0.0, 0.4):
+                f = N(s) * (1 + det * 0.004)
+                ph = rng.uniform(0, 6)
+                y = np.sin(2 * np.pi * f * t + ph) + 0.35 * np.sin(4 * np.pi * f * t + ph) + 0.14 * np.sin(6 * np.pi * f * t)
+                y *= (0.75 + 0.25 * np.sin(2 * np.pi * (0.07 + 0.03 * q) * t + ph))
+                x[:, 0] += y * (0.5 + 0.3 * det)
+                x[:, 1] += y * (0.5 - 0.3 * det)
+        for ch, pan in ((0, -1), (1, 1)):
+            put(x[:, ch] * e * 0.020, k * beat * 8, 1.4, pan * 0.999)
+    for b in range(bars * 4):                     # the clock
+        j = rng.uniform(-0.006, 0.006)
+        a = band(noise(0.05), 2300, 6800) * env(int(.05 * SR), .0004, .004)
+        w = bell(0.12, 1180 if b % 2 else 1480, STEEL, 0.012)
+        put(room(pad(a * 0.5, w * 0.12), 0.7, 0.3), b * beat + j, 0.085 if b % 4 else 0.14, 0.25 if b % 2 else -0.25)
+    tune = [(0, 14), (1.5, 12), (3, 9), (4, 7), (6.5, 5), (8, 7), (12, 0), (16, 14), (17.5, 17), (19, 16), (20, 12), (22.5, 9), (24, 10), (28, 5),
+            (32, 19), (33.5, 17), (35, 14), (36, 12), (38, 9), (40, 7), (43, 9), (44, 12), (48, 14), (50, 10), (52, 9), (54, 5), (56, 7), (60, 2)]
+    for t, s in tune:
+        x = room(pluck(N(s + 12), 2.4, 0.35), 2.2, 0.55, 2600)
+        put(x, t * beat, 0.16, 0.3 * np.sin(t))
+        put(x, t * beat + beat * 0.75, 0.045, -0.5 * np.sin(t))
+    wind = band(noise(L), 180, 900)
+    wind = wind * (0.5 + 0.5 * np.sin(2 * np.pi * np.arange(n) / n * 3 - 1)) ** 2
+    mix += np.stack([wind, np.roll(wind, 900)], 1) * 0.020
+    return np.tanh(mix / np.max(np.abs(mix)) * 1.3) * 0.72
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    want = sys.argv[1:]
+    for k, f in SOUNDS.items():
+        name = k.rstrip("_")
+        if want and name not in want:
+            continue
+        x = np.asarray(f())
+        x = np.tanh(x / np.max(np.abs(x)) * 1.6)
+        x = x / np.max(np.abs(x)) * 0.89
+        tail = int(0.02 * SR)
+        x[-tail:] *= np.linspace(1, 0, tail)
+        sf.write(f"{OUT}/{name}.wav", x, SR, subtype="PCM_16")
+        print(f"{name}: {len(x) / SR:.2f}s")
+    if not want or "music" in want:
+        m = music()
+        with sf.SoundFile(f"{OUT}/music.ogg", "w", SR, 2, format="OGG", subtype="VORBIS") as f:
+            for i in range(0, len(m), 8192):      # libsndfile crashes on one long Vorbis write
+                f.write(m[i:i + 8192])
+        print(f"music: {len(m) / SR:.1f}s, {os.path.getsize(OUT + '/music.ogg') // 1024} KB, peak {np.max(np.abs(m)):.2f}")

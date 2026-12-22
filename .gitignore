@@ -1,0 +1,7 @@
+build/
+.godot/
+__pycache__/
+*.pyc
+game/export/
+.DS_Store
+*.log

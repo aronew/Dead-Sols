@@ -1,0 +1,72 @@
+class_name Pad
+extends RefCounted
+## What the player is asking for this tick. The keyboard, a gamepad and the demo bot all fill in the same thing.
+
+var x := 0.0
+var y := 0.0
+var jump_held := false
+var jump := false
+var attack := false
+var dodge := false
+var heal := false
+var use := false
+
+const KEYS := {
+	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],
+	"jump": [KEY_SPACE, KEY_Z], "attack": [KEY_J, KEY_X], "dodge": [KEY_K, KEY_SHIFT, KEY_C], "heal": [KEY_F, KEY_Q], "use": [KEY_E], "restart": [KEY_R],
+}
+const BUTTONS := {
+	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "up": [JOY_BUTTON_DPAD_UP], "down": [JOY_BUTTON_DPAD_DOWN],
+	"jump": [JOY_BUTTON_A], "attack": [JOY_BUTTON_X], "dodge": [JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER], "heal": [JOY_BUTTON_LEFT_SHOULDER],
+	"use": [JOY_BUTTON_Y], "restart": [JOY_BUTTON_BACK],
+}
+const STICK := {"left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0], "up": [JOY_AXIS_LEFT_Y, -1.0], "down": [JOY_AXIS_LEFT_Y, 1.0]}
+
+
+static func register() -> void:
+	for a: String in KEYS:
+		if InputMap.has_action(a):
+			continue
+		InputMap.add_action(a, 0.35)
+		for k: int in KEYS[a]:
+			var e := InputEventKey.new()
+			e.physical_keycode = k as Key
+			InputMap.action_add_event(a, e)
+		for b: int in BUTTONS[a]:
+			var e := InputEventJoypadButton.new()
+			e.button_index = b as JoyButton
+			InputMap.action_add_event(a, e)
+		if a in STICK:
+			var e := InputEventJoypadMotion.new()
+			e.axis = STICK[a][0]
+			e.axis_value = STICK[a][1]
+			InputMap.action_add_event(a, e)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	InputMap.action_add_event("attack", click)
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	InputMap.action_add_event("dodge", right)
+
+
+func read() -> void:
+	x = Input.get_axis("left", "right")
+	y = Input.get_axis("up", "down")
+	x = 0.0 if absf(x) < 0.3 else signf(x)
+	jump_held = Input.is_action_pressed("jump")
+	jump = Input.is_action_just_pressed("jump")
+	attack = Input.is_action_just_pressed("attack")
+	dodge = Input.is_action_just_pressed("dodge")
+	heal = Input.is_action_just_pressed("heal")
+	use = Input.is_action_just_pressed("use")
+
+
+func clear() -> void:
+	x = 0.0
+	y = 0.0
+	jump = false
+	jump_held = false
+	attack = false
+	dodge = false
+	heal = false
+	use = false
