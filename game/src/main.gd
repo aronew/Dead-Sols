@@ -39,6 +39,7 @@ var hour := 1
 var ending := 0
 var clear_time := 0
 var ticks := 0
+var calm := true                 ## nobody notices the hero until the player makes a first move
 var shots: Array[int] = []
 var shot_dir := ""
 var film := Vector2i(-1, -1)
@@ -126,6 +127,7 @@ func start() -> void:
 	if start_at != Vector2.ZERO:
 		hero.spawn(start_at)
 	populate()
+	calm = start_at == Vector2.ZERO
 	ground_y = hero.pos.y
 	lead = 0.0
 	cam = _cam_goal()
@@ -169,6 +171,10 @@ func populate(later := false) -> void:
 # ------------------------------------------------------------------ time
 func freeze(n: int) -> void:
 	frozen = maxi(frozen, n)
+	if not bot and n > 1:
+		var k := clampf(n / 9.0, 0.0, 1.0)
+		for j in Input.get_connected_joypads():
+			Input.start_joy_vibration(j, 0.55 * k, 0.9 * k, 0.05 + n * 0.012)
 
 
 func slow(n: int, rate: float) -> void:
@@ -190,6 +196,9 @@ func _physics_process(_d: float) -> void:
 			restart()
 	fx.tick()
 	hours.tick()
+	if trace and ticks % 300 == 0:
+		for m in mobs:
+			note("%s waits at %.1f, %.1f, %s, threat %.1f" % [m.kind, m.pos.x, m.pos.y, m.state, m.threat])
 	kick_v += -kick_at * 0.30 - kick_v * 0.30
 	kick_at += kick_v
 	hurt_flash = maxf(hurt_flash - 0.045, 0.0)
@@ -222,6 +231,8 @@ func _world_tick() -> void:
 	for m in mobs:
 		m.last = m.pos
 	hero.tick()
+	if calm and (pad.attack or absf(hero.pos.x - float(room.data.spawn[0])) > 1.5):
+		calm = false
 	for m in mobs:
 		if m.waiting:
 			_reveal(m)

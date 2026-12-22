@@ -363,7 +363,8 @@ func _attack() -> void:
 		if st > a.hit:
 			_go(S.MOVE)
 			return
-	if attack_buf > 0 and st >= a.next:
+	if (attack_buf > 0 or pad.attack_held) and st >= a.next:       # holding the button keeps the combo going
+		attack_buf = ATTACK_BUFFER
 		_advance()
 		_try_attack()
 		return

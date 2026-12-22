@@ -62,7 +62,7 @@ func fill(pad: Pad) -> void:
 	var gap := absf(d.x)
 	var high := h.pos.y - foe.pos.y
 	if h.state == Hero.S.ATTACK or h.state == Hero.S.SLAM:
-		if press_wait == 0 and gap < 3.0:
+		if press_wait == 0 and gap < 3.0 and absf(high) < 2.6:
 			pad.attack = true
 			press_wait = 7
 		if signf(d.x) != h.dir and gap > 0.4:
@@ -86,6 +86,11 @@ func fill(pad: Pad) -> void:
 			press_wait = 7
 		if signf(d.x) != h.dir:
 			pad.x = signf(d.x)
+		return
+	if high < -2.2 and gap < 3.0 and h.grounded and press_wait == 0:       # it is below: drop through the boards
+		pad.y = 1.0
+		pad.jump = true
+		press_wait = 14
 		return
 	_go_to(pad, h, foe.pos.x - signf(d.x) * 1.6)
 	if high > 1.4 and gap < 3.4 and press_wait == 0:

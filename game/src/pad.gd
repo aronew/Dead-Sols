@@ -7,6 +7,7 @@ var y := 0.0
 var jump_held := false
 var jump := false
 var attack := false
+var attack_held := false
 var dodge := false
 var heal := false
 var use := false
@@ -56,6 +57,7 @@ func read() -> void:
 	jump_held = Input.is_action_pressed("jump")
 	jump = Input.is_action_just_pressed("jump")
 	attack = Input.is_action_just_pressed("attack")
+	attack_held = Input.is_action_pressed("attack")
 	dodge = Input.is_action_just_pressed("dodge")
 	heal = Input.is_action_just_pressed("heal")
 	use = Input.is_action_just_pressed("use")
@@ -67,6 +69,7 @@ func clear() -> void:
 	jump = false
 	jump_held = false
 	attack = false
+	attack_held = false
 	dodge = false
 	heal = false
 	use = false

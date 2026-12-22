@@ -39,6 +39,7 @@ func fresh(x := 14.0, y := 17.0) -> void:
 	main.frozen = 0
 	main.slow_left = 0
 	h.dodge_wait = 0
+	main.calm = false
 	step(3)
 
 
@@ -192,6 +193,34 @@ func _ready() -> void:
 	pad.jump_held = true
 	step(60)
 	check("a jump at a 2-cell wall ends up on top", h.pos.y, 14.0, 0.01, "row")
+
+	# holding the strike button swings on its own, and lands the same three hits
+	fresh(14.0)
+	var target := foe("zealot", 15.6, 17.0)
+	target.hp = 10000.0
+	target.state = "rest"
+	pad.attack = true
+	var landed_hits := 0
+	var hold_hp := target.hp
+	for i in 60:
+		pad.attack_held = true
+		target.state = "rest"
+		target.st = 0
+		step(1)
+		if target.hp < hold_hp:
+			landed_hits += 1
+			hold_hp = target.hp
+	pad.attack_held = false
+	check("hits in the first second of holding strike", landed_hits, 4.0, 1.0)
+
+	# nobody attacks while the player is still reading the controls
+	main.start()
+	pad.clear()
+	step(600)
+	check("life lost by standing still for 10 seconds", 100.0 - h.hp, 0.0, 0.0)
+	pad.x = 1.0
+	step(20)
+	check("the room wakes up on the first move", 0.0 if main.calm else 1.0, 1.0, 0.0)
 
 	print("\n%s" % ("all good" if fails == 0 else "%d FAILED" % fails))
 	get_tree().quit(1 if fails > 0 else 0)
