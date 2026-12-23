@@ -48,6 +48,12 @@ func out(x: float, y: float) -> Vector2:
 	return Vector2(x + at.x, y + at.y)
 
 
+## Where the hero stands when a run begins in it.
+func begin() -> Vector2:
+	var s: Array = data.get("spawn", [4, left])
+	return out(s[0], s[1])
+
+
 ## Builds its half of the wall between two rooms, with the way through.
 func wall(on_right: bool) -> void:
 	var foot := right if on_right else left

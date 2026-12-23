@@ -32,6 +32,7 @@ var cam := Vector2.ZERO               ## top left corner of the picture, in cell
 var cam_last := Vector2.ZERO
 var ground_y := 0.0
 var lead := 0.0
+var climb := 0.0                      ## the speed of the camera, up and down
 var falling := 0.0                    ## how fast she drops below the last floor: the picture goes ahead of her, so the landing is seen
 var gaze := 0                         ## ticks she has stood still with down held: then the picture shows what lies below
 var kick_at := Vector2.ZERO
@@ -197,8 +198,7 @@ func start() -> void:
 		pass
 	while not due.is_empty():
 		_next_due()
-	var spot: Array = level.rooms[0].data.spawn
-	hero.spawn(Vector2(spot[0], spot[1]) if start_at == Vector2.ZERO else start_at)
+	hero.spawn(level.rooms[0].begin() if start_at == Vector2.ZERO else start_at)
 	here = level.room_at(hero.pos.x)
 	clear_time = 0
 	clock_time = hours.time()
@@ -206,6 +206,8 @@ func start() -> void:
 	calm = start_at == Vector2.ZERO
 	ground_y = hero.pos.y
 	lead = 0.0
+	falling = 0.0
+	climb = 0.0
 	cam = _cam_goal()
 	cam_last = cam
 	zoom = 1.0
@@ -383,7 +385,7 @@ func _world_tick() -> void:
 	for m in mobs:
 		m.last = m.pos
 	hero.tick()
-	if calm and (pad.attack or absf(hero.pos.x - float(level.rooms[0].data.spawn[0])) > 1.5):
+	if calm and (pad.attack or absf(hero.pos.x - level.rooms[0].begin().x) > 1.5):
 		calm = false
 	if level.room_at(hero.pos.x) != here:
 		_enter(level.room_at(hero.pos.x))
@@ -413,7 +415,8 @@ func _world_tick() -> void:
 	mobs = mobs.filter(func(m: Mob) -> bool: return not m.dead)
 	var goal := _cam_goal()
 	cam.x += (goal.x - cam.x) * 0.085
-	cam.y += (goal.y - cam.y) * 0.075
+	climb += (goal.y - cam.y) * 0.022 - climb * 0.297          # like a spring that never swings past: it starts and stops softly
+	cam.y += climb
 	var desk := clock_desk()
 	if left_in(here) == 0:
 		clear_time += 1
@@ -570,9 +573,10 @@ func _cam_goal() -> Vector2:
 	falling = lerpf(falling, maxf(hero.vel.y, 0.0) if hero.pos.y > ground_y + 0.2 and not hero.grounded else 0.0, 0.20)
 	gaze = gaze + 1 if pad.y > 0.5 and hero.grounded and absf(hero.pos.x - hero.last.x) < 0.01 else 0
 	if hero.pos.y > ground_y:
-		y = hero.pos.y + falling * 19.0
+		y = hero.pos.y
 	elif hero.pos.y < ground_y - 4.2:
 		y = hero.pos.y + 4.2
+	y += falling * 19.0
 	if gaze > 16:
 		y += 4.5
 	return Vector2(clampf(hero.pos.x + lead - view.x * 0.5, 0.0, level.w - view.x),
