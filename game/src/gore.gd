@@ -101,6 +101,14 @@ func warm_up(at: Vector2) -> void:
 		var d := _drop(at, Vector2.ZERO, 0.02, oil)
 		d.back = oil
 		d.t = 134
+	# a string of drops is drawn as a ribbon, and that is another program again
+	var row := []
+	for i in 3:
+		var d := _drop(at + Vector2(i * 0.05, 0), Vector2.ZERO, 0.02, false)
+		d.t = 134
+		d.tied = row[-1] if row else null
+		row.append(d)
+	ribbons.append(row)
 	stains.on_wall(at, 0.1, 0.0)
 	stains.washed = 1.0
 

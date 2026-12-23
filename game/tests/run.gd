@@ -22,7 +22,7 @@ func plan(seed_: int) -> Array:
 	var out := []
 	for i in LONG:
 		var r := run.next()
-		out.append([r, run.foes(r, i, 0)])
+		out.append([r, run.foes(r, i)])
 	return out
 
 
