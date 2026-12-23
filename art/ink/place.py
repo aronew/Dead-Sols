@@ -373,7 +373,20 @@ def mirror(path, fill, box_, behind):
     for i in np.argsort(-pos[:, :, 1].mean(1), kind="stable"):
         r, t = divmod(int(uv[i, 0]), 4)
         cv2.fillConvexPoly(img, xy[i], (round(uv[i, 1] % 2 * 100), t, r), cv2.LINE_8, 4)     # written blue, green, red
-    cv2.imwrite(path, img)
+    cv2.imwrite(path, big_shapes(big_shapes(img)))
+
+
+def big_shapes(img, wide=11, high=9):
+    """Every spot takes the colour that most of its neighbours have. What is smaller than a hand is gone: a painter leaves it out
+    of a reflection too, and torn into strokes it would only be noise."""
+    img[..., 0] = np.where(img[..., 2] == 255, 255, img[..., 0] // 5 * 5)
+    code = img[..., 0].astype(np.int32) << 16 | img[..., 1].astype(np.int32) << 8 | img[..., 2]
+    best, most = code.copy(), np.zeros(code.shape, np.float32)
+    for c in np.unique(code):
+        n = cv2.boxFilter((code == c).astype(np.float32), -1, (wide, high), normalize=False, borderType=cv2.BORDER_REPLICATE)
+        more = n > most + 0.5
+        best[more], most[more] = c, n[more]
+    return np.stack([best >> 16, best >> 8 & 255, best & 255], 2).astype(np.uint8)
 
 
 if __name__ == "__main__":

@@ -145,7 +145,7 @@ func _nearest(h: Hero) -> Mob:
 
 ## Too far away to bother, or on another floor.
 func _far(m: Mob, h: Hero) -> bool:
-	return absf(m.pos.x - h.pos.x) > 11.0 or absf(m.pos.y - h.pos.y) > (4.5 if m.flies else 2.6)
+	return absf(m.pos.x - h.pos.x) > 11.0 or absf(m.pos.y - h.pos.y) > (4.5 if m.flies else 2.6) or not game.level.sees(h.pos + Vector2(0, -1.0), m.middle())
 
 
 ## On towards the next room.

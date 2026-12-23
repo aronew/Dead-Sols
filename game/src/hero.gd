@@ -623,8 +623,8 @@ func _far_side(goal: float) -> float:
 	while (goal - x) * dir > 0.0:
 		var next := x + dir * 0.2
 		var cx := int(floorf(next + dir * half))
-		for k in range(1, 3):
-			if level.solid(cx, int(roundf(pos.y)) - k):
+		for cy in range(int(floorf(pos.y - tall + 0.02)), int(floorf(pos.y - 0.02)) + 1):       # in the air the feet can be anywhere between two rows
+			if level.solid(cx, cy):
 				return x
 		if grounded and not level.solid(cx, int(roundf(pos.y))) and not level.one_way(cx, int(roundf(pos.y))):
 			return x

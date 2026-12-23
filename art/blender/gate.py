@@ -12,7 +12,7 @@ from place_kit import GATE, Place, bend, rect, rounded
 
 S = Place("gate", seed=4, palette="station")
 W, BACK, HIGH, LOW, TOP = GATE["half"], GATE["back"], GATE["high"], GATE["low"], GATE["top"]
-F = -1.6                                                                 # the front
+F = -1.8                                                                 # the front: well before those of the rooms, or their ink shows through
 
 
 def threshold():

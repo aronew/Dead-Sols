@@ -375,6 +375,10 @@ func _world_tick() -> void:
 	for s in shots_in_air.duplicate():
 		s.tick()
 	shots_in_air = shots_in_air.filter(func(s: Shot) -> bool: return not s.is_queued_for_deletion())
+	if trace:
+		for b: Body in [hero] + mobs:
+			if level.solid(int(floorf(b.pos.x)), int(floorf(b.pos.y - 0.5))):
+				note("INSIDE THE GROUND: %s at %.2f, %.2f in room %d" % ["hero" if b == hero else (b as Mob).kind, b.pos.x - level.rooms[here].at.x, b.pos.y - level.rooms[here].at.y, here])
 	fx.body_tick()
 	birds.tick(hero, Rect2(cam, view))
 	_open_cuts()
