@@ -13,11 +13,18 @@ void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, p.z / p.w, 1.0);
 }
 
+float tone_at(vec2 at) {
+	vec4 t = texture(stage, at);
+	return t.a < 0.4 ? 1.0 : dot(t.rgb / t.a, vec3(0.3, 0.6, 0.1));
+}
+
 void fragment() {
 	vec4 c = texture(stage, SCREEN_UV);
 	if (stark > 0.5 && c.a > 0.02) {
 		vec3 q = c.rgb / c.a;
+		vec2 d = 1.0 / vec2(textureSize(stage, 0));        // a thin line stays whole: look one pixel to every side
 		float lum = dot(q, vec3(0.3, 0.6, 0.1));
+		lum = min(lum, min(min(tone_at(SCREEN_UV + vec2(d.x, 0.0)), tone_at(SCREEN_UV - vec2(d.x, 0.0))), min(tone_at(SCREEN_UV + vec2(0.0, d.y)), tone_at(SCREEN_UV - vec2(0.0, d.y)))));
 		bool red = q.r > 0.22 && q.r > 2.6 * q.g;
 		c.rgb = (red ? vec3(0.50, 0.055, 0.04) : (lum > 0.16 ? stark_sky : stark_ink)) * c.a;
 	}

@@ -21,6 +21,13 @@ const DODGE_WAIT := 22
 const DODGE_PUSH := 0.1066
 const PERFECT := 15             # a hit dodged in the first quarter second counts as perfect
 const HEAL_TICKS := 40
+const RALLY := 0.8              # this much of a wound can be won back
+const RALLY_HIT := 0.12         # by every blow that lands, as a share of its damage
+const RALLY_FADE := 0.133       # life per tick that is lost for good, after RALLY_WAIT ticks
+const RALLY_WAIT := 24
+const FLOW_KILL := 0.45         # a kill makes you faster. Two in a row and you fly
+const FLOW_SPEED := 0.30
+const FLOW_FADE := 0.0026
 
 ## hit: tick the blade lands. next: earliest tick for the next swing. free: earliest tick you can walk away.
 ## cut: the way the blade travels when it lands, in degrees. arc: the ticks its trail covers, how far past the tip, how thick, how long it stays.
@@ -62,6 +69,9 @@ var safe := 0                   ## ticks of mercy after being hurt
 var hp := 100.0
 var hp_max := 100.0
 var hp_shown := 100.0
+var rally := 0.0                ## life up to here can still be won back by striking
+var rally_wait := 0
+var flow := 0.0                 ## 0 to 1: how fast the last kills have made you
 var flasks := 2
 var mantle_from := Vector2.ZERO
 var mantle_to := Vector2.ZERO
@@ -92,6 +102,9 @@ func spawn(at: Vector2) -> void:
 	fall_from = at.y
 	hp = hp_max
 	hp_shown = hp
+	rally = hp
+	rally_wait = 0
+	flow = 0.0
 	flasks = 2
 	safe = 0
 	edge = 0
@@ -155,7 +168,30 @@ func tick() -> void:
 	sprite.tick()
 	_lean()
 	sash.tick(pos, pos + _knot(), dir, pos - last)
-	hp_shown = lerpf(hp_shown, hp, 0.06)
+	rally_wait = maxi(rally_wait - 1, 0)
+	if rally_wait == 0:
+		rally = maxf(rally - RALLY_FADE, hp)
+	hp_shown = maxf(lerpf(hp_shown, hp, 0.06), rally)
+	_flow()
+
+
+## After a kill the ground flies by: faster legs, a pale echo behind them, air that tears.
+func _flow() -> void:
+	flow = maxf(flow - FLOW_FADE, 0.0)
+	var speed := absf(pos.x - last.x)
+	if flow < 0.12 or speed < 0.12 or state not in [S.MOVE, S.ATTACK]:
+		return
+	if game.ticks % 6 == 0:
+		game.fx.ghost(sprite, last, Color(Fx.PALE, 0.8 * minf(flow * 2.0, 1.0)), 9)
+	if game.ticks % 5 == 0:
+		game.fx.wind(pos + Vector2(-dir * 0.3, 0), dir, 1, 1.9, 1.7)
+
+
+func won(kill: bool, force: float) -> void:
+	if hp < rally:
+		hp = minf(hp + force * RALLY_HIT, rally)
+	if kill:
+		flow = minf(flow + FLOW_KILL, 1.0)
 
 
 ## Where the sash is tied: the back of the waist, whichever way the body is bent.
@@ -211,7 +247,7 @@ func _run(control := 1.0) -> void:
 				Sfx.play("step", -11.0, 0.8)
 		ramp = maxf(ramp, RAMP_START)
 		ramp += (1.0 - ramp) * RAMP
-		vel.x += RUN * ramp * pad.x * control
+		vel.x += RUN * ramp * pad.x * control * (1.0 + FLOW_SPEED * minf(flow * 1.6, 1.0))
 	else:
 		ramp = 0.0
 
@@ -589,7 +625,10 @@ func _slam_land() -> void:
 func hurt(power: float, from: float, at: Vector2) -> bool:
 	if invulnerable():
 		return false
+	rally = maxf(rally, hp) - power * (1.0 - RALLY)      # what an older wound still held stays open too
+	rally_wait = RALLY_WAIT
 	hp -= power
+	rally = maxf(rally, hp)
 	game.note("hero hit for %d" % int(power))
 	safe = 42
 	dir = -from if from != 0.0 else dir
@@ -643,6 +682,7 @@ func _heal() -> void:
 		return
 	if st == 26:
 		hp = minf(hp + hp_max * 0.6, hp_max)
+		rally = maxf(rally, hp)
 		game.fx.rays(pos + Vector2(0, -1.1), 1.2)
 		game.fx.ring(pos, 1.6, Fx.PALE, 0.16, 18)
 		Sfx.play("perfect", -12.0, 0.75)
@@ -682,7 +722,7 @@ func _animate() -> void:
 			elif n != "run":
 				sprite.play("run_start")
 			if sprite.clip.name == "run":
-				sprite.rate = clampf(speed * 1.32, 0.7, 1.45)
+				sprite.rate = clampf(speed * 1.32, 0.7, 1.75)
 				if sprite.index != step_index:
 					step_index = sprite.index
 					if step_index == 1 or step_index == 9:

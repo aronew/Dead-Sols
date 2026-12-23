@@ -101,7 +101,7 @@ func frame() -> Art.Frame:
 ## A named point of the current drawing, in cells from the feet, already mirrored.
 func anchor(n: String, fallback := Vector2(0, -1.2)) -> Vector2:
 	var p: Vector2 = frame().at.get(n, fallback)
-	return Vector2(-p.x if flip else p.x, p.y)
+	return Vector2((-p.x if flip else p.x) * squash.x - p.y * squash.y * _drawn.x, p.y * squash.y)
 
 
 func set_flash(c: Color, amount: float) -> void:

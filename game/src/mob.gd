@@ -34,6 +34,9 @@ var heavy := 1.0                ## divides knockback
 var chips := Color("e6dcc6")    ## what flies off it
 var home := Vector2.ZERO
 var shake := 0.0                ## trembles while the world stands still
+var sway := 0.0                 ## how far the whole figure leans: a spring from the feet up
+var sway_v := 0.0
+var sway_to := 0.0
 var strike_at := Rect2()        ## where the blow it is winding up for will land
 var over := Node2D.new()        ## drawn on top of it: a bowstring, a line of aim
 var cloth: Array[Sash] = []     ## loose ends of cloth; the drawings only show the knots
@@ -119,7 +122,9 @@ func tick() -> void:
 	if not winding_up():
 		breach = maxf(breach - 20.0 / 60.0, 0.0)
 	micro = maxi(micro - 1, 0)
+	sway_to = 0.0
 	think()
+	_sway()
 	sprite.flip = dir < 0.0
 	sprite.tick()
 	_blow()
@@ -134,6 +139,13 @@ func _blow() -> void:
 
 func think() -> void:
 	pass
+
+
+## It leans away before a blow, whips forward with it, and rocks when it is hit. The feet stay where they are.
+func _sway() -> void:
+	sway_v += (sway_to - sway) * 0.20 - sway_v * 0.30
+	sway = clampf(sway + sway_v, -0.26, 0.26)
+	sprite.lean = sway
 
 
 ## Threat rises 3 a second while the hero is in view; at 1.0 the enemy commits. So about a third of a second of notice.
@@ -173,6 +185,8 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 		game.fx.shards(at, side, 4 if big else 2, chips, 0.10)
 	game.fx.drops(at, side, 6 if big else 3, OIL, 0.08, 0.055)
 	bump.x += side * kick / heavy
+	sway_v += side * (0.085 if big or crit else 0.045) / maxf(heavy, 0.8)
+	sprite.squash = Vector2(0.93, 1.05) if not (big or crit) else Vector2(0.88, 1.09)
 	if winding_up():
 		breach += force
 	if hp <= 0.0:

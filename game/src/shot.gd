@@ -207,7 +207,7 @@ func _draw() -> void:
 		"arrow":
 			draw_arrow(self, -vel.normalized() * 1.02 * C, vel.normalized())
 			if not foe and stuck == 0:                    # on its way back it leaves a streak
-				game.fx._stroke(self, PackedVector2Array([-vel.normalized() * 3.4 * C, -vel.normalized() * 1.4 * C, Vector2.ZERO]), 7.0, Fx.HOT, 0.8)
+				Pen.stroke(self, PackedVector2Array([-vel.normalized() * 3.4 * C, -vel.normalized() * 1.4 * C, Vector2.ZERO]), 7.0, Fx.HOT, 0.8)
 		"hook":
 			if is_instance_valid(by):
 				var hand := (by.position + by.sprite.anchor("hand", Vector2(0, -1.3)) * C) - position

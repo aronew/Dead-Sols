@@ -308,11 +308,11 @@ func crest(on: CanvasItem, pts: PackedVector2Array) -> void:
 	var foot := PackedVector2Array()
 	for p in pts:
 		foot.append(Vector2(p.x, 0.0))
-	band(on, pts, foot, FOAM)
+	Pen.band(on, pts, foot, FOAM)
 	var low := PackedVector2Array()
 	for p in pts:
 		low.append(Vector2(p.x, p.y * 0.55))
-	band(on, low, foot, ROSE)
+	Pen.band(on, low, foot, ROSE)
 	on.draw_polyline(pts, INK, LINE * 1.2, true)
 
 
@@ -460,19 +460,6 @@ func _draw() -> void:
 			"glint": _glint(b)
 
 
-## Filled band between two edges with the same number of points. Never fails to triangulate.
-func band(on: CanvasItem, a: PackedVector2Array, b: PackedVector2Array, col: Color) -> void:
-	var n := a.size()
-	if n < 2:
-		return
-	var pts := a.duplicate()
-	pts.append_array(b)
-	var idx := PackedInt32Array()
-	for i in n - 1:
-		idx.append_array([i, i + 1, n + i, i + 1, n + i + 1, n + i])
-	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), idx, pts, PackedColorArray([col]))
-
-
 func fan(pts: PackedVector2Array, centre: Vector2, col: Color) -> void:
 	var p := PackedVector2Array([centre])
 	p.append_array(pts)
@@ -489,24 +476,11 @@ func outline(pts: PackedVector2Array, width := LINE, col := INK) -> void:
 	draw_polyline(p, col, width, true)
 
 
-## A stroke that is thickest at `thick` of its length and runs out to nothing at both ends.
-func _stroke(on: CanvasItem, pts: PackedVector2Array, width: float, col: Color, thick := 0.6) -> void:
-	var n := pts.size()
-	var a := PackedVector2Array()
-	var b := PackedVector2Array()
-	for i in n:
-		var d := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
-		var s := Vector2(-d.y, d.x)
-		var u := float(i) / (n - 1)
-		var w := width * 0.5 * (u / thick if u < thick else (1.0 - u) / (1.0 - thick))
-		a.append(pts[i] + s * w)
-		b.append(pts[i] - s * w)
-	band(on, a, b, col)
-
-
 # ---- the arc of a blade
 ## side: 0 draws all of it, 1 only what passes in front of the body, -1 only what passes behind.
 func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
+	if not is_instance_valid(s.owner) or not is_instance_valid(s.sprite):       # its owner is gone, but the world stands still
+		return
 	var now := float(s.sprite.time) if s.over == 0 else s.seen + s.over * 2.0
 	var head := s.to
 	if s.over == 0:
@@ -545,10 +519,16 @@ func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
 	if outer.size() > 1:
 		runs.append([outer, inner, mid])
 	for r: Array in runs:
-		band(on, r[0], r[1], s.fill)
-		band(on, r[2], r[1], s.tone)
-		on.draw_polyline(r[0], INK, LINE, true)
-		on.draw_polyline(r[1], INK, LINE * 0.8, true)
+		var out := PackedVector2Array()                   # its ink, like a brush: as thin as the arc itself where that runs out
+		var in_ := PackedVector2Array()
+		for i in (r[0] as PackedVector2Array).size():
+			var across: Vector2 = r[0][i] - r[1][i]
+			var ink := across.normalized() * LINE * 1.15 * clampf(across.length() / 9.0, 0.0, 1.0)
+			out.append(r[0][i] + ink)
+			in_.append(r[1][i] - ink)
+		Pen.band(on, out, in_, INK)
+		Pen.band(on, r[0], r[1], s.fill)
+		Pen.band(on, r[2], r[1], s.tone)
 	# a few dry strokes that run ahead of the edge
 	for k in 3:
 		var off: float = s.reach * [1.055, 1.12, 0.60][k]
@@ -562,7 +542,7 @@ func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
 				continue
 			line.append(_flip(s, _spot(s, time), p[0] + (p[1] - p[0]) * off))
 		if line.size() > 3:
-			_stroke(on, line, (4.4 if k < 2 else 3.0) * (1.0 - 0.6 * age), s.fill if k < 2 else INK, 0.75)
+			Pen.stroke(on, line, (4.4 if k < 2 else 3.0) * (1.0 - 0.6 * age), s.fill if k < 2 else INK, 0.75)
 
 
 func _spot(s: Sweep, time: float) -> Vector2:
@@ -592,13 +572,13 @@ func _cut(b: Bit) -> void:
 	var line := PackedVector2Array()
 	for i in 13:
 		line.append(c + d * (i / 6.0 - 1.0))
-	_stroke(self, line, w * 2.0 + LINE * 2.0, INK, 0.5)
-	_stroke(self, line, w * 2.0, b.tone, 0.5)
-	_stroke(self, line, w * 1.35, b.col, 0.5)
+	Pen.stroke(self, line, w * 2.0 + LINE * 2.0, INK, 0.5)
+	Pen.stroke(self, line, w * 2.0, b.tone, 0.5)
+	Pen.stroke(self, line, w * 1.35, b.col, 0.5)
 	if b.t < 5:                                       # thin lines beside it
 		for s: float in [-1.0, 1.0]:
 			var side := PackedVector2Array([c + n * s * w * 2.1 - d * 0.42, c + n * s * w * 1.9, c + n * s * w * 2.1 + d * 0.42])
-			_stroke(self, side, 2.6, b.col, 0.5)
+			Pen.stroke(self, side, 2.6, b.col, 0.5)
 
 
 func _star(b: Bit) -> void:
@@ -615,8 +595,8 @@ func _star(b: Bit) -> void:
 	for i in range(0, b.pts.size(), 2):               # then only its points fly on
 		var d := b.pts[i].rotated(b.rot) * b.size * C
 		var r0 := 0.95 + 0.30 * (stage - 2)
-		_stroke(self, PackedVector2Array([c + d * r0, c + d * (r0 + 0.16), c + d * (r0 + (0.42 if stage == 2 else 0.22))]), 6.0 if stage == 2 else 3.6, INK, 0.4)
-		_stroke(self, PackedVector2Array([c + d * r0, c + d * (r0 + 0.16), c + d * (r0 + (0.42 if stage == 2 else 0.22))]), 4.0 if stage == 2 else 2.0, b.col, 0.4)
+		Pen.stroke(self, PackedVector2Array([c + d * r0, c + d * (r0 + 0.16), c + d * (r0 + (0.42 if stage == 2 else 0.22))]), 6.0 if stage == 2 else 3.6, INK, 0.4)
+		Pen.stroke(self, PackedVector2Array([c + d * r0, c + d * (r0 + 0.16), c + d * (r0 + (0.42 if stage == 2 else 0.22))]), 4.0 if stage == 2 else 2.0, b.col, 0.4)
 
 
 func _spark(b: Bit) -> void:
@@ -625,8 +605,8 @@ func _spark(b: Bit) -> void:
 	var e := (b.pos - b.vel * 2.9) * C
 	if a.distance_to(e) < 2.0:
 		return
-	_stroke(self, PackedVector2Array([e, e.lerp(a, 0.7), a]), b.size * (1.0 - u * 0.6) + 2.2, INK, 0.7)
-	_stroke(self, PackedVector2Array([e, e.lerp(a, 0.7), a]), b.size * (1.0 - u * 0.6) + 0.6, b.col, 0.7)
+	Pen.stroke(self, PackedVector2Array([e, e.lerp(a, 0.7), a]), b.size * (1.0 - u * 0.6) + 2.2, INK, 0.7)
+	Pen.stroke(self, PackedVector2Array([e, e.lerp(a, 0.7), a]), b.size * (1.0 - u * 0.6) + 0.6, b.col, 0.7)
 
 
 func _wind(b: Bit) -> void:
@@ -634,7 +614,7 @@ func _wind(b: Bit) -> void:
 	var d := Vector2.from_angle(b.rot)
 	var a := b.pos * C - d * b.size * C * u * 0.35
 	var e := a - d * b.size * C * (1.0 - u * u)
-	_stroke(self, PackedVector2Array([e, e.lerp(a, 0.75), a]), 3.2 * (1.0 - u) + 0.8, Color(b.col, 0.9), 0.75)
+	Pen.stroke(self, PackedVector2Array([e, e.lerp(a, 0.75), a]), 3.2 * (1.0 - u) + 0.8, Color(b.col, 0.9), 0.75)
 
 
 func _drop(b: Bit) -> void:
@@ -748,8 +728,8 @@ func _rays(b: Bit) -> void:
 		var r0 := b.size * (0.55 + 1.0 * (1.0 - pow(1.0 - u, 2.0))) * C
 		var r1 := r0 + b.size * (0.75 if i % 2 == 0 else 0.4) * (1.0 - u) * C
 		var line := PackedVector2Array([c + d * r0, c + d * lerpf(r0, r1, 0.3), c + d * r1])
-		_stroke(self, line, 5.2 * (1.0 - u) + 1.6, INK, 0.3)
-		_stroke(self, line, 3.4 * (1.0 - u) + 0.6, b.col, 0.3)
+		Pen.stroke(self, line, 5.2 * (1.0 - u) + 1.6, INK, 0.3)
+		Pen.stroke(self, line, 3.4 * (1.0 - u) + 0.6, b.col, 0.3)
 
 
 func _crown(b: Bit) -> void:
@@ -761,8 +741,8 @@ func _crown(b: Bit) -> void:
 		var foot := c + Vector2(d.x * (0.25 + 0.65 * u), 0)
 		var top := foot + Vector2(d.x * 0.75, d.y * 1.5) * up
 		var bend := foot.lerp(top, 0.5) + Vector2(-d.x * 0.10, 0)
-		_stroke(self, PackedVector2Array([foot, bend, top]), 5.0 * (1.0 - u * 0.5), Color(INK, 0.75), 0.25)
-		_stroke(self, PackedVector2Array([foot, bend, top]), 3.0 * (1.0 - u * 0.5), b.col, 0.25)
+		Pen.stroke(self, PackedVector2Array([foot, bend, top]), 5.0 * (1.0 - u * 0.5), Color(INK, 0.75), 0.25)
+		Pen.stroke(self, PackedVector2Array([foot, bend, top]), 3.0 * (1.0 - u * 0.5), b.col, 0.25)
 
 
 ## A low sheet of water pushed sideways.

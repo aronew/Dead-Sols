@@ -22,7 +22,7 @@ void fragment() {
 	float turn = (atan(q.y, q.x) / TAU + 0.5) * 60.0;
 	float tooth = 1.0 - abs(fract(turn) - 0.5) * 2.0;
 	float drawing = floor(hurt * 8.0) + floor(TIME * 7.0) * step(hurt, 0.001);
-	float deep = (0.10 * floor(hurt * 8.0) / 8.0 + 0.030 * low) * (0.13 + tooth * (0.42 + 0.70 * chance(floor(turn) + drawing * 61.0)));
+	float deep = (0.058 * floor(hurt * 8.0) / 8.0 + 0.026 * low) * (0.13 + tooth * (0.42 + 0.70 * chance(floor(turn) + drawing * 61.0)));
 	float edge = min(min(UV.x, 1.0 - UV.x) * shape, min(UV.y, 1.0 - UV.y));
 	float on = step(0.002, deep);
 	vec4 col = vec4(INK, on * (1.0 - smoothstep(-px, px, edge - deep - 0.0045)));

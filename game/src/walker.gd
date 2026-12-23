@@ -89,6 +89,12 @@ func act() -> void:
 
 
 func legs() -> void:
+	sprite.breathing = sprite.clip.name == "idle"
+	if winding_up():                                        # the longer it holds, the further it coils, and it trembles just before the blow
+		var u := clampf(st / 30.0, 0.0, 1.0)
+		sway_to = -dir * 0.055 * u + sin(st * 2.3) * 0.006 * u
+	elif state in ["patrol", "chase"]:
+		sway_to = speed * dir * 0.45
 	if state in ["patrol", "chase"]:
 		var moving := absf(pos.x - last.x)
 		if moving < 0.006:
@@ -122,6 +128,7 @@ func reaches(r: Rect2) -> bool:
 func wind(s: String, clip: String, r: Rect2, pack_wait := 60) -> void:
 	strike_at = ahead(r)
 	go(s, clip)
+	sprite.squash = Vector2(1.05, 0.95)                     # it gathers itself first
 	Sfx.play("raise", -10.0)
 	game.stagger_pack(self, pack_wait)
 
@@ -133,6 +140,8 @@ func signal_blow(at := "tip", size := 1.0) -> void:
 
 ## The blow lands. Returns whether it touched the hero.
 func hit(damage: float, area := strike_at) -> bool:
+	sway_v += dir * 0.07
+	sprite.squash = Vector2(1.07, 0.94)
 	if not area.intersects(hero.box()):
 		return false
 	if hero.invulnerable():

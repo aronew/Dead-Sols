@@ -324,6 +324,7 @@ func turn_clock() -> void:
 	note("turns the clock")
 	hour += 1
 	hero.hp = hero.hp_max
+	hero.rally = hero.hp
 	hero.flasks = 2
 	fx.rays(clock_face, 3.4)
 	kick(Vector2(0, 0.2))
@@ -483,6 +484,7 @@ func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary
 		done[m] = true
 		if m.take(power * rng.randf_range(0.92, 1.08), dir, push, deg_to_rad(angle), crit, big):
 			n += 1
+			hero.won(false, power)
 	if n > 0:
 		kick(Vector2.from_angle(deg_to_rad(angle)) * Vector2(dir if dir != 0.0 else 1.0, 1.0) * (0.11 if big else 0.05))
 	for s: Shot in shots_in_air:                      # arrows and hooks can be struck out of the air
@@ -528,6 +530,7 @@ func note(what: String) -> void:
 
 func mob_died(m: Mob) -> void:
 	note("%s dies" % m.kind)
+	hero.won(true, 0.0)
 	var last := mobs.filter(func(q: Mob) -> bool: return not q.dead).is_empty()
 	freeze(13 if last else 7)
 	kick(Vector2(0, 0.10))

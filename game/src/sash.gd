@@ -148,17 +148,18 @@ func _ribbon(t: Tail, light: Color, dark: Color) -> void:
 	for i in range(e, -1, -1):
 		rim.append(b[i])
 	draw_polyline(rim, Art.INK, LINE * 2.0, true)
-	_band(a, b, light)
+	Pen.band(self, a, b, light)
 	for i in range(1, e):
 		draw_circle(pts[i] * C, width[i] * C - 0.8, light, true, -1.0, true)
 	_tip(a[e], b[e], tip_a, tip_b, notch, light)
-	_band(m, b, dark)
+	Pen.band(self, m, b, dark)
 	_tip(m[e], b[e], m[e].lerp(notch, 0.8), tip_b, notch, dark)
 
 
 func _tip(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, notch: Vector2, col: Color) -> void:
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PackedInt32Array([0, 2, 4, 0, 4, 1, 1, 4, 3]),
 		PackedVector2Array([a, b, ta, tb, notch]), PackedColorArray([col]))
+	draw_polyline(PackedVector2Array([a, ta, notch, tb, b]), col, 1.2, true)
 
 
 func _smooth(p: PackedVector2Array) -> PackedVector2Array:
@@ -170,13 +171,3 @@ func _smooth(p: PackedVector2Array) -> PackedVector2Array:
 			out.append(p[i].cubic_interpolate(p[i + 1], p0, p3, k / 3.0) - origin)
 	out.append(p[p.size() - 1] - origin)
 	return out
-
-
-func _band(a: PackedVector2Array, b: PackedVector2Array, col: Color) -> void:
-	var n := a.size()
-	var pts := a.duplicate()
-	pts.append_array(b)
-	var idx := PackedInt32Array()
-	for i in n - 1:
-		idx.append_array([i, i + 1, n + i, i + 1, n + i + 1, n + i])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, PackedColorArray([col]))

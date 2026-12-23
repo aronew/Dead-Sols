@@ -84,6 +84,22 @@ def label(cell, spec, zones):
     return table[near]
 
 
+def wipe(lb, part, own):
+    """A part without any markings, such as the face of a shield: islands of other colours on it are slips and are painted over."""
+    other = (~np.isin(lb, own)).astype(np.uint8)
+    n, comp, stat, _ = cv2.connectedComponentsWithStats(other, connectivity=8)
+    inside = np.bincount(comp[(other > 0) & part], minlength=n)
+    slip = inside > 0.97 * stat[:, 4]
+    slip[0] = False
+    bad = slip[comp]
+    if bad.any():
+        _, near = cv2.distanceTransformWithLabels(bad.astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        table = np.zeros(near.max() + 1, np.uint8)
+        table[near[~bad]] = lb[~bad]
+        lb = table[near]
+    return lb
+
+
 def line_up(drawn, model):
     """Scale and shift that lay the drawing on the pose: a search for the largest overlap. Both are masks of one size."""
     k = 0.25
@@ -184,6 +200,9 @@ def one(job):
             bald |= m
         zones.append(cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) / (row[3] * reach))
     lb = label(cell, spec, zones)
+    for part, own in spec.get("clean", {}).items():
+        m = cv2.warpAffine((solid & (np.abs(flat - np.array(names[part])).sum(-1) < 7)).astype(np.uint8), see, (cw, ch), flags=cv2.INTER_NEAREST)
+        lb = wipe(lb, cv2.morphologyEx(m, cv2.MORPH_CLOSE, disc(round(0.2 * reach))) > 0, [2 + list(spec["colours"]).index(c) for c in own])
     away = [n + 2 for n, r in enumerate(spec["colours"].values()) if set(r[2]) & set(loose)]
     drawn = (lb > 1) & ~np.isin(lb, away)
     s, dx, dy, fit = line_up(cv2.morphologyEx(drawn.astype(np.uint8), cv2.MORPH_CLOSE, disc(4)), bald)
