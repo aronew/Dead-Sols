@@ -21,7 +21,7 @@ func _ready() -> void:
 	AudioServer.add_bus_effect(0, limit)
 	for n in ["swing1", "swing2", "swing3", "axe", "hit1", "hit2", "hit3", "crit", "die", "jump", "jump2", "land", "step", "dodge", "perfect", "slam",
 			"hurt", "warn", "raise", "notice", "breach", "wisp", "dash", "drink", "block", "deflect", "splash", "wet", "bow", "draw", "wire", "reel", "stomp",
-			"steam", "tick", "cutdown", "sheath", "iai", "sever"]:
+			"steam", "tick", "cutdown", "sheath", "iai", "sever", "flap"]:
 		streams[n] = Art.sound("res://sound/%s.wav" % n)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()

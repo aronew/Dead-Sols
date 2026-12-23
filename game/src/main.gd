@@ -15,6 +15,7 @@ var world := Node2D.new()
 var actors := Node2D.new()
 var shade := Node2D.new()
 var fx := Fx.new()
+var birds := Birds.new()
 var hud := Hud.new()
 var hero := Hero.new()
 var hours := Hours.new()
@@ -85,11 +86,12 @@ func _ready() -> void:
 	stage.add_child(world)
 	place.sheet.set_shader_parameter("stage", stage.get_texture())
 	place.wet.set_shader_parameter("stage", stage.get_texture())
-	for n: Node2D in [shade, fx.trail, actors, fx]:
+	for n: Node2D in [shade, fx.trail, birds, actors, fx]:
 		world.add_child(n)
 	shade.draw.connect(_draw_shadows)
 	shade.material = Pen.FLAT
 	fx.room = room
+	birds.room = room
 	fx.place = place
 	hours.place = place
 	add_child(hours)
@@ -158,6 +160,8 @@ func start() -> void:
 	cuts.clear()
 	fx.clear()
 	hero.spawn(Vector2(room.data.spawn[0], room.data.spawn[1]) if start_at == Vector2.ZERO else start_at)
+	birds.birds.clear()
+	birds.settle()
 	populate()
 	calm = start_at == Vector2.ZERO
 	ground_y = hero.pos.y
@@ -335,6 +339,7 @@ func _world_tick() -> void:
 		s.tick()
 	shots_in_air = shots_in_air.filter(func(s: Shot) -> bool: return not s.is_queued_for_deletion())
 	fx.body_tick()
+	birds.tick(hero, Rect2(cam, view))
 	_open_cuts()
 	_spread()
 	for m in mobs:
@@ -373,6 +378,7 @@ func turn_clock() -> void:
 		clock_goal += 12.0
 	hud.show_hour()
 	populate(true)
+	birds.settle(hero.pos)
 
 
 func _reveal(m: Mob) -> void:
@@ -487,6 +493,7 @@ func _process(delta: float) -> void:
 	place.hush(hush)
 	hours.advance(at, 1080.0 / seen.y)
 	actors.modulate = hours.tint()
+	birds.modulate = actors.modulate
 	shade.queue_redraw()
 	fx.queue_redraw()
 
@@ -526,6 +533,7 @@ func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary
 			n += 1
 			hero.won(false, power)
 	if n > 0:
+		birds.scare(area.get_center(), 5.5)
 		kick(Vector2.from_angle(deg_to_rad(angle)) * Vector2(dir if dir != 0.0 else 1.0, 1.0) * (0.11 if big else 0.05))
 	return n
 

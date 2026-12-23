@@ -752,6 +752,7 @@ func _slam() -> void:
 		edge = 0
 		game.fx.quake(pos + Vector2(dir * 0.5, 0), r)
 		game.kick(Vector2(0, 0.30 if big else 0.18))
+		game.birds.scare(pos, 9.0 if big else 7.0)
 		game.punch(0.05 if big else 0.025, pos + Vector2(0, -0.5))
 		if big and n > 0:
 			game.impact(3)

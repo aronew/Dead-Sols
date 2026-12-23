@@ -114,6 +114,8 @@ SOUNDS = dict(
     jump=lambda: moving_band(noise(0.14), 500, 1500, 1.4) * env(int(.14 * SR), .008, .04) * 1.4,
     jump2=lambda: room(pad(moving_band(noise(0.20), 700, 2600, 1.8) * env(int(.2 * SR), .01, .06) * 1.4, bell(0.3, 880, CHIME, 0.06) * 0.16), 0.5, 0.1),
     land=lambda: pad(low(noise(0.12), 420) * env(int(.12 * SR), .001, .026) * 2.6, band(noise(0.08), 1200, 4200) * env(int(.08 * SR), .002, .016) * 0.25),
+    flap=lambda: room(pad(*[at(pad(band(noise(0.075), 260, 1500) * env(int(.075 * SR), .012, .020) * 1.5, low(noise(0.075), 240) * env(int(.075 * SR), .010, .022) * 1.6) * v, t)
+                           for t, v in [(k * 0.062 + 0.017 * (j % 3) + 0.004 * ((k * 7 + j * 3) % 5), (0.95 - k * 0.055) * w) for j, w in ((0, 1.0), (1, 0.75), (2, 0.6)) for k in range(14)]]) * 0.5, 0.5, 0.10),
     step=lambda: pad(band(noise(0.07), 300, 1600) * env(int(.07 * SR), .001, .012) * 1.6, low(noise(0.07), 220) * env(int(.07 * SR), .001, .016) * 1.8),
     dodge=lambda: room(moving_band(noise(0.32), 380, 1900, 1.1, 0.5) * np.sin(np.pi * (T(0.32) / 0.32) ** 0.45) ** 2 * 1.7, 0.5, 0.08),
     perfect=lambda: room(pad(bell(1.1, 1174.7, CHIME, 0.32) * 0.5, at(bell(1.0, 1760, CHIME, 0.26) * 0.35, 0.05), sweep(0.5, 2600, 700) * env(int(.5 * SR), .001, .08) * 0.10), 1.4, 0.3),
