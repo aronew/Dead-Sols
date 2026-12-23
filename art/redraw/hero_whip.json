@@ -1,0 +1,48 @@
+{
+ "about": "Her with the whip sword. The picture shows only her, one fist round a plain rod; handle and winch are laid in afterwards (art/weapons), the blade on its cable is drawn by the game.",
+ "like": "hero",
+ "stuck": [
+  "heal"
+ ],
+ "front": [],
+ "no_blade": [],
+ "grid": [
+  6,
+  3
+ ],
+ "sheets": "auto",
+ "shared": [
+  "roll",
+  "flip",
+  "mantle",
+  "heal",
+  "hurt",
+  "death",
+  "iai",
+  "flick"
+ ],
+ "words": {
+  "props": "The thin brown stick in image 1 is a short plain brown wooden rod. The hand that holds it is a tightly closed fist, fingers wrapped all the way round the rod, thumb over the fingers, the rod sticking out on both sides of the fist exactly as image 1 shows, as long as image 1 shows it. Her other hand is empty and relaxed, fingers slightly open, except in drawings in which image 1 shows both hands on the rod: then both are closed fists round it. It is only a bare stick: no blade, no guard, no sword, no whip, no rope, no chain, nothing longer. Where image 1 hides a hand or the rod behind her body, it stays hidden.",
+  "moves": {
+   "idle": "standing tall and loose, legs apart, leaning back a little, the fist with the rod low in front of her, the other arm hanging",
+   "run": "one of fifteen moments of a fast run leaning far forward, the fist with the rod stretched far behind her, the other arm swinging",
+   "run_start": "the first strides of that run",
+   "run_stop": "braking out of the run, leaning back, the arm with the rod swinging forward",
+   "turn": "turning round while still sliding",
+   "jump": "leaping up, the arm with the rod trailing below behind her",
+   "apex": "the top of a leap, the arm with the rod stretched out behind her",
+   "fall": "falling, the arm with the rod raised behind her, the other arm raised in front",
+   "land": "landing in a crouch, the arm with the rod swinging down in front of her",
+   "land_hard": "landing from high up on one knee, the free hand on the ground, the arm with the rod raised behind her; then rising",
+   "atk1": "cracking a whip: the arm swings from behind her head over her shoulder and stretches straight forward in a long lunge, then she straightens up again",
+   "atk2": "spinning once around herself on the balls of her feet with the arm stretched out level: seen from the side, from behind, facing left, from the front, facing right again",
+   "atk3": "leaping up with the arm swinging in a high arc over her head and down in front of her, then landing in a deep lunge",
+   "atk4": "a thrust in a long lunge; then leaning far back and pulling hard with both hands, front leg braced; then a second deep lunge with both fists on the rod; then standing up",
+   "rush": "sliding low on the back leg, the arm swinging through from below and stretching forward",
+   "air1": "in the air, the arm swinging from behind her head forward and down",
+   "air2": "in the air, the arm drawing one full circle: up, ahead, down, behind",
+   "slam_fall": "falling with knees drawn up, the rod pointing straight down",
+   "slam_land": "landing in a deep crouch, then the arm sweeps out forward, then rising"
+  }
+ }
+}

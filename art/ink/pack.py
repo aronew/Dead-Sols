@@ -96,6 +96,25 @@ def poses(who, raw=None):
     return out
 
 
+def running(path):
+    """The pictures of something that runs (art/weapons/arm.py): [(crop, x, y)]."""
+    from PIL import Image
+    import cv2
+    im = Image.open(path)
+    x, y, h = json.loads(im.text["place"])
+    im, out = np.asarray(im.convert("RGBA")), []
+    for t in range(im.shape[0] // h):
+        c = im[t * h:(t + 1) * h].astype(np.float32) / 255
+        a = c[..., 3] > 1 / 255
+        ys, xs = np.where(a.any(1))[0], np.where(a.any(0))[0]
+        y0, y1, x0, x1 = (ys[0], ys[-1] + 1, xs[0], xs[-1] + 1) if len(ys) else (0, 1, 0, 1)
+        c = c[y0:y1, x0:x1]
+        blur = cv2.blur(np.dstack([c[..., :3] * c[..., 3:], c[..., 3]]), (5, 5))
+        rgb = np.where(c[..., 3:] > 0.004, c[..., :3], blur[..., :3] / np.maximum(blur[..., 3:], 1e-4))
+        out.append(((np.clip(np.dstack([rgb, c[..., 3]]), 0, 1) * 255 + 0.5).astype(np.uint8), x + int(x0), y + int(y0)))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name", help="hero, or the name of an enemy")
@@ -119,6 +138,12 @@ def main():
             where.append((c, i))
     with ProcessPoolExecutor(a.workers) as ex:
         ims = list(ex.map(one, jobs, chunksize=2))
+    turns = {}                                       # small pictures that lie over a drawing and take turns: a running chain
+    for k, j in enumerate(jobs):
+        f = j[3][:-4] + ".runs.png"
+        if os.path.exists(f):
+            turns[k] = list(range(len(ims), len(ims) + len(more := running(f))))
+            ims += more
 
     # Shelf packing, tallest first.
     pad, P = 4, a.page                               # room enough that neighbours never leak in when drawn small
@@ -129,7 +154,7 @@ def main():
     for k in order:
         h, w = ims[k][0].shape[:2]
         if w + pad > P or h + pad > P:
-            raise SystemExit(f"frame {jobs[k][0]} is {w}x{h}, larger than a {P} page")
+            raise SystemExit(f"frame {jobs[k][0] if k < len(jobs) else k} is {w}x{h}, larger than a {P} page")
         if page < 0 or x + w + pad > P:
             x, y = 0, y + shelf
             shelf = 0
@@ -166,6 +191,8 @@ def main():
         x0, z0, x1, z1 = c["window"]
         fr = dict(p=pg, r=[sx, sy, w, h], o=[round(ims[k][1] + x0 * c["px"], 2), round(ims[k][2] - z1 * c["px"], 2)],
                   d=c["anchors"][i]["dur"])
+        if k in turns:
+            fr["t"] = [[*spots[q], round(ims[q][1] + x0 * c["px"], 2), round(ims[q][2] - z1 * c["px"], 2)] for q in turns[k]]
         for key, v in c["anchors"][i].items():
             if isinstance(v, list):
                 fr[key] = [round(v[0], 3), round(-v[1], 3)]   # cells, y down
@@ -175,7 +202,7 @@ def main():
         cl["frames"].append(fr)
     json.dump(out, open(f"{a.out}/.{a.name}.json", "w"), separators=(",", ":"))
     os.replace(f"{a.out}/.{a.name}.json", f"{a.out}/{a.name}.json")
-    print(a.name, len(ims), "frames on", len(pages), "pages")
+    print(a.name, len(jobs), "frames on", len(pages), "pages")
     rough = [f"{c['name']} {i}" for (c, i), j in zip(where, jobs) if not os.path.exists(j[3])]
     print("no finished drawing yet, shown as the rough model:" if rough else "every pose has its finished drawing", ", ".join(rough))
     godot.refresh(a.out)

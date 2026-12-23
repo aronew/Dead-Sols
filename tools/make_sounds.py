@@ -140,9 +140,19 @@ def scrape(d, grit=1.0):
     return x + ring * catch * 0.16
 
 
-LOOPS = ["drag"]                                       # these are cut to loop: no fade at their end
+LOOPS = ["drag", "ratchet"]                                       # these are cut to loop: no fade at their end
 
 SOUNDS = dict(
+    # the whip sword: loose plates running out one after another, the point breaking the air, the plates falling shut, a hook that bites, the crank
+    rattle=lambda: room(pad(*[at(pad(bell(0.10, 1500 + 210 * ((k * 5) % 7), STEEL, 0.010) * 0.42, band(noise(0.03), 1800, 7000) * env(int(.03 * SR), .0004, .004) * 0.8) * (0.95 - 0.045 * k), 0.017 * k + 0.004 * ((k * 3) % 4))
+                              for k in range(13)], moving_band(noise(0.30), 900, 3400, 2.0) * env(int(.3 * SR), .03, .08) * 0.8), 0.5, 0.10),
+    crack=lambda: room(pad(high(noise(0.05), 1500) * env(int(.05 * SR), .0002, .0035) * 2.6, band(noise(0.12), 500, 3200) * env(int(.12 * SR), .0004, .014) * 1.5,
+                           sweep(0.10, 1900, 240, 0.4) * env(int(.10 * SR), .0002, .012) * 0.9, bell(0.4, 2480, STEEL, 0.035) * 0.22), 0.9, 0.24),
+    clack=lambda: room(pad(*[at(pad(bell(0.14, 980 + 130 * k, STEEL, 0.016) * 0.42, band(noise(0.02), 1200, 6200) * env(int(.02 * SR), .0003, .003) * 0.9) * (0.45 + 0.09 * k), 0.007 * k) for k in range(6)],
+                           at(bell(0.5, 1310, STEEL, 0.055) * 0.36, 0.045), at(low(noise(0.05), 500) * env(int(.05 * SR), .0005, .010) * 2.0, 0.044)), 0.5, 0.12),
+    hook=lambda: room(pad(hit(1.2, 1.3, 1.1), bell(0.5, 1120, STEEL, 0.060) * 0.34, at(moving_band(noise(0.14), 3200, 800, 2.4) * env(int(.14 * SR), .002, .03) * 1.2, 0.01)), 0.6, 0.14),
+    ratchet=lambda: loop(pad(*[at(pad(bell(0.06, 2050 + 60 * (k % 3), STEEL, 0.007) * 0.5, band(noise(0.016), 1500, 6500) * env(int(.016 * SR), .0003, .0025)) * (0.8 + 0.2 * ((k * 7) % 5) / 4), 0.031 * k) for k in range(26)],
+                             band(noise(0.90), 300, 1300) * 0.10)),
     drag=lambda: loop(scrape(1.6)),
     gash=lambda: room(pad(moving_band(noise(0.16), 5200, 900, 2.0, 0.6) * env(int(.16 * SR), .001, .035) * 1.3, at(squelch(0.22, 1.2, 0.5), 0.012), patter(7, 0.07, 0.30, 0.16)), 0.4, 0.08),
     burst=lambda: room(pad(sweep(0.5, 128, 30, 0.4) * env(int(.5 * SR), .001, .12) * 1.5, band(noise(0.22), 140, 1900) * env(int(.22 * SR), .001, .045) * 1.2,

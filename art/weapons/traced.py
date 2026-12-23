@@ -99,5 +99,99 @@ def long_closed():
     return moved(long_scabbard(), k, (183 - 48 * k, 26.6 - 99.3 * k)) + bent(long_handle(), 6, (182, 26.5))
 
 
+GRIP, GRIP2, GRIP3 = "#74503f", "#4f3529", "#3a261e"
+GREEN, GREEN2, GREEN3 = "#4d706b", "#34504d", "#22312f"
+BONE, BONE2 = "#eee0ca", "#aaa294"
+
+
+def bar(a, b, wide, end=None):
+    """A straight bar from a to b, as wide at b as `end` says."""
+    (x, y), (u, v), end = a, b, wide if end is None else end
+    d = math.hypot(u - x, v - y)
+    n = (-(v - y) / d, (u - x) / d)
+    return [(x + n[0] * wide / 2, y + n[1] * wide / 2), (u + n[0] * end / 2, v + n[1] * end / 2), (u - n[0] * end / 2, v - n[1] * end / 2), (x - n[0] * wide / 2, y - n[1] * wide / 2)]
+
+
+def whip_grip():
+    """Handle, winch and crank. The blade is not here: its plates run on a cable, and the game draws them wherever they fly."""
+    out = [(GRIP, rounded(74, 56, 203, 88.6, 1)), (GRIP2, rounded(74, 79, 203, 88.6, 1))]
+    for x in range(88, 190, 19):                              # the leather strips cross
+        out += [(GRIP3, bar((x, 56), (x + 13, 88.6), 2.6)), (GRIP3, bar((x + 13, 56), (x, 88.6), 2.6))]
+    out += [(INK, rounded(77, 53, 82, 91.6, 2)), (GRIP, rounded(59.5, 51.6, 78.5, 92.6, 7)), (GRIP2, rounded(60.5, 80, 78, 92.6, 6))]
+    out += [(INK, rounded(190, 53, 206, 91.6, 3)), (GRIP2, rounded(193, 55, 206, 89.6, 2))]
+    # the crank
+    out += [(INK, bar((221, 37), (272, 11), 13, 11)), (GREEN, bar((236, 29.5), (272, 11), 7.4, 6.4)), (INK, oval(222.5, 35.5, 12.5, 12.5)), (MID, oval(222.5, 35.5, 9.4, 9.4)), (STEEL, bar((222.5, 35.5), (238, 28), 9, 7)), (INK, oval(222.5, 35, 2.8, 2.8))]
+    out += [(INK, oval(272.5, 10.5, 9.4, 9.4)), (GREEN, oval(272.5, 10, 6.8, 6.8))]
+    # the winch
+    out += [(INK, oval(234.5, 75, 38.9, 38.9, 72)), (GREEN2, oval(234.5, 75, 37.6, 37.6, 72)), (GREEN3, oval(234.5, 77, 35.8, 35.8, 72)), (GREEN, oval(234.2, 73, 35.2, 34.8, 72)), (GREEN3, oval(234, 73.4, 29.6, 29.6, 72)), (GREEN, oval(234, 73, 27.6, 27.6, 72))]
+    for x, y in ((234, 53.4), (234, 92.8), (214.2, 73), (253.8, 73)):
+        out += [(INK, oval(x, y, 4.9, 4.9, 20)), (STEEL, oval(x, y, 3.4, 3.4, 20))]
+    return out
+
+
+def whip_plate(last=False):
+    """One arrowhead of the blade, 100 long, pointing right: a hollow back with two barbs, a small eye for the cable."""
+    n = 14
+    long = 118 if last else 100
+    up = [(2 + (long - 2) * i / n, -41 * (1 - (i / n) ** (1.55 if not last else 1.25)) - (0 if last else 3.0 * (i / n) ** 2)) for i in range(n + 1)]
+    down = [(x + (3 if i < 3 else 0), -y) for i, (x, y) in enumerate(up)]
+    notch = (22, 0)
+    body = up + down[::-1] + [notch]
+    shade = down + [(long - 1, 0 if last else 1.5)] + [(2 + (long - 2) * i / n, 41 * (1 - (i / n) ** 1.25) * 0.44) for i in range(n - 1, 1, -1)] + [(16.2, 12)]
+    return [(BONE, body), (BONE2, shade), (INK, oval(28, 0, 7.2, 7.2, 20)), (MID, oval(28, 0, 4.2, 4.2, 20))]
+
+
+CHAIN, CHAIN2, PIN = "#353435", "#232224", "#8b8785"
+METAL, METAL2, METAL3, TOOTH = "#b9b1ad", "#948f8c", "#e3d9d2", "#efe6dd"
+
+
+def motor_chain(phase=0.0, teeth=1.0, every=72.0):
+    """The bar of the motor sword with its running chain. The chain comes out under the engine, goes forward along the lower edge, round
+    the nose and back on top, the hooks ahead. phase: how far it has run, 0 to 1 from one hook to the next. None: the bar alone."""
+    cx, cy, r, back = 862, 179.5, 39.0, 336                   # the nose, the middle of the chain, and where it goes in under the engine
+    low, arc = cx - back, math.pi * r
+
+    def at(s, n=0.0):
+        """s along the way of the chain, n away from the bar."""
+        if s < low:
+            return back + s, cy + r + n
+        if s < low + arc:
+            a = math.pi / 2 - (s - low) / r
+            return cx + (r + n) * math.cos(a), cy + (r + n) * math.sin(a)
+        return cx - (s - low - arc), cy - r - n
+
+    whole = low + arc + (cx - 384)
+    out = []
+    hook = [(-9, 5), (-11, 14), (-7, 23), (2, 29.5), (13, 32), (24, 31), (35, 26.5), (25, 25.5), (17, 21.5), (11.5, 14.5), (9.5, 5)]
+    dark = [(35, 26.5), (25, 25.5), (17, 21.5), (11.5, 14.5), (9.5, 5), (3.5, 5), (6, 15), (12.5, 23), (22, 27.6)]
+    s = 34 + phase * every if phase is not None else whole
+    ends = []
+    while s < whole - 38:
+        if s > 30:
+            shape = lambda pts: [at(s + t * teeth, 4 + (n - 4) * teeth) for t, n in pts]
+            out += [(TOOTH, shape(hook)), (METAL, shape(dark))]
+            ends.append((INK, [at(s + t * teeth, n) for t, n in ((-12, 7), (-6, 7), (0, 7), (6, 7), (12, 7), (12, 11.5), (6, 11.5), (0, 11.5), (-6, 11.5), (-12, 11.5))]))
+        s += every
+    out += ends
+    body = lambda n, x0: [(x0, cy - r - n)] + [at(low + arc * (1 - i / 24), n) for i in range(25)] + [(x0, cy + r + n)]
+    out += [(CHAIN, body(9.5, back)), (CHAIN2, [(back, cy + r - 9.5), (cx, cy + r - 9.5), (cx, cy + r - 3), (back, cy + r - 3)])]
+    s = 34 + phase * every - every if phase is not None else whole
+    while s < whole:                                          # two rollers for every hook
+        for d in (every * 0.36, every * 0.64):
+            if 4 < s + d < whole:
+                x, y = at(s + d)
+                out += [(CHAIN2, oval(x, y, 8.0, 8.0, 18)), (PIN, oval(x, y, 4.9, 4.9, 16))]
+        s += every
+    out += [(INK, body(9.5 - 21.5, back)), (METAL, body(-14.0, back))]
+    top, bot = cy - r + 14, cy + r - 14
+    out += [(METAL2, [(back, top), (512, top), (430, bot), (back, bot)]), (METAL2, [(690, top), (786, top), (692, bot), (606, bot)])]
+    out += [(METAL3, [(back, top), (cx + 6, top), (cx + 14, top + 4.6), (back, top + 4.6)])]
+    for y in (cy - 14, cy + 15):
+        out += [(INK, oval(cx + 3, y, 7.0, 7.0, 20)), (METAL2, oval(cx + 3, y, 4.2, 4.2, 20))]
+    return out
+
+
 SHAPES = {"long": lambda: long_blade() + long_handle(), "long_sheath": long_scabbard, "long_closed": long_closed,
-          "long_half": lambda: long_blade(0.44) + long_handle(), "long_last": lambda: long_blade(0.22) + long_handle()}
+          "long_half": lambda: long_blade(0.44) + long_handle(), "long_last": lambda: long_blade(0.22) + long_handle(),
+          "whip": whip_grip, "whip_plate": whip_plate, "whip_tip": lambda: whip_plate(True),
+          "chain": lambda: motor_chain(None), "chain_a": lambda: motor_chain(0.0, 1.3), "chain_b": lambda: motor_chain(1 / 3, 1.3), "chain_c": lambda: motor_chain(2 / 3, 1.3)}

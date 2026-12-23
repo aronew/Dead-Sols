@@ -76,6 +76,8 @@ def make(name, spec):
     if name in traced.SHAPES:
         return exact(name, spec)
     im = np.array(Image.open(f"{ROOT}/{spec['from']}").convert("RGBA"))
+    if "wider" in spec:                                        # room on the right and below for what lies under it
+        im = cv2.copyMakeBorder(im, *spec["wider"], cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
     for poly in spec.get("without", []):                       # something that belongs to another plate or is drawn by the game
         cv2.fillPoly(im, [np.array(poly, np.int32)], (0, 0, 0, 0))
     if "taller" in spec:                                       # from x on it is drawn taller about its axis, so that a thin blade still reads in the game
@@ -102,13 +104,22 @@ def make(name, spec):
         out[t], score[t] = j, m[t]
     if spec.get("bolder"):
         out[(cv2.dilate((out == 1).astype(np.uint8), disc(spec["bolder"])) > 0) & (out > 0)] = 1
-    pad = cv2.copyMakeBorder((out > 0).astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+    under = None
+    if "below" in spec:                                        # exact shapes that lie under what was cut out: they run on where the cut-out ends
+        under = np.zeros((h, w, 4), np.uint8)
+        for colour, p in traced.SHAPES[spec["below"]]():
+            r, g, b = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
+            cv2.fillPoly(under, [np.round((np.array(p, float) - (x0 - 4, y0 - 4)) * k * 16).astype(np.int32)], (r, g, b, 255), shift=4)
+    pad = cv2.copyMakeBorder(((out > 0) | (under is not None and under[..., 3] > 0)).astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
     rim = cv2.distanceTransform(pad, cv2.DIST_L2, 5)[1:-1, 1:-1] <= spec.get("rim", 9) + spec.get("bolder", 0)
     n, comp = cv2.connectedComponents(((out == 1) & rim).astype(np.uint8), connectivity=8)
-    edge = np.unique(comp[(out == 1) & (cv2.dilate((out == 0).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) | ((out == 1) & (np.pad(np.zeros((h - 2, w - 2), bool), 1, constant_values=True)))])
+    free = pad[1:-1, 1:-1] == 0
+    edge = np.unique(comp[(out == 1) & (cv2.dilate(free.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) | ((out == 1) & (np.pad(np.zeros((h - 2, w - 2), bool), 1, constant_values=True)))])
     out[np.isin(comp, edge[edge > 0])] = 0                     # its own outline goes: lay.py draws a new one, always equally thick
     table = np.vstack([[0, 0, 0]] + [rgb(r[1]) for r in rows])
     pic = np.dstack([table[out], out > 0])
+    if under is not None:
+        pic = np.where((out == 0)[..., None], under.astype(np.float32) / 255, pic)
     cv2.imwrite(f"{HERE}/{name}.png", (pic[..., [2, 1, 0, 3]] * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 9])
     at = lambda p: [round((p[0] - x0 + 4) * k, 1), round((p[1] - y0 + 4) * k, 1)]
     return dict(size=[w, h], grip=at(spec["grip"]), **{q: at(v) for q, v in spec.get("points", {}).items()})

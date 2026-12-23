@@ -139,11 +139,41 @@ def dress(job):
         arms.append((plate, [go(where[0]), where[1], where[2]], dz, [go(f) for f in fists]))
     colour = table_of(spec)[marks]
     colour, marks, away = (lay.on_paper(v, win, paper, k, blank) for v, blank in ((colour, 0), (marks, 0), (away, 1e3)))
-    colour, figure = lay.lay(colour, marks, arms, paper, k, away, low=0.0 if clip in spec.get("stuck", []) else None)
+    low = 0.0 if clip in spec.get("stuck", []) else None
+    turns = [next((r for r in [lay.plate(a[0])[2].get("turns")] if r), None) for a in arms]
+    done = []
+    for t in [None] + list(range(max([len(r) for r in turns if r] or [0]))):      # with nothing that runs, then with it in every position
+        worn = [(a[0] if t is None or not r else r[t], *a[1:]) for a, r in zip(arms, turns)]
+        c, figure = lay.lay(colour.copy(), marks, worn, paper, k, away, low=low)
+        done.append(ink.down(c, figure.astype(np.float32), FINE))
     out = f"{ROOT}/art/paintover/{who}/{name}.png"
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    ink.save(out, ink.down(colour, figure.astype(np.float32), FINE))
+    ink.save(out, done[0])
+    if len(done) > 1:
+        running(f"{out[:-4]}.runs.png", done[0], done[1:])
     return f"{name}: ok"
+
+
+def running(file, still, turns):
+    """What is added to a drawing by something that runs, like the chain of a saw: every position of it as a small picture, one below
+    the other, that only has to be laid over the drawing. Where it belongs is written into the file: x, y and how high each one is."""
+    over, a0 = [], still[..., 3:]
+    for t in turns:
+        a1 = t[..., 3:]
+        a = np.where(a1 > 0.996, 1.0, np.clip((a1 - a0) / np.maximum(1 - a0, 1e-3), 0, 1))
+        c = (t[..., :3] * a1 - still[..., :3] * a0 * (1 - a)) / np.maximum(a, 1e-3)
+        same = np.abs(t * a1 - still * a0).max(-1) < 0.012
+        a = np.where(same[..., None] | (a < 0.01), 0, a)
+        over.append(np.where(a > 0, np.dstack([np.clip(c, 0, 1), a]), 0))
+    any_ = np.max([o[..., 3] for o in over], 0) > 0
+    if not any_.any():
+        return
+    ys, xs = np.where(any_.any(1))[0], np.where(any_.any(0))[0]
+    y0, y1, x0, x1 = ys[0], ys[-1] + 1, xs[0], xs[-1] + 1
+    pic = (np.vstack([o[y0:y1, x0:x1] for o in over]) * 255 + 0.5).astype(np.uint8)
+    info = PngImagePlugin.PngInfo()
+    info.add_text("place", json.dumps([int(x0), int(y0), int(y1 - y0)]))
+    Image.fromarray(pic).save(file, optimize=True, pnginfo=info)
 
 
 def main():
