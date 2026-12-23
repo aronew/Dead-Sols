@@ -736,8 +736,9 @@ func _cut() -> void:
 		_go(S.MOVE)
 	elif sprite.finished():
 		_go(S.MOVE)
-		sprite.play("rush", true)                           # comes up out of the lunge
-		sprite.seek(16)
+		if arm.rise >= 0:
+			sprite.play("rush", true)                       # comes up out of the lunge
+			sprite.seek(arm.rise)
 
 
 # ------------------------------------------------------------------ dodge: always available, always safe

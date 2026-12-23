@@ -28,8 +28,8 @@ func think() -> void:
 		"": go("patrol", "walk")
 		"patrol":
 			if turn == 0:
-				want = walk
-			if walk == 0.0 and turn == 0 and st % 190 == 189:      # those who only stand look the other way now and then
+				want = walk if not meek else 0.0
+			if walk == 0.0 and turn == 0 and st % 190 == 189 and not meek:      # those who only stand look the other way now and then
 				turn_round()
 			if aware():
 				go("notice", "idle")

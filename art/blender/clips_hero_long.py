@@ -121,20 +121,20 @@ _lunge = dict(hz=0.575, hyaw=2, hpitch=18, spitch=8, syaw=2, kpitch=4, kyaw=14, 
 add(drawn("atk1", [
     (2, shut(LOW, hz=0.585, hyaw=30, syaw=20, hpitch=28, spitch=17, nhx=0.42, nhz=-0.42, nhy=0.04)),
     (2, into(_lunge, 0.44, x=-0.06, hz=0.60, hyaw=20, syaw=14, hpitch=24, spitch=14, nfx=0.68, ffx=-0.70, ffa=26, va=166)),
-    (2, bare(_lunge, x=0.0, nhx=0.44, nhz=-0.10, nhy=-0.24, wa=-10, wy=52)),
-    (3, bare(_lunge, x=0.0, nhx=0.52, nhz=0.00, nhy=-0.08, nel=-90, wa=2)),
-    (6, bare(_lunge, x=0.0, hz=0.58, nhx=0.52, nhz=0.015, nhy=-0.08, nel=-90, wa=3)),
-    (3, bare(_calm, hz=0.68, hyaw=6, nfx=0.66, ffx=-0.60, ffa=20, nhx=0.46, nhz=-0.12, nhy=-0.26, nel=-80, wa=18, wy=58)),
+    (2, bare(_lunge, x=0.0, nhx=0.44, nhz=-0.10, nhy=-0.24, wa=-10, wy=52, stick=1)),
+    (3, bare(_lunge, x=0.0, nhx=0.52, nhz=0.00, nhy=-0.08, nel=-90, wa=2, stick=1)),
+    (6, bare(_lunge, x=0.0, hz=0.58, nhx=0.52, nhz=0.015, nhy=-0.08, nel=-90, wa=3, stick=1)),
+    (3, bare(_calm, hz=0.68, hyaw=6, nfx=0.66, ffx=-0.60, ffa=20, nhx=0.46, nhz=-0.12, nhy=-0.26, nel=-80, wa=18, wy=58, stick=1)),
     *BACK], events={"hit": 4}))
 
 # ================================================================== 2: the rising cut
 _toes = dict(hz=0.985, hyaw=-76, syaw=-12, hpitch=-3, spitch=-6, kpitch=-6, kyaw=-46, nfx=0.17, nfz=0.20, nfa=54, nfy=-0.10, ffx=-0.13, ffz=0.20, ffa=54, ffy=0.08, fhx=-0.42, fhz=-0.36, fhy=-0.02, fel=-160, va=197)
 add(drawn("atk2", [
     (2, bare(hz=0.70, hyaw=-24, syaw=-22, hpitch=16, spitch=12, kpitch=8, kyaw=6, nfx=0.50, ffx=-0.36, ffz=0.12, ffa=14, nhx=0.16, nhz=-0.42, nhy=-0.26, nel=-140, wa=-150, wy=34, va=186)),
-    (2, bare(_toes, x=None, hz=0.84, nfz=0.10, nfa=0, ffz=0.12, ffa=16, fhx=-0.30, fhz=-0.44, nhx=0.44, nhz=-0.26, nhy=-0.16, wa=-34, va=190)),
-    (3, bare(_toes, x=None, nhx=0.56, nhz=0.36, nhy=-0.08, nel=-60, wa=25)),
-    (6, bare(_toes, x=None, hz=0.975, nhx=0.55, nhz=0.38, nhy=-0.08, nel=-60, wa=29)),
-    (3, bare(_calm, hz=0.84, hyaw=-20, syaw=-4, kyaw=0, nhx=0.46, nhz=0.10, nhy=-0.24, nel=-70, wa=70, wy=40, va=182)),
+    (2, bare(_toes, x=None, hz=0.84, nfz=0.10, nfa=0, ffz=0.12, ffa=16, fhx=-0.30, fhz=-0.44, nhx=0.44, nhz=-0.26, nhy=-0.16, wa=-34, va=190, stick=1)),
+    (3, bare(_toes, x=None, nhx=0.56, nhz=0.36, nhy=-0.08, nel=-60, wa=25, stick=1)),
+    (6, bare(_toes, x=None, hz=0.975, nhx=0.55, nhz=0.38, nhy=-0.08, nel=-60, wa=29, stick=1)),
+    (3, bare(_calm, hz=0.84, hyaw=-20, syaw=-4, kyaw=0, nhx=0.46, nhz=0.10, nhy=-0.24, nel=-70, wa=70, wy=40, va=182, stick=1)),
     *BACK], events={"hit": 4}))
 
 # ================================================================== 3: the cut down, both hands
@@ -151,7 +151,7 @@ add(drawn("atk3", [
 _still = dict(hz=0.962, hyaw=18, syaw=6, hpitch=0, spitch=2, kpitch=14, kyaw=22, nfx=0.10, nfy=-0.09, ffx=-0.06, ffy=0.09, va=178)
 add(drawn("atk4", [
     (2, bare(_calm, hz=0.80, hyaw=8, hpitch=2, spitch=2, kpitch=2, nfx=0.46, ffx=-0.36, nhx=0.40, nhz=0.22, nhy=-0.18, nel=-70, wa=66, wy=20, va=176)),
-    (3, bare(_calm, hz=0.86, hyaw=6, hpitch=4, spitch=4, kpitch=8, nfx=0.34, ffx=-0.28, nhx=0.44, nhz=-0.32, nhy=-0.20, nel=-90, wa=-42, wy=10, va=176)),
+    (3, bare(_calm, hz=0.86, hyaw=6, hpitch=4, spitch=4, kpitch=8, nfx=0.34, ffx=-0.28, nhx=0.44, nhz=-0.32, nhy=-0.20, nel=-90, wa=-42, wy=10, va=176, stick=1)),
     (3, bare(_calm, hz=0.90, x=0.10, hpitch=4, spitch=5, kpitch=11, nfx=0.26, ffx=-0.20, ffa=0, ffz=0.10, nhx=0.42, nhz=-0.26, nhy=-0.08, wa=174, va=175)),
     (3, into(_still, 0.44, x=-0.02, hz=0.94, hpitch=4, spitch=4, nfx=0.18, ffx=-0.12, va=177)),
     (11, into(_still, 0.22, x=0.06)),
@@ -165,7 +165,7 @@ _dash = dict(hz=0.555, hyaw=-14, syaw=-10, hpitch=26, spitch=14, kpitch=3, kyaw=
 add(drawn("rush", [
     (2, shut(_dash, hz=0.62, hyaw=16, syaw=14, hpitch=34, spitch=18, nfx=0.40, nfz=0.22, nfa=-8, ffx=-0.66, ffz=0.24, ffa=54, nhx=0.40, nhz=-0.44, nhy=0.02, va=172)),
     (2, into(_dash, 0.44, x=-0.08, hz=0.58, hyaw=6, hpitch=30, spitch=16, nfx=0.74, ffx=-0.78, va=170)),
-    (2, bare(_dash, x=0.0, nhx=0.42, nhz=-0.16, nhy=-0.26, wa=-6, wy=58)),
+    (2, bare(_dash, x=0.0, nhx=0.42, nhz=-0.16, nhy=-0.26, wa=-6, wy=58, stick=1)),
     (9, bare(_dash, x=0.0, nhx=0.52, nhz=-0.06, nhy=-0.10, nel=-90, wa=-2)),
     (3, bare(_calm, hz=0.68, hyaw=0, hpitch=14, nfx=0.66, ffx=-0.60, ffa=20, nhx=0.46, nhz=-0.12, nhy=-0.26, nel=-80, wa=18, wy=58)),
     (3, OVER), (3, INTO), (7, into(_calm, 0.22, x=0.06, hz=0.82, kpitch=13, nfx=0.38, ffx=-0.40)), (6, CLICK),

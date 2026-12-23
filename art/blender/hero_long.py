@@ -20,17 +20,18 @@ def sheath(P, D, T):
 
 
 def rod(tag):
-    """What a fist closes round while she is drawn. An empty hand (free, or the far one off the scabbard) has none."""
+    """What a fist closes round while she is drawn. An empty hand (free, or the far one off the scabbard) has none. Where her arm is
+    stretched along the sword the rod sticks out ahead (stick=1), so that whoever draws her sees the fist."""
     def place(P, D, T):
-        if tag == "N":
-            return AWAY @ T["weapon"] if P.get("free") else T["weapon"].copy()
+        if tag != "F":
+            return AWAY @ T["weapon"] if P.get("free") or (tag == "L") != bool(P.get("stick")) else T["weapon"].copy()
         return AWAY @ T["weapon"] if P["grip"] > 0.5 or P.get("sash") else sheath(P, D, T)
     return place
 
 
-D = dict(hero.D, blade=2.07, apart=(), exact=(), second=(-GRIP, 0.0), more={"second": sheath, "rodN": rod("N"), "rodF": rod("F")},
+D = dict(hero.D, blade=2.07, apart=(), exact=(), second=(-GRIP, 0.0), more={"second": sheath, "rodN": rod("N"), "rodL": rod("L"), "rodF": rod("F")},
          points={"mouth": ["second", 0, -0.15, 0]}, plates={"long|long_closed|long_half|long_last|-": ["weapon", "NF?"], "long_sheath|long_closed|-": ["second", "F"]})
 
 
 def build():
-    return hero.build_with(D, [["rodN", (-0.33, 0), (0.10, 0)], ["rodF", (-0.12, 0), (0.12, 0)]])
+    return hero.build_with(D, [["rodN", (-0.33, 0), (0.10, 0)], ["rodL", (-0.14, 0), (0.42, 0)], ["rodF", (-0.12, 0), (0.12, 0)]])

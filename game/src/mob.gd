@@ -36,6 +36,7 @@ var heavy := 1.0                ## divides knockback
 var chips := Color("e6dcc6")    ## what flies off it
 var home := Vector2.ZERO
 var held := 0                   ## cut, and does not know it yet: it stands as it stood
+var meek := false               ## for captures and tests: it only stands there and never strikes
 var sure := false               ## the next blow goes past every guard, and brings it to its knees
 var past := false               ## it is hit by something no guard can stop
 var spent := false              ## one cut straight through for every time it loses its balance
@@ -48,6 +49,9 @@ var strike_at := Rect2()        ## where the blow it is winding up for will land
 var over := Node2D.new()        ## drawn on top of it: a bowstring, a line of aim
 var bleed := 0                  ## small cuts that have not closed: how many,
 var bleed_left := 0             ## and for how many ticks still
+var marks: Array[float] = []    ## cuts it does not know about yet: the way each of them runs,
+var marks_left := 0             ## and how long they wait before they open by themselves
+var marks_age := 0
 var wounds: Array = []          ## open cuts: [joint, joint, how far along, how far beside, angle to that line, half length, half width, own number, run down, place]
 var cloth: Array[Sash] = []     ## loose ends of cloth; the drawings only show the knots
 var cloth_at: Array[String] = []
@@ -57,6 +61,7 @@ func _ready() -> void:
 	add_child(sprite)
 	add_child(over)
 	over.draw.connect(_draw_over)
+	over.draw.connect(_draw_marks)
 	material = Pen.FLAT
 	over.material = Pen.FLAT
 	sprite.setup(kind)
@@ -135,13 +140,21 @@ func tick() -> void:
 		_blow()
 		queue_redraw()
 		return
-	cooldown = maxi(cooldown - 1, 0)
-	global_cd = maxi(global_cd - 1, 0)
+	cooldown = maxi(cooldown - 1, 0) if not meek else 30
+	global_cd = maxi(global_cd - 1, 0) if not meek else 30
+	if meek:
+		threat = 0.0
 	if not winding_up():
 		breach = maxf(breach - 20.0 / 60.0, 0.0)
 	micro = maxi(micro - 1, 0)
 	if bleed > 0 and not _bleed():
 		return
+	if not marks.is_empty():
+		marks_left -= 1
+		if marks_left <= 0 and hero.sword.has_method("open_up"):
+			hero.sword.call("open_up", self, 1.0)
+			if not alive():
+				return
 	sway_to = 0.0
 	think()
 	_sway()
@@ -300,6 +313,32 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 			vel.y = minf(vel.y, -0.055)
 		flinch()
 	return true
+
+
+## A cut that does not open yet: a hairline of light stays on the body (arms/long.gd).
+func marked(way: float, ticks: int) -> void:
+	if marks.size() == 3:
+		marks.pop_front()
+	marks.append(way)
+	marks_left = ticks
+	marks_age = 0
+
+
+func _draw_marks() -> void:
+	if marks.is_empty() or not alive():
+		return
+	marks_age += 1
+	var mid := (middle() - pos) * Art.CELL + sprite.position
+	var long := (0.62 + 0.30 * maxf(tall, half * 2.0)) * Art.CELL
+	for i in marks.size():
+		var v := Vector2.from_angle(marks[i])
+		var new := 1.0 if i < marks.size() - 1 else minf(marks_age / 5.0, 1.0)          # it runs across the body once, then it is only a line
+		var pts := PackedVector2Array([mid - v * long, mid + v * long * (2.0 * new - 1.0)])
+		if new < 0.1:
+			continue
+		pts = PackedVector2Array([pts[0], pts[0].lerp(pts[1], 0.25), pts[0].lerp(pts[1], 0.5), pts[0].lerp(pts[1], 0.75), pts[1]])
+		Pen.stroke(over, pts, 6.0, Art.INK, 0.5)
+		Pen.stroke(over, pts, 3.0, Fx.FOAM, 0.5)
 
 
 ## One more small cut that stays open.

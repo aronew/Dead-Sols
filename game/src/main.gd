@@ -73,6 +73,7 @@ var film_dir := ""
 var trace := false                    ## print what happens, for checking balance without a screen
 var start_at := Vector2.ZERO          ## for captures: begin somewhere else
 var only: PackedStringArray = []      ## for captures: only these kinds of enemies
+var stand: PackedStringArray = []     ## for captures: enemies next to her who only stand there
 var seed_ := 0                        ## for captures: always the same run
 var arms: PackedStringArray = []
 
@@ -152,6 +153,7 @@ func _read_args() -> void:
 				smooth.fresh = 0
 			"--at": start_at = Vector2(float(what.get_slice(",", 0)), float(what.get_slice(",", 1)))
 			"--only": only = what.split(",")                # --only=tech,drone   or --only=none
+			"--stand": stand = what.split(",")              # --stand=press:2.6,tech:-3   next to her, and they never strike
 			"--shots":                                      # --shots=folder:90,150,240   saves those frames, then quits
 				var part := what.rsplit(":", true, 1)
 				shot_dir = part[0]
@@ -208,6 +210,11 @@ func start() -> void:
 		_next_due()
 	hero.spawn(level.rooms[0].begin() if start_at == Vector2.ZERO else start_at)
 	here = level.room_at(hero.pos.x)
+	for s in stand:
+		var at := hero.pos + Vector2(float(s.get_slice(":", 1)), 0)
+		var m := make(s.get_slice(":", 0), Vector2(at.x, level.floor_below(at.x, at.y - 1.0)))
+		m.dir = -signf(at.x - hero.pos.x)
+		m.meek = true
 	clear_time = 0
 	calm = start_at == Vector2.ZERO
 	ground_y = hero.pos.y
