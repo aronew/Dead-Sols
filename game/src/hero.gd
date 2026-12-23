@@ -47,6 +47,8 @@ var arm: Arm = sword            ## the one of the two that is in her hands
 var coming: Arm = null          ## one that is being fetched
 var sprite := InkSprite.new()
 var sash := Sash.new()
+var behind := Node2D.new()      ## for what the game draws of a weapon itself: behind her,
+var before := Node2D.new()      ## and before her
 
 var state := S.MOVE
 var st := 0                     ## ticks in this state
@@ -98,8 +100,10 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	add_child(behind)
 	add_child(sash)
 	add_child(sprite)
+	add_child(before)
 	sprite.setup("hero")
 	sword.given_to(self)
 
@@ -176,8 +180,10 @@ func _take() -> void:
 	else:
 		sword = a
 	draw_arm(a)
-	if old and old.art != "hero":
-		Art.drop(old.art)
+	if old:
+		old.let_go()
+		if old.art != "hero":
+			Art.drop(old.art)
 	game.hud.show_arms()
 
 
@@ -192,7 +198,20 @@ func draw_arm(a: Arm) -> void:
 
 ## On the way through somebody: bodies do not push each other apart.
 func passing() -> bool:
-	return tumble > 0 or state == S.CUT or (state == S.ATTACK and swing == "rush" and st < 12)
+	return tumble > 0 or state == S.CUT or _within("through")
+
+
+## Is it that part of a swing right now?
+func _within(what: String) -> bool:
+	if state != S.ATTACK:
+		return false
+	var t: Array = arm.swings[swing].get(what, [0, 0])
+	return st >= t[0] and st < t[1]
+
+
+func box() -> Rect2:
+	var high: float = arm.swings[swing].low[2] if _within("low") else tall
+	return Rect2(pos.x - half, pos.y - high, half * 2.0, high)
 
 
 # ------------------------------------------------------------------ one tick
@@ -513,7 +532,7 @@ func _attack() -> void:
 		_lunge(a.lunge)
 	if a.has("glide") and st >= a.glide[0] and st < a.glide[1] and grounded:             # her own way: a long step straight through
 		vel.x = dir * lerpf(a.glide[2], a.glide[3], (st - a.glide[0]) / float(a.glide[1] - a.glide[0]))
-		if not level.goes_on(pos, pos.x + dir * (half + 0.4)) and swing != "rush":
+		if not level.goes_on(pos, pos.x + dir * (half + 0.4)) and swing != "rush":            # the rush out of a dodge may go over an edge
 			vel.x = 0.0
 	arm.swinging(a)
 	if state != S.ATTACK:
@@ -554,7 +573,7 @@ func _attack() -> void:
 func _blow(a: Dictionary, b: Dictionary, done: Dictionary) -> void:
 	if st < b.hit - 5 or st >= b.hit + 6:
 		return
-	var r: Rect2 = b.reach
+	var r: Rect2 = b.get("reach", a.reach)
 	if dir < 0.0:
 		r.position.x = -r.position.x - r.size.x
 	r.position += pos
@@ -576,7 +595,7 @@ func _blow(a: Dictionary, b: Dictionary, done: Dictionary) -> void:
 		if big and crit:
 			game.impact(3)
 		edge = 0
-		if not grounded:
+		if not grounded and swing in arm.air:
 			vel.y = minf(vel.y, -0.05)
 
 

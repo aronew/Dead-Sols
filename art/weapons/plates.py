@@ -58,6 +58,13 @@ def make(name, spec):
     im = np.array(Image.open(f"{ROOT}/{spec['from']}").convert("RGBA"))
     for poly in spec.get("without", []):                       # something that belongs to another plate or is drawn by the game
         cv2.fillPoly(im, [np.array(poly, np.int32)], (0, 0, 0, 0))
+    if "taller" in spec:                                       # from x on it is drawn taller about its axis, so that a thin blade still reads in the game
+        x, by, axis = spec["taller"]
+        M = np.float32([[1, 0, 0], [0, by, axis * (1 - by)]])
+        soft = im.astype(np.float32); soft[..., :3] *= soft[..., 3:] / 255
+        soft = cv2.warpAffine(soft, M, (im.shape[1], im.shape[0]), flags=cv2.INTER_CUBIC)
+        soft[..., :3] /= np.maximum(soft[..., 3:] / 255, 1e-3)
+        im = im.copy(); im[:, x:] = np.clip(soft, 0, 255)[:, x:].astype(np.uint8)
     x0, y0, x1, y1 = spec.get("box", [0, 0, im.shape[1], im.shape[0]])
     im = cv2.copyMakeBorder(im[y0:y1, x0:x1], 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
     rows = [spec.get("ink", ["#171517", "#0c1016"])] + spec["colours"]

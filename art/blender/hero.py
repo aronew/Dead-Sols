@@ -255,10 +255,10 @@ def sword(arm, m, rest):
 def sticks(arm, m, rest, places):
     """What the fists close round when the weapon itself is laid in later (art/weapons): plain rods, [bone, (from x, z), (to x, z)]."""
     for k, (bone, p, q) in enumerate(places):
-        o = rest[bone].translation
-        p, q = Vector((p[0], 0, p[1])), Vector((q[0], 0, q[1]))
-        d = (q - p).normalized()
-        a, b = Vector((0, 1, 0)), d.cross(Vector((0, 1, 0)))
+        o, R = rest[bone].translation, rest[bone].to_3x3()
+        p, q = R @ Vector((0, p[0], -p[1])), R @ Vector((0, q[0], -q[1]))
+        d, a = (q - p).normalized(), R @ Vector((1, 0, 0))
+        b = d.cross(a)
         v, f = im.loft([[tuple(o + c + (a * math.cos(t) + b * math.sin(t)) * r) for t in (math.tau * j / 16 for j in range(16))]
                         for c, r in ((p, 0.012), (p, 0.019), (q, 0.019), (q, 0.012))])
         rig.bind(im.mesh_object(f"stick{k}", v, f, m["hilt"]), arm, bone)

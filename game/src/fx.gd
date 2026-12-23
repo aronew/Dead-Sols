@@ -121,6 +121,16 @@ func cut(pos: Vector2, angle: float, big := false, hot := false) -> void:
 	star(pos, 1.05 if big else 0.72, hot)
 
 
+## A cut that stays in the air for a moment: a thin crescent from one point to the other. bend: how far its middle lies to the side,
+## as a part of its length. wait: ticks before it appears.
+func slash(a: Vector2, b: Vector2, bend := 0.0, thick := 0.10, life := 9, wait := 0, hot := false) -> void:
+	var s := _bit("slash", a, life, thick, FOAM)
+	s.pts = PackedVector2Array([a, b])
+	s.rot = bend
+	s.tone = HOT if hot else PALE
+	s.t = -wait
+
+
 ## The way somebody took too fast to be seen. a, b: from where to where.
 func flash_step(a: Vector2, b: Vector2) -> void:
 	_bit("flash", a, 21, 0.17, FOAM).pts = PackedVector2Array([a, b])
@@ -392,6 +402,7 @@ func _draw() -> void:
 	for b in bits:
 		match b.kind:
 			"cut": _cut(b)
+			"slash": _slash(b)
 			"star": _star(b)
 			"spark": _spark(b)
 			"glint": _glint(b)
@@ -518,6 +529,32 @@ func _cut(b: Bit) -> void:
 		for s: float in [-1.0, 1.0]:
 			var side := PackedVector2Array([c + n * s * w * 2.1 - d * 0.42, c + n * s * w * 1.9, c + n * s * w * 2.1 + d * 0.42])
 			Pen.stroke(self, side, 2.6, b.col, 0.5)
+
+
+## It is there within two ticks, and then runs out after itself.
+func _slash(b: Bit) -> void:
+	if b.t < 0:
+		return
+	var a := b.pts[0] * C
+	var d := b.pts[1] * C - a
+	var side := Vector2(-d.y, d.x) * b.rot
+	var u := float(b.t) / b.life
+	var head := minf((b.t + 1.3) / 2.3, 1.0)
+	var tail := pow(clampf((u - 0.30) / 0.70, 0.0, 1.0), 1.5) * 0.96
+	var w := b.size * C * (1.0 - pow(u, 2.6) * 0.75)
+	if head - tail < 0.04:
+		return
+	var line := PackedVector2Array()
+	for i in 25:
+		var v := lerpf(tail, head, i / 24.0)
+		line.append(a + d * v + side * (4.0 * v * (1.0 - v)))
+	Pen.stroke(self, line, w + LINE * 2.3, INK, 0.62)
+	Pen.stroke(self, line, w, b.tone, 0.62)
+	var up := PackedVector2Array()                    # the light lies along its outer edge
+	var n := (side if b.rot != 0.0 else Vector2(d.y, -d.x)).normalized() * w * 0.13
+	for q in line:
+		up.append(q + n)
+	Pen.stroke(self, up, w * 0.70, b.col, 0.62)
 
 
 func _flash(b: Bit) -> void:

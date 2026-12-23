@@ -60,7 +60,8 @@ def on_floor(P, D, along, up, lo=180.0, hi=250.0, at=0.015):
 def shared(name, D, *held, **same):
     """A move that is the same whatever she carries: her body stays as it is finished for the katana, only the weapon is held at
     another angle. One dict per drawing, the last one counts for all that follow. In it `way` is where the weapon points in the
-    world, even when the drawing is turned as a whole, and `floor`=(along, up, from, to) lets it sink until that corner lies on the ground."""
+    world, even when the drawing is turned as a whole, `far` the same for a second one in the other hand, and `floor`=(along, up,
+    from, to) lets it sink until that corner lies on the ground."""
     c, out = katana.CLIPS[name], []
     for i, (t, d) in enumerate(c.frames):
         p, h = {**DEFAULT, **c.pose(t)}, {**same, **(held[min(i, len(held) - 1)] if held else {})}
@@ -68,8 +69,10 @@ def shared(name, D, *held, **same):
         chest = still["chest"]                                # the far hand stays where it was drawn, whatever it held there
         at = still["handF"].translation - (chest.translation + chest.col[1].xyz * hero.D["sh_up"])
         p.update(fhx=at.x / hero.D["scale"], fhy=at.y / hero.D["scale"], fhz=at.z / hero.D["scale"], grip=0.0)
-        way, floor = h.pop("way", None), h.pop("floor", None)
+        way, floor, far = h.pop("way", None), h.pop("floor", None), h.pop("far", None)
         p.update(h)
+        if far is not None:
+            p["va"] = far + p["brot"]
         if way is not None:
             p["wa"] = way + p["brot"]
         if floor:

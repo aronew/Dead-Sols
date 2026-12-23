@@ -1,0 +1,34 @@
+{
+ "about": "Her with the twin blades. The picture shows only her, her fists round two plain rods; the blades themselves are laid in afterwards (art/weapons), the cord is drawn by the game.",
+ "like": "hero",
+ "stuck": ["slam_land", "heal"],
+ "front": [],
+ "no_blade": [],
+ "grid": [6, 3],
+ "sheets": "auto",
+ "shared": ["roll", "flip", "mantle", "heal", "hurt", "death", "iai", "flick"],
+ "words": {
+  "props": "She holds a short plain brown wooden rod in each hand, the thin brown sticks in image 1: each of her two hands is a closed fist, fingers wrapped round its own rod, the rod sticking out a little on both sides of the fist exactly as image 1 shows. They are only bare sticks: no blades, no guards, no knives, no swords, no string, nothing longer. Where image 1 hides a hand or a rod behind her body, it stays hidden.",
+  "moves": {
+   "idle": "a low, wide, cat-like fighting stance, one fist before her chin, the other at her hip",
+   "run": "one of fifteen moments of a very low, very fast sprint, her chest nearly level, both arms stretched far back",
+   "run_start": "the first moments of that sprint, dropping forward into it",
+   "run_stop": "braking hard out of the sprint into the low stance",
+   "turn": "whipping round while still sliding",
+   "jump": "leaping up, both arms swept back like wings",
+   "apex": "the top of a leap, arms rising behind her",
+   "fall": "falling, both arms raised",
+   "land": "landing softly like a cat, one fist near the ground",
+   "land_hard": "landing from high up in a deep crouch, one fist near the ground",
+   "atk1": "a crossing cut: both arms whip past each other as she drops into a very long, low lunge",
+   "atk2": "a low spin: squatting on one heel, the other leg stretched out along the ground, turning once around herself",
+   "atk3": "springing up into a wheel through the air, body tucked, both arms stretched straight out, and landing in a crouch",
+   "atk4": "sliding along the ground on one folded leg, the other leg stretched out forward, both arms swept back, then rising",
+   "rush": "a long, low lunge in which both arms open like scissors",
+   "air1": "in the air, both arms whip past each other",
+   "air2": "in the air, whirling once around",
+   "slam_fall": "falling straight down, knees drawn up, both fists driven downward",
+   "slam_land": "landing in a deep crouch, both fists down in front of her, then rising"
+  }
+ }
+}

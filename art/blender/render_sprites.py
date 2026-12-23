@@ -88,7 +88,9 @@ def anchors_now():
     for k, (b, x, y, z) in json.loads(bpy.context.scene.get("points", "{}")).items():
         pts[k] = at(b, y, x, z)
     out = {k: [round(v.x, 4), round(v.z, 4)] for k, v in pts.items()}
-    out["deep"] = [round(pts["hips"].y - pts["tip"].y, 4), 0.0]        # how far the tip is in front of the body, for swings that go round it
+    for k in pts:                                                      # how far a tip is in front of the body, for swings that go round it
+        if k.startswith("tip"):
+            out["deep" if k == "tip" else k + "_deep"] = [round(pts["hips"].y - pts[k].y, 4), 0.0]
     # the joints: art/ink/parts.py cuts the body into pieces, and the game lays them where they are in the pose it dies in
     bones = arm.pose.bones
     joints = dict(neck=at("neck"), top=at("head", 0.36), waist=at("hips"), chest=at("chest"), grip=at("weapon"), tip=at("weapon", bpy.context.scene["blade"]))

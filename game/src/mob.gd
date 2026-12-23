@@ -6,6 +6,7 @@ extends Body
 ## The parts of a body a cut can be on, and how much further away each one counts than it is.
 const BONES := [["waist", "chest", 0.0], ["chest", "neck", 0.12], ["hipN", "kneeN", 0.16], ["shoulderN", "elbowN", 0.22], ["kneeN", "ankleN", 0.40]]
 const WOUNDS := 3
+const BLEED := 1.4              ## what an open small cut costs, every twelve ticks
 
 var game: Node
 var hero: Hero
@@ -45,6 +46,8 @@ var sway_to := 0.0
 var low_blow := false           ## the last blow came down on it: it folds. One from below snaps its head back
 var strike_at := Rect2()        ## where the blow it is winding up for will land
 var over := Node2D.new()        ## drawn on top of it: a bowstring, a line of aim
+var bleed := 0                  ## small cuts that have not closed: how many,
+var bleed_left := 0             ## and for how many ticks still
 var wounds: Array = []          ## open cuts: [joint, joint, how far along, how far beside, angle to that line, half length, half width, own number, run down, place]
 var cloth: Array[Sash] = []     ## loose ends of cloth; the drawings only show the knots
 var cloth_at: Array[String] = []
@@ -137,6 +140,8 @@ func tick() -> void:
 	if not winding_up():
 		breach = maxf(breach - 20.0 / 60.0, 0.0)
 	micro = maxi(micro - 1, 0)
+	if bleed > 0 and not _bleed():
+		return
 	sway_to = 0.0
 	think()
 	_sway()
@@ -268,9 +273,10 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	game.fx.sparks(at, side, 9 if big or crit else 5, 0.42 if big else 0.34, Fx.HOT if crit else Fx.FOAM)
 	if machine:
 		game.fx.shards(at, side, 4 if big else 2, chips, 0.10)
+	var small := clampf(force / 24.0, 0.5, 1.0)                 # a small blade makes small wounds
 	if hp > 0.0:
-		game.gore.cut(at + Vector2(side * 0.1, 0), way, 1.6 if big or crit else 1.0, machine)
-		_cut_open(at, way, 1.5 if big or crit else 1.0)
+		game.gore.cut(at + Vector2(side * 0.1, 0), way, 1.6 if big or crit else small, machine)
+		_cut_open(at, way, 1.5 if big or crit else 0.4 + 0.6 * small)
 	bump.x += side * kick / heavy
 	sway_v += side * (0.085 if big or crit else 0.045) / maxf(heavy, 0.8)
 	sprite.squash = Vector2(0.93, 1.05) if not (big or crit) else Vector2(0.88, 1.09)
@@ -280,9 +286,9 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	if hp <= 0.0:
 		die(side, at, way)
 		return true
-	Sfx.play("crit" if crit else ("hit3" if big else "hit%d" % randi_range(1, 2)), -2.0 if big or crit else -4.0, randf_range(0.94, 1.06))
+	Sfx.play("crit" if crit else ("hit3" if big else "hit%d" % randi_range(1, 2)), -2.0 if big or crit else -7.0 + 3.0 * small, randf_range(0.94, 1.06) * (1.0 if big or crit else 1.36 - 0.36 * small))
 	if not machine:
-		Sfx.play("gash", -5.0 if big or crit else -8.0, randf_range(0.88, 1.12))
+		Sfx.play("gash", -5.0 if big or crit else -11.0 + 3.0 * small, randf_range(0.88, 1.12))
 	if breach >= breach_at or sure:                             # whoever is cut through and lives goes down on his knees
 		breach = 0.0
 		broken()
@@ -293,6 +299,29 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 		elif not grounded and not flies:
 			vel.y = minf(vel.y, -0.055)
 		flinch()
+	return true
+
+
+## One more small cut that stays open.
+func bleeds(ticks: int, most: int) -> void:
+	bleed = mini(bleed + 1, most)
+	bleed_left = ticks
+
+
+## Every fifth of a second it costs a little, and it shows. Returns whether it still stands.
+func _bleed() -> bool:
+	bleed_left -= 1
+	if bleed_left <= 0:
+		bleed = 0
+	elif bleed_left % 12 == 0:
+		hp -= BLEED * bleed
+		bar = maxi(bar, 90)
+		var side := signf(pos.x - hero.pos.x) if pos.x != hero.pos.x else 1.0
+		var at := middle() + Vector2(randf_range(-0.6, 0.6) * half, randf_range(-0.2, 0.2) * tall)
+		if hp <= 0.0:
+			die(side, at, Vector2(side, 0.5).angle())
+			return false
+		game.gore.cut(at, Vector2(randf_range(-0.6, 0.6), 1.0).angle(), 0.16 + 0.05 * bleed, machine)
 	return true
 
 

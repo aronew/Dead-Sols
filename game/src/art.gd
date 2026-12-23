@@ -42,6 +42,7 @@ class Chunk:
 
 ## The way a blade travels through a clip, read from its drawings: where the hand is and where the tip is, at any moment between them.
 const TILT := 0.23
+const GRIP := {"tip2": "ring2"}         ## where another blade than the one in her near hand is held
 
 class Blade:
 	var at := PackedFloat32Array()          ## the tick each drawing starts on
@@ -62,7 +63,7 @@ class Blade:
 			before = 1
 			t = -3
 		for f: Frame in frames:
-			var h: Vector2 = f.at.get("hand", Vector2(0, -1))
+			var h: Vector2 = f.at.get(GRIP.get(end, "hand"), Vector2(0, -1))
 			var v: Vector2 = (f.at.get(end, h + Vector2(1, 0)) as Vector2) - h
 			var a := v.angle()
 			if at.size() > 0:
@@ -148,10 +149,10 @@ func _path(clip: Clip, flat: bool, end: String) -> Blade:
 		for i in clip.frames.size():
 			var at := clip.frames[i].at
 			var tip: Vector2 = at[end]
-			var deep := (at.get("deep", Vector2.ZERO) as Vector2).x
-			b.tips.append(tip + Vector2(0, deep * TILT))
+			var deep := (at.get("deep" if end == "tip" else end + "_deep", Vector2.ZERO) as Vector2).x
+			b.tips.append(tip + (Vector2(0, deep * TILT) if end == "tip" else Vector2.ZERO))        # one that flies on a cord is drawn on its tilted circle already
 			b.deep.append(deep)
-			b.hand[i] = Vector2(b.hand[i].x * 0.6, tip.y)
+			b.hand[i] = Vector2(b.hand[i].x * 0.6, tip.y) if end == "tip" else Vector2(0, at.hips.y + 0.1)
 	return b
 
 
