@@ -50,7 +50,7 @@ def at_hour(name, row, g, lamps=()):
         return list(row)
     if name in lamps:
         return [grade(c, g["lamps"]) for c in row]
-    if name.startswith(("tower", "hill", "mist")):
+    if name.startswith(("tower", "hill", "mist", "rock")):
         return [grade(c, g["far"]) for c in row]
     return [grade(row[0], g["light"])] + [grade(c, g["shade"]) for c in row[1:3]] + ([grade(row[3], g["ink"])] if len(row) > 3 else [])
 

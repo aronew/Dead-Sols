@@ -510,3 +510,129 @@ def far_house(p, rng, x, y, z, w, h, d=6.0, low=20.0, wall="plaster", roof="tile
     if rng.random() < 0.6:
         u = x + w * rng.uniform(0.2, 0.8)
         p.box(u, u + 0.7, y + d * 0.3, y + d * 0.3 + 0.7, z + r * 0.4, z + r + 0.9, "brick"); p.box(u - 0.08, u + 0.78, y + d * 0.3 - 0.08, y + d * 0.3 + 0.78, z + r + 0.9, z + r + 1.05, "stone")
+
+
+# ================================================================== mountains, trees, old roofs
+def crowns(rng, path, r):
+    """The clumpy edge of a wood along a line from left to right: one small arc for every crown."""
+    out = []
+    a, i, t = path[0], 0, 0.0
+    while i < len(path) - 1:
+        s, q = r * rng.uniform(0.75, 1.7), a
+        while i < len(path) - 1 and s > 0:                                 # walks s further along the line
+            b = path[i + 1]
+            d = math.hypot(b[0] - q[0], b[1] - q[1])
+            if d > s:
+                q = (q[0] + (b[0] - q[0]) * s / d, q[1] + (b[1] - q[1]) * s / d)
+                s = 0
+            else:
+                q, s, i = b, s - d, i + 1
+        dx, dz = q[0] - a[0], q[1] - a[1]
+        h = rng.uniform(0.34, 0.60)
+        for k in range(5):
+            u = k / 5
+            v = h * math.sin(math.pi * (0.06 + 0.88 * u)) ** 0.7
+            out.append((a[0] + dx * u - dz * v, a[1] + dz * u + dx * v))
+        a = q
+    return out + [path[-1]]
+
+
+def slope(p, rng, path, deep, mat, r, foot=-90.0):
+    """A wooded hillside. path: its upper edge from left to right."""
+    p.mark([(path[0][0], foot)] + crowns(rng, path, r) + [(path[-1][0], foot)], deep, mat)
+
+
+def range_(rng, x0, x1, step, low, high, sharp=0.55):
+    """The jagged edge of far mountains: big peaks with smaller ones on their sides."""
+    pts, x, up = [], x0, True
+    while x < x1:
+        z = rng.uniform(low + (high - low) * sharp, high) if up else rng.uniform(low, low + (high - low) * (1 - sharp))
+        if pts:
+            a = pts[-1]
+            for t in (0.3, 0.62):
+                pts.append((a[0] + (x - a[0]) * (t + rng.uniform(-0.07, 0.07)), a[1] + (z - a[1]) * (t + rng.uniform(-0.14, 0.14))))
+        pts.append((x, z))
+        x += step * rng.uniform(0.6, 1.4)
+        up = not up
+    return pts
+
+
+def pine(p, rng, x, z, y, s, mat="hill_tree", lean=0.0):
+    """An old pine on a ledge, seen from far away: a bent trunk and a few flat clouds of needles."""
+    top = (x + lean * s, z + 0.80 * s)
+    mid = (x + (lean * 0.2 - 0.10) * s, z + 0.42 * s)
+    p.mark([(x - 0.06 * s, z - 0.4 * s), mid, (top[0] - 0.02 * s, top[1]), (top[0] + 0.03 * s, top[1]), (mid[0] + 0.07 * s, mid[1]), (x + 0.07 * s, z - 0.4 * s)], y, mat)
+    for i, (dx, dz, w) in enumerate(((0.0, 0.78, 0.86), (-0.42, 0.50, 0.66), (0.40, 0.44, 0.74), (0.06, 0.62, 0.5))):
+        cx, cz, w, h = x + (dx + lean * dz) * s, z + dz * s, w * s * rng.uniform(0.9, 1.1), 0.26 * w * s
+        edge = [(cx - w / 2 * math.cos(math.pi * k / 8), cz + h * math.sin(math.pi * k / 8) ** 0.8) for k in range(9)]
+        under = crowns(rng, [(cx - w / 2, cz), (cx - w * 0.2, cz - h * 0.16), (cx + w * 0.25, cz - h * 0.10), (cx + w / 2, cz)], 0.10 * s)
+        p.mark(crowns(rng, edge, 0.10 * s) + [(a, 2 * cz - b - h * 0.05) for a, b in under[::-1]], y - 0.45 * (i + 1), mat)
+
+
+def cliff(p, rng, path, deep, mat="rock", dark="rock_b", foot=-90.0, tilt=-0.35):
+    """A face of bare rock: long splinters of shade run down from its edge, and cracks between them."""
+    p.mark([(path[0][0], foot)] + path + [(path[-1][0], foot)], deep, mat)
+    for i in range(1, len(path)):
+        a, b = path[i - 1], path[i]
+        n = max(1, round(math.hypot(b[0] - a[0], b[1] - a[1]) / 3.2))
+        for k in range(n):
+            t = (k + rng.uniform(0.1, 0.8)) / n
+            x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            u = min(1.0, t + rng.uniform(0.7, 1.9) / max(1.0, math.hypot(b[0] - a[0], b[1] - a[1])))
+            x2, z2 = a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u
+            l = rng.uniform(4.0, 13.0)
+            e = tilt * rng.uniform(0.6, 1.3)
+            j = rng.uniform(0.25, 0.45)
+            p.mark([(x, z - 0.03), (x2, z2 - 0.03), (x2 + e * l * 0.35, z2 - l * 0.34), (x2 + e * l * 0.35 - 0.5, z2 - l * 0.36), (x + e * l, z - l), (x + e * l * j - 0.25, z - l * j)], deep - 0.5, dark)
+            if rng.random() < 0.6:
+                q = [(x + e * l * 0.8 + 1.2, z - l * 0.5)]
+                for _ in range(4):
+                    q.append((q[-1][0] + e * rng.uniform(0.6, 2.2), q[-1][1] - rng.uniform(0.8, 2.4)))
+                p.wire([(c, deep - 0.55, d) for c, d in q], 0.8)
+
+
+def maple(p, spots, rng, layers=4, mats=("leaf_b", "leaf_b", "leaf", "leaf")):
+    """Boughs of a maple. Every leaf is drawn on its own: five points, hanging. spots: (x, y, z, width, height)."""
+    star = ((-90, 1.0), (-62, 0.42), (-32, 0.86), (-6, 0.40), (24, 0.62), (58, 0.30), (90, 0.20), (122, 0.30), (156, 0.62), (186, 0.40), (212, 0.86), (242, 0.42))
+    for x, y, z, w, h in spots:
+        for i in range(layers):
+            grow, set_ = 1.06 - 0.14 * i, []
+            for _ in range(int(150 * w * h / 6)):
+                a, k = rng.uniform(0, math.tau), math.sqrt(rng.random())
+                u, v = x + w / 2 * grow * k * math.cos(a), z + h / 2 * grow * k * math.sin(a) - 0.05 * i
+                r = rng.uniform(0.26, 0.40)
+                if all((u - b) ** 2 + (v - c) ** 2 > (0.80 * (r + d)) ** 2 for b, c, d in set_):
+                    set_.append((u, v, r))
+                    t = math.radians((u - x) / w * 95 + rng.uniform(-38, 38))         # the outer ones point outwards
+                    p.mark([(u + r * m * math.cos(math.radians(g) + t), v + r * m * math.sin(math.radians(g) + t)) for g, m in star], y - 0.21 * i, mats[i])
+
+
+def old_roof(p, x, z, half, h, y0, y1, step=0.55, mat="navy", edge="navy_edge", horns=True):
+    """An old tiled roof seen from the front: its corners curve up, small horns sit on the ends of its ridge. z: its eaves."""
+    side = [(half - 1.4, 0.0), (half - 0.35, 0.10 * h + 0.10), (half + 0.45, 0.30 * h + 0.18), (half + 0.95, 0.46 * h + 0.32), (half + 0.35, 0.46 * h + 0.16), (half - 0.6, 0.48 * h + 0.10), (half - 1.7, 0.62 * h + 0.1), (half - 2.5, h)]
+    if half < 5:
+        side = [(half + (a - half) * 0.55, b) for a, b in side]
+    q = [(x + a, z + b) for a, b in side]
+    p.extrude(q + [(2 * x - a, b) for a, b in q[::-1]], "xz", y0, y1, mat, side=mat)
+    top = side[-1][0]
+    n = round(2 * top / step)
+    for i in range(1, n):                                                 # rows of round tiles
+        u = -top + 2 * top * i / n
+        p.wire([(x + u * 1.05, y0 - 0.02, z + 0.24 * h), (x + u, y0 - 0.02, z + h * 0.97)], 0.35)
+    p.wire([(x - side[1][0], y0 - 0.02, z + 0.16 * h + 0.1), (x + side[1][0], y0 - 0.02, z + 0.16 * h + 0.1)], 0.6)
+    p.box(x - top - 0.1, x + top + 0.1, y0 - 0.1, y1, z + h, z + h + 0.09 * h + 0.08, edge)
+    if horns:
+        for s in (-1, 1):
+            k = 0.5 + 0.16 * h
+            p.extrude([(x + s * (top + a * k), z + h + b * k) for a, b in ((0.25, -0.3), (0.35, 0.55), (0.18, 1.0), (-0.12, 0.95), (-0.2, 0.42), (-0.7, 0.2), (-0.7, -0.1))], "xz", y0 - 0.15, y0 + 0.5, mat)
+
+
+def shutters(p, x0, x1, z0, z1, y, mat="banner", frame="navy", step=0.42):
+    """A row of red wooden shutters between dark posts."""
+    p.box(x0, x1, y, y + 0.6, z0, z1, mat, front=mat)
+    n = round((x1 - x0) / step)
+    for i in range(1, n):
+        u = x0 + (x1 - x0) * i / n
+        p.wire([(u, y - 0.02, z0), (u, y - 0.02, z0 + (z1 - z0) * 0.68)], 0.8)
+    p.box(x0, x1, y - 0.10, y, z0 + (z1 - z0) * 0.68, z0 + (z1 - z0) * 0.76, frame); p.box(x0 - 0.15, x1 + 0.15, y - 0.12, y + 0.6, z0 - 0.16, z0, frame)
+

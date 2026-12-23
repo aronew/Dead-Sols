@@ -9,7 +9,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from parts import arcade, boards, eave, flag, lantern, leaves, sag, stroke
+from parts import arcade, boards, cliff, flag, lantern, maple, mist, old_roof, pine, range_, shutters, slope
 from place_kit import Place, bend, circle, rect, rounded
 
 S = Place("bridge", seed=47, palette="station")
@@ -17,6 +17,7 @@ S.wide(78)
 S.mirror(-4, 82, -8, 8, deep=4.6)
 S.doors(0, 78, 4)
 S.dry(2.8, 15.4, 6.6, -2.4, 5.6)
+S.says["city"] = 0                                                         # here mountains hide it
 LOW = -7                                                                 # the water
 DECKS = ((-9, 21, 0), (37, 55, 0))                                         # whole pieces of the bridge
 
@@ -103,14 +104,14 @@ def bridge():
 
 def water():
     with S.part("water", floor=1) as p:
-        p.box(-9, 90, -1.5, 14, LOW - 0.12, LOW, "fall_shade", top="floor")
+        p.box(-9, 90, -1.5, 14, LOW - 0.12, LOW, "fall", top="water")
+        foam = [(x, 1.1, 1.62) for x in (2.0, 11.0, 19.6, 38.4, 46.0, 53.6)] + [(22.5, -1.0, 1.5), (34.5, -1.0, 1.5), (56.5, -1.0, 1.5), (29.05, -1.05, 2.15), (61.0, -1.05, 2.05)]
+        for x, y, w in foam:                                               # pale water around everything that stands in it
+            for a, b, h in ((-w - 0.22, w + 0.16, 0.10), (-w * 0.7, w * 0.35, 0.22)):
+                q = [(x + a + (b - a) * i / 10, y - h * (0.55 + 0.45 * math.sin(i * 2.1 + x))) for i in range(11)]
+                p.poly([(u, v, LOW + 0.012) for u, v in q] + [(x + b, y + 0.05, LOW + 0.012), (x + a, y + 0.05, LOW + 0.012)], "fall")
     with S.part("weir") as p:
         p.box(-9, 90, -1.42, 0, LOW - 1.1, LOW - 0.12, "fall"); p.box(-9, 90, -1.62, -1.3, LOW - 1.6, LOW - 0.9, "stone", top="stone")
-        x = -8.4
-        while x < 89:
-            w = S.rng.uniform(0.2, 0.7)
-            p.mark(rect(x, x + w * 0.35, LOW - 0.95, LOW - 0.16), -1.42, "fall_shade")
-            x += w + S.rng.uniform(0.3, 1.1)
         p.box(-9, 90, -1.5, 2, LOW - 16, LOW - 1.5, "navy")
         for x in range(-6, 90, 8):
             p.box(x, x + 1.3, -1.75, -1.5, LOW - 16, LOW - 1.6, "navy_edge")
@@ -155,14 +156,14 @@ def pavilion():
 
 def tree():
     with S.part("maple trunk") as p:
-        p.tube(bend([(43.2, 4.6, -7), (43.6, 4.4, -2.0), (42.4, 4.0, 1.6), (43.4, 3.9, 4.4), (42.6, 3.8, 6.4)], 1.4), 0.34, "trunk", 12, r2=0.15)
-        for q in ([(43.3, 3.9, 3.6), (41.4, 3.7, 5.2), (39.8, 3.6, 6.4)], [(43.3, 3.9, 4.6), (45.4, 3.7, 6.0), (47.2, 3.6, 6.8)], [(42.7, 3.8, 6.0), (43.6, 3.8, 7.6), (44.2, 3.7, 8.6)], [(42.7, 3.8, 6.0), (41.2, 3.8, 7.4), (40.6, 3.7, 8.4)]):
-            p.tube(q, 0.13, "trunk", 8, r2=0.04)
-    with S.part("maple leaves", line=0.75) as p:
-        leaves(p, ((39.6, 4.0, 6.9, 3.6, 1.7), (47.4, 4.1, 7.1, 3.6, 1.7), (43.4, 4.3, 8.9, 4.8, 2.3), (41.0, 3.5, 8.5, 3.2, 1.6), (45.6, 3.5, 8.3, 3.4, 1.7), (38.4, 3.3, 6.0, 1.9, 0.9), (48.6, 3.3, 6.2, 1.9, 0.9), (43.2, 3.2, 7.4, 3.0, 1.4), (44.0, 3.4, 10.4, 2.6, 1.3)), S.rng, n=40)
-        for _ in range(26):
-            u, v = S.rng.uniform(37.5, 50), S.rng.uniform(-0.6, 3.0)
-            p.poly([(u, v, 0.008), (u + 0.13, v - 0.03, 0.008), (u + 0.19, v + 0.07, 0.008), (u + 0.06, v + 0.1, 0.008)], "leaf")
+        p.tube(bend([(43.2, 4.6, -7), (43.6, 4.4, -2.0), (42.4, 4.0, 1.6), (43.4, 3.9, 4.4), (42.6, 3.8, 6.4)], 1.4), 0.36, "trunk", 12, r2=0.15)
+        for q in ([(43.3, 3.9, 3.6), (41.4, 3.7, 5.2), (39.4, 3.6, 6.3), (37.6, 3.6, 6.5)], [(43.3, 3.9, 4.6), (45.4, 3.7, 6.0), (47.6, 3.6, 6.7), (49.4, 3.6, 6.4)], [(42.7, 3.8, 6.0), (43.6, 3.8, 7.6), (44.4, 3.7, 8.8)], [(42.7, 3.8, 6.0), (41.2, 3.8, 7.4), (40.4, 3.7, 8.5)], [(40.9, 3.7, 5.5), (39.9, 3.6, 5.2), (38.6, 3.6, 5.3)]):
+            p.tube(q, 0.13, "trunk", 8, r2=0.035)
+    with S.part("maple leaves", line=0.6) as p:
+        maple(p, ((39.3, 3.9, 6.9, 4.0, 1.5), (47.7, 3.9, 7.1, 4.2, 1.5), (43.3, 4.1, 8.9, 5.2, 2.2), (40.6, 3.7, 8.3, 3.4, 1.5), (46.0, 3.7, 8.3, 3.6, 1.6), (37.7, 3.3, 6.2, 2.0, 0.9), (49.7, 3.3, 6.2, 2.0, 0.9), (44.2, 3.6, 10.4, 3.2, 1.3), (43.0, 4.3, 7.5, 3.6, 1.3), (42.0, 4.0, 9.7, 2.6, 1.1)), S.rng)
+        for _ in range(30):                                                # some have come down
+            u, v, t, r = S.rng.uniform(37.4, 50.5), S.rng.uniform(-0.7, 3.0), S.rng.uniform(0, 6), S.rng.uniform(0.10, 0.16)
+            p.poly([(u + r * m * math.cos(t + g), v + 0.6 * r * m * math.sin(t + g), 0.008) for g, m in ((0, 1.0), (0.8, 0.45), (1.6, 0.9), (2.8, 0.5), (3.9, 0.9), (4.9, 0.45))], S.rng.choice(("leaf", "leaf_b")))
 
 
 def end():
@@ -186,7 +187,7 @@ def end():
         p.cyl((67.0, -1.3, -2.6), (67.0, -1.05, -2.6), 0.85, "navy", 26); p.cyl((67.0, -1.42, -2.6), (67.0, -1.3, -2.6), 1.05, "stone", 26, cap="stone")   # an outlet
         q = circle(67.0, -2.6, 0.74, 26)
         p.mark(q, -1.42, "navy")
-        p.extrude([(66.5, -2.75), (67.5, -2.75), (67.42, LOW), (66.58, LOW)], "xz", -1.5, -1.44, "fall"); p.mark(rect(66.72, 66.82, LOW + 0.2, -2.9), -1.5, "fall_shade"); p.mark(rect(67.12, 67.18, LOW + 0.5, -3.1), -1.5, "fall_shade")
+        p.extrude([(66.5, -2.75), (67.5, -2.75), (67.42, LOW), (66.58, LOW)], "xz", -1.5, -1.44, "fall"); 
     with S.part("post with a red cloth") as p:
         x, y = 70.8, 2.6
         p.box(x - 0.55, x + 0.55, y - 0.55, y + 0.55, 4, 4.7, "stone"); p.box(x - 0.65, x + 0.65, y - 0.65, y + 0.65, 4.7, 4.9, "lip", front="stone")
@@ -204,77 +205,92 @@ def end():
 
 
 def ring():
-    """The great ring over the valley, and the river that falls through it."""
-    cx, cz, y, R, r = 30.0, 7.4, 30, 9.0, 7.0
-    f = dict(fog=0.16, line=0.9)
+    """The great ring over the valley: an old gatehouse is built around it, and a river falls through."""
+    cx, cz, y, R, r = 30.0, 7.4, 30.0, 9.0, 7.0
+    f = dict(fog=0.10, line=0.85)
+    ringed = lambda k, a0, a1: [(cx + k * math.cos(math.radians(a)), y - 0.02, cz + k * math.sin(math.radians(a))) for a in range(a0, a1 + 1, 5)]
+    with S.part("gatehouse", **f) as p:
+        wall = [(cx - 16.4, LOW - 40), (cx - 14.8, cz + 5.6), (cx - 10.4, cz + 5.6), (cx - 10.4, cz + 9.0), (cx + 10.4, cz + 9.0), (cx + 10.4, cz + 5.6), (cx + 14.8, cz + 5.6), (cx + 16.4, LOW - 40)]
+        p.extrude([wall, circle(cx, cz, R - 0.6, 64)], "xz", y + 1.3, y + 6, "stone")
+        for s in (-1, 1):                                                 # towers: a flat pillar at each edge, a pipe between them
+            for a, b in ((10.4, 11.5), (13.7, 14.8)):
+                p.box(min(cx + s * a, cx + s * b), max(cx + s * a, cx + s * b), y + 0.7, y + 2, cz - 5.0, cz + 5.6, "stone")
+            p.box(min(cx + s * 10.4, cx + s * 14.8), max(cx + s * 10.4, cx + s * 14.8), y + 0.6, y + 2, cz + 4.6, cz + 5.6, "stone")
+            u = cx + s * 12.6
+            p.box(u - 0.55, u + 0.55, y + 0.5, y + 1.3, cz + 3.4, cz + 4.1, "stone")
+            p.tube(bend([(u, y + 0.9, cz + 3.4), (u, y + 0.9, cz - 4.2), (u + s * 2.6, y + 0.9, cz - 6.4), (u + s * 2.6, y + 0.9, LOW - 30)], 1.6), 0.28, "stone", 10)
+        for x, z, h in ((cx - 9.0, cz + 9.0, 1.6), (cx + 8.3, cz + 9.0, 1.1), (cx - 14.2, cz + 5.6, 2.0), (cx + 11.0, cz + 4.6, 1.4)):
+            p.drip(x, z, y + 1.3, h, "stone_drip", 0.07)
+        p.crack(cx - 8.6, cz + 7.6, y + 1.3, 1.4, 0.6); p.crack(cx + 9.4, cz + 3.0, y + 1.3, 1.2, 0.6)
     with S.part("ring", **f) as p:
-        p.extrude([circle(cx, cz, R, 72), circle(cx, cz, r, 72)], "xz", y, y + 3.5, "stone")
-        q = circle(cx, cz, R - 0.7, 72)
-        p.wire([(a, y - 0.02, b) for a, b in q + q[:1]], 0.6)
-        for a in (0, 45, 90, 135, 180, 225, 315):
-            c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-            p.wire([(cx + r * c, y - 0.02, cz + r * s), (cx + R * c, y - 0.02, cz + R * s)], 0.6)
-        p.box(cx - 0.9, cx - 0.35, y - 0.3, y + 3, cz + r - 0.4, cz + R + 1.4, "navy"); p.box(cx + 0.35, cx + 0.9, y - 0.3, y + 3, cz + r - 0.4, cz + R + 1.4, "navy")
-    with S.part("ring towers", **f) as p:
+        p.extrude([circle(cx, cz, R, 72), circle(cx, cz, r, 72)], "xz", y, y + 3.8, "stone", side="dam")
+        for a0, a1 in ((8, 82), (98, 172), (190, 252), (288, 350)):
+            p.wire(ringed(R - 0.45, a0 // 5 * 5, a1 // 5 * 5), 0.7)
+        for a in (180, 0):
+            c = math.cos(math.radians(a))
+            for d in (-0.9, 0.9):
+                p.wire([(cx + c * r, y - 0.02, cz + d), (cx + c * R, y - 0.02, cz + d)], 0.7)
+        for s in (-1, 1):                                                 # two dark beams hold its crown
+            p.box(cx + s * 1.0 - 0.42, cx + s * 1.0 + 0.42, y - 0.5, y + 4, cz + r - 0.9, cz + R + 2.6, "navy")
+        p.box(cx - 0.7, cx + 0.7, y - 0.2, y + 3.5, cz + r + 0.7, cz + r + 1.15, "navy_edge")
+    with S.part("gatehouse roofs", **f) as p:
+        z = cz + 9.0
         for s in (-1, 1):
-            a, b = cx + s * (R - 0.8), cx + s * (R + 3.6)
-            p.box(min(a, b), max(a, b), y + 0.4, y + 5, LOW - 14, cz + R - 2.4, "stone")
-            p.wire([(cx + s * (R + 0.9), y + 0.38, LOW - 5), (cx + s * (R + 0.9), y + 0.38, cz + 5), (cx + s * (R + 2.6), y + 0.38, cz + 5), (cx + s * (R + 2.6), y + 0.38, LOW - 5)], 0.6)
-            a, b = cx + s * (R - 1.2), cx + s * (R + 4.6)
-            z = cz + R - 2.4
-            p.box(min(a, b), max(a, b), y, y + 5.5, z, z + 1.1, "banner"); p.box(min(a, b), max(a, b), y - 0.1, y + 5.6, z + 0.95, z + 1.15, "navy_edge")
-            for i in range(7):
-                u = min(a, b) + 0.4 + i * 0.85
-                p.wire([(u, y - 0.02, z), (u, y - 0.02, z + 0.95)], 0.5)
-            low, high = cx + s * (R - 1.6), cx + s * (R + 5.6)
-            p.extrude([(low, z + 1.15), (high, z + 1.15), (high + s * 0.7, z + 1.9), (high - s * 1.0, z + 1.75), (high - s * 1.8, z + 2.3), (low, z + 2.3)], "xz", y - 0.8, y + 6, "navy", side="navy_edge")
-        p.extrude([(cx - 7.4, cz + R + 1.4), (cx + 7.4, cz + R + 1.4), (cx + 8.6, cz + R + 2.3), (cx + 6.6, cz + R + 2.2), (cx + 5.4, cz + R + 3.4), (cx - 5.4, cz + R + 3.4), (cx - 6.6, cz + R + 2.2), (cx - 8.6, cz + R + 2.3)], "xz", y - 1.2, y + 6, "navy", side="navy_edge")
-        for i in range(17):
-            u = cx - 5.6 + 0.7 * i
-            p.wire([(u, y - 1.22, cz + R + 1.9), (u, y - 1.22, cz + R + 3.2)], 0.45)
+            a, b = cx + s * 5.0, cx + s * 10.0
+            shutters(p, min(a, b), max(a, b), z + 0.1, z + 2.3, y + 1.0)
+            for u in (4.6, 10.4):
+                p.box(cx + s * u - 0.45, cx + s * u + 0.45, y + 0.6, y + 5, z - 0.3, z + 2.9, "navy")
+        p.box(cx - 11.4, cx + 11.4, y + 0.5, y + 5, z + 2.3, z + 3.0, "navy")
+        for i in range(12):
+            u = cx - 11.0 + 2.0 * i
+            p.box(u - 0.22, u + 0.22, y - 0.3, y + 0.6, z + 2.45, z + 2.95, "navy_edge")
+        old_roof(p, cx, z + 3.0, 13.6, 2.7, y - 1.3, y + 7)
         for s in (-1, 1):
-            p.box(cx + s * 3.6 - 1.3, cx + s * 3.6 + 1.3, y - 0.2, y + 3, cz + R - 0.9, cz + R + 1.4, "banner")
-            for i in range(5):
-                p.wire([(cx + s * 3.6 - 1.0 + 0.5 * i, y - 0.22, cz + R - 0.9), (cx + s * 3.6 - 1.0 + 0.5 * i, y - 0.22, cz + R + 1.4)], 0.5)
+            u, w = cx + s * 12.6, cz + 5.6
+            shutters(p, u - 1.8, u + 1.8, w + 0.1, w + 1.3, y + 1.0)
+            p.box(u - 2.4, u - 1.8, y + 0.7, y + 5, w, w + 1.6, "navy"); p.box(u + 1.8, u + 2.4, y + 0.7, y + 5, w, w + 1.6, "navy")
+            old_roof(p, u, w + 1.5, 3.3, 1.25, y - 0.4, y + 6, 0.5)
     with S.part("dam", **f) as p:
-        p.box(cx - R - 0.8, cx + R + 0.8, y + 1.0, y + 6, LOW - 14, cz - r + 0.3, "stone")
-        for z in (-1.4, -3.8, -6.2):
-            p.wire([(cx - R - 0.8, y + 0.98, z), (cx + R + 0.8, y + 0.98, z)], 0.5)
-        for s in (-1, 1):                                                  # pipes that curve away from the ring
-            p.tube(bend([(cx + s * 1.9, y + 0.4, cz - r - 0.2), (cx + s * 3.6, y + 0.4, cz - r - 0.2), (cx + s * 3.6, y + 0.4, -3.2), (cx + s * 7.6, y + 0.4, -3.2), (cx + s * 7.6, y + 0.4, -14)], 1.3), 0.42, "stone", 12)
-            p.box(cx + s * 1.75 - 0.75, cx + s * 1.75 + 0.75, y - 0.5, y + 2, cz - r - 0.9, cz - r + 0.5, "stone")
-    with S.part("waterfall", line=0.7, **{"fog": 0.05}) as p:
-        a, b = cx - 1.0, cx + 1.0
-        p.extrude([(a, cz - r + 0.42), (b, cz - r + 0.42), (b + 0.18, -16), (a - 0.18, -16)], "xz", y - 0.35, y + 0.6, "fall")
-        for i, (u, z, h) in enumerate(((-0.72, -0.4, 3.4), (-0.4, -2.6, 5.0), (-0.1, -0.2, 2.2), (0.18, -4.2, 6.0), (0.5, -1.2, 3.0), (0.74, -5.0, 5.0), (-0.62, -7.0, 4.0), (0.05, -8.6, 5.0), (0.44, -9.8, 4.0))):
-            p.mark(rect(cx + u, cx + u + 0.11, z - h, z), y - 0.35, "fall_shade")
-
-
-def ridge(rng, x0, x1, humps, step=0.7, rough=0.5):
-    """The outline of a wooded hill: (middle, height, half its width)."""
-    n = round((x1 - x0) / step)
-    out = []
-    for i in range(n + 1):
-        x = x0 + (x1 - x0) * i / n
-        z = max(h * max(0.0, 1 - ((x - c) / w) ** 2) ** 0.8 for c, h, w in humps)
-        out.append((x, z + (rng.uniform(0.0, rough) if i % 2 else -rng.uniform(0, rough * 0.4))))
-    return out
+        top = cz - r + 0.3
+        p.box(cx - 10.2, cx - 1.7, y + 0.8, y + 6, LOW - 40, top, "dam"); p.box(cx + 1.7, cx + 10.2, y + 0.8, y + 6, LOW - 40, top, "dam")
+        p.box(cx - 1.7, cx + 1.7, y + 2.6, y + 6, LOW - 40, top, "dam")
+        for s in (-1, 1):
+            a, b = cx + s * 1.7, cx + s * 10.6
+            p.box(min(a, b), max(a, b), y + 0.4, y + 1.2, top - 0.2, top + 0.35, "stone")
+            p.box(min(a, a + s * 1.9), max(a, a + s * 1.9), y - 0.7, y + 1.4, top - 1.2, top + 0.6, "stone")
+            p.tube(bend([(cx + s * 2.2, y + 0.4, top - 1.9), (cx + s * 5.4, y + 0.4, top - 1.9), (cx + s * 7.0, y + 0.4, top - 4.6), (cx + s * 9.6, y + 0.4, top - 4.6), (cx + s * 9.6, y + 0.4, LOW - 30)], 1.2), 0.40, "stone", 12)
+            for u in (4.4, 7.4):
+                p.wire([(cx + s * u, y + 0.78, top - 6.0), (cx + s * u, y + 0.78, LOW - 30)], 0.5)
+    with S.part("waterfall", fog=0.04, line=0.6, sun=0) as p:
+        top = cz - r + 0.26
+        p.extrude([(cx - 1.72, top), (cx + 1.72, top), (cx + 1.55, top - 1.6), (cx + 1.35, LOW - 40), (cx - 1.35, LOW - 40), (cx - 1.55, top - 1.6)], "xz", y - 0.3, y + 3.7, "fall", side="fall")
 
 
 def valley():
     r = random.Random(9)
     how = dict(cast=0, sun=0)
-    with S.part("far hills", line=0.55, **how) as p:
-        for deep, foot, humps, mat in ((190, -46, ((-70, 62, 74), (10, 74, 66), (74, 58, 60), (150, 76, 76)), "hill_c"), (130, -40, ((-52, 46, 56), (24, 38, 44), (82, 52, 52), (140, 44, 46)), "hill_b")):
-            q = [(x, foot + z) for x, z in ridge(r, -120, 200, humps, 4.5, 1.6)]
-            p.mark([(-120, foot - 60), (200, foot - 60)] + q[::-1], deep, mat)
-    with S.part("old aqueduct", fog=0.45, line=0.7, cast=0) as p:
-        arcade(p, -40, 128, -46, -4.0, 74, 80, "stone", 14, 3.0, 5.0)
-        p.box(-40, 128, 73, 81, -4.0, -2.4, "stone")
-    with S.part("near hills", line=0.75, **how) as p:
-        for deep, foot, humps, mat in ((44, -30, ((-6, 38, 25), (66, 36, 24), (96, 40, 26)), "hill_a"), (26, -24, ((0, 20, 15), (56, 19, 13), (76, 27, 17)), "hill_tree")):
-            q = [(x, foot + z) for x, z in ridge(r, -40, 120, humps, 0.62, 0.75)]
-            p.mark([(-40, foot - 20), (120, foot - 20)] + q[::-1], deep, mat)
+    with S.part("mountains", line=0.4, **how) as p:
+        for deep, low, high, step, mat in ((230, 6, 34, 34, "hill_c"), (160, -4, 17, 24, "hill_b")):
+            q = range_(r, -230, 310, step, low, high)
+            p.mark([(-230, -200), (310, -200)] + q[::-1], deep, mat)
+    with S.part("towers beyond the mountains", fog=0.72, line=0.3, **how) as p:     # the city is out there
+        for x, w, h in ((-112, 17, 52), (-94, 10, 38), (128, 19, 58), (150, 12, 41), (232, 16, 50)):
+            p.mark(rounded(x, x + w, -60, h, 2.5, 5, "cd"), 260, "tower_a" if w > 12 else "tower_b")
+            p.mark(rect(x + w * 0.46, x + w * 0.54, h, h + 9), 260, "tower_a")
+    with S.part("old aqueduct", fog=0.42, line=0.6, cast=0) as p:
+        arcade(p, -72, 220, -60, 9.0, 92, 98, "stone", 21, 4.0, 5.0)
+        p.box(-74, 222, 91, 99, 9.0, 11.0, "stone")
+    with S.part("woods", line=0.5, **how) as p:
+        slope(p, r, [(-80, 6), (-40, 9), (-14, 1), (6, -5), (24, -9), (40, -5), (58, 1), (72, -4), (90, -9), (112, -7), (134, -2), (160, 6)], 62, "hill_a", 2.2)
+    with S.part("cliffs", line=0.7, **how) as p:
+        cliff(p, r, [(39, -30), (41, -15), (44, -10), (45.4, -3), (48.5, -0.5), (51, 6.0), (54, 7.4), (57.5, 12.6), (62, 13.6), (65, 9.2), (67.4, 7.6), (69, 1.4), (72.5, -0.4), (75, -8), (80, -11), (84, -22), (90, -30)], 40)
+        cliff(p, r, [(-60, 12), (-44, 9), (-30, 12.5), (-20, 9.5), (-13, 10.4), (-7, 6.2), (-2, 5.4), (1.4, 0.6), (5.2, -0.8), (8, -6), (12, -8), (15, -16), (18, -34)], 41, tilt=0.30)
+    with S.part("pines", line=0.5, **how) as p:
+        for x, z, s, l in ((46.6, -2.2, 4.4, -0.22), (51.6, 6.2, 5.0, -0.18), (57.0, 11.6, 4.6, -0.14), (63.6, 11.8, 5.2, 0.10), (70.6, 0.6, 4.4, 0.16), (77.6, -9.6, 4.6, 0.2), (-12.4, 9.8, 5.0, 0.16), (-5.4, 5.6, 4.6, 0.20), (3.0, 0.0, 4.4, 0.24), (9.8, -7.0, 4.2, 0.2)):
+            pine(p, r, x, z, 38.6, s, "hill_tree", l)
+    with S.part("near woods", line=0.6, **how) as p:
+        slope(p, r, [(-40, 7), (-22, 4.6), (-10, 2.4), (-1, -1.6), (6, -4.6), (12, -8.4), (20, -13), (30, -17), (40, -14), (47, -9.4), (54, -6.4), (62, -7.4), (70, -9.0), (80, -7.6), (92, -3.4), (118, 3)], 25, "hill_tree", 1.15)
+    mist(S, r, -80, 170, ((56, -13.5, 6.0, "mist_c"),))
 
 
 bridge(); water(); pavilion(); tree(); end(); ring(); valley()

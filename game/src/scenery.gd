@@ -188,8 +188,12 @@ func look(at: Vector2, view: Vector2, delta: float, k := 1.0) -> void:
 		here.append(p)
 		for q: Array in p.roofs:
 			roofs.append([q[0] + p.position.x, q[1] + p.position.x, q[2] + p.position.y, q[3], q[4], strip])
+	var town := Vector2(9, -9)          # the city only stands behind the rooms that do not hide it behind hills
+	for p in here:
+		if p.town:
+			town = Vector2(minf(town.x, p.strip.x), maxf(town.y, p.strip.y))
 	here.append_array(_walls(roofs))
-	here.append_array(_far_away())
+	here.append_array(_far_away(town))
 	for p in seen:
 		p.visible = here.has(p)
 	var before := seen
@@ -232,7 +236,7 @@ func _walls(roofs: Array) -> Array[Place]:
 
 
 ## Towers, clouds, the moon. The city stands still while the hero climbs, so height can be felt; along the next room it follows.
-func _far_away() -> Array[Place]:
+func _far_away(town: Vector2) -> Array[Place]:
 	var out: Array[Place] = []
 	if not stock.has("city 0"):
 		return out
@@ -240,9 +244,11 @@ func _far_away() -> Array[Place]:
 	var i := level.room_at(x)
 	var r := level.rooms[i]
 	var lift := lerpf(_foot(i - 1), _foot(i), smoothstep(0.0, 1.0, (x - r.at.x) / r.w))
-	for n in range(floori((x - 40.0) / CITY), floori((x + 280.0) / CITY) + 1):
+	var first := floori((x - 40.0) / CITY)
+	for n in range(first, floori((x + 280.0) / CITY) + 1 if town.x < town.y else first):
 		var p: Place = stock["city %d" % posmod(n, 2)]
 		p.position = Vector3(n * CITY, lift, 0)
+		p.only(town)
 		out.append(p)
 	var c: Place = stock["clouds"]
 	c.position = Vector3(maxf(x - 60.0, 0.0), lift, 0)

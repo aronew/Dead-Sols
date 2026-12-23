@@ -2,6 +2,9 @@ shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled, ambient_light_disabled, fog_disabled;
 // Flat film colour. The mesh carries the row of the palette, so a new hour is only a new palette.
 #include "res://src/look.gdshaderinc"
+uniform int fall = -1;       // the row of the palette that is falling water, and the one of its strokes
+uniform int fall_stroke = -1;
+uniform float clock = 0.0;
 varying flat vec2 k;         // palette entry, fog
 varying vec3 at;
 
@@ -20,7 +23,13 @@ void fragment() {
 		discard;
 	}
 	bool fresh = is_new(SCREEN_UV);
-	vec3 c = tone(int(k.x + 0.5), fresh);
+	int id = int(k.x + 0.5);
+	if (id >> 2 == fall) {   // long strokes run down it, drawn on twos like everything that moves
+		float t = floor(clock * 12.0) / 12.0;
+		float n = 0.62 * soft(vec2(at.x * 7.0, at.y * 0.42 + t * 1.5)) + 0.38 * soft(vec2(at.x * 15.0 + 5.0, at.y * 0.75 + t * 2.4));
+		id = n > 0.57 ? fall_stroke * 4 + (id & 3) : id;
+	}
+	vec3 c = tone(id, fresh);
 	// a trace of brushwork, so large walls are painted and not printed
 	vec3 n = abs(normalize(cross(dFdx(at), dFdy(at))));
 	vec2 p = n.z > 0.6 ? at.xy : (n.y > 0.6 ? at.xz : at.zy);

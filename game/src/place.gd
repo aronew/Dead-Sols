@@ -13,6 +13,8 @@ var clock_box := [0.0, 0.0, 0.0, 1.0]   ## the clock: its x, how far behind the 
 var steps := PackedVector4Array()       ## rings on the wet floor
 var step_next := 0
 var wheels: Array = []                  ## parts that turn: [node, radians a second]
+var falls: ShaderMaterial               ## of its falling water, if it has any
+var town := true                        ## whether the far city stands behind it
 var strip := Vector2(-9, 9)             ## the part of the picture that is its own, 0 left to 1 right
 
 
@@ -30,7 +32,13 @@ func open(what: String) -> void:
 	for h: Dictionary in hours:
 		pals.append(_palette(head, pal, h))
 
-	_fill(part, "solid", _look("place.gdshader"))
+	town = bool(head.get("city", true))
+	var solid := _look("place.gdshader")
+	if (head.rows as Array).has("fall"):
+		falls = solid
+		falls.set_shader_parameter("fall", (head.rows as Array).find("fall"))
+		falls.set_shader_parameter("fall_stroke", (head.rows as Array).find("fall_shade"))
+	_fill(part, "solid", solid)
 	_fill(part, "sky", _look("cloud.gdshader"))
 	if part.has("wet_pos"):
 		wet = _look("wet.gdshader")
@@ -38,6 +46,8 @@ func open(what: String) -> void:
 		var mb: Array = head.mirror
 		wet.set_shader_parameter("mirror_box", Vector4(mb[0], mb[1], mb[2], mb[3]))
 		wet.set_shader_parameter("back", -float(mb[5]))
+		wet.set_shader_parameter("drops", float(head.get("drops", 1.0)))
+		wet.set_shader_parameter("river", (head.rows as Array).find("water"))
 		_fill(part, "wet", wet)
 	_ink(part, "back", 0)
 	_ink(part, "front", 20)
@@ -206,6 +216,8 @@ func look(delta: float, clock: float, damp: float) -> void:
 		steps[i].w += delta
 	for w: Array in wheels:
 		w[0].rotation.z = fposmod(clock * w[1], TAU)
+	if falls:
+		falls.set_shader_parameter("clock", clock)
 	wet.set_shader_parameter("clock", clock)
 	wet.set_shader_parameter("steps", steps)
 	wet.set_shader_parameter("wet", damp)
