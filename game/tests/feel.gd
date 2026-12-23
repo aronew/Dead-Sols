@@ -212,6 +212,68 @@ func _ready() -> void:
 		check("%s: what it costs to roll on the red glint" % who[0], got.y, 0.0, 0.0, "life")
 	truth("a blow rolled through at the last moment arms the double hit", h.edge > 0)
 
+	print("\n-- the cut straight through")
+	for who: Array in [["tech", 2.2], ["riot", 2.4], ["press", 2.6]]:
+		main.rng.seed = 7
+		_windup(who[0], who[1], "windup", true)
+		var c := _cut()
+		truth("%s: striking after a roll at the last moment cuts straight through" % who[0], c.cut)
+		truth("%s: nothing can touch him on the way, and nobody moves" % who[0], c.safe and c.still)
+		check("%s: from the strike to standing behind it" % who[0], c.passed, 8, 1.0, "ticks")
+		check("%s: the cut opens after he has passed" % who[0], c.opened, 14, 2.0, "ticks")
+		check("%s: what it does" % who[0], c.power, 95.0, 0.01, "damage")
+	fresh(14.0)
+	d = dummy(16.4)
+	d.go("stagger", "stagger")
+	truth("anybody off balance can be cut through as well", _cut().cut)
+	step(20)
+	h.dir = signf(d.pos.x - h.pos.x)
+	pad.attack = true
+	step(3)
+	truth("but only once for every time they lose their balance", d.state == "stagger" and h.state != Hero.S.CUT)
+	fresh(26.6, 15.0)
+	d = dummy(28.8, 15.0)
+	d.go("stagger", "stagger")
+	var c1 := _cut()
+	truth("he stops where the floor ends", c1.cut and h.grounded and h.pos.y == 15.0 and h.pos.x < 30.0)
+	fresh(37.4)
+	d = dummy(39.4)
+	d.go("stagger", "stagger")
+	c1 = _cut()
+	truth("he stops in front of a wall", c1.cut and h.pos.x < 41.0 and h.pos.y == 17.0)
+
+	print("\n-- enemies turn round, fall to their knees and get up again")
+	for who: String in ["tech", "riot", "wire", "press", "archer"]:
+		fresh(14.0)
+		var w: Walker = foe(who, 17.0, 17.0)
+		w.dir = 1.0
+		w.threat = 5.0
+		w.go("chase", "walk")
+		var ticks := 0
+		var seen_turning := 0
+		while w.dir > 0.0 and ticks < 200:
+			h.safe = 5
+			w.cooldown = 9
+			step()
+			ticks += 1
+			seen_turning += 1 if w.sprite.clip.name == "turn" else 0
+		check("%s: time to turn round, with drawings of its own" % who, minf(ticks, seen_turning), w.turn_time, 1.0, "ticks")
+	for who: String in ["tech", "press"]:
+		fresh(5.0)
+		var w: Walker = foe(who, 24.0, 15.0)
+		w.broken()
+		main.slow_left = 0
+		var knelt := 0
+		var rose_ := 0
+		for i in 200:
+			step()
+			knelt += 1 if w.state == "stagger" else 0
+			rose_ += 1 if w.state == "rise" else 0
+			if w.state not in ["stagger", "rise"]:
+				break
+		check("%s: how long it stays off balance" % who, knelt / 60.0, 1.4, 0.1, "s")
+		truth("%s: it gets up before it fights on" % who, rose_ >= 10)
+
 	print("\n-- arrows and hooks can be struck back")
 	for kind: String in ["archer", "wire"]:
 		fresh(14.0)
@@ -297,6 +359,38 @@ func _windup(kind: String, gap: float, s: String, roll: bool) -> Vector2:
 		if roll and h.edge > 0:
 			break
 	return Vector2(n, life - h.hp)
+
+
+## Presses strike and watches the cut: whether it is one, when he stands behind the first enemy, when it opens, what it does.
+func _cut() -> Dictionary:
+	var m: Mob = main.mobs[0]
+	m.hp = 5000.0
+	var got := {cut = false, safe = true, still = true, passed = 99, opened = 99, power = 0.0}
+	var began := -1
+	var behind := -1
+	var side := 0.0
+	var stood := 0.0
+	pad.attack = true
+	for i in 80:
+		step()
+		if began < 0 and h.state == Hero.S.CUT:
+			began = i
+			got.cut = true
+			side = signf(m.pos.x - h.pos.x)
+		if began < 0:
+			continue
+		if m.held > 0 and stood == 0.0:
+			stood = m.pos.x
+		if m.hp < 5000.0:
+			got.opened = i - behind
+			got.power = 5000.0 - m.hp
+			break
+		got.still = got.still and (stood == 0.0 or m.pos.x == stood)
+		got.safe = got.safe and (h.invulnerable() or h.state != Hero.S.CUT)
+		if behind < 0 and signf(h.pos.x - m.pos.x) == side and absf(h.pos.x - m.pos.x) > m.half + 0.2:
+			behind = i
+			got.passed = i - began
+	return got
 
 
 func _jump(held: bool, twice: bool) -> Vector2:

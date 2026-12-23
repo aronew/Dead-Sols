@@ -1,6 +1,10 @@
-"""Writes every shape of an open place to build/raw/<name>/place.npz, for art/ink/place.py."""
+"""Writes every shape of an open place to build/raw/<name>/place.npz, for art/ink/place.py.
+
+  blender -b art/source/station.blend -P art/blender/place_export.py -- station
+"""
 import json
 import os
+import sys
 
 import bmesh
 import bpy
@@ -75,3 +79,9 @@ def write(name, path, known):
                         EF=np.array(EF, np.int32).reshape(-1, 2), EW=np.array(EW, np.float32), EO=np.array(EO, np.int32),
                         info=json.dumps(dict(name=name, objects=objects, materials=names, extra=extra)))
     print(f"{len(objects)} parts, {len(mat)} faces, {len(E)} edges")
+
+
+if __name__ == "__main__":
+    name = sys.argv[sys.argv.index("--") + 1]
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    write(name, f"{root}/build/raw/{name}/place.npz", set(json.load(open(f"{root}/game/art/{name}/palette.json"))["colours"]))

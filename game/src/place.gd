@@ -166,7 +166,7 @@ func _palette(head: Dictionary, pal: Dictionary, hour: Dictionary) -> ImageTextu
 	var mine: Dictionary = hour.get("colours", {})
 	for y in rows.size():
 		var name: String = rows[y]
-		var c: Array = mine.get(name, pal.colours.get(name, head.extra.get(name, ["#ff00ff"])))
+		var c: Array = mine.get(name, pal.colours.get(name, head.extra[name][pals.size()] if head.extra.has(name) else ["#ff00ff"]))
 		for x in 4:
 			var col := Color(c[mini(x, c.size() - 1)] as String)
 			if x == 3 and c.size() < 4:

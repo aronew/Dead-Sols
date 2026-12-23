@@ -2,9 +2,11 @@
  "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
  "mirror": true,
  "sheets": {
-  "walk": "idle,walk",
-  "chop": "windup,strike,hurt:0",
-  "sweep": "hurt:1,sweep,stagger"
+  "walk": "idle,walk:0,walk:2,walk:4,walk:6,walk:8,walk:10,walk:12,walk:14",
+  "chop": "windup:0,windup:2,windup:4,windup:6,strike:0-2,strike:4,strike:6,hurt:0",
+  "sweep": "hurt:1,sweep,stagger,stunned:0",
+  "steps": "walk:1,walk:3,walk:5,walk:7,walk:9,walk:11,walk:13,walk:15,turn:0-1",
+  "more": "windup:1,windup:3,windup:5,strike:3,strike:5,turn:2,hurt2,stunned:1-2"
  },
  "words": {
   "looks": "a cream-white mannequin robot with a smooth egg-shaped head, a black eye hole, a small dark mouth, a grey disc where the ear would be and dark cables in the neck; segmented cream arms and shins with grey ring joints, mechanical hands with thin jointed fingers, cream feet shaped like plain shoes; a sage green work apron with a neck strap, tied behind the waist, over a navy skirt; a few cloth folds that follow the movement.",
@@ -12,14 +14,13 @@
   "motion": {
    "walk": "walk slowly, stiffly, like a machine with a heavy tool: the first two only stand, the other eight are the contact, down, passing and up drawings of one walk",
    "chop": "raise a heavy cleaver overhead, bring it down with the whole body behind it, and get up again; the last one is knocked back by a blow",
-   "sweep": "are first knocked back by a blow, then drag a heavy cleaver round in one low wide sweep, and at the end sink on one knee, stunned"
+   "sweep": "are first knocked back by a blow, then drag a heavy cleaver round in one low wide sweep, and at the end sink on one knee, stunned",
+   "steps": "walk slowly, stiffly, like a machine with a heavy tool: the first eight are the in-between drawings of one walk. The last two begin to turn round: the head has already turned the other way and looks to the right over the shoulder, and in the very last one the body is seen from the front",
+   "more": "in the first three raise a heavy cleaver overhead, in the next two get up from a deep chop; the sixth has turned round: it is seen from the front, body and face turned half to the right, with the apron hanging closed over the skirt and both shins below it; the next two are folded over by a low blow, and the last two sink on one knee, stunned, the head rolling to one side and to the other"
   }
  },
  "ground": "#a6b3ab",
- "ink": [
-  "#0b0c0f",
-  "#0c1016"
- ],
+ "ink": ["#0b0c0f", "#0c1016"],
  "exact": {
   "blade": {
    "colour": "#b9c0c2",
@@ -27,116 +28,24 @@
    "over": 0.14,
    "side": {
     "colour": "#e3e8e6",
-    "along": [
-     1,
-     2,
-     3
-    ],
+    "along": [1, 2, 3],
     "wide": 0.05
    }
   }
  },
- "fine": [
-  "joint",
-  "joint_shade",
-  "cable",
-  "hilt"
- ],
+ "fine": ["joint", "joint_shade", "cable", "hilt"],
  "loose": [],
  "colours": {
-  "bone": [
-   "#d8d0c2",
-   "#ebe4d3",
-   [
-    "bone",
-    "boneF"
-   ],
-   0.1
-  ],
-  "bone_shade": [
-   "#85867b",
-   "#a09f90",
-   [
-    "bone",
-    "boneF"
-   ],
-   0.1
-  ],
-  "apron": [
-   "#789481",
-   "#6c9a80",
-   [
-    "apron"
-   ],
-   0.12
-  ],
-  "apron_shade": [
-   "#44574a",
-   "#40604f",
-   [
-    "apron"
-   ],
-   0.12
-  ],
-  "skirt": [
-   "#2d3a42",
-   "#27344c",
-   [
-    "skirt"
-   ],
-   0.12
-  ],
-  "skirt_shade": [
-   "#1a2225",
-   "#182031",
-   [
-    "skirt",
-    "apron"
-   ],
-   0.12
-  ],
-  "joint": [
-   "#717271",
-   "#6c727a",
-   [
-    "joint",
-    "jointF"
-   ],
-   0.08
-  ],
-  "joint_shade": [
-   "#4c4f4f",
-   "#474b53",
-   [
-    "joint",
-    "jointF"
-   ],
-   0.08
-  ],
-  "cable": [
-   "#2c3338",
-   "#2b2e36",
-   [
-    "dark"
-   ],
-   0.08
-  ],
-  "eye": [
-   "#0e1013",
-   "#0e1013",
-   [
-    "eye",
-    "bone"
-   ],
-   0.06
-  ],
-  "hilt": [
-   "#3f362f",
-   "#4a3327",
-   [
-    "hilt"
-   ],
-   0.08
-  ]
+  "bone": ["#d8d0c2", "#ebe4d3", ["bone", "boneF"], 0.1],
+  "bone_shade": ["#85867b", "#a09f90", ["bone", "boneF"], 0.1],
+  "apron": ["#789481", "#6c9a80", ["apron"], 0.12],
+  "apron_shade": ["#44574a", "#40604f", ["apron"], 0.12],
+  "skirt": ["#2d3a42", "#27344c", ["skirt"], 0.12],
+  "skirt_shade": ["#1a2225", "#182031", ["skirt", "apron"], 0.12],
+  "joint": ["#717271", "#6c727a", ["joint", "jointF"], 0.08],
+  "joint_shade": ["#4c4f4f", "#474b53", ["joint", "jointF"], 0.08],
+  "cable": ["#2c3338", "#2b2e36", ["dark"], 0.08],
+  "eye": ["#0e1013", "#0e1013", ["eye", "bone"], 0.06],
+  "hilt": ["#3f362f", "#4a3327", ["hilt"], 0.08]
  }
 }

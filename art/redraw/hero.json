@@ -3,7 +3,18 @@
  "stuck": ["slam_land"],
  "front": ["heal"],
  "no_blade": ["roll:1-8"],
- "exact": {"blade": {"colour": "#f1ede4", "line": 1.5, "over": 0.14}, "guard": {"colour": "#73603f", "line": 1.5, "over": 0.14}},
+ "exact": {
+  "blade": {
+   "colour": "#f1ede4",
+   "line": 1.5,
+   "over": 0.14
+  },
+  "guard": {
+   "colour": "#73603f",
+   "line": 1.5,
+   "over": 0.14
+  }
+ },
  "sheets": {
   "run": "run:0-9",
   "start": "run:10-14,run_start,turn:0-1",
@@ -19,25 +30,35 @@
   "air2": "air2:1-9,slam_fall,slam_land:0-2",
   "land": "slam_land:3-5,land_hard,hurt:0-1",
   "rest": "hurt:2,mantle:0-2,death",
-  "heal": "heal,land:0"
+  "heal": "heal,land:0",
+  "iai": "iai,flick"
  },
  "ground": "#a5b5ac",
  "ink": ["#0b0e16", "#0c1016"],
  "fine": ["white", "hair_light", "hilt", "guard", "skin", "skin_shade"],
  "colours": {
-  "cream":        ["#dcc9b0", "#e9dbc3", ["cream", "creamF", "collar", "cuff", "sleeve"], 0.10],
-  "cream_shade":  ["#93836f", "#a1967f", ["cream", "creamF", "collar", "cuff", "sleeve"], 0.10],
-  "skin":         ["#e5bf9f", "#e9c09f", ["skin", "skinF"], 0.10],
-  "skin_shade":   ["#b88b6e", "#b98d70", ["skin", "skinF"], 0.10],
-  "red":          ["#a04741", "#b9433a", ["red", "red0", "red1", "red2"], 0.06],
-  "red_shade":    ["#6b302d", "#7c302b", ["red", "red0", "red1", "red2"], 0.06],
-  "cloth":        ["#444348", "#3d3f44", ["cloth", "clothF", "band", "bandF", "boot", "bootF", "sock", "sockF"], 0.10],
-  "cloth_shade":  ["#202328", "#22252a", ["cloth", "clothF", "band", "bandF", "boot", "bootF", "sock", "sockF", "under"], 0.10],
-  "hair":         ["#394152", "#29324c", ["hair"], 0.26],
-  "hair_shade":   ["#1f2430", "#171c2c", ["hair"], 0.26],
-  "hair_light":   ["#5c6377", "#465478", ["hair"], 0.05],
-  "white":        ["#efe6da", "#f0e9dd", ["skin"], 0.05],
-  "hilt":         ["#5e4334", "#5c382e", ["hilt"], 0.06],
-  "guard":        ["#6e5f48", "#73603f", ["guard"], 0.06]
+  "cream": ["#dcc9b0", "#e9dbc3", ["cream", "creamF", "collar", "cuff", "sleeve"], 0.1],
+  "cream_shade": ["#93836f", "#a1967f", ["cream", "creamF", "collar", "cuff", "sleeve"], 0.1],
+  "skin": ["#e5bf9f", "#e9c09f", ["skin", "skinF"], 0.1],
+  "skin_shade": ["#b88b6e", "#b98d70", ["skin", "skinF"], 0.1],
+  "red": ["#a04741", "#b9433a", ["red", "red0", "red1", "red2"], 0.06],
+  "red_shade": ["#6b302d", "#7c302b", ["red", "red0", "red1", "red2"], 0.06],
+  "cloth": ["#444348", "#3d3f44", ["cloth", "clothF", "band", "bandF", "boot", "bootF", "sock", "sockF"], 0.1],
+  "cloth_shade": ["#202328", "#22252a", ["cloth", "clothF", "band", "bandF", "boot", "bootF", "sock", "sockF", "under"], 0.1],
+  "hair": ["#394152", "#29324c", ["hair"], 0.26],
+  "hair_shade": ["#1f2430", "#171c2c", ["hair"], 0.26],
+  "hair_light": ["#5c6377", "#465478", ["hair"], 0.05],
+  "white": ["#efe6da", "#f0e9dd", ["skin"], 0.05],
+  "hilt": ["#5e4334", "#5c382e", ["hilt"], 0.06],
+  "guard": ["#6e5f48", "#73603f", ["guard"], 0.06]
+ },
+ "words": {
+  "rough": "mannequin poses of one figure",
+  "one": "mannequin",
+  "looks": "correct anatomy, slim forearms, hands with fingers, the face in clean profile with eye, nose and mouth, choppy hair strands moving with the motion, a few cloth folds in the cropped cream jacket and in the very full dark trousers, trousers gathered above the ankle, dark socks, ankle boots with a turned-down cuff. The red triangle on the back of the jacket shows only where it shows in image 1. The red sash is wound around the waist and has only a small knot, no hanging ends.",
+  "props": "The working hand is a closed fist around the brown wrapped hilt of a sword with a small round guard. The sword has no blade in these drawings: nothing sticks out beyond the guard. The other hand is empty and closed to a loose fist in every drawing, its fingers never spread.",
+  "motion": {
+   "iai": "strike one lightning blow: the first crouches wound up like a spring, chest turned to the viewer, the working hand far back behind the hip with the hilt pointing back, the other fist in front of the knee; the second shoots forward, stretched flat and long like an arrow; the next three hold a very low, long lunge with the hilt far out in front, perfectly calm. The bottom row stands upright and flicks rain off a sword: the hilt is lifted, taken back over the shoulder, whipped forward, held low in front, and lowered"
+  }
  }
 }

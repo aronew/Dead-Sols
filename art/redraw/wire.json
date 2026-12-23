@@ -2,9 +2,11 @@
  "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
  "mirror": true,
  "sheets": {
-  "walk": "idle,kick:3,walk,hurt",
-  "throw": "windup,throw,reel,hop",
-  "kick": "kick:0-2,stagger,death"
+  "walk": "idle,walk:0,walk:2,walk:4,walk:6,walk:8,walk:10,walk:12,walk:14,hurt:0",
+  "throw": "windup:0,windup:2-5,throw:0-1,reel:0,reel:2,hop",
+  "kick": "kick:0-2,stagger,stunned:0,death",
+  "steps": "walk:1,walk:3,walk:5,walk:7,walk:9,walk:11,walk:13,walk:15,turn",
+  "more": "windup:1,throw:2,reel:1,reel:3,kick:3,hurt:1,hurt2,stunned:1-2"
  },
  "words": {
   "looks": "correct anatomy of a slim, wiry young man with short spiky dark hair and a sharp face in clean profile; a cropped rust-red jacket with rolled sleeves over a black shirt, a brown belt, wide dark plum cargo trousers gathered into dark boots; the arm nearer to the viewer is a cream mechanical forearm with a ball joint at the elbow, a small brown reel at the wrist and a jointed cream hand; the other arm is bare skin; hands with fingers; a few cloth folds that follow the movement.",
@@ -12,151 +14,29 @@
   "motion": {
    "walk": "run with long, low, quick strides: the first only stands, the eight after it are the contact, down, passing and up drawings of one run, the last is knocked back by a blow",
    "throw": "crouch, whirl a wire over the head, pull the arm far back, throw it forward in a very long lunge, haul it in with both hands, and at the end spring backwards",
-   "kick": "lift the knee and kick out straight, set the foot down, then kneel stunned, and in the last four are thrown backwards off their feet and fall to the ground on their back"
+   "kick": "lift the knee and kick out straight, set the foot down, then kneel stunned, and in the last four are thrown backwards off their feet and fall to the ground on their back",
+   "steps": "run with long, low, quick strides: the first eight are the in-between drawings of one run. The last two spin round on the ball of the foot: both are seen from the front, with the open jacket over the black shirt; the ninth looks at the viewer, the tenth is turned half to the right and looks to the right",
+   "more": "whip an arm back and up out of a crouch, hold a long lunge after a throw, then twice haul in a line hand over hand, then set the foot down after a kick, then recover from a blow; the next two are folded over by a low blow, and the last two kneel stunned, the head hanging to one side and to the other"
   }
  },
  "ground": "#a6b3ab",
- "ink": [
-  "#0b0c0f",
-  "#0c1016"
- ],
+ "ink": ["#0b0c0f", "#0c1016"],
  "exact": {},
- "fine": [
-  "skin",
-  "skin_shade",
-  "bone",
-  "bone_shade",
-  "belt",
-  "white"
- ],
- "loose": [
-  "hair"
- ],
+ "fine": ["skin", "skin_shade", "bone", "bone_shade", "belt", "white"],
+ "loose": ["hair"],
  "colours": {
-  "jacket": [
-   "#9e5a4a",
-   "#b14f3c",
-   [
-    "jacket",
-    "jacketF",
-    "sleeve",
-    "collar",
-    "cuff"
-   ],
-   0.12
-  ],
-  "jacket_shade": [
-   "#3f2b2d",
-   "#632d29",
-   [
-    "jacket",
-    "jacketF",
-    "sleeve",
-    "collar",
-    "cuff"
-   ],
-   0.12
-  ],
-  "shirt": [
-   "#2a282c",
-   "#2a2933",
-   [
-    "shirt"
-   ],
-   0.12
-  ],
-  "skin": [
-   "#dcb195",
-   "#e5b592",
-   [
-    "skin",
-    "skinF"
-   ],
-   0.1
-  ],
-  "skin_shade": [
-   "#a67a62",
-   "#b17f62",
-   [
-    "skin",
-    "skinF"
-   ],
-   0.1
-  ],
-  "bone": [
-   "#d8bea4",
-   "#e8dcc6",
-   [
-    "bone",
-    "palm"
-   ],
-   0.1
-  ],
-  "bone_shade": [
-   "#7d7168",
-   "#9c917f",
-   [
-    "bone",
-    "palm"
-   ],
-   0.1
-  ],
-  "hair": [
-   "#444046",
-   "#39364a",
-   [
-    "hair"
-   ],
-   0.26
-  ],
-  "hair_shade": [
-   "#1d1a1f",
-   "#1d1b27",
-   [
-    "hair"
-   ],
-   0.26
-  ],
-  "cloth": [
-   "#4f474e",
-   "#4d4656",
-   [
-    "cloth",
-    "clothF",
-    "pocket",
-    "boot",
-    "bootF"
-   ],
-   0.12
-  ],
-  "cloth_shade": [
-   "#232025",
-   "#26232d",
-   [
-    "cloth",
-    "clothF",
-    "pocket",
-    "boot",
-    "bootF"
-   ],
-   0.12
-  ],
-  "belt": [
-   "#64483c",
-   "#6d4836",
-   [
-    "belt",
-    "reel"
-   ],
-   0.08
-  ],
-  "white": [
-   "#efe6da",
-   "#f0e9dd",
-   [
-    "skin"
-   ],
-   0.05
-  ]
+  "jacket": ["#9e5a4a", "#b14f3c", ["jacket", "jacketF", "sleeve", "collar", "cuff"], 0.12],
+  "jacket_shade": ["#3f2b2d", "#632d29", ["jacket", "jacketF", "sleeve", "collar", "cuff"], 0.12],
+  "shirt": ["#2a282c", "#2a2933", ["shirt"], 0.12],
+  "skin": ["#dcb195", "#e5b592", ["skin", "skinF"], 0.1],
+  "skin_shade": ["#a67a62", "#b17f62", ["skin", "skinF"], 0.1],
+  "bone": ["#d8bea4", "#e8dcc6", ["bone", "palm"], 0.1],
+  "bone_shade": ["#7d7168", "#9c917f", ["bone", "palm"], 0.1],
+  "hair": ["#444046", "#39364a", ["hair"], 0.26],
+  "hair_shade": ["#1d1a1f", "#1d1b27", ["hair"], 0.26],
+  "cloth": ["#4f474e", "#4d4656", ["cloth", "clothF", "pocket", "boot", "bootF"], 0.12],
+  "cloth_shade": ["#232025", "#26232d", ["cloth", "clothF", "pocket", "boot", "bootF"], 0.12],
+  "belt": ["#64483c", "#6d4836", ["belt", "reel"], 0.08],
+  "white": ["#efe6da", "#f0e9dd", ["skin"], 0.05]
  }
 }

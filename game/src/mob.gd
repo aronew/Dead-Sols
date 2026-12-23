@@ -33,10 +33,14 @@ var power := 1.0                ## multiplies the damage of every attack; grows 
 var heavy := 1.0                ## divides knockback
 var chips := Color("e6dcc6")    ## what flies off it
 var home := Vector2.ZERO
+var held := 0                   ## cut, and does not know it yet: it stands as it stood
+var sure := false               ## the next blow goes past every guard
+var spent := false              ## one cut straight through for every time it loses its balance
 var shake := 0.0                ## trembles while the world stands still
 var sway := 0.0                 ## how far the whole figure leans: a spring from the feet up
 var sway_v := 0.0
 var sway_to := 0.0
+var low_blow := false           ## the last blow came down on it: it folds. One from below snaps its head back
 var strike_at := Rect2()        ## where the blow it is winding up for will land
 var over := Node2D.new()        ## drawn on top of it: a bowstring, a line of aim
 var cloth: Array[Sash] = []     ## loose ends of cloth; the drawings only show the knots
@@ -86,6 +90,11 @@ func winding_up() -> bool:
 	return false
 
 
+## Off balance: it can be cut straight through.
+func open() -> bool:
+	return state == "stagger" and not spent
+
+
 ## Does not flinch.
 func armoured() -> bool:
 	return false
@@ -114,6 +123,13 @@ func tick() -> void:
 		sprite.tick()
 		modulate.a = 1.0 if dying < 74 or dying % 6 < 3 else 0.0
 		dead = dying > 96
+		_blow()
+		queue_redraw()
+		return
+	if held > 0:
+		held -= 1
+		st -= 1
+		vel = Vector2.ZERO
 		_blow()
 		queue_redraw()
 		return
@@ -171,7 +187,9 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	bar = 150
 	var side := from if from != 0.0 else (signf(pos.x - hero.pos.x) if pos.x != hero.pos.x else 1.0)
 	var at := Vector2(clampf(hero.pos.x + from * 1.5, pos.x - half * 1.5, pos.x + half * 1.5) if from != 0.0 else pos.x, clampf(hero.pos.y - 1.15, pos.y - tall * 0.9, pos.y - 0.35))
-	if guards(from, big):
+	if sure:
+		at.x = pos.x
+	elif guards(from, big):
 		blocked(force, side, Vector2(pos.x + dir * (half + 0.35), at.y))
 		return false
 	hp -= force
@@ -189,6 +207,7 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	sprite.squash = Vector2(0.93, 1.05) if not (big or crit) else Vector2(0.88, 1.09)
 	if winding_up():
 		breach += force
+	low_blow = angle > 0.0 and not big
 	if hp <= 0.0:
 		die(side, at, way)
 		return true

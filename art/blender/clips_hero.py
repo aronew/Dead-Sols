@@ -262,6 +262,26 @@ add(Clip("rush", [
     (20, pose(hz=0.82, hpitch=7, spitch=7, nfx=0.40, ffx=-0.34, nhx=0.29, nhz=-0.28, wa=6)),
 ], frames(2, 2, 3, 2, 3, 4, 4, 4), events={"hit": 4}))
 
+# The answer to a blow that was rolled through: wound up tight with the blade far behind him, then gone, and standing behind the enemy.
+# Nothing happens for a fifth of a second. Then the cut opens. The game moves the hero during the second drawing
+_past = dict(hz=0.53, hyaw=-42, syaw=-26, hpitch=30, spitch=20, kpitch=8, kyaw=4, nfx=0.62, nfa=0, ffx=-0.80, ffz=0.18, ffa=52, nhx=0.55, nhz=0.06, nhy=-0.04, nel=-125, wa=10, wy=0, fhx=-0.46, fhz=0.04, fhy=0.2, fel=-160)
+add(Clip("iai", [
+    (0, pose(hz=0.55, hyaw=4, syaw=36, hpitch=34, spitch=22, kpitch=2, kyaw=14, nfx=0.46, nfa=0, ffx=-0.64, ffz=0.18, ffa=48, nhx=-0.42, nhz=-0.14, nhy=-0.24, wa=186, wy=14, fhx=0.30, fhz=-0.28, fhy=0.04, sqx=1.03, sqz=0.97)),
+    (5, pose(hz=0.52, hyaw=-34, syaw=-10, hpitch=48, spitch=30, kpitch=20, nfx=0.56, nfz=0.20, nfa=-8, ffx=-0.94, ffz=0.30, ffa=72, nhx=0.52, nhz=-0.12, nhy=0.02, nel=-115, wa=-9, wy=-10, fhx=-0.44, fhz=-0.10, fhy=0.2, sqx=1.07, sqz=0.95)),
+    (7, pose(_past, sqx=1.03)),
+    (11, pose(_past, hz=0.515, nhx=0.53, nhz=0.10, wa=16, fhz=-0.02)),
+    (21, pose(_past, hz=0.52, kpitch=16, nhx=0.52, nhz=0.08, wa=14, fhx=-0.42, fhz=-0.08)),
+], frames(5, 2, 4, 10, 10), events={"hit": 7}))
+
+# The rain is flicked off the blade, and that was that
+add(Clip("flick", [
+    (0, pose(hz=0.875, syaw=4, hpitch=2, spitch=3, nhx=0.14, nhz=-0.08, nhy=-0.18, nel=-150, wa=44, wy=4, fhx=-0.20, fhz=-0.45)),
+    (4, pose(hz=0.90, hyaw=-24, syaw=12, hpitch=-3, spitch=-3, kpitch=1, nhx=-0.02, nhz=0.24, nhy=-0.22, nel=-190, wa=112, wy=4, fhx=-0.22, fhz=-0.44)),
+    (9, pose(hz=0.85, hyaw=-32, syaw=-8, hpitch=8, spitch=8, kpitch=6, nhx=0.50, nhz=0.00, nhy=-0.14, nel=-130, wa=4, fhx=-0.28, fhz=-0.40)),
+    (11, pose(hz=0.80, hyaw=-36, syaw=-14, hpitch=11, spitch=11, kpitch=16, nfx=0.40, ffx=-0.34, ffz=0.11, ffa=8, nhx=0.42, nhz=-0.40, nhy=-0.10, nel=-115, wa=-50, wy=6, fhx=-0.32, fhz=-0.38)),
+    (25, pose(hz=0.845, hpitch=6, spitch=7, syaw=-7, kpitch=7, nfx=0.36, nhx=0.31, nhz=-0.42, wa=-36, wy=6, fhx=-0.22, fhz=-0.45)),
+], frames(4, 5, 2, 14, 6), events={"hit": 9}))
+
 # ================================================================== swings in the air
 _air = dict(_up, hpitch=6, spitch=6, kpitch=4)
 add(Clip("air1", [

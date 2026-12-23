@@ -1,9 +1,11 @@
 {
  "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
  "sheets": {
-  "walk": "idle,walk,hurt,stagger:0",
-  "draw": "draw,drawlow,shoot,shootlow,stagger:1",
-  "fall": "hop,strike,death"
+  "walk": "idle,walk:0,walk:2,walk:4,walk:6,walk:8,walk:10,walk:12,walk:14,hurt:0",
+  "draw": "draw:0,draw:2,draw:4,draw:6,drawlow,shoot:0,shoot:2,shootlow,stunned:0",
+  "fall": "hop,strike:0,strike:2-3,death",
+  "steps": "walk:1,walk:3,walk:5,walk:7,walk:9,walk:11,walk:13,walk:15,turn",
+  "more": "draw:1,draw:3,draw:5,shoot:1,strike:1,hurt:1,hurt2,stunned:1-2"
  },
  "words": {
   "looks": "correct anatomy of a slim archer, the face in clean profile under a wide conical straw hat with fine radial ribs, short dark hair; a sage green poncho over wide cream sleeves, dark wrist guards, a red cloth belt, loose dark plum knee-length trousers, shins wrapped in cream bandages, flat black shoes with tan soles; hands with fingers; a few cloth folds that follow the movement.",
@@ -11,14 +13,13 @@
   "motion": {
    "walk": "walk lightly: the first only stands, the eight after it are the contact, down, passing and up drawings of one walk, the last is knocked back by a blow",
    "draw": "draw a bow, hold the aim, and let go; the last one kneels, stunned",
-   "fall": "hop backwards, strike with a long bow held like a staff, and in the last four are thrown backwards off their feet and fall to the ground on their back"
+   "fall": "hop backwards, strike with a long bow held like a staff, and in the last four are thrown backwards off their feet and fall to the ground on their back",
+   "steps": "walk lightly: the first eight are the in-between drawings of one walk. The last two turn round: both are seen from the front; the ninth looks at the viewer from under the hat, the tenth is turned half to the left and looks to the left",
+   "more": "in the first three draw a bow, the back hand pulling further back each time; the fourth lets the arms sink after the shot, the fifth swings a long staff down, the sixth recovers from a blow; the next two are folded over by a low blow, and the last two kneel stunned, the head hanging to one side and to the other"
   }
  },
  "ground": "#a6b3ab",
- "ink": [
-  "#0b0c0f",
-  "#0c1016"
- ],
+ "ink": ["#0b0c0f", "#0c1016"],
  "exact": {
   "bow": {
    "colour": "#8a5a40",
@@ -31,174 +32,26 @@
    "over": 0.14
   }
  },
- "fine": [
-  "skin",
-  "skin_shade",
-  "red",
-  "red_shade",
-  "sole",
-  "white"
- ],
- "loose": [
-  "hair"
- ],
+ "fine": ["skin", "skin_shade", "red", "red_shade", "sole", "white"],
+ "loose": ["hair"],
  "colours": {
-  "straw": [
-   "#d9af82",
-   "#dfb67f",
-   [
-    "straw"
-   ],
-   0.12
-  ],
-  "straw_shade": [
-   "#b98f69",
-   "#b88a5c",
-   [
-    "straw"
-   ],
-   0.12
-  ],
-  "poncho": [
-   "#7e886f",
-   "#76966f",
-   [
-    "poncho"
-   ],
-   0.12
-  ],
-  "poncho_shade": [
-   "#3a4237",
-   "#425741",
-   [
-    "poncho"
-   ],
-   0.12
-  ],
-  "cream": [
-   "#d9c0a5",
-   "#e6d5bb",
-   [
-    "cream",
-    "creamF",
-    "wrap",
-    "wrapF"
-   ],
-   0.12
-  ],
-  "cream_shade": [
-   "#6f6459",
-   "#97886f",
-   [
-    "cream",
-    "creamF",
-    "wrap",
-    "wrapF"
-   ],
-   0.12
-  ],
-  "cloth": [
-   "#4e434b",
-   "#4b4455",
-   [
-    "cloth",
-    "clothF"
-   ],
-   0.12
-  ],
-  "cloth_shade": [
-   "#242226",
-   "#26232d",
-   [
-    "cloth",
-    "clothF"
-   ],
-   0.12
-  ],
-  "band": [
-   "#454143",
-   "#3f3a46",
-   [
-    "band",
-    "bandF"
-   ],
-   0.08
-  ],
-  "shoe": [
-   "#353535",
-   "#302e38",
-   [
-    "shoe",
-    "shoeF"
-   ],
-   0.08
-  ],
-  "sole": [
-   "#cda781",
-   "#c9a274",
-   [
-    "shoe",
-    "shoeF"
-   ],
-   0.08
-  ],
-  "hair": [
-   "#353535",
-   "#2c2b36",
-   [
-    "hair"
-   ],
-   0.2
-  ],
-  "hair_shade": [
-   "#1c1b1c",
-   "#1a1922",
-   [
-    "hair"
-   ],
-   0.2
-  ],
-  "skin": [
-   "#ddb290",
-   "#e4b48f",
-   [
-    "skin",
-    "skinF"
-   ],
-   0.1
-  ],
-  "skin_shade": [
-   "#8a6553",
-   "#a87d62",
-   [
-    "skin",
-    "skinF"
-   ],
-   0.1
-  ],
-  "red": [
-   "#aa4b43",
-   "#b9433a",
-   [
-    "red"
-   ],
-   0.09
-  ],
-  "red_shade": [
-   "#4a2a29",
-   "#7c302b",
-   [
-    "red"
-   ],
-   0.09
-  ],
-  "white": [
-   "#efe6da",
-   "#f0e9dd",
-   [
-    "skin"
-   ],
-   0.05
-  ]
+  "straw": ["#d9af82", "#dfb67f", ["straw"], 0.12],
+  "straw_shade": ["#b98f69", "#b88a5c", ["straw"], 0.12],
+  "poncho": ["#7e886f", "#76966f", ["poncho"], 0.12],
+  "poncho_shade": ["#3a4237", "#425741", ["poncho"], 0.12],
+  "cream": ["#d9c0a5", "#e6d5bb", ["cream", "creamF", "wrap", "wrapF"], 0.12],
+  "cream_shade": ["#6f6459", "#97886f", ["cream", "creamF", "wrap", "wrapF"], 0.12],
+  "cloth": ["#4e434b", "#4b4455", ["cloth", "clothF"], 0.12],
+  "cloth_shade": ["#242226", "#26232d", ["cloth", "clothF"], 0.12],
+  "band": ["#454143", "#3f3a46", ["band", "bandF"], 0.08],
+  "shoe": ["#353535", "#302e38", ["shoe", "shoeF"], 0.08],
+  "sole": ["#cda781", "#c9a274", ["shoe", "shoeF"], 0.08],
+  "hair": ["#353535", "#2c2b36", ["hair"], 0.2],
+  "hair_shade": ["#1c1b1c", "#1a1922", ["hair"], 0.2],
+  "skin": ["#ddb290", "#e4b48f", ["skin", "skinF"], 0.1],
+  "skin_shade": ["#8a6553", "#a87d62", ["skin", "skinF"], 0.1],
+  "red": ["#aa4b43", "#b9433a", ["red"], 0.09],
+  "red_shade": ["#4a2a29", "#7c302b", ["red"], 0.09],
+  "white": ["#efe6da", "#f0e9dd", ["skin"], 0.05]
  }
 }

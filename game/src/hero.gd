@@ -3,7 +3,7 @@ extends Body
 ## The player. Speeds and timings come from the roguevania kit, converted from 30 Hz steps to 60 Hz ticks.
 ## Rule for everything here: the player's last press always wins as early as it can without breaking the drawing.
 
-enum S { MOVE, ATTACK, DODGE, SLAM, SLAM_LAND, MANTLE, HURT, HEAL, DEAD }
+enum S { MOVE, ATTACK, DODGE, SLAM, SLAM_LAND, MANTLE, HURT, HEAL, DEAD, CUT }
 
 const RUN := 0.0743             # per tick; with friction this settles at 9.86 cells per second
 const RAMP := 0.078
@@ -41,6 +41,9 @@ const SWINGS := {
 	"air2": {hit = 6, next = 16, free = 17, power = 32.0, reach = Rect2(-1.6, -2.9, 4.0, 3.6), lunge = 0.0, stop = 4, kick = 0.12, cut = 68.0, arc = [2.0, 18.0, 1.30, 0.70, 7.0]},
 }
 const CHAIN := ["atk1", "atk2", "atk3", "atk4"]
+const CUT_REACH := 5.0          ## the cut straight through: how far away its target may stand,
+const CUT_POWER := 95.0
+const CUT_OPENS := 13           ## and how long after he has passed the cut opens
 const LONG_FALL := 4.9          # from this high the landing is a moment of its own
 
 var game: Node
@@ -79,6 +82,12 @@ var slam_from := 0.0
 var air_time := 0
 var step_index := -1
 var tumble := 0                 ## ticks left of the roll out of a long fall
+var rival: Mob = null           ## whose blow was just rolled through
+var cut_from := 0.0
+var cut_to := 0.0
+var target: Mob = null          ## who a strike would cut straight through right now
+var cuts_done := 0              ## how often that has been done: the first few times the key is shown
+var wet_blade := false          ## something was cut down: once it is quiet, the blade is flicked clean
 var speed_last := 0.0
 
 
@@ -120,6 +129,8 @@ func spawn(at: Vector2) -> void:
 	ramp = 0.0
 	tumble = 0
 	speed_last = 0.0
+	rival = null
+	wet_blade = false
 	sprite.lean = 0.0
 	_go(S.MOVE)
 	sprite.play("idle", true)
@@ -136,12 +147,12 @@ func floor_gap() -> float:
 
 
 func invulnerable() -> bool:
-	return state == S.DODGE or state == S.DEAD or safe > 0
+	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0
 
 
 ## On the way through somebody: bodies do not push each other apart.
 func passing() -> bool:
-	return tumble > 0 or (state == S.ATTACK and swing == "rush" and st < 12)
+	return tumble > 0 or state == S.CUT or (state == S.ATTACK and swing == "rush" and st < 12)
 
 
 # ------------------------------------------------------------------ one tick
@@ -157,7 +168,10 @@ func tick() -> void:
 		S.MANTLE: _mantle()
 		S.HURT: _hurt()
 		S.HEAL: _heal()
+		S.CUT: _cut()
 		S.DEAD: physics()
+	target = prey() if state != S.CUT else null
+	game.fx.mark(target.middle() if target else Vector2.INF, edge / 75.0 if edge > 0 else 1.0)
 	air_time = 0 if grounded else air_time + 1
 	if grounded:
 		coyote = COYOTE
@@ -192,6 +206,7 @@ func won(kill: bool, force: float) -> void:
 		hp = minf(hp + force * RALLY_HIT, rally)
 	if kill:
 		flow = minf(flow + FLOW_KILL, 1.0)
+		wet_blade = true
 
 
 ## Where the sash is tied: the back of the waist, whichever way the body is bent.
@@ -404,6 +419,10 @@ func _try_attack(out_of_dodge := false) -> bool:
 		Sfx.play("swing3", -7.0, 0.8)
 		return true
 	attack_buf = 0
+	var open := prey()
+	if open:
+		_cut_through(open)
+		return true
 	if pad.x != 0.0:
 		dir = signf(pad.x)
 	if grounded:
@@ -518,6 +537,102 @@ func _swing_fx() -> void:
 		"air2": Sfx.play("swing2", -6.0, 0.95)
 
 
+# ------------------------------------------------------------------ the cut straight through
+## Who can be cut through right now: the one whose blow was just rolled through, wherever it stands, or anybody ahead who is off balance.
+func prey() -> Mob:
+	var best: Mob = null
+	var near := CUT_REACH
+	var way := signf(pad.x) if pad.x != 0.0 else dir
+	for m: Mob in game.mobs:
+		if not m.alive() or m.waiting or m.held > 0 or not (edge > 0 or m.open()):
+			continue
+		var d := m.pos.x - pos.x
+		var theirs := edge > 0 and is_instance_valid(rival) and m == rival
+		if (signf(d) != way and absf(d) > 0.4 and not theirs) or absf(m.middle().y - (pos.y - 1.0)) > 1.35:
+			continue
+		var gap := absf(d) - (2.0 if theirs else 0.0)
+		if gap < near and absf(d) < CUT_REACH and room.sees(pos + Vector2(0, -1.0), m.middle()):
+			near = gap
+			best = m
+	return best
+
+
+## He sinks, and then he stands behind them. The blow itself lands later: nothing stops the player from going on in the meantime.
+func _cut_through(m: Mob) -> void:
+	if absf(m.pos.x - pos.x) > 0.05:
+		dir = signf(m.pos.x - pos.x)
+	edge = 0
+	rival = null
+	hold = 0
+	combo = 0
+	tumble = 0
+	vel = Vector2.ZERO
+	bump = Vector2.ZERO
+	cuts_done += 1
+	cut_from = pos.x
+	cut_to = _far_side(m.pos.x + dir * (m.half + half + 1.5))
+	game.slow_left = 0
+	_go(S.CUT)
+	sprite.play("iai", true)
+	sprite.squash = Vector2(1.06, 0.94)
+	Sfx.play("sheath", -5.0)
+	game.punch(0.05, Vector2(m.pos.x, pos.y - 1.0))
+
+
+## As far as the floor goes on and no wall is in the way.
+func _far_side(goal: float) -> float:
+	var x := pos.x
+	while (goal - x) * dir > 0.0:
+		var next := x + dir * 0.2
+		var cx := int(floorf(next + dir * half))
+		for k in range(1, 3):
+			if room.solid(cx, int(roundf(pos.y)) - k):
+				return x
+		if grounded and not room.solid(cx, int(roundf(pos.y))) and not room.one_way(cx, int(roundf(pos.y))):
+			return x
+		x = next
+	return goal
+
+
+func _cut() -> void:
+	if st == 5:                                             # everybody on the way stands still from now on
+		var way := Rect2(minf(cut_from, cut_to), pos.y - 1.9, absf(cut_to - cut_from), 1.9).grow_side(SIDE_RIGHT if dir > 0.0 else SIDE_LEFT, 0.3)
+		var n := 0
+		for m: Mob in game.mobs:
+			if m.alive() and not m.waiting and way.intersects(m.box()):
+				game.cut_later(m, CUT_OPENS + 3 + n * 4, CUT_POWER, dir)
+				n += 1
+		game.fx.flash_step(Vector2(cut_from - dir * 0.6, pos.y - 1.02), Vector2(cut_to + dir * 1.9, pos.y - 1.02))
+		game.fx.kick_up(pos, -dir, 1.0)
+		Sfx.play("iai", -2.0)
+		Sfx.hush(CUT_OPENS + 3)
+		wet_blade = true
+	if st in [6, 7, 8]:
+		game.fx.ghost(sprite, pos, Color("4f8f8a"), 8 + st)
+		pos.x = lerpf(cut_from, cut_to, [0.42, 0.86, 1.0][st - 6])
+	if st > 8:
+		physics()
+		if st == 9:
+			game.fx.wind(pos + Vector2(dir * 0.6, 0), dir, 6, 1.6, 3.2)
+			game.fx.kick_up(pos + Vector2(dir * 0.8, 0), dir, 0.7)
+	if st < 14:
+		return
+	combo = 1
+	combo_left = 30
+	if _try_dodge() or (jump_buf > 0 and _try_jump()):
+		return
+	if attack_buf > 0 or pad.attack_held:
+		attack_buf = ATTACK_BUFFER
+		_go(S.MOVE)
+		_try_attack()
+	elif pad.x != 0.0 and st > 17 or not grounded:
+		_go(S.MOVE)
+	elif sprite.finished():
+		_go(S.MOVE)
+		sprite.play("rush", true)                           # comes up out of the lunge
+		sprite.seek(16)
+
+
 # ------------------------------------------------------------------ dodge: always available, always safe
 func _try_dodge() -> bool:
 	if dodge_buf <= 0 or dodge_wait > 0 or state == S.DODGE:
@@ -568,9 +683,10 @@ func _dodge() -> void:
 
 
 ## Called when an enemy's hit passes through a dodge.
-func slipped() -> void:
+func slipped(by: Mob = null) -> void:
 	if state == S.DODGE and st <= PERFECT and edge < 60:
 		edge = 75
+		rival = by
 		game.note("perfect dodge")
 		game.slow(18, 0.26)
 		game.impact(2)
@@ -734,11 +850,15 @@ func _animate() -> void:
 			if n == "run" or n == "turn":
 				sprite.play("run_stop")
 				game.fx.kick_up(pos + Vector2(dir * 0.5, 0), dir, 0.45)
-			elif n in ["run_stop", "land", "land_hard", "mantle"]:
+			elif n in ["run_stop", "land", "land_hard", "mantle", "rush", "flick"]:
+				if n == "flick" and sprite.time == 9:
+					_flick()
 				if sprite.finished():
-					sprite.play("idle")
+					sprite.play("flick" if n == "rush" and wet_blade and not game.close_by(pos, 7.0) else "idle")
 			elif n != "idle":
 				sprite.play("idle")
+			elif wet_blade and sprite.time > 16 and not game.close_by(pos, 9.0):
+				sprite.play("flick")
 	else:
 		if n == "flip" and (sprite.time < 24 or vel.y < 0.10):
 			return
@@ -749,6 +869,16 @@ func _animate() -> void:
 			sprite.play("apex")
 		else:
 			sprite.play("fall")
+
+
+## The rain comes off the blade in one arc.
+func _flick() -> void:
+	wet_blade = false
+	Sfx.play("swing1", -15.0, 1.55)
+	game.fx.sweep(self, sprite, dir, 5.0, 12.0, 1.0, 0.16, 4.0)
+	var tip := pos + sprite.anchor("tip", Vector2(dir * 1.6, -0.7))
+	for k in 9:
+		game.fx.fling(tip + Vector2(-dir * k * 0.09, -k * 0.10), Vector2(dir * (0.10 + 0.022 * k), -0.02 - 0.012 * k))
 
 
 func _run_from(i: int) -> void:

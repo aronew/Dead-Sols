@@ -1,4 +1,4 @@
-"""The station in the rain: the first place of the game. Run by art/place.sh.
+"""The station in the rain: the first place of the game. REBUILD=1 art/place.sh station makes art/source/station.blend from it.
 
 The hero runs along y = 0, the platform is at z = 0. The rows of game/rooms/station_01.json are cells; row 17 is z = 0.
 """
@@ -11,8 +11,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import place_export
-from place_kit import ROOT, Place, arc, bend, circle, rect, rounded
+from place_kit import Place, arc, bend, circle, rect, rounded
 
 S = Place("station", seed=11)
 
@@ -743,5 +742,4 @@ def lit_windows():
 platforms(); entrance(); side_wall(); train(); railings(); first_steps(); shelter(); catenary(); lab(); terrace(); maple(); highway(); towers(); lit_windows(); weather()
 
 if __name__ == "__main__":
-    os.makedirs(f"{ROOT}/build/raw/station", exist_ok=True)
-    place_export.write("station", f"{ROOT}/build/raw/station/place.npz", set(S.palette["colours"]))
+    S.save()

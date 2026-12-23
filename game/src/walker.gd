@@ -13,6 +13,12 @@ var warn := 19                  ## the red glint comes 0.32 s before every blow
 var turn := 0
 var speed := 0.0
 var want := 0.0                 ## how fast it wants to go, ahead
+var pace := 1.0                 ## how fast the drawings of an attack go by
+
+
+func go(s: String, clip := "", restart := true) -> void:
+	pace = 1.0
+	super(s, clip, restart)
 
 
 func think() -> void:
@@ -24,7 +30,7 @@ func think() -> void:
 			if turn == 0:
 				want = walk
 			if walk == 0.0 and turn == 0 and st % 190 == 189:      # those who only stand look the other way now and then
-				turn = turn_time
+				turn_round()
 			if aware():
 				go("notice", "idle")
 				threat = maxf(threat, 4.0)
@@ -44,7 +50,12 @@ func think() -> void:
 			if st >= 12 and grounded:
 				go("chase", "walk")
 		"stagger":
-			if st >= stun_time:
+			if sprite.clip.name == "stagger" and sprite.finished():
+				sprite.play("stunned")
+			if st >= stun_time:                                  # up again, by way of the drawings of a low blow
+				go("rise", "rise" if sprite.clips.has("rise") else "hurt2")
+		"rise":
+			if sprite.finished():
 				rest()
 		_: act()
 	if turn > 0:
@@ -56,11 +67,16 @@ func think() -> void:
 	physics()
 	var shy: bool = game.calm and absf(hero.pos.x - pos.x) < 8.0 and signf(hero.pos.x - pos.x) == dir      # it leaves a player alone who is still reading
 	if state == "patrol" and turn == 0 and (wall != 0 or edge_ahead() or shy):
-		turn = turn_time
+		turn_round()
 	elif want != 0.0 and edge_ahead(signf(want)):
 		speed = 0.0
 		vel.x = 0.0
 	legs()
+
+
+func turn_round() -> void:
+	turn = turn_time
+	sprite.play("turn", true)
 
 
 ## Once it has seen the hero. Kinds that keep their distance do this differently.
@@ -68,7 +84,7 @@ func follow() -> void:
 	var d := hero.pos.x - pos.x
 	if signf(d) != dir and absf(d) > 0.3:
 		if turn == 0:
-			turn = turn_time
+			turn_round()
 	elif ready_to_strike() and begin():
 		pass
 	elif turn == 0 and absf(d) > half + 0.8:
@@ -98,13 +114,16 @@ func legs() -> void:
 		sway_to = speed * dir * 0.45
 	if state in ["patrol", "chase"]:
 		var moving := absf(pos.x - last.x)
-		if moving < 0.006:
+		if turn > 0:
+			sprite.play("turn")
+			sprite.rate = float(sprite.clip.total) / turn_time
+		elif moving < 0.006:
 			sprite.play("idle")
 		else:
 			sprite.play("walk")
 			sprite.rate = clampf(moving / stride, 0.6, 2.4)
 	else:
-		sprite.rate = 1.0
+		sprite.rate = pace
 
 
 func edge_ahead(way := 1.0) -> bool:
@@ -146,7 +165,7 @@ func hit(damage: float, area := strike_at) -> bool:
 	if not area.intersects(hero.box()):
 		return false
 	if hero.invulnerable():
-		hero.slipped()
+		hero.slipped(self)
 		return false
 	return hero.hurt(damage * power, signf(hero.pos.x - pos.x) if hero.pos.x != pos.x else dir, hero.pos + Vector2(0, -1.0))
 
@@ -163,11 +182,12 @@ func flinch() -> void:
 	micro = 6
 	if winding_up():
 		cooldown = 63
-	go("flinch", "hurt")
+	go("flinch", "hurt2" if low_blow and sprite.clips.has("hurt2") else "hurt")
 
 
 func broken() -> void:
 	cooldown = 63
+	spent = false
 	go("stagger", "stagger")
 	game.slow(18, 0.30)
 	game.punch(0.035, middle())

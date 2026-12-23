@@ -74,6 +74,9 @@ var halves: Array[Half] = []
 var room: Room
 var place: Place
 var rng := RandomNumberGenerator.new()
+var mark_at := Vector2.INF               ## over somebody who can be cut straight through
+var mark_left := 0.0
+var mark_t := 0
 var dust_light := Color("d9dccb")
 var dust_shade := Color("9fada3")
 
@@ -136,6 +139,36 @@ func cut(pos: Vector2, angle: float, big := false, hot := false) -> void:
 	b.rot = angle
 	b.tone = HOT if hot else PALE
 	star(pos, 1.05 if big else 0.72, hot)
+
+
+## The way somebody took too fast to be seen. a, b: from where to where.
+func flash_step(a: Vector2, b: Vector2) -> void:
+	_bit("flash", a, 21, 0.17, FOAM).pts = PackedVector2Array([a, b])
+
+
+## A cut that was made long ago opens.
+func open_cut(pos: Vector2, angle: float) -> void:
+	var b := _bit("cut", pos, 15, 5.4, FOAM)
+	b.rot = angle
+	b.tone = HOT
+	star(pos, 1.35, true)
+	sparks(pos, 1.0, 9, 0.44, HOT)
+	sparks(pos, -1.0, 9, 0.44, FOAM)
+
+
+## One drop thrown off the blade.
+func fling(pos: Vector2, vel: Vector2) -> void:
+	var b := _bit("drop", pos, 24, rng.randf_range(0.030, 0.055), Color("eaf6ea"), vel)
+	b.grav = 0.011
+	b.drag = 0.97
+	b.ground = room.floor_below(pos.x, pos.y)
+
+
+## pos: INF for nobody. left: how much time there is for it, 1 to 0.
+func mark(pos: Vector2, left: float) -> void:
+	mark_t = mark_t + 1 if pos != Vector2.INF else 0
+	mark_at = pos
+	mark_left = left
 
 
 func star(pos: Vector2, size: float, hot := false) -> void:
@@ -450,6 +483,7 @@ func _draw() -> void:
 			"sheet": _sheet(b)
 			"bead": draw_circle(b.pos * C, b.size * C, b.col, true, -1.0, true)
 			"wind": _wind(b)
+			"flash": _flash(b)
 	for s in sweeps:
 		_sweep(self, s, 1.0 if s.blade.ring else 0.0)
 	for b in bits:
@@ -458,6 +492,8 @@ func _draw() -> void:
 			"star": _star(b)
 			"spark": _spark(b)
 			"glint": _glint(b)
+	if mark_at != Vector2.INF:
+		_mark()
 
 
 func fan(pts: PackedVector2Array, centre: Vector2, col: Color) -> void:
@@ -579,6 +615,44 @@ func _cut(b: Bit) -> void:
 		for s: float in [-1.0, 1.0]:
 			var side := PackedVector2Array([c + n * s * w * 2.1 - d * 0.42, c + n * s * w * 1.9, c + n * s * w * 2.1 + d * 0.42])
 			Pen.stroke(self, side, 2.6, b.col, 0.5)
+
+
+func _flash(b: Bit) -> void:
+	var a := b.pts[0] * C
+	var d := b.pts[1] * C - a
+	var head := minf((b.t + 1.0) / 3.0, 1.0)
+	var tail := pow(clampf((b.t - 5.0) / 15.0, 0.0, 1.0), 1.6) * 0.92
+	var w := b.size * C * (1.0 - pow(float(b.t) / b.life, 1.5))
+	if w < 0.6 or head - tail < 0.03:
+		return
+	for k in 3:                                       # thin ones above and below, then the cut itself
+		var line := PackedVector2Array()
+		var off: float = [-0.30, 0.24, 0.0][k] * C
+		var from: float = [tail + 0.18, tail + 0.06, tail][k]
+		var to: float = [head * 0.86, head * 0.94, head][k]
+		if to - from < 0.03:
+			continue
+		for i in 15:
+			line.append(a + d * lerpf(from, to, i / 14.0) + Vector2(0, off))
+		if k < 2:
+			Pen.stroke(self, line, w * 0.30, FOAM, 0.72)
+			continue
+		Pen.stroke(self, line, w + LINE * 2.4, INK, 0.72)
+		Pen.stroke(self, line, w, PALE, 0.72)
+		Pen.stroke(self, line, w * 0.62, FOAM, 0.72)
+
+
+## A ring that runs out, and one stroke across: cut here.
+func _mark() -> void:
+	var c := mark_at * C
+	var grow := 1.0 + 0.7 * pow(maxf(1.0 - mark_t / 9.0, 0.0), 2.0)
+	var r := 0.62 * C * grow
+	var turn := TAU * clampf(mark_left, 0.0, 1.0)
+	draw_arc(c, r, -PI * 0.5, -PI * 0.5 + turn, 48, INK, 6.4, true)
+	draw_arc(c, r, -PI * 0.5, -PI * 0.5 + turn, 48, HOT, 3.0, true)
+	var d := Vector2(0.80, -0.56) * r * (1.02 + 0.06 * sin(mark_t * 0.35))
+	Pen.stroke(self, PackedVector2Array([c - d, c, c + d]), 11.0, INK, 0.5)
+	Pen.stroke(self, PackedVector2Array([c - d, c, c + d]), 6.4, HOT, 0.5)
 
 
 func _star(b: Bit) -> void:

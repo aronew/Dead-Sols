@@ -63,7 +63,7 @@ func follow() -> void:
 	var gap := absf(d)
 	if signf(d) != dir and gap > 0.3:
 		if turn == 0:
-			turn = turn_time
+			turn_round()
 		return
 	var level := absf(hero.pos.y - pos.y) < 1.6
 	if gap < 3.2 and level and hop_wait == 0 and _room_behind(3):
@@ -111,7 +111,7 @@ func act() -> void:
 				cooldown = mini(cooldown, 6)
 				go("chase", "idle")
 		"rod":
-			sprite.rate = 0.6 if st < ROD_AT - 1 else 1.0
+			pace = 9.0 / (ROD_AT - 3.0) if st < ROD_AT - 3 else 1.0      # raised slowly, brought down fast
 			if st == ROD_AT - warn:
 				signal_blow("hand", 0.8)
 			if st == ROD_AT:
@@ -156,7 +156,7 @@ func _draw_over() -> void:
 	var top := _turned("top") * C
 	var foot := _turned("low") * C
 	var nock := (top + foot) * 0.5
-	var drawn := state == "draw" and sprite.index > 0
+	var drawn := state == "draw" and sprite.time >= 8
 	if drawn:
 		nock = _turned("draw") * C
 		var at := _turned("hand") * C

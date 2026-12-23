@@ -65,9 +65,12 @@ def label(cell, spec, zones):
     inkc = lab(rgb(spec["ink"][0])[None, None])[0, 0]
     d = L - inkc
     cost.append(np.sqrt(d[..., 0] ** 2 + (d[..., 1] ** 2 + d[..., 2] ** 2) * 0.35))
-    for (seen, _, _, _), z in zip(rows, zones):          # z: 0 on the part itself, 1 as far from it as the colour may go
+    # z: 0 on the part itself, 1 as far from it as the colour may go. Up to 3 it still beats black ink, where nothing else fits:
+    # the fingers of an open hand reach further than the fist of the 3D model.
+    for (seen, _, _, _), z in zip(rows, zones):
         d = L - lab(rgb(seen)[None, None])[0, 0]
-        cost.append(np.where(z < 1, np.sqrt(d[..., 0] ** 2 + (d[..., 1] ** 2 + d[..., 2] ** 2) * 2.0) + 5 * z, 1e5).astype(np.float32))
+        d = np.sqrt(d[..., 0] ** 2 + (d[..., 1] ** 2 + d[..., 2] ** 2) * 2.0)
+        cost.append(np.where(z < 1, d + 5 * z, np.where(z < 3, d + 5 + 9 * (z - 1), 1e5)).astype(np.float32))
     cost = np.stack(cost)
     cost[1:, ~figure] = 1e6
     lb = cost.argmin(0).astype(np.uint8)
@@ -97,6 +100,15 @@ def wipe(lb, part, own):
         table = np.zeros(near.max() + 1, np.uint8)
         table[near[~bad]] = lb[~bad]
         lb = table[near]
+    return lb
+
+
+def calm(lb, part, shade, lit):
+    """A big plain face, such as a shield, that is shaded in one drawing and not in the next would flicker: it stays lit in all."""
+    n, comp, stat, _ = cv2.connectedComponentsWithStats((lb == shade).astype(np.uint8), connectivity=8)
+    on = np.bincount(comp[part & (lb == shade)], minlength=n) > 0.5 * stat[:, 4]
+    on[0] = False
+    lb[on[comp]] = lit
     return lb
 
 
@@ -202,7 +214,11 @@ def one(job):
     lb = label(cell, spec, zones)
     for part, own in spec.get("clean", {}).items():
         m = cv2.warpAffine((solid & (np.abs(flat - np.array(names[part])).sum(-1) < 7)).astype(np.uint8), see, (cw, ch), flags=cv2.INTER_NEAREST)
-        lb = wipe(lb, cv2.morphologyEx(m, cv2.MORPH_CLOSE, disc(round(0.2 * reach))) > 0, [2 + list(spec["colours"]).index(c) for c in own])
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, disc(round(0.2 * reach))) > 0
+        own = [2 + list(spec["colours"]).index(c) for c in own]
+        if len(own) > 1:                                   # lit first, then its shade
+            lb = calm(lb, m, own[1], own[0])
+        lb = wipe(lb, m, own)
     away = [n + 2 for n, r in enumerate(spec["colours"].values()) if set(r[2]) & set(loose)]
     drawn = (lb > 1) & ~np.isin(lb, away)
     s, dx, dy, fit = line_up(cv2.morphologyEx(drawn.astype(np.uint8), cv2.MORPH_CLOSE, disc(4)), bald)

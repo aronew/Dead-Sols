@@ -169,6 +169,10 @@ func _draw() -> void:
 		var x := clampf(mid.x - full_w * 0.5, 40.0, size.x - 40.0 - full_w)
 		var w := _key(Vector2(x, mid.y), key, ask)
 		_text(Art.ui_bold, Vector2(x + w + 12, mid.y + 2), what, 32, Color(Art.CREAM, ask), false, 8)
+	if is_instance_valid(h.target) and h.cuts_done < 3:             # until it has been learned
+		var key: String = {"keys": "J", "pad": "X", "touch": "STRIKE"}[Pad.holding]
+		var at: Vector2 = game.on_screen(h.target.middle())
+		_key(at - Vector2(maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0) * 0.5, 82.0), key, 1.0)
 	if h.state == Hero.S.DEAD and game.ending < 130:
 		_text(Art.title_font, Vector2(half, 330), "TIME'S UP", 170, Color(Art.CREAM, clampf((130 - game.ending) / 22.0, 0, 1)), true, 16)
 

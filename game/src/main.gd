@@ -20,6 +20,7 @@ var hero := Hero.new()
 var hours := Hours.new()
 var mobs: Array[Mob] = []
 var shots_in_air: Array[Shot] = []    ## arrows, hooks, waves
+var cuts: Array = []                  ## cuts that have been made and have not opened yet: [who, ticks left, force, way]
 var pad := Pad.new()
 var bot: Bot
 
@@ -144,6 +145,7 @@ func start() -> void:
 	for s in shots_in_air:
 		s.queue_free()
 	shots_in_air.clear()
+	cuts.clear()
 	fx.clear()
 	hero.spawn(Vector2(room.data.spawn[0], room.data.spawn[1]) if start_at == Vector2.ZERO else start_at)
 	populate()
@@ -225,8 +227,8 @@ func punch(k: float, at: Vector2) -> void:
 
 
 ## One stark drawing: only light, shade and ink. Kept rare and short, and never red, so it stays easy on the eyes.
-func impact(n := 3) -> void:
-	if stark_wait <= 0:
+func impact(n := 3, always := false) -> void:
+	if stark_wait <= 0 or always:
 		stark = n
 		stark_wait = 40
 
@@ -299,6 +301,7 @@ func _world_tick() -> void:
 		s.tick()
 	shots_in_air = shots_in_air.filter(func(s: Shot) -> bool: return not s.is_queued_for_deletion())
 	fx.body_tick()
+	_open_cuts()
 	_spread()
 	for m in mobs:
 		if m.dead:
@@ -488,6 +491,43 @@ func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary
 	if n > 0:
 		kick(Vector2.from_angle(deg_to_rad(angle)) * Vector2(dir if dir != 0.0 else 1.0, 1.0) * (0.11 if big else 0.05))
 	return n
+
+
+## Somebody has been cut through, but the cut only opens in a moment.
+func cut_later(m: Mob, wait: int, power: float, way: float) -> void:
+	m.held = wait + 2
+	cuts.append([m, wait, power, way])
+
+
+func _open_cuts() -> void:
+	for c: Array in cuts:
+		c[1] -= 1
+		if c[1] > 0 or not is_instance_valid(c[0]) or not (c[0] as Mob).alive():
+			continue
+		var m: Mob = c[0]
+		var at := m.middle() + Vector2(0, -0.12)
+		m.held = 0
+		m.sure = true
+		note("%s is cut through" % m.kind)
+		m.take(c[2], c[3], 0.12, deg_to_rad(-9.0), true, true)
+		m.sure = false
+		m.spent = true
+		hero.won(false, c[2])
+		fx.open_cut(at, Vector2(c[3], -0.16).angle())
+		freeze(11)
+		impact(5, true)
+		punch(0.085, at)
+		kick(Vector2(c[3] * 0.13, 0.03))
+		Sfx.play("sever", -1.0)
+	cuts = cuts.filter(func(c: Array) -> bool: return c[1] > 0)
+
+
+## Is there anybody near who means trouble?
+func close_by(at: Vector2, far: float) -> bool:
+	for m in mobs:
+		if m.alive() and not m.waiting and m.aware() and m.pos.distance_to(at) < far:
+			return true
+	return false
 
 
 ## Arrows and hooks can be struck out of the air, for as long as the blade is moving.

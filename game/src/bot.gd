@@ -46,6 +46,10 @@ func fill(pad: Pad) -> void:
 			pad.dodge = true
 			pad.x = -signf(s.get("vel").x) if s.get("vel").x != 0.0 else h.dir
 			return
+	if h.prey() and press_wait == 0 and h.state != Hero.S.CUT:       # somebody is off balance: straight through
+		pad.attack = true
+		press_wait = 16
+		return
 	if h.hp < 45.0 and h.flasks > 0 and h.grounded and (foe == null or foe.pos.distance_to(h.pos) > 5.0):
 		pad.heal = true
 		return

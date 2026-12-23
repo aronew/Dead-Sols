@@ -7,6 +7,8 @@ var pool: Array[AudioStreamPlayer] = []
 var next := 0
 var bed: AudioStreamPlayer
 var weather: AudioStreamPlayer
+var quiet := 0                   ## ticks for which the world holds its breath
+var hushed := 0.0
 
 
 func _ready() -> void:
@@ -19,7 +21,7 @@ func _ready() -> void:
 	AudioServer.add_bus_effect(0, limit)
 	for n in ["swing1", "swing2", "swing3", "axe", "hit1", "hit2", "hit3", "crit", "die", "jump", "jump2", "land", "step", "dodge", "perfect", "slam",
 			"hurt", "warn", "raise", "notice", "breach", "wisp", "dash", "drink", "block", "deflect", "splash", "wet", "bow", "draw", "wire", "reel", "stomp",
-			"steam", "tick", "cutdown"]:
+			"steam", "tick", "cutdown", "sheath", "iai", "sever"]:
 		streams[n] = Art.sound("res://sound/%s.wav" % n)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
@@ -37,10 +39,24 @@ func play(n: String, db := -6.0, pitch := 1.0) -> void:
 	p.play()
 
 
+## Rain and music drop away for a moment, and come back on their own.
+func hush(n: int) -> void:
+	quiet = n
+
+
+func _physics_process(_d: float) -> void:
+	if quiet == 0 and hushed == 0.0:
+		return
+	quiet = maxi(quiet - 1, 0)
+	hushed = move_toward(hushed, -26.0 if quiet > 0 else 0.0, 6.0 if quiet > 0 else 1.5)
+	if bed:
+		bed.volume_db = -9.0 + hushed
+
+
 ## The rain follows the hour: 1 is a downpour, 0 is a dry day.
 func rain(amount: float) -> void:
 	if weather:
-		weather.volume_db = linear_to_db(maxf(amount, 0.0001)) - 13.0
+		weather.volume_db = linear_to_db(maxf(amount, 0.0001)) - 13.0 + hushed
 
 
 func music() -> void:

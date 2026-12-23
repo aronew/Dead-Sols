@@ -30,7 +30,14 @@ def _walk(t):
                 nhx=-0.04 - 0.13 * s, nhz=-0.48 + 0.03 * abs(s), wa=-60 - 14 * s, fhx=0.38, fhz=-0.38 + 0.016 * s2, sa=2 + 2 * s)
 
 
-add(Clip("walk", [], frames(*[6] * 8), loop=True, func=_walk))
+add(Clip("walk", [], frames(*[3] * 16), loop=True, func=_walk))
+
+# he has to carry the shield round in front of him: that is the time to hit him
+add(Clip("turn", [
+    (0, pose(hz=0.91, hyaw=52, syaw=12, kyaw=84, kpitch=6, nfx=-0.22, ffx=0.22, ffz=0.15, ffa=8, nhx=-0.14, nhy=-0.28, wa=-78, fhx=0.42, fhz=-0.36, fhy=-0.06, sy=52, sa=4)),
+    (9, pose(hz=0.90, hyaw=92, syaw=8, kyaw=122, kpitch=6, nfx=-0.18, nfy=0.0, nfz=0.10, ffx=0.18, ffy=-0.02, ffz=0.12, ffa=10, nhx=-0.36, nhy=-0.10, nhz=-0.48, wa=-96, fhx=0.17, fhz=-0.36, fhy=-0.30, sy=90, sa=2)),
+    (18, pose(hz=0.91, hyaw=128, syaw=6, kyaw=146, kpitch=6, nfx=-0.20, nfy=0.08, nfz=0.14, nfa=8, ffx=0.18, ffy=-0.08, nhx=-0.16, nhy=0.12, nhz=-0.50, wa=-110, fhx=-0.22, fhz=-0.38, fhy=-0.26, sy=132, sa=0)),
+], frames(9, 9, 9)))
 
 # overhead blow: the shield goes aside, the arm goes up. 29 ticks
 _up = dict(BASE, hz=0.88, hyaw=30, syaw=34, hpitch=-6, spitch=-4, kpitch=2, kyaw=30, nfx=-0.42, nfa=14, nfz=0.12, ffx=0.34, nhx=-0.22, nhz=0.34, nhy=-0.26, nel=-200, wa=132, fhx=0.42, fhz=-0.34, sa=8, sy=40)
@@ -39,14 +46,15 @@ add(Clip("windup", [
     (5, pose(_up, hz=0.89, syaw=24, nhx=-0.10, nhz=0.14, wa=96)),
     (11, pose(_up)),
     (19, pose(_up, hz=0.86, hpitch=-10, syaw=40, nhx=-0.27, nhz=0.32, wa=150, ffx=0.40, ffz=0.17, ffa=-12, sa=12)),
-], frames(5, 6, 8, 60)))
+], frames(3, 2, 3, 3, 8, 60)))
 _down = dict(BASE, hz=0.72, hyaw=6, syaw=-14, hpitch=24, spitch=24, kpitch=8, kyaw=22, nfx=-0.62, nfa=42, nfz=0.17, ffx=0.52, nhx=0.52, nhz=-0.28, nhy=-0.20, nel=-120, wa=-30, fhx=0.20, fhz=-0.30, fhy=0.22, sa=-16, sy=30)
 add(Clip("strike", [
     (0, pose(_up, hz=0.82, hyaw=22, syaw=10, hpitch=8, spitch=8, nfx=-0.52, nfa=30, nfz=0.15, ffx=0.48, ffz=0.14, ffa=-8, nhx=0.24, nhz=0.30, nel=-170, wa=58, sa=0)),
     (4, pose(_down, sqx=1.04, sqz=0.96)),
     (10, pose(_down, hz=0.70, nhz=-0.36, wa=-38)),
     (22, pose(hz=0.82, hpitch=14, spitch=16, nfx=-0.44, nfa=20, nfz=0.13, ffx=0.36, nhx=0.26, nhz=-0.44, wa=-56, fhx=0.32, fhz=-0.36, sa=-4)),
-], frames(4, 6, 12, 12), events={"hit": 4}))
+    (34, pose()),
+], frames(4, 6, 6, 6, 6, 6), events={"hit": 4}))
 
 # shield bash: he sinks behind it, then drives it forward with a long step
 _push = dict(BASE, hz=0.76, hyaw=16, syaw=26, hpitch=22, spitch=14, kpitch=2, kyaw=20, nfx=-0.70, nfa=46, nfz=0.18, ffx=0.50, nhx=-0.36, nhz=-0.30, nhy=-0.30, nel=-170, wa=-150, fhx=0.60, fhz=-0.22, fhy=0.06, fel=-90, sa=-8, sy=14)
@@ -63,14 +71,24 @@ add(Clip("block", [
 
 add(Clip("hurt", [
     (0, pose(hz=0.90, hyaw=34, syaw=26, hpitch=-14, spitch=-10, kpitch=-18, nfx=-0.34, ffx=0.32, ffz=0.18, ffa=-14, nhx=-0.12, nhz=-0.34, wa=-128, fhx=0.44, fhz=-0.20, sa=14, sy=44)),
-], frames(12)))
+    (5, pose(hz=0.91, hyaw=30, syaw=18, hpitch=-4, spitch=0, kpitch=-2, nfx=-0.32, ffx=0.30, ffz=0.12, ffa=-6, nhx=-0.10, nhz=-0.44, wa=-96, fhx=0.40, fhz=-0.30, sa=8, sy=32)),
+], frames(5, 7)))
+add(Clip("hurt2", [                                             # a low blow folds him over the edge of the shield
+    (0, pose(hz=0.82, hx=-0.10, hyaw=30, syaw=0, hpitch=26, spitch=24, kpitch=34, nfx=-0.44, nfa=10, nfz=0.12, ffx=0.18, nhx=0.20, nhz=-0.42, wa=-50, fhx=0.44, fhz=-0.40, sa=-12, sy=34)),
+    (5, pose(hz=0.87, hx=-0.05, hyaw=28, syaw=6, hpitch=14, spitch=16, kpitch=20, nfx=-0.36, ffx=0.20, nhx=0.06, nhz=-0.48, wa=-60, fhx=0.40, fhz=-0.40, sa=-4, sy=26)),
+], frames(5, 7)))
 
 # guard broken: the shield is torn aside, one knee goes down
 add(Clip("stagger", [
     (0, pose(hz=0.86, hyaw=40, syaw=36, hpitch=-18, spitch=-14, kpitch=-22, nfx=-0.42, ffx=0.36, ffz=0.22, ffa=-20, nhx=-0.30, nhz=-0.20, wa=-150, fhx=0.50, fhz=0.10, fhy=0.24, fel=-50, sa=34, sy=60, sz=0.02)),
     (6, pose(hz=0.60, hyaw=30, syaw=16, hpitch=18, spitch=20, kpitch=26, nfx=-0.30, nfa=70, nfz=0.12, nk=-30, ffx=0.32, nhx=0.12, nhz=-0.54, wa=-18, fhx=0.42, fhz=-0.44, fhy=0.24, sa=-20, sy=50, sz=0.11)),
-    (14, pose(hz=0.57, hyaw=30, syaw=16, hpitch=20, spitch=24, kpitch=32, nfx=-0.30, nfa=74, nfz=0.12, nk=-30, ffx=0.32, nhx=0.13, nhz=-0.56, wa=-14, fhx=0.42, fhz=-0.46, fhy=0.24, sa=-24, sy=50, sz=0.12)),
-], frames(6, 8, 70)))
+], frames(6, 8)))
+_kneel = dict(hz=0.57, hyaw=30, syaw=16, hpitch=20, spitch=24, kpitch=32, nfx=-0.30, nfa=74, nfz=0.12, nk=-30, ffx=0.32, nhx=0.13, nhz=-0.56, wa=-14, fhx=0.42, fhz=-0.46, fhy=0.24, sa=-24, sy=50, sz=0.12)
+add(Clip("stunned", [
+    (0, pose(**_kneel)),
+    (14, pose(**dict(_kneel, hz=0.575, spitch=19, kpitch=16, kroll=14, kyaw=40, sroll=3, nhx=0.10)), "hold"),
+    (28, pose(**dict(_kneel, hz=0.565, spitch=22, kpitch=22, kroll=-12, kyaw=10, sroll=-3, nhx=0.15)), "hold"),
+], frames(14, 14, 14), loop=True))
 
 add(Clip("death", [
     (0, pose(hz=0.88, hyaw=38, syaw=34, hpitch=-24, spitch=-20, kpitch=-28, nfx=-0.30, ffx=0.34, ffz=0.26, ffa=-24, nhx=-0.36, nhz=0.02, nhy=-0.34, nel=-200, wa=140, fhx=0.44, fhz=0.16, fhy=0.26, fel=-40, sa=40, sy=60)),

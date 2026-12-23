@@ -44,24 +44,24 @@ def grade(h, g):
     return back(v)
 
 
+def at_hour(name, row, g, lamps=()):
+    """What becomes of one row of colours at another hour."""
+    if len(row[0]) == 9:                                     # with an alpha: something that is not there unless an hour says so
+        return list(row)
+    if name in lamps:
+        return [grade(c, g["lamps"]) for c in row]
+    if name.startswith("tower"):
+        return [grade(c, g["far"]) for c in row]
+    return [grade(row[0], g["light"])] + [grade(c, g["shade"]) for c in row[1:3]] + ([grade(row[3], g["ink"])] if len(row) > 3 else [])
+
+
 def main():
     f = f"{ROOT}/game/art/{sys.argv[1]}/palette.json"
     pal = json.load(open(f))
     base, lamps = pal["colours"], set(pal["lights"])
     for hour in pal["hours"][1:]:
         g = hour["grade"]
-        out = {}
-        for name, row in base.items():
-            if len(row[0]) == 9:                             # with an alpha: something that is not there unless an hour says so
-                new = list(row)
-            elif name in lamps:
-                new = [grade(c, g["lamps"]) for c in row]
-            elif name.startswith("tower"):
-                new = [grade(c, g["far"]) for c in row]
-            else:
-                new = [grade(row[0], g["light"])] + [grade(c, g["shade"]) for c in row[1:3]]
-                new += [grade(row[3], g["ink"])] if len(row) > 3 else []
-            out[name] = new
+        out = {name: at_hour(name, row, g, lamps) for name, row in base.items()}
         for name, row in g.get("own", {}).items():
             if name not in base:
                 raise SystemExit(f"No row called '{name}'")

@@ -87,7 +87,7 @@ func think() -> void:
 				game.fx.ghost(sprite, pos + LIFT, Fx.RED, 9, sprite.rotation)
 			if not hit_done and box().grow(-0.05).intersects(hero.box()):
 				if hero.invulnerable():
-					hero.slipped()
+					hero.slipped(self)
 				else:
 					hero.hurt(12.0 * power, signf(aim.x), hero.pos + Vector2(0, -1.0))
 				hit_done = true
@@ -138,6 +138,7 @@ func _crash() -> void:
 	bump = -aim * 0.10
 	fly = Vector2.ZERO
 	_calm(30)
+	spent = false
 	go("stagger", "stagger")
 
 
@@ -171,6 +172,7 @@ func broken() -> void:
 	game.fx.rays(middle(), 1.3, Fx.HOT)
 	Sfx.play("breach", -5.0)
 	daze = 70
+	spent = false
 	go("stagger", "stagger")
 
 

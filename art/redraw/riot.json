@@ -1,9 +1,11 @@
 {
  "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
  "sheets": {
-  "walk": "idle,walk,block",
-  "strike": "windup,strike,hurt,stagger:0",
-  "bash": "bash,stagger:1-2,death"
+  "walk": "idle,walk:0,walk:2,walk:4,walk:6,walk:8,walk:10,walk:12,walk:14,block",
+  "strike": "windup:0,windup:2,windup:4-5,strike:0-2,strike:4,hurt:0,stagger:0",
+  "bash": "bash,stagger:1,stunned:0,death",
+  "steps": "walk:1,walk:3,walk:5,walk:7,walk:9,walk:11,walk:13,walk:15,turn:0-1",
+  "more": "windup:1,windup:3,strike:3,strike:5,turn:2,hurt:1,hurt2,stunned:1-2"
  },
  "words": {
   "looks": "correct anatomy of a stocky, broad-shouldered riot trooper with a firm jaw in clean profile; a cream helmet with ear plates, a short peak and a black visor; dark plum fatigues with a high collar and sleeves rolled to the elbow, fingerless dark gloves; a cream chest plate on brown straps, one big grey-green pad on the near shoulder, a red pouch at the near hip, a dark belt, a cargo pocket, heavy dark boots; a few cloth folds that follow the movement.",
@@ -11,14 +13,13 @@
   "motion": {
    "walk": "advance slowly behind the shield: the first stands, the next eight are the contact, down, passing and up drawings of one heavy walk, the last ducks behind the shield as a blow lands on it",
    "strike": "raise a baton high over the shield, bring it down in a deep lunge and recover; the last two are knocked back by a blow",
-   "bash": "draw the shield in and ram it forward with a long step, then kneel stunned, and in the last four are thrown backwards off their feet and fall to the ground on their back"
+   "bash": "draw the shield in and ram it forward with a long step, then kneel stunned, and in the last four are thrown backwards off their feet and fall to the ground on their back",
+   "steps": "advance slowly behind the shield: the first eight are the in-between drawings of one heavy walk. The last two begin to turn round: they are seen from the front, look at the viewer, and carry the shield across the body, so that in the very last one its whole curved face covers most of the figure",
+   "more": "in the first two raise a baton, in the next two recover from a deep lunge; the fifth has turned round: he is seen from the front, turned half to the left and looking left, and the shield covers the left half of the figure; the sixth recovers from a blow, the next two are folded over by a low blow, and the last two kneel stunned, the head hanging to one side and to the other"
   }
  },
  "ground": "#a6b3ab",
- "ink": [
-  "#0b0c0f",
-  "#0c1016"
- ],
+ "ink": ["#0b0c0f", "#0c1016"],
  "exact": {
   "blade": {
    "colour": "#e6d4b6",
@@ -26,10 +27,7 @@
    "over": 0.14,
    "side": {
     "colour": "#b09b80",
-    "along": [
-     0,
-     3
-    ],
+    "along": [0, 3],
     "wide": 0.032
    }
   },
@@ -39,151 +37,29 @@
    "over": 0.14,
    "side": {
     "colour": "#3f3b46",
-    "along": [
-     0,
-     3
-    ],
+    "along": [0, 3],
     "wide": 0.032
    }
   }
  },
- "fine": [
-  "skin",
-  "skin_shade",
-  "strap",
-  "clamp",
-  "visor",
-  "red",
-  "red_shade"
- ],
- "clean": {"plate": ["cream", "cream_shade"]},
+ "fine": ["skin", "skin_shade", "strap", "clamp", "visor", "red", "red_shade"],
+ "clean": {
+  "plate": ["cream", "cream_shade"]
+ },
  "loose": [],
  "colours": {
-  "cream": [
-   "#e0c6a9",
-   "#e6d4b6",
-   [
-    "bib",
-    "peak",
-    "plate",
-    "shell"
-   ],
-   0.12
-  ],
-  "cream_shade": [
-   "#a8957e",
-   "#a8977d",
-   [
-    "bib",
-    "peak",
-    "plate",
-    "shell"
-   ],
-   0.12
-  ],
-  "pad": [
-   "#828b7c",
-   "#76947f",
-   [
-    "pad"
-   ],
-   0.12
-  ],
-  "pad_shade": [
-   "#4b544c",
-   "#47594e",
-   [
-    "pad"
-   ],
-   0.12
-  ],
-  "suit": [
-   "#4e434a",
-   "#4b4453",
-   [
-    "sleeve",
-    "suit",
-    "suitF",
-    "boot",
-    "bootF",
-    "glove",
-    "gloveF"
-   ],
-   0.12
-  ],
-  "suit_shade": [
-   "#221e22",
-   "#25212b",
-   [
-    "sleeve",
-    "suit",
-    "suitF",
-    "boot",
-    "bootF",
-    "glove",
-    "gloveF",
-    "belt"
-   ],
-   0.12
-  ],
-  "skin": [
-   "#c7906c",
-   "#d39a72",
-   [
-    "skin",
-    "skinF"
-   ],
-   0.1
-  ],
-  "skin_shade": [
-   "#8f6248",
-   "#9c6a4d",
-   [
-    "skin",
-    "skinF"
-   ],
-   0.1
-  ],
-  "red": [
-   "#9b4a43",
-   "#b4473c",
-   [
-    "red"
-   ],
-   0.09
-  ],
-  "red_shade": [
-   "#6b302a",
-   "#7a2f28",
-   [
-    "red"
-   ],
-   0.09
-  ],
-  "strap": [
-   "#6b5248",
-   "#6b4c3d",
-   [
-    "belt",
-    "bib"
-   ],
-   0.12
-  ],
-  "clamp": [
-   "#585153",
-   "#57525c",
-   [
-    "grip"
-   ],
-   0.1
-  ],
-  "visor": [
-   "#131416",
-   "#16181e",
-   [
-    "visor"
-   ],
-   0.07
-  ]
+  "cream": ["#e0c6a9", "#e6d4b6", ["bib", "peak", "plate", "shell"], 0.12],
+  "cream_shade": ["#a8957e", "#a8977d", ["bib", "peak", "plate", "shell"], 0.12],
+  "pad": ["#828b7c", "#76947f", ["pad"], 0.12],
+  "pad_shade": ["#4b544c", "#47594e", ["pad"], 0.12],
+  "suit": ["#4e434a", "#4b4453", ["sleeve", "suit", "suitF", "boot", "bootF", "glove", "gloveF"], 0.12],
+  "suit_shade": ["#221e22", "#25212b", ["sleeve", "suit", "suitF", "boot", "bootF", "glove", "gloveF", "belt"], 0.12],
+  "skin": ["#c7906c", "#d39a72", ["skin", "skinF"], 0.1],
+  "skin_shade": ["#8f6248", "#9c6a4d", ["skin", "skinF"], 0.1],
+  "red": ["#9b4a43", "#b4473c", ["red"], 0.09],
+  "red_shade": ["#6b302a", "#7a2f28", ["red"], 0.09],
+  "strap": ["#6b5248", "#6b4c3d", ["belt", "bib"], 0.12],
+  "clamp": ["#585153", "#57525c", ["grip"], 0.1],
+  "visor": ["#131416", "#16181e", ["visor"], 0.07]
  }
 }

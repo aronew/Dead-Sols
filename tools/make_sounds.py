@@ -140,6 +140,11 @@ SOUNDS = dict(
     tick=lambda: room(pad(band(noise(0.05), 1800, 6000) * env(int(.05 * SR), .0004, .005), bell(0.2, 940, STEEL, 0.02) * 0.4), 1.2, 0.35),
     cutdown=lambda: room(pad(hit(2.2, 1.3, 0.8), bell(1.2, 830, STEEL, 0.24) * 0.32, at(moving_band(noise(0.5), 3800, 500, 2.2) * env(int(.5 * SR), .004, .12) * 1.3, 0.02),
                              *[at(bell(0.18, f, STEEL, 0.03) * 0.16, t) for f, t in ((1700, .16), (2300, .24), (1450, .33), (2800, .41))]), 1.2, 0.22),
+    sheath=lambda: room(pad(bell(0.12, 1240, STEEL, 0.016) * 0.5, moving_band(noise(0.13), 260, 1500, 1.4) * env(int(.13 * SR), .05, .05) * 1.5), 0.3, 0.08),
+    iai=lambda: room(pad(moving_band(noise(0.26), 6400, 700, 2.0, 0.5) * env(int(.26 * SR), .003, .07) * 2.0, sweep(0.30, 210, 44, 0.4) * env(int(.3 * SR), .002, .09) * 0.9,
+                         bell(1.3, 2794, STEEL, 0.30) * env(int(1.3 * SR), .03, .40) * 0.24, bell(1.3, 2822, STEEL, 0.26) * env(int(1.3 * SR), .03, .36) * 0.16), 1.2, 0.26),
+    sever=lambda: room(pad(hit(2.6, 1.5, 0.66), sweep(0.7, 118, 27, 0.4) * env(int(.7 * SR), .001, .17) * 1.2, moving_band(noise(0.42), 7000, 380, 2.2, 0.5) * env(int(.42 * SR), .002, .11) * 1.8,
+                           bell(1.4, 1245, STEEL, 0.28) * 0.28, at(bell(1.1, 1865, CHIME, 0.24) * 0.20, 0.03)), 1.6, 0.28),
     drink=lambda: room(pad(*[at(sweep(0.09, 380 + 90 * k, 620 + 120 * k) * env(int(.09 * SR), .006, .025) * 0.6, 0.12 * k) for k in range(4)]), 0.6, 0.14),
 )
 

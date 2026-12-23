@@ -133,7 +133,7 @@ func _torn(at: Vector2, side: float) -> void:
 
 ## Heavy and critical blows go straight through the guard.
 func take(force: float, from: float, kick: float, angle: float, crit: bool, big: bool) -> bool:
-	if (big or crit) and alive() and guards(from, big):
+	if (big or crit) and not sure and alive() and guards(from, big):
 		guard = 0.0
 		calm_for = 0
 		bar = 150

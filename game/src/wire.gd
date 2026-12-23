@@ -54,7 +54,7 @@ func follow() -> void:
 	var gap := absf(d)
 	if signf(d) != dir and gap > 0.3:
 		if turn == 0:
-			turn = turn_time
+			turn_round()
 		return
 	if gap < 3.0 and hop_wait == 0 and _room_behind(3):
 		_hop()
@@ -101,7 +101,7 @@ func act() -> void:
 			elif not caught and st >= 34:
 				rest(40)
 		"kick":
-			sprite.rate = 1.0 if st >= KICK_AT - 4 else 0.5
+			pace = 1.0 if st >= KICK_AT - 4 else 0.5
 			if st == 1:
 				signal_blow("footF", 0.8)
 			if st == KICK_AT:

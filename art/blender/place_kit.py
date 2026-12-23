@@ -9,6 +9,7 @@ import json
 import math
 import os
 import random
+import shutil
 
 import bpy
 from mathutils import Matrix, Vector
@@ -295,8 +296,17 @@ class Place:
         self.name, self.rng = name, random.Random(seed)
         self.palette = json.load(open(f"{ROOT}/game/art/{name}/palette.json"))
         bpy.ops.wm.read_factory_settings(use_empty=True)
+        self.file = f"{ROOT}/art/source/{name}.blend"
+        kept = []
+        if os.path.exists(self.file):                      # what somebody added by hand stays when the rest is built again
+            old = f"{ROOT}/build/raw/{name}/old.blend"     # from a copy: Blender does not save over a file it has read from
+            os.makedirs(os.path.dirname(old), exist_ok=True)
+            shutil.copyfile(self.file, old)
+            with bpy.data.libraries.load(old, link=False) as (there, here):
+                here.collections = [c for c in there.collections if c == "MINE"]
+            kept = here.collections
         self.built = bpy.data.collections.new("BUILT")
-        self.mine = bpy.data.collections.new("MINE")
+        self.mine = kept[0] if kept else bpy.data.collections.new("MINE")
         for c in (self.built, self.mine):
             bpy.context.scene.collection.children.link(c)
         self.mats, self.names = {}, {}
@@ -306,7 +316,8 @@ class Place:
             row = self.palette["colours"].get(key)
             if row is None:
                 raise SystemExit(f"No colour called '{key}' in game/art/{self.name}/palette.json")
-            m = bpy.data.materials.new(key)
+            m = bpy.data.materials.get(key) or bpy.data.materials.new(key)
+            m.use_fake_user = True
             h = row[0].lstrip("#")
             m.diffuse_color = [(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)] + [1]
             self.mats[key] = m
@@ -335,3 +346,45 @@ class Place:
         for k, v in p.how.items():
             ob[k] = v
         self.built.objects.link(ob)
+
+    def save(self):
+        """The place as a file to work in: art/source/<name>.blend. art/place.sh reads that file, not the script."""
+        from inkmat import save_for_editing
+        for key in self.palette["colours"]:
+            self.material(key)
+        scene = bpy.context.scene
+        cam = bpy.data.objects.new("GAME CAMERA", bpy.data.cameras.new("GAME CAMERA"))      # what the player sees
+        cam.data.sensor_fit, cam.data.angle = "VERTICAL", 2 * math.atan(6.5 / 16)
+        cam.location, cam.rotation_euler = (11.6, -16, 4.4), (math.pi / 2, 0, 0)
+        cam.data.clip_end = 400
+        scene.collection.objects.link(cam)
+        scene.camera = cam
+        scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
+        view = bpy.context.view_layer
+        view.active_layer_collection = view.layer_collection.children[self.mine.name]        # new objects go to MINE
+        save_for_editing(self.file, NOTES.format(name=self.name, colours=len(self.palette["colours"])))
+
+
+NOTES = """This is the place the game draws, as ordinary Blender geometry.
+
+1 unit is 1 cell. x goes right, z goes up, y goes into the picture. The hero is 2.2 cells tall and runs along y = 0.
+Move GAME CAMERA along x to see what the player sees.
+
+BUILT   was made by art/blender/{name}.py. You can change it here.
+MINE    is for your own models. Put them into this collection.
+
+Any model works. Two kinds of material:
+  - one of the {colours} colours of this place (wall, floor, frame, lamp ...): it changes with the hour exactly as painted
+  - your own, with a Base Color: shadow tone, ink colour and the other hours are worked out from it
+
+Custom properties of an object (Object Properties, Custom Properties). All are optional:
+  fog    0 to 1: how far it sinks into the colour of the sky
+  line   1 is a normal outline, 0 is none
+  sun    0: indoors, no sun shadows on it
+  cast   0: throws no shadow
+  floor  1: its top is walked on, so feet are drawn over it. 2: you can jump up through it
+
+What the hero can stand on is not decided here but in the grid of game/rooms/{name}_01.json.
+
+When you are done, save this file and run:   art/place.sh {name}
+"""

@@ -143,7 +143,7 @@ func _try_hero() -> bool:
 	if h.invulnerable():
 		if not near:
 			near = true
-			h.slipped()
+			h.slipped(by if is_instance_valid(by) else null)
 		return false
 	h.hurt(damage, signf(vel.x), pos if kind != "wave" else h.pos + Vector2(0, -0.6))
 	if kind != "hook":
