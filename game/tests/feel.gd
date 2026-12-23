@@ -320,6 +320,21 @@ func _ready() -> void:
 				break
 		truth("the archer is hit by its own arrow" if kind == "archer" else "a struck hook tears the Wire Jack off his feet", sent)
 
+	for kind: String in ["archer", "wire"]:
+		fresh(14.0)
+		var a := foe(kind, 21.0, 17.0)
+		a.dir = -1.0
+		a.threat = 5.0
+		for i in 400:
+			h.safe = 5
+			step()
+			if a.winding_up() and a.st > 20:
+				break
+		var aimed := a.winding_up()
+		a.die(1.0, a.middle(), 0.0)
+		step()
+		truth("%s: beaten while taking aim, the aim is gone" % kind, aimed and not a.winding_up() and a.state == "down")
+
 	print("\n-- winning life back, and speed after a kill")
 	fresh(14.0)
 	d = dummy(15.8)

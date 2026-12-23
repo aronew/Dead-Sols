@@ -259,6 +259,8 @@ func die(side: float, at: Vector2, way: float) -> void:
 		game.fx.drops(middle(), side, 14, OIL, 0.13, 0.08)
 	else:
 		dying = 1
+		state = "down"                                   # whatever was on its way, such as an aim, ends here
+		st = 0
 		dir = -side
 		sprite.flip = dir < 0.0
 		sprite.play("death", true)
