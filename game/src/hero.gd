@@ -25,6 +25,7 @@ const RALLY := 0.8              # this much of a wound can be won back
 const RALLY_HIT := 0.12         # by every blow that lands, as a share of its damage
 const RALLY_FADE := 0.133       # life per tick that is lost for good, after RALLY_WAIT ticks
 const RALLY_WAIT := 24
+const LEAP := 0.46              # a jump out of a roll keeps the speed of the roll: 8 cells instead of 5.7
 const FLOW_KILL := 0.45         # a kill makes you faster. Two in a row and you fly
 const FLOW_SPEED := 0.30
 const FLOW_FADE := 0.0026
@@ -56,6 +57,7 @@ var state := S.MOVE
 var st := 0                     ## ticks in this state
 var dir := 1.0
 var ramp := 0.0
+var leap := 0.0                 ## speed carried out of a roll, on top of the run
 var coyote := 0
 var jump_buf := 0
 var attack_buf := 0
@@ -128,6 +130,7 @@ func spawn(at: Vector2) -> void:
 	combo = 0
 	combo_left = 0
 	ramp = 0.0
+	leap = 0.0
 	tumble = 0
 	speed_last = 0.0
 	rival = null
@@ -263,9 +266,13 @@ func _run(control := 1.0) -> void:
 				Sfx.play("step", -11.0, 0.8)
 		ramp = maxf(ramp, RAMP_START)
 		ramp += (1.0 - ramp) * RAMP
-		vel.x += RUN * ramp * pad.x * control * (1.0 + FLOW_SPEED * minf(flow * 1.6, 1.0))
+		vel.x += RUN * ramp * pad.x * control * (1.0 + leap + FLOW_SPEED * minf(flow * 1.6, 1.0))
 	else:
 		ramp = 0.0
+	if leap > 0.0:                                          # the air hardly takes it, the ground and a turn do
+		leap = maxf(leap * 0.996 - (0.028 if grounded else 0.0) - (0.06 if pad.x * dir <= 0.0 or ramp < 0.5 or wall != 0 else 0.0), 0.0)
+		if not grounded and leap > 0.2 and game.ticks % 6 == 0:
+			game.fx.ghost(sprite, pos, Color("4f8f8a"), 9)
 
 
 func _move() -> void:
@@ -670,6 +677,9 @@ func _dodge() -> void:
 		if _try_jump():
 			vel.x = keep
 			ramp = 1.0
+			leap = LEAP
+			game.fx.wind(pos + Vector2(0, -0.2), dir, 6, 1.7, 3.0)
+			Sfx.play("dodge", -13.0, 1.35)
 			return
 	physics(0.55)
 	vel.x += DODGE_PUSH * dir * (1.0 if grounded else 0.8)

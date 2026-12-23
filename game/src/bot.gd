@@ -138,7 +138,7 @@ func _go_to(pad: Pad, h: Hero, x: float) -> void:
 
 ## Each step: how to hold the stick, what ends the step, what to press then. x: a place, t: ticks, g: the next touch of the ground.
 const TOUR := [
-	[1, "x", 9.6, "jump+"], [1, "t", 15, "jump"], [1, "g", 0, ""], [1, "x", 18.6, "jump+"], [1, "t", 17, "jump"], [1, "g", 0, ""], [1, "x", 28.4, "jump+"],
+	[1, "x", 9.6, "jump+"], [1, "t", 15, "jump"], [1, "g", 0, ""], [1, "x", 15.2, "dodge"], [1, "t", 11, "jump+"], [1, "g", 0, ""], [1, "x", 28.4, "jump+"],
 	[1, "t", 16, "air"], [1, "t", 13, "air"], [1, "g", 0, ""], [1, "x", 38.2, "jump+"], [1, "t", 14, "jump"], [1, "g", 0, ""], [1, "x", 44.6, "jump+"], [1, "t", 15, "slam"], [0, "g", 0, ""], [0, "t", 26, ""],
 	[1, "t", 1, "strike"], [1, "t", 13, "strike"], [1, "t", 14, "strike"], [1, "t", 18, "strike"], [0, "t", 38, ""],
 	[-1, "t", 34, ""], [1, "t", 8, "dodge"], [1, "t", 17, "strike"], [1, "t", 14, "strike"], [1, "t", 26, ""], [1, "x", 57.4, "jump+"], [1, "t", 16, "jump"], [1, "g", 0, ""], [1, "x", 63.6, ""], [0, "t", 90, "use"], [0, "t", 200, ""],

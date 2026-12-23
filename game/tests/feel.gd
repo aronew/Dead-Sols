@@ -65,6 +65,26 @@ func dummy(x: float, y := 17.0) -> Mob:
 	return m
 
 
+## How far a held jump goes at full speed, straight or out of a roll.
+func _leap(rolled: bool) -> float:
+	fresh(2.0)
+	pad.x = 1.0
+	step(40)
+	if rolled:
+		pad.dodge = true
+		step(11)
+	var from := h.pos.x
+	pad.jump = true
+	pad.jump_held = true
+	step(1)
+	for i in 120:
+		if h.grounded:
+			break
+		step()
+	pad.clear()
+	return h.pos.x - from
+
+
 func _asleep(m: Mob) -> void:
 	m.go("rest", "idle")
 	m.cooldown = 99
@@ -155,6 +175,11 @@ func _ready() -> void:
 		n += 1
 	check("length of a roll", n / 60.0, 0.4, 0.034, "s")
 	check("distance of a roll", h.pos.x - x0, 5.6, 0.5, "cells")
+
+	var plain := _leap(false)
+	var far := _leap(true)
+	check("a running jump", plain, 5.69, 0.25, "cells")
+	check("a jump out of a roll keeps its speed", far, 8.23, 0.35, "cells")
 
 	print("\n-- striking")
 	fresh(14.0)
