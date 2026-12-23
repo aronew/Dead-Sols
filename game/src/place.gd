@@ -174,8 +174,14 @@ func _palette(head: Dictionary, pal: Dictionary, hour: Dictionary) -> ImageTextu
 				col = Color("151a17")
 			elif x == 2 and c.size() < 3:
 				col = col.darkened(0.15)
+			if x == 1 and pal.colours.has(name) and _black(Color(pal.colours[name][0] as String)):
+				col.a = 0.0                                  # says: solid ink in the stark frames
 			img.set_pixel(x, y, col)
 	return ImageTexture.create_from_image(img)
+
+
+func _black(c: Color) -> bool:
+	return c.a > 0.5 and c.get_luminance() < 0.28
 
 
 func jump_to(i: int) -> void:
@@ -213,9 +219,9 @@ func stark(how: int) -> void:
 	var ink: Color = c[2]
 	var sky: Color = c[3]
 	var night := ink.darkened(0.3)
-	var tones := {"stark_light": light, "stark_shade": shade, "stark_ink": ink, "stark_sky": sky}
+	var tones := {"stark_light": light, "stark_shade": shade, "stark_ink": ink, "stark_solid": ink, "stark_sky": sky}
 	if how == 2:
-		tones = {"stark_light": ink.lerp(shade, 0.20), "stark_shade": ink, "stark_ink": shade.lerp(light, 0.20), "stark_sky": night}
+		tones = {"stark_light": ink.lerp(shade, 0.20), "stark_shade": ink, "stark_ink": shade.lerp(light, 0.20), "stark_solid": night, "stark_sky": night}
 	for m: ShaderMaterial in looks:
 		m.set_shader_parameter("stark", minf(how, 1.0))
 		for n: String in tones:

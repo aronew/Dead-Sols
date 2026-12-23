@@ -14,6 +14,8 @@ var press_wait := 0
 var jump_hold := 0
 var want_x := 0.0
 var rng := RandomNumberGenerator.new()
+var below := 0               ## how long it has been hopping under somebody it cannot reach from there
+var detour := 0              ## and how long it still walks elsewhere: more than 0 to the right, less than 0 to the left
 var missed := {}             ## attacks the clumsy bot has decided not to see
 
 
@@ -100,6 +102,14 @@ func fill(pad: Pad) -> void:
 		pad.y = 1.0
 		pad.jump = true
 		press_wait = 14
+		return
+	below = below + 1 if high > 4.0 and gap < 4.0 else maxi(below - 3, 0)
+	if below > 150:
+		below = 0
+		detour = 130 if detour <= 0 else -130
+	if absi(detour) > 1:
+		detour -= signi(detour)
+		_go_to(pad, h, h.pos.x + signf(detour) * 6.0)
 		return
 	_go_to(pad, h, foe.pos.x - signf(d.x) * (1.6 if high > -1.2 else -0.6))      # over the edge if it stands below
 	if high > 1.4 and gap < 3.4 and press_wait == 0:

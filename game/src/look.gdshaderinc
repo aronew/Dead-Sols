@@ -13,6 +13,7 @@ uniform float stark = 0.0;                  // 1: the picture is only light, sha
 uniform vec3 stark_light : source_color = vec3(1.0);
 uniform vec3 stark_shade : source_color = vec3(0.5);
 uniform vec3 stark_ink : source_color = vec3(0.0);
+uniform vec3 stark_solid : source_color = vec3(0.0);        // what is almost black anyway: spotted in, like on a manga page
 uniform vec3 stark_sky : source_color = vec3(1.0);
 uniform float hush = 0.0;                   // 1: the place falls back into the dark, and only the characters stay lit
 
@@ -34,7 +35,9 @@ vec3 tone(int id, bool fresh) {
 	ivec2 at = ivec2(id & 3, id >> 2);
 	vec3 c = fresh ? texelFetch(pal_now, at, 0).rgb : texelFetch(pal_was, at, 0).rgb;
 	if (stark > 0.0) {
-		c = mix(c, at.x == 0 ? stark_light : (at.x == 3 ? stark_ink : stark_shade), stark);
+		float paper = fresh ? texelFetch(pal_now, ivec2(1, at.y), 0).a : texelFetch(pal_was, ivec2(1, at.y), 0).a;
+		vec3 s = at.x == 3 ? stark_ink : (paper < 0.5 ? stark_solid : (at.x == 0 ? stark_light : stark_shade));
+		c = mix(c, s, stark);
 	}
 	return quiet(c);
 }

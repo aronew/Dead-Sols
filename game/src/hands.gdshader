@@ -26,6 +26,7 @@ void fragment() {
 	float px = fwidth(p.x);
 	float a = clamp(0.5 - d / px, 0.0, 1.0);
 	float b = clamp(0.5 - red / px, 0.0, 1.0);
-	ALBEDO = mix(tone(row_ink * 4, fresh), tone(row_red * 4, fresh), b);
+	int ink = row_ink * 4 + (stark > 0.0 ? 3 : 0);             // in the negative they are light, like every line
+	ALBEDO = mix(tone(ink, fresh), tone(row_red * 4, fresh), b);
 	ALPHA = max(a, b);
 }

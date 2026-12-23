@@ -337,7 +337,7 @@ func _world_tick() -> void:
 		if clear_time % 60 == 1:
 			Sfx.play("tick", -9.0 if clear_time % 120 == 1 else -11.0, 1.0 if clear_time % 120 == 1 else 0.86)
 	Sfx.rain(place.mixed("rain", 0.0, hours.blend()))
-	clock_near = mobs.is_empty() and absf(hero.pos.x - clock_at.x) < 2.6 and absf(hero.pos.y - clock_at.y) < 1.0
+	clock_near = clear_time > 70 and absf(hero.pos.x - clock_at.x) < 2.6 and absf(hero.pos.y - clock_at.y) < 1.0
 	clock_time = lerpf(clock_time, clock_goal, 0.055)
 	if (clock_near and pad.use and ending == 0) or ticks == turn_at:
 		turn_clock()

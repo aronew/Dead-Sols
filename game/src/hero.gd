@@ -42,6 +42,8 @@ const SWINGS := {
 	"air2": {hit = 6, next = 16, free = 17, power = 32.0, reach = Rect2(-1.6, -2.9, 4.0, 3.6), lunge = 0.0, stop = 4, kick = 0.12, cut = 68.0, arc = [2.0, 18.0, 1.30, 0.70, 7.0]},
 }
 const CHAIN := ["atk1", "atk2", "atk3", "atk4"]
+const CHASE := 1.9              # a swing steps after somebody who is up to this much out of reach,
+const CHASE_STEP := 0.30        # so fast at most, in cells per tick
 const CUT_REACH := 5.0          ## the cut straight through: how far away its target may stand,
 const CUT_POWER := 95.0
 const CUT_OPENS := 13           ## how long after he has passed the cut opens,
@@ -456,6 +458,7 @@ func _attack() -> void:
 		return
 	if st > a.hit + 2 and jump_buf > 0 and (grounded or air_jumps > 0) and _try_jump():
 		return
+	_chase(a)
 	if st == a.hit - 2 and grounded:
 		_lunge(a.lunge)
 	if swing == "rush" and st < 9 and grounded:             # one long step straight through
@@ -513,6 +516,22 @@ func _advance() -> void:
 		i = 0                                                      # the rush counts as the first blow of the chain
 	combo = (i + 1) % CHAIN.size() if i >= 0 else 0
 	combo_left = 26 if combo > 0 else 0
+
+
+## The step that belongs to a swing. Somebody who has just slipped out of reach is followed, so a chain never ends in thin air.
+## It stays off when the player pulls the other way, and it never leads over an edge.
+func _chase(a: Dictionary) -> void:
+	if st >= a.hit or st < a.hit - 8 or pad.x * dir < 0.0:
+		return
+	var front: float = a.reach.position.x + a.reach.size.x
+	var past: float = game.gap_ahead(pos, dir) - front              # how much too far away, below zero within reach
+	if past > (CHASE if pad.x != 0.0 or combo > 0 else CHASE * 0.5) or past < -0.9:
+		return
+	var by := minf((past + 0.9) / (a.hit - st), CHASE_STEP if grounded else CHASE_STEP * 0.6)
+	var cx := int(floorf(pos.x + dir * (half + 0.25 + by)))
+	if grounded and not room.solid(cx, int(floorf(pos.y + 0.5))) and not room.one_way(cx, int(floorf(pos.y + 0.5))):
+		return
+	step_x(by * dir)
 
 
 func _lunge(power: float) -> void:
