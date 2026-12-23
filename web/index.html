@@ -92,6 +92,7 @@ kbd + kbd { margin-left: -4px }
       <li><kbd>F</kbd>drink</li>
       <li><kbd>E</kbd>set the clock</li>
       <li><kbd>M</kbd>sound</li>
+      <li><kbd>N</kbd>flash frames</li>
       <li>A gamepad works too.</li>
     </ul>
     <p class="phone">Best with the phone held sideways. The buttons appear when you start.</p>
@@ -213,7 +214,7 @@ kbd + kbd { margin-left: -4px }
     if (touch) {
       try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { /* not allowed here */ }
     }
-    const engine = new Engine({ canvas, executable: 'engine', mainPack: 'game.pck', canvasResizePolicy: 2, focusCanvas: true, args: touch ? ['--', '--touch'] : [], fileSizes: {}, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });
+    const engine = new Engine({ canvas, executable: 'engine', mainPack: 'game.pck', canvasResizePolicy: 2, focusCanvas: true, args: ['--', touch && '--touch', matchMedia('(prefers-reduced-motion: reduce)').matches && '--calm'].filter(Boolean), fileSizes: {}, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });
     try {
       await engine.startGame();
     } catch (e) {

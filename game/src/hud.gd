@@ -17,6 +17,8 @@ var ask := 0.0                  ## the prompt at the clock
 var hour_shown := 0.0           ## the big time, for a moment, after the clock was turned
 var pop := PackedFloat32Array([0, 0, 0, 0, 0])      ## a lamp jumps when it is hit
 var life_last := 100.0
+var said := ""                  ## a short answer to a key such as M
+var said_left := 0.0
 
 
 func _ready() -> void:
@@ -40,6 +42,11 @@ func close_iris() -> void:
 	iris_goal = 0.0
 
 
+func say(what: String) -> void:
+	said = what
+	said_left = 1.6
+
+
 func show_hour() -> void:
 	hour_shown = 3.2
 
@@ -51,6 +58,7 @@ func _process(delta: float) -> void:
 		moved = true
 	intro = move_toward(intro, 0.0 if moved else 1.0, delta * 1.6)
 	hour_shown = maxf(hour_shown - delta, 0.0)
+	said_left = maxf(said_left - delta, 0.0)
 	var quiet: bool = game.fought and game.mobs.is_empty() and game.clear_time > 50 and game.clear_time < 330 and not game.clock_near and game.ending == 0
 	clear_shown = move_toward(clear_shown, 1.0 if quiet else 0.0, delta * 2.4)
 	ask = move_toward(ask, 1.0 if game.clock_near else 0.0, delta * 6.0)
@@ -155,12 +163,15 @@ func _draw() -> void:
 		_title(half, ease(intro, 0.4))
 	if hour_shown > 0.0:
 		var e := clampf(hour_shown * 2.0, 0.0, 1.0) * clampf((3.2 - hour_shown) * 5.0, 0.0, 1.0)
-		_text(Art.title_font, Vector2(half, 318), clock, 190, Color(Art.CREAM, e), true, 16)
-		_text(Art.ui_bold, Vector2(half, 372), (game.hours.title() as String).to_upper(), 40, Color(Art.CREAM, e), true, 8)
+		var x := clampf(game.on_screen(game.clock_face).x - 460.0, 300.0, half)          # beside the clock, not on it
+		_text(Art.title_font, Vector2(x, 318), clock, 190, Color(Art.CREAM, e), true, 16)
+		_text(Art.ui_bold, Vector2(x, 372), (game.hours.title() as String).to_upper(), 40, Color(Art.CREAM, e), true, 8)
 	elif clear_shown > 0.0:
 		var e := ease(clear_shown, 0.4)
 		_text(Art.title_font, Vector2(half, 290), "ROOM CLEAR", 104, Color(Art.CREAM, e), true, 12)
 		_text(Art.ui_font, Vector2(half, 338), "the station clock is ticking again, to the east", 34, Color(Art.CREAM, e), true, 8)
+	if said_left > 0.0:
+		_text(Art.ui_bold, Vector2(half, size.y - 40), said, 34, Color(Art.CREAM, clampf(said_left * 4.0, 0.0, 1.0)), true, 8)
 	if ask > 0.0:
 		var key: String = {"keys": "E", "pad": "Y", "touch": "TURN"}[Pad.holding]
 		var what := "set the clock forward"

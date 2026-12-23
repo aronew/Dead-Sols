@@ -44,6 +44,7 @@ var stark := 0                        ## ticks left of the picture as light, sha
 var stark_dark := 0                   ## more than this many left: it is still the negative
 var stark_wait := 0
 var smooth: Smooth
+var steady := false                  ## no flash frames and hardly any shaking; key N
 var hush := 0.0                       ## how far the place has fallen back into the dark
 var hour := 1
 var ending := 0
@@ -117,6 +118,8 @@ func _ready() -> void:
 			hud.visible = false
 		if a == "--touch":                    # the web page adds this on phones; it brings its own buttons
 			Pad.holding = "touch"
+		if a == "--calm":                     # the web page adds this when the system asks for less motion
+			steady = true
 		if a == "--trace":
 			trace = true
 		if a.begins_with("--finish="):        # --finish=3    see what a weak machine would show, 0 to 3
@@ -222,7 +225,7 @@ func slow(n: int, rate: float) -> void:
 
 
 func kick(v: Vector2) -> void:
-	kick_v += v
+	kick_v += v * (0.35 if steady else 1.0)
 
 
 ## The camera jumps in a little and eases back out.
@@ -236,6 +239,8 @@ func punch(k: float, at: Vector2) -> void:
 ## One stark drawing: only light, shade and ink. dark: that many ticks of its negative come first.
 ## Kept rare and short, and never red all over, so it stays easy on the eyes.
 func impact(n := 3, always := false, dark := 0) -> void:
+	if steady:
+		return
 	if stark_wait <= 0 or always:
 		stark = n + dark
 		stark_dark = n
@@ -255,8 +260,15 @@ func _hush() -> void:
 
 func _input(e: InputEvent) -> void:
 	Pad.watch(e)
-	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_M:
-		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
+	if e is InputEventKey and e.pressed and not e.echo:
+		var key := (e as InputEventKey).physical_keycode
+		if key == KEY_M:
+			AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
+			hud.say("sound off" if AudioServer.is_bus_mute(0) else "sound on")
+		elif key == KEY_N:
+			steady = not steady
+			stark = 0
+			hud.say("flash frames off, camera steady" if steady else "flash frames on")
 
 
 func _physics_process(_d: float) -> void:
