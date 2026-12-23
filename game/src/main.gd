@@ -29,6 +29,7 @@ var pad := Pad.new()
 var bot: Bot
 
 var view := Vector2(HIGH * 16.0 / 9.0, HIGH)
+var near := 1.0                      ## films may stand closer (--near)
 var cam := Vector2.ZERO               ## top left corner of the picture, in cells
 var cam_last := Vector2.ZERO
 var ground_y := 0.0
@@ -146,6 +147,7 @@ func _read_args() -> void:
 			"--rooms": run.fixed = what.split(",")          # --rooms=station,yard   only these rooms, in this order
 			"--seed": seed_ = int(what)                     # --seed=7   always the same run
 			"--sword", "--gun": arms.append(what)           # --sword=giant --gun=smg   what she carries from the start
+			"--near": near = float(what)                    # --near=1.3     a closer camera, for films
 			"--bare": hud.visible = false                   # no words or bars, for cover art
 			"--touch": Pad.holding = "touch"                # the web page adds this on phones; it brings its own buttons
 			"--calm": steady = true                         # the web page adds this when the system asks for less motion
@@ -459,8 +461,8 @@ func _world_tick() -> void:
 	shots_in_air = shots_in_air.filter(func(s: Shot) -> bool: return not s.is_queued_for_deletion())
 	if trace:
 		for b: Body in [hero] + mobs:
-			if b == hero and (hero.pos.y - cam.y < 2.5 or hero.pos.y - cam.y > HIGH - 0.6):
-				note("OUT OF THE PICTURE: hero at %.1f of %.0f, in room %d" % [hero.pos.y - cam.y, HIGH, here])
+			if b == hero and (hero.pos.y - cam.y < 2.5 or hero.pos.y - cam.y > view.y - 0.6):
+				note("OUT OF THE PICTURE: hero at %.1f of %.0f, in room %d" % [hero.pos.y - cam.y, view.y, here])
 			if level.solid(int(floorf(b.pos.x)), int(floorf(b.pos.y - 0.5))) or level.meets(b.pos, b.pos + Vector2(0, -0.06)) < INF:
 				note("INSIDE THE GROUND: %s at %.2f, %.2f in room %d" % ["hero" if b == hero else (b as Mob).kind, b.pos.x - level.rooms[here].at.x, b.pos.y - level.rooms[here].at.y, here])
 	fx.body_tick()
@@ -555,7 +557,7 @@ func _fit() -> void:
 	var win := get_window()
 	var shape := clampf(float(win.size.x) / maxf(win.size.y, 1.0), 16.0 / 9.0, WIDEST)
 	win.content_scale_size = Vector2i(roundi(1080.0 * shape), 1080)
-	view = Vector2(HIGH * win.content_scale_size.x / 1080.0, HIGH)
+	view = Vector2(HIGH * win.content_scale_size.x / 1080.0, HIGH) / near
 
 
 ## The sheet of the characters has exactly as many pixels as the window, so its ink stays sharp. For a window smaller than full HD it is
@@ -593,7 +595,7 @@ func _cam_goal() -> Vector2:
 	if gaze > 16:
 		y += 4.5
 	return Vector2(clampf(hero.pos.x + lead - view.x * 0.5, 0.0, level.w - view.x),
-		clampf(y - FEET * HIGH, ends.x, ends.y - HIGH))
+		clampf(y - FEET * view.y, ends.x, ends.y - view.y))
 
 
 func _save_shots() -> void:
@@ -658,7 +660,7 @@ func _process(delta: float) -> void:
 
 ## Where a point of the level is on the screen, in the pixels the HUD is drawn in.
 func on_screen(p: Vector2) -> Vector2:
-	return (p * C * world.scale + world.position) * (1080.0 / (HIGH * C))
+	return (p * C * world.scale + world.position) * (1080.0 / (view.y * C))
 
 
 func _draw_shadows() -> void:

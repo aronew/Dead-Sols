@@ -117,7 +117,7 @@ This plans 300 runs and checks each of them: no room twice in a row, every door 
 godot --path game -- --bot
 ```
 
-A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--sword=whip --gun=laser` gives her these weapons, `--bot=arms` goes through every move of the sword and `--bot=guns` of the gun. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round.
+A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--sword=whip --gun=laser` gives her these weapons, `--bot=arms` goes through every move of the sword and `--bot=guns` of the gun. `--bot=gunner` plays whole runs with the gun, `--bot=my/steps.json` plays the steps in a file, and `--near=1.3 --bare` films it from closer, without words. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round.
 
 ## Build for the browser
 

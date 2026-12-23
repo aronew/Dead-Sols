@@ -6,6 +6,7 @@ extends RefCounted
 ## --bot=dive comes down on them twice, and strikes out of a roll.
 ## --bot=saw keeps the button down in front of whoever stands there, once at the start of the round and once at its end.
 ## --bot=guns does the same with the gun. --bot=hail keeps its trigger down, first standing, then through everything else she can do.
+## --bot=folder/steps.json plays the steps in that file, written like TOUR below, to film something particular.
 ## --bot=gunner plays like --bot=play, but shoots first and takes the sword when that is quicker.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
 ## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached.
@@ -38,6 +39,11 @@ func fill(pad: Pad) -> void:
 		return
 	press_wait = maxi(press_wait - 1, 0)
 	if script_name == "idle":
+		return
+	if script_name.ends_with(".json") and own.is_empty():
+		own = JSON.parse_string(FileAccess.get_file_as_string(script_name))
+	if not own.is_empty():
+		_play_list(pad, h, own)
 		return
 	if script_name in LISTS:
 		_play_list(pad, h, LISTS[script_name])
@@ -295,6 +301,7 @@ const DIVE := [
 	[0, "t", 60, ""], [1, "t", 6, "dodge"], [1, "t", 17, "strike"], [0, "t", 90, ""],
 ]
 const LISTS := {"dive": DIVE, "tour": TOUR, "blade": BLADE, "arms": ARMS, "saw": SAW, "guns": GUNS, "hail": HAIL}
+var own: Array = []          ## steps from a file
 var hold_on := 0             ## ticks the strike button stays down
 var grips := false           ## and it does so although the weapon in her hands does something else then
 var pull := 0                ## ticks the trigger stays down
@@ -343,7 +350,7 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 		"strike", "air": pad.attack = true
 		"hold", "grip":
 			pad.attack = true
-			hold_on = s[4]
+			hold_on = int(s[4])
 			grips = s[3] == "grip"
 		"slam":
 			pad.y = 1.0
@@ -351,7 +358,7 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 		"shoot":
 			pad.shoot = true
 			pad.shoot_held = true
-			pull = s[4]
+			pull = int(s[4])
 
 
 ## One decision per attack, made the moment it starts to matter.
