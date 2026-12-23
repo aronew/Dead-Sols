@@ -15,6 +15,7 @@ var slid := -99                      ## the tick it ended
 func _init() -> void:
 	name = "twin"
 	title = "TWIN BLADES"
+	tells = "the fastest, and what they cut keeps bleeding"
 	art = "hero_twin"
 	run = 1.08
 	flick = false

@@ -50,6 +50,7 @@ var was_shut := true
 func _init() -> void:
 	name = "whip"
 	title = "WHIP SWORD"
+	tells = "hits far and on all sides, and pulls the light ones in"
 	art = "hero_whip"
 	flick = false
 	rise = -1
@@ -86,6 +87,13 @@ func let_go() -> void:
 	_unhook()
 	chain_.far.queue_free()
 	chain_.near.queue_free()
+
+
+func stowed() -> void:
+	_unhook()
+	out = 0.0
+	chain_.far.hide()
+	chain_.near.hide()
 
 
 # ------------------------------------------------------------------ the fourth move

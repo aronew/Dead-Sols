@@ -120,6 +120,8 @@ func _ready() -> void:
 	actors.add_child(hero)
 	for n in arms:
 		hero.take_up(n, true)
+	if hero.gun == null:
+		hero.take_up("smg", true, false)                            # on her back from the start
 	_fit()
 	get_window().size_changed.connect(_fit)
 	smooth.done = film.x >= 0 or not shots.is_empty() or OS.has_feature("movie")
@@ -353,6 +355,10 @@ func _input(e: InputEvent) -> void:
 			hud.say("flash frames off, camera steady" if steady else "flash frames on")
 		elif key >= KEY_1 and key <= KEY_9:
 			choose(key - KEY_1)
+	elif e is InputEventScreenTouch and e.pressed:                      # a tap on one of the two cards: the next weapon of that kind
+		for i in 2:
+			if hud.card(i).grow(14.0).has_point((e as InputEventScreenTouch).position):
+				next_arm(Arm.GUNS if i == 1 else Arm.SWORDS)
 	elif e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_RIGHT_STICK:
 		next_arm(Arm.GUNS)
 	elif e is InputEventJoypadMotion and (e as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_LEFT:
@@ -367,7 +373,7 @@ func choose(i: int) -> void:
 	var n: String = (Arm.SWORDS + Arm.GUNS)[i]
 	if ResourceLoader.exists("res://src/arms/%s.gd" % n) or n == "katana":
 		hero.take_up(n)
-		hud.say(Arm.make(n).title)
+		hud.tell(Arm.make(n))
 
 
 func next_arm(which: Array) -> void:

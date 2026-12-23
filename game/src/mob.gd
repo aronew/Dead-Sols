@@ -42,6 +42,7 @@ var meek := false               ## for captures and tests: it only stands there 
 var sure := false               ## the next blow goes past every guard, and brings it to its knees
 var past := false               ## it is hit by something no guard can stop
 var met_at := Vector2.INF       ## where a shot meets it. INF: it is a blade
+var torn := false               ## it is hit by a load of shot: many small holes instead of one cut
 var spent := false              ## one cut straight through for every time it loses its balance
 var shake := 0.0                ## trembles while the world stands still
 var sway := 0.0                 ## how far the whole figure leans: a spring from the feet up
@@ -290,14 +291,21 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	flash = 3
 	shake = 1.0
 	var way := Vector2(cos(angle) * side, sin(angle)).angle()
-	game.fx.cut(at, way, big or crit, crit)
+	if torn:
+		game.fx.star(at, 1.05, true)
+	else:
+		game.fx.cut(at, way, big or crit, crit)
 	game.fx.sparks(at, side, 9 if big or crit else 5, 0.42 if big else 0.34, Fx.HOT if crit else Fx.FOAM)
 	if machine:
 		game.fx.shards(at, side, 4 if big else 2, chips, 0.10)
 	var small := clampf(force / 24.0, 0.5, 1.0)                 # a small blade makes small wounds
 	if hp > 0.0:
 		game.gore.cut(at + Vector2(side * 0.1, 0), way, 1.6 if big or crit else small, machine)
-		_cut_open(at, way, 1.5 if big or crit else 0.4 + 0.6 * small)
+		if torn:
+			for i in 3:
+				_cut_open(at + Vector2(randf_range(-0.5, 0.5) * half, randf_range(-0.28, 0.28)), randf() * PI, 0.34)
+		else:
+			_cut_open(at, way, 1.5 if big or crit else 0.4 + 0.6 * small)
 	bump.x += side * kick / heavy
 	sway_v += side * (0.085 if big or crit else 0.045) / maxf(heavy, 0.8)
 	sprite.squash = Vector2(0.93, 1.05) if not (big or crit) else Vector2(0.88, 1.09)

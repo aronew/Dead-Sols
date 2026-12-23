@@ -20,6 +20,7 @@ var opening: Array = []                      ## [who, ticks still to wait, how m
 func _init() -> void:
 	name = "long"
 	title = "LONG KATANA"
+	tells = "all her cuts open when it clicks back into the sheath"
 	art = "hero_long"
 	flick = false
 	rise = -1
@@ -95,6 +96,16 @@ func carried() -> void:
 	if out and not now:
 		_click(hero.state == Hero.S.ATTACK and hero.swing == "atk4")
 	out = now
+	_open()
+
+
+## A gun in her hands: the cuts she has already made open all the same.
+func stowed() -> void:
+	out = false
+	_open()
+
+
+func _open() -> void:
 	for o: Array in opening:
 		o[1] -= 1
 		if is_instance_valid(o[0]) and (o[0] as Mob).alive():

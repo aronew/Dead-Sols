@@ -32,6 +32,7 @@ var cable := Cord.new()          ## from the box at her hip
 func _init() -> void:
 	name = "laser"
 	title = "LASER CANNON"
+	tells = "hold to charge it, let go to fire"
 	art = "hero_laser"
 	is_gun = true
 	flick = false
@@ -58,6 +59,13 @@ func given_to(h: Hero) -> void:
 	cable.thick = 0.068
 	beam.hide()
 	stowed()
+
+
+func gauge() -> Array[float]:
+	var all: Array[float] = []
+	for i in 5:
+		all.append(clampf(fill - i, 0.0, 1.0))
+	return all
 
 
 func let_go() -> void:

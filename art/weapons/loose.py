@@ -17,7 +17,8 @@ import lay  # noqa: E402
 
 OUT = f"{ROOT}/game/art/arms"
 SS = 4
-WHAT = {"whip_plate": 288, "whip_tip": 288, "magazine": 288, "casing": 288, "shell": 288}            # pixels per cell
+WHAT = {n: 288 for n in ("whip_plate", "whip_tip", "magazine", "casing", "shell",                     # pixels per cell
+                         "katana_shut", "giant", "twin", "long_closed", "whip_shut", "motor", "laser", "smg", "double")}
 
 
 def picture(name, px):

@@ -1,0 +1,46 @@
+{
+ "about": "Her with the double-barrel. The picture shows only her, a fist round a short plain rod; the gun, the shells and the sword she changes to are laid in afterwards (art/weapons).",
+ "like": "hero",
+ "stuck": [
+  "heal"
+ ],
+ "front": [],
+ "no_blade": [],
+ "grid": [
+  6,
+  3
+ ],
+ "sheets": "auto",
+ "shared": [
+  "roll",
+  "flip",
+  "mantle",
+  "heal",
+  "hurt",
+  "death",
+  "iai",
+  "flick"
+ ],
+ "words": {
+  "props": "The short brown sticks in image 1 are short plain brown wooden rods. In all eighteen drawings a hand that holds one is a tightly closed fist: thumb over the fingers, knuckles visible, fingers wrapped all the way round the rod, the rod sticking out above and below the fist exactly as image 1 shows, as long as image 1 shows it. No open hand on a rod, no flat hand, no pointing finger. A hand without a rod is empty and relaxed, fingers slightly open. They are only short bare sticks: no gun, no blade, no sword, no torch, nothing longer, and nothing connects them. Where image 1 hides a hand or a rod behind her body, it stays hidden.",
+  "moves": {
+   "idle": "standing tall and relaxed, chest turned towards us, the near fist raised beside her chin, the far fist raised in front of her at eye height, a small confident smile",
+   "run": "one of fifteen moments of a fast run seen from behind her shoulder, the far arm stretched out behind her at hip height, the near fist raised in front of her chest",
+   "run_start": "the first strides of that run, one arm trailing behind her",
+   "run_stop": "braking out of the run, leaning back, one arm still behind her, then standing with the near fist raised beside her shoulder",
+   "turn": "turning round while still sliding, one arm swinging low from behind her past her knee",
+   "jump": "leaping up, the near arm stretched down behind her, the far fist raised in front of her",
+   "apex": "the top of a leap, one knee raised, the near arm swinging down past her knee to the front, the far arm raised above her head",
+   "fall": "falling, the near arm stretched forward and down, the far arm raised high behind her",
+   "land": "landing on one knee, the near arm stretched back low, then rising",
+   "land_hard": "landing from high up, deep on one knee, the near arm stretched back low, then rising",
+   "blast": "a powerful knock that throws her back on her heels: the far arm stretched straight out ahead at shoulder height, the near arm flung out behind her, the front foot off the ground with its toes up, mouth wide open in a shout",
+   "blast2": "the same knock from a low lunge seen from behind her shoulder, then her arm flies up over her head",
+   "lift": "in the air, in a wide squat turned towards us, knees far apart, one arm straight down between them, the other arm thrown up, mouth open",
+   "open": "standing relaxed, the near fist first beside her shoulder, then in front of her belly, the other hand at her belt and coming up to the first one, a small smile",
+   "on_katana": "a wide proud stance, chest turned towards us, the near fist up at her shoulder and then above her head, the far arm low in front of her",
+   "on_giant": "the same wide stance, the near fist up at her shoulder",
+   "on_motor": "the same wide stance, the near fist up at her shoulder"
+  }
+ }
+}

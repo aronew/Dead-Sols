@@ -40,6 +40,7 @@ var flare := Node2D.new()
 func _init() -> void:
 	name = "smg"
 	title = "RED SMG"
+	tells = "hold to fire, whatever else she does"
 	art = "hero_smg"
 	is_gun = true
 	on_the_move = true
@@ -60,6 +61,10 @@ func given_to(h: Hero) -> void:
 	flare.material = Pen.FLAT
 	flare.draw.connect(_draw_flare)
 	h.before.add_child(flare)
+
+
+func gauge() -> Array[float]:
+	return [clampf(float(loading) / IN, 0.0, 1.0) if loading >= 0 and rounds < MAGAZINE else float(rounds) / MAGAZINE]
 
 
 func let_go() -> void:

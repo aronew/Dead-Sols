@@ -14,7 +14,9 @@ var moved := false
 var veil := ColorRect.new()
 var clear_shown := 0.0
 var rest_shown := 0.0           ## that life and flasks are full again
-var arms_shown := 0.0           ## jumps when she takes up another weapon
+var arms_shown := [0.0, 0.0]    ## the cards of her sword and her gun jump when she takes up another one
+var pictures := {}              ## of the weapons on them: name -> [the picture, half its size]
+var said_more := ""             ## and a smaller line under it
 var pop := PackedFloat32Array([0, 0, 0, 0, 0])      ## a lamp jumps when it is hit
 var life_last := 100.0
 var said := ""                  ## a short answer to a key such as M
@@ -24,6 +26,7 @@ var said_left := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new()
@@ -44,7 +47,15 @@ func close_iris() -> void:
 
 func say(what: String) -> void:
 	said = what
+	said_more = ""
 	said_left = 1.6
+
+
+## What she has just taken up, and what is special about it.
+func tell(a: Arm) -> void:
+	said = a.title
+	said_more = a.tells
+	said_left = 3.4
 
 
 func show_rest() -> void:
@@ -52,8 +63,8 @@ func show_rest() -> void:
 
 
 ## She carries something else now.
-func show_arms() -> void:
-	arms_shown = 1.0
+func show_arms(gun: bool) -> void:
+	arms_shown[int(gun)] = 1.0
 
 
 func _process(delta: float) -> void:
@@ -63,6 +74,8 @@ func _process(delta: float) -> void:
 		moved = true
 	intro = move_toward(intro, 0.0 if moved else 1.0, delta * 1.6)
 	rest_shown = maxf(rest_shown - delta, 0.0)
+	for i in 2:
+		arms_shown[i] = move_toward(arms_shown[i], 0.0, delta * 2.6)
 	said_left = maxf(said_left - delta, 0.0)
 	var quiet: bool = game.fought and game.left_in(game.here) == 0 and game.clear_time > 45 and game.clear_time < 210 and game.ending == 0
 	clear_shown = move_toward(clear_shown, 1.0 if quiet else 0.0, delta * 2.4)
@@ -128,17 +141,65 @@ func _capsule(c: Vector2, full: bool) -> void:
 
 
 ## A key, as a small inked cap. Returns how wide it is.
-func _key(at: Vector2, t: String, a: float) -> float:
-	var w := maxf(_wide(Art.ui_bold, t, 26) + 20.0, 36.0)
+func _key(at: Vector2, t: String, a: float, big := 26) -> float:
+	var k := big / 26.0
+	var w := maxf(_wide(Art.ui_bold, t, big) + 20.0 * k, 36.0 * k)
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(Art.CREAM, a)
 	box.border_color = Color(Art.INK, a)
 	box.set_border_width_all(3)
-	box.set_corner_radius_all(7)
-	box.border_width_bottom = 6
-	draw_style_box(box, Rect2(at.x, at.y - 28, w, 41))
-	_text(Art.ui_bold, Vector2(at.x + w * 0.5, at.y), t, 26, Color(Art.INK, a), true, 0)
+	box.set_corner_radius_all(roundi(7 * k))
+	box.border_width_bottom = roundi(6 * k)
+	draw_style_box(box, Rect2(at.x, at.y - 28 * k, w, 41 * k))
+	_text(Art.ui_bold, Vector2(at.x + w * 0.5, at.y), t, big, Color(Art.INK, a), true, 0)
 	return w
+
+
+# ------------------------------------------------------------------ her two weapons
+const CARD := Vector2(146, 62)
+const IN_HAND := Color("ddd3bc")
+const PUT_AWAY := Color("87968e")
+const PICTURE := {"katana": "katana_shut", "long": "long_closed", "whip": "whip_shut"}
+
+
+func card(i: int) -> Rect2:
+	return Rect2(Vector2(33 + i * (CARD.x + 13), 88), CARD)
+
+
+## A small card: the weapon as it is drawn, brighter while it is in her hands. A gun shows how much is left in it.
+func _card(i: int, a: Arm) -> void:
+	var pop_ := sin(arms_shown[i] * PI) * 0.16
+	var box := card(i)
+	box = Rect2(box.get_center() - CARD * 0.5 * (1.0 + pop_), CARD * (1.0 + pop_))
+	var held: bool = game.hero.arm == a
+	var face := StyleBoxFlat.new()
+	face.bg_color = IN_HAND if held else PUT_AWAY
+	face.border_color = Art.INK
+	face.set_border_width_all(3)
+	face.set_corner_radius_all(9)
+	draw_style_box(face, box)
+	var loads := a.gauge()
+	var n: String = PICTURE.get(a.name, a.name)
+	if not pictures.has(n):
+		var t := Art.picture("res://art/arms/%s.png" % n)
+		pictures[n] = [t, t.get_size() * 0.5]
+	var half: Vector2 = pictures[n][1]
+	var way := Vector2.from_angle(-0.20)
+	var room := box.size * 0.5 - Vector2(8, 5)                    # a high one sticks out over the edge of its card a little
+	var k := minf(room.x / (half.x * way.x - half.y * way.y), room.y / (half.y * way.x - half.x * way.y))
+	draw_set_transform(box.get_center() - Vector2(0, 0 if loads.is_empty() else 9), way.angle(), Vector2(k, k))
+	draw_texture(pictures[n][0], -half)
+	draw_set_transform(Vector2.ZERO)
+	for j in loads.size():
+		var w := (box.size.x - 22.0 + 4.0) / loads.size()
+		var bar := Rect2(box.position.x + 11.0 + j * w, box.end.y - 13.0, w - 4.0, 6.0)
+		draw_rect(bar.grow(1.5), Art.INK)
+		draw_rect(bar, DIM)
+		if loads[j] > 0.0:
+			draw_rect(Rect2(bar.position, Vector2(bar.size.x * loads[j], bar.size.y)), Art.HOT if loads[j] >= 0.999 or loads.size() == 1 else Color("a8752f"))
+	var key: String = {"keys": ["J", "L"], "pad": ["X", "Y"], "touch": ["", ""]}[Pad.holding][i]
+	if key != "":
+		_key(box.position + Vector2(-9, CARD.y + 9), key, 1.0, 19)
 
 
 func _draw() -> void:
@@ -150,6 +211,9 @@ func _draw() -> void:
 		_lamp(Vector2(52 + i * 47, 52 - jump * 7.0), 16.0 * (1.0 + 0.22 * pop[i]), full, shown)
 	for i in 2:
 		_capsule(Vector2(52 + LAMPS * 47 + 6 + i * 27, 52), i < h.flasks)
+	_card(0, h.sword)
+	if h.gun:
+		_card(1, h.gun)
 	# which room it is, and who is left in it
 	var edge := size.x - 48.0
 	var where := "ROOM %d" % (game.here + 1)
@@ -170,7 +234,11 @@ func _draw() -> void:
 		_text(Art.title_font, Vector2(half, 250), "ROOM CLEAR", 84, Color(Art.CREAM, e), true, 12)
 		if game.cleared.get(game.here, false):
 			_text(Art.ui_bold, Vector2(half, 294), "one flask is full again", 30, Color(Art.CREAM, e), true, 8)
-	if said_left > 0.0:
+	if said_left > 0.0 and said_more != "":
+		var e := clampf(said_left * 4.0, 0.0, 1.0)
+		_text(Art.title_font, Vector2(half, 896), said, 66, Color(Art.CREAM, e), true, 12)
+		_text(Art.ui_bold, Vector2(half, 934), said_more, 31, Color(Art.CREAM, e), true, 8)
+	elif said_left > 0.0:
 		_text(Art.ui_bold, Vector2(half, size.y - 40), said, 34, Color(Art.CREAM, clampf(said_left * 4.0, 0.0, 1.0)), true, 8)
 	if is_instance_valid(h.target) and h.cuts_done < 3:             # until it has been learned
 		var key: String = {"keys": "J", "pad": "X", "touch": "STRIKE"}[Pad.holding]
@@ -190,19 +258,27 @@ func _title(half: float, e: float) -> void:
 	draw_rect(Rect2(x - w * 0.5 - 2, 350 + up, w + 4, 11), Color(Art.INK, e))
 	draw_rect(Rect2(x - w * 0.5, 352 + up, w, 7), Color(RED, e))
 	var rows: Array = {
-		"keys": [["A", "D", "run"], ["SPACE", "jump, twice"], ["J", "strike"], ["K", "dodge through"], ["S", "J", "slam, in the air"], ["F", "drink"]],
-		"pad": [["STICK", "run"], ["A", "jump, twice"], ["X", "strike"], ["B", "dodge through"], ["DOWN", "X", "slam, in the air"], ["LB", "drink"]],
+		"keys": [[["A", "D", "run"], ["SPACE", "jump, twice"], ["K", "dodge through"], ["F", "drink"]],
+			[["J", "strike"], ["S", "J", "slam, in the air"], ["L", "shoot"], ["1 – 9", "another weapon"]]],
+		"pad": [[["STICK", "run"], ["A", "jump, twice"], ["B", "dodge through"], ["LB", "drink"]],
+			[["X", "strike"], ["DOWN", "X", "slam, in the air"], ["Y", "shoot"], ["LT", "another sword"], ["R3", "another gun"]]],
 		"touch": [],
 	}[Pad.holding]
+	for i in rows.size():
+		_row(rows[i], half, 970.0 + i * 62.0, e)
+
+
+## One line of keys and what they do, in the middle of the picture.
+func _row(row: Array, half: float, y: float, e: float) -> void:
 	var wide := -44.0
-	for r: Array in rows:
+	for r: Array in row:
 		for i in r.size() - 1:
 			wide += maxf(_wide(Art.ui_bold, r[i], 26) + 20.0, 36.0) + 5.0
 		wide += 7.0 + _wide(Art.ui_bold, r[r.size() - 1], 29) + 44.0
 	var bx := half - wide * 0.5
-	for r: Array in rows:
+	for r: Array in row:
 		for i in r.size() - 1:
-			bx += _key(Vector2(bx, 1026), r[i], e) + 5.0
+			bx += _key(Vector2(bx, y), r[i], e) + 5.0
 		var what: String = r[r.size() - 1]
-		_text(Art.ui_bold, Vector2(bx + 7, 1027), what, 29, Color(Art.CREAM, e), false, 7)
+		_text(Art.ui_bold, Vector2(bx + 7, y + 1.0), what, 29, Color(Art.CREAM, e), false, 7)
 		bx += 7.0 + _wide(Art.ui_bold, what, 29) + 44.0

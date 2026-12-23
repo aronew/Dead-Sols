@@ -21,6 +21,7 @@ var met := 0                     ## ticks since it last had somebody
 func _init() -> void:
 	name = "motor"
 	title = "MOTOR SWORD"
+	tells = "hold the button and it keeps sawing"
 	art = "hero_motor"
 	flick = false
 	swings = {
@@ -46,6 +47,12 @@ func _init() -> void:
 
 func let_go() -> void:
 	hero.sprite.jolt = Vector2.ZERO
+
+
+func stowed() -> void:
+	if on > 0.0:
+		on = 0.0
+		hero.sprite.jolt = Vector2.ZERO
 
 
 ## Held, the first and the last move go on by themselves, so holding the button does not lead to the next one.

@@ -50,6 +50,7 @@ var sprite := InkSprite.new()
 var sash := Sash.new()
 var behind := Node2D.new()      ## for what the game draws of a weapon itself: behind her,
 var before := Node2D.new()      ## and before her
+var worn := Worn.new(self)      ## the weapon on her back
 
 var state := S.MOVE
 var st := 0                     ## ticks in this state
@@ -102,6 +103,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	add_child(worn)
 	add_child(behind)
 	add_child(sash)
 	add_child(sprite)
@@ -166,17 +168,18 @@ func invulnerable() -> bool:
 
 # ------------------------------------------------------------------ what she carries
 ## A sword takes the place of the sword, a gun the place of the gun. Its drawings are read bit by bit while she goes on.
-func take_up(n: String, at_once := false) -> void:
+## at_once: she has it now. in_hand: she shows it; otherwise it goes on her back.
+func take_up(n: String, at_once := false, in_hand := true) -> void:
 	if n == sword.name or (gun and n == gun.name) or (coming and n == coming.name):
 		return
 	coming = Arm.make(n)
 	if at_once:
 		while not Art.fetch(coming.art):
 			pass
-		_take()
+		_take(in_hand)
 
 
-func _take() -> void:
+func _take(in_hand := true) -> void:
 	var a := coming
 	var old := gun if a.is_gun else sword
 	coming = null
@@ -185,12 +188,13 @@ func _take() -> void:
 		gun = a
 	else:
 		sword = a
-	draw_arm(a)
+	if in_hand or old == arm:
+		draw_arm(a)
 	if old:
 		old.let_go()
 		if old.art != "hero":
 			Art.drop(old.art)
-	game.hud.show_arms()
+	game.hud.show_arms(a.is_gun)
 
 
 ## Changes hands: the drawings change with the weapon, the movement goes on.
@@ -259,6 +263,7 @@ func tick() -> void:
 	var other := gun if arm == sword else sword
 	if other:
 		other.stowed()
+	worn.tick()
 
 
 ## After a kill the ground flies by: faster legs, a pale echo behind them, air that tears.

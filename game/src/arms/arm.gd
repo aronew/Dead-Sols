@@ -17,6 +17,7 @@ const GUNS := ["laser", "smg", "double"]
 
 var name := "katana"
 var title := "KATANA"
+var tells := "quick and straight, four cuts"      ## what is special about it, in a few words
 var art := "hero"                 ## the set of drawings
 var is_gun := false
 var on_the_move := false          ## a gun that fires whatever else she does: its trigger is no move of its own
@@ -94,6 +95,16 @@ func carried() -> void:
 ## Every tick the other one is in her hands, and this one hangs on her back.
 func stowed() -> void:
 	pass
+
+
+## Which of her two weapons hangs on her back right now.
+func on_her_back() -> Arm:
+	return hero.gun if self == hero.sword else hero.sword
+
+
+## A gun: how much is left in it, from 0 to 1 for every load it holds. The card in the corner shows it.
+func gauge() -> Array[float]:
+	return []
 
 
 ## A new run: nothing is missing, nothing is hot.

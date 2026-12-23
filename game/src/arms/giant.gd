@@ -8,6 +8,7 @@ const LEAP_UP := 0.262
 func _init() -> void:
 	name = "giant"
 	title = "GIANT SWORD"
+	tells = "slow and heavy, goes through every shield"
 	art = "hero_giant"
 	run = 0.93
 	firm = true
