@@ -1,13 +1,12 @@
 class_name Sash
 extends Node2D
-## The two ends of the red sash. They trail behind the hero and are the loudest movement cue on screen, so they are simulated
+## The two ends of a sash or a ribbon. The hero's red one is the loudest movement cue on screen, so they are simulated
 ## every tick and drawn as flat inked cloth: narrow at the knot, wide at the end, cut like a swallow's tail.
 
 const C := Art.CELL
 const N := 9
-const LIGHT := Color("b9433a")
-const DARK := Color("7c302b")
 const LINE := 1.7
+const HERO := [[0.128, 0.150, Vector2.ZERO], [0.104, 0.138, Vector2(0, 0.035)]]
 
 class Tail:
 	var p := PackedVector2Array()
@@ -17,20 +16,30 @@ class Tail:
 	var phase := 0.0
 	var root := Vector2.ZERO
 
+var light_ := Color("b9433a")
+var dark_ := Color("7c302b")
 var tails: Array[Tail] = []
 var clock := 0.0
-var flat := Color(0, 0, 0, 0)       ## one flat colour for a moment, together with the hero
+var flat := Color(0, 0, 0, 0)       ## washed with one colour for a moment, together with the hero
 var origin := Vector2.ZERO          ## the hero's feet this tick; drawing is relative to them
 var breeze := 0.0                   ## the rest of the last movement, so the cloth settles slowly
 
 
 func _init() -> void:
-	for k in 2:
+	cut(HERO, light_, dark_)
+
+
+## ends: how long one of the nine links is, how wide the end is, where it starts from the knot. All in cells.
+func cut(ends: Array, light: Color, dark: Color) -> void:
+	light_ = light
+	dark_ = dark
+	tails.clear()
+	for e: Array in ends:
 		var t := Tail.new()
-		t.seg = [0.128, 0.104][k]
-		t.wide = [0.150, 0.138][k]
-		t.phase = k * 2.3
-		t.root = Vector2(0.0, 0.035 * k)
+		t.seg = e[0]
+		t.wide = e[1]
+		t.root = e[2]
+		t.phase = tails.size() * 2.3
 		for i in N:
 			t.p.append(Vector2.ZERO)
 			t.q.append(Vector2.ZERO)
@@ -64,6 +73,16 @@ func tick(at_feet: Vector2, at: Vector2, dir: float, move: Vector2) -> void:
 			t.p[i] += v + pull
 		t.p[0] = at + t.root
 		t.q[0] = t.p[0]
+		# it bends only so far from one link to the next, and wants to be straight again: a whip, never a coil
+		var bent := 0.0
+		for i in range(2, N):
+			var a := t.p[i - 1] - t.p[i - 2]
+			var turn := wrapf((t.p[i] - t.p[i - 1]).angle() - a.angle(), -PI, PI)
+			var to := clampf(clampf(turn * 0.93, -0.62, 0.62), -1.9 - bent, 1.9 - bent)
+			bent += to
+			if absf(to - turn) > 0.001:
+				var spot := t.p[i - 1] + Vector2.from_angle(a.angle() + to) * t.seg
+				t.p[i] = t.p[i].lerp(spot, 0.55)
 		for _k in 7:
 			for i in range(1, N):
 				var d := t.p[i] - t.p[i - 1]
@@ -89,11 +108,9 @@ func tick(at_feet: Vector2, at: Vector2, dir: float, move: Vector2) -> void:
 
 
 func _draw() -> void:
-	for k in [1, 0]:
-		if flat.a > 0.5:
-			_ribbon(tails[k], flat, flat)
-		else:
-			_ribbon(tails[k], LIGHT if k == 0 else LIGHT.lerp(DARK, 0.30), DARK)
+	for k in range(tails.size() - 1, -1, -1):
+		var tone := Color(flat, 1.0)
+		_ribbon(tails[k], (light_ if k == 0 else light_.lerp(dark_, 0.30)).lerp(tone, flat.a), dark_.lerp(tone, flat.a))
 
 
 ## All the ink goes down first and the colour on top of it, so a fold never cuts a black line through the cloth.

@@ -29,11 +29,17 @@ class Blade:
 	var turn := PackedFloat32Array()        ## its angle, wound on without jumps
 	var long := PackedFloat32Array()
 	var ring := false                       ## a flat circle round the body; its far half passes behind
+	var before := 0                         ## drawings taken over from the clip before
 
-	func _init(clip: Clip) -> void:
+	func _init(clip: Clip, windup: Clip = null) -> void:
 		var t := 0
 		var last := 0.0
-		for f in clip.frames:
+		var frames := clip.frames.duplicate()
+		if windup:                              # the arc begins where the raised blade was held
+			frames.push_front(windup.frames[windup.frames.size() - 1])
+			before = 1
+			t = -3
+		for f: Frame in frames:
 			var h: Vector2 = f.at.get("hand", Vector2(0, -1))
 			var v: Vector2 = (f.at.get("tip", h + Vector2(1, 0)) as Vector2) - h
 			var a := v.angle()
@@ -44,7 +50,7 @@ class Blade:
 			hand.append(h)
 			turn.append(a)
 			long.append(v.length())
-			t += f.ticks
+			t = 0 if t < 0 else t + f.ticks
 
 	## The hand, the tip, and in the third one how far in front of the body the blade is (only for a ring).
 	func sample(time: float) -> PackedVector2Array:
@@ -82,7 +88,8 @@ func _enter_tree() -> void:
 func blade(who: String, clip: String) -> Blade:
 	var key := who + "/" + clip
 	if not blades.has(key):
-		var b := Blade.new(sets[who][clip])
+		var up: String = {"strike": "windup", "slam": "windup"}.get(clip, "")
+		var b := Blade.new(sets[who][clip], sets[who].get(up))
 		if key == "hero/atk3":                      # one and a half turns, flat, at the height of the ribs
 			b.ring = true
 			b.at = PackedFloat32Array([0, 2, 4, 6, 8, 10, 12, 14, 16, 34])

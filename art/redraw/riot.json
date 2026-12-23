@@ -1,0 +1,17 @@
+{
+ "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "sheets": {
+  "walk": "idle,walk,block",
+  "strike": "windup,strike,hurt,stagger:0",
+  "bash": "bash,stagger:1-2,death"
+ },
+ "words": {
+  "looks": "correct anatomy of a stocky, broad-shouldered riot trooper with a firm jaw in clean profile; a cream helmet with ear plates, a short peak and a black visor; dark plum fatigues with a high collar and sleeves rolled to the elbow, fingerless dark gloves; a cream chest plate on brown straps, one big grey-green pad on the near shoulder, a red pouch at the near hip, a dark belt, a cargo pocket, heavy dark boots; a few cloth folds that follow the movement.",
+  "props": "The far arm holds a tall curved cream shield with dark clamps. In every drawing the shield keeps exactly the outline, the place and the tilt it has in image 1, with clean edges and a few small bolts. The dark ovals on the shield in image 1 are mistakes: draw the shield as one plain, unbroken surface without holes, spots or scratches. The near hand is a closed fist around a short dark grip. There is no baton on the grip.",
+  "motion": {
+   "walk": "advance slowly behind the shield: the first stands, the next eight are the contact, down, passing and up drawings of one heavy walk, the last ducks behind the shield as a blow lands on it",
+   "strike": "raise a baton high over the shield, bring it down in a deep lunge and recover; the last two are knocked back by a blow",
+   "bash": "draw the shield in and ram it forward with a long step, then kneel stunned, and in the last four are thrown backwards off their feet and fall to the ground on their back"
+  }
+ }
+}

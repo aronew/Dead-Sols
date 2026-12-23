@@ -92,7 +92,7 @@ func fill(pad: Pad) -> void:
 		pad.jump = true
 		press_wait = 14
 		return
-	_go_to(pad, h, foe.pos.x - signf(d.x) * 1.6)
+	_go_to(pad, h, foe.pos.x - signf(d.x) * (1.6 if high > -1.2 else -0.6))      # over the edge if it stands below
 	if high > 1.4 and gap < 3.4 and press_wait == 0:
 		pad.jump = true
 		pad.jump_held = true

@@ -1,0 +1,21 @@
+{
+ "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "grid": [
+  4,
+  2
+ ],
+ "mirror": true,
+ "sheets": {
+  "all": "idle,move,back,charge,dash,hurt,stagger"
+ },
+ "words": {
+  "rough": "poses of one flying machine",
+  "one": "rough machine",
+  "points": "the lens, the body, the two engine pods, the stripe and the claw",
+  "looks": "a cream egg-shaped body with two or three thin panel seams, a big black glass lens in a dark ring with one small white highlight, a narrow red stripe near the tail, a grey engine pod with a dark opening on each side, a dark undercarriage with a folding claw.",
+  "props": "Where the lens is red in image 1 it is one flat bright red with one small white highlight, without any glow around it; where it is black in image 1 it stays black. Where the claw hangs open in image 1 it hangs open, elsewhere it is folded.",
+  "motion": {
+   "all": "hover, tilt forward, tilt back, aim, dash, and in the last two are knocked about by a blow"
+  }
+ }
+}

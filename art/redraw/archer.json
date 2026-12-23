@@ -1,0 +1,17 @@
+{
+ "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "sheets": {
+  "walk": "idle,walk,hurt,stagger:0",
+  "draw": "draw,drawlow,shoot,shootlow,stagger:1",
+  "fall": "hop,strike,death"
+ },
+ "words": {
+  "looks": "correct anatomy of a slim archer, the face in clean profile under a wide conical straw hat with fine radial ribs, short dark hair; a sage green poncho over wide cream sleeves, dark wrist guards, a red cloth belt, loose dark plum knee-length trousers, shins wrapped in cream bandages, flat black shoes with tan soles; hands with fingers; a few cloth folds that follow the movement.",
+  "props": "Of the red ribbon on the hat only the small knot on top is drawn, and of the belt only the belt: no loose ribbon ends, no hanging sash ends. There is no bow, no string and no arrow in any drawing: the front hand is a closed fist held out as if around the grip of a bow, and the back hand is where image 1 shows it, two fingers hooked where they draw a string, open where they have just let go.",
+  "motion": {
+   "walk": "walk lightly: the first only stands, the eight after it are the contact, down, passing and up drawings of one walk, the last is knocked back by a blow",
+   "draw": "draw a bow, hold the aim, and let go; the last one kneels, stunned",
+   "fall": "hop backwards, strike with a long bow held like a staff, and in the last four are thrown backwards off their feet and fall to the ground on their back"
+  }
+ }
+}

@@ -19,6 +19,7 @@ var threat := 0.0
 var cooldown := 0
 var global_cd := 0              ## one second between any two attacks
 var breach := 0.0
+var breach_at := 100.0          ## this much damage during a wind-up breaks it
 var micro := 0                  ## ticks of hit stun
 var flash := 0                  ## ticks left of the flat flash after a blow
 var bar := 0                    ## ticks the life bar stays up
@@ -34,12 +35,33 @@ var chips := Color("e6dcc6")    ## what flies off it
 var home := Vector2.ZERO
 var shake := 0.0                ## trembles while the world stands still
 var strike_at := Rect2()        ## where the blow it is winding up for will land
+var over := Node2D.new()        ## drawn on top of it: a bowstring, a line of aim
+var cloth: Array[Sash] = []     ## loose ends of cloth; the drawings only show the knots
+var cloth_at: Array[String] = []
 
 
 func _ready() -> void:
 	add_child(sprite)
+	add_child(over)
+	over.draw.connect(_draw_over)
 	sprite.setup(kind)
 	hp_shown = hp
+
+
+## Ties two loose ends of cloth to a named point of the drawings.
+func tie(at: String, ends: Array, light: Color, dark: Color, behind := false) -> void:
+	var s := Sash.new()
+	s.cut(ends, light, dark)
+	cloth.append(s)
+	cloth_at.append(at)
+	add_child(s)
+	if behind:
+		move_child(s, 0)
+	s.reset(pos + sprite.anchor(at))
+
+
+func _draw_over() -> void:
+	pass
 
 
 func go(s: String, clip := "", restart := true) -> void:
@@ -87,8 +109,9 @@ func tick() -> void:
 		dying += 1
 		physics()
 		sprite.tick()
-		sprite.modulate.a = 1.0 if dying < 74 or dying % 6 < 3 else 0.0
+		modulate.a = 1.0 if dying < 74 or dying % 6 < 3 else 0.0
 		dead = dying > 96
+		_blow()
 		queue_redraw()
 		return
 	cooldown = maxi(cooldown - 1, 0)
@@ -99,7 +122,14 @@ func tick() -> void:
 	think()
 	sprite.flip = dir < 0.0
 	sprite.tick()
+	_blow()
 	queue_redraw()
+
+
+func _blow() -> void:
+	over.queue_redraw()
+	for i in cloth.size():
+		cloth[i].tick(pos, pos + sprite.anchor(cloth_at[i]).rotated(sprite.rotation), dir, pos - last)
 
 
 func think() -> void:
@@ -149,10 +179,15 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 		die(side, at, way)
 		return true
 	Sfx.play("crit" if crit else ("hit3" if big else "hit%d" % randi_range(1, 2)), -2.0 if big or crit else -4.0, randf_range(0.94, 1.06))
-	if breach >= 100.0:
+	if breach >= breach_at:
 		breach = 0.0
 		broken()
 	elif not armoured():
+		if big and grounded and not flies and heavy < 1.4:      # the light ones leave the ground, and can be kept there
+			vel.y = -0.21 / heavy
+			grounded = false
+		elif not grounded and not flies:
+			vel.y = minf(vel.y, -0.055)
 		flinch()
 	return true
 
@@ -179,6 +214,7 @@ func die(side: float, at: Vector2, way: float) -> void:
 	if machine:
 		dead = true
 		sprite.set_flash(Art.CREAM, 0.0)
+		over.visible = false
 		# a flat or steep cut both look good; one along the body would only shave it
 		var a := wrapf(way, -PI * 0.5, PI * 0.5)
 		a = clampf(a, -1.05, 1.05)
@@ -215,4 +251,4 @@ func _draw() -> void:
 	draw_rect(Rect2(at, Vector2(wide * clampf(hp_shown / hp_max, 0, 1), 4)), Color(Art.CREAM, a))
 	draw_rect(Rect2(at, Vector2(wide * clampf(hp / hp_max, 0, 1), 4)), Color(Fx.RED, a))
 	if breach > 0.0:
-		draw_rect(Rect2(at + Vector2(0, 8), Vector2(wide * clampf(breach / 100.0, 0, 1), 3)), Color(Fx.HOT, a))
+		draw_rect(Rect2(at + Vector2(0, 8), Vector2(wide * clampf(breach / breach_at, 0, 1), 3)), Color(Fx.HOT, a))

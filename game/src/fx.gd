@@ -284,10 +284,36 @@ func fall_lines(pos: Vector2, n := 2) -> void:
 		b.rot = PI * 0.5
 
 
-func ghost(sprite: InkSprite, pos: Vector2, col: Color, life := 14) -> void:
+func ghost(sprite: InkSprite, pos: Vector2, col: Color, life := 14, turn := 0.0) -> void:
 	var b := _bit("ghost", pos, life, 1.0, col)
+	b.rot = turn
 	b.frame = sprite.frame()
 	b.flip = sprite.flip
+
+
+## The line something is about to fly along: thin while it still follows the hero, bright once it is set. Drawn on the one who aims.
+func aim_line(on: CanvasItem, at: Vector2, way: Vector2, long: float, set_: bool) -> void:
+	if long <= 0.05:
+		return
+	var end := at + way * long * C
+	if set_:
+		on.draw_line(at, end, INK, 5.2, true)
+		on.draw_line(at, end, RED, 2.8, true)
+	else:
+		on.draw_line(at, end, Color(RED, 0.85), 1.5, true)
+
+
+## The head of a wave running along the floor.
+func crest(on: CanvasItem, pts: PackedVector2Array) -> void:
+	var foot := PackedVector2Array()
+	for p in pts:
+		foot.append(Vector2(p.x, 0.0))
+	band(on, pts, foot, FOAM)
+	var low := PackedVector2Array()
+	for p in pts:
+		low.append(Vector2(p.x, p.y * 0.55))
+	band(on, low, foot, ROSE)
+	on.draw_polyline(pts, INK, LINE * 1.2, true)
 
 
 # ------------------------------------------------------------------ cut in two
@@ -484,7 +510,7 @@ func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
 	var now := float(s.sprite.time) if s.over == 0 else s.seen + s.over * 2.0
 	var head := s.to
 	if s.over == 0:
-		head = minf(s.blade.at[mini(s.sprite.index, s.blade.at.size() - 1)], s.to)
+		head = minf(s.blade.at[mini(s.sprite.index + s.blade.before, s.blade.at.size() - 1)], s.to)
 	else:
 		head = minf(s.seen, s.to)
 	var tail := maxf(s.from, now - s.lag)
@@ -766,7 +792,7 @@ func _cracks(b: Bit) -> void:
 
 func _ghost(b: Bit) -> void:
 	var u := float(b.t) / b.life
-	trail.draw_set_transform(b.pos * C, 0.0, Vector2(-1.0 if b.flip else 1.0, 1.0))
+	trail.draw_set_transform(b.pos * C, b.rot, Vector2(-1.0 if b.flip else 1.0, 1.0))
 	trail.draw_texture_rect_region(b.frame.tex, b.frame.dst, b.frame.src, Color(b.col, 0.52 if u < 0.6 else 0.28))
 	trail.draw_set_transform(Vector2.ZERO)
 

@@ -1,0 +1,24 @@
+{
+ "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "grid": [
+  4,
+  2
+ ],
+ "sheets": {
+  "walk": "idle,walk:0-6",
+  "slam": "walk:7,windup,slam",
+  "sweep": "sweep,hurt,stagger"
+ },
+ "words": {
+  "rough": "poses of one walking machine",
+  "one": "rough machine",
+  "points": "the shell, the shoulders, the huge fist, the small claw, the hips, the knees and the feet",
+  "looks": "a headless walking machine: a big rounded cream torso shell with two or three panel seams and one narrow glowing green light slit; dark plum machinery at the hips and in the legs with copper pistons, cream knee plates, big heavy dark plum feet; the arm nearer to the viewer is huge, with a round cream shoulder shell and a dark elbow, and ends in a big cream box with four taupe block knuckles; the far arm is small, with a cream forearm and a dark three-fingered claw.",
+  "props": "A red cloth is tied tightly round the near shoulder. Only the band and its knot are drawn: no loose ends hang from it in any drawing.",
+  "motion": {
+   "walk": "walk with enormous weight: the first only stands, the others are the contact, down, passing and up drawings of one slow walk",
+   "slam": "lift the huge fist high, hold it overhead, and bring it down on the ground like a press; the first is one more walking drawing",
+   "sweep": "swing the huge fist round in a wide backhand; the fifth is jolted by a blow, and the last two sink on one knee, switched off for a moment"
+  }
+ }
+}

@@ -6,7 +6,6 @@ const HIGH := 13.0                    ## the picture always shows this many cell
 const WIDEST := 2560.0 / 1080.0       ## a wide window shows more of the room, up to here
 const FEET := 0.76                    ## the floor sits this far down the picture
 const C := Art.CELL
-const KINDS := {"tech": "Tech", "drone": "Drone", "riot": "Riot", "wire": "Wire", "press": "Press", "archer": "Archer"}
 
 var rng := RandomNumberGenerator.new()
 var place := Place.new()
@@ -20,7 +19,7 @@ var hud := Hud.new()
 var hero := Hero.new()
 var hours := Hours.new()
 var mobs: Array[Mob] = []
-var shots_in_air: Array[Node2D] = []  ## arrows and hooks
+var shots_in_air: Array[Shot] = []    ## arrows, hooks, waves
 var pad := Pad.new()
 var bot: Bot
 
@@ -296,9 +295,9 @@ func _world_tick() -> void:
 			_reveal(m)
 		elif not m.dead:
 			m.tick()
-	for s in shots_in_air:
-		s.call("tick")
-	shots_in_air = shots_in_air.filter(func(s: Node2D) -> bool: return not s.is_queued_for_deletion())
+	for s in shots_in_air.duplicate():
+		s.tick()
+	shots_in_air = shots_in_air.filter(func(s: Shot) -> bool: return not s.is_queued_for_deletion())
 	fx.body_tick()
 	_spread()
 	for m in mobs:
@@ -435,7 +434,7 @@ func _process(delta: float) -> void:
 	for m in mobs:
 		m.place(alpha)
 	for s in shots_in_air:
-		s.call("place", alpha)
+		s.place(alpha)
 	var k := lerpf(zoom_last, zoom, part)
 	var at := cam_last.lerp(cam, alpha) + kick_at
 	var seen := view / k
@@ -486,7 +485,15 @@ func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary
 			n += 1
 	if n > 0:
 		kick(Vector2.from_angle(deg_to_rad(angle)) * Vector2(dir if dir != 0.0 else 1.0, 1.0) * (0.11 if big else 0.05))
+	for s: Shot in shots_in_air:                      # arrows and hooks can be struck out of the air
+		if area.grow(0.25).intersects(s.box()):
+			s.parry(dir if dir != 0.0 else hero.dir)
 	return n
+
+
+## The floor shakes, less the further away it happens.
+func shudder(at: Vector2, amount: float) -> void:
+	kick(Vector2(0, amount * clampf(1.2 - hero.pos.distance_to(at) / 12.0, 0.0, 1.0)))
 
 
 func gap_ahead(from: Vector2, dir: float) -> float:

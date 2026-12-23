@@ -655,16 +655,16 @@ func _animate() -> void:
 	sprite.rate = 1.0
 	sprite.breathing = state == S.MOVE and grounded and sprite.clip.name == "idle"
 	tumble = maxi(tumble - 1, 0) if grounded else 0
-	var blink := safe > 0 and state != S.DEAD and state != S.HURT and safe % 12 < 5
+	var blink := safe > 0 and state != S.DEAD and state != S.HURT and safe % 10 < 4
 	var flat := Color(Art.CREAM, 0.0)
-	if blink:                                   # still safe from the last blow: a flat strobe, never see-through
-		flat = Art.CREAM
+	if blink:                                   # still safe from the last blow: a pale flicker, never see-through
+		flat = Color(Art.CREAM, 0.55)
 	elif state == S.HEAL:
 		flat = Color(Fx.PALE, 0.55 * maxf(sin(PI * clampf((st - 18.0) / 20.0, 0.0, 1.0)), 0.0))
 	elif edge > 0:
 		flat = Color(Fx.HOT, 0.16 + 0.12 * sin(edge * 0.6))
 	sprite.set_flash(flat, flat.a)
-	sash.flat = flat if blink else Color(0, 0, 0, 0)
+	sash.flat = flat
 	if state != S.MOVE or tumble > 0:
 		return
 	var n := sprite.clip.name

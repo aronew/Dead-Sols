@@ -1,0 +1,18 @@
+{
+ "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "mirror": true,
+ "sheets": {
+  "walk": "idle,walk",
+  "chop": "windup,strike,hurt:0",
+  "sweep": "hurt:1,sweep,stagger"
+ },
+ "words": {
+  "looks": "a cream-white mannequin robot with a smooth egg-shaped head, a black eye hole, a small dark mouth, a grey disc where the ear would be and dark cables in the neck; segmented cream arms and shins with grey ring joints, mechanical hands with thin jointed fingers, cream feet shaped like plain shoes; a sage green work apron with a neck strap, tied behind the waist, over a navy skirt; a few cloth folds that follow the movement.",
+  "props": "The working hand is a closed fist around a short dark handle, exactly where image 1 shows the handle. There is no blade on it: the handle ends where it ends in image 1.",
+  "motion": {
+   "walk": "walk slowly, stiffly, like a machine with a heavy tool: the first two only stand, the other eight are the contact, down, passing and up drawings of one walk",
+   "chop": "raise a heavy cleaver overhead, bring it down with the whole body behind it, and get up again; the last one is knocked back by a blow",
+   "sweep": "are first knocked back by a blow, then drag a heavy cleaver round in one low wide sweep, and at the end sink on one knee, stunned"
+  }
+ }
+}

@@ -8,10 +8,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . art/find_tools.sh
-who=${1:?who to render: hero, zealot or wisp}
-case $who in
-  zealot) win=-2.8,-0.6,3.6,4.2 ;;
-  wisp)   win=-1.7,-1.5,1.7,1.5 ;;
+who=${1:?who to render: hero, tech, drone, riot, wire, press or archer}
+case $who in                         # the part of the world that is rendered, in cells: left, bottom, right, top
+  tech)   win=-2.6,-0.6,3.3,4.0 ;;
+  drone)  win=-1.4,-1.3,1.4,1.1 ;;
+  riot)   win=-2.3,-0.6,2.7,3.6 ;;
+  wire)   win=-2.2,-0.6,2.3,3.1 ;;
+  press)  win=-2.9,-0.6,3.1,4.5 ;;
+  archer) win=-2.3,-0.6,2.6,3.5 ;;
   *)      win=-3.0,-0.9,3.0,3.4 ;;
 esac
 out=build/raw/$who; file=art/source/$who.blend; mkdir -p "$out"

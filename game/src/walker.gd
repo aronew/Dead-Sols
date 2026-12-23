@@ -23,6 +23,8 @@ func think() -> void:
 		"patrol":
 			if turn == 0:
 				want = walk
+			if walk == 0.0 and turn == 0 and st % 190 == 189:      # those who only stand look the other way now and then
+				turn = turn_time
 			if aware():
 				go("notice", "idle")
 				threat = maxf(threat, 4.0)
@@ -39,7 +41,7 @@ func think() -> void:
 			if st >= rest_time:
 				go("chase", "walk")
 		"flinch":
-			if st >= 12:
+			if st >= 12 and grounded:
 				go("chase", "walk")
 		"stagger":
 			if st >= stun_time:

@@ -33,11 +33,14 @@
   [58, 72]
  ],
  "enemies": [
-  {"kind": "zealot", "x": 26, "y": 15},
-  {"kind": "wisp", "x": 33, "y": 9},
-  {"kind": "zealot", "x": 38, "y": 17},
-  {"kind": "wisp", "x": 45, "y": 7},
-  {"kind": "zealot", "x": 51, "y": 14}
+  {"kind": "tech", "x": 17, "y": 17},
+  {"kind": "drone", "x": 21, "y": 11},
+  {"kind": "riot", "x": 26, "y": 15},
+  {"kind": "wire", "x": 36, "y": 17},
+  {"kind": "archer", "x": 43, "y": 9},
+  {"kind": "tech", "x": 51, "y": 14},
+  {"kind": "drone", "x": 50, "y": 8},
+  {"kind": "press", "x": 63, "y": 11}
  ],
  "dial": [65, 11],
  "cam_bottom": 20.12
