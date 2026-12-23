@@ -32,6 +32,8 @@ var cam := Vector2.ZERO               ## top left corner of the picture, in cell
 var cam_last := Vector2.ZERO
 var ground_y := 0.0
 var lead := 0.0
+var falling := 0.0                    ## how fast she drops below the last floor: the picture goes ahead of her, so the landing is seen
+var gaze := 0                         ## ticks she has stood still with down held: then the picture shows what lies below
 var kick_at := Vector2.ZERO
 var kick_v := Vector2.ZERO
 var zoom := 1.0                       ## punches in on a heavy blow
@@ -377,6 +379,8 @@ func _world_tick() -> void:
 	shots_in_air = shots_in_air.filter(func(s: Shot) -> bool: return not s.is_queued_for_deletion())
 	if trace:
 		for b: Body in [hero] + mobs:
+			if b == hero and (hero.pos.y - cam.y < 2.5 or hero.pos.y - cam.y > HIGH - 0.6):
+				note("OUT OF THE PICTURE: hero at %.1f of %.0f, in room %d" % [hero.pos.y - cam.y, HIGH, here])
 			if level.solid(int(floorf(b.pos.x)), int(floorf(b.pos.y - 0.5))):
 				note("INSIDE THE GROUND: %s at %.2f, %.2f in room %d" % ["hero" if b == hero else (b as Mob).kind, b.pos.x - level.rooms[here].at.x, b.pos.y - level.rooms[here].at.y, here])
 	fx.body_tick()
@@ -543,10 +547,14 @@ func _cam_goal() -> Vector2:
 	lead = lerpf(lead, hero.dir * 1.9 + clampf((hero.pos.x - hero.last.x) * 9.0, -1.7, 1.7), 0.045)
 	var ends := level.limits(hero.pos.x)
 	var y := ground_y
+	falling = lerpf(falling, maxf(hero.vel.y, 0.0) if hero.pos.y > ground_y + 0.2 and not hero.grounded else 0.0, 0.20)
+	gaze = gaze + 1 if pad.y > 0.5 and hero.grounded and absf(hero.pos.x - hero.last.x) < 0.01 else 0
 	if hero.pos.y > ground_y:
-		y = hero.pos.y
+		y = hero.pos.y + falling * 19.0
 	elif hero.pos.y < ground_y - 4.2:
 		y = hero.pos.y + 4.2
+	if gaze > 16:
+		y += 4.5
 	return Vector2(clampf(hero.pos.x + lead - view.x * 0.5, 0.0, level.w - view.x),
 		clampf(y - FEET * HIGH, ends.x, ends.y - HIGH))
 
