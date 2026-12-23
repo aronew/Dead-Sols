@@ -8,6 +8,7 @@ import math
 from mathutils import Vector
 
 import clips_hero as katana
+import hero
 from clips_hero import READY, _ball, _down, _run, _top, _up, aim, frames, pose  # noqa: F401
 from rig import DEFAULT, Clip, settle, solve  # noqa: F401
 
@@ -54,3 +55,25 @@ def on_floor(P, D, along, up, lo=180.0, hi=250.0, at=0.015):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if tip({**P, "wa": mid}, D, along, up).z > at else (lo, mid)
     return {**P, "wa": (lo + hi) / 2}
+
+
+def shared(name, D, *held, **same):
+    """A move that is the same whatever she carries: her body stays as it is finished for the katana, only the weapon is held at
+    another angle. One dict per drawing, the last one counts for all that follow. In it `way` is where the weapon points in the
+    world, even when the drawing is turned as a whole, and `floor`=(along, up, from, to) lets it sink until that corner lies on the ground."""
+    c, out = katana.CLIPS[name], []
+    for i, (t, d) in enumerate(c.frames):
+        p, h = {**DEFAULT, **c.pose(t)}, {**same, **(held[min(i, len(held) - 1)] if held else {})}
+        still = solve({**p, "brot": 0, "ox": 0, "oz": 0}, hero.D)
+        chest = still["chest"]                                # the far hand stays where it was drawn, whatever it held there
+        at = still["handF"].translation - (chest.translation + chest.col[1].xyz * hero.D["sh_up"])
+        p.update(fhx=at.x / hero.D["scale"], fhy=at.y / hero.D["scale"], fhz=at.z / hero.D["scale"], grip=0.0)
+        way, floor = h.pop("way", None), h.pop("floor", None)
+        p.update(h)
+        if way is not None:
+            p["wa"] = way + p["brot"]
+        if floor:
+            along, up, lo, hi = floor
+            p = on_floor(p, D, along, up, lo + p["brot"], hi + p["brot"])
+        out.append((d, p))
+    return drawn(name, out, c.loop, c.events)

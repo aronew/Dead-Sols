@@ -41,6 +41,8 @@ class Chunk:
 	var rest := PackedVector2Array()        ## the ways it can lie: angle, height of its middle over the floor
 
 ## The way a blade travels through a clip, read from its drawings: where the hand is and where the tip is, at any moment between them.
+const TILT := 0.23
+
 class Blade:
 	var at := PackedFloat32Array()          ## the tick each drawing starts on
 	var hand := PackedVector2Array()
@@ -122,7 +124,7 @@ func blade(who: String, clip: String, flat := false, end := "tip") -> Blade:
 		if end != "tip" or flat:
 			blades[key] = _path(sets[who][clip], flat, end)
 			return blades[key]
-		var up: String = {"strike": "windup", "slam": "windup"}.get(clip, "")
+		var up: String = {"strike": "windup", "slam": "windup", "slam_land": "slam_fall"}.get(clip, "")
 		var b := Blade.new(sets[who][clip], sets[who].get(up))
 		if key == "hero/atk3":                      # one and a half turns, flat, at the height of the ribs
 			b.ring = true
@@ -142,10 +144,14 @@ func blade(who: String, clip: String, flat := false, end := "tip") -> Blade:
 func _path(clip: Clip, flat: bool, end: String) -> Blade:
 	var b := Blade.new(clip, null, end)
 	b.ring = flat
-	if flat:
-		for f in clip.frames:
-			b.tips.append(f.at[end])
-			b.deep.append((f.at.get("deep", Vector2.ZERO) as Vector2).x)
+	if flat:                                    # looked at from a little above, so what passes in front runs lower than what passes behind
+		for i in clip.frames.size():
+			var at := clip.frames[i].at
+			var tip: Vector2 = at[end]
+			var deep := (at.get("deep", Vector2.ZERO) as Vector2).x
+			b.tips.append(tip + Vector2(0, deep * TILT))
+			b.deep.append(deep)
+			b.hand[i] = Vector2(b.hand[i].x * 0.6, tip.y)
 	return b
 
 

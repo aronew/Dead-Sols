@@ -4,7 +4,7 @@ weight turn her once around, jumps after it, and brings it down. She carries it 
 import math
 
 from hero_giant import D
-from moves import _ball, _down, _run, _top, _up, READY, again, aim, drawn, frames, keyed, on_floor, pose
+from moves import _ball, _down, _run, _top, _up, READY, again, aim, drawn, frames, keyed, on_floor, pose, shared
 
 CLIPS = {}
 
@@ -124,3 +124,13 @@ add(drawn("air1", [(3, pose(_tuck, hpitch=2, spitch=-6, nfz=0.50, ffx=-0.24, ffz
                    (2, pose(_cut, hpitch=6, spitch=2, nhx=0.20, nhz=0.36, nel=-170, wa=70)), (3, pose(_cut)), (3, pose(_cut, hpitch=34, spitch=28, nfz=0.56, ffz=0.54, nhx=0.34, nhz=-0.36, wa=-50)),
                    (4, pose(_cut, hpitch=34, spitch=28, nfz=0.56, ffz=0.54, nhx=0.14, nhz=-0.44, nhy=-0.12, wa=-94)), (5, pose(_cut, hpitch=22, spitch=18, nhx=-0.10, nhz=-0.42, nhy=-0.20, wa=-126, wr=130)),
                    (60, pose({**_up, **_hang}, hpitch=12, nhz=-0.32, wa=218))], events={"hit": 8}))
+
+# ================================================================== what she does with it on the floor behind her, or turning with her
+_trail = dict(floor=(2.02, -0.14, 172, 262), wy=0, wr=180, wz=-9)
+add(shared("roll", D, _trail))
+add(shared("flip", D, wy=0, wr=180, wz=-9))
+add(shared("mantle", D, dict(way=246, wy=0, wr=180, wz=-9), dict(way=238, wy=0, wr=180, wz=-9), _trail))
+add(shared("heal", D, dict(floor=(2.02, -0.14, 0, -70), wy=0, wr=0)))
+add(shared("hurt", D, _trail))
+add(shared("death", D, _trail))
+add(shared("iai", D, dict(way=184, wy=0, wr=180), dict(wy=0, wr=0)))

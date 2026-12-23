@@ -818,28 +818,39 @@ func _slam() -> void:
 			game.fx.ghost(sprite, pos, Color("4f8f8a"), 9)
 	if grounded:
 		drop_y = NOWHERE
-		var s := arm.slam
-		var far := pos.y - slam_from >= 6.0
-		var k := 1 if far or slam_full else 0
-		var r: float = s.wide[k]
-		swing_hits = [{}]
-		var tilt := absf(level.steep(pos)) * r                   # on stairs it reaches as far up and down as the steps do
-		var n: int = game.strike(Rect2(pos.x + dir * s.ahead - r, pos.y - 1.8 - tilt, r * 2.0, 2.2 + tilt * 2.0), s.power[k], 0.0, 0.22, swing_hits[0], 86.0, edge > 0, true, arm)
-		edge = 0
-		game.fx.quake(pos + Vector2(dir * s.crack, 0), r)
-		game.kick(Vector2(0, s.shake[k]))
-		game.birds.scare(pos, 9.0 if k == 1 else 7.0)
-		game.punch(0.05 if k == 1 else 0.025, pos + Vector2(0, -0.5))
-		if k == 1 and n > 0:
-			game.impact(3)
-		game.freeze(s.stop[1] if n > 0 else s.stop[0])
-		Sfx.play("slam", -1.0 if k == 1 else -4.0)
 		_go(S.SLAM_LAND)
 		sprite.play("slam_land", true)
+		if arm.slam.has("arc"):
+			var a: Array = arm.slam.arc
+			game.fx.sweep(self, sprite, dir, a[0], a[1], a[2], a[3], a[4], false, edge > 0)
+		if arm.slam.get("hit", 0) == 0:
+			_crash()
+
+
+## Everything it does to the floor and to whoever stands on it.
+func _crash() -> void:
+	var s := arm.slam
+	var far := pos.y - slam_from >= 6.0
+	var k := 1 if far or slam_full else 0
+	var r: float = s.wide[k]
+	swing_hits = [{}]
+	var tilt := absf(level.steep(pos)) * r                   # on stairs it reaches as far up and down as the steps do
+	var n: int = game.strike(Rect2(pos.x + dir * s.ahead - r, pos.y - 1.8 - tilt, r * 2.0, 2.2 + tilt * 2.0), s.power[k], 0.0, 0.22, swing_hits[0], 86.0, edge > 0, true, arm)
+	edge = 0
+	game.fx.quake(pos + Vector2(dir * s.crack, 0), r)
+	game.kick(Vector2(0, s.shake[k]))
+	game.birds.scare(pos, 9.0 if k == 1 else 7.0)
+	game.punch(0.05 if k == 1 else 0.025, pos + Vector2(0, -0.5))
+	if k == 1 and n > 0:
+		game.impact(3)
+	game.freeze(s.stop[1] if n > 0 else s.stop[0])
+	Sfx.play("slam", -1.0 if k == 1 else -4.0)
 
 
 func _slam_land() -> void:
 	physics()
+	if st == arm.slam.get("hit", 0):
+		_crash()
 	if _try_dodge():
 		return
 	if st > arm.slam.jump and jump_buf > 0 and _try_jump():

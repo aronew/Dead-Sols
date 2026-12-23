@@ -3,10 +3,10 @@
   python3 art/weapons/arm.py hero_giant              every drawing whose body is finished
   python3 art/weapons/arm.py hero_giant atk1,run     some clips
 
-art/redraw/fit.py leaves every finished body in build/body/<who>, without a weapon: she closes her fists on a short brown rod.
-Here the rod goes and the weapon comes, straight from its plate, held the way the 3D pose holds it. So a weapon can be changed or
-turned without drawing anything again. Moves that are the same whatever she carries (a roll, a somersault, a drink) use the
-bodies of the katana, which are kept in art/paintover/hero/body.
+art/redraw/fit.py leaves every finished body in art/paintover/<who>/body, without a weapon: she closes her fists on a short brown
+rod. Here the rod goes and the weapon comes, straight from its plate, held the way the 3D pose holds it. So a weapon can be changed
+or turned without drawing anything again. Moves that are the same whatever she carries (a roll, a somersault, a drink) use the
+bodies of the katana, art/paintover/hero/body.
 """
 import json
 import os
@@ -15,6 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import cv2
 import numpy as np
+from PIL import Image, PngImagePlugin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -32,19 +33,21 @@ def table_of(spec):
 
 
 def keep(folder, name, marks, win):
-    """A finished body: every pixel is the number of its colour. Only the part where anything is, and where that part belongs."""
+    """A finished body: every pixel is the number of its colour (0 nothing, 1 ink, 2 and up the colours of art/redraw/<who>.json).
+    Only the part where anything is; where that part belongs is written into the file."""
     ys, xs = np.where((marks > 0).any(1))[0], np.where((marks > 0).any(0))[0]
     y0, y1, x0, x1 = ys[0], ys[-1] + 1, xs[0], xs[-1] + 1
     k = marks.shape[1] / (win[2] - win[0])
     os.makedirs(folder, exist_ok=True)
-    cv2.imwrite(f"{folder}/{name}.png", marks[y0:y1, x0:x1], [cv2.IMWRITE_PNG_COMPRESSION, 9])
-    with open(f"{folder}/{name}.json", "w") as f:
-        json.dump([round(x0 + win[0] * k), round(y0 - win[3] * k), round(k)], f)
+    info = PngImagePlugin.PngInfo()
+    info.add_text("place", json.dumps([round(x0 + win[0] * k), round(y0 - win[3] * k), round(k)]))
+    Image.fromarray(marks[y0:y1, x0:x1]).save(f"{folder}/{name}.png", optimize=True, pnginfo=info)
 
 
 def body(folder, name, win):
-    x, y, k = json.load(open(f"{folder}/{name}.json"))
-    im = cv2.imread(f"{folder}/{name}.png", cv2.IMREAD_GRAYSCALE)
+    im = Image.open(f"{folder}/{name}.png")
+    x, y, k = json.loads(im.text["place"])
+    im = np.asarray(im)
     out = np.zeros((round((win[3] - win[1]) * k), round((win[2] - win[0]) * k)), np.uint8)
     x, y = round(x - win[0] * k), round(y + win[3] * k)
     a, b = max(-x, 0), max(-y, 0)
@@ -99,9 +102,9 @@ def dress(job):
     m = meta(who, clip)
     at, name = m["anchors"][i], f"{clip}_{i:02d}"
     win, paper, k = m["window"], m.get("paper", m["window"]), m["px"] * FINE
-    mine, shared = f"{ROOT}/build/body/{who}", f"{ROOT}/art/paintover/{spec.get('like', who)}/body"
-    folder = mine if os.path.exists(f"{mine}/{name}.json") else shared
-    if not os.path.exists(f"{folder}/{name}.json"):
+    mine, shared = (f"{ROOT}/art/paintover/{w}/body" for w in (who, spec.get("like", who)))
+    folder = mine if os.path.exists(f"{mine}/{name}.png") else shared
+    if not os.path.exists(f"{folder}/{name}.png"):
         return f"{name}: no finished body yet"
     names = list(spec["colours"])
     marks = without_rod(body(folder, name, win), [names.index(n) + 2 for n in ("hilt", "guard") if n in names], k)

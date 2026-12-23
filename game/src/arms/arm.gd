@@ -43,6 +43,7 @@ var swings := {
 		does = [[6, "sound", "swing2", -6.0, 0.95]]},
 }
 ## Down and strike in the air. Two numbers: from low down, and from six cells or more. ahead: where the middle of it is.
+## hit: the tick after landing on which the blade is in the ground, arc: its trail on the way there.
 var slam := {power = [45.0, 90.0], wide = [1.8, 2.8], ahead = 0.0, crack = 0.5, shake = [0.18, 0.30], stop = [4, 8], jump = 7, next = 10, free = 13}
 
 

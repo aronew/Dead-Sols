@@ -254,7 +254,7 @@ def one(job):
             arm.keep(f"{ROOT}/art/paintover/{who}/body", f"{clip}_{i:02d}", out, win)
             continue
         if "plates" in mt["anchors"][i]:                       # she carries a weapon that is laid in
-            arm.keep(f"{ROOT}/build/body/{who}", f"{clip}_{i:02d}", out, win)
+            arm.keep(f"{ROOT}/art/paintover/{who}/body", f"{clip}_{i:02d}", out, win)
             arm.dress((who, clip, i))
             continue
         done = ink.down(table[out], (out > 0).astype(np.float32), FINE)
