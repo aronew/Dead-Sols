@@ -96,7 +96,8 @@ def surface(k):
     back = lambda p, lift: (o + np.c_[p, ] @ B.T) + n * lift
     area = r["poly"]
     dark = 2 if n[2] < -0.6 else 1
-    walk = (ob["floor"] == 1 and n[2] > 0.99) or ob["floor"] == 2
+    # and so are slopes, rims and the low upright sides of steps
+    walk = ob["floor"] == 2 or (ob["floor"] == 1 and (n[2] > 0.5 or (abs(n[0]) > 0.9 and np.ptp((o + shapely.get_coordinates(r["poly"]) @ B.T)[:, 2]) < 0.6)))
     front = nearer(o, B) if walk else None
     out = []
 
@@ -175,15 +176,25 @@ def sheltered(height, roofs, r):
     return shapely.union_all(np.array(out)) if out else Polygon()
 
 
-def running_water(floors, corners, roofs, edges, wide, r):
+def running_water(floors, slopes, corners, roofs, edges, wide, r):
     """Where water runs off an edge, and where the rain hits the ground. Every one is a small upright sheet the game draws on
     (runs.gdshader): what it is (0 drops that fall one by one, 1 a thin string, 2 the rain on the floor, 3 where such a drop lands,
-    4 where a string lands), a point, how far it falls, when, and which."""
+    4 where a string lands), a point, how far it falls, when, and which. Down a slope the water stays on it."""
     out = []
+    high = lambda n, d, x, y: (d - x * n[0] - y * n[1]) / n[2]
 
     def ground(x, y, z):
         here = shapely.Point(x, y)
-        return max((h for g, h, _, _ in floors if h < z - 0.4 and g.contains(here)), default=None)
+        there = [h for g, h, _, _ in floors if g.contains(here)] + [high(n, d, x, y) for g, n, d, _, _ in slopes if g.contains(here)]
+        return max((h for h in there if h < z - 0.4), default=None)
+
+    def away(o, x, h, way):
+        """Does the floor of part o go on downwards beyond x?"""
+        for g, n, d, p, _ in slopes:
+            x0, y0, x1, _ = g.bounds
+            if p == o and abs((x0 if way > 0 else x1) - x) < 0.05 and n[0] * way > 0.05 and abs(high(n, d, x, y0) - h) < 0.05:
+                return True
+        return False
 
     def fall(kind, x, y, z, over=None):
         g = ground(x, y + 0.16, z)
@@ -212,7 +223,7 @@ def running_water(floors, corners, roofs, edges, wide, r):
         for p in polys(open_):
             ring = np.array(shapely.geometry.polygon.orient(p).exterior.coords)
             for a, b in zip(ring, ring[1:]):
-                if b[0] - a[0] > 0.4 and abs(b[1] - a[1]) < 0.02 and a[1] < 0.0:            # an edge that faces the viewer
+                if b[0] - a[0] > 0.4 and abs(b[1] - a[1]) < 0.02 and a[1] < 0.0 and not (away(o, a[0], h, -1) and away(o, b[0], h, 1)):     # an edge that faces the viewer
                     c = corners[o]
                     c = c[(c[:, 0] > a[0] - 0.3) & (c[:, 0] < b[0] + 0.3) & (c[:, 2] > h - 1.3) & (c[:, 2] < h + 0.02)]
                     if len(c):
@@ -225,6 +236,15 @@ def running_water(floors, corners, roofs, edges, wide, r):
                 x, y = r.uniform(x0, x1), y0 + 0.02 if r.random() < 0.34 else r.uniform(y0, y1)
                 if -4 < x < wide + 4 and p.contains(shapely.Point(x, max(y, y0 + 0.03))):
                     out.append((2, x, y, h, 0.0, r.random(), r.random()))
+    for g, n, d, o, wet in slopes:
+        open_ = g.difference(sheltered(high(n, d, *g.centroid.coords[0]), [[*q[:5], 0] for q in roofs], r)) if wet else None
+        for p in polys(open_) if wet else []:
+            x0, y0, x1, y1 = p.bounds
+            y1 = min(y1, 3.2)
+            for _ in range(round((x1 - x0) * max(y1 - y0, 0) * 0.5)):
+                x, y = r.uniform(x0, x1), y0 + 0.02 if r.random() < 0.34 else r.uniform(y0, y1)
+                if -4 < x < wide + 4 and p.contains(shapely.Point(x, max(y, y0 + 0.03))):
+                    out.append((2, x, y, high(n, d, x, y), 0.0, r.random(), r.random()))
     for a, b in edges:
         edge(a[:2], b[:2], a[2], a[2], 0.72, 0.26)
     for x0, x1, top, y0, y1, leaks in roofs:
@@ -294,8 +314,9 @@ def main():
         light = names[mat[i]] in unlit
         one = dict(n=n, d=d, B=B, poly=g, ob=dict(obs[owner[i]], sun=0 if light else obs[owner[i]]["sun"]), smooth=bool(smooth[i]), owner=int(owner[i]),
                    mat=rows.index(names[mat[i]]), light=light, soaked=False)
-        if n[2] > 0.99 and obs[owner[i]]["floor"] and names[mat[i]] in soaks:
-            dry = shapely.transform(sheltered(d, says["roofs"], r_), lambda p: np.c_[p, np.full(len(p), d)] @ B)
+        if n[2] > 0.85 and obs[owner[i]]["floor"] and names[mat[i]] in soaks:
+            level = lambda p: np.c_[p, (d - p @ n[:2]) / n[2]] @ B                    # from x and y onto the surface, level or slanted
+            dry = shapely.transform(sheltered(float((n * d)[2] + shapely.get_coordinates(g).mean(0) @ B.T[:, 2]) if n[2] < 0.99 else d, says["roofs"], r_), level)
             for part, soaked in ((g.difference(dry), True), (g.intersection(dry), False)):
                 if part.area > 0.01:
                     surfaces.append(dict(one, poly=part, soaked=soaked))
@@ -329,7 +350,7 @@ def main():
             o = r["owner"]
             if o in hub:
                 pts = pts - hub[o]
-            P, A = fills[wheel[o] if o in hub else "sky" if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > 0.99 else "solid"]
+            P, A = fills[wheel[o] if o in hub else "sky" if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
             A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + 4 * r["soaked"])), (tri.size, 1)))
     # ---- lines. Those in front of the hero are kept apart, they are drawn after the characters.
@@ -401,8 +422,9 @@ def main():
     # ---- running water, in front of the hero and behind
     if "mirror" in says and says.get("drops", 1) + sum(q[5] for q in says["roofs"]):
         floors = [(*flat(r), r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and r["n"][2] > 0.99]
+        slopes = [(flat(r)[0], r["n"], r["d"], r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and 0.85 < r["n"][2] <= 0.99]
         corners = {o: np.concatenate([loops[i] for i in np.nonzero(owner == o)[0]]) for o in {f[2] for f in floors}}
-        runs = running_water(floors, corners, says["roofs"], says["edges"], says.get("wide", 72), r_)
+        runs = running_water(floors, slopes, corners, says["roofs"], says["edges"], says.get("wide", 72), r_)
         for layer, some in (("runs_back", [q for q in runs if q[2] >= 0]), ("runs_front", [q for q in runs if q[2] < 0])):
             if some:
                 q = np.float32(some)
@@ -440,7 +462,8 @@ def turn_round(V, owner, L, S, obs, says):
     V[~done, 0] = wide - V[~done, 0]
     for ob in obs:
         if ob["turn"]:
-            ob["turn"] = [wide - ob["turn"][0], *ob["turn"][1:3], -ob["turn"][3]]
+            t = ob["turn"]
+            ob["turn"] = [wide - t[0], *t[1:3], -t[3]] + ([-t[4], *t[5:]] if len(t) > 4 else [])
     says["roofs"] = [[wide - r[1], wide - r[0], *r[2:]] for r in says["roofs"]]
     says["edges"] = [[[wide - q[0], *q[1:]] for q in e] for e in says["edges"]]
     if "mirror" in says:

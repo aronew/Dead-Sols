@@ -134,6 +134,27 @@ func _ready() -> void:
 		var c := _cut()
 		truth("a cut straight through somebody %s the stairs: %.0f, and she stands on the steps" % [spot[2], c.power], c.cut and c.power > 0.0 and _on(h))
 		pad.clear()
+	var deep := 0
+	var made := 0
+	for spot: Array in [[7.0, 1.0], [9.0, 1.0], [33.0, -1.0], [31.0, -1.0], [37.0, 1.0]]:
+		for up: float in [0.01, 0.2, 0.6, 1.1]:                            # out of the air, at the foot of a slope
+			fresh(spot[0], _floor(spot[0]) - up)
+			h.grounded = false
+			h.dir = spot[1]
+			dummy(spot[0] + 3.4 * spot[1], _floor(spot[0] + 3.4 * spot[1]))
+			h.edge = 40
+			h.rival = main.mobs[0]
+			pad.x = spot[1]
+			pad.attack = true
+			for i in 60:
+				step()
+				made += 1 if h.state == Hero.S.CUT and i < 3 else 0
+				deep += 1 if level.inside(h.pos + Vector2(0, -0.06)) else 0
+			pad.clear()
+	truth("the same out of the air at the foot of a slope (%d cuts): never into the ground" % (made / 3), deep == 0 and made > 40)
+	fresh(12.0, 16.6)                                                      # and if anything ever put her there
+	step(1)
+	truth("somebody in the ground under stairs is on top of them at once", _on(h) and absf(h.pos.y - 15.0) < 0.01)
 	fresh(10.0, 12.0)
 	h.grounded = false
 	pad.y = 1.0
@@ -198,7 +219,9 @@ func _ready() -> void:
 			var wrong := ""
 			for p: Gore.Piece in main.gore.pieces:
 				var f := level.floor_below(p.pos.x, p.pos.y - 0.6)
-				if absf(f - p.pos.y - p.low.y) < 0.35 and p.still:
+				var under := p.pos.y + p.low.y                         # it may also have fallen through boards, to the floor below them
+				var below := absf(under - roundf(under)) < 0.1 and level.solid(int(floorf(p.pos.x)), roundi(under)) and not level.inside(Vector2(p.pos.x, under - 0.15))
+				if (absf(f - under) < 0.35 or below) and p.still:
 					lie += 1
 				else:
 					wrong += " %s at %.2f %.2f, low %.2f, floor %.2f, still %s;" % [p.chunk.name, p.pos.x, p.pos.y, p.pos.y + p.low.y, f, p.still]

@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import ac, arcade, boards, crate, door, eave, far_house, fence, flag, lantern, laundry, mist, plant, poster, sag, tank, window
-from place_kit import RIM, Place, bend, circle, rect, rounded
+from place_kit import RIM, Part, Place, bend, circle, rect, rounded
 
 S = Place("roofs", seed=33, palette="station")
 S.wide(84)
@@ -18,7 +18,8 @@ S.mirror(-4, 88, -7, 9, deep=4.6)
 S.doors(0, 84, 2)
 S.dry(2.8, 14.6, 6.2, -2.4, 5.6, edge=((14.68, -2.3, 6.8), (14.68, 5.4, 6.8)))
 LOW = -6                                                                 # the floor of the arcade
-DECKS = ((18, 27, 2), (35, 45, 3), (54, 64, 1))                            # from x, to x, height
+DECKS = ((18, 27, 2), (54, 64, 1))                                         # from x, to x, height
+ROOF = S.floor(33, 48)                                                     # the great roof between them: up one side and down the other
 
 
 def deck(name, x0, x1, z, back=6.4, front=-1.35, left=True, right=True):
@@ -83,7 +84,10 @@ def arcade_below():
                 fence(p, a, a + (28 - 0.95) / 6 - 0.95, 4.8, LOW, 1.0, 1.8)
     with S.part("arcade lanterns", sun=0) as p:
         for i, x in enumerate((20.4, 24.9, 37.3, 42.6, 56.4, 61.5)):
-            lantern(p, x, 1.0, (1.28 if x < 30 else 2.28 if x < 50 else 0.28), 0.36, "lantern" if i % 3 else "lantern_b", 1.5)
+            if 30 < x < 50:                                                # on the beam under the gable
+                lantern(p, x, 1.42, 0.12, 0.36, "lantern" if i % 3 else "lantern_b", 0.6); p.box(x - 0.05, x + 0.05, 1.38, 1.7, 0.12, 0.20, "wood_dark")
+            else:
+                lantern(p, x, 1.0, 1.28 if x < 30 else 0.28, 0.36, "lantern" if i % 3 else "lantern_b", 1.5)
     with S.part("things in the arcade") as p:
         for x, y, w, h in ((21.5, 3.3, 1.0, 0.8), (22.6, 3.4, 0.8, 0.62), (21.8, 3.35, 0.8, 0.6), (43.2, 3.2, 1.1, 0.8), (59.0, 3.4, 0.9, 0.7), (60.0, 3.3, 0.9, 0.85)):
             crate(p, x, y, LOW + (0.8 if (x, h) == (21.8, 0.6) else 0), w, h, 0.8, "wood" if x != 43.2 else "cloth_b")
@@ -143,10 +147,56 @@ def start():
         flag(p, 12.9, 6.1, 1.5, 4.3, 0.9)
 
 
+def great_roof():
+    """A roof of red tiles, seen from its gable end: she runs up one slope, over the ridge and down the other."""
+    deep = 0.42
+    under = lambda x: Part._height(ROOF, x) - deep
+    with S.part("great roof", floor=1) as p:
+        p.ground(ROOF, -1.35, 6.4, deep=deep, top="tile_edge", ramp="tile", side="tile_edge", lip="wood_lip", smooth=True, ends="ab")
+        for a, b in ((34, 40), (41, 47)):
+            at = lambda x: Part._height(ROOF, x) + 0.006
+            for i in range(1, 9):                                          # rows of round tiles, down the slope
+                y = -1.35 + 0.9 * i
+                p.wire([(a, y, at(a)), (b, y, at(b))], 0.35)
+            for i in range(11):                                            # and where one lies over the next
+                x = a + 6 * i / 10
+                p.wire([(x, -1.22, at(x)), (x, 6.4, at(x))], 0.4); p.wire([(x, -1.356, at(x) - RIM), (x, -1.356, at(x) - deep)], 0.45)
+            for _ in range(7):                                             # a few newer ones
+                i, j = S.rng.randint(0, 9), S.rng.randint(0, 4)
+                x0, x1, y0 = a + 0.6 * i, a + 0.6 * (i + 1), -1.35 + 0.9 * (j + 1)
+                p.poly([(x0, y0, at(x0) - 0.003), (x1, y0, at(x1) - 0.003), (x1, y0 + 0.9, at(x1) - 0.003), (x0, y0 + 0.9, at(x0) - 0.003)], "tile_flake")
+        for y in (0.2, 1.7, 3.2, 4.7):
+            p.wire([(40, y, 4.006), (41, y, 4.006)], 0.35)
+    n = len(ROOF) - 1
+    with S.part("great roof boards") as p:                                 # without a top, like everything that lies under a floor
+        for low, y0, y1, m in ((0.16, -1.1, 6.2, "wood_dark"), (0.48, -1.27, -1.1, "wood")):
+            p.extrude([(x, z - deep + 0.02) for x, z in ROOF] + [(x, z - deep - low) for x, z in ROOF[::-1]], "xz", y0, y1, m, side="wood_dark", sides=[""] * n + ["wood"] * (n + 2))
+        for x in (34.6, 36.4, 38.2, 40.5, 42.8, 44.6, 46.4):               # purlins
+            p.box(x - 0.14, x + 0.14, -1.42, 6.1, under(x) - 0.42, under(x) - 0.12, "wood", bottom="wood_dark", skip="t")
+        p.extrude([(40.2, 3.52), (40.8, 3.52), (40.8, 2.94), (40.5, 2.66), (40.2, 2.94)], "xz", -1.46, -1.24, "wood", sides=["", "wood", "wood", "wood", "wood"])      # the pendant under the ridge
+        p.mark(circle(40.5, 3.14, 0.15, 18), -1.46, "wood_lip")
+    with S.part("great gable") as p:
+        q = [(35.4, 0.4), (45.6, 0.4)] + [(x, under(x) - 0.12) for x in (45.6, 41, 40, 35.4)]
+        p.extrude([q, circle(40.5, 1.72, 0.66, 28)], "xz", 2.05, 2.3, "plaster", side="stone")
+        p.extrude([circle(40.5, 1.72, 0.76, 28), circle(40.5, 1.72, 0.62, 28)], "xz", 1.96, 2.3, "wood")
+        p.mark(circle(40.5, 1.72, 0.66, 28), 2.2, "pane_lit")
+        p.box(40.46, 40.54, 2.06, 2.12, 1.08, 2.36, "wood"); p.box(39.86, 41.14, 2.06, 2.12, 1.68, 1.76, "wood")
+        for x in (37.5, 43.5):
+            p.box(x - 0.12, x + 0.12, 1.97, 2.05, 0.4, under(x) - 0.1, "wood")
+        for a, b in ((37.62, 39.7), (43.38, 41.3)):
+            p.extrude([(a, 0.45), (a, 0.75), (b, 2.5 if a < b else 2.5), (b, 2.2)], "xz", 1.98, 2.05, "wood")
+        p.mark(p.blot(44.6, 0.85, 0.4, 0.35, 16), 2.05, "plaster_flake"); p.mark(p.blot(38.5, 0.75, 0.35, 0.25, 16), 2.05, "plaster_flake")
+        p.box(34.5, 46.5, 1.68, 2.3, 0.08, 0.42, "wood", bottom="wood_dark")
+    pillars("great roof pillars", (36.6, 40.5, 44.4), 0.80)
+    with S.part("chimney on the great roof") as p:
+        p.box(43.7, 44.5, 3.5, 4.3, 1.8, 4.1, "brick"); p.box(43.58, 44.62, 3.38, 4.42, 4.1, 4.32, "stone")
+        p.lathe(44.1, 3.9, [(0.20, 4.32), (0.17, 4.75), (0.21, 4.78), (0.21, 4.86)], "pot", 14)
+
+
 def middle():
-    a, b, c = DECKS
+    a, c = DECKS
     deck("second deck", *a); pillars("second pillars", (19.6, 25.4), a[2])
-    deck("third deck", *b); pillars("third pillars", (36.6, 40.0, 43.4), b[2])
+    great_roof()
     deck("fourth deck", *c); pillars("fourth pillars", (55.6, 62.4), c[2])
     # the second deck: an open tea house. Its roof is a step on the way up
     with S.part("tea house roof", floor=2) as p:
@@ -167,18 +217,18 @@ def middle():
         fence(p, 18.3, 26.7, 5.9, 2, 1.05, 2.1)
     with S.part("tea house lanterns", sun=0) as p:
         lantern(p, 21.0, 1.2, 5.36, 0.28, "lantern", 0.12); lantern(p, 24.1, 1.2, 5.36, 0.28, "lantern", 0.12)
-    # the third deck: the wind pump
+    # on the ridge of the great roof: the wind pump
     with S.part("wind pump") as p:
-        x, y = 40.6, 3.6
-        p.extrude([(x - 1.25, 3), (x + 1.25, 3), (x + 0.95, 5.5), (x - 0.95, 5.5)], "xz", y - 1.0, y + 1.0, "plaster"); p.box(x - 1.12, x + 1.12, y - 1.15, y + 1.15, 5.5, 5.84, "stone")
-        p.mark(p.blot(x - 0.5, 4.0, 0.7, 0.9, 18), y - 1.0, "plaster_flake")
-        p.box(x - 0.24, x + 0.24, y - 0.24, y + 0.24, 5.84, 6.3, "tile_edge"); p.cyl((x, y, 6.3), (x, y, 11.6), 0.13, "deck", 12)
-        p.cyl((x, y, 7.4), (x, y, 7.75), 0.22, "deck", 12); p.cyl((x, y, 9.3), (x, y, 9.65), 0.22, "deck", 12)
-        p.tube(bend([(x + 0.12, y - 0.1, 9.5), (x + 0.3, y - 0.1, 8.9), (x + 0.3, y - 0.1, 7.2), (x + 0.75, y - 0.1, 6.6), (x + 0.75, y - 0.1, 5.8)], 0.3), 0.06, "deck", 8)
-        p.tube([(x - 2.0, y, 11.7), (x + 1.5, y, 11.7)], 0.09, "deck", 10)
-        p.extrude([(x + 1.1, 11.62), (x + 2.0, 12.25), (x + 3.3, 12.4), (x + 3.2, 11.0), (x + 2.0, 11.15), (x + 1.1, 11.55)], "xz", y - 0.03, y + 0.03, "deck")
-    with S.part("wind wheel", turn=(38.6, 3.35, 11.7, -34.0)) as p:          # turns in the wind
-        x, y, z = 38.6, 3.35, 11.7
+        x, y, up = 40.5, 3.6, 0.8
+        p.extrude([(x - 1.25, 3.2), (x + 1.25, 3.2), (x + 0.95, 5.5 + up), (x - 0.95, 5.5 + up)], "xz", y - 1.0, y + 1.0, "plaster"); p.box(x - 1.12, x + 1.12, y - 1.15, y + 1.15, 5.5 + up, 5.84 + up, "stone")
+        p.mark(p.blot(x - 0.5, 4.2 + up, 0.7, 0.9, 18), y - 1.0, "plaster_flake")
+        p.box(x - 0.24, x + 0.24, y - 0.24, y + 0.24, 5.84 + up, 6.3 + up, "tile_edge"); p.cyl((x, y, 6.3 + up), (x, y, 11.6 + up), 0.13, "deck", 12)
+        p.cyl((x, y, 7.4 + up), (x, y, 7.75 + up), 0.22, "deck", 12); p.cyl((x, y, 9.3 + up), (x, y, 9.65 + up), 0.22, "deck", 12)
+        p.tube(bend([(x + a, y - 0.1, b + up) for a, b in ((0.12, 9.5), (0.3, 8.9), (0.3, 7.2), (0.75, 6.6), (0.75, 5.8))], 0.3), 0.06, "deck", 8)
+        p.tube([(x - 2.0, y, 11.7 + up), (x + 1.5, y, 11.7 + up)], 0.09, "deck", 10)
+        p.extrude([(x + a, b + up) for a, b in ((1.1, 11.62), (2.0, 12.25), (3.3, 12.4), (3.2, 11.0), (2.0, 11.15), (1.1, 11.55))], "xz", y - 0.03, y + 0.03, "deck")
+    with S.part("wind wheel", turn=(38.5, 3.35, 12.5, -34.0)) as p:          # turns in the wind
+        x, y, z = 38.5, 3.35, 12.5
         for i in range(5):
             a = math.radians(90 + 72 * i)
             at = lambda r, w: (x + r * math.cos(a) - w * math.sin(a), z + r * math.sin(a) + w * math.cos(a))
@@ -187,10 +237,7 @@ def middle():
         q = circle(x, z, 0.95, 26)
         p.extrude([q, circle(x, z, 0.85, 26)], "xz", y - 0.05, y + 0.05, "deck")
         p.cyl((x, y - 0.22, z), (x, y + 0.2, z), 0.2, "deck", 14)
-    with S.part("third fence") as p:
-        fence(p, 35.3, 44.7, 5.9, 3, 1.05, 2.3)
-        crate(p, 42.9, 3.6, 3, 1.0, 0.8, 0.9); crate(p, 43.2, 3.7, 3.8, 0.8, 0.6, 0.7, "cloth_c")
-    # the fourth deck: somebody lives here
+    # the last deck: somebody lives here
     with S.part("small house") as p:
         p.box(55, 63, 3.6, 8.5, 1, 6.2, "plaster"); p.box(54.9, 63.1, 3.48, 8.6, 1, 1.4, "stone")
         door(p, 60.6, 1, 3.6, 1.2, 2.5, "wood"); window(p, 56.2, 2.5, 2.4, 1.7, 3.6, "pane_lit", "wood", bars=(3, 2), sill="wood_top")
@@ -261,7 +308,7 @@ def lines():
     with S.part("washing", line=0.9) as p:
         laundry(p, 14.0, 18.3, 5.2, 3.6, S.rng, 0.2, 0.4); laundry(p, 63.4, 70.4, 5.2, 5.6, S.rng, 0.4, 0.8)
     with S.part("cables", line=0.9) as p:
-        for a, b, d in (((14.4, 1, 7.2), (30.5, 1.4, 7.4), 1.2), ((30.5, 1.4, 7.4), (49.8, 1.4, 8.6), 1.9), ((49.8, 1.4, 8.6), (70.5, 4.7, 9.2), 1.9), ((26.5, 6, 3.1), (35.3, 6, 4.1), 0.8)):
+        for a, b, d in (((14.4, 1, 7.2), (30.5, 1.4, 7.4), 1.2), ((30.5, 1.4, 7.4), (49.8, 1.4, 8.6), 1.9), ((49.8, 1.4, 8.6), (70.5, 4.7, 9.2), 1.9), ((26.5, 6, 3.1), (34.2, 6, 1.4), 0.6)):
             sag(p, a, b, d, 1.0, 18)
 
 

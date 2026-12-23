@@ -19,26 +19,27 @@ S.doors(0, 64, 3)
 S.dry(-2, 66, 11, -1.45, 12, leaks=26, edge=((-4, -1.78, 10.3), (68, -1.78, 10.3)))
 S.says["drops"] = 0                                                       # no rain falls on this floor
 WALL, TOP, ROOF = 4.6, 11.0, 7.4                                           # the shop fronts, the ceiling, how high the shops are
+FLIGHTS = (S.floor(-9, 18, 6), S.floor(42, 73, 6))                         # the street with the stairs in it: up to the stage, up to the next door
 BLOCKS = ((-9, 28.0), (35.6, 73))                                          # houses, with the alley between them
 
 
 def street():
     with S.part("street", floor=1) as p:
-        for x0, x1 in ((-9, 18.2), (26.8, 48.2)):
-            p.slab([(x0, -1.5), (x1, -1.5), (x1, 5.0), (x0, 5.0)], 0, 0.82, top="asphalt")
+        p.slab([(-9, 1.7), (18.2, 1.7), (18.2, 5.0), (-9, 5.0)], 0, 0.82, top="asphalt"); p.ground(FLIGHTS[0], -1.5, 1.7, low=-0.82, top="asphalt", step="floor")
+        p.slab([(26.8, -1.5), (42.0, -1.5), (42.0, 5.0), (26.8, 5.0)], 0, 0.82, top="asphalt"); p.ground(FLIGHTS[1], -1.5, 5.0)
         p.box(27.4, 36.2, 5.0, 44, -0.4, 0.0, "edge", top="asphalt", skip="f")
-        for x0, x1 in ((-8, 17.4), (27.4, 47.4)):
+        for x0, x1 in ((-8, 13.4), (27.4, 41.4)):
             p.chips(x0, x1, -RIM, -1.5, "edge")
-        for x in range(-6, 48, 5):                                         # a worn line along the kerb
-            if not 15 < x < 27 and not 44 < x:
+        for x in range(-6, 41, 5):                                         # a worn line along the kerb
+            if not 11 < x < 27:
                 p.poly([(x, 3.30, 0.005), (x + 2.6, 3.30, 0.005), (x + 2.6, 3.46, 0.005), (x, 3.46, 0.005)], "street_line")
         for x, y in ((14.6, 1.7), (40.4, 1.9)):
             for r in (0.62, 0.5):
                 p.wire([(x + r * math.cos(math.tau * i / 28), y + 0.9 * r * math.sin(math.tau * i / 28), 0.006) for i in range(29)], 0.6)
-        for q in ([(3.0, 0.2), (4.1, 0.9), (4.4, 1.9)], [(33.0, -0.6), (32.0, 0.5), (32.4, 1.3)], [(44.0, 0.4), (43.1, 1.4)]):
+        for q in ([(3.0, 0.2), (4.1, 0.9), (4.4, 1.9)], [(33.0, -0.6), (32.0, 0.5), (32.4, 1.3)]):
             p.wire([(a, b, 0.006) for a, b in q], 0.45)
-        # the loading stage in front of the arcade, and the two steps up to the next door
-        p.slab([(18, -1.5), (27, -1.5), (27, 5.0), (18, 5.0)], 2, 0.5); p.slab([(45, -1.35), (48.3, -1.35), (48.3, 4.0), (45, 4.0)], 1, 0.42); p.slab([(48, -1.5), (73, -1.5), (73, 5.0), (48, 5.0)], 3, 0.62)
+        # the loading stage in front of the arcade, a short flight up to it
+        p.slab([(18, -1.5), (27, -1.5), (27, 5.0), (18, 5.0)], 2, 0.5)
         p.stripes(18.3, 21.4, 1.54, 1.88, -1.5, "hazard", 6, 0.4); p.stripes(48.25, 50.0, 2.42, 2.9, -1.5, "hazard", 3, 0.5)
         p.chips(22, 26.6, 2 - RIM, -1.5, "edge"); p.chips(51, 72, 3 - RIM, -1.5, "edge")
         for x in (21, 24):
@@ -48,7 +49,7 @@ def street():
         p.wire([(48.2, 0.95, 3.004), (72, 0.95, 3.004)], 0.45); p.wire([(18.2, 0.95, 2.004), (26.9, 0.95, 2.004)], 0.45)
     with S.part("below") as p:
         p.box(-9, 73, -1.05, 4, -14, -0.82, "under")
-        p.box(18.1, 26.9, -1.3, 4.6, -0.9, 1.5, "wall"); p.box(48.1, 73, -1.3, 4.6, -0.9, 2.4, "wall"); p.box(45.1, 48.2, -1.2, 3.9, -0.1, 0.6, "wall")
+        p.box(18.1, 26.9, -1.3, 4.6, -0.9, 1.5, "wall"); p.below(FLIGHTS[1], -1.3, 4.6, -0.9, "wall")
         for x in range(-8, 72, 6):
             p.box(x, x + 1.05, -1.3, -1.05, -14, -0.82, "under")
         for _ in range(20):
@@ -357,7 +358,9 @@ def tv_shop():
             p.box(38.7, 40.1, 5.17, 5.23, z, z + 0.06, "deck")
     with S.part("vending machines", sun=0) as p:                          # three in a row
         for i, (body, glow) in enumerate((("vend", "vend_glow"), ("cloth_b", "vend_glow"), ("vend_a", "vend_glow"))):
-            x, y, h, z = 44.4 + 1.32 * i, 3.75, 2.5, 0.0
+            x, y, h = 43.9 + 1.5 * i, 3.75, 2.5                             # each on its own block, up the stairs
+            z = min(3.0, 0.25 * math.ceil((x + 1.35 - 42) * 2)) + 0.05
+            p.box(x - 0.08, x + 1.30, y - 0.1, WALL, z - 1.2, z, "stone")
             p.box(x, x + 1.22, y, WALL, z + 0.08, z + h, body); p.box(x + 0.05, x + 1.17, y + 0.05, WALL, z, z + 0.08, "frame")
             p.mark(rect(x + 0.1, x + 1.12, z + 1.15, z + 2.38), y, glow)
             for r in range(3):
@@ -387,7 +390,9 @@ def end():
         p.cyl((50.0, WALL - 0.36, 5.1), (50.0, WALL - 0.31, 5.1), 0.13, "unit", 12)
     with S.part("last things") as p:
         crate(p, 54.2, 3.3, 3); crate(p, 55.2, 3.4, 3, 0.8, 0.6); crate(p, 54.6, 3.35, 3.7, 0.85, 0.6, mat="cloth_c"); plant(p, 58.2, 3.7, 3, S.rng, 1.1)
-        p.railing(48.3, 51.0, 4.2, 3, "rail", 1.2, 1.4, 0.05)
+        p.railing(48.6, 51.0, 4.2, 3, "rail", 1.2, 1.4, 0.05)
+    with S.part("handrails") as p:
+        p.rail(FLIGHTS[1], 42.3, 48.0, 3.3, "rail"); p.rail(FLIGHTS[0], 14.2, 17.9, 1.5, "rail")
 
 
 def ways_up():
@@ -401,7 +406,7 @@ def ways_up():
 
 def signs():
     with S.part("street flags") as p:                                     # tall cloths beside the shops
-        for x, y, z, m in ((17.1, 3.3, 0, "banner"), (43.9, 3.0, 0, "cloth_b"), (18.8, 2.9, 2, "cloth_c")):
+        for x, y, z, m in ((17.1, 3.3, 0, "banner"), (43.25, 3.2, 0.5, "cloth_b"), (18.8, 2.9, 2, "cloth_c")):
             p.box(x - 0.035, x + 0.035, y, y + 0.07, z, z + 3.3, "frame"); p.box(x - 0.035, x + 0.72, y, y + 0.06, z + 3.2, z + 3.26, "frame")
             p.extrude([(x + 0.04, z + 3.18), (x + 0.68, z + 3.18), (x + 0.66, z + 1.9), (x + 0.7, z + 0.9), (x + 0.06, z + 0.86), (x + 0.02, z + 2.0)], "xz", y + 0.02, y + 0.05, m)
             for i in range(3):

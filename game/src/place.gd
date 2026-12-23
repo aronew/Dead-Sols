@@ -10,7 +10,7 @@ var roofs: Array = []                   ## where it stays dry: from x, to x, hei
 var hands: ShaderMaterial               ## of its clock, if it has one
 var steps := PackedVector4Array()       ## rings on the wet floor
 var step_next := 0
-var wheels: Array = []                  ## parts that turn: [node, radians a second]
+var wheels: Array = []                  ## parts that turn: [node, radians a second], or ride: and how far to the right and up, and how long that takes
 var walls: ShaderMaterial               ## of everything that stands still
 var falls: ShaderMaterial               ## of its falling water, if it has any
 var runs: Array[ShaderMaterial] = []    ## of the water that runs off its edges, and of the rain where it lands
@@ -62,7 +62,7 @@ func open(what: String) -> void:
 		add_child(hub)
 		_fill(part, "wheel%d" % wheels.size(), _look("place.gdshader"), hub)
 		_ink(part, "wheel%d_ink" % wheels.size(), 0, hub)
-		wheels.append([hub, -deg_to_rad(t[3])])
+		wheels.append([hub, -deg_to_rad(t[3])] + ([hub.position, Vector3(t[4], t[5], 0), float(t[6])] if t.size() > 4 else []))
 	roofs = head.roofs
 	var clock: Variant = head.get("clock")
 	if clock:
@@ -210,6 +210,9 @@ func look(delta: float, clock: float) -> void:
 		steps[i].w += delta
 	for w: Array in wheels:
 		w[0].rotation.z = fposmod(clock * w[1], TAU)
+		if w.size() > 2:                # there, a rest of eight seconds, back, and a rest again
+			var t := pingpong(clock, w[4] + 8.0) - 4.0
+			w[0].position = w[2] + w[3] * smoothstep(0.0, 1.0, clampf(t / w[4], 0.0, 1.0))
 	if falls:
 		falls.set_shader_parameter("clock", clock)
 	for m in runs:

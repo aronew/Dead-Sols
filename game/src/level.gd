@@ -145,6 +145,21 @@ func inside(p: Vector2) -> bool:
 	return false
 
 
+## For a point deep in the ground under a slope: the height of the slope. INF: it is not in there.
+func out_of(p: Vector2) -> float:
+	var cx := int(floorf(p.x))
+	for s: Array in slants.get(cx, []):
+		var y := _high(s, p.x)
+		if s[4] or p.y < y + 0.05:
+			continue
+		var free := false
+		for cy in range(int(minf(s[1], s[3])) + 1, int(floorf(p.y - 0.05)) + 1):
+			free = free or not solid(cx, cy)
+		if not free:
+			return y
+	return INF
+
+
 ## Clear line of sight through solid cells.
 func sees(a: Vector2, b: Vector2) -> bool:
 	var n := int(a.distance_to(b) * 2.0) + 1

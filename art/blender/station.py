@@ -22,19 +22,25 @@ S.dry(43.5, 59.3, 14, -1.4, 8); S.dry(50.6, 69.7, 14, -2.6, 6.4, edge=((61, -2.6
 
 
 # ================================================================== ground
+FLIGHT = S.floor(39, 45, 6)                                                    # the stairs up to the laboratory
+
+
 def platforms():
     with S.part("platform", floor=1) as p:
-        p.slab([(-9, -1.5), (41.2, -1.5), (41.2, 4.6), (-9, 4.6)], 0, 0.82)
-        p.chips(-8, 40.4, -RIM, -1.5, "edge")
-        for y, a, b in ((0.95, -9, 41), (2.5, -9, 41)):                 # joints between the paving slabs
+        p.slab([(-9, -1.5), (39, -1.5), (39, 4.6), (-9, 4.6)], 0, 0.82)
+        p.ground(FLIGHT, -1.5, 4.6)
+        p.chips(-8, 38.4, -RIM, -1.5, "edge")
+        for y, a, b in ((0.95, -9, 38.7), (2.5, -9, 38.7)):             # joints between the paving slabs
             p.wire([(a, y, 0.004), (b, y, 0.004)], 0.45)
-        for x in range(-6, 41, 5):
+        for x in range(-6, 38, 5):
             p.wire([(x + 0.4, -1.42, 0.004), (x + 0.4, 4.4, 0.004)], 0.35)
     with S.part("below") as p:
-        p.box(-9, 41.2, -1.05, 4, -7, -0.82, "under")
-        for x in range(-8, 41, 6):
+        p.box(-9, 39, -1.05, 4, -7, -0.82, "under"); p.below(FLIGHT, -1.05, 4, -7, "under")
+        for x in range(-8, 39, 6):
             p.box(x, x + 1.05, -1.3, -1.05, -7, -0.82, "under")
-        p.chips(-8, 41, -1.4, -1.05, "under", amount=0.0, seams=False)
+        p.chips(-8, 38, -1.4, -1.05, "under", amount=0.0, seams=False)
+    with S.part("handrail of the stairs") as p:
+        p.rail(FLIGHT, 39.2, 43.5, 3.1, "deck")
 
 
 # ================================================================== station entrance
@@ -269,8 +275,8 @@ def shelter():
         p.mark(rect(x1 - 0.3, x1 - 0.14, 0.72, 1.0), y0, "vend_low")
         p.wire([(x0 + 0.1, y0 - 0.01, 1.1), (x1 - 0.1, y0 - 0.01, 1.1)], 0.6)
     with S.part("bin") as p:
-        p.cyl((39.75, 1.9, 0), (39.75, 1.9, 0.92), 0.27, "deck", 16)
-        p.cyl((39.75, 1.9, 0.92), (39.75, 1.9, 1.04), 0.31, "coping", 16)
+        p.cyl((30.85, 1.9, 0), (30.85, 1.9, 0.92), 0.27, "deck", 16)
+        p.cyl((30.85, 1.9, 0.92), (30.85, 1.9, 1.04), 0.31, "coping", 16)
 
 
 def catenary():
@@ -299,25 +305,20 @@ def catenary():
 # ================================================================== the laboratory, cut open
 def lab():
     X0, X1, Z0, Z1, Y = 44.0, 58.0, 3.0, 12.0, 3.4
-    with S.part("lab step", floor=1) as p:
-        p.slab([(41, -1.5), (44.4, -1.5), (44.4, 4.6), (41, 4.6)], 1, 0.62)
-        p.chips(41.2, 44, 1 - RIM, -1.5, "edge", deep=0.4)
-        p.stripes(41.25, 42.0, 0.46, 0.84, -1.5, "hazard", 2, 0.5)
     with S.part("below the lab") as p:
-        p.box(41.25, 44.4, -1.05, 4, -7, 0.38, "under")
-        p.box(44.15, 58.4, -0.95, 3.4, -7, 2.3, "under")
+        p.box(44.9, 58.4, -0.95, 3.4, -7, 2.3, "under")
         for x in (47.4, 50.8, 54.2):
             p.box(x, x + 0.9, -1.15, -0.95, -7, 2.3, "under")
         for x in (45.4, 46.3, 49.0, 52.6, 56.2):
             p.drip(x, 2.3, -0.95, S.rng.uniform(0.4, 1.4), "under_drip")
         p.tube(bend([(48.9, -1.12, -7), (48.9, -1.12, 1.6), (50.4, -1.12, 1.6), (50.4, -1.12, 2.3)], 0.3), 0.12, "pipe", 8)
     with S.part("lab floor", floor=1) as p:
-        p.slab([(44, -1.3), (56.2, -1.3), (56.2, Y), (44, Y)], 3, 0.72, top="lab_floor", side="lab_edge", lip="lab_lip")
-        p.chips(44.3, 56, 3 - RIM, -1.3, "lab_edge", deep=0.5)
+        p.slab([(45, -1.5), (56.2, -1.5), (56.2, Y), (45, Y)], 3, 0.72, top="lab_floor", side="lab_edge", lip="lab_lip")
+        p.chips(45.5, 56, 3 - RIM, -1.5, "lab_edge", deep=0.5)
         for y in (-0.35, 0.65, 1.7, 2.7):
-            p.wire([(44, y, 3.004), (56, y, 3.004)], 0.4)
-        for i in range(9):
-            p.wire([(44.9 + 1.4 * i, -1.22, 3.004), (44.9 + 1.4 * i, 3.2, 3.004)], 0.35)
+            p.wire([(45, y, 3.004), (56, y, 3.004)], 0.4)
+        for i in range(8):
+            p.wire([(46.3 + 1.4 * i, -1.42, 3.004), (46.3 + 1.4 * i, 3.2, 3.004)], 0.35)
         for x, y in ((47.5, 1.2), (52.0, 0.2), (54.3, 2.2)):
             p.poly([(q[0], y + (q[1] - y) * 0.9, 3.003) for q in p.blot(x, y, 0.7, 0.22, 12)], "lab_floor_worn")
     with S.part("lab steps", floor=1) as p:
@@ -383,7 +384,7 @@ def lab():
         p.extrude([(43.5, 12.0), (43.5, 9.9), (44.05, 9.9), (45.9, 11.75), (45.9, 12.0)], "xz", -1.4, -1.0, "lab_frame")
         p.bolts([(43.8, 10.4), (43.8, 11.6), (45.1, 11.72)], -1.4, 0.05, 0.5)
         p.mark(p.blot(49.6, 13.2, 0.8, 0.4, 16), -1.4, "roof_flake"); p.mark(p.blot(56.9, 12.75, 0.5, 0.35, 14), -1.4, "roof_flake")
-        p.box(43.7, 44.9, 1.9, Y + 0.45, Z0, Z1, "lab_frame")
+        p.box(43.7, 44.9, 1.9, Y + 0.45, Z0 - 0.8, Z1, "lab_frame")
         p.wire([(43.695, 2.5, Z0), (43.695, 2.5, Z1)], 0.5)
         p.bolts([(44.3, z) for z in (3.5, 5.6, 7.7, 9.8, 11.5)], 1.9, 0.06, 0.5)
     with S.part("lab roof") as p:                                        # what stands on top of it
@@ -432,7 +433,7 @@ def lab():
             p.wire([(x, 2.97, 9.47), (x, 2.97, 10.23)], 0.9)
         for z in (9.7, 10.0):
             p.wire([(57.15, 2.97, z), (57.65, 2.97, z)], 0.9)
-    gantry(S, "lab ledge", 40, 45, 8, 1, (43.2,), rail=False)
+    gantry(S, "lab ledge", 40, 45, 8, 2, (43.2,), rail=False)
     with S.part("ledge stays") as p:
         for x in (40.6,):
             p.tube([(x, 1.1, 8), (44.0, 2.2, 11.2)], 0.035, "deck", 6)

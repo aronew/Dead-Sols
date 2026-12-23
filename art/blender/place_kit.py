@@ -104,7 +104,8 @@ class Part:
     def extrude(self, loops, plane, a0, a1, mat, front=None, side=None, back=True, smooth=False, sides=None):
         """Pushes a flat shape along an axis. loops: one outline, or [outline, hole, hole ...].
         plane 'xz' goes from y = a0 to a1, 'yz' from x = a0 to a1, 'xy' from z = a0 to a1.
-        front: material of the end you see first (xz: towards the viewer, yz: right, xy: top). sides: material per outline edge."""
+        front: material of the end you see first (xz: towards the viewer, yz: right, xy: top). sides: material per outline edge, "" leaves
+        that side out."""
         if not isinstance(loops[0][0], (tuple, list, Vector)):
             loops = [loops]
         loops = [list(L) for L in loops]
@@ -132,7 +133,8 @@ class Part:
         for k, L in enumerate(loops):
             for i in range(len(L)):
                 j = (i + 1) % len(L)
-                self.face((F[k][i], F[k][j], N[k][j], N[k][i]), sides[i] if sides and k == 0 and sides[i] else (side or mat), smooth)
+                if not sides or k or sides[i] != "":
+                    self.face((F[k][i], F[k][j], N[k][j], N[k][i]), sides[i] if sides and k == 0 and sides[i] else (side or mat), smooth)
 
     @staticmethod
     def _convex(p):
@@ -291,6 +293,114 @@ class Part:
         self.face(C, top)
         self.face(A[::-1], foot or side)
 
+    def ground(self, line, y0, y1, deep=0.82, low=None, top="floor", side="edge", lip="lip", step=None, ramp=None, riser=None, smooth=False, ends="", bevel=None):
+        """The ground along a line, as place.floor() reads it from the room's grid: flat pieces, stairs, slopes and ledges, all in one,
+        with the pale rim along the front and along every step. It reaches from the depth y0 to y1.
+        deep: how thick it is; below stairs its lower edge is a straight line. low: it is solid down to this height instead.
+        top, step, ramp: what flat pieces, stairs and slopes are made of. riser: the upright side of the steps.
+        smooth: no steps, however steep it is. ends: which ends are seen, a the left one, b the right one.
+        One step is a quarter of a cell high. The line she walks on runs through the middle of every step."""
+        b = bevel or RIM
+        step, ramp, riser = step or top, ramp or top, riser or side
+        tops = []                                   # from x, height, to x, height, material
+        for (xa, za), (xb, zb) in zip(line, line[1:]):
+            if xb - xa < 1e-6:
+                continue
+            k = abs(zb - za) / (xb - xa)
+            if k < 1e-6 or k < 0.4 or smooth:
+                tops.append([xa, za, xb, zb, top if k < 1e-6 else ramp])
+                continue
+            n = round(abs(zb - za) * 4)
+            d, up = (xb - xa) / n, (zb - za) / n
+            for i in range(n + 1):                  # the first and the last step belong to the floors they lead to
+                q = [max(xa, xa + (i - 0.5) * d), za + i * up, min(xb, xa + (i + 0.5) * d), za + i * up]
+                tops.append(q + [top if i in (0, n) else step])
+        whole = [tops[0]]
+        for t in tops[1:]:
+            p = whole[-1]
+            if t[4] == p[4] and abs(p[1] - p[3]) < 1e-6 and abs(t[1] - t[3]) < 1e-6 and abs(p[3] - t[1]) < 1e-6:
+                p[2] = t[2]
+            else:
+                whole.append(t)
+        pool = {}
+
+        def at(x, y, z):
+            key = (round(x, 4), round(y, 4), round(z, 4))
+            if key not in pool:
+                pool[key] = self.pts([(x, y, z)])[0]
+            return pool[key]
+
+        def flat(ps, mat):
+            i = [at(*p) for p in ps]
+            i = [a for n, a in enumerate(i) if a != i[n - 1]]
+            if len(i) > 2:
+                self.face(i, mat)
+        under = (lambda x: low) if low is not None else (lambda x: self._height(line, x) - deep)
+        upper = []                                  # the upper edge of the front, below the rim
+        for n, (xa, za, xb, zb, mat) in enumerate(whole):
+            before = whole[n - 1][3] if n else (under(xa) + b if "a" in ends else None)
+            after = whole[n + 1][1] if n + 1 < len(whole) else (under(xb) + b if "b" in ends else None)
+            left, right = before is not None and before < za - 1e-6, after is not None and after < zb - 1e-6
+            k = (zb - za) / (xb - xa)
+            c, e = xa + (b if left else 0.0), xb - (b if right else 0.0)
+            zc, ze = za + k * (c - xa), za + k * (e - xa)
+            flat([(c, y0 + b, zc), (e, y0 + b, ze), (e, y1, ze), (c, y1, zc)], mat)
+            flat([(xa, y0, za - b), (xb, y0, zb - b), (e, y0 + b, ze), (c, y0 + b, zc)], lip)
+            if left:
+                flat([(xa, y1, za - b), (xa, y0, za - b), (c, y0 + b, zc), (c, y1, zc)], lip)
+                q = [(xa, y0, before - b)] + ([(xa, y0 + b, before)] if n else [])
+                flat(q + [(xa, y0, za - b), (xa, y1, za - b), (xa, y1, before if n else before - b)], riser if za - before < 0.3 else side)
+            if right:
+                last = n + 1 == len(whole)
+                flat([(xb, y0, zb - b), (xb, y1, zb - b), (e, y1, ze), (e, y0 + b, ze)], lip)
+                q = [(xb, y0, zb - b), (xb, y0, after - b)] + ([] if last else [(xb, y0 + b, after)])
+                flat(q + [(xb, y1, after - b if last else after), (xb, y1, zb - b)], riser if zb - after < 0.3 else side)
+            for p in ((xa, za - b), (xb, zb - b)):
+                if not upper or max(abs(p[0] - upper[-1][0]), abs(p[1] - upper[-1][1])) > 1e-6:
+                    upper.append(p)
+        if low is not None:
+            foot = [(line[0][0], low), (line[-1][0], low)]
+        else:
+            foot = [(x, z - deep) for x, z in line]
+        L = foot + upper[::-1]
+        idx = [at(x, y0, z) for x, z in L]
+        for t in tessellate_polygon([[Vector((x, z, 0)) for x, z in L]]):
+            p, q, r = (L[i] for i in t)
+            size = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+            if abs(size) > 1e-9:
+                self.face([idx[i] for i in (t if size > 0 else t[::-1])], side)
+        if low is None:                             # seen from below
+            for (xa, za), (xb, zb) in zip(foot, foot[1:]):
+                if xb - xa > 1e-6:
+                    flat([(xa, y1, za), (xb, y1, zb), (xb, y0, zb), (xa, y0, za)], side)
+
+    @staticmethod
+    def _height(line, x):
+        """The height of a line at x."""
+        for (xa, za), (xb, zb) in zip(line, line[1:]):
+            if xa - 1e-6 <= x <= xb + 1e-6 and xb - xa > 1e-6:
+                return za + (zb - za) * (x - xa) / (xb - xa)
+        return line[0][1] if x < line[0][0] else line[-1][1]
+
+    def below(self, line, y0, y1, low, mat, deep=0.82):
+        """The wall under the ground, set back a little. It has no top: seen from high up that would show through the rim."""
+        self.extrude([(line[0][0], low), (line[-1][0], low)] + [(x, z - deep + 0.02) for x, z in line[::-1]], "xz", y0, y1, mat, side=mat, sides=[mat, mat] + [""] * (len(line) - 1) + [mat])
+
+    def rail(self, line, x0, x1, y, mat, h=1.15, step=2.0, r=0.05, bars=(0.5,)):
+        """A handrail that follows the ground, up and down stairs. line: the ground."""
+        at = lambda x: self._height(line, x)
+        xs = [x0] + [x for x, _ in line if x0 + 0.05 < x < x1 - 0.05] + [x1]
+        xs = [x for i, x in enumerate(xs) if i == 0 or x - xs[i - 1] > 1e-6]
+        for k in (1.0,) + tuple(bars):
+            path = [(x, y, at(x) + h * k) for x in xs]
+            self.tube(bend(path, 0.25) if len(path) > 2 else path, r if k == 1.0 else r * 0.6, mat, 8)
+        n = max(1, round((x1 - x0) / step))
+        for i in range(n + 1):
+            x = x0 + (x1 - x0) * i / n
+            x = min(max(x, x0 + 0.06), x1 - 0.06)
+            z = at(x)
+            self.box(x - 0.045, x + 0.045, y - 0.04, y + 0.04, z - 0.15, z + h - r * 0.5, mat)
+
     # ------------------------------------------------------------ common pieces
     def railing(self, x0, x1, y, z, mat, h=1.45, step=2.2, r=0.055, ends="ab"):
         """Bent tube on posts, with one middle bar."""
@@ -350,18 +460,47 @@ class Place:
         """How wide the room is. With it, art/place.sh also makes the same place the other way round: <name>_flip."""
         self.says["wide"] = cells
 
-    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None):
+    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None):
         """fog: 0 to 1, how far it sinks into the sky colour. line: weight of its outlines. sun=0: indoors, lit from above.
         cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it.
         floor=2: you can jump up through it, so all of it is drawn behind the hero.
         draw=0: nobody sees it, only its shadow.
         reads=1: one sign with writing. It stays readable when the place is turned the other way round.
         when=1: not there when it is turned round. when=2: only there then.
-        turn=(x, depth, height, speed): it goes round that point like a wheel seen from the front, speed in degrees a second."""
+        turn=(x, depth, height, speed): it goes round that point like a wheel seen from the front, speed in degrees a second.
+        ride=(to the right, up, seconds): it goes that far and back again, and waits a while at both ends."""
         how = dict(fog=fog, line=line, sun=sun, cast=cast, floor=floor, draw=draw, reads=reads, when=when)
         if turn:
             how.update(turn=[float(q) for q in turn], cast=0, sun=0)
+        if ride:
+            how.update(turn=[0.0] * 4 + [float(q) for q in ride], cast=0, sun=0)
         return Part(self, name, **how)
+
+    def floor(self, x0, x1, top=0):
+        """The ground of the room's grid from column x0 to x1, as a line for Part.ground: (x, height) from left to right, two points
+        at one x where there is a ledge. Beyond the room it goes on level. top: look only from this row downwards."""
+        d = json.load(open(f"{ROOT}/game/rooms/{self.name}_01.json"))
+        grid, zero = d["grid"], d.get("ground", 17)
+        wide, out = len(grid[0]), []
+        for x in range(math.floor(x0), math.ceil(x1)):
+            c = min(max(x, 0), wide - 1)
+            row = next(y for y in range(top, len(grid)) if grid[y][c] == "#")
+            a = b = zero - row
+            s = grid[row - 1][c]
+            if s in "><":
+                i = j = c
+                while i > 0 and grid[row - 1][i - 1] == s:
+                    i -= 1
+                while j < wide and grid[row - 1][j] == s:
+                    j += 1
+                at = lambda q: zero - row + ((q - i) if s == ">" else (j - q)) / (j - i)
+                a, b = at(c), at(c + 1)
+            for p in ((max(x, x0), a), (min(x + 1, x1), b)):
+                if len(out) > 1 and abs((out[-1][1] - out[-2][1]) * (p[0] - out[-1][0]) - (p[1] - out[-1][1]) * (out[-1][0] - out[-2][0])) < 1e-6 and p[0] > out[-1][0] > out[-2][0]:
+                    out.pop()
+                if not out or out[-1] != p:
+                    out.append(p)
+        return out
 
     def doors(self, left, x, right):
         """The doors to the next rooms: heights of their floors, and where the right one is. The game puts a thick wall there; here it
@@ -449,6 +588,7 @@ Custom properties of an object (Object Properties, Custom Properties). All are o
   reads  1: a sign with writing, which stays readable when the place is turned the other way round
   when   1: not there when the place is turned round. 2: only there then
   turn   four numbers, x, depth, height, speed: it goes round that point like a wheel, speed in degrees a second
+         three more, to the right, up, seconds: it rides that far and back again, over and over
 
 What the hero can stand on is not decided here but in the grid of game/rooms/{name}_01.json.
 

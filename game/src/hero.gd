@@ -627,6 +627,8 @@ func _far_side(goal: float) -> float:
 			next.y = minf(level.path(at, next.x, 0.26), 1e9)
 			if next.y >= 1e9 or not level.goes_on(next, next.x + dir * half):
 				return at.x
+		else:
+			next.y = minf(next.y, _lifted(next))
 		var cx := int(floorf(next.x + dir * half))
 		for cy in range(int(floorf(next.y - tall + 0.02)), int(floorf(next.y - 0.02)) + 1):       # in the air the feet can be anywhere between two rows
 			if level.blocks(cx, cy, int(dir)):

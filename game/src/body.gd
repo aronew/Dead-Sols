@@ -144,12 +144,13 @@ func _free(x: float, top: float) -> bool:
 	return true
 
 
-## Along the floor to x, through everybody who stands there: where the feet are then.
+## Along the floor to x, through everybody who stands there: where the feet are then. In the air it goes straight on, and up any slope
+## in the way.
 func along(x: float, y := pos.y) -> float:
 	var at := Vector2(pos.x, y)
 	while absf(x - at.x) > 0.001:
 		var next := at.x + clampf(x - at.x, -0.2, 0.2)
-		var h := level.path(at, next, 0.26) if grounded else at.y
+		var h := level.path(at, next, 0.26) if grounded else _lifted(Vector2(next, at.y))
 		at = Vector2(next, h if h < INF else at.y)
 	return at.y
 
@@ -166,6 +167,7 @@ func physics(gravity := 1.0) -> void:
 	if not grounded or vel.y < 0.0 or bump.y < 0.0:
 		vel.y += GRAVITY * gravity
 	step_y(vel.y + bump.y)
+	pos.y = minf(pos.y, level.out_of(pos))                  # whatever happens, nobody stays in the ground under a slope
 	vel.y *= DRAG
 	bump.y *= BUMP_Y
 	if absf(bump.y) < 0.0005:

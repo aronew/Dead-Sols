@@ -30,7 +30,7 @@ func _ready() -> void:
 	var twice := 0
 	var close := 0
 	var unknown := 0
-	var in_air := 0
+	var in_air := {}
 	var at_door := 0
 	var empty := 0
 	var shots := 0
@@ -61,11 +61,10 @@ func _ready() -> void:
 			for e: Dictionary in foes:
 				far += 1 if e.kind in RANGED else 0
 				unknown += 0 if Art.sets.has(e.kind) else 1
-				var x := int(e.x)
-				var y := int(e.y)
-				if e.kind != "drone" and (r.cells[y * r.w + x] == 0 or r.cells[(y - 1) * r.w + x] == 1 or r.cells[(y - 2) * r.w + x] == 1):
-					in_air += 1
-				if i > 0 and e.x < 8 and absi(y - r.left) < 4:
+				var at := Vector2(r.at) + Vector2(float(e.x) + 0.5, e.y)             # on level ground, on boards, or on stairs
+				if e.kind != "drone" and (absf(level.floor_below(at.x, at.y - 0.3) - at.y) > 0.05 or level.inside(at - Vector2(0, 0.6)) or level.inside(at - Vector2(0, 1.9))):
+					in_air["%s at %s, %s" % [r.name, e.x, e.y]] = true
+				if i > 0 and e.x < 8 and absf(float(e.y) - r.left) < 4.0:
 					at_door += 1
 			shots += 1 if far > 4 or (i < 5 and far > 2) else 0
 		for i in range(1, LONG):                                         # through every door on one level, four cells high
@@ -80,7 +79,7 @@ func _ready() -> void:
 	truth("the same scenery is never needed twice at once (%d)" % close, close == 0)
 	truth("every room comes both ways round: %s" % str(seen), seen.size() == 1 + 2 * Run.ROOMS.size())
 	truth("every door leads on, on one level (%d)" % gaps, gaps == 0)
-	truth("everybody stands on a floor and has room (%d)" % in_air, in_air == 0)
+	truth("everybody stands on a floor and has room %s" % str(in_air.keys()), in_air.is_empty())
 	truth("every kind of enemy exists (%d)" % unknown, unknown == 0)
 	truth("nobody waits right behind the door (%d)" % at_door, at_door == 0)
 	truth("no room is empty (%d)" % empty, empty == 0)

@@ -53,7 +53,13 @@ void fragment() {
 	float damp = flows ? 1.0 : wet;
 	vec3 base = tone(int(k.x + 0.5));
 	float pool = 1.0, rim = 0.0;
-	if (k.y > 0.5) {
+	vec3 across = cross(dFdx(at), dFdy(at));
+	float tilt = across.x / max(length(across), 1e-6) * sign(across.y);      // which way the floor falls: nothing gathers on a slope
+	bool falls = !flows && abs(tilt) > 0.08;
+	if (falls) {
+		pool = 0.0;
+		base *= mix(vec3(1.0), vec3(0.80, 0.84, 0.88), wet);
+	} else if (k.y > 0.5) {
 		float n = hollow(at.xz, at.y);
 		float level = mix(0.64, 0.50, smoothstep(0.62, 1.0, wet));
 		float e = max(fwidth(n), 0.002);
@@ -77,8 +83,11 @@ void fragment() {
 	amount *= r2 < 0.12 ? 0.35 : 1.0;                            // a stroke left dry
 	amount *= mix(0.30, 1.0, pool);
 	vec3 c = mix(base, m.rgb, amount * (flows ? 0.8 : wet));
+	if (falls) {                                                 // a slope mirrors no wall, it only shines a little
+		c = mix(base, sky(vec2(0.0, 0.3)), 0.14 * wet);
+	}
 	// the characters, seen upside down in the strip in front of them
-	if (at.z > 0.0) {
+	if (at.z > 0.0 && !falls) {
 		float up = (eye.y - at.y) * at.z / gone;
 		vec2 s = vec2(at.x + (at.x - eye.x) * at.z / gone + shift * 0.35, at.y + up);
 		vec2 uv = vec2((s.x - eye.x) / view.x + 0.5, 0.5 - (s.y - eye.y) / view.y);
@@ -94,10 +103,20 @@ void fragment() {
 	float here = hash(floor(g) + 40.0);
 	float lie = fract(g.x);
 	float stroke = fract(at.z * 7.0 + 0.8 * soft(vec2(at.x * 0.25, at.z * 3.0)));
-	if (here > 0.80 && lie > here - 0.72 && lie < here - 0.72 + 0.55 * r2 + 0.15 && stroke > 0.35 && stroke < 0.62) {
+	if (!falls && here > 0.80 && lie > here - 0.72 && lie < here - 0.72 + 0.55 * r2 + 0.15 && stroke > 0.35 && stroke < 0.62) {
 		c = mix(c, sky(vec2(0.0, 0.0)), 0.55 * damp * mix(0.5, 1.0, pool));
 	}
 	c = mix(c, sky(vec2(0.0, 0.0)), 0.45 * rim * damp);
+	if (falls && day_air.x > 0.0) {                              // the rain runs down it in thin threads, as thin as a line of the drawing
+		float s = at.z * 2.4 + 0.25 * sin(at.x * 0.9 + at.z * 0.7);
+		float mine = hash(vec2(floor(s), 23.0));
+		float way = at.x * sign(tilt) * 0.42 - clock * (0.75 + 0.6 * mine) + mine * 13.0;
+		float off = abs(fract(s) - 0.35 - 0.3 * hash(vec2(floor(way), floor(s) + 7.0))) / 2.4;
+		float w = max(fwidth(at.z), 0.004);
+		float on = 1.0 - smoothstep(0.45 * w, 1.0 * w, off);
+		on *= step(0.45, hash(vec2(floor(way), floor(s)))) * smoothstep(0.0, 0.08, fract(way)) * (1.0 - smoothstep(0.3 + 0.4 * mine, 0.42 + 0.45 * mine, fract(way)));
+		c = mix(c, sky(vec2(0.0, 0.0)), 0.55 * on * day_air.x * drops * (1.0 - smoothstep(0.10, 0.2, w)));
+	}
 	// rings of the rain: few, wide, thin
 	vec2 cell = vec2(2.9, 1.5);
 	vec2 p = at.xz / cell + vec2(0.31, 0.17) + vec2(0.0, floor(at.x / cell.x) * 0.37);
@@ -117,7 +136,7 @@ void fragment() {
 	}
 	for (int i = 0; i < 8; i++) {
 		float age = steps[i].w;
-		if (age < 0.75 && abs(steps[i].z - at.y) < 0.1) {
+		if (age < 0.75 && abs(steps[i].z - at.y) < 0.3) {          // over a step or two of a stair as well
 			float d = length((at.xz - steps[i].xy) * vec2(1.0, 1.25));
 			float grown = 1.0 - exp(-4.0 * age);
 			float w = max(fwidth(d), 0.004);

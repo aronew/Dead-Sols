@@ -111,6 +111,9 @@ KANA = {
     "バ": (((.32, .80), (.24, .40), (.05, .04)), ((.56, .80), (.74, .40), (.94, .04)), ((.74, .98), (.80, .84)), ((.90, .98), (.96, .84))),
     "ト": (((.36, .98), (.36, .02)), ((.36, .62), (.86, .40))),
     "イ": (((.88, .96), (.52, .62), (.08, .40)), ((.56, .64), (.56, .02))),
+    "ド": (((.30, .98), (.30, .02)), ((.30, .62), (.78, .40)), ((.64, .96), (.72, .80)), ((.82, .98), (.90, .82))),
+    "リ": (((.24, .92), (.24, .40)), ((.76, .96), (.76, .42), (.66, .18), (.40, .00))),
+    "ゆ": (((.16, .90), (.10, .56), (.17, .20), (.25, .46), (.46, .74), (.72, .74), (.88, .52), (.76, .28), (.48, .27)), ((.54, .98), (.59, .52), (.52, .20), (.32, .00))),
 }
 
 
@@ -288,18 +291,18 @@ def laundry(p, x0, x1, y, z, rng, drop=0.35, start=0.5):
         x += w + rng.uniform(0.25, 0.7)
 
 
-def lantern(p, x, y, top, r=0.34, mat="lantern", cord=0.3):
-    """A paper lantern. top: where it hangs."""
+def lantern(p, x, y, top, r=0.34, mat="lantern", cord=0.3, n=16):
+    """A paper lantern. top: where it hangs. n: how many sides it has; far away 10 are enough."""
     z = top - cord
     p.wire([(x, y, top), (x, y, z)], 0.7)
-    p.lathe(x, y, [(r * 0.45, z - 0.09), (r * 0.45, z)], "frame", 12)
+    p.lathe(x, y, [(r * 0.45, z - 0.09), (r * 0.45, z)], "frame", min(n, 12))
     h = r * 2.3
     prof = [(r * (0.52 + 0.48 * math.sin(math.pi * i / 6)), z - 0.09 - h + h * i / 6) for i in range(7)]
-    p.lathe(x, y, prof, mat, 16)
+    p.lathe(x, y, prof, mat, n)
     for i in (1, 2, 3, 4, 5):
         q = prof[i]
         p.wire([(x + q[0] * 1.01 * math.cos(math.radians(a)), y - q[0] * 1.01 * math.sin(math.radians(a)), q[1]) for a in range(10, 171, 20)], 0.4)
-    p.lathe(x, y, [(r * 0.42, z - 0.18 - h), (r * 0.42, z - 0.09 - h)], "frame", 12)
+    p.lathe(x, y, [(r * 0.42, z - 0.18 - h), (r * 0.42, z - 0.09 - h)], "frame", min(n, 12))
 
 
 def crate(p, x, y, z, w=0.9, h=0.7, d=0.8, mat="wood"):
@@ -597,9 +600,12 @@ def cliff(p, rng, path, deep, mat="rock", dark="rock_b", foot=-90.0, tilt=-0.35)
                 p.wire([(c, deep - 0.55, d) for c, d in q], 0.8)
 
 
-def maple(p, spots, rng, layers=4, mats=("leaf_b", "leaf_b", "leaf", "leaf")):
-    """Boughs of a maple. Every leaf is drawn on its own: five points, hanging. spots: (x, y, z, width, height)."""
-    star = ((-90, 1.0), (-62, 0.42), (-32, 0.86), (-6, 0.40), (24, 0.62), (58, 0.30), (90, 0.20), (122, 0.30), (156, 0.62), (186, 0.40), (212, 0.86), (242, 0.42))
+MAPLE = ((-90, 1.0), (-62, 0.42), (-32, 0.86), (-6, 0.40), (24, 0.62), (58, 0.30), (90, 0.20), (122, 0.30), (156, 0.62), (186, 0.40), (212, 0.86), (242, 0.42))     # five points
+GINKGO = ((-88, 0.52), (-76, 0.94), (-48, 1.02), (-18, 0.90), (62, 0.14), (84, 0.66), (96, 0.66), (118, 0.14), (198, 0.90), (228, 1.02), (256, 0.94), (268, 0.52))    # a fan with a notch
+
+
+def maple(p, spots, rng, layers=4, mats=("leaf_b", "leaf_b", "leaf", "leaf"), star=MAPLE):
+    """Boughs of a tree. Every leaf is drawn on its own, hanging. spots: (x, y, z, width, height). star: the outline of a leaf."""
     for x, y, z, w, h in spots:
         for i in range(layers):
             grow, set_ = 1.06 - 0.14 * i, []

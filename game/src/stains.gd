@@ -78,7 +78,14 @@ func _brush() -> Texture2D:
 func on_floor(x: float, z: float, row: float, r: float, amount := 1.0, oil := false, long := 1.0) -> void:
 	if blind:
 		return
-	var lane := posmod(floori(row + 0.49), LANES)          # stairs lie between two rows; the shaders round the same way
+	# the shaders round the same way. The steps of a stair are up to an eighth of a cell above or below its line, so near the border
+	# between two lanes a spot goes into both
+	var lane := floori(row + 0.35)
+	for i in range(lane, floori(row + 0.63) + 1):
+		_on_lane(posmod(i, LANES), x, z, r, amount, oil, long)
+
+
+func _on_lane(lane: int, x: float, z: float, r: float, amount: float, oil: bool, long: float) -> void:
 	var top := float(LANES_AT + lane * LANE)
 	var half := Vector2(r * long * FINE, r * LANE / DEEP) / EDGE
 	var at := Vector2(fposmod(x, WIDE) * FINE, top + (z - BACK) * LANE / DEEP)

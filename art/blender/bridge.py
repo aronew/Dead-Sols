@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import arcade, boards, cliff, flag, lantern, maple, mist, old_roof, pine, range_, shutters, slope
-from place_kit import RIM, Place, bend, circle, rect, rounded
+from place_kit import RIM, Part, Place, bend, circle, rect, rounded
 
 S = Place("bridge", seed=47, palette="station")
 S.wide(78)
@@ -19,7 +19,8 @@ S.doors(0, 78, 4)
 S.dry(2.8, 15.4, 6.6, -2.4, 5.6, edge=((3, -2.34, 7.8), (13, -2.34, 7.8)))
 S.says["city"] = 0                                                         # here mountains hide it
 LOW = -7                                                                 # the water
-DECKS = ((-9, 21, 0), (37, 55, 0))                                         # whole pieces of the bridge
+DECKS = ((-9, 21, 0),)                                                     # whole pieces of the bridge
+HUMP = S.floor(37, 55)                                                     # and one that goes up and over: stairs, a level top, stairs
 
 
 def deck(name, x0, x1, z, back=3.4):
@@ -59,17 +60,75 @@ def arch(p, a, b, z):
     p.extrude(q, "xz", 1.5, 2.9, "navy", side="navy")
 
 
+def step(x):
+    """The height of the step at x on the hump."""
+    z = Part._height(HUMP, x)
+    return z if z in (0, 2) else round(z * 4) / 4
+
+
+def hump():
+    """The high part of the bridge: a flight up, a level top, a flight down, on one great round arch. With the water it makes a full circle."""
+    mid, r = 46.0, 6.3
+    with S.part("hump", floor=1) as p:
+        p.ground(HUMP, -1.5, 3.4, deep=0.55, top="stone", side="stone", ends="ab")
+        for x in (43.6, 45.2, 46.9, 48.5):
+            p.wire([(x, -1.42, 2.004), (x + S.rng.uniform(-0.1, 0.1), 3.4, 2.004)], 0.35); p.wire([(x, -1.506, 2 - RIM), (x, -1.506, 1.45)], 0.6)
+        p.wire([(42.3, 0.9, 2.004), (49.7, 0.9, 2.004)], 0.35)
+        p.chips(42.6, 49.4, 2 - RIM, -1.5, "stone", 0.7, 0.3, seams=False)
+    curve = [(37.1 + 17.8 * i / 24, 0.10 - 21.25 + math.sqrt(21.25 ** 2 - (37.1 + 17.8 * i / 24 - mid) ** 2)) for i in range(25)]      # its underside
+    line = [(max(37.1, min(54.9, x)), z) for x, z in HUMP]
+    with S.part("hump band") as p:
+        p.extrude(curve + [(x, z - 0.55) for x, z in line[::-1]], "xz", -1.2, 3.3, "navy", side="navy")
+        p.extrude([(x, z - 0.86) for x, z in line] + [(x, z - 0.55) for x, z in line[::-1]], "xz", -1.32, 3.35, "navy_edge", side="navy_edge")
+        for x in (39.4, 42.0, 44.7, 47.4, 50.0, 52.6):
+            z = Part._height(line, x)
+            p.wire([(x, -1.206, z - 0.86), (x, -1.206, 0.10 - 21.25 + math.sqrt(21.25 ** 2 - (x - mid) ** 2))], 0.45)
+        for x, h in ((40.4, 0.5), (44.2, 0.6), (50.1, 0.9)):
+            p.drip(x, Part._height(line, x) - 0.86, -1.2, h, "navy_drip")
+    foot = LOW - 0.1
+    ring = lambda q, a0, a1, n: [(mid + q * math.cos(math.radians(a0 + (a1 - a0) * i / n)), foot + q * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+    with S.part("hump arch") as p:
+        side = [(x, z - 0.3) for x, z in curve]
+        half = len(side) // 2
+        for s in (0, 1):                                                   # the wall on both sides of the opening
+            q = ring(r, 180, 90, 18) if s == 0 else ring(r, 0, 90, 18)
+            top = side[:half + 1] if s == 0 else side[half:][::-1]
+            e = 37.35 if s == 0 else 54.65
+            loop = [(e, foot - 1), (q[0][0], foot - 1)] + q + top[::-1]
+            loop = [(max(37.35, min(54.65, x)), z) for x, z in loop]
+            p.extrude(loop if s == 0 else loop[::-1], "xz", 1.35, 3.1, "stone", side="stone")
+        for n in range(19):                                                # the stones of the arch
+            a, b = 180 * n / 19, 180 * (n + 1) / 19
+            u, v = r - 0.02, r + (0.95 if n % 2 == 0 else 0.72)
+            q = [(mid + k * math.cos(math.radians(t)), foot + k * math.sin(math.radians(t))) for k, t in ((u, a), (v, a), (v, (a + b) / 2), (v, b), (u, b), (u, (a + b) / 2))]
+            p.extrude(q[::-1], "xz", 1.2, 1.5, "stone", side="stone")
+        for x in (38.5, 53.5):
+            p.box(x - 1.35, x + 1.35 - (0.35 if x < mid else 0), 1.1, 3.2, foot - 1, LOW + 0.9, "stone"); p.box(x - 1.43, x + 1.43 - (0.35 if x < mid else 0), 1.0, 3.2, LOW + 0.9, LOW + 1.12, "coping", front="stone")
+        for x0, x1, zz in ((37.35, 38.9, -4.4), (37.35, 39.6, -2.7), (53.1, 54.65, -4.4), (52.4, 54.65, -2.7)):
+            p.wire([(x0, 1.344, zz), (x1, 1.344, zz)], 0.45)
+    with S.part("hump parapets") as p:                                     # broken open in the middle, where the maple grows
+        for x0, x1 in ((38.0, 43.0), (49.0, 54.0)):
+            a, b = x0 + 0.34, x1 - 0.34                                    # from post to post
+            q = [(a, Part._height(HUMP, a))] + [(x, z) for x, z in HUMP if a < x < b] + [(b, Part._height(HUMP, b))]
+            p.extrude(q + [(x, z + 0.95) for x, z in q[::-1]], "xz", 2.7, 3.15, "stone", side="stone")
+            p.extrude([(x, z + 0.95) for x, z in q] + [(x, z + 1.15) for x, z in q[::-1]], "xz", 2.6, 3.25, "coping", side="stone", front="stone")
+            for x in (x0, x1):
+                z = Part._height(HUMP, x)
+                p.box(x - 0.34, x + 0.34, 2.5, 3.35, z - 0.1, z + 1.45, "stone"); p.box(x - 0.42, x + 0.42, 2.42, 3.43, z + 1.45, z + 1.62, "coping", front="stone")
+
+
 def bridge():
     for i, (x0, x1, z) in enumerate(DECKS):
         deck(f"deck {i + 1}", x0, x1, z)
     with S.part("piers") as p:
-        for x in (2.0, 11.0, 19.6, 38.4, 46.0, 53.6):
+        for x in (2.0, 11.0, 19.6):
             pier(p, x, 0)
-        for a, b in ((-7, 0.75), (3.25, 9.75), (12.25, 18.35), (39.65, 44.75), (47.25, 52.35)):
+        for a, b in ((-7, 0.75), (3.25, 9.75), (12.25, 18.35)):
             arch(p, a, b, 0)
     with S.part("drips") as p:
-        for x, h in ((3.4, 0.8), (7.7, 0.5), (12.9, 1.0), (13.05, 0.5), (17.0, 0.7), (40.4, 0.9), (44.2, 0.6), (50.1, 1.0)):
+        for x, h in ((3.4, 0.8), (7.7, 0.5), (12.9, 1.0), (13.05, 0.5), (17.0, 0.7)):
             p.drip(x, -0.85, -1.2, h, "navy_drip")
+    hump()
     # what is left between them: two stumps, and blocks that have come down
     with S.part("stumps", floor=1) as p:
         for x0, x1, z in ((26, 32, -1), (59, 63, 2)):
@@ -96,7 +155,7 @@ def bridge():
         p.box(27.0, 31.0, 1.3, 1.44, 5.8, 5.98, "wood")
         flag(p, 28.4, 5.7, 1.2, 2.2, 1.32, "cloth_b", None)
     with S.part("parapets") as p:                                          # low walls at the back of the decks
-        for x0, x1, z in ((14.4, 20.6, 0), (37.4, 41.4, 0), (50.4, 54.6, 0), (64.4, 70.0, 4)):
+        for x0, x1, z in ((14.4, 20.6, 0), (64.4, 70.0, 4)):
             p.box(x0, x1, 2.7, 3.15, z, z + 0.95, "stone"); p.box(x0 - 0.08, x1 + 0.08, 2.6, 3.25, z + 0.95, z + 1.15, "coping", front="stone")
             for x in (x0 + 0.1, x1 - 0.5):
                 p.box(x - 0.12, x + 0.52, 2.5, 3.3, z, z + 1.45, "stone"); p.box(x - 0.2, x + 0.6, 2.42, 3.38, z + 1.45, z + 1.62, "coping", front="stone")
@@ -105,7 +164,7 @@ def bridge():
 def water():
     with S.part("water", floor=1) as p:
         p.box(-9, 90, -1.5, 14, LOW - 0.12, LOW, "fall", top="water")
-        foam = [(x, 1.1, 1.62) for x in (2.0, 11.0, 19.6, 38.4, 46.0, 53.6)] + [(22.5, -1.0, 1.5), (34.5, -1.0, 1.5), (56.5, -1.0, 1.5), (29.05, -1.05, 2.15), (61.0, -1.05, 2.05)]
+        foam = [(x, 1.1, 1.62) for x in (2.0, 11.0, 19.6, 38.4, 53.6)] + [(22.5, -1.0, 1.5), (34.5, -1.0, 1.5), (56.5, -1.0, 1.5), (29.05, -1.05, 2.15), (61.0, -1.05, 2.05)]
         for x, y, w in foam:                                               # pale water around everything that stands in it
             for a, b, h in ((-w - 0.22, w + 0.16, 0.10), (-w * 0.7, w * 0.35, 0.22)):
                 q = [(x + a + (b - a) * i / 10, y - h * (0.55 + 0.45 * math.sin(i * 2.1 + x))) for i in range(11)]
@@ -155,15 +214,19 @@ def pavilion():
 
 
 def tree():
+    up = 1.5                                                               # it looks over the high part of the bridge
+    grow = lambda q: [(x, y, z + up) for x, y, z in q]
     with S.part("maple trunk") as p:
-        p.tube(bend([(43.2, 4.6, -7), (43.6, 4.4, -2.0), (42.4, 4.0, 1.6), (43.4, 3.9, 4.4), (42.6, 3.8, 6.4)], 1.4), 0.36, "trunk", 12, r2=0.15)
+        p.tube(bend([(43.2, 4.6, -7)] + grow([(43.6, 4.4, -2.0), (42.4, 4.0, 1.6), (43.4, 3.9, 4.4), (42.6, 3.8, 6.4)]), 1.4), 0.36, "trunk", 12, r2=0.15)
         for q in ([(43.3, 3.9, 3.6), (41.4, 3.7, 5.2), (39.4, 3.6, 6.3), (37.6, 3.6, 6.5)], [(43.3, 3.9, 4.6), (45.4, 3.7, 6.0), (47.6, 3.6, 6.7), (49.4, 3.6, 6.4)], [(42.7, 3.8, 6.0), (43.6, 3.8, 7.6), (44.4, 3.7, 8.8)], [(42.7, 3.8, 6.0), (41.2, 3.8, 7.4), (40.4, 3.7, 8.5)], [(40.9, 3.7, 5.5), (39.9, 3.6, 5.2), (38.6, 3.6, 5.3)]):
-            p.tube(q, 0.13, "trunk", 8, r2=0.035)
+            p.tube(grow(q), 0.13, "trunk", 8, r2=0.035)
     with S.part("maple leaves", line=0.6) as p:
-        maple(p, ((39.3, 3.9, 6.9, 4.0, 1.5), (47.7, 3.9, 7.1, 4.2, 1.5), (43.3, 4.1, 8.9, 5.2, 2.2), (40.6, 3.7, 8.3, 3.4, 1.5), (46.0, 3.7, 8.3, 3.6, 1.6), (37.7, 3.3, 6.2, 2.0, 0.9), (49.7, 3.3, 6.2, 2.0, 0.9), (44.2, 3.6, 10.4, 3.2, 1.3), (43.0, 4.3, 7.5, 3.6, 1.3), (42.0, 4.0, 9.7, 2.6, 1.1)), S.rng)
+        spots = ((39.3, 3.9, 6.9, 4.0, 1.5), (47.7, 3.9, 7.1, 4.2, 1.5), (43.3, 4.1, 8.9, 5.2, 2.2), (40.6, 3.7, 8.3, 3.4, 1.5), (46.0, 3.7, 8.3, 3.6, 1.6), (37.7, 3.3, 6.2, 2.0, 0.9), (49.7, 3.3, 6.2, 2.0, 0.9), (44.2, 3.6, 10.4, 3.2, 1.3), (43.0, 4.3, 7.5, 3.6, 1.3), (42.0, 4.0, 9.7, 2.6, 1.1))
+        maple(p, [(x, y, z + up, w, h) for x, y, z, w, h in spots], S.rng)
         for _ in range(30):                                                # some have come down
-            u, v, t, r = S.rng.uniform(37.4, 50.5), S.rng.uniform(-0.7, 3.0), S.rng.uniform(0, 6), S.rng.uniform(0.10, 0.16)
-            p.poly([(u + r * m * math.cos(t + g), v + 0.6 * r * m * math.sin(t + g), 0.008) for g, m in ((0, 1.0), (0.8, 0.45), (1.6, 0.9), (2.8, 0.5), (3.9, 0.9), (4.9, 0.45))], S.rng.choice(("leaf", "leaf_b")))
+            u, v, t, r = S.rng.uniform(37.4, 50.5), S.rng.uniform(-0.7, 2.4), S.rng.uniform(0, 6), S.rng.uniform(0.10, 0.16)
+            if step(u - r) == step(u + r):
+                p.poly([(u + r * m * math.cos(t + g), v + 0.6 * r * m * math.sin(t + g), step(u) + 0.008) for g, m in ((0, 1.0), (0.8, 0.45), (1.6, 0.9), (2.8, 0.5), (3.9, 0.9), (4.9, 0.45))], S.rng.choice(("leaf", "leaf_b")))
 
 
 def end():
