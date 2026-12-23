@@ -4,9 +4,12 @@ A 2D action roguevania that should play like Dead Cells and look like a crisp an
 
 ![The hero cuts down an enemy at a rainy station](web/cover.jpg)
 
-This is the first playable place, a station in the rain where every clock has stopped. One hero, six kinds of enemy, and a big clock that turns the whole place from rain to night, morning and noon. Every hour the enemies come back stronger.
+You start in a rainy station and run on through the city: a tall yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge past a waterfall. Every room is built by hand. Which rooms come, in which order, which way round and who waits in them is new in every run. There are no ladders and no loading screens between rooms.
+
+One hero, six kinds of enemy. Every four rooms the light changes, from rain to night, morning and noon, and the enemies slowly get stronger.
 
 - **[docs/path.md](docs/path.md)**: how the game gets made, and in what order
+- **[docs/rooms.md](docs/rooms.md)**: how rooms become a level, and how to add one
 - **[docs/look.md](docs/look.md)**: the rules that keep the art looking like one hand drew it
 
 ## Play
@@ -35,15 +38,17 @@ Roll at the last moment and time slows down. Strike while the enemy is marked, a
 | To change | Do this |
 |---|---|
 | How the hero moves and hits | The numbers at the top of `game/src/hero.gd`, then run the feel test |
-| Which enemies stand where, and where the pigeons sit | `enemies` and `birds` in `game/rooms/station_01.json` |
+| Which rooms can come in a run | `ROOMS` at the top of `game/src/run.gd` |
+| Where enemies can stand in a room, and where the pigeons sit | `spots` and `birds` in its file in `game/rooms` |
+| How many enemies there are, and how fast they get stronger | `foes` in `game/src/run.gd` |
 | How an enemy fights | Its own small file in `game/src`, for example `riot.gd` |
-| The station itself | Open `art/source/station.blend`, add or change models, then `bash art/place.sh station` |
-| The colours of an hour | `game/art/station/palette.json`, then `python3 art/hours.py station` |
+| How a room looks | Open its file in `art/source`, for example `market.blend`, add or change models, then `bash art/place.sh market` |
+| The colours of an hour, in all rooms | `game/art/station/palette.json`, then `python3 art/hours.py station` |
 | A drawing, by hand | `python3 art/krita/krita_step.py open hero idle`, paint in Krita, save, then the same with `send` |
 | A pose or a whole move | See [docs/path.md](docs/path.md#a-new-move) |
 | A sound | `python3 tools/make_sounds.py hit1` |
 
-**Your own models** go into the collection MINE of `station.blend`. Give them ordinary Blender materials with a Base Color: the game draws their shadows and ink lines by itself. The file explains itself in its Scripting tab. The room's floors and walls are the `grid` in `station_01.json`; the models only show them.
+**Your own models** go into the collection MINE of a room's Blender file. Give them ordinary Blender materials with a Base Color: the game draws their shadows and ink lines by itself. The file explains itself in its Scripting tab. A room's floors and walls are the `grid` in `game/rooms`; the models only show them.
 
 The art tools need [Blender 5.3](https://www.blender.org) or newer, [Krita 5](https://krita.org) for painting, and Python 3 with these packages:
 
@@ -62,10 +67,22 @@ godot --headless --path game --fixed-fps 60 res://tests/feel.tscn
 The feel test measures speed, jumps, dodges, swings and every enemy's timing, and fails if a change drifts away from the tuning. If you change the feel on purpose, change the target in `game/tests/feel.gd` as well.
 
 ```bash
+node tools/ways.js
+```
+
+This moves the hero through every room, both ways round, with exactly the game's physics. It fails if a door cannot be reached or if there is a place to get stuck in.
+
+```bash
+godot --headless --path game res://tests/run.tscn
+```
+
+This plans 300 runs and checks each of them: no room twice in a row, every door on one level, nobody waiting right behind a door.
+
+```bash
 godot --path game -- --bot
 ```
 
-A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings. `--hour=3` starts at a later hour.
+A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--hour=3` starts at a later hour, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round.
 
 ## Build for the browser
 
@@ -86,7 +103,7 @@ The result is `game/export/page`, a folder any web host can serve. Windows and L
 | `art/redraw/` | Lays rough poses out for drawing, and puts the finished drawings back on the animation |
 | `art/paintover/` | Every finished drawing, one picture per pose |
 | `art/krita/` | Opens those drawings in Krita and brings them back |
-| `tools/` | The script that makes every sound and the music |
+| `tools/` | The script that makes every sound and the music, and the one that walks through every room |
 | `web/` | The browser page |
 
 Godot and the font Saira Condensed keep their own licences, in `web/` and `game/fonts/`.

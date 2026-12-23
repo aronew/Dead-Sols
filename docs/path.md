@@ -19,14 +19,11 @@ Three things make it hold together:
 - **Drawing gives life.** Rough 3D figures look stiff. The finished drawings do not, but they stand exactly where the 3D pose stands, so nothing about the timing or the reach changes.
 - **Code gives the snap.** Freezing for a few steps on a hit, a camera that jumps in, time that slows: none of this needs a drawing.
 
-## A new place
+## A new room
 
-1. Model it in Blender. Boxes and pipes go a long way: detail belongs in things, not in textures.
-2. Give every material a flat colour. `bash art/place.sh <name>` cuts the shadows, finds the lines and brings it into the game.
-3. Write the floors and walls as a small grid in `game/rooms`.
-4. Describe the other hours in a few words each in its `palette.json`.
+[docs/rooms.md](rooms.md) goes through it step by step. In short: draw the floors as a small grid, play it with nothing but the grid until the way through is fun, and only then build it in Blender.
 
-`art/blender/station.py` shows how the station was built. `art/source/station.blend` is the file to open and change.
+A new **area** also needs its own colours: a `palette.json` with the first hour painted by hand and a few words for each of the others.
 
 ## A new move
 
@@ -42,12 +39,12 @@ A new enemy is the same, plus one model sheet and a small file of behaviour in `
 
 Each step ends with something you can play. Do not start the next one until the "done when" is true.
 
-1. **One place that feels right.** *This is where we are.* Done when you play it for fun and do not want to change the movement.
-2. **An area.** Ten to twenty rooms made from the parts of the station, joined into a new map every run by a seeded generator. Done when three runs in a row feel different.
+1. **One place that feels right.** Done when you play it for fun and do not want to change the movement.
+2. **An area.** *This is where we are.* Ten to twenty rooms built by hand, joined into a new level every run. The joining works, with five rooms so far. Done when three runs in a row feel different.
 3. **More to fight with.** Three or four weapons, each with its own rhythm. Done when you have a favourite.
 4. **A boss.** One big fight, with more drawings than anything else in the game. Done when you lose and go straight back in.
 5. **The run.** Choices between rooms, things you keep after death, a reason to go again.
-6. **The next area**, in a different picture: the town in the sky, the red bridge, the laboratory. Only now, when the tools have been proven on the first.
+6. **The next area**, with its own colours, its own rooms and its own enemies. Only now, when the tools have been proven on the first.
 
 ## What the pipeline cannot do for you
 

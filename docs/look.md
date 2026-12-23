@@ -26,7 +26,7 @@ A frame from an anime film: one thin line, flat colour, hard shadows, and nothin
 
 ## The hours
 
-A place is built once and coloured four times. `game/art/station/palette.json` holds one row for every material: in the light, in shadow, underside, ink. The first hour is painted by hand; `art/hours.py` works out the others from a few words per hour, such as which tint the light has, and every row can be overruled by hand. The change happens while you watch, so nothing has to load.
+A place is built once and coloured four times. All rooms of an area share one file of colours, `game/art/station/palette.json`. It holds one row for every material: in the light, in shadow, underside, ink. The first hour is painted by hand; `art/hours.py` works out the others from a few words per hour, such as which tint the light has, and every row can be overruled by hand. The change happens while you watch, so nothing has to load.
 
 | Hour | Colours |
 |---|---|
