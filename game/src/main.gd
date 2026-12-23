@@ -120,6 +120,7 @@ func _ready() -> void:
 	hours.jump_to(hour - 1)
 	smooth.done = film.x >= 0 or not shots.is_empty() or OS.has_feature("movie")
 	start()
+	_warm_up()
 	Sfx.music()
 
 
@@ -140,7 +141,9 @@ func _read_args() -> void:
 			"--touch": Pad.holding = "touch"                # the web page adds this on phones; it brings its own buttons
 			"--calm": steady = true                         # the web page adds this when the system asks for less motion
 			"--trace": trace = true
-			"--finish": smooth.settle(int(what))            # --finish=3    see what a weak machine would show, 0 to 3
+			"--finish":                                     # --finish=3    see what a weak machine would show, 0 to 3
+				smooth.settle(int(what))
+				smooth.fresh = 0
 			"--turn": turn_at = int(what)
 			"--at": start_at = Vector2(float(what.get_slice(",", 0)), float(what.get_slice(",", 1)))
 			"--only": only = what.split(",")                # --only=tech,drone   or --only=none
@@ -154,6 +157,23 @@ func _read_args() -> void:
 				film_dir = part[0]
 				film = Vector2i(int(part[1].get_slice("-", 0)), int(part[1].get_slice("-", 1)))
 				RenderingServer.render_loop_enabled = false
+
+
+## A program for the graphics card is built when something is first drawn with it, and the picture stands still for that moment.
+## So everything that only appears later, such as the afterimages of a blow, is drawn once now, unseen, behind the closed iris.
+func _warm_up() -> void:
+	for m: Material in [Pen.FLAT, fx.trail.material]:
+		var n := Node2D.new()
+		n.material = m
+		n.position = hero.pos * C
+		n.draw.connect(func() -> void:
+			var none := Color(1, 1, 1, 0)
+			var pts := PackedVector2Array([Vector2.ZERO, Vector2(9, 0), Vector2(9, 9)])
+			n.draw_rect(Rect2(0, 0, 9, 9), none)
+			n.draw_primitive(pts, PackedColorArray([none, none, none]), PackedVector2Array())
+			n.draw_colored_polygon(pts, none))
+		world.add_child(n)
+		get_tree().create_timer(1.0).timeout.connect(n.queue_free)
 
 
 func start() -> void:
@@ -590,6 +610,8 @@ func _process(delta: float) -> void:
 	_film()
 	_fit_stage()
 	smooth.frame()
+	if smooth.fresh > 0 and not smooth.done:
+		hud.iris = 0.0
 	var rate := slow_rate if slow_left > 0 else 1.0
 	var part := Engine.get_physics_interpolation_fraction()
 	var alpha := 1.0 if frozen > 0 else clampf(acc + part * rate, 0.0, 1.0)

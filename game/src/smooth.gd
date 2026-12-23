@@ -11,6 +11,7 @@ const QUIET := 2.5                  ## seconds that do not count: loading, or co
 
 var view: Viewport
 var step := 0
+var fresh := STEPS.size()           ## pictures left at the very start: they go through every step once, so nothing has to be built for one later
 var beats := PackedFloat32Array()
 var wait := QUIET
 var first := 0.0                    ## the pace that started it
@@ -29,6 +30,11 @@ func frame() -> void:
 	var delta := (now - last) / 1e6
 	last = now
 	if done:
+		return
+	if fresh > 0:
+		fresh -= 1
+		settle(fresh)
+		wait = QUIET
 		return
 	if delta > 0.25:
 		wait = QUIET

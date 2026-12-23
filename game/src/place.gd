@@ -72,6 +72,7 @@ func open(what: String) -> void:
 		q.mesh = mesh
 		q.material_override = hands
 		q.position = Vector3(clock[0], clock[2], -float(clock[1]) + 0.03)
+		q.extra_cull_margin = 16384.0
 		add_child(q)
 	for k in 8:
 		steps.append(Vector4(0, 0, 0, 9))
