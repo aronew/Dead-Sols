@@ -400,7 +400,7 @@ def main():
                 pts, tri = cut.reshape(-1, 3), np.arange(3 * len(cut)).reshape(-1, 3)
                 shore += [(*q, r["ob"]["fog"]) for q in joined(cuts, r["n"]) if r["n"][2] < 0.9]
                 if wide > 0.05 and len(cut):
-                    deep[0].append(pts[tri[:, ::-1].ravel()]); deep[1].append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * r["light"])), (tri.size, 1)))
+                    deep[0].append(pts[tri[:, ::-1].ravel()]); deep[1].append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"])), (tri.size, 1)))
             P, A = fills[wheel[o] if o in hub else "sky" if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
             A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + 4 * r["soaked"])), (tri.size, 1)))

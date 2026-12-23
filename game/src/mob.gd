@@ -336,7 +336,7 @@ func place(alpha: float) -> void:
 
 ## The life bar is a thin inked rule that only shows while it matters.
 func _draw() -> void:
-	if bar <= 0 or not alive():
+	if bar <= 0 or not alive() or not game.hud.visible:
 		return
 	var a := clampf(bar / 20.0, 0.0, 1.0)
 	var wide := 1.35 * Art.CELL

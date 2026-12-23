@@ -2,9 +2,9 @@
 
 A 2D action roguevania that should play like Dead Cells and look like a crisp anime film: one thin ink line, flat colour, hard shadows. World, characters and art are original. The title is a working title.
 
-![The hero cuts down an enemy at a rainy station](web/cover.jpg)
+![The hero cuts down an archer high above a canal at dusk](web/cover.jpg)
 
-You start in a rainy station and run on through the city: a tall yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge past a waterfall. Every room is built by hand. Which rooms come, in which order, which way round and who waits in them is new in every run. There are no ladders and no loading screens between rooms.
+You start in a rainy station and run on through the city: a tall yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge past a waterfall, a street of stairs up a hillside, a canal that mirrors the whole city. Every room is built by hand. Which rooms come, in which order, which way round and who waits in them is new in every run. There are no ladders and no loading screens between rooms.
 
 One hero, six kinds of enemy, and they slowly get stronger. The day goes by while you play: the sun comes up behind the city, clouds draw together, it rains, the sun goes down and one window after another lights up. A whole day takes about ten minutes.
 
@@ -66,6 +66,12 @@ godot --headless --path game --fixed-fps 60 res://tests/feel.tscn
 The feel test measures speed, jumps, dodges, swings and every enemy's timing, and fails if a change drifts away from the tuning. If you change the feel on purpose, change the target in `game/tests/feel.gd` as well.
 
 ```bash
+godot --headless --path game --fixed-fps 60 res://tests/stairs.tscn
+```
+
+The same for stairs and slopes: running, jumping, rolling and fighting on them, for the hero and for everybody else.
+
+```bash
 node tools/ways.js
 ```
 
@@ -101,6 +107,7 @@ The result is `game/export/page`, a folder any web host can serve. Windows and L
 | `art/ink/` | Cuts the shadows and finds the lines of a place; packs the drawings of a character |
 | `art/redraw/` | Lays rough poses out for drawing, and puts the finished drawings back on the animation |
 | `art/paintover/` | Every finished drawing, one picture per pose |
+| `art/chunks/` | Where each enemy is cut into pieces |
 | `art/krita/` | Opens those drawings in Krita and brings them back |
 | `tools/` | The script that makes every sound and the music, and the one that walks through every room |
 | `web/` | The browser page |

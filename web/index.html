@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dead Sols</title>
-<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and chains katana strikes against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway and a stone bridge by a waterfall. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
+<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and chains katana strikes against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside and a canal that mirrors the city. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>
 @font-face { font-family: "Saira Condensed"; src: url(SairaCondensed-500.woff) format("woff"); font-weight: 500; font-display: swap }
@@ -17,9 +17,9 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 button:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px }
 
 /* cover */
-#cover { --side: max(20px, 5vmin); position: fixed; inset: 0; display: flex; flex-direction: column; overflow: auto; background: var(--ink); clip-path: circle(150% at 44% 60%); transition: clip-path .7s cubic-bezier(.6, 0, .9, .4) }
-#cover.open { clip-path: circle(0% at 44% 60%); pointer-events: none }
-#top { flex: 1 0 auto; min-height: 260px; padding-block: max(18px, 4.5vmin) 60px; background: url(cover.jpg) 42% 24% / cover; border-bottom: 6px solid var(--ink) }
+#cover { --side: max(20px, 5vmin); position: fixed; inset: 0; display: flex; flex-direction: column; overflow: auto; background: var(--ink); clip-path: circle(150% at 48% 48%); transition: clip-path .7s cubic-bezier(.6, 0, .9, .4) }
+#cover.open { clip-path: circle(0% at 48% 48%); pointer-events: none }
+#top { flex: 1 0 auto; min-height: 260px; padding-block: max(18px, 4.5vmin) 60px; background: url(cover.jpg) 46% 42% / cover; border-bottom: 6px solid var(--ink) }
 h1 { margin: 0; width: max-content; max-width: 100%; font: 800 clamp(64px, 19vmin, 210px)/.82 "Saira Condensed", "Arial Narrow", sans-serif; letter-spacing: -.005em; text-transform: uppercase; -webkit-text-stroke: .085em var(--ink); paint-order: stroke fill }
 h1::after { content: ""; display: block; height: .058em; margin-top: .13em; background: var(--red); box-shadow: 0 0 0 max(2px, .012em) var(--ink) }
 h1 + p { margin: .5em 0 0; font-weight: 600; font-size: clamp(19px, 3.5vmin, 36px); -webkit-text-stroke: .24em var(--ink); paint-order: stroke fill }

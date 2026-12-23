@@ -10,7 +10,9 @@ Films like Akira look the way they do because every frame is a decision: one lin
 |---|---|---|
 | Places | Blender: plain models with flat colours | The game draws them live as inked 3D: exact shadows, one thin line, every time of the day |
 | Hero and enemies | Blender: a rough figure on a skeleton, posed for every drawing | Each pose is drawn over once, cleaned up by a script, and played as a 2D drawing |
-| Swings, hits, water, dust | Drawn by code in Godot, in the same flat style | |
+| Swings, hits, dust, blood, oil, rain | Drawn by code in Godot, in the same flat style | |
+| The pieces a body bursts into | Cut out of the finished drawings, each with a painted cut face | They fly, roll down stairs, and lie where they stop |
+| Open water | The game looks at the world a second time, from below the water | The picture is torn into strokes, the way a background painter paints a reflection |
 | Feel | Godot, in steps of 1/60 second | Checked by a test after every change |
 
 Three things make it hold together:
@@ -33,14 +35,16 @@ A new **area** also needs its own colours: a `palette.json` with the first hour 
 4. **Put it back.** `python3 art/redraw/fit.py hero <sheet> finished.png` cuts the drawings out, lines them up with the poses and cleans the colours. Then `pack.py` again.
 5. **Fix what bothers you** in Krita, drawing by drawing: `python3 art/krita/krita_step.py open hero <clip>`, paint, save, then the same with `send`.
 
-A new enemy is the same, plus one model sheet and a small file of behaviour in `game/src`. Expect five or six sheets for walking, two attacks, getting hurt and falling.
+A new enemy is the same, plus one model sheet and a small file of behaviour in `game/src`. Expect five or six sheets for walking, two attacks and getting hurt.
+
+It also needs its pieces. `art/chunks/<name>.json` says which drawing each piece is cut out of and where it was severed, `python3 art/ink/chunks.py <name> --look pieces.png` cuts them, paints the cut faces and shows them all on one sheet. Flesh bleeds, metal loses oil.
 
 ## Build order
 
 Each step ends with something you can play. Do not start the next one until the "done when" is true.
 
 1. **One place that feels right.** Done when you play it for fun and do not want to change the movement.
-2. **An area.** *This is where we are.* Ten to twenty rooms built by hand, joined into a new level every run. The joining works, with five rooms so far. Done when three runs in a row feel different.
+2. **An area.** *This is where we are.* Ten to twenty rooms built by hand, joined into a new level every run. The joining works, with seven rooms so far. Done when three runs in a row feel different.
 3. **More to fight with.** Three or four weapons, each with its own rhythm. Done when you have a favourite.
 4. **A boss.** One big fight, with more drawings than anything else in the game. Done when you lose and go straight back in.
 5. **The run.** Choices between rooms, things you keep after death, a reason to go again.

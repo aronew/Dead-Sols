@@ -7,12 +7,15 @@ A frame from an anime film: one thin line, flat colour, hard shadows, and nothin
 3. **Shadows are shapes.** The sun stands high on the right, and its shadows cut across walls and floors as big diagonal shapes. They do more for a picture than any detail.
 4. **Quiet surfaces, busy things.** Walls stay empty. Detail lives in rails, pipes, signs, cables and machines, and sits in groups with calm between them.
 5. **Few colours, one red.** Every time of day has a handful of muted colours. Red is saved for small things that matter: the sash, a stripe, a tree, a vending machine.
-6. **Distance is paler colour.** Far things lean towards the sky. They are never blurred.
+6. **Distance is paler colour.** Far things lean towards the sky. They are never blurred. There is always some air behind the hero, so she never drowns in a busy wall.
 7. **Drawings are held.** The game runs at 60 steps a second, but every drawing stays up for two to eight of them. Wind-ups are held long, blows snap.
 8. **Effects are drawn too.** Swings are crescents, hits are stars, water flies off the blade as drops. All flat, all with an ink edge.
 9. **Colours say who.** Cream and teal belong to the hero's blade. Gold is the big cut. A red glint means a blow is coming.
 10. **The biggest blow is staged like a film cut.** The place falls dark, one negative frame, a few frames of pure ink, then colour again. It is short and rare, and N switches it off.
 11. **The screen stays free.** Life is five cream circles. Words appear only while they are needed.
+12. **What can be stood on has a pale rim.** One thin, light edge along the front, on concrete, wood, steel and tiles alike. Nothing else in front has one, so a glance is enough.
+13. **Water mirrors in strokes.** Never a smooth mirror: horizontal strokes that swing a little, and at night long broken columns of light.
+14. **Blood is a shape too.** Flat red with one dark tone, no gloss except a few light flecks while it is wet. Machines lose black oil. Rain washes both away.
 
 ## Sizes
 
