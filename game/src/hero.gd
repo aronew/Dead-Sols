@@ -43,7 +43,8 @@ const SWINGS := {
 const CHAIN := ["atk1", "atk2", "atk3", "atk4"]
 const CUT_REACH := 5.0          ## the cut straight through: how far away its target may stand,
 const CUT_POWER := 95.0
-const CUT_OPENS := 13           ## and how long after he has passed the cut opens
+const CUT_OPENS := 13           ## how long after he has passed the cut opens,
+const CUT_NEXT := 22            ## and when he can strike or walk again. He can roll or jump out of it sooner
 const LONG_FALL := 4.9          # from this high the landing is a moment of its own
 
 var game: Node
@@ -615,17 +616,22 @@ func _cut() -> void:
 		if st == 9:
 			game.fx.wind(pos + Vector2(dir * 0.6, 0), dir, 6, 1.6, 3.2)
 			game.fx.kick_up(pos + Vector2(dir * 0.8, 0), dir, 0.7)
+	if st > 8 and st < CUT_NEXT:                            # nothing moves but the camera, which creeps closer
+		game.punch(0.050 + 0.0022 * (st - 8), pos + Vector2(-dir * 1.6, -1.1))
 	if st < 14:
 		return
 	combo = 1
 	combo_left = 30
 	if _try_dodge() or (jump_buf > 0 and _try_jump()):
 		return
-	if attack_buf > 0 or pad.attack_held:
+	if st < CUT_NEXT:                                       # the beat belongs to the cut; a strike pressed in it comes right after
+		if attack_buf > 0:
+			attack_buf = ATTACK_BUFFER
+	elif attack_buf > 0 or pad.attack_held:
 		attack_buf = ATTACK_BUFFER
 		_go(S.MOVE)
 		_try_attack()
-	elif pad.x != 0.0 and st > 17 or not grounded:
+	elif pad.x != 0.0 or not grounded:
 		_go(S.MOVE)
 	elif sprite.finished():
 		_go(S.MOVE)

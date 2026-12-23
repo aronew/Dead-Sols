@@ -51,6 +51,8 @@ func _ready() -> void:
 	add_child(sprite)
 	add_child(over)
 	over.draw.connect(_draw_over)
+	material = Pen.FLAT
+	over.material = Pen.FLAT
 	sprite.setup(kind)
 	hp_shown = hp
 

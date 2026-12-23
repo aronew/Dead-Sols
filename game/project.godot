@@ -34,6 +34,37 @@ texture={
 "detect_3d/compress_to": 0
 }
 
+[shader_globals]
+
+fig_stark={
+"type": "float",
+"value": 0.0
+}
+fig_light={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+fig_shade={
+"type": "vec3",
+"value": Vector3(0.5, 0.5, 0.5)
+}
+fig_ink={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+fig_red={
+"type": "vec3",
+"value": Vector3(0.7, 0.15, 0.12)
+}
+fig_fill={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+fig_line={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+
 [physics]
 
 common/physics_ticks_per_second=60

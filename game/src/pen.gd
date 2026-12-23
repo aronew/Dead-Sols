@@ -3,6 +3,15 @@ class_name Pen
 
 const RIM := 0.62               ## half of that rim, in pixels of the stage
 
+## For every node that draws plain colours: it turns them into light, shade and ink on a stark frame.
+static var FLAT: ShaderMaterial = _flat()
+
+
+static func _flat() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/flat.gdshader")
+	return m
+
 
 ## The area between two lines with the same number of points. Never fails to triangulate.
 static func band(on: CanvasItem, a: PackedVector2Array, b: PackedVector2Array, col: Color) -> void:

@@ -28,6 +28,7 @@ var struck := {}
 func fire(where: Node, who: Mob, what: String, at: Vector2, way: Vector2, force: float) -> void:
 	game = where
 	by = who
+	material = Pen.FLAT
 	kind = what
 	pos = at
 	last = at

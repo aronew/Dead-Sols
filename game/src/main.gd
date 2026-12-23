@@ -41,7 +41,9 @@ var slow_rate := 1.0
 var acc := 0.0
 var hurt_flash := 0.0
 var stark := 0                        ## ticks left of the picture as light, shade and ink only
+var stark_dark := 0                   ## more than this many left: it is still the negative
 var stark_wait := 0
+var hush := 0.0                       ## how far the place has fallen back into the dark
 var hour := 1
 var ending := 0
 var clear_time := 0
@@ -84,6 +86,7 @@ func _ready() -> void:
 	for n: Node2D in [shade, fx.trail, actors, fx]:
 		world.add_child(n)
 	shade.draw.connect(_draw_shadows)
+	shade.material = Pen.FLAT
 	fx.room = room
 	fx.place = place
 	hours.place = place
@@ -226,11 +229,24 @@ func punch(k: float, at: Vector2) -> void:
 	focus = at
 
 
-## One stark drawing: only light, shade and ink. Kept rare and short, and never red, so it stays easy on the eyes.
-func impact(n := 3, always := false) -> void:
+## One stark drawing: only light, shade and ink. dark: that many ticks of its negative come first.
+## Kept rare and short, and never red all over, so it stays easy on the eyes.
+func impact(n := 3, always := false, dark := 0) -> void:
 	if stark_wait <= 0 or always:
-		stark = n
+		stark = n + dark
+		stark_dark = n
 		stark_wait = 40
+		hush = 0.0
+
+
+## The place falls back into the dark while a cut is on its way, and a little while time runs slow for the hero.
+func _hush() -> void:
+	var goal := 0.0
+	if not cuts.is_empty() or (hero.state == Hero.S.CUT and hero.st < 8):
+		goal = 1.0
+	elif hero.edge > 0 and slow_left > 0:
+		goal = 0.42
+	hush += clampf(goal - hush, -0.10, 0.17)
 
 
 func _input(e: InputEvent) -> void:
@@ -255,6 +271,8 @@ func _physics_process(_d: float) -> void:
 	kick_at += kick_v
 	hurt_flash = maxf(hurt_flash - 0.045, 0.0)
 	stark = maxi(stark - 1, 0)
+	if frozen <= 0:
+		_hush()
 	stark_wait = maxi(stark_wait - 1, 0)
 	zoom_last = zoom
 	if frozen <= 0:
@@ -447,7 +465,8 @@ func _process(delta: float) -> void:
 	world.position = -at * C * k
 	place.set_clock(clock_time, 1.0 if mobs.is_empty() else 0.0)
 	place.look(at, seen, delta * (0.0 if frozen > 0 else rate), hours.blend())
-	place.stark(1.0 if stark > 0 else 0.0)
+	place.stark(0 if stark <= 0 else (2 if stark > stark_dark else 1))
+	place.hush(hush)
 	hours.advance(at, 1080.0 / seen.y)
 	actors.modulate = hours.tint()
 	shade.queue_redraw()
@@ -515,8 +534,8 @@ func _open_cuts() -> void:
 		hero.won(false, c[2])
 		fx.open_cut(at, Vector2(c[3], -0.16).angle())
 		freeze(11)
-		impact(5, true)
-		punch(0.085, at)
+		impact(4, true, 2)
+		punch(0.11, at)
 		kick(Vector2(c[3] * 0.13, 0.03))
 		Sfx.play("sever", -1.0)
 	cuts = cuts.filter(func(c: Array) -> bool: return c[1] > 0)

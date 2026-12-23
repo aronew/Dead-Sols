@@ -23,7 +23,8 @@ var was := 0
 var now := 0
 var steps := PackedVector4Array()   ## rings on the wet floor
 var step_next := 0
-var stark_now := 0.0
+var stark_now := 0
+var hush_now := 0.0
 
 
 func open(dir: String) -> void:
@@ -200,18 +201,45 @@ func spread(centre: Vector2, radius: float) -> void:
 		m.set_shader_parameter("radius", radius)
 
 
-## The picture as light, shade and ink only. how: 0 or 1.
-func stark(how: float) -> void:
+## The picture as light, shade and ink only. how: 0 not at all, 1 yes, 2 as its own negative.
+func stark(how: int) -> void:
 	if how == stark_now:
 		return
 	stark_now = how
-	var c: Array = hours[now].get("stark", ["#dfe3cf", "#5f8f88", "#0d1615", "#f8eed8"])
-	for m: ShaderMaterial in looks + [sheet]:
-		m.set_shader_parameter("stark", how)
-		m.set_shader_parameter("stark_light", Color(c[0] as String))
-		m.set_shader_parameter("stark_shade", Color(c[1] as String))
-		m.set_shader_parameter("stark_ink", Color(c[2] as String))
-		m.set_shader_parameter("stark_sky", Color(c[3] as String))
+	var named: Array = hours[now].get("stark", ["#dfe3cf", "#5f8f88", "#0d1615", "#f8eed8"])
+	var c: Array = named.map(func(s: String) -> Color: return Color(s))
+	var light: Color = c[0]
+	var shade: Color = c[1]
+	var ink: Color = c[2]
+	var sky: Color = c[3]
+	var night := ink.darkened(0.3)
+	var tones := {"stark_light": light, "stark_shade": shade, "stark_ink": ink, "stark_sky": sky}
+	if how == 2:
+		tones = {"stark_light": ink.lerp(shade, 0.20), "stark_shade": ink, "stark_ink": shade.lerp(light, 0.20), "stark_sky": night}
+	for m: ShaderMaterial in looks:
+		m.set_shader_parameter("stark", minf(how, 1.0))
+		for n: String in tones:
+			m.set_shader_parameter(n, tones[n])
+	_figures("fig_light", sky)
+	_figures("fig_shade", shade)
+	_figures("fig_ink", ink)
+	_figures("fig_red", Color("e0382a") if how == 2 else Color("b3261c"))
+	_figures("fig_fill", night if how == 2 else sky)
+	_figures("fig_line", sky if how == 2 else ink)
+	RenderingServer.global_shader_parameter_set("fig_stark", minf(how, 1.0))
+
+
+func _figures(what: String, c: Color) -> void:
+	RenderingServer.global_shader_parameter_set(what, Vector3(c.r, c.g, c.b))
+
+
+## How far the place falls back into the dark: 0 to 1.
+func hush(k: float) -> void:
+	if absf(k - hush_now) < 0.002 and k != 0.0 or k == hush_now:
+		return
+	hush_now = k
+	for m: ShaderMaterial in looks:
+		m.set_shader_parameter("hush", k)
 
 
 ## The middle of the clock face, as a point of the hero's sheet that covers it when the hero stands below.

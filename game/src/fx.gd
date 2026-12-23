@@ -82,9 +82,9 @@ var dust_shade := Color("9fada3")
 
 
 func _init() -> void:
+	material = Pen.FLAT
 	var m := ShaderMaterial.new()
-	m.shader = Shader.new()
-	m.shader.code = "shader_type canvas_item; varying vec4 v; void vertex() { v = COLOR; } void fragment() { COLOR = vec4(v.rgb, texture(TEXTURE, UV).a * v.a); }"
+	m.shader = preload("res://src/ghost.gdshader")
 	trail.material = m
 	trail.draw.connect(_draw_trail)
 

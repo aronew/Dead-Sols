@@ -14,6 +14,11 @@ uniform vec3 stark_light : source_color = vec3(1.0);
 uniform vec3 stark_shade : source_color = vec3(0.5);
 uniform vec3 stark_ink : source_color = vec3(0.0);
 uniform vec3 stark_sky : source_color = vec3(1.0);
+uniform float hush = 0.0;                   // 1: the place falls back into the dark, and only the characters stay lit
+
+vec3 quiet(vec3 c) {
+	return mix(c, c * vec3(0.12, 0.17, 0.20), hush);
+}
 
 bool is_new(vec2 uv) {
 	return distance(uv * view, centre) < radius;
@@ -22,7 +27,7 @@ bool is_new(vec2 uv) {
 vec3 sky(vec2 uv, bool fresh) {
 	float t = smoothstep(0.05, 0.95, uv.y);
 	vec3 c = fresh ? mix(sky_a_now, sky_b_now, t) : mix(sky_a_was, sky_b_was, t);
-	return mix(c, stark_sky, stark);
+	return quiet(mix(c, stark_sky, stark));
 }
 
 vec3 tone(int id, bool fresh) {
@@ -31,7 +36,7 @@ vec3 tone(int id, bool fresh) {
 	if (stark > 0.0) {
 		c = mix(c, at.x == 0 ? stark_light : (at.x == 3 ? stark_ink : stark_shade), stark);
 	}
-	return c;
+	return quiet(c);
 }
 
 // 1, or 0 for a thing that is not there at this hour, such as clouds in a clear sky.

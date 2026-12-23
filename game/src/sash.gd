@@ -26,6 +26,7 @@ var breeze := 0.0                   ## the rest of the last movement, so the clo
 
 
 func _init() -> void:
+	material = Pen.FLAT
 	cut(HERO, light_, dark_)
 
 
