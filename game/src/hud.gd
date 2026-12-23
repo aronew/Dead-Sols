@@ -185,9 +185,9 @@ func _card(i: int, a: Arm) -> void:
 		pictures[n] = [t, t.get_size() * 0.5]
 	var half: Vector2 = pictures[n][1]
 	var way := Vector2.from_angle(-0.20)
-	var room := box.size * 0.5 - Vector2(8, 5)                    # a high one sticks out over the edge of its card a little
+	var room := box.size * 0.5 - Vector2(8, 5 if loads.is_empty() else 8)
 	var k := minf(room.x / (half.x * way.x - half.y * way.y), room.y / (half.y * way.x - half.x * way.y))
-	draw_set_transform(box.get_center() - Vector2(0, 0 if loads.is_empty() else 9), way.angle(), Vector2(k, k))
+	draw_set_transform(box.get_center() - Vector2(0, 0 if loads.is_empty() else 7), way.angle(), Vector2(k, k))
 	draw_texture(pictures[n][0], -half)
 	draw_set_transform(Vector2.ZERO)
 	for j in loads.size():

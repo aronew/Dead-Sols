@@ -6,6 +6,7 @@ extends RefCounted
 ## --bot=dive comes down on them twice, and strikes out of a roll.
 ## --bot=saw keeps the button down in front of whoever stands there, once at the start of the round and once at its end.
 ## --bot=guns does the same with the gun. --bot=hail keeps its trigger down, first standing, then through everything else she can do.
+## --bot=gunner plays like --bot=play, but shoots first and takes the sword when that is quicker.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
 ## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached.
 ## --bot=duel walks up to one enemy after the other, waits for the blow and answers it with the cut straight through.
@@ -26,6 +27,7 @@ var ways := {}               ## of every room: the next step towards its door fr
 var leap: Array = []         ## the jump it is in the middle of
 var leap_t := 0
 var going := 1.0             ## the way it walked last
+var pulling := 0             ## ticks it has held the trigger
 
 
 func fill(pad: Pad) -> void:
@@ -69,6 +71,11 @@ func fill(pad: Pad) -> void:
 		if foe and absf(foe.pos.x - h.pos.x) > 2.4 and h.state == Hero.S.MOVE:
 			_go_to(pad, h, foe.pos.x)
 		return
+	if script_name == "gunner" and foe and h.gun and h.state != Hero.S.CUT:
+		if _shoots(pad, h, foe):
+			pulling += 1
+			return
+		pulling = 0
 	if h.hp < 45.0 and h.flasks > 0 and h.grounded and (foe == null or foe.pos.distance_to(h.pos) > 5.0):
 		pad.heal = true
 		return
@@ -132,6 +139,53 @@ func fill(pad: Pad) -> void:
 		pad.jump_held = true
 		jump_hold = 8
 		press_wait = 40
+
+
+## Returns whether it has its finger on the trigger.
+func _shoots(pad: Pad, h: Hero, foe: Mob) -> bool:
+	var d := foe.pos - h.pos
+	var gap := absf(d.x)
+	var way := signf(d.x)
+	var level: bool = absf(foe.middle().y - h.pos.y + 1.15) < 0.95 and game.level.sees(h.pos + Vector2(0, -1.0), foe.middle())
+	pad.shoot = pulling == 0
+	pad.shoot_held = true
+	match h.gun.name:
+		"laser":                                             # fills it up, unless somebody comes too close
+			if (pulling == 0 and level and gap > 2.0 and gap < 11.0) or (pulling > 0 and pulling < 74 and (gap > 2.4 or pulling < 16)):
+				pad.x = way if way != h.dir else 0.0
+				return true
+		"smg":                                               # never stands still for it
+			if level and gap < 9.0 and (pulling > 0 or h.state != Hero.S.ATTACK):
+				pad.x = way if gap > 3.2 or way != h.dir else 0.0
+				if gap < 2.4 and h.grounded and h.dodge_wait == 0:
+					pad.dodge = true
+					pad.x = way
+				elif pulling % 90 == 40 and h.grounded:
+					pad.jump = true
+					pad.jump_held = true
+					jump_hold = 8
+				elif not h.grounded and h.vel.y > -0.02 and h.air_jumps > 0:
+					pad.jump = true
+				return true
+		"double":                                            # right in the face, and up with it to those who are higher
+			if press_wait == 0 and gap < 2.6 and level:
+				pad.x = way if way != h.dir else 0.0
+				press_wait = 22
+				return true
+			if press_wait == 0 and h.grounded and gap < 3.0 and h.pos.y - foe.pos.y > 2.6:
+				pad.shoot = false
+				pad.shoot_held = false
+				pad.jump = true
+				pad.jump_held = true
+				jump_hold = 10
+				press_wait = 12
+				return true
+			if press_wait == 0 and not h.grounded and h.pos.y - foe.pos.y > 1.4:
+				press_wait = 30
+				return true
+	pad.shoot = false
+	pad.shoot_held = false
+	return false
 
 
 func _nearest(h: Hero) -> Mob:
