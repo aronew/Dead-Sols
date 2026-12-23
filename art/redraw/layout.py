@@ -12,7 +12,9 @@ place: they are drawn once and turned back afterwards.
 import argparse
 import json
 import os
+import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import cv2
 import numpy as np
@@ -25,6 +27,15 @@ GROUND = (0xAA, 0xB8, 0xAF)
 LINE = 0.0245                                          # width of an ink line, in cells
 
 
+def spec_of(who):
+    """art/redraw/<who>.json. One that is `like` another only says what is different."""
+    c = json.load(open(f"{ROOT}/art/redraw/{who}.json"))
+    if "like" in c:
+        base = spec_of(c["like"])
+        c = {**base, **c, "words": {**base["words"], **c.get("words", {})}}
+    return c
+
+
 def poses(who, spec):
     """'atk1,atk2:0-3' -> [(clip, number)]"""
     out = []
@@ -34,6 +45,26 @@ def poses(who, spec):
         a, _, b = span.partition("-")
         out += [(clip, i) for i in (range(int(a), int(b or a) + 1) if span else range(n))]
     return out
+
+
+def sheets_of(who, spec):
+    """The sheets a character needs. "auto": all its moves in the order of its clips file, as many on a sheet as the grid holds, and every
+    pose only once. Moves in `shared` are not drawn: they use the bodies of another file."""
+    if spec.get("sheets") != "auto":
+        return spec.get("sheets", {})
+    listed = subprocess.run([sys.executable, f"{ROOT}/art/clips.py", who], capture_output=True, text=True, check=True).stdout.split()
+    seen, full, sheets = {}, spec["grid"][0] * spec["grid"][1], [[]]
+    for clip in listed:
+        if clip in spec.get("shared", []):
+            continue
+        for i, a in enumerate(meta(who, clip)["anchors"]):
+            key = a.get("pose", {}).get("key", f"{clip}{i}")
+            if key not in seen:
+                if len({seen[k] for k in seen if seen[k][0] == len(sheets)}) == full:
+                    sheets.append([])
+                seen[key] = (len(sheets), len(seen))
+            sheets[seen[key][0] - 1].append((clip, i))
+    return {f"s{n + 1}": ",".join(f"{c}:{i}" for c, i in s) for n, s in enumerate(sheets)}
 
 
 def meta(who, clip):
@@ -66,6 +97,13 @@ def body(who, clip, i):
     return a, px
 
 
+def cropped(job):
+    im, _ = body(*job)
+    solid = im[..., 3] > 0.5
+    ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]
+    return im[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1], xs[0], ys[0]
+
+
 def lay_out(who, name, spec, cols=5, rows=2, size=(3840, 2160), margin=34, mirror=False, most=0.0):
     W, H = size
     cw, ch = W // cols, H // rows
@@ -75,13 +113,10 @@ def lay_out(who, name, spec, cols=5, rows=2, size=(3840, 2160), margin=34, mirro
         groups.setdefault(key, []).append((clip, i))
     if len(groups) > cols * rows:
         sys.exit(f"{name}: {len(groups)} poses do not fit on {cols} x {rows}")
-    crops = []
-    for same in groups.values():
-        im, px = body(who, *same[0])
-        solid = im[..., 3] > 0.5
-        ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]
-        y0, y1, x0, x1 = ys[0], ys[-1] + 1, xs[0], xs[-1] + 1
-        crops.append((same, im[y0:y1, x0:x1], x0, y0))
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 4)) as ex:
+        crops = [(same, *found) for same, found in zip(groups.values(), ex.map(cropped, [(who, *same[0]) for same in groups.values()]))]
+    px = meta(who, crops[0][0][0][0])
+    px = px["px"] * px["ss"]
     s = min(min((cw - 2 * margin) / c[1].shape[1], (ch - 2 * margin) / c[1].shape[0]) for c in crops)
     s = min(s, 1.0, most / px if most else 1.0)
     sheet = np.ones((H, W, 3), np.float32) * np.array(GROUND, np.float32) / 255
@@ -115,8 +150,8 @@ if __name__ == "__main__":
     ap.add_argument("--mirror", action="store_true", help="turn every pose to face left, like the character's model sheet")
     a = ap.parse_args()
     f = f"{ROOT}/art/redraw/{a.who}.json"
-    spec = json.load(open(f)) if os.path.exists(f) else {}
-    known = spec.get("sheets", {})
+    spec = spec_of(a.who) if os.path.exists(f) else {}
+    known = sheets_of(a.who, spec)
     todo = {a.name: a.poses or known.get(a.name, a.name)} if a.name else known
     cols, rows = spec.get("grid", [5, 2])
     for name, what in todo.items():

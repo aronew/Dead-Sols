@@ -1,0 +1,100 @@
+class_name Arm
+extends RefCounted
+## What she carries: the drawings that go with it, every swing it has, and what only it can do. What is written here is the katana,
+## the plain case. Every other weapon has a file of its own next to this one and changes what is different.
+##
+## A swing. hit: the tick the blade lands. next: the earliest tick for the next swing. free: the earliest tick she can walk away.
+## reach: where it hits, for a hero who faces right. cut: the way the blade travels when it lands, in degrees.
+## arc: the ticks its trail covers, how far past the tip, how thick, how long it stays. flat: the trail goes round the body.
+## also: further blows of the same swing, each with its own hit, reach and power. does: what happens at which tick (_do).
+## Optional: big (heavy: it lifts the light ones off their feet), from_run (the tick a run goes straight into), glide (her own way:
+## from tick, to tick, first and last speed), weight (how much of gravity counts in the air).
+
+const SWORDS := ["katana", "giant", "twin", "long", "whip", "motor"]
+const GUNS := ["laser", "smg", "double"]
+
+var name := "katana"
+var title := "KATANA"
+var art := "hero"                 ## the set of drawings
+var is_gun := false
+var run := 1.0                    ## how fast she runs with it
+var firm := false                 ## a swing that has begun cannot be knocked out of her
+var sure := false                 ## goes through every guard
+var flick := true                 ## one hand is enough to shake the rain off it
+var hero: Hero
+var game: Node
+
+var chain := ["atk1", "atk2", "atk3", "atk4"]
+var air := ["air1", "air2"]
+var swings := {
+	"atk1": {hit = 6, next = 11, free = 16, power = 25.0, reach = Rect2(-0.3, -2.7, 3.0, 2.8), lunge = 0.20, stop = 3, kick = 0.10, cut = 48.0, arc = [2.0, 14.0, 1.30, 0.80, 5.0],
+		does = [[6, "sound", "swing1", -6.0]]},
+	"atk2": {hit = 6, next = 11, free = 16, power = 28.0, reach = Rect2(-0.3, -2.9, 3.0, 3.0), lunge = 0.20, stop = 3, kick = 0.12, cut = -42.0, arc = [2.0, 14.0, 1.30, 0.80, 5.0],
+		does = [[6, "sound", "swing2", -6.0]]},
+	"atk3": {hit = 7, next = 15, free = 19, power = 32.0, reach = Rect2(-2.3, -2.4, 5.2, 2.3), lunge = 0.24, stop = 4, kick = 0.14, cut = 6.0, arc = [2.0, 18.0, 1.36, 0.50, 7.0],
+		does = [[7, "dust", 0.0, 0.0, 0.7], [7, "sound", "swing2", -5.0, 0.86]]},
+	"atk4": {hit = 14, next = 30, free = 27, power = 50.0, reach = Rect2(-0.6, -3.2, 3.8, 3.3), lunge = 0.46, stop = 8, kick = 0.26, cut = 74.0, arc = [9.0, 18.0, 1.46, 1.02, 7.0], big = true,
+		does = [[14, "dust", 1.9, 1.0, 1.1], [14, "shake", 0.03, 0.09], [14, "sound", "swing3", -4.0]]},
+	"rush": {hit = 4, next = 13, free = 16, power = 36.0, reach = Rect2(-1.4, -2.3, 4.4, 2.3), lunge = 0.0, stop = 5, kick = 0.16, cut = -10.0, arc = [0.0, 11.0, 1.36, 0.80, 5.0], glide = [0, 9, 0.30, 0.13],
+		does = [[4, "wind", 7, 1.7, 3.0], [4, "dust", 0.0, -1.0, 0.9], [4, "sound", "swing3", -5.0, 1.25]]},
+	"air1": {hit = 6, next = 12, free = 14, power = 26.0, reach = Rect2(-0.5, -2.8, 3.1, 3.2), lunge = 0.0, stop = 3, kick = 0.10, cut = 46.0, arc = [2.0, 14.0, 1.30, 0.80, 5.0],
+		does = [[6, "sound", "swing1", -6.0, 1.08]]},
+	"air2": {hit = 6, next = 16, free = 17, power = 32.0, reach = Rect2(-1.6, -2.9, 4.0, 3.6), lunge = 0.0, stop = 4, kick = 0.12, cut = 68.0, arc = [2.0, 18.0, 1.30, 0.70, 7.0],
+		does = [[6, "sound", "swing2", -6.0, 0.95]]},
+}
+## Down and strike in the air. Two numbers: from low down, and from six cells or more. ahead: where the middle of it is.
+var slam := {power = [45.0, 90.0], wide = [1.8, 2.8], ahead = 0.0, crack = 0.5, shake = [0.18, 0.30], stop = [4, 8], jump = 7, next = 10, free = 13}
+
+
+static func make(n: String) -> Arm:
+	var a: Arm = Arm.new() if n == "katana" else (load("res://src/arms/%s.gd" % n) as GDScript).new()
+	return a
+
+
+func given_to(h: Hero) -> void:
+	hero = h
+	game = h.game
+
+
+## Which swing comes next.
+func choose(out_of_dodge: bool) -> String:
+	if hero.grounded:
+		return "rush" if out_of_dodge else chain[hero.combo % chain.size()]
+	return air[hero.air_swings % air.size()]
+
+
+## Every blow of a swing, the first one with what the swing itself says.
+func blows(s: Dictionary) -> Array:
+	return [s] + s.get("also", [])
+
+
+## Every tick of a swing.
+func swinging(s: Dictionary) -> void:
+	for e: Array in s.get("does", []):
+		if e[0] == hero.st:
+			_do(e)
+
+
+## Every tick she has it in her hands, whatever else she does.
+func carried() -> void:
+	pass
+
+
+## One of its blows went through.
+func struck(_m: Mob, _force: float) -> void:
+	pass
+
+
+## What a line of `does` says. The numbers are for a hero who faces right.
+func _do(e: Array) -> void:
+	var at := hero.pos
+	var d := hero.dir
+	match e[1]:
+		"sound": Sfx.play(e[2], e[3], e[4] if e.size() > 4 else 1.0)
+		"dust": game.fx.kick_up(at + Vector2(d * e[2], 0), d * e[3], e[4])                                 # where, which way, how much
+		"shake": game.kick(Vector2(d * e[2], e[3]))
+		"wind": game.fx.wind(at, d, e[2], e[3], e[4])
+		"sparks": game.fx.sparks(at + Vector2(d * e[2], e[3]), d * e[4], e[5], e[6], Fx.HOT if e.size() > 7 else Fx.FOAM)      # where, which way, how many, how fast
+		"stones": game.fx.shards(at + Vector2(d * e[2], -0.1), d * e[3], e[4], game.fx.dust_light, e[5])      # where, which way, how many, how big
+		"quake": game.fx.quake(at + Vector2(d * e[2], 0), e[3])
+		"punch": game.punch(e[2], at + Vector2(d * 1.4, -1.0))

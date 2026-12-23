@@ -89,12 +89,12 @@ func _bit(kind: String, pos: Vector2, life: int, size: float, col: Color, vel :=
 
 # ------------------------------------------------------------------ the vocabulary: blades
 ## who swings, which ticks of the drawing the arc covers.
-func sweep(who: Body, sprite: InkSprite, dir: float, from: float, to: float, reach := 1.2, thick := 0.62, lag := 5.0, enemy := false, hot := false) -> void:
+func sweep(who: Body, sprite: InkSprite, dir: float, from: float, to: float, reach := 1.2, thick := 0.62, lag := 5.0, enemy := false, hot := false, flat := false, end := "tip") -> void:
 	var s := Sweep.new()
 	s.owner = who
 	s.sprite = sprite
 	s.clip = sprite.clip
-	s.blade = Art.blade(sprite.who, sprite.clip.name)
+	s.blade = Art.blade(sprite.who, sprite.clip.name, flat, end)
 	s.dir = dir
 	s.from = from
 	s.to = to

@@ -1,0 +1,32 @@
+{
+ "about": "The giant sword. Everything it does not say is as in hero.json.",
+ "like": "hero",
+ "stuck": ["slam_land"],
+ "front": [],
+ "no_blade": [],
+ "grid": [6, 3],
+ "sheets": "auto",
+ "shared": ["roll", "flip", "mantle", "heal", "hurt", "death", "iai", "flick"],
+ "words": {
+  "props": "She holds a short plain brown wooden rod, the thin brown stick in image 1: every hand that touches it in image 1 is a closed fist around it, and the rod ends just before and just behind the fists, exactly where it ends in image 1. It is only a bare stick: no blade, no guard, no sword, nothing longer. A hand that does not touch the rod is a loose fist on an arm that swings freely, as in image 1.",
+  "moves": {
+   "idle": "standing at ease, a heavy weight on her shoulder, one arm hanging",
+   "run": "running at full speed, bent far forward, both fists behind the hip as if she dragged something very heavy",
+   "run_start": "setting off into a run",
+   "run_stop": "braking out of a run, leaning back",
+   "turn": "turning round on her heel",
+   "jump": "leaping up, both fists low behind her",
+   "apex": "hanging at the top of a leap",
+   "fall": "falling, arms trailing behind",
+   "land": "landing softly, knees bent",
+   "land_hard": "landing hard in a very deep crouch",
+   "atk1": "one huge heave from behind: she winds up low with both fists behind the hip, then rips them up and forward in a long lunge, back turned to the viewer",
+   "atk2": "one full turn on the spot with stretched arms, pulled round by a great weight, in the order front, side, seen from behind, front again",
+   "atk3": "crouching and leaping up with both fists swinging over her head",
+   "slam_fall": "falling from above with both fists high over the head, knees drawn up",
+   "slam_land": "crashing both fists down to the floor in a very deep, long lunge, then slowly coming up",
+   "rush": "one flat, very low and long lunge with both fists swept from behind to the front",
+   "air1": "striking down in mid-air, folded in half by the blow, knees drawn up"
+  }
+ }
+}

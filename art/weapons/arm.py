@@ -1,0 +1,145 @@
+"""Puts the weapon into the finished drawings of her body.
+
+  python3 art/weapons/arm.py hero_giant              every drawing whose body is finished
+  python3 art/weapons/arm.py hero_giant atk1,run     some clips
+
+art/redraw/fit.py leaves every finished body in build/body/<who>, without a weapon: she closes her fists on a short brown rod.
+Here the rod goes and the weapon comes, straight from its plate, held the way the 3D pose holds it. So a weapon can be changed or
+turned without drawing anything again. Moves that are the same whatever she carries (a roll, a somersault, a drink) use the
+bodies of the katana, which are kept in art/paintover/hero/body.
+"""
+import json
+import os
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import cv2
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path[:0] = [HERE, f"{ROOT}/art/ink", f"{ROOT}/art/redraw"]
+import ink  # noqa: E402
+import lay  # noqa: E402
+from layout import meta, spec_of  # noqa: E402
+
+FINE = 4                                               # the bodies are this many times finer than the finished sprite
+
+
+def table_of(spec):
+    rgb = lambda h: [int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return np.array([[0, 0, 0], rgb(spec["ink"][1])] + [rgb(r[1]) for r in spec["colours"].values()], np.float32)
+
+
+def keep(folder, name, marks, win):
+    """A finished body: every pixel is the number of its colour. Only the part where anything is, and where that part belongs."""
+    ys, xs = np.where((marks > 0).any(1))[0], np.where((marks > 0).any(0))[0]
+    y0, y1, x0, x1 = ys[0], ys[-1] + 1, xs[0], xs[-1] + 1
+    k = marks.shape[1] / (win[2] - win[0])
+    os.makedirs(folder, exist_ok=True)
+    cv2.imwrite(f"{folder}/{name}.png", marks[y0:y1, x0:x1], [cv2.IMWRITE_PNG_COMPRESSION, 9])
+    with open(f"{folder}/{name}.json", "w") as f:
+        json.dump([round(x0 + win[0] * k), round(y0 - win[3] * k), round(k)], f)
+
+
+def body(folder, name, win):
+    x, y, k = json.load(open(f"{folder}/{name}.json"))
+    im = cv2.imread(f"{folder}/{name}.png", cv2.IMREAD_GRAYSCALE)
+    out = np.zeros((round((win[3] - win[1]) * k), round((win[2] - win[0]) * k)), np.uint8)
+    x, y = round(x - win[0] * k), round(y + win[3] * k)
+    a, b = max(-x, 0), max(-y, 0)
+    part = im[b:out.shape[0] - y, a:out.shape[1] - x]
+    out[y + b:y + b + part.shape[0], x + a:x + a + part.shape[1]] = part
+    return out
+
+
+def without_rod(marks, rods, k):
+    """Takes away what she held while she was drawn, with its outline. Where it lay before the body the colours around it close up."""
+    rod = np.isin(marks, rods)
+    if not rod.any():
+        return marks
+    line = max(2, round(0.030 * k))
+    near = cv2.dilate(rod.astype(np.uint8), lay.disc(line)) > 0
+    others = (marks > 1) & ~rod
+    held = cv2.dilate(others.astype(np.uint8), lay.disc(line)) > 0        # ink that belongs to a hand or a sleeve as well stays
+    gone = rod | (near & (marks == 1) & ~held)
+    _, lab = cv2.distanceTransformWithLabels(gone.astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    table = np.zeros(lab.max() + 1, np.uint8)
+    table[lab[~gone]] = marks[~gone]
+    out = table[lab]
+    # specks of outline that are left standing on their own
+    n, comp, stat, _ = cv2.connectedComponentsWithStats((out > 0).astype(np.uint8), connectivity=8)
+    small = stat[:, 4] < (0.05 * k) ** 2 * 3
+    small[0] = False
+    out[small[comp]] = 0
+    return out
+
+
+def slip(marks, own, solid, skins, fists, win, k):
+    """How far the drawn hands are from the modelled ones: the weapon goes where they were drawn."""
+    moves = []
+    for f in fists:
+        cx, cy, r = (f[0] - win[0]) * k, (win[3] - f[1]) * k, 0.17 * k
+        y0, y1, x0, x1 = (int(max(v, 0)) for v in (cy - r, cy + r, cx - r, cx + r))
+        a = np.isin(marks[y0:y1, x0:x1], skins)
+        b = own[y0:y1, x0:x1]
+        if a.sum() < 0.3 * (0.1 * k) ** 2 or b.sum() < 0.3 * (0.1 * k) ** 2:
+            continue
+        m = lambda q: np.array([v.mean() for v in np.nonzero(q)[::-1]])
+        moves.append((m(a) - m(b)) / k)
+    if not moves:
+        return np.zeros(2)
+    d = np.mean(moves, 0) * (1, -1)
+    return d * min(1.0, 0.07 / max(np.hypot(*d), 1e-6))
+
+
+def dress(job):
+    who, clip, i = job
+    spec = spec_of(who)
+    m = meta(who, clip)
+    at, name = m["anchors"][i], f"{clip}_{i:02d}"
+    win, paper, k = m["window"], m.get("paper", m["window"]), m["px"] * FINE
+    mine, shared = f"{ROOT}/build/body/{who}", f"{ROOT}/art/paintover/{spec.get('like', who)}/body"
+    folder = mine if os.path.exists(f"{mine}/{name}.json") else shared
+    if not os.path.exists(f"{folder}/{name}.json"):
+        return f"{name}: no finished body yet"
+    names = list(spec["colours"])
+    marks = without_rod(body(folder, name, win), [names.index(n) + 2 for n in ("hilt", "guard") if n in names], k)
+    p = ink.read_passes(f"{ROOT}/build/raw/{who}/{name}.exr")
+    solid = p["A"] > 0.5
+    size = marks.shape[::-1]
+    away = cv2.resize(np.where(solid, p["Z"] - 60.0, 1e3).astype(np.float32), size, interpolation=cv2.INTER_NEAREST)
+    flat = (ink.to_srgb(p["flat"]) * 255 + 0.5).astype(np.int32)
+    model = json.load(open(f"{ROOT}/build/raw/{who}/colours.txt"))
+    skin = np.zeros(solid.shape, bool)
+    for n in ("skin", "skinF"):
+        c = np.array([int(model[n][j:j + 2], 16) for j in (1, 3, 5)])
+        skin |= solid & (np.abs(flat - c).sum(-1) < 7)
+    skin = cv2.resize(skin.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
+    arms = []
+    for plate, where, dz, fists in lay.held(at):
+        d = slip(marks, skin, solid, [names.index(n) + 2 for n in ("skin", "skin_shade")], fists, win, k)
+        go = lambda q: [q[0] + d[0], q[1] + d[1], q[2]]
+        arms.append((plate, [go(where[0]), where[1], where[2]], dz, [go(f) for f in fists]))
+    colour = table_of(spec)[marks]
+    colour, marks, away = (lay.on_paper(v, win, paper, k, blank) for v, blank in ((colour, 0), (marks, 0), (away, 1e3)))
+    colour, figure = lay.lay(colour, marks, arms, paper, k, away, low=0.0 if clip in spec.get("stuck", []) else None)
+    out = f"{ROOT}/art/paintover/{who}/{name}.png"
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    ink.save(out, ink.down(colour, figure.astype(np.float32), FINE))
+    return f"{name}: ok"
+
+
+def main():
+    who = sys.argv[1]
+    clips = sys.argv[2].split(",") if len(sys.argv) > 2 else sorted(f[:-5] for f in os.listdir(f"{ROOT}/build/raw/{who}") if f.endswith(".json"))
+    jobs = [(who, c, i) for c in clips for i in range(meta(who, c)["count"])]
+    with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 1)) as ex:
+        for line in ex.map(dress, jobs):
+            if not line.endswith("ok"):
+                print(line)
+    print(f"{who}: {len(jobs)} drawings looked at")
+
+
+if __name__ == "__main__":
+    main()

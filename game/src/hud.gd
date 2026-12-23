@@ -14,6 +14,7 @@ var moved := false
 var veil := ColorRect.new()
 var clear_shown := 0.0
 var rest_shown := 0.0           ## that life and flasks are full again
+var arms_shown := 0.0           ## jumps when she takes up another weapon
 var pop := PackedFloat32Array([0, 0, 0, 0, 0])      ## a lamp jumps when it is hit
 var life_last := 100.0
 var said := ""                  ## a short answer to a key such as M
@@ -48,6 +49,11 @@ func say(what: String) -> void:
 
 func show_rest() -> void:
 	rest_shown = 3.2
+
+
+## She carries something else now.
+func show_arms() -> void:
+	arms_shown = 1.0
 
 
 func _process(delta: float) -> void:

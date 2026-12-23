@@ -35,7 +35,8 @@ var heavy := 1.0                ## divides knockback
 var chips := Color("e6dcc6")    ## what flies off it
 var home := Vector2.ZERO
 var held := 0                   ## cut, and does not know it yet: it stands as it stood
-var sure := false               ## the next blow goes past every guard
+var sure := false               ## the next blow goes past every guard, and brings it to its knees
+var past := false               ## it is hit by something no guard can stop
 var spent := false              ## one cut straight through for every time it loses its balance
 var shake := 0.0                ## trembles while the world stands still
 var sway := 0.0                 ## how far the whole figure leans: a spring from the feet up
@@ -255,7 +256,7 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	var at := Vector2(clampf(hero.pos.x + from * 1.5, pos.x - half * 1.5, pos.x + half * 1.5) if from != 0.0 else pos.x, clampf(hero.pos.y - 1.15, pos.y - tall * 0.9, pos.y - 0.35))
 	if sure:
 		at.x = pos.x
-	elif guards(from, big):
+	elif not past and guards(from, big):
 		blocked(force, side, Vector2(pos.x + dir * (half + 0.35), at.y))
 		return false
 	hp -= force

@@ -134,10 +134,13 @@ func _torn(at: Vector2, side: float) -> void:
 ## Heavy and critical blows go straight through the guard.
 func take(force: float, from: float, kick: float, angle: float, crit: bool, big: bool) -> bool:
 	if (big or crit) and not sure and alive() and guards(from, big):
+		var through := force if past else force * 0.4            # nothing slows a giant sword down
+		if past and hp <= through:
+			return super(force, from, kick, angle, crit, big)
 		guard = 0.0
 		calm_for = 0
 		bar = 150
-		hp = maxf(hp - force * 0.4, 1.0)
+		hp = maxf(hp - through, 1.0)
 		threat += force
 		flash = 3
 		_torn(Vector2(pos.x + dir * (half + 0.35), pos.y - tall * 0.6), from)

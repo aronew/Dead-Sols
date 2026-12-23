@@ -2,7 +2,7 @@ extends Node
 ## Sprite atlases made by art/ink/pack.py. Distances in the game are in cells; one cell is 72 pixels at 1080p.
 
 const CELL := 72.0
-const WHO := ["hero", "tech", "drone", "riot", "wire", "press", "archer"]
+const WHO := ["hero", "tech", "drone", "riot", "wire", "press", "archer"]        ## read at the start. Her other weapons come when they are needed (fetch)
 const INK := Color("12201d")
 const CREAM := Color("f6ecd6")
 const RED := Color("b9433a")
@@ -47,9 +47,11 @@ class Blade:
 	var turn := PackedFloat32Array()        ## its angle, wound on without jumps
 	var long := PackedFloat32Array()
 	var ring := false                       ## a flat circle round the body; its far half passes behind
+	var tips := PackedVector2Array()        ## for a ring that is drawn: where the tip is, seen from the front,
+	var deep := PackedFloat32Array()        ## and how far in front of the body
 	var before := 0                         ## drawings taken over from the clip before
 
-	func _init(clip: Clip, windup: Clip = null) -> void:
+	func _init(clip: Clip, windup: Clip = null, end := "tip") -> void:
 		var t := 0
 		var last := 0.0
 		var frames := clip.frames.duplicate()
@@ -59,7 +61,7 @@ class Blade:
 			t = -3
 		for f: Frame in frames:
 			var h: Vector2 = f.at.get("hand", Vector2(0, -1))
-			var v: Vector2 = (f.at.get("tip", h + Vector2(1, 0)) as Vector2) - h
+			var v: Vector2 = (f.at.get(end, h + Vector2(1, 0)) as Vector2) - h
 			var a := v.angle()
 			if at.size() > 0:
 				a = last + wrapf(a - last, -PI, PI)
@@ -80,6 +82,11 @@ class Blade:
 		var k := mini(i + 1, n - 1)
 		var a := lerpf(turn[i], turn[k], u)
 		if ring:
+			if not tips.is_empty():
+				var e0 := maxi(i - 1, 0)
+				var e3 := mini(k + 1, n - 1)
+				return PackedVector2Array([hand[i].cubic_interpolate(hand[k], hand[e0], hand[e3], u), tips[i].cubic_interpolate(tips[k], tips[e0], tips[e3], u),
+					Vector2(cubic_interpolate(deep[i], deep[k], deep[e0], deep[e3], u), 0)])
 			var d := Vector2(cos(a), sin(a) * 0.21)
 			return PackedVector2Array([hand[i] + d * 0.30, hand[i] + d * long[i], Vector2(sin(a), 0)])
 		var h0 := hand[maxi(i - 1, 0)]
@@ -88,6 +95,7 @@ class Blade:
 		return PackedVector2Array([h, h + Vector2.from_angle(a) * lerpf(long[i], long[k], u), Vector2.ZERO])
 
 var sets := {}
+var half := {}                              ## sets that are being read: what is in them, and their pages so far
 var joints := {}                            ## for every enemy: the names of its joints and their places in Frame.joints
 var chunks := {}                            ## for every enemy: the pieces it falls into, the ones at the back first
 var blades := {}
@@ -107,9 +115,13 @@ func _enter_tree() -> void:
 	ui_bold = font("res://fonts/SairaCondensed-600.woff")
 
 
-func blade(who: String, clip: String) -> Blade:
-	var key := who + "/" + clip
+## flat: the blade goes round the body. end: the named point of the drawings that cuts, if it is not the tip.
+func blade(who: String, clip: String, flat := false, end := "tip") -> Blade:
+	var key := who + "/" + clip + ("" if end == "tip" else "/" + end)
 	if not blades.has(key):
+		if end != "tip" or flat:
+			blades[key] = _path(sets[who][clip], flat, end)
+			return blades[key]
 		var up: String = {"strike": "windup", "slam": "windup"}.get(clip, "")
 		var b := Blade.new(sets[who][clip], sets[who].get(up))
 		if key == "hero/atk3":                      # one and a half turns, flat, at the height of the ribs
@@ -125,6 +137,16 @@ func blade(who: String, clip: String) -> Blade:
 				b.long.append(1.72)
 		blades[key] = b
 	return blades[key]
+
+
+func _path(clip: Clip, flat: bool, end: String) -> Blade:
+	var b := Blade.new(clip, null, end)
+	b.ring = flat
+	if flat:
+		for f in clip.frames:
+			b.tips.append(f.at[end])
+			b.deep.append((f.at.get("deep", Vector2.ZERO) as Vector2).x)
+	return b
 
 
 ## Pictures, fonts and sounds normally come through Godot's importer. The web page ships the plain files instead,
@@ -158,12 +180,40 @@ static func read_json(path: String) -> Variant:
 	return (load(path) as JSON).data
 
 
-func _read_set(who: String) -> Dictionary:
+## The drawings of one of her weapons, a page at a time, so that nothing stands still meanwhile. Returns whether they are all there.
+func fetch(who: String) -> bool:
+	if sets.has(who):
+		return true
 	var dir := "res://art/%s/" % who
-	var j: Dictionary = read_json(dir + who + ".json")
-	var pages: Array[Texture2D] = []
-	for p: String in j.pages:
-		pages.append(picture(dir + p))
+	if not half.has(who):
+		half[who] = [read_json(dir + who + ".json"), [] as Array[Texture2D]]
+		return false
+	var j: Dictionary = half[who][0]
+	var pages: Array[Texture2D] = half[who][1]
+	if pages.size() < j.pages.size():
+		pages.append(picture(dir + j.pages[pages.size()]))
+		return false
+	half.erase(who)
+	sets[who] = _read_set(who, j, pages)
+	for n: String in sets["hero"]:                          # what has not been drawn with it yet, she does with the katana
+		if not sets[who].has(n):
+			sets[who][n] = sets["hero"][n]
+	return true
+
+
+func drop(who: String) -> void:
+	sets.erase(who)
+	for key: String in blades.keys():
+		if key.begins_with(who + "/"):
+			blades.erase(key)
+
+
+func _read_set(who: String, j: Dictionary = {}, pages: Array[Texture2D] = []) -> Dictionary:
+	var dir := "res://art/%s/" % who
+	if j.is_empty():
+		j = read_json(dir + who + ".json")
+		for p: String in j.pages:
+			pages.append(picture(dir + p))
 	var k: float = CELL / float(j.px)
 	var out := {}
 	joints[who] = {}

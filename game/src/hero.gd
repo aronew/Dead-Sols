@@ -31,18 +31,6 @@ const FLOW_KILL := 0.45         # a kill makes you faster. Two in a row and you 
 const FLOW_SPEED := 0.30
 const FLOW_FADE := 0.0026
 
-## hit: tick the blade lands. next: earliest tick for the next swing. free: earliest tick you can walk away.
-## cut: the way the blade travels when it lands, in degrees. arc: the ticks its trail covers, how far past the tip, how thick, how long it stays.
-const SWINGS := {
-	"atk1": {hit = 6, next = 11, free = 16, power = 25.0, reach = Rect2(-0.3, -2.7, 3.0, 2.8), lunge = 0.20, stop = 3, kick = 0.10, cut = 48.0, arc = [2.0, 14.0, 1.30, 0.80, 5.0]},
-	"atk2": {hit = 6, next = 11, free = 16, power = 28.0, reach = Rect2(-0.3, -2.9, 3.0, 3.0), lunge = 0.20, stop = 3, kick = 0.12, cut = -42.0, arc = [2.0, 14.0, 1.30, 0.80, 5.0]},
-	"atk3": {hit = 7, next = 15, free = 19, power = 32.0, reach = Rect2(-2.3, -2.4, 5.2, 2.3), lunge = 0.24, stop = 4, kick = 0.14, cut = 6.0, arc = [2.0, 18.0, 1.36, 0.50, 7.0]},
-	"atk4": {hit = 14, next = 30, free = 27, power = 50.0, reach = Rect2(-0.6, -3.2, 3.8, 3.3), lunge = 0.46, stop = 8, kick = 0.26, cut = 74.0, arc = [9.0, 18.0, 1.46, 1.02, 7.0]},
-	"rush": {hit = 4, next = 13, free = 16, power = 36.0, reach = Rect2(-1.4, -2.3, 4.4, 2.3), lunge = 0.0, stop = 5, kick = 0.16, cut = -10.0, arc = [0.0, 11.0, 1.36, 0.80, 5.0]},
-	"air1": {hit = 6, next = 12, free = 14, power = 26.0, reach = Rect2(-0.5, -2.8, 3.1, 3.2), lunge = 0.0, stop = 3, kick = 0.10, cut = 46.0, arc = [2.0, 14.0, 1.30, 0.80, 5.0]},
-	"air2": {hit = 6, next = 16, free = 17, power = 32.0, reach = Rect2(-1.6, -2.9, 4.0, 3.6), lunge = 0.0, stop = 4, kick = 0.12, cut = 68.0, arc = [2.0, 18.0, 1.30, 0.70, 7.0]},
-}
-const CHAIN := ["atk1", "atk2", "atk3", "atk4"]
 const CHASE := 1.9              # a swing steps after somebody who is up to this much out of reach,
 const CHASE_STEP := 0.30        # so fast at most, in cells per tick
 const CUT_REACH := 5.0          ## the cut straight through: how far away its target may stand,
@@ -53,6 +41,10 @@ const LONG_FALL := 4.9          # from this high the landing is a moment of its 
 
 var game: Node
 var pad: Pad
+var sword := Arm.make("katana")
+var gun: Arm = null
+var arm: Arm = sword            ## the one of the two that is in her hands
+var coming: Arm = null          ## one that is being fetched
 var sprite := InkSprite.new()
 var sash := Sash.new()
 
@@ -71,7 +63,7 @@ var air_jumps := 1
 var air_swings := 0
 var hold := 0
 var swing := ""
-var swing_hits := {}
+var swing_hits: Array[Dictionary] = []      ## for every blow of the swing: who has had it
 var combo := 0
 var combo_left := 0
 var edge := 0                   ## ticks left of the perfect-dodge bonus
@@ -86,6 +78,7 @@ var flasks := 2
 var mantle_from := Vector2.ZERO
 var mantle_to := Vector2.ZERO
 var slam_from := 0.0
+var slam_full := false          ## it comes out of a leap: always with all the weight
 var air_time := 0
 var step_index := -1
 var tumble := 0                 ## ticks left of the roll out of a long fall
@@ -108,6 +101,7 @@ func _ready() -> void:
 	add_child(sash)
 	add_child(sprite)
 	sprite.setup("hero")
+	sword.given_to(self)
 
 
 func spawn(at: Vector2) -> void:
@@ -160,6 +154,42 @@ func invulnerable() -> bool:
 	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0
 
 
+# ------------------------------------------------------------------ what she carries
+## A sword takes the place of the sword, a gun the place of the gun. Its drawings are read bit by bit while she goes on.
+func take_up(n: String, at_once := false) -> void:
+	if n == sword.name or (gun and n == gun.name) or (coming and n == coming.name):
+		return
+	coming = Arm.make(n)
+	if at_once:
+		while not Art.fetch(coming.art):
+			pass
+		_take()
+
+
+func _take() -> void:
+	var a := coming
+	var old := gun if a.is_gun else sword
+	coming = null
+	a.given_to(self)
+	if a.is_gun:
+		gun = a
+	else:
+		sword = a
+	draw_arm(a)
+	if old and old.art != "hero":
+		Art.drop(old.art)
+	game.hud.show_arms()
+
+
+## Changes hands: the drawings change with the weapon, the movement goes on.
+func draw_arm(a: Arm) -> void:
+	if arm == a and sprite.who == a.art:
+		return
+	arm = a
+	combo = 0
+	sprite.swap(a.art)
+
+
 ## On the way through somebody: bodies do not push each other apart.
 func passing() -> bool:
 	return tumble > 0 or state == S.CUT or (state == S.ATTACK and swing == "rush" and st < 12)
@@ -168,6 +198,8 @@ func passing() -> bool:
 # ------------------------------------------------------------------ one tick
 func tick() -> void:
 	_remember()
+	if coming and Art.fetch(coming.art) and state == S.MOVE:
+		_take()
 	st += 1
 	match state:
 		S.MOVE: _move()
@@ -197,6 +229,7 @@ func tick() -> void:
 		rally = maxf(rally - RALLY_FADE, hp)
 	hp_shown = maxf(lerpf(hp_shown, hp, 0.06), rally)
 	_flow()
+	arm.carried()
 
 
 ## After a kill the ground flies by: faster legs, a pale echo behind them, air that tears.
@@ -275,7 +308,7 @@ func _run(control := 1.0) -> void:
 				Sfx.play("step", -11.0, 0.8)
 		ramp = maxf(ramp, RAMP_START)
 		ramp += (1.0 - ramp) * RAMP
-		vel.x += RUN * ramp * pad.x * control * (1.0 + leap + FLOW_SPEED * minf(flow * 1.6, 1.0))
+		vel.x += RUN * arm.run * ramp * pad.x * control * (1.0 + leap + FLOW_SPEED * minf(flow * 1.6, 1.0))
 	else:
 		ramp = 0.0
 	if leap > 0.0:                                          # the air hardly takes it, the ground and a turn do
@@ -428,15 +461,12 @@ func _try_attack(out_of_dodge := false) -> bool:
 	if attack_buf <= 0:
 		return false
 	tumble = 0
+	draw_arm(sword)
 	if not grounded and pad.y > 0.5 and level.floor_below(pos.x, pos.y) - pos.y > 1.2:
 		attack_buf = 0
-		_go(S.SLAM)
-		slam_from = pos.y
 		vel.y = -0.10
 		vel.x *= 0.3
-		hold = 0
-		sprite.play("slam_fall", true)
-		Sfx.play("swing3", -7.0, 0.8)
+		_begin_slam(false)
 		return true
 	attack_buf = 0
 	var open := prey()
@@ -445,63 +475,60 @@ func _try_attack(out_of_dodge := false) -> bool:
 		return true
 	if pad.x != 0.0:
 		dir = signf(pad.x)
-	if grounded:
-		swing = "rush" if out_of_dodge else CHAIN[combo]
-	else:
-		swing = "air1" if air_swings % 2 == 0 else "air2"
+	var running := grounded and sprite.clip.name == "run"
+	_swing(arm.choose(out_of_dodge))
+	if running and arm.swings[swing].has("from_run"):          # the run itself was the wind-up
+		st = arm.swings[swing].from_run
+		sprite.seek(st)
+	if not grounded:
 		if air_swings < 3:
 			vel.y *= 0.25
 		air_swings += 1
-	swing_hits = {}
-	hold = 0
-	_go(S.ATTACK)
-	sprite.play(swing, true)
-	sprite.flip = dir < 0.0
-	var arc: Array = SWINGS[swing].arc
-	game.fx.sweep(self, sprite, dir, arc[0], arc[1], arc[2], arc[3], arc[4], false, edge > 0)
 	return true
 
 
+## Starts a swing of the weapon in her hands.
+func _swing(n: String) -> void:
+	swing = n
+	swing_hits.clear()
+	for b in arm.blows(arm.swings[n]):
+		swing_hits.append({})
+	hold = 0
+	_go(S.ATTACK)
+	sprite.play(n, true)
+	sprite.flip = dir < 0.0
+	var a: Dictionary = arm.swings[n]
+	for arc: Array in a.get("arcs", [a.arc] if a.has("arc") else []):
+		game.fx.sweep(self, sprite, dir, arc[0], arc[1], arc[2], arc[3], arc[4], false, edge > 0, a.get("flat", false), arc[5] if arc.size() > 5 else "tip")
+
+
 func _attack() -> void:
-	var a: Dictionary = SWINGS[swing]
+	var a: Dictionary = arm.swings[swing]
 	if _try_dodge():
 		return
-	if st > a.hit + 2 and jump_buf > 0 and (grounded or air_jumps > 0) and _try_jump():
+	if st >= a.get("jump", a.hit + 3) and jump_buf > 0 and (grounded or air_jumps > 0) and _try_jump():
 		return
 	_chase(a)
 	if st == a.hit - 2 and grounded:
 		_lunge(a.lunge)
-	if swing == "rush" and st < 9 and grounded:             # one long step straight through
-		vel.x = dir * lerpf(0.30, 0.13, st / 9.0)
-	if st == a.hit:
-		_swing_fx()
-	var r: Rect2 = a.reach
-	if dir < 0.0:
-		r.position.x = -r.position.x - r.size.x
-	r.position += pos
-	if st >= 2 and st < a.hit + 6:
-		game.swat(r, dir)
-	if st >= a.hit and st < a.hit + 3:
-		var power: float = a.power
-		var crit := edge > 0
-		if crit:
-			power *= 2.0
-		var big := swing == "atk4"
-		var n: int = game.strike(r, power, dir, a.kick, swing_hits, a.cut, crit, big)
-		if n > 0:
-			game.freeze(a.stop + (4 if crit else 0))
-			if big or crit:
-				game.punch(0.055 if big and crit else 0.035, pos + Vector2(dir * 1.4, -1.0))
-			if big and crit:
-				game.impact(3)
-			edge = 0
-			if not grounded:
-				vel.y = minf(vel.y, -0.05)
-	var float_ := 0.35 if (not grounded and air_swings <= 3 and st < 14) else 1.0
+	if a.has("glide") and st >= a.glide[0] and st < a.glide[1] and grounded:             # her own way: a long step straight through
+		vel.x = dir * lerpf(a.glide[2], a.glide[3], (st - a.glide[0]) / float(a.glide[1] - a.glide[0]))
+		if not level.goes_on(pos, pos.x + dir * (half + 0.4)) and swing != "rush":
+			vel.x = 0.0
+	arm.swinging(a)
+	if state != S.ATTACK:
+		return
+	var i := 0
+	for b: Dictionary in arm.blows(a):
+		_blow(a, b, swing_hits[i])
+		i += 1
+	var float_: float = a.get("weight", 1.0)
+	if not grounded and air_swings <= 3 and st < 14 and not a.has("weight"):
+		float_ = 0.35
 	physics(float_)
 	if not grounded:
 		_run(0.85)
-	if landed > 0.0 and swing in ["air1", "air2"]:
+	if landed > 0.0 and swing in arm.air:
 		_landing()
 		if st > a.hit:
 			_go(S.MOVE)
@@ -523,11 +550,41 @@ func _attack() -> void:
 		_go(S.MOVE)
 
 
+## One blow of a swing: whatever it does not say itself is as the swing says.
+func _blow(a: Dictionary, b: Dictionary, done: Dictionary) -> void:
+	if st < b.hit - 5 or st >= b.hit + 6:
+		return
+	var r: Rect2 = b.reach
+	if dir < 0.0:
+		r.position.x = -r.position.x - r.size.x
+	r.position += pos
+	if st >= 2:
+		game.swat(r, dir)
+	if st < b.hit or st >= b.hit + 3:
+		return
+	var power: float = b.get("power", a.power)
+	var stop: int = b.get("stop", a.stop)
+	var crit := edge > 0
+	if crit:
+		power *= 2.0
+	var big: bool = a.get("big", false)
+	var n: int = game.strike(r, power, dir, a.kick, done, b.get("cut", a.cut), crit, big, arm)
+	if n > 0:
+		game.freeze(stop + (4 if crit else 0))
+		if big or crit:
+			game.punch(0.055 if big and crit else 0.035, pos + Vector2(dir * 1.4, -1.0))
+		if big and crit:
+			game.impact(3)
+		edge = 0
+		if not grounded:
+			vel.y = minf(vel.y, -0.05)
+
+
 func _advance() -> void:
-	var i := CHAIN.find(swing)
+	var i := arm.chain.find(swing)
 	if swing == "rush":
 		i = 0                                                      # the rush counts as the first blow of the chain
-	combo = (i + 1) % CHAIN.size() if i >= 0 else 0
+	combo = (i + 1) % arm.chain.size() if i >= 0 else 0
 	combo_left = 26 if combo > 0 else 0
 
 
@@ -555,25 +612,6 @@ func _lunge(power: float) -> void:
 	if not level.goes_on(pos, pos.x + dir * (half + 0.4)):
 		power = 0.0
 	vel.x += power * dir
-
-
-func _swing_fx() -> void:
-	match swing:
-		"atk1": Sfx.play("swing1", -6.0)
-		"atk2": Sfx.play("swing2", -6.0)
-		"atk3":
-			game.fx.kick_up(pos, 0.0, 0.7)
-			Sfx.play("swing2", -5.0, 0.86)
-		"atk4":
-			game.fx.kick_up(pos + Vector2(dir * 1.9, 0), dir, 1.1)
-			game.kick(Vector2(dir * 0.03, 0.09))
-			Sfx.play("swing3", -4.0)
-		"rush":
-			game.fx.wind(pos, dir, 7, 1.7, 3.0)
-			game.fx.kick_up(pos, -dir, 0.9)
-			Sfx.play("swing3", -5.0, 1.25)
-		"air1": Sfx.play("swing1", -6.0, 1.08)
-		"air2": Sfx.play("swing2", -6.0, 0.95)
 
 
 # ------------------------------------------------------------------ the cut straight through
@@ -749,10 +787,28 @@ func slipped(by: Mob = null) -> void:
 
 
 # ------------------------------------------------------------------ slam: down + strike in the air
+## full: it comes out of a leap, with all the weight, from however low.
+func _begin_slam(full: bool) -> void:
+	_go(S.SLAM)
+	slam_from = pos.y
+	slam_full = full
+	hold = 0
+	sprite.play("slam_fall", true)
+	Sfx.play("swing3", -7.0, 0.8)
+
+
+## The leap of a heavy sword goes straight over into the blow from above.
+func fall_with_it() -> void:
+	combo = 0
+	vel.y *= 0.4
+	vel.x *= 0.6
+	_begin_slam(true)
+
+
 func _slam() -> void:
 	if _try_dodge():
 		return
-	drop_y = pos.y + 3.0
+	drop_y = NOWHERE if slam_full else pos.y + 3.0           # she breaks through boards, but out of a leap she lands where she stood
 	if st > 5:
 		vel.y += 0.012
 	physics(1.6 if st > 5 else 0.1)
@@ -762,21 +818,22 @@ func _slam() -> void:
 			game.fx.ghost(sprite, pos, Color("4f8f8a"), 9)
 	if grounded:
 		drop_y = NOWHERE
-		var fell := pos.y - slam_from
-		var big := fell >= 6.0
-		var r := 2.8 if big else 1.8
-		swing_hits = {}
+		var s := arm.slam
+		var far := pos.y - slam_from >= 6.0
+		var k := 1 if far or slam_full else 0
+		var r: float = s.wide[k]
+		swing_hits = [{}]
 		var tilt := absf(level.steep(pos)) * r                   # on stairs it reaches as far up and down as the steps do
-		var n: int = game.strike(Rect2(pos.x - r, pos.y - 1.8 - tilt, r * 2.0, 2.2 + tilt * 2.0), 90.0 if big else 45.0, 0.0, 0.22, swing_hits, 86.0, edge > 0, true)
+		var n: int = game.strike(Rect2(pos.x + dir * s.ahead - r, pos.y - 1.8 - tilt, r * 2.0, 2.2 + tilt * 2.0), s.power[k], 0.0, 0.22, swing_hits[0], 86.0, edge > 0, true, arm)
 		edge = 0
-		game.fx.quake(pos + Vector2(dir * 0.5, 0), r)
-		game.kick(Vector2(0, 0.30 if big else 0.18))
-		game.birds.scare(pos, 9.0 if big else 7.0)
-		game.punch(0.05 if big else 0.025, pos + Vector2(0, -0.5))
-		if big and n > 0:
+		game.fx.quake(pos + Vector2(dir * s.crack, 0), r)
+		game.kick(Vector2(0, s.shake[k]))
+		game.birds.scare(pos, 9.0 if k == 1 else 7.0)
+		game.punch(0.05 if k == 1 else 0.025, pos + Vector2(0, -0.5))
+		if k == 1 and n > 0:
 			game.impact(3)
-		game.freeze(8 if n > 0 else 4)
-		Sfx.play("slam", -1.0 if big else -4.0)
+		game.freeze(s.stop[1] if n > 0 else s.stop[0])
+		Sfx.play("slam", -1.0 if k == 1 else -4.0)
 		_go(S.SLAM_LAND)
 		sprite.play("slam_land", true)
 
@@ -785,12 +842,13 @@ func _slam_land() -> void:
 	physics()
 	if _try_dodge():
 		return
-	if st > 7 and jump_buf > 0 and _try_jump():
+	if st > arm.slam.jump and jump_buf > 0 and _try_jump():
 		return
-	if st > 10 and attack_buf > 0:
+	if st > arm.slam.next and (attack_buf > 0 or (slam_full and pad.attack_held)):
+		attack_buf = ATTACK_BUFFER
 		_try_attack()
 		return
-	if (st > 13 and pad.x != 0.0) or sprite.finished():
+	if (st > arm.slam.free and pad.x != 0.0) or sprite.finished():
 		_go(S.MOVE)
 
 
@@ -804,6 +862,14 @@ func hurt(power: float, from: float, at: Vector2) -> bool:
 	rally = maxf(rally, hp)
 	game.note("hero hit for %d" % int(power))
 	safe = 42
+	if arm.firm and hp > 0.0 and state in [S.ATTACK, S.SLAM, S.SLAM_LAND]:        # she takes it, and swings on
+		game.fx.star(at, 0.8)
+		game.fx.sparks(pos + Vector2(0, -1.1), from, 7, 0.34, Fx.RED)
+		game.freeze(6)
+		game.kick(Vector2(from * 0.10, 0.03))
+		game.hurt_flash = 0.8
+		Sfx.play("hurt", -5.0)
+		return true
 	dir = -from if from != 0.0 else dir
 	bump = Vector2(from * 0.20, -0.10)
 	vel = Vector2.ZERO
@@ -910,10 +976,10 @@ func _animate() -> void:
 				if n == "flick" and sprite.time == 9:
 					_flick()
 				if sprite.finished():
-					sprite.play("flick" if n == "rush" and wet_blade and not game.close_by(pos, 7.0) else "idle")
+					sprite.play("flick" if n == "rush" and wet_blade and arm.flick and not game.close_by(pos, 7.0) else "idle")
 			elif n != "idle":
 				sprite.play("idle")
-			elif sprite.time > (16 if wet_blade else 460) and (wet_blade or (level.wet(pos) and game.raining())) and not game.close_by(pos, 9.0):
+			elif arm.flick and sprite.time > (16 if wet_blade else 460) and (wet_blade or (level.wet(pos) and game.raining())) and not game.close_by(pos, 9.0):
 				sprite.play("flick")                        # and now and then when he just stands in the rain
 	else:
 		if n == "flip" and (sprite.time < 24 or vel.y < 0.10):

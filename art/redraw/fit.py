@@ -15,9 +15,10 @@ import cv2
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, f"{ROOT}/art/ink")
+sys.path[:0] = [f"{ROOT}/art/ink", f"{ROOT}/art/weapons"]
+import arm  # noqa: E402
 import ink  # noqa: E402
-from layout import meta as clip_meta, poses, upright  # noqa: E402
+from layout import meta as clip_meta, poses, spec_of, upright  # noqa: E402
 
 FINE = 4                                               # work this many times finer than the finished sprite
 CAMERA = 60.0                                          # how far the camera of the renders stands from the character
@@ -249,6 +250,13 @@ def one(job):
             out[t], score[t] = j, m[t]
         if spec.get("bolder"):
             out[cv2.dilate((out == 1).astype(np.uint8), disc(spec["bolder"])) > 0] = 1
+        if spec["only_body"]:
+            arm.keep(f"{ROOT}/art/paintover/{who}/body", f"{clip}_{i:02d}", out, win)
+            continue
+        if "plates" in mt["anchors"][i]:                       # she carries a weapon that is laid in
+            arm.keep(f"{ROOT}/build/body/{who}", f"{clip}_{i:02d}", out, win)
+            arm.dress((who, clip, i))
+            continue
         done = ink.down(table[out], (out > 0).astype(np.float32), FINE)
         # the parts the game draws itself go on top where the pose shows them
         parts = mt["anchors"][i].get("exact")
@@ -265,9 +273,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("who"); ap.add_argument("name"); ap.add_argument("picture")
     ap.add_argument("--only", help="numbers of the poses on the sheet to take, such as 0,3,4")
+    ap.add_argument("--body", help="clips, such as roll,flip: only keeps their bodies without a blade, in art/paintover/<who>/body, for her other weapons")
     a = ap.parse_args()
     lay = json.load(open(f"{ROOT}/build/redraw/{a.who}/{a.name}.json"))
-    spec = json.load(open(f"{ROOT}/art/redraw/{a.who}.json"))
+    spec = spec_of(a.who)
+    spec["only_body"] = bool(a.body)
     spec["model"] = {k: [int(v[i:i + 2], 16) for i in (1, 3, 5)] for k, v in json.load(open(f"{ROOT}/build/raw/{a.who}/colours.txt")).items()}
     spec["bare"] = [x for part in spec.get("no_blade", []) for x in poses(a.who, part)]
     im = cv2.cvtColor(cv2.imread(a.picture), cv2.COLOR_BGR2RGB)
@@ -282,6 +292,10 @@ def main():
     jobs = []
     for j in pick:
         c = lay["cells"][j]
+        if a.body:
+            c["poses"] = [q for q in c["poses"] if q[0] in a.body.split(",")]
+            if not c["poses"]:
+                continue
         x, y, w, h = c["cell"]
         jobs.append((a.who, c, im[y:y + h, x:x + w], lay["scale"], lay["mirror"], spec))
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 1)) as ex:

@@ -7,6 +7,7 @@ var pool: Array[AudioStreamPlayer] = []
 var next := 0
 var bed: AudioStreamPlayer
 var weather: AudioStreamPlayer
+var held := {}                    ## sounds that go on for as long as something does: [player, how loud, ticks since it was asked for]
 var quiet := 0                   ## ticks for which the world holds its breath
 var hushed := 0.0
 
@@ -39,12 +40,48 @@ func play(n: String, db := -6.0, pitch := 1.0) -> void:
 	p.play()
 
 
+## A sound that goes on for as long as this is called every tick, and dies away by itself.
+func hold(n: String, db := -10.0, pitch := 1.0) -> void:
+	if not held.has(n):
+		var p := AudioStreamPlayer.new()
+		p.bus = "Game"
+		var s: AudioStreamWAV = (Art.sound("res://sound/%s.wav" % n) as AudioStreamWAV).duplicate()
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_begin = 0
+		s.loop_end = int(s.get_length() * s.mix_rate)
+		p.stream = s
+		p.volume_db = -60.0
+		add_child(p)
+		held[n] = [p, db, 0]
+	var h: Array = held[n]
+	if not (h[0] as AudioStreamPlayer).playing:
+		h[0].play()
+	h[0].pitch_scale = pitch
+	h[1] = db
+	h[2] = 0
+
+
+func _hold_on() -> void:
+	for h: Array in held.values():
+		var p: AudioStreamPlayer = h[0]
+		if not p.playing:
+			continue
+		h[2] += 1
+		if h[2] > 2:                                         # a blow stops the world for a few ticks: it only fades meanwhile
+			p.volume_db -= 3.0
+			if p.volume_db < -58.0:
+				p.stop()
+		else:
+			p.volume_db = lerpf(maxf(p.volume_db, -40.0), h[1], 0.45)
+
+
 ## Rain and music drop away for a moment, and come back on their own.
 func hush(n: int) -> void:
 	quiet = n
 
 
 func _physics_process(_d: float) -> void:
+	_hold_on()
 	if quiet == 0 and hushed == 0.0:
 		return
 	quiet = maxi(quiet - 1, 0)

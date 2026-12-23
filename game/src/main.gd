@@ -51,6 +51,7 @@ var hurt_flash := 0.0
 var stark := 0                        ## ticks left of the picture as light, shade and ink only
 var stark_dark := 0                   ## more than this many left: it is still the negative
 var stark_wait := 0
+var trigger := false                 ## the left trigger is down
 var smooth: Smooth
 var steady := false                  ## no flash frames and hardly any shaking; key N
 var hush := 0.0                       ## how far the place has fallen back into the dark
@@ -73,6 +74,7 @@ var trace := false                    ## print what happens, for checking balanc
 var start_at := Vector2.ZERO          ## for captures: begin somewhere else
 var only: PackedStringArray = []      ## for captures: only these kinds of enemies
 var seed_ := 0                        ## for captures: always the same run
+var arms: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -115,6 +117,8 @@ func _ready() -> void:
 	hero.level = level
 	hero.pad = pad
 	actors.add_child(hero)
+	for n in arms:
+		hero.take_up(n, true)
 	_fit()
 	get_window().size_changed.connect(_fit)
 	smooth.done = film.x >= 0 or not shots.is_empty() or OS.has_feature("movie")
@@ -138,6 +142,7 @@ func _read_args() -> void:
 			"--still": hours.still = true                   # the time of day stands
 			"--rooms": run.fixed = what.split(",")          # --rooms=station,yard   only these rooms, in this order
 			"--seed": seed_ = int(what)                     # --seed=7   always the same run
+			"--sword", "--gun": arms.append(what)           # --sword=giant --gun=smg   what she carries from the start
 			"--bare": hud.visible = false                   # no words or bars, for cover art
 			"--touch": Pad.holding = "touch"                # the web page adds this on phones; it brings its own buttons
 			"--calm": steady = true                         # the web page adds this when the system asks for less motion
@@ -332,6 +337,35 @@ func _input(e: InputEvent) -> void:
 			steady = not steady
 			stark = 0
 			hud.say("flash frames off, camera steady" if steady else "flash frames on")
+		elif key >= KEY_1 and key <= KEY_9:
+			choose(key - KEY_1)
+	elif e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_RIGHT_STICK:
+		next_arm(Arm.GUNS)
+	elif e is InputEventJoypadMotion and (e as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_LEFT:
+		var down := (e as InputEventJoypadMotion).axis_value > 0.6
+		if down and not trigger:
+			next_arm(Arm.SWORDS)
+		trigger = down
+
+
+## While there is nothing to find yet, every weapon can be had with a key: 1 to 6 the swords, 7 to 9 the guns.
+func choose(i: int) -> void:
+	var n: String = (Arm.SWORDS + Arm.GUNS)[i]
+	if ResourceLoader.exists("res://src/arms/%s.gd" % n) or n == "katana":
+		hero.take_up(n)
+		hud.say(Arm.make(n).title)
+
+
+func next_arm(which: Array) -> void:
+	var now := hero.sword if which == Arm.SWORDS else hero.gun
+	if hero.coming:
+		now = hero.coming
+	var i := which.find(now.name) if now else -1
+	for k in which.size():
+		i = (i + 1) % which.size()
+		if which[i] == "katana" or ResourceLoader.exists("res://src/arms/%s.gd" % which[i]):
+			choose((Arm.SWORDS + Arm.GUNS).find(which[i]))
+			return
 
 
 func _physics_process(_d: float) -> void:
@@ -628,16 +662,20 @@ func _shadow(at: Vector2, p: Vector2, wide: float) -> void:
 
 # ------------------------------------------------------------------ fighting
 ## Hits every enemy touching the box once. angle: the way the blade travels, in degrees. Returns how many were hit this tick.
-func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary, angle := 0.0, crit := false, big := false) -> int:
+func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary, angle := 0.0, crit := false, big := false, by: Arm = null) -> int:
 	var n := 0
 	gore.stir(area, dir)
 	for m in mobs:
 		if m.dead or done.has(m) or not area.intersects(m.box()):
 			continue
 		done[m] = true
+		m.past = by != null and by.sure
 		if m.take(power * rng.randf_range(0.92, 1.08), dir, push, deg_to_rad(angle), crit, big):
 			n += 1
 			hero.won(false, power)
+			if by:
+				by.struck(m, power)
+		m.past = false
 	if n > 0:
 		birds.scare(area.get_center(), 5.5)
 		kick(Vector2.from_angle(deg_to_rad(angle)) * Vector2(dir if dir != 0.0 else 1.0, 1.0) * (0.11 if big else 0.05))

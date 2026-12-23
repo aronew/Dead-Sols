@@ -121,7 +121,29 @@ def squelch(d, deep, wet):
     return body * env(n, 0.004, d * 0.24) * 2.2 + band(noise(d), 1300, 5200) * env(n, 0.001, d * 0.09) * wet
 
 
+def loop(x, fade=0.12):
+    """The ends meet: the last part is blended into the first, so it can go on for as long as it has to."""
+    n = int(fade * SR)
+    u = np.linspace(0, 1, n)
+    y = x[:-n].copy()
+    y[:n] = x[:n] * np.sqrt(u) + x[-n:] * np.sqrt(1 - u)
+    return y
+
+
+def scrape(d, grit=1.0):
+    """A heavy edge dragged over concrete: it catches and lets go, never evenly."""
+    n = int(d * SR)
+    catch = low(np.abs(noise(d)), 38) ** 1.6
+    catch /= catch.max()
+    x = band(noise(d), 1100, 6400) * (0.35 + catch) * grit + low(noise(d), 240) * (0.5 + catch) * 0.9
+    ring = sum(a * np.sin(2 * np.pi * f * T(d) + p) for f, a, p in ((742, .5, 0), (1531, .4, 1), (2467, .3, 2), (3903, .2, 3)))
+    return x + ring * catch * 0.16
+
+
+LOOPS = ["drag"]                                       # these are cut to loop: no fade at their end
+
 SOUNDS = dict(
+    drag=lambda: loop(scrape(1.6)),
     gash=lambda: room(pad(moving_band(noise(0.16), 5200, 900, 2.0, 0.6) * env(int(.16 * SR), .001, .035) * 1.3, at(squelch(0.22, 1.2, 0.5), 0.012), patter(7, 0.07, 0.30, 0.16)), 0.4, 0.08),
     burst=lambda: room(pad(sweep(0.5, 128, 30, 0.4) * env(int(.5 * SR), .001, .12) * 1.5, band(noise(0.22), 140, 1900) * env(int(.22 * SR), .001, .045) * 1.2,
                            squelch(0.42, 0.85, 0.7), at(squelch(0.30, 1.35, 0.4) * 0.6, 0.07), patter(34, 0.12, 0.95, 0.30)), 0.7, 0.14),
@@ -280,8 +302,9 @@ if __name__ == "__main__":
         x = np.asarray(f())
         x = np.tanh(x / np.max(np.abs(x)) * 1.6)
         x = x / np.max(np.abs(x)) * 0.89
-        tail = int(0.02 * SR)
-        x[-tail:] *= np.linspace(1, 0, tail)
+        if name not in LOOPS:
+            tail = int(0.02 * SR)
+            x[-tail:] *= np.linspace(1, 0, tail)
         sf.write(f"{OUT}/{name}.wav", x, SR, subtype="PCM_16")
         print(f"{name}: {len(x) / SR:.2f}s")
     if not want or "rain" in want:

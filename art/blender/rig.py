@@ -26,7 +26,7 @@ DEFAULT = dict(
     ffx=0.20, ffz=0.10, ffa=0, ffy=0.11, fk=0,
     nhx=0.02, nhz=-0.46, nhy=-0.22, nel=-125,
     fhx=0.14, fhz=-0.42, fhy=0.20, fel=-125,
-    wa=-35, wy=0, wr=0, wz=0.0, grip=0.0, hold=0.0, va=0, vy=0, vr=0, vz=0.0, pick=0,
+    wa=-35, wy=0, wr=0, wz=0.0, grip=0.0, hold=0.0, va=0, vy=0, vr=0, vz=0.0, pick=0, other=0,
     brot=0, bpx=0.0, bpz=0.0, sqx=1.0, sqz=1.0, ox=0.0, oz=0.0, flare=0.0,
 )
 
@@ -112,7 +112,7 @@ def solve(P, D):
         return w, (w - e).normalized()
 
     near, far = (mid + Vector((P[h + "x"], P[h + "y"], P[h + "z"])) * s for h in ("nh", "fh"))
-    if D.get("armed") == "F":
+    if D.get("armed") == "F" or P["other"]:               # `other`: for a moment the weapon is in her far hand, the near one is free
         arm(-1, "N", near, P["nel"])
         w, fd = arm(1, "F", far, P["fel"])
     else:
@@ -121,7 +121,9 @@ def solve(P, D):
     side = Vector((0, 1, 0))
     side = Matrix.Rotation(math.radians(P["wr"]), 3, wdir) @ (side - wdir * side.dot(wdir)).normalized()
     T["weapon"] = frame(grip_pos, wdir, side)
-    if "second" in D:                                     # the far fist closes exactly round its own place on the weapon
+    if P["other"]:
+        pass
+    elif "second" in D:                                   # the far fist closes exactly round its own place on the weapon
         along, up = D["second"]
         held = T["weapon"] @ Vector((0, along + P["hold"], -up))
         goal = far.lerp(held, P["grip"])
@@ -457,7 +459,7 @@ def key_clip(ob, rest, parent, clip, D, start):
             hand=pt(wm.translation),
             tip=pt(wm @ Vector((0, D.get("blade", 1.45), 0))),
             footN=pt(T["footN"].translation), footF=pt(T["footF"].translation),
-            miss=round(solve.miss, 3), held=dict(weapon=P["wz"], second=P["vz"], grip=P["grip"], pick=round(P["pick"]) if P["pick"] else i),
+            miss=round(solve.miss, 3), held=dict(weapon=P["wz"], second=P["vz"], grip=P["grip"], pick=round(P["pick"]) if P["pick"] else i, **({"other": 1} if P["other"] else {})),
             pose=dict(turn=round(P["brot"] % 360, 3), pivot=[round(P["hx"] + P["bpx"] + P["ox"], 4), round(P["hz"] * D["scale"] + P["bpz"] + P["oz"], 4)],
                       key=pose_key(P))))
     return anchors
@@ -465,7 +467,7 @@ def key_clip(ob, rest, parent, clip, D, start):
 
 def pose_key(P):
     """Two drawings with the same key show the same pose, only turned or moved as a whole."""
-    text = ",".join(f"{k}{P[k]:.3f}" for k in sorted(P) if k not in ("brot", "ox", "oz", "wz", "vz", "pick"))
+    text = ",".join(f"{k}{P[k]:.3f}" for k in sorted(P) if k not in ("brot", "ox", "oz", "wz", "vz", "pick") and (k != "other" or P[k]))
     return hashlib.md5(text.encode()).hexdigest()[:10]
 
 

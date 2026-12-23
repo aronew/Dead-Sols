@@ -22,7 +22,9 @@ def drag(p, at=0.015):
 CARRY = dict(READY, hz=0.885, hyaw=16, hpitch=-2, spitch=-1, syaw=10, kpitch=2, kyaw=18, nfx=0.33, ffx=-0.31, nhx=0.27, nhz=-0.05, nhy=0.02, nel=-75,
              wa=154, wy=0, wr=180, wz=-9, fhx=0.00, fhz=-0.52, fhy=0.27, fel=175)
 SHOULDER = pose(CARRY)
-add(drawn("idle", [(60, SHOULDER)], loop=True))
+STAND = pose(hz=0.945, hyaw=60, syaw=2, hpitch=0, spitch=-1, kpitch=0, kyaw=30, nfx=-0.31, nfy=-0.13, ffx=0.31, ffy=0.05,
+             nhx=-0.13, nhz=-0.385, nhy=-0.13, nel=180, fhx=0.225, fhz=-0.05, fhy=0.03, fel=-78, wa=157, wy=0, wr=180, wz=-9, other=1)
+add(drawn("idle", [(60, STAND)], loop=True))
 
 
 def _pull(u):

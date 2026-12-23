@@ -108,8 +108,9 @@ def held(anchor):
     out, h = [], anchor.get("held", {})
     for key, at in anchor.get("plates", {}).items():
         names, hands = key.split("|"), anchor["hands"][key]
-        fists = [t for t in "NF" if t in hands and (t + "?" not in hands or h.get("grip", 0) > 0.5)]
-        out.append((names[h.get("pick", 0) % len(names)], at, h.get("second" if fists == ["F"] else "weapon", 0.0), [anchor["fists"][t] for t in fists]))
+        far = h.get("other") and "N" in hands
+        fists = ["F"] if far else [t for t in "NF" if t in hands and (t + "?" not in hands or h.get("grip", 0) > 0.5)]
+        out.append((names[h.get("pick", 0) % len(names)], at, h.get("second" if fists == ["F"] and not far else "weapon", 0.0), [anchor["fists"][t] for t in fists]))
     return out
 
 

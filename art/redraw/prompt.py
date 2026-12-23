@@ -10,9 +10,11 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NUMBER = "zero one two three four five six seven eight nine ten eleven twelve".split()
+sys.path.insert(0, HERE)
+from layout import spec_of  # noqa: E402
+NUMBER = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty").split()
 
-FRAME = """Reference image 1 is an animation layout: {n} rough {rough}, {top} in the top row and {bottom} in the bottom row, on a flat pale grey-green ground. Reference image 2 is the model sheet of the character.
+FRAME = """Reference image 1 is an animation layout: {n} rough {rough}, {rows}, on a flat pale grey-green ground. Reference image 2 is the model sheet of the character.
 
 Redraw image 1 as {n} finished key animation drawings. Every {one} becomes the character from image 2, drawn by a master animator. The composition of image 1 stays exactly as it is: the same {n} figures in the same {n} places, same size, same pose, {points} at the same points, the same lean, the same direction. The figures face {way} and {motion}. A finished drawing laid over the layout must line up with it.
 
@@ -25,18 +27,41 @@ Drawing: one crisp, even, near-black ink line, as thick as the lines in image 1 
 Background: one completely flat pale grey-green colour, #aab8af. No ground line, no shadows on the ground, no text, no labels, no frames, no speed lines, no extra figures."""
 
 
-def words(who, sheet, count):
-    c = json.load(open(f"{HERE}/{who}.json"))
-    w = c["words"]
+def told(c, cells, cols):
+    """What the figures do, row by row, from the words the file has for every move."""
+    moves, out = c["words"]["moves"], []
+    for r in range(0, len(cells), cols):
+        line, k = [], 0
+        row = [q["poses"][0][0] for q in cells[r:r + cols]]
+        while k < len(row):
+            n = 1
+            while k + n < len(row) and row[k + n] == row[k]:
+                n += 1
+            line.append(f"{NUMBER[n]} moment{'s' if n > 1 else ''} of {moves[row[k]]}")
+            k += n
+        out.append(f"Row {r // cols + 1}, from the left: {'; then '.join(line)}.")
+    return " ".join(out)
+
+
+def words(who, sheet, cells):
+    c = spec_of(who)
+    w, count = c["words"], len(cells)
     cols = c.get("grid", [5, 2])[0]
-    top = min(cols, count)
-    return FRAME.format(n=NUMBER[count], top=NUMBER[top], bottom=NUMBER[count - top], way="left" if c.get("mirror") else "right",
+    full, rest = count // cols, count % cols
+    if count <= cols:
+        rows = "in one row"
+    elif count <= 2 * cols:
+        rows = f"{NUMBER[cols]} in the top row and {NUMBER[count - cols]} in the bottom row"
+    else:
+        rows = f"in {NUMBER[full + (rest > 0)]} rows of {NUMBER[cols]}" + (f", only {NUMBER[rest]} in the last row" if rest else "")
+    motion = w["motion"][sheet] if sheet in w.get("motion", {}) else "show moments of fast movement. " + told(c, cells, cols)
+    return FRAME.format(n=NUMBER[count], rows=rows, way="left" if c.get("mirror") else "right",
                         rough=w.get("rough", "mannequin poses of one figure"), one=w.get("one", "mannequin"),
                         points=w.get("points", "the head, shoulders, hips, elbows, hands, knees and feet"),
-                        motion=w["motion"][sheet], looks=w["looks"], props=w["props"])
+                        motion=motion, looks=w["looks"], props=w["props"]).replace("..", ".")
 
 
 if __name__ == "__main__":
     who, sheet = sys.argv[1:3]
     lay = json.load(open(f"{HERE}/../../build/redraw/{who}/{sheet}.json"))
-    print(words(who, sheet, len(lay["cells"])))
+    print(words(who, sheet, lay["cells"]))

@@ -2,6 +2,7 @@ class_name Bot
 extends RefCounted
 ## Plays the room by itself, for recording and for checking that the whole loop works. Run with:  godot --path game -- --bot
 ## --bot=idle stands still, --bot=tour runs through the station and shows every move, --bot=blade shows every swing on the spot.
+## --bot=arms goes through everything she can do with the weapon she carries: the whole round, out of a run, in the air, from above, after a roll.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
 ## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached.
 ## --bot=duel walks up to one enemy after the other, waits for the blow and answers it with the cut straight through.
@@ -33,8 +34,8 @@ func fill(pad: Pad) -> void:
 	press_wait = maxi(press_wait - 1, 0)
 	if script_name == "idle":
 		return
-	if script_name == "tour" or script_name == "blade":
-		_play_list(pad, h, TOUR if script_name == "tour" else BLADE)
+	if script_name in LISTS:
+		_play_list(pad, h, LISTS[script_name])
 		return
 	if script_name == "run":
 		_travel(pad, h)
@@ -215,6 +216,12 @@ const BLADE := [
 	[1, "t", 40, "dodge"], [1, "t", 17, "strike"], [1, "t", 14, "strike"], [0, "t", 16, "strike"], [0, "t", 50, ""], [-1, "t", 60, "jump+"], [-1, "t", 14, "air"], [-1, "t", 13, "air"], [-1, "g", 0, ""], [0, "t", 40, ""],
 	[1, "t", 6, "jump+"], [1, "t", 20, "jump"], [1, "t", 20, "slam"], [0, "g", 0, ""], [0, "t", 60, ""],
 ]
+const ARMS := [
+	[0, "t", 12, "hold", 150], [0, "t", 215, ""], [1, "t", 46, "strike"], [0, "t", 80, ""], [-1, "t", 24, "jump+"], [-1, "t", 12, "air"], [-1, "g", 0, ""], [0, "t", 50, ""],
+	[1, "t", 6, "jump+"], [1, "t", 18, "jump"], [1, "t", 18, "slam"], [0, "g", 0, ""], [0, "t", 70, ""], [1, "t", 30, "dodge"], [1, "t", 17, "strike"], [0, "t", 80, ""], [-1, "t", 60, ""], [0, "t", 60, ""],
+]
+const LISTS := {"tour": TOUR, "blade": BLADE, "arms": ARMS}
+var hold_on := 0             ## ticks the strike button stays down
 var step := 0
 var step_t := 0
 var step_air := false
@@ -224,6 +231,9 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 	if jump_hold > 0:
 		jump_hold -= 1
 		pad.jump_held = true
+	if hold_on > 0:
+		hold_on -= 1
+		pad.attack_held = true
 	if step >= list.size():
 		return
 	var s: Array = list[step]
@@ -249,6 +259,9 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 			jump_hold = 8
 		"dodge": pad.dodge = true
 		"strike", "air": pad.attack = true
+		"hold":
+			pad.attack = true
+			hold_on = s[4]
 		"slam":
 			pad.y = 1.0
 			pad.attack = true
