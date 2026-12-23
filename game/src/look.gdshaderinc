@@ -56,6 +56,13 @@ vec3 sky(vec2 uv) {
 	return quiet(mix(heaven(uv.y), stark_sky, stark));
 }
 
+// A little air lies between the hero and what stands behind her, so whatever she can stand on comes forward.
+// z: towards the viewer, 0 where she runs
+uniform float air = 0.17;
+vec3 airy(vec3 c, float z) {
+	return mix(c, quiet(heaven(0.62)), air * smoothstep(-1.7, -5.2, z) * (1.0 - stark));
+}
+
 // A row of the palette as it is now
 vec4 now(int id) {
 	float y = (float(id) + 0.5) / float(textureSize(pal, 0).y);

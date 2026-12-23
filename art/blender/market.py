@@ -10,13 +10,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import ac, canopy, crate, door, gantry, lantern, laundry, neon, plant, poster, sag, shutter, stroke, window, windows, word
-from place_kit import Place, bend, circle, rect, rounded
+from place_kit import RIM, Place, bend, circle, rect, rounded
 
 S = Place("market", seed=59, palette="station")
 S.wide(64)
 S.mirror(-4, 68, -1, 14, deep=4.6)
 S.doors(0, 64, 3)
-S.dry(-2, 66, 11, -1.45, 12)
+S.dry(-2, 66, 11, -1.45, 12, leaks=26, edge=((-4, -1.78, 10.3), (68, -1.78, 10.3)))
 S.says["drops"] = 0                                                       # no rain falls on this floor
 WALL, TOP, ROOF = 4.6, 11.0, 7.4                                           # the shop fronts, the ceiling, how high the shops are
 BLOCKS = ((-9, 28.0), (35.6, 73))                                          # houses, with the alley between them
@@ -28,7 +28,7 @@ def street():
             p.slab([(x0, -1.5), (x1, -1.5), (x1, 5.0), (x0, 5.0)], 0, 0.82, top="asphalt")
         p.box(27.4, 36.2, 5.0, 44, -0.4, 0.0, "edge", top="asphalt", skip="f")
         for x0, x1 in ((-8, 17.4), (27.4, 47.4)):
-            p.chips(x0, x1, -0.075, -1.5, "edge")
+            p.chips(x0, x1, -RIM, -1.5, "edge")
         for x in range(-6, 48, 5):                                         # a worn line along the kerb
             if not 15 < x < 27 and not 44 < x:
                 p.poly([(x, 3.30, 0.005), (x + 2.6, 3.30, 0.005), (x + 2.6, 3.46, 0.005), (x, 3.46, 0.005)], "street_line")
@@ -40,7 +40,7 @@ def street():
         # the loading stage in front of the arcade, and the two steps up to the next door
         p.slab([(18, -1.5), (27, -1.5), (27, 5.0), (18, 5.0)], 2, 0.5); p.slab([(45, -1.35), (48.3, -1.35), (48.3, 4.0), (45, 4.0)], 1, 0.42); p.slab([(48, -1.5), (73, -1.5), (73, 5.0), (48, 5.0)], 3, 0.62)
         p.stripes(18.3, 21.4, 1.54, 1.88, -1.5, "hazard", 6, 0.4); p.stripes(48.25, 50.0, 2.42, 2.9, -1.5, "hazard", 3, 0.5)
-        p.chips(22, 26.6, 1.925, -1.5, "edge"); p.chips(51, 72, 2.925, -1.5, "edge")
+        p.chips(22, 26.6, 2 - RIM, -1.5, "edge"); p.chips(51, 72, 3 - RIM, -1.5, "edge")
         for x in (21, 24):
             p.wire([(x, -1.42, 2.004), (x, 4.9, 2.004)], 0.35)
         for x in range(51, 72, 4):
@@ -154,7 +154,7 @@ def repair_shop():
                 x += w + S.rng.uniform(0.08, 0.34)
         for x, k in ((6.2, 1.0), (7.0, 0.9), (10.9, 1.05)):
             limb(p, x, 5.6, 2.75, k, 0.16 if x < 10 else -0.16)
-        p.box(8.0, 9.7, 5.55, 6.4, 0.86, 0.96, "wood_lip"); p.box(8.1, 8.25, 5.6, 6.3, 0, 0.86, "wood"); p.box(9.45, 9.6, 5.6, 6.3, 0, 0.86, "wood")   # the bench, somebody half finished
+        p.box(8.0, 9.7, 5.55, 6.4, 0.86, 0.96, "wood_top"); p.box(8.1, 8.25, 5.6, 6.3, 0, 0.86, "wood"); p.box(9.45, 9.6, 5.6, 6.3, 0, 0.86, "wood")   # the bench, somebody half finished
         p.extrude([(8.45, 0.96), (9.1, 0.96), (9.2, 1.55), (9.06, 1.72), (8.5, 1.72), (8.36, 1.55)], "xz", 5.75, 6.15, "bone"); p.cyl((8.78, 5.95, 1.72), (8.78, 5.95, 1.86), 0.07, "frame", 10)
         head(p, 8.78, 5.95, 1.84, 0.95); p.mark(rounded(8.62, 8.94, 1.2, 1.48, 0.06, 3), 5.75, "stripe")
         head(p, 10.0, 6.0, 0.0, 1.1); head(p, 5.6, 5.9, 0.0, 1.0)
@@ -296,11 +296,11 @@ def cart():
     with S.part("cart", sun=0) as p:
         for x in (28.25, 31.6):
             p.box(x, x + 0.14, 0.75, 0.89, 0.5, 2.9, "wood"); p.box(x, x + 0.14, 1.75, 1.89, 0.5, 2.9, "wood")
-        p.box(28.2, 31.8, 0.85, 1.85, 0.42, 1.12, "wood"); p.box(28.05, 31.95, 0.62, 1.98, 1.12, 1.22, "wood_lip")
+        p.box(28.2, 31.8, 0.85, 1.85, 0.42, 1.12, "wood"); p.box(28.05, 31.95, 0.62, 1.98, 1.12, 1.22, "wood_top")
         for i in range(1, 6):
             p.wire([(28.2 + 0.6 * i, 0.845, 0.42), (28.2 + 0.6 * i, 0.845, 1.12)], 0.4)
         for x in (28.9, 31.1):                                             # wheels
-            p.cyl((x, 0.72, 0.42), (x, 0.84, 0.42), 0.42, "wood_dark", 24); p.cyl((x, 0.68, 0.42), (x, 0.72, 0.42), 0.09, "wood_lip", 12)
+            p.cyl((x, 0.72, 0.42), (x, 0.84, 0.42), 0.42, "wood_dark", 24); p.cyl((x, 0.68, 0.42), (x, 0.72, 0.42), 0.09, "wood_top", 12)
             p.wire([(x + 0.33 * math.cos(math.tau * i / 24), 0.71, 0.42 + 0.33 * math.sin(math.tau * i / 24)) for i in range(25)], 0.6)
             for i in range(4):
                 c, s_ = 0.33 * math.cos(math.pi * i / 4), 0.33 * math.sin(math.pi * i / 4)

@@ -11,21 +11,21 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import arrow, bench, gantry, number
-from place_kit import Place, arc, bend, circle, rect, rounded
+from place_kit import RIM, Place, arc, bend, circle, rect, rounded
 
 S = Place("station", seed=11)
 S.mirror(-6, 78, -1, 15)
 S.doors(None, 72, 6)
-S.dry(-99, 13.6, 14.6, -2.6, 5.4); S.dry(-99, 12.6, 7.2, 4.4, 11.6)          # the great roof, the waiting room
+S.dry(-99, 13.6, 14.6, -2.6, 5.4, edge=((-4, -2.64, 8.2), (3.3, -2.64, 8.2))); S.dry(-99, 12.6, 7.2, 4.4, 11.6)          # the great roof, the waiting room
 S.dry(33, 39, 4, -0.85, 2.9)                                                 # the shelter
-S.dry(43.5, 59.3, 14, -1.4, 8); S.dry(50.6, 69.7, 14, -2.6, 6.4)             # the laboratory, the terrace
+S.dry(43.5, 59.3, 14, -1.4, 8); S.dry(50.6, 69.7, 14, -2.6, 6.4, edge=((61, -2.64, 14.05), (69.7, -2.64, 14.05)))             # the laboratory, the terrace
 
 
 # ================================================================== ground
 def platforms():
     with S.part("platform", floor=1) as p:
         p.slab([(-9, -1.5), (41.2, -1.5), (41.2, 4.6), (-9, 4.6)], 0, 0.82)
-        p.chips(-8, 40.4, -0.075, -1.5, "edge")
+        p.chips(-8, 40.4, -RIM, -1.5, "edge")
         for y, a, b in ((0.95, -9, 41), (2.5, -9, 41)):                 # joints between the paving slabs
             p.wire([(a, y, 0.004), (b, y, 0.004)], 0.45)
         for x in range(-6, 41, 5):
@@ -204,9 +204,9 @@ def first_steps():
         for i, w in enumerate((0.72, 0.5)):
             p.mark(rect(16.42, 16.42 + w, 3.1 - 0.17 * i, 3.18 - 0.17 * i), 0.25, "sign_ink")
     with S.part("block", floor=1) as p:
-        p.slab([(22.34, -1.05), (30, -1.05), (30, 4.6), (22, 4.6), (22, -0.7)], 2, 0.56, bevel=0.07)
+        p.slab([(22.34, -1.05), (30, -1.05), (30, 4.6), (22, 4.6), (22, -0.7)], 2, 0.56)
         p.stripes(22.62, 23.62, 1.50, 1.90, -1.05, "hazard", 2, 0.5)
-        p.chips(24.0, 29.9, 1.93, -1.05, "edge", deep=0.36)
+        p.chips(24.0, 29.9, 2 - RIM, -1.05, "edge", deep=0.36)
         for x in (24.9, 27.5):
             p.wire([(x, -1.0, 2.004), (x, 4.4, 2.004)], 0.35)
         p.wire([(22.1, 1.2, 2.004), (29.9, 1.2, 2.004)], 0.4)
@@ -232,7 +232,7 @@ def first_steps():
 def shelter():
     """A little glass waiting shelter. Its roof is the next step up."""
     with S.part("shelter roof", floor=2) as p:
-        p.slab([(33, -0.85), (39, -0.85), (39, 2.9), (33, 2.9)], 4, 0.30, top="roof", side="fascia", lip="deck_lip", bevel=0.06, foot="ceil")
+        p.slab([(33, -0.85), (39, -0.85), (39, 2.9), (33, 2.9)], 4, 0.30, top="roof", side="fascia", lip="deck_lip", foot="ceil")
         for x in (34.5, 36.0, 37.5):
             p.wire([(x, -0.855, 3.7), (x, -0.855, 3.94)], 0.5)
         for x in (33.9, 36.5):
@@ -270,7 +270,7 @@ def shelter():
         p.wire([(x0 + 0.1, y0 - 0.01, 1.1), (x1 - 0.1, y0 - 0.01, 1.1)], 0.6)
     with S.part("bin") as p:
         p.cyl((39.75, 1.9, 0), (39.75, 1.9, 0.92), 0.27, "deck", 16)
-        p.cyl((39.75, 1.9, 0.92), (39.75, 1.9, 1.04), 0.31, "deck_lip", 16)
+        p.cyl((39.75, 1.9, 0.92), (39.75, 1.9, 1.04), 0.31, "coping", 16)
 
 
 def catenary():
@@ -301,7 +301,7 @@ def lab():
     X0, X1, Z0, Z1, Y = 44.0, 58.0, 3.0, 12.0, 3.4
     with S.part("lab step", floor=1) as p:
         p.slab([(41, -1.5), (44.4, -1.5), (44.4, 4.6), (41, 4.6)], 1, 0.62)
-        p.chips(41.2, 44, 0.925, -1.5, "edge", deep=0.4)
+        p.chips(41.2, 44, 1 - RIM, -1.5, "edge", deep=0.4)
         p.stripes(41.25, 42.0, 0.46, 0.84, -1.5, "hazard", 2, 0.5)
     with S.part("below the lab") as p:
         p.box(41.25, 44.4, -1.05, 4, -7, 0.38, "under")
@@ -313,7 +313,7 @@ def lab():
         p.tube(bend([(48.9, -1.12, -7), (48.9, -1.12, 1.6), (50.4, -1.12, 1.6), (50.4, -1.12, 2.3)], 0.3), 0.12, "pipe", 8)
     with S.part("lab floor", floor=1) as p:
         p.slab([(44, -1.3), (56.2, -1.3), (56.2, Y), (44, Y)], 3, 0.72, top="lab_floor", side="lab_edge", lip="lab_lip")
-        p.chips(44.3, 56, 2.925, -1.3, "lab_edge", deep=0.5)
+        p.chips(44.3, 56, 3 - RIM, -1.3, "lab_edge", deep=0.5)
         for y in (-0.35, 0.65, 1.7, 2.7):
             p.wire([(44, y, 3.004), (56, y, 3.004)], 0.4)
         for i in range(9):
@@ -447,7 +447,7 @@ def terrace():
     with S.part("terrace", floor=1) as p:
         p.slab([(58.3, -1.5), (84, -1.5), (84, 5.4), (58, 5.4), (58, -1.2)], 6, 0.82)
         p.stripes(58.55, 60.0, 5.32, 5.86, -1.5, "hazard", 3, 0.5)
-        p.chips(60.4, 83, 5.925, -1.5, "edge")
+        p.chips(60.4, 83, 6 - RIM, -1.5, "edge")
         for y, a, b in ((0.95, 58, 84), (2.5, 58, 84)):
             p.wire([(a, y, 6.004), (b, y, 6.004)], 0.45)
         for x in range(60, 84, 5):
@@ -508,7 +508,7 @@ def maple():
     """The one red thing that grows here."""
     r = S.rng
     with S.part("maple trunk") as p:
-        p.box(58.75, 60.35, 2.7, 4.2, 6, 6.55, "edge"); p.box(58.66, 60.44, 2.62, 4.28, 6.42, 6.62, "lip", bottom="edge")
+        p.box(58.75, 60.35, 2.7, 4.2, 6, 6.55, "edge"); p.box(58.66, 60.44, 2.62, 4.28, 6.42, 6.62, "coping", bottom="edge")
         p.tube(bend([(59.5, 3.4, 6.5), (59.62, 3.4, 7.7), (59.2, 3.4, 8.7), (59.45, 3.4, 9.8)], 0.7), 0.13, "trunk", 10, r2=0.07)
         for q in ([(59.3, 3.4, 8.5), (58.6, 3.3, 9.2), (58.0, 3.2, 10.0)], [(59.35, 3.4, 9.0), (60.1, 3.4, 9.5), (60.7, 3.5, 10.3)], [(59.3, 3.4, 8.9), (59.0, 3.4, 9.9), (59.1, 3.4, 10.8)]):
             p.tube(q, 0.065, "trunk", 7, r2=0.03)

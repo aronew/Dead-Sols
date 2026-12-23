@@ -13,6 +13,8 @@ import sys
 import zlib
 from concurrent.futures import ProcessPoolExecutor
 
+import random
+
 import cv2
 import mapbox_earcut
 import numpy as np
@@ -151,6 +153,86 @@ def surface(k):
     return out
 
 
+def flat(r):
+    """A level surface as a polygon in x and y, with its height."""
+    o, B = r["n"] * r["d"], r["B"]
+    return shapely.transform(r["poly"], lambda p: (o + p @ B.T)[:, :2]), r["d"] * r["n"][2]
+
+
+def sheltered(height, roofs, r):
+    """What the roofs above this height keep dry, with a wavering edge."""
+    out = []
+    for x0, x1, top, y0, y1, leaks in roofs:
+        if leaks or not height + 0.5 < top < height + 16:
+            continue
+        wave = lambda: r.uniform(-0.13, 0.13)
+        x0, x1 = max(x0, -20), min(x1, 120)
+        n = max(2, int((x1 - x0) / 0.35))
+        front = [(x0 + (x1 - x0) * i / n, y0 + 0.2 + wave()) for i in range(n + 1)]
+        right = [(x1 - 0.1 + wave(), y0 + 0.2 + (y1 - y0) * i / 12) for i in range(1, 12)]
+        left = [(x0 + 0.1 + wave(), y1 - (y1 - y0 - 0.2) * i / 12) for i in range(1, 12)]
+        out.append(Polygon(front + right + [(x1, y1), (x0, y1)] + left).buffer(0))
+    return shapely.union_all(np.array(out)) if out else Polygon()
+
+
+def running_water(floors, corners, roofs, edges, wide, r):
+    """Where water runs off an edge, and where the rain hits the ground. Every one is a small upright sheet the game draws on
+    (runs.gdshader): what it is (0 drops that fall one by one, 1 a thin string, 2 the rain on the floor, 3 where such a drop lands,
+    4 where a string lands), a point, how far it falls, when, and which."""
+    out = []
+
+    def ground(x, y, z):
+        here = shapely.Point(x, y)
+        return max((h for g, h, _, _ in floors if h < z - 0.4 and g.contains(here)), default=None)
+
+    def fall(kind, x, y, z, over=None):
+        g = ground(x, y + 0.16, z)
+        long = z - g if g is not None else 7.0
+        when, which = r.random(), r.random()
+        out.append((kind, x, y, z, long, when, which))
+        if g is not None:
+            out.append((3 if kind == 0 else 4, x, y, g, long, when, which))
+
+    def edge(a, b, top, low, near, strings):
+        """Along the line from a to b in x and y."""
+        a, b = np.array(a, float), np.array(b, float)
+        long = np.hypot(*(b - a))
+        t = r.uniform(0.05, near)
+        while t < long - 0.05:
+            x, y = a + (b - a) * t / long
+            if r.random() < strings:
+                fall(1, x, y, top)
+            else:
+                fall(0, x, y, low)
+            t += r.uniform(0.45, 1.55) * near
+    for g, h, o, wet in floors:
+        if not wet:
+            continue
+        open_ = g.difference(sheltered(h, [[*q[:5], 0] for q in roofs], r))
+        for p in polys(open_):
+            ring = np.array(shapely.geometry.polygon.orient(p).exterior.coords)
+            for a, b in zip(ring, ring[1:]):
+                if b[0] - a[0] > 0.4 and abs(b[1] - a[1]) < 0.02 and a[1] < 0.0:            # an edge that faces the viewer
+                    c = corners[o]
+                    c = c[(c[:, 0] > a[0] - 0.3) & (c[:, 0] < b[0] + 0.3) & (c[:, 2] > h - 1.3) & (c[:, 2] < h + 0.02)]
+                    if len(c):
+                        y = c[:, 1].min()
+                        edge((a[0], y - 0.03), (b[0], y - 0.03), h - 0.02, c[c[:, 1] < y + 0.06, 2].min(), 1.15 if ground(a[0] + 0.2, y + 0.16, h) is not None else 2.3, 0.13)
+            # the rain on the floor: a third of it along the front edge, where it shows best
+            x0, y0, x1, y1 = p.bounds
+            y1 = min(y1, 3.2)
+            for _ in range(round((x1 - x0) * max(y1 - y0, 0) * 0.62)):
+                x, y = r.uniform(x0, x1), y0 + 0.02 if r.random() < 0.34 else r.uniform(y0, y1)
+                if -4 < x < wide + 4 and p.contains(shapely.Point(x, max(y, y0 + 0.03))):
+                    out.append((2, x, y, h, 0.0, r.random(), r.random()))
+    for a, b in edges:
+        edge(a[:2], b[:2], a[2], a[2], 0.72, 0.26)
+    for x0, x1, top, y0, y1, leaks in roofs:
+        for _ in range(leaks):
+            fall(0, r.uniform(max(x0, -4), min(x1, wide + 4)), r.uniform(-1.1, 2.6), top - 0.8)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
@@ -171,6 +253,9 @@ def main():
         V = turn_round(V, owner, L, S, obs, says)
     pal = json.load(open(f"game/art/{says['palette']}/palette.json"))
     rows = list(pal["colours"]) + list(info["extra"])
+    r_ = random.Random(into)
+    # boards, stone and steel are wet where somebody walks on them, but not on tables or window sills, and not under a roof
+    soaks = set(pal.get("soaks", [])) if "mirror" in says else set()
     painted = set(pal.get("painted_on", []))           # stains, stripes: patches without an outline
     unlit = set(pal.get("lights", []))
 
@@ -207,8 +292,15 @@ def main():
         if not obs[owner[i]]["draw"] or not here[owner[i]]:
             continue
         light = names[mat[i]] in unlit
-        surfaces.append(dict(n=n, d=d, B=B, poly=g, ob=dict(obs[owner[i]], sun=0 if light else obs[owner[i]]["sun"]), smooth=bool(smooth[i]), owner=int(owner[i]),
-                             mat=rows.index(names[mat[i]]), light=light))
+        one = dict(n=n, d=d, B=B, poly=g, ob=dict(obs[owner[i]], sun=0 if light else obs[owner[i]]["sun"]), smooth=bool(smooth[i]), owner=int(owner[i]),
+                   mat=rows.index(names[mat[i]]), light=light, soaked=False)
+        if n[2] > 0.99 and obs[owner[i]]["floor"] and names[mat[i]] in soaks:
+            dry = shapely.transform(sheltered(d, says["roofs"], r_), lambda p: np.c_[p, np.full(len(p), d)] @ B)
+            for part, soaked in ((g.difference(dry), True), (g.intersection(dry), False)):
+                if part.area > 0.01:
+                    surfaces.append(dict(one, poly=part, soaked=soaked))
+            continue
+        surfaces.append(one)
     cast = [i for i in np.nonzero(good)[0] if here[owner[i]] and obs[owner[i]]["cast"] and obs[owner[i]]["sun"] and N[i] @ SUN < -0.01 and names[mat[i]] not in painted]
     casters = [loops[i] for i in cast]
     shapes = np.array([Polygon(p @ VIEW2) for p in casters], dtype=object) if casters else []
@@ -237,9 +329,9 @@ def main():
             o = r["owner"]
             if o in hub:
                 pts = pts - hub[o]
-            P, A = fills[wheel[o] if o in hub else "sky" if r["mat"] in sky else "wet" if r["mat"] in wet and r["n"][2] > 0.99 else "solid"]
+            P, A = fills[wheel[o] if o in hub else "sky" if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > 0.99 else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
-            A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near)), (tri.size, 1)))
+            A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + 4 * r["soaked"])), (tri.size, 1)))
     # ---- lines. Those in front of the hero are kept apart, they are drawn after the characters.
     E, EF, EW, EO = z["E"], z["EF"], z["EW"], z["EO"]
     first = {o: rows.index(names[mat[np.nonzero(owner == o)[0][0]]]) for o in np.unique(owner)}
@@ -306,6 +398,19 @@ def main():
             put(f"{layer}_c0", np.c_[other, side])
             put(f"{layer}_c1", np.c_[np.repeat(n1, 4, 0), np.repeat(weight, 4)])
             put(f"{layer}_c2", np.c_[np.repeat(n2, 4, 0), np.repeat(kind, 4)])
+    # ---- running water, in front of the hero and behind
+    if "mirror" in says and says.get("drops", 1) + sum(q[5] for q in says["roofs"]):
+        floors = [(*flat(r), r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and r["n"][2] > 0.99]
+        corners = {o: np.concatenate([loops[i] for i in np.nonzero(owner == o)[0]]) for o in {f[2] for f in floors}}
+        runs = running_water(floors, corners, says["roofs"], says["edges"], says.get("wide", 72), r_)
+        for layer, some in (("runs_back", [q for q in runs if q[2] >= 0]), ("runs_front", [q for q in runs if q[2] < 0])):
+            if some:
+                q = np.float32(some)
+                m = len(q)
+                put(f"{layer}_pos", np.repeat(np.stack([q[:, 1], q[:, 3], -q[:, 2]], 1), 4, 0))
+                put(f"{layer}_uv", np.tile(np.float32(((-1, 0), (1, 0), (-1, 1), (1, 1))), (m, 1)))
+                put(f"{layer}_c0", np.repeat(q[:, (0, 4, 5, 6)], 4, 0))
+        print(f"{len(runs)} places where water runs or lands")
     raw = b"".join(body)
     h = json.dumps(head).encode()
     out = f"game/art/{into}/place.bin"
@@ -337,6 +442,7 @@ def turn_round(V, owner, L, S, obs, says):
         if ob["turn"]:
             ob["turn"] = [wide - ob["turn"][0], *ob["turn"][1:3], -ob["turn"][3]]
     says["roofs"] = [[wide - r[1], wide - r[0], *r[2:]] for r in says["roofs"]]
+    says["edges"] = [[[wide - q[0], *q[1:]] for q in e] for e in says["edges"]]
     if "mirror" in says:
         m = says["mirror"]
         says["mirror"] = [wide - m[1], wide - m[0], *m[2:]]

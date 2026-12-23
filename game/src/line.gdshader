@@ -8,6 +8,7 @@ varying flat vec2 k;
 varying float across;
 varying float wide;
 varying float ink;
+varying float deep;                 // how far before the hero it is, in cells; below 0 behind her
 
 void vertex() {
 	vec3 a = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -27,6 +28,7 @@ void vertex() {
 			w *= 0.68;
 		}
 	}
+	deep = a.z + 16.0;
 	// a touch nearer than the faces it belongs to
 	float pull = 1.0 - 0.0075;
 	vec4 p = PROJECTION_MATRIX * vec4(a * pull, 1.0);
@@ -56,6 +58,6 @@ void fragment() {
 	if (elsewhere(SCREEN_UV)) {
 		discard;
 	}
-	ALBEDO = mix(tone(int(k.x + 0.5)), sky(SCREEN_UV), k.y);
+	ALBEDO = mix(airy(tone(int(k.x + 0.5)), deep), sky(SCREEN_UV), k.y);
 	ALPHA = clamp(wide + 0.5 - abs(across), 0.0, 1.0) * ink;
 }

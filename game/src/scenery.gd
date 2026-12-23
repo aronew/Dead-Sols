@@ -8,7 +8,7 @@ const FAR := 16.0                   ## from the camera to that sheet, in cells
 const FACE := 1.5                   ## how far the front of the walls between two rooms stands before the hero
 const ZERO := 17.0                  ## the row of the level that is height 0 in here
 ## The sheets of rain: how far behind the hero, drawing order, cells between strokes, their length, their width in pixels, how strong
-const RAIN := [[34.0, 1, 2.1, 2.5, 1.0, 0.40], [11.0, 2, 1.7, 2.1, 1.1, 0.50], [-0.9, 14, 2.3, 1.7, 1.3, 0.62], [-6.5, 24, 2.6, 1.5, 1.7, 0.70]]
+const RAIN := [[34.0, 1, 1.9, 2.5, 1.0, 0.46], [11.0, 2, 1.5, 2.1, 1.2, 0.60], [-0.9, 14, 1.9, 1.8, 1.4, 0.76], [-6.5, 24, 2.1, 1.7, 1.9, 0.82]]
 const ROOFS := 8
 const CITY := 350.0                 ## the far city repeats after so many cells
 

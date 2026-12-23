@@ -11,18 +11,18 @@ uniform float clock = 0.0;
 uniform float drops = 1.0;                  // 0 under a roof: no rain falls on it
 uniform int river = -1;                     // the row of the palette that is water at every hour
 uniform vec4 steps[8];                      // rings where something stepped or fell: x, depth, height, age in seconds
-varying flat vec2 k;
+varying flat vec2 k;                        // row of the palette. 1: boards, stone or steel. Puddles lie on them, the rest only shines
 varying vec3 at;
 varying flat vec3 eye;                      // the camera, seen from this place
 varying flat vec3 origin;                   // where this place is in the level
 
 void vertex() {
-	k = UV;
+	k = vec2(UV.x, UV.y > 3.5 ? 1.0 : 0.0);
 	at = VERTEX;
 	origin = MODEL_MATRIX[3].xyz;
 	eye = CAMERA_POSITION_WORLD - origin;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
-	if (UV.y > 1.5) {
+	if (mod(UV.y, 4.0) > 1.5) {
 		vec4 p = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX.xy, -0.02, 1.0);
 		POSITION.z = p.z / p.w * POSITION.w;
 	}
@@ -39,6 +39,11 @@ vec4 behind(vec2 q) {
 	return vec4(c, 1.0);
 }
 
+// Where water gathers on boards and stone: 0 to 1
+float hollow(vec2 q, float height) {
+	return 0.80 * soft(vec2(q.x * 0.27 + height * 2.7, q.y * 0.72 + height)) + 0.20 * soft(vec2(q.x * 0.9 + 5.0, q.y * 2.1 + height * 3.1));
+}
+
 void fragment() {
 	if (elsewhere(SCREEN_UV)) {
 		discard;
@@ -47,6 +52,15 @@ void fragment() {
 	bool flows = int(k.x + 0.5) >> 2 == river;
 	float damp = flows ? 1.0 : wet;
 	vec3 base = tone(int(k.x + 0.5));
+	float pool = 1.0, rim = 0.0;
+	if (k.y > 0.5) {
+		float n = hollow(at.xz, at.y);
+		float level = mix(0.64, 0.50, smoothstep(0.62, 1.0, wet));
+		float e = max(fwidth(n), 0.002);
+		pool = smoothstep(level - 0.6 * e, level + 0.6 * e, n);
+		rim = pool * (1.0 - smoothstep(level - 0.5 * e, level + 0.5 * e, hollow(at.xz + vec2(0.0, 0.045), at.y)));      // its near edge catches the light
+		base *= mix(vec3(1.0), mix(vec3(0.80, 0.84, 0.88), vec3(0.72, 0.77, 0.82), pool), wet);      // wet boards are dark
+	}
 	float gone = eye.z - at.z;
 	float reach = (at.z - back) / gone;                          // how far the mirrored ray still has to go to the wall
 	// strokes: thin near the wall, thick near the viewer
@@ -61,6 +75,7 @@ void fragment() {
 	float fade = smoothstep(-0.2, 2.6, at.z - back) * 0.25;
 	float amount = (bright > under ? 0.80 : 0.52) - fade;
 	amount *= r2 < 0.12 ? 0.35 : 1.0;                            // a stroke left dry
+	amount *= mix(0.30, 1.0, pool);
 	vec3 c = mix(base, m.rgb, amount * (flows ? 0.8 : wet));
 	// the characters, seen upside down in the strip in front of them
 	if (at.z > 0.0) {
@@ -68,7 +83,7 @@ void fragment() {
 		vec2 s = vec2(at.x + (at.x - eye.x) * at.z / gone + shift * 0.35, at.y + up);
 		vec2 uv = vec2((s.x - eye.x) / view.x + 0.5, 0.5 - (s.y - eye.y) / view.y);
 		vec4 who = textureLod(stage, uv, 0.0);
-		c = mix(c, pow(who.rgb / max(who.a, 0.001), vec3(2.2)) * 0.62, who.a * 0.62 * damp);
+		c = mix(c, pow(who.rgb / max(who.a, 0.001), vec3(2.2)) * 0.62, who.a * 0.62 * damp * mix(0.35, 1.0, pool));
 	}
 	if (!flows) {
 		vec3 spot = vec3(at.x, at.y, at.z) + origin;
@@ -80,8 +95,9 @@ void fragment() {
 	float lie = fract(g.x);
 	float stroke = fract(at.z * 7.0 + 0.8 * soft(vec2(at.x * 0.25, at.z * 3.0)));
 	if (here > 0.80 && lie > here - 0.72 && lie < here - 0.72 + 0.55 * r2 + 0.15 && stroke > 0.35 && stroke < 0.62) {
-		c = mix(c, sky(vec2(0.0, 0.0)), 0.55 * damp);
+		c = mix(c, sky(vec2(0.0, 0.0)), 0.55 * damp * mix(0.5, 1.0, pool));
 	}
+	c = mix(c, sky(vec2(0.0, 0.0)), 0.45 * rim * damp);
 	// rings of the rain: few, wide, thin
 	vec2 cell = vec2(2.9, 1.5);
 	vec2 p = at.xz / cell + vec2(0.31, 0.17) + vec2(0.0, floor(at.x / cell.x) * 0.37);
@@ -90,7 +106,7 @@ void fragment() {
 	float beat = clock * (0.42 + 0.25 * h) + h * 7.0;
 	float t = fract(beat);
 	float turn = floor(beat);
-	if (hash(id + turn * 3.1) < 0.42 * day_air.x * drops) {
+	if (hash(id + turn * 3.1) < 0.42 * day_air.x * drops * pool) {
 		vec2 o = (fract(p) - 0.5 - (vec2(hash(id + 5.0 + turn), hash(id + 9.0 + turn)) - 0.5) * vec2(0.6, 0.35)) * cell;
 		float d = length(o);
 		float rr = 0.10 + 0.42 * (1.0 - (1.0 - t) * (1.0 - t));
@@ -110,5 +126,5 @@ void fragment() {
 			c = mix(c, sky(vec2(0.0, 0.0)), on * (1.0 - age / 0.75) * damp);
 		}
 	}
-	ALBEDO = c;
+	ALBEDO = airy(c, at.z);
 }

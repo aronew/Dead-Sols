@@ -10,13 +10,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import ac, arcade, boards, crate, door, eave, far_house, fence, flag, lantern, laundry, mist, plant, poster, sag, tank, window
-from place_kit import Place, bend, circle, rect, rounded
+from place_kit import RIM, Place, bend, circle, rect, rounded
 
 S = Place("roofs", seed=33, palette="station")
 S.wide(84)
 S.mirror(-4, 88, -7, 9, deep=4.6)
 S.doors(0, 84, 2)
-S.dry(2.8, 14.6, 6.2, -2.4, 5.6)
+S.dry(2.8, 14.6, 6.2, -2.4, 5.6, edge=((14.68, -2.3, 6.8), (14.68, 5.4, 6.8)))
 LOW = -6                                                                 # the floor of the arcade
 DECKS = ((18, 27, 2), (35, 45, 3), (54, 64, 1))                            # from x, to x, height
 
@@ -57,7 +57,7 @@ def pillars(name, xs, z, y=1.75):
 def arcade_below():
     with S.part("low floor", floor=1) as p:
         p.slab([(12.6, -1.5), (69.4, -1.5), (69.4, 5.4), (12.6, 5.4)], LOW, 0.74)
-        p.chips(13.4, 69, LOW - 0.075, -1.5, "edge")
+        p.chips(13.4, 69, LOW - RIM, -1.5, "edge")
         for y in (0.95, 2.6):
             p.wire([(13, y, LOW + 0.004), (69, y, LOW + 0.004)], 0.45)
         for x in range(14, 69, 3):
@@ -132,7 +132,7 @@ def start():
                 p.box(x, x + w, 6.25, 6.45, z + 0.08, z + 0.08 + h, S.rng.choice(("vend_a", "vend_b", "stripe", "warm_glare", "warm_dark")), skip="kb")
                 x += w + S.rng.uniform(0.08, 0.4)
     with S.part("counter") as p:
-        p.box(3.3, 6.7, 2.5, 3.5, 0, 1.0, "wood"); p.box(3.15, 6.85, 2.35, 3.6, 1.0, 1.12, "wood_lip")
+        p.box(3.3, 6.7, 2.5, 3.5, 0, 1.0, "wood"); p.box(3.15, 6.85, 2.35, 3.6, 1.0, 1.12, "wood_top")
         for x in (4.4, 5.6):
             p.wire([(x, 2.494, 0), (x, 2.494, 1.0)], 0.5)
         crate(p, 5.6, 2.7, 1.12, 0.6, 0.4, 0.5, "cloth_c"); p.lathe(4.1, 2.9, [(0.13, 1.12), (0.2, 1.3), (0.1, 1.5), (0.12, 1.56)], "pot", 14)
@@ -155,13 +155,14 @@ def middle():
             x = 19.6 + 0.65 * i
             p.wire([(x, -0.906, 5.4), (x, -0.906, 5.98)], 0.5)
         p.wire([(19.4, -0.906, 5.66), (25.6, -0.906, 5.66)], 0.5)
+        p.box(19.94, 25.06, -0.96, 3.42, 6 - RIM, 6.01, "wood_lip", top="tile_edge")
     with S.part("tea house") as p:
         for x in (20.4, 24.3):
             p.box(x, x + 0.3, 2.6, 2.9, 2, 5.36, "wood")
             for s in (-1, 1):
                 p.extrude([(x + 0.15 + s * 0.15, 4.2), (x + 0.15 + s * 0.15, 4.5), (x + 0.15 + s * 0.8, 5.36), (x + 0.15 + s * 1.05, 5.36)], "xz", 2.66, 2.86, "wood")
         p.box(20.0, 25.0, 2.7, 2.86, 4.9, 5.1, "wood")
-        p.box(21.3, 23.7, 2.0, 2.7, 2, 2.72, "wood"); p.box(21.15, 23.85, 1.9, 2.8, 2.72, 2.84, "wood_lip")
+        p.box(21.3, 23.7, 2.0, 2.7, 2, 2.72, "wood"); p.box(21.15, 23.85, 1.9, 2.8, 2.72, 2.84, "wood_top")
         p.lathe(22.0, 2.3, [(0.12, 2.84), (0.2, 2.98), (0.16, 3.14), (0.05, 3.18)], "vend_b", 14); p.lathe(22.7, 2.3, [(0.05, 2.84), (0.09, 2.96)], "cloth", 10); p.lathe(23.1, 2.4, [(0.05, 2.84), (0.09, 2.96)], "cloth", 10)
         fence(p, 18.3, 26.7, 5.9, 2, 1.05, 2.1)
     with S.part("tea house lanterns", sun=0) as p:
@@ -192,7 +193,7 @@ def middle():
     # the fourth deck: somebody lives here
     with S.part("small house") as p:
         p.box(55, 63, 3.6, 8.5, 1, 6.2, "plaster"); p.box(54.9, 63.1, 3.48, 8.6, 1, 1.4, "stone")
-        door(p, 60.6, 1, 3.6, 1.2, 2.5, "wood"); window(p, 56.2, 2.5, 2.4, 1.7, 3.6, "pane_lit", "wood", bars=(3, 2), sill="wood_lip")
+        door(p, 60.6, 1, 3.6, 1.2, 2.5, "wood"); window(p, 56.2, 2.5, 2.4, 1.7, 3.6, "pane_lit", "wood", bars=(3, 2), sill="wood_top")
         p.mark(p.blot(59.5, 4.9, 0.6, 0.7, 18), 3.6, "plaster_flake"); p.drip(62.6, 6.0, 3.6, 1.2, "plaster_drip"); p.drip(55.5, 6.0, 3.6, 0.8, "plaster_drip")
     with S.part("small roof") as p:
         p.extrude([(2.7, 5.95), (2.7, 6.2), (6.0, 8.6), (9.3, 6.2), (9.3, 5.95)], "yz", 54.4, 63.6, "tile", side="tile", sides=["tile_edge", "tile", "tile", "tile_edge", "wood_dark"])
@@ -206,6 +207,7 @@ def middle():
         p.extrude([(56, 5), (62, 5), (62.5, 4.55), (55.5, 4.55)], "xz", -0.85, 1.5, "tile", side="tile", sides=["tile", "tile_edge", "wood_dark", "tile_edge"])
         for i in range(1, 11):
             p.wire([(55.75 + 0.6 * i, -0.856, 4.6), (55.75 + 0.6 * i, -0.856, 4.98)], 0.5)
+        p.box(55.94, 62.06, -0.91, 1.52, 5 - RIM, 5.01, "wood_lip", top="tile_edge")
     with S.part("porch posts") as p:
         for x in (56.3, 61.5):
             p.box(x, x + 0.2, 1.2, 1.4, 1, 4.55, "wood"); p.box(x + 0.02, x + 0.18, 1.4, 3.6, 4.35, 4.55, "wood")
@@ -220,7 +222,7 @@ def steps():
     boards(S, "step four", 65, 68, -3, LOW, (66.5,))
     with S.part("masts of the steps") as p:
         for x, z0, z1 in ((30.5, -3, 7.4), (49.5, -3, 8.6)):
-            p.box(x - 0.13, x + 0.13, 1.24, 1.5, z0, z1, "wood"); p.box(x - 0.2, x + 0.2, 1.17, 1.57, z1, z1 + 0.12, "wood_lip")
+            p.box(x - 0.13, x + 0.13, 1.24, 1.5, z0, z1, "wood"); p.box(x - 0.2, x + 0.2, 1.17, 1.57, z1, z1 + 0.12, "wood_top")
         p.box(48.6, 50.8, 1.3, 1.44, 8.0, 8.16, "wood")
     with S.part("banner in the gap") as p:
         flag(p, 49.68, 7.9, 1.0, 3.4, 1.32)

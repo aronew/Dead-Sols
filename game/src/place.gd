@@ -13,6 +13,7 @@ var step_next := 0
 var wheels: Array = []                  ## parts that turn: [node, radians a second]
 var walls: ShaderMaterial               ## of everything that stands still
 var falls: ShaderMaterial               ## of its falling water, if it has any
+var runs: Array[ShaderMaterial] = []    ## of the water that runs off its edges, and of the rain where it lands
 var town := true                        ## whether the far city stands behind it
 var strip := Vector2(-9, 9)             ## the part of the picture that is its own, 0 left to 1 right
 
@@ -53,6 +54,8 @@ func open(what: String) -> void:
 		_fill(part, "wet", wet)
 	_ink(part, "back", 0)
 	_ink(part, "front", 20)
+	_water(part, "runs_back", 4)
+	_water(part, "runs_front", 15)
 	for t: Array in head.get("turns", []):
 		var hub := Node3D.new()
 		hub.position = Vector3(t[0], t[2], -t[1])
@@ -122,7 +125,30 @@ func _ink(part: Dictionary, kind: String, order: int, hub: Node3D = self) -> voi
 	a[Mesh.ARRAY_TEX_UV] = (part[kind + "_uv"] as PackedByteArray).to_vector2_array()
 	for i in 3:
 		a[Mesh.ARRAY_CUSTOM0 + i] = (part["%s_c%d" % [kind, i]] as PackedByteArray).to_float32_array()
-	var n: int = a[Mesh.ARRAY_VERTEX].size() / 4
+	a[Mesh.ARRAY_INDEX] = _squares(a[Mesh.ARRAY_VERTEX].size() / 4)
+	var rgba := Mesh.ARRAY_CUSTOM_RGBA_FLOAT
+	var m := _look("line.gdshader")
+	m.render_priority = order
+	_mesh(a, (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT), m, hub)
+
+
+func _water(part: Dictionary, kind: String, order: int) -> void:
+	if not part.has(kind + "_pos"):
+		return
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = (part[kind + "_pos"] as PackedByteArray).to_vector3_array()
+	a[Mesh.ARRAY_TEX_UV] = (part[kind + "_uv"] as PackedByteArray).to_vector2_array()
+	a[Mesh.ARRAY_CUSTOM0] = (part[kind + "_c0"] as PackedByteArray).to_float32_array()
+	a[Mesh.ARRAY_INDEX] = _squares(a[Mesh.ARRAY_VERTEX].size() / 4)
+	var m := _look("runs.gdshader")
+	m.render_priority = order
+	runs.append(m)
+	_mesh(a, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT, m, self)
+
+
+## Two triangles for every four points.
+func _squares(n: int) -> PackedInt32Array:
 	var idx := PackedInt32Array()
 	idx.resize(n * 6)
 	for i in n:
@@ -130,11 +156,7 @@ func _ink(part: Dictionary, kind: String, order: int, hub: Node3D = self) -> voi
 		var w := i * 6
 		idx[w] = v; idx[w + 1] = v + 1; idx[w + 2] = v + 2
 		idx[w + 3] = v + 1; idx[w + 4] = v + 3; idx[w + 5] = v + 2
-	a[Mesh.ARRAY_INDEX] = idx
-	var rgba := Mesh.ARRAY_CUSTOM_RGBA_FLOAT
-	var m := _look("line.gdshader")
-	m.render_priority = order
-	_mesh(a, (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT), m, hub)
+	return idx
 
 
 func _mesh(a: Array, format: int, m: ShaderMaterial, hub: Node3D) -> void:
@@ -190,5 +212,7 @@ func look(delta: float, clock: float) -> void:
 		w[0].rotation.z = fposmod(clock * w[1], TAU)
 	if falls:
 		falls.set_shader_parameter("clock", clock)
+	for m in runs:
+		m.set_shader_parameter("clock", clock)
 	wet.set_shader_parameter("clock", clock)
 	wet.set_shader_parameter("steps", steps)

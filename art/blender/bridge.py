@@ -10,13 +10,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import arcade, boards, cliff, flag, lantern, maple, mist, old_roof, pine, range_, shutters, slope
-from place_kit import Place, bend, circle, rect, rounded
+from place_kit import RIM, Place, bend, circle, rect, rounded
 
 S = Place("bridge", seed=47, palette="station")
 S.wide(78)
 S.mirror(-4, 82, -8, 8, deep=4.6)
 S.doors(0, 78, 4)
-S.dry(2.8, 15.4, 6.6, -2.4, 5.6)
+S.dry(2.8, 15.4, 6.6, -2.4, 5.6, edge=((3, -2.34, 7.8), (13, -2.34, 7.8)))
 S.says["city"] = 0                                                         # here mountains hide it
 LOW = -7                                                                 # the water
 DECKS = ((-9, 21, 0), (37, 55, 0))                                         # whole pieces of the bridge
@@ -25,13 +25,13 @@ DECKS = ((-9, 21, 0), (37, 55, 0))                                         # who
 def deck(name, x0, x1, z, back=3.4):
     """A stretch of the bridge: pale coping stones, and a band of blocks below them."""
     with S.part(name, floor=1) as p:
-        p.slab([(x0, -1.5), (x1, -1.5), (x1, back), (x0, back)], z, 0.55, top="stone", side="stone", lip="lip", bevel=0.09)
+        p.slab([(x0, -1.5), (x1, -1.5), (x1, back), (x0, back)], z, 0.55, top="stone", side="stone", lip="lip")
         x = x0 + 1.0
         while x < x1 - 0.8:                                                # joints of the coping
-            p.wire([(x, -1.506, z - 0.09), (x, -1.506, z - 0.55)], 0.6); p.wire([(x, -1.42, z + 0.004), (x + S.rng.uniform(-0.1, 0.1), back, z + 0.004)], 0.35)
+            p.wire([(x, -1.506, z - RIM), (x, -1.506, z - 0.55)], 0.6); p.wire([(x, -1.42, z + 0.004), (x + S.rng.uniform(-0.1, 0.1), back, z + 0.004)], 0.35)
             x += S.rng.uniform(2.2, 3.4)
         p.wire([(x0, 0.9, z + 0.004), (x1, 0.9, z + 0.004)], 0.35)
-        p.chips(x0 + 0.8, x1 - 0.8, z - 0.09, -1.5, "stone", 0.6, 0.3, seams=False)
+        p.chips(x0 + 0.8, x1 - 0.8, z - RIM, -1.5, "stone", 0.6, 0.3, seams=False)
     with S.part(name + " band") as p:
         p.box(x0 + 0.1, x1 - 0.1, -1.2, back - 0.1, z - 1.9, z - 0.55, "navy", bottom="navy"); p.box(x0 + 0.04, x1 - 0.04, -1.32, back - 0.05, z - 0.85, z - 0.55, "navy_edge")
         x = x0 + 1.6
@@ -43,7 +43,7 @@ def deck(name, x0, x1, z, back=3.4):
 def pier(p, x, z, w=2.5, back=3.1):
     """A pier of the bridge, with the two curved bands of cut stone that run down it."""
     p.box(x - w / 2, x + w / 2, 1.35, back, LOW - 1, z - 1.9, "stone")
-    p.box(x - w / 2 - 0.18, x + w / 2 + 0.18, 1.2, back + 0.1, LOW - 1, LOW + 0.9, "stone"); p.box(x - w / 2 - 0.26, x + w / 2 + 0.26, 1.1, back + 0.1, LOW + 0.9, LOW + 1.12, "lip")
+    p.box(x - w / 2 - 0.18, x + w / 2 + 0.18, 1.2, back + 0.1, LOW - 1, LOW + 0.9, "stone"); p.box(x - w / 2 - 0.26, x + w / 2 + 0.26, 1.1, back + 0.1, LOW + 0.9, LOW + 1.12, "coping")
     for s in (-1, 1):
         q = [(x + s * 0.34, LOW + 1.12), (x + s * 0.34, z - 3.2)] + [(x + s * (0.34 + 0.9 * (1 - math.cos(math.radians(a)))), z - 3.2 + 1.0 * math.sin(math.radians(a))) for a in range(15, 91, 15)]
         p.wire([(a, 1.344, b) for a, b in q], 0.6)
@@ -73,11 +73,11 @@ def bridge():
     # what is left between them: two stumps, and blocks that have come down
     with S.part("stumps", floor=1) as p:
         for x0, x1, z in ((26, 32, -1), (59, 63, 2)):
-            p.slab([(x0, -1.3), (x1, -1.3), (x1, 3.0), (x0, 3.0)], z, 0.5, top="stone", side="stone", lip="lip", bevel=0.09)
-            p.chips(x0 + 0.3, x1 - 0.3, z - 0.09, -1.3, "stone", 1.0, 0.3)
+            p.slab([(x0, -1.3), (x1, -1.3), (x1, 3.0), (x0, 3.0)], z, 0.5, top="stone", side="stone", lip="lip")
+            p.chips(x0 + 0.3, x1 - 0.3, z - RIM, -1.3, "stone", 1.0, 0.3)
         for x0, x1, z in ((21, 24, -4), (33, 36, -4), (55, 58, -4)):
-            p.slab([(x0, -1.2), (x1 - 0.15, -1.2), (x1, 1.9), (x0 + 0.1, 2.2)], z, 0.6, top="stone", side="stone", lip="lip", bevel=0.07)
-            p.chips(x0 + 0.2, x1 - 0.2, z - 0.07, -1.2, "stone", 1.0, 0.3)
+            p.slab([(x0, -1.2), (x1 - 0.15, -1.2), (x1, 1.9), (x0 + 0.1, 2.2)], z, 0.6, top="stone", side="stone", lip="lip")
+            p.chips(x0 + 0.2, x1 - 0.2, z - RIM, -1.2, "stone", 1.0, 0.3)
     with S.part("stump walls") as p:
         p.extrude([(26.15, -1.5), (26.9, -2.6), (27.1, LOW - 1), (31.0, LOW - 1), (31.2, -2.8), (31.85, -1.5)], "xz", -1.05, 2.9, "stone")
         p.extrude([(59.1, 1.5), (62.9, 1.5), (62.9, LOW - 1), (59.1, LOW - 1)], "xz", -1.05, 2.9, "stone")
@@ -92,14 +92,14 @@ def bridge():
     boards(S, "planks", 27, 31, 3)
     with S.part("plank posts") as p:
         for x in (27.4, 30.6):
-            p.box(x - 0.13, x + 0.13, 1.24, 1.5, -1, 6.4, "wood"); p.box(x - 0.2, x + 0.2, 1.17, 1.57, 6.4, 6.52, "wood_lip")
+            p.box(x - 0.13, x + 0.13, 1.24, 1.5, -1, 6.4, "wood"); p.box(x - 0.2, x + 0.2, 1.17, 1.57, 6.4, 6.52, "wood_top")
         p.box(27.0, 31.0, 1.3, 1.44, 5.8, 5.98, "wood")
         flag(p, 28.4, 5.7, 1.2, 2.2, 1.32, "cloth_b", None)
     with S.part("parapets") as p:                                          # low walls at the back of the decks
         for x0, x1, z in ((14.4, 20.6, 0), (37.4, 41.4, 0), (50.4, 54.6, 0), (64.4, 70.0, 4)):
-            p.box(x0, x1, 2.7, 3.15, z, z + 0.95, "stone"); p.box(x0 - 0.08, x1 + 0.08, 2.6, 3.25, z + 0.95, z + 1.15, "lip", front="stone")
+            p.box(x0, x1, 2.7, 3.15, z, z + 0.95, "stone"); p.box(x0 - 0.08, x1 + 0.08, 2.6, 3.25, z + 0.95, z + 1.15, "coping", front="stone")
             for x in (x0 + 0.1, x1 - 0.5):
-                p.box(x - 0.12, x + 0.52, 2.5, 3.3, z, z + 1.45, "stone"); p.box(x - 0.2, x + 0.6, 2.42, 3.38, z + 1.45, z + 1.62, "lip", front="stone")
+                p.box(x - 0.12, x + 0.52, 2.5, 3.3, z, z + 1.45, "stone"); p.box(x - 0.2, x + 0.6, 2.42, 3.38, z + 1.45, z + 1.62, "coping", front="stone")
 
 
 def water():
@@ -126,7 +126,7 @@ def pavilion():
     """Where you come out: dark wood, a long banner, a roof that points over the valley."""
     with S.part("pavilion") as p:
         for x in (3.6, 13.2):
-            p.box(x - 0.62, x + 0.62, 2.1, 3.3, 0, 0.5, "stone"); p.box(x - 0.52, x + 0.52, 2.2, 3.2, 0.5, 0.95, "stone"); p.box(x - 0.6, x + 0.6, 2.12, 3.28, 0.95, 1.1, "lip", front="stone")
+            p.box(x - 0.62, x + 0.62, 2.1, 3.3, 0, 0.5, "stone"); p.box(x - 0.52, x + 0.52, 2.2, 3.2, 0.5, 0.95, "stone"); p.box(x - 0.6, x + 0.6, 2.12, 3.28, 0.95, 1.1, "coping", front="stone")
             p.box(x - 0.40, x + 0.40, 2.3, 3.1, 1.1, 6.0, "navy"); p.wire([(x - 0.22, 2.294, 1.1), (x - 0.22, 2.294, 5.4)], 0.5); p.wire([(x + 0.22, 2.294, 1.1), (x + 0.22, 2.294, 5.4)], 0.5)
             p.box(x - 0.55, x + 0.55, 2.2, 3.2, 5.4, 5.62, "navy_edge"); p.box(x - 0.8, x + 0.8, 2.0, 3.3, 6.0, 6.35, "navy"); p.box(x - 1.15, x + 1.15, 1.85, 3.4, 6.35, 6.7, "navy")
         p.box(-9, 14.2, 2.3, 3.1, 6.7, 7.5, "navy"); p.box(-9, 14.4, 2.15, 3.2, 7.5, 7.75, "navy_edge")
@@ -169,8 +169,8 @@ def tree():
 def end():
     """Up to the next door: broad steps and a wall."""
     with S.part("landing", floor=1) as p:
-        p.slab([(63, -1.5), (90, -1.5), (90, 5.4), (63, 5.4)], 4, 0.6, top="stone", side="stone", lip="lip", bevel=0.09)
-        p.chips(63.6, 89, 3.91, -1.5, "stone", 0.6, 0.3)
+        p.slab([(63, -1.5), (90, -1.5), (90, 5.4), (63, 5.4)], 4, 0.6, top="stone", side="stone", lip="lip")
+        p.chips(63.6, 89, 4 - RIM, -1.5, "stone", 0.6, 0.3)
         for x in range(66, 90, 4):
             p.wire([(x + 0.2, -1.4, 4.004), (x + 0.2, 5.4, 4.004)], 0.35)
         p.wire([(63.2, 0.9, 4.004), (90, 0.9, 4.004)], 0.35)
@@ -190,13 +190,13 @@ def end():
         p.extrude([(66.5, -2.75), (67.5, -2.75), (67.42, LOW), (66.58, LOW)], "xz", -1.5, -1.44, "fall"); 
     with S.part("post with a red cloth") as p:
         x, y = 70.8, 2.6
-        p.box(x - 0.55, x + 0.55, y - 0.55, y + 0.55, 4, 4.7, "stone"); p.box(x - 0.65, x + 0.65, y - 0.65, y + 0.65, 4.7, 4.9, "lip", front="stone")
-        p.box(x - 0.36, x + 0.36, y - 0.36, y + 0.36, 4.9, 6.5, "stone"); p.box(x - 0.48, x + 0.48, y - 0.48, y + 0.48, 6.5, 6.72, "lip", front="stone"); p.box(x - 0.3, x + 0.3, y - 0.3, y + 0.3, 6.72, 7.1, "stone")
+        p.box(x - 0.55, x + 0.55, y - 0.55, y + 0.55, 4, 4.7, "stone"); p.box(x - 0.65, x + 0.65, y - 0.65, y + 0.65, 4.7, 4.9, "coping", front="stone")
+        p.box(x - 0.36, x + 0.36, y - 0.36, y + 0.36, 4.9, 6.5, "stone"); p.box(x - 0.48, x + 0.48, y - 0.48, y + 0.48, 6.5, 6.72, "coping", front="stone"); p.box(x - 0.3, x + 0.3, y - 0.3, y + 0.3, 6.72, 7.1, "stone")
         p.box(x - 0.40, x + 0.40, y - 0.40, y + 0.40, 5.9, 6.2, "banner")
         for a, b in ((0.0, 0.0), (0.34, 0.12)):
             p.extrude([(x - 0.3, 6.18 - a * 0.4), (x - 1.0, 5.98 - a), (x - 1.9, 5.5 - a), (x - 2.7, 5.55 - a + b), (x - 2.45, 5.3 - a), (x - 1.8, 5.18 - a), (x - 0.95, 5.66 - a), (x - 0.3, 5.95 - a * 0.4)], "xz", y - 0.46 - b, y - 0.42 - b, "banner")
     with S.part("high wall") as p:
-        p.box(72.2, 92, 4.4, 9, 4, 12.6, "stone"); p.box(72.0, 92, 4.2, 9.2, 12.6, 13.0, "lip", front="stone"); p.box(72.0, 92, 4.2, 9.2, 4, 4.5, "stone")
+        p.box(72.2, 92, 4.4, 9, 4, 12.6, "stone"); p.box(72.0, 92, 4.2, 9.2, 12.6, 13.0, "coping", front="stone"); p.box(72.0, 92, 4.2, 9.2, 4, 4.5, "stone")
         for z in (6.4, 8.4, 10.4):
             p.wire([(72.2, 4.394, z), (92, 4.394, z)], 0.45)
         q = rounded(73.3, 75.5, 5.0, 11.2, 1.0, 8, "cd")

@@ -65,14 +65,18 @@ func sees(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
-## Is there water on the floor at this spot? A room says where: from x, to x, and if it matters, from row, to row.
+## Is there water on the floor at this spot? It is wet everywhere but in the doors, and where a room says "dry": from x, to x, and if it
+## matters, from row, to row.
 func wet(spot: Vector2) -> bool:
-	var r := rooms[room_at(spot.x)]
+	var i := room_at(spot.x)
+	var r := rooms[i]
 	var p := spot - Vector2(r.at)
-	for q: Array in r.data.get("wet", []):
+	if (i > 0 and p.x < WALL + 0.25) or (i < rooms.size() - 1 and p.x > r.w - WALL - 0.25):
+		return false
+	for q: Array in r.data.get("dry", []):
 		if p.x >= q[0] and p.x < q[1] and (q.size() < 4 or (p.y >= q[2] - 0.1 and p.y <= q[3] + 0.1)):
-			return true
-	return false
+			return false
+	return true
 
 
 ## The first and the last row the picture may show near x. Between two rooms they pass from the one to the other.

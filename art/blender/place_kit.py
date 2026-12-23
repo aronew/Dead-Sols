@@ -21,6 +21,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # its back stands, how high the door is, and how far it reaches down and up
 GATE = dict(half=2.25, back=1.3, high=4.0, low=-40.0, top=46.0)
 
+# How thick the pale rim is that runs along the front of everything the hero can stand on, and along nothing else
+RIM = 0.12
+
 
 def area2(p):
     return sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1] for i in range(len(p))) / 2
@@ -265,8 +268,9 @@ class Part:
                 self.drip(x + r.uniform(-0.9, 0.9), z, y, r.uniform(0.12, 0.62) * deep * 1.5, base + "_drip", r.uniform(0.012, 0.05))
             x += r.uniform(1.6, 3.4)
 
-    def slab(self, outline, z, h, top="floor", side="edge", lip="lip", bevel=0.075, foot=None):
+    def slab(self, outline, z, h, top="floor", side="edge", lip="lip", bevel=None, foot=None):
         """A concrete platform with a pale worn rim: outline in x and y, its walking surface at height z."""
+        bevel = bevel or RIM
         L = list(outline)
         if area2(L) < 0:
             L.reverse()
@@ -313,7 +317,7 @@ class Place:
         self.name, self.rng, self.area = name, random.Random(seed), palette or name
         self.palette = json.load(open(f"{ROOT}/game/art/{self.area}/palette.json"))
         os.makedirs(f"{ROOT}/game/art/{name}", exist_ok=True)
-        self.says = {"palette": self.area, "roofs": []}      # what else the game has to know about it
+        self.says = {"palette": self.area, "roofs": [], "edges": []}      # what else the game has to know about it
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.file = f"{ROOT}/art/source/{name}.blend"
         kept = []
@@ -370,9 +374,13 @@ class Place:
                     p.box(at - g["half"], at + g["half"], -1.6, g["back"], z + g["high"], z + g["top"], "wall")
                     p.box(at - 3.4, at + 3.4, g["back"], 3.6, z, z + g["top"], "wall")
 
-    def dry(self, x0, x1, height, deep0, deep1):
-        """A roof the rain knows of: from x0 to x1, how high, and how deep into the picture it covers."""
-        self.says["roofs"].append([x0, x1, height, deep0, deep1])
+    def dry(self, x0, x1, height, deep0, deep1, leaks=0, edge=None):
+        """A roof the rain knows of: from x0 to x1, how high, and how deep into the picture it covers.
+        edge: two points (x, depth, height), the edge where the water runs off it. What can be stood on needs none, water runs off it anyway.
+        leaks: so many drops find a way through, and boards and steel below it are wet all the same."""
+        self.says["roofs"].append([x0, x1, height, deep0, deep1, leaks])
+        if edge:
+            self.says["edges"].append([list(q) for q in edge])
 
     def mirror(self, x0, x1, z0, z1, deep=4.4, px=20):
         """What the wet floors reflect: this part of the wall behind them, which stands at the depth deep."""

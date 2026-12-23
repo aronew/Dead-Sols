@@ -87,7 +87,7 @@ func _turn_round() -> void:
 	var l: Variant = data.get("left", -1)
 	data.left = data.get("right", -1)
 	data.right = l
-	data.wet = data.get("wet", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
+	data.dry = data.get("dry", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	data.birds = data.get("birds", []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))
 	for e: Dictionary in data.get("spots", []):
 		e.x = wide - 1 - float(e.x)

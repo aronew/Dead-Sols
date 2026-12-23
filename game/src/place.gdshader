@@ -48,7 +48,7 @@ void fragment() {
 			c = spill(c, on_floor(spot), spot.xz, px * 2.0, dim);
 		}
 	}
-	c = mix(c, sky(SCREEN_UV), k.y);
+	c = mix(airy(c, spot.z), sky(SCREEN_UV), k.y);
 	if (spot.z < -24.0 && day_sun.w > 0.0 && stark < 0.5) {
 		c = mix(c, sun_colour(), 0.42 * flare(SCREEN_UV) * smoothstep(-24.0, -70.0, spot.z));
 	}

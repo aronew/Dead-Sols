@@ -3,24 +3,24 @@ import math
 
 from mathutils import Vector
 
-from place_kit import arc, bend, circle, rect, rounded
+from place_kit import RIM, arc, bend, circle, rect, rounded
 
 
 def gantry(S, name, x0, x1, z, foot, posts, rail=True, back=1.3):
     """A steel walkway you can jump up through. It has a pale rim, so it reads at a glance."""
     with S.part(name, floor=2) as p:
-        p.box(x0, x1, -0.74, back, z - 0.075, z, "deck_lip", top="deck", bottom="deck_low")
-        p.box(x0 + 0.02, x1 - 0.02, -0.68, -0.56, z - 0.38, z - 0.075, "deck")
-        p.box(x0 + 0.02, x1 - 0.02, back - 0.14, back - 0.02, z - 0.38, z - 0.075, "deck")
+        p.box(x0, x1, -0.74, back, z - RIM, z, "deck_lip", top="deck", bottom="deck_low")
+        p.box(x0 + 0.02, x1 - 0.02, -0.68, -0.56, z - 0.42, z - RIM, "deck")
+        p.box(x0 + 0.02, x1 - 0.02, back - 0.14, back - 0.02, z - 0.42, z - RIM, "deck")
         for x in (x0 + 0.02, x1 - 0.14):
-            p.box(x, x + 0.12, -0.56, back - 0.14, z - 0.38, z - 0.075, "deck")
+            p.box(x, x + 0.12, -0.56, back - 0.14, z - 0.42, z - RIM, "deck")
         n = round((x1 - x0) / 0.9)
         for i in range(1, n):
             x = x0 + (x1 - x0) * i / n
-            p.box(x - 0.04, x + 0.04, -0.56, back - 0.14, z - 0.26, z - 0.075, "deck_low")
-        p.bolts([(x0 + 0.25 + (x1 - x0 - 0.5) * i / n, z - 0.23) for i in range(n + 1)], -0.68, 0.035, 0.4)
+            p.box(x - 0.04, x + 0.04, -0.56, back - 0.14, z - 0.30, z - RIM, "deck_low")
+        p.bolts([(x0 + 0.25 + (x1 - x0 - 0.5) * i / n, z - 0.27) for i in range(n + 1)], -0.68, 0.035, 0.4)
         for x, h in ((x0 + 0.9, 0.2), (x1 - 1.3, 0.26)):
-            p.drip(x, z - 0.075, -0.68, h, "deck_drip", 0.03)
+            p.drip(x, z - RIM, -0.68, h, "deck_drip", 0.03)
     with S.part(name + " legs") as p:
         y = back - 0.42
         for x in posts:
@@ -146,7 +146,7 @@ def evening(x, z, share=0.55):
     return "eve_" + "abcdef"[int(k / share * 6)] if k < share else "pane"
 
 
-def window(p, x, z, w, h, y, glass="pane", frame="frame", bars=(2, 1), sill="lip", blind=0.0):
+def window(p, x, z, w, h, y, glass="pane", frame="frame", bars=(2, 1), sill="coping", blind=0.0):
     p.mark(rect(x, x + w, z, z + h), y, evening(x, z) if glass == "pane" else glass)
     if blind:
         p.mark(rect(x, x + w, z + h * (1 - blind), z + h), y, "blind", 0.012)
@@ -190,12 +190,12 @@ def ac(p, x, y, z, w=1.05, h=0.72, d=0.46):
 def canopy(S, name, x0, x1, z, a="banner", b="cloth", front=-0.74, back=1.4, drop=0.44, wall=None):
     """The roof over a shop: firm enough to stand on, with a striped cloth along its edge."""
     with S.part(name, floor=2) as p:
-        p.box(x0, x1, front, back, z - 0.10, z, "deck_lip", top="fascia", bottom="ceil")
+        p.box(x0, x1, front, back, z - RIM, z, "deck_lip", top="fascia", bottom="ceil")
         n = max(4, round((x1 - x0) / 0.52))
         s = (x1 - x0) / n
         for i in range(n):
             u = x0 + i * s
-            p.extrude([(u, z - 0.10), (u, z - 0.10 - drop * 0.78), (u + s * 0.25, z - 0.10 - drop), (u + s * 0.75, z - 0.10 - drop), (u + s, z - 0.10 - drop * 0.78), (u + s, z - 0.10)],
+            p.extrude([(u, z - RIM), (u, z - RIM - drop * 0.78), (u + s * 0.25, z - RIM - drop), (u + s * 0.75, z - RIM - drop), (u + s, z - RIM - drop * 0.78), (u + s, z - RIM)],
                       "xz", front - 0.03, front, a if i % 2 else b)
         for u in (x0 + 1.4, x1 - 1.4) if x1 - x0 > 4 else ((x0 + x1) / 2,):
             p.wire([(u, front + 0.02, z + 0.004), (u, back, z + 0.004)], 0.4)
@@ -209,21 +209,21 @@ def canopy(S, name, x0, x1, z, a="banner", b="cloth", front=-0.74, back=1.4, dro
 def boards(S, name, x0, x1, z, foot=None, posts=(), front=-0.9, back=1.6, wall=None, lines=True):
     """Wooden boards on beams. You can jump up through them."""
     with S.part(name, floor=2) as p:
-        p.box(x0, x1, front, back, z - 0.11, z, "wood_lip", top="wood", bottom="wood_dark")
+        p.box(x0, x1, front, back, z - RIM, z, "wood_lip", top="wood", bottom="wood_dark")
         for y in (front + 0.08, back - 0.3):
-            p.box(x0 + 0.08, x1 - 0.08, y, y + 0.2, z - 0.42, z - 0.11, "wood", bottom="wood_dark")
+            p.box(x0 + 0.08, x1 - 0.08, y, y + 0.2, z - 0.42, z - RIM, "wood", bottom="wood_dark")
         n = max(1, round((x1 - x0) / 2.1))
         for i in range(n + 1):                                             # the ends of the joists
             x = x0 + 0.24 + (x1 - x0 - 0.48) * i / n
-            p.box(x - 0.13, x + 0.13, front - 0.10, back - 0.05, z - 0.34, z - 0.11, "wood", bottom="wood_dark")
+            p.box(x - 0.13, x + 0.13, front - 0.10, back - 0.05, z - 0.34, z - RIM, "wood", bottom="wood_dark")
         if lines:
             m = max(2, round((x1 - x0) / 0.85))
             for i in range(1, m):
                 x = x0 + (x1 - x0) * i / m + S.rng.uniform(-0.06, 0.06)
                 p.wire([(x, front, z + 0.004), (x, back, z + 0.004)], 0.35)
-                p.wire([(x, front - 0.004, z), (x, front - 0.004, z - 0.11)], 0.4)
+                p.wire([(x, front - 0.004, z), (x, front - 0.004, z - RIM)], 0.4)
         for x, h in ((x0 + 0.7, 0.16), (x1 - 0.9, 0.2)):
-            p.drip(x, z - 0.12, front + 0.08, h, "wood_drip", 0.03)
+            p.drip(x, z - RIM - 0.01, front + 0.08, h, "wood_drip", 0.03)
     if posts:
         with S.part(name + " posts") as p:
             y = back - 0.36
@@ -357,7 +357,7 @@ def door(p, x, z, y, w=1.15, h=2.5, mat="deck", lamp=True):
     p.box(x - 0.1, x + w + 0.1, y - 0.12, y, z, z + h + 0.1, "frame", skip="kb")
     p.mark(rect(x, x + w, z + 0.02, z + h), y - 0.12, mat)
     p.box(x + w * 0.24, x + w * 0.76, y - 0.14, y - 0.12, z + h * 0.62, z + h * 0.86, "frame", front="pane_dim", skip="k")
-    p.box(x + w - 0.2, x + w - 0.12, y - 0.2, y - 0.12, z + h * 0.42, z + h * 0.5, "deck_lip", skip="k")
+    p.box(x + w - 0.2, x + w - 0.12, y - 0.2, y - 0.12, z + h * 0.42, z + h * 0.5, "coping", skip="k")
     if lamp:
         p.box(x + w / 2 - 0.22, x + w / 2 + 0.22, y - 0.36, y, z + h + 0.34, z + h + 0.52, "frame", bottom="lamp", front="lamp")
 

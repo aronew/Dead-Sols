@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import KANA, ac, arrow, boards, canopy, crate, door, fence, gantry, lantern, laundry, neon, plant, poster, sag, shutter, stroke, tank, window, windows, word  # noqa: F401
-from place_kit import Place, bend, circle, rect, rounded
+from place_kit import RIM, Place, bend, circle, rect, rounded
 
 S = Place("yard", seed=21, palette="station")
 S.wide(40)
@@ -21,7 +21,7 @@ WALL = 4.6                                                               # where
 def ground():
     with S.part("ground", floor=1) as p:
         p.slab([(-9, -1.5), (30.4, -1.5), (30.4, 4.6), (-9, 4.6)], 0, 0.82)
-        p.chips(-8, 30, -0.075, -1.5, "edge")
+        p.chips(-8, 30, -RIM, -1.5, "edge")
         for y in (0.95, 2.6):
             p.wire([(-9, y, 0.004), (30, y, 0.004)], 0.45)
         for x in range(-7, 30, 4):
@@ -93,7 +93,7 @@ def shops():
                 x += w + S.rng.uniform(0.06, 0.3)
         p.box(B0 + 0.4, B1 - 0.4, 8.5, 8.6, 2.5, 2.66, "warm_glare")
     with S.part("bar") as p:                                              # the counter, stools, the cloth over the door
-        p.box(B0 + 0.2, B1 - 1.6, WALL + 0.25, WALL + 0.95, 0, 0.98, "wood"); p.box(B0 + 0.1, B1 - 1.5, WALL + 0.12, WALL + 1.05, 0.98, 1.08, "wood_lip")
+        p.box(B0 + 0.2, B1 - 1.6, WALL + 0.25, WALL + 0.95, 0, 0.98, "wood"); p.box(B0 + 0.1, B1 - 1.5, WALL + 0.12, WALL + 1.05, 0.98, 1.08, "wood_top")
         for i in range(1, 8):
             p.wire([(B0 + 0.2 + 0.68 * i, WALL + 0.244, 0), (B0 + 0.2 + 0.68 * i, WALL + 0.244, 0.98)], 0.4)
         for i in range(4):
@@ -175,13 +175,13 @@ def tower():
     with S.part("roof", floor=1) as p:
         p.slab([(X0 - 0.3, F), (48, F), (48, WALL + 3), (X0 - 0.3, WALL + 3)], 21, 0.8)
         p.stripes(30.1, 31.8, 20.32, 20.86, F, "hazard", 3, 0.5)
-        p.chips(32.4, 47, 20.925, F, "edge")
+        p.chips(32.4, 47, 21 - RIM, F, "edge")
         for y in (0.95, 2.6):
             p.wire([(X0 - 0.2, y, 21.004), (48, y, 21.004)], 0.45)
         for x in range(33, 48, 4):
             p.wire([(x + 0.5, -1.42, 21.004), (x + 0.5, 7.5, 21.004)], 0.35)
     with S.part("on the roof") as p:
-        p.box(33.4, 36.2, 4.2, 6.4, 21, 22.5, "unit"); p.box(33.3, 36.3, 4.1, 6.5, 22.5, 22.65, "deck_lip")
+        p.box(33.4, 36.2, 4.2, 6.4, 21, 22.5, "unit"); p.box(33.3, 36.3, 4.1, 6.5, 22.5, 22.65, "coping")
         for x in (34.1, 35.5):
             q = circle(x, 21.75, 0.52, 24)
             p.mark(q, 4.2, "unit_dark"); p.wire([(a, 4.18, b) for a, b in q + q[:1]], 0.6)
@@ -205,9 +205,9 @@ def ways_up():
     with S.part("balconies", floor=1) as p:
         for x0, x1, z in ((2, 6, 9), (26, 30, 15)):
             p.slab([(x0, -1.05), (x1 + (0.2 if x1 == 30 else 0), -1.05), (x1 + (0.2 if x1 == 30 else 0), WALL if x0 == 2 else 2.4), (x0, WALL if x0 == 2 else 2.4)], z, 0.42)
-            p.chips(x0 + 0.3, x1 - 0.2, z - 0.075, -1.05, "edge", 0.7, 0.24)
+            p.chips(x0 + 0.3, x1 - 0.2, z - RIM, -1.05, "edge", 0.7, 0.24)
         p.slab([(9, -1.05), (21, -1.05), (21, 5.2), (9, 5.2)], 12, 0.62)
-        p.stripes(9.25, 10.6, 11.46, 11.86, -1.05, "hazard", 3, 0.5); p.chips(11, 20.6, 11.925, -1.05, "edge", 1.0, 0.36)
+        p.stripes(9.25, 10.6, 11.46, 11.86, -1.05, "hazard", 3, 0.5); p.chips(11, 20.6, 12 - RIM, -1.05, "edge", 1.0, 0.36)
         for x in (12.5, 16.5):
             p.wire([(x, -1.0, 12.004), (x, 5.1, 12.004)], 0.35)
     with S.part("under the walkway") as p:

@@ -66,7 +66,7 @@ def front():
     with S.part("lintel") as p:                                          # the frame of the doorway
         p.box(-W - 0.06, W + 0.06, F - 0.12, F + 0.3, HIGH - 0.02, HIGH + 0.46, "frame")
         p.stripes(-W + 0.05, W - 0.25, HIGH + 0.07, HIGH + 0.37, F - 0.12, "hazard", 7, 0.6)
-        p.box(-W - 0.10, W + 0.10, F - 0.16, F + 0.3, HIGH + 0.46, HIGH + 0.56, "deck_lip")
+        p.box(-W - 0.10, W + 0.10, F - 0.16, F + 0.3, HIGH + 0.46, HIGH + 0.56, "coping")
     with S.part("sign") as p:                                            # the way on
         z = HIGH + 0.98
         p.box(-1.12, 1.12, F - 0.26, F, z, z + 0.86, "deck")
