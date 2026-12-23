@@ -6,7 +6,7 @@
 #                           Needs wasm-split (from Binaryen) on the PATH.
 #   SPLIT=record web/build.sh   records web/engine.profile again first. Only needed after changing Godot version.
 # The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
-# and packs them in memory.
+# and packs them in memory. Its pictures travel as lossless WebP: exactly the same pixels, less than half the size (needs Pillow).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=game/export/page; raw=game/export/web
@@ -22,19 +22,36 @@ cp game/fonts/*.woff web/cover.jpg "$out/"
   for l in web/GODOT-LICENSE.txt game/fonts/SairaCondensed-LICENSE.txt; do printf '\n\n----------\n\n'; cat "$l"; done; } > "$out/licences.txt"
 python3 - "$out" <<'P'
 import base64, glob, json, os, re, shutil, sys
+from concurrent.futures import ProcessPoolExecutor
+from PIL import Image, ImageChops
 out, g = sys.argv[1], "game"
 text = ["project.godot", "main.tscn", ".godot/global_script_class_cache.cfg"]
-for pat in ("src/*.gd", "src/*.gdshader", "src/*.gdshaderinc", "rooms/*.json", "art/*/*.json"):
+for pat in ("src/*.gd", "src/arms/*.gd", "src/*.gdshader", "src/*.gdshaderinc", "rooms/*.json", "art/*/*.json"):
     text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}"))]
 files = {t: open(f"{g}/{t}").read() for t in text}
 for f in sorted(glob.glob(f"{g}/art/*/*.bin")):          # many hosts refuse .bin files, so these travel as text
     files[os.path.relpath(f, g)] = [base64.b64encode(open(f, "rb").read()).decode()]
 json.dump(files, open(f"{out}/game.json", "w"), indent=0)
-for pat in ("icon.png", "art/*/*.png", "sound/*.wav", "sound/*.ogg", "fonts/*.woff"):
+for pat in ("icon.png", "sound/*.wav", "sound/*.ogg", "fonts/*.woff"):
     for f in sorted(glob.glob(f"{g}/{pat}")):
         dst = f"{out}/game/{os.path.relpath(f, g)}"
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copyfile(f, dst)
+
+
+def squeeze(f):
+    dst = f"{out}/game/{os.path.relpath(f, g)[:-4]}.webp"
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    im = Image.open(f)
+    if im.mode not in ("RGB", "RGBA"):
+        im = im.convert("RGBA" if "transparency" in im.info or "A" in im.mode else "RGB")
+    im.save(dst, "WEBP", lossless=True, quality=100, method=5, exact=True)
+    if any(high for _, high in ImageChops.difference(im, Image.open(dst).convert(im.mode)).getextrema()):
+        raise SystemExit(f"{dst} is not the same picture as {f}")
+
+
+with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 1)) as ex:
+    list(ex.map(squeeze, sorted(glob.glob(f"{g}/art/*/*.png"))))
 P
 # writes the file list with sizes into the page, for the loading bar
 index() { python3 - "$out" <<'P'

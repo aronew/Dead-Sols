@@ -189,7 +189,8 @@ func where(m: Mob) -> Vector2:
 func struck(m: Mob, _force: float) -> void:
 	biting = 9
 	met = 0
-	if m.alive() and m.heavy < LIGHT and not m.armoured() and (hero.swing in ["atk1", "atk4"] and hero.state == Hero.S.ATTACK) and not hero.st == 21:
+	var hangs := hero.state == Hero.S.ATTACK and (hero.swing == "atk1" or hero.swing == "atk4" and hero.st != 21)      # the last blow of all throws him off
+	if hangs and m.alive() and m.heavy < LIGHT and not m.armoured():
 		m.held = EVERY + 3
 
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dead Sols</title>
-<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and chains katana strikes against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside and a canal that mirrors the city. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
+<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside and a canal that mirrors the city. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>
 @font-face { font-family: "Saira Condensed"; src: url(SairaCondensed-500.woff) format("woff"); font-weight: 500; font-display: swap }
@@ -69,6 +69,7 @@ kbd + kbd { margin-left: -4px }
   <button class="small" data-key="KeyF" style="right:178px;bottom:26px;--c:#f5a63a">Drink</button>
   <button data-key="KeyK" style="right:20px;bottom:112px;--c:#9fd0c4">Roll</button>
   <button data-key="KeyJ" style="right:104px;bottom:86px">Strike</button>
+  <button data-key="KeyL" style="right:188px;bottom:102px;--c:#e0705c">Shoot</button>
   <button data-key="Space" style="right:22px;bottom:22px">Jump</button>
 </div>
 <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
@@ -83,6 +84,9 @@ kbd + kbd { margin-left: -4px }
       <li><kbd>A</kbd><kbd>D</kbd>run</li>
       <li><kbd>Space</kbd>jump, twice</li>
       <li><kbd>J</kbd>strike, or hold it</li>
+      <li><kbd>L</kbd>shoot, or hold it</li>
+      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>
+      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>
       <li><kbd>K</kbd>roll through a blow</li>
       <li><kbd>K</kbd><kbd>Space</kbd>roll, then leap far</li>
       <li><kbd>K</kbd><kbd>J</kbd>roll late, then cut straight through</li>
@@ -92,7 +96,7 @@ kbd + kbd { margin-left: -4px }
       <li><kbd>N</kbd>flash frames</li>
       <li>A gamepad works too.</li>
     </ul>
-    <p class="phone">Best with the phone held sideways. The buttons appear when you start.</p>
+    <p class="phone">Best with the phone held sideways. The buttons appear when you start. Tap the two weapon cards for another sword or gun.</p>
   </div>
 </main>
 <script src="engine.js"></script>
@@ -232,7 +236,7 @@ kbd + kbd { margin-left: -4px }
   };
 
   // ---- thumbs: every button presses a key
-  const KEY = { Space: ' ', KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyK: 'k', KeyF: 'f' };
+  const KEY = { Space: ' ', KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyK: 'k', KeyL: 'l', KeyF: 'f' };
   const down = {};
   const press = (code, on) => {
     if (!!down[code] === on) return;

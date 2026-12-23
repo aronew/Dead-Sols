@@ -35,6 +35,7 @@ func step(n := 1) -> void:
 		pad.attack = false
 		pad.dodge = false
 		pad.heal = false
+		pad.shoot = false
 
 
 func fresh(x := 14.0, y := 17.0) -> void:

@@ -356,9 +356,9 @@ func _input(e: InputEvent) -> void:
 		elif key >= KEY_1 and key <= KEY_9:
 			choose(key - KEY_1)
 	elif e is InputEventScreenTouch and e.pressed:                      # a tap on one of the two cards: the next weapon of that kind
-		for i in 2:
-			if hud.card(i).grow(14.0).has_point((e as InputEventScreenTouch).position):
-				next_arm(Arm.GUNS if i == 1 else Arm.SWORDS)
+		var at := (e as InputEventScreenTouch).position
+		if hud.card(0).merge(hud.card(1)).grow(40.0).has_point(at):
+			next_arm(Arm.SWORDS if at.x < hud.card(1).position.x - 6.0 else Arm.GUNS)
 	elif e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_RIGHT_STICK:
 		next_arm(Arm.GUNS)
 	elif e is InputEventJoypadMotion and (e as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_LEFT:

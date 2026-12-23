@@ -162,7 +162,7 @@ func _path(clip: Clip, flat: bool, end: String) -> Blade:
 static func picture(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
 		return load(path)
-	var im := Image.load_from_file(path)
+	var im := Image.load_from_file(path if FileAccess.file_exists(path) else path.get_basename() + ".webp")       # the browser version carries the same pixels as WebP, half the size
 	im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
 

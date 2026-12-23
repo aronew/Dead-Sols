@@ -97,6 +97,11 @@ day_tint={
 "value": Vector3(1, 1, 1)
 }
 
+[input_devices]
+
+; on a phone the page around the game has its own buttons; a tap on the picture must not also be a strike
+pointing/emulate_mouse_from_touch=false
+
 [physics]
 
 common/physics_ticks_per_second=60
