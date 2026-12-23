@@ -15,12 +15,30 @@ class Frame:
 	var dst: Rect2          ## where to draw, in pixels from the feet
 	var ticks: int
 	var at := {}            ## named points (hand, tip, neck ...) in cells from the feet
+	var joints := PackedVector2Array()      ## every joint, in the order of Art.joints
 
 class Clip:
 	var name: String
 	var loop: bool
 	var frames: Array[Frame] = []
 	var total := 0
+
+## One of the pieces an enemy falls into (art/ink/chunks.py). Lengths are in cells from its middle, angles as it is drawn on the sheet.
+class Chunk:
+	var name: String
+	var tex: Texture2D
+	var src: Rect2
+	var dst: Rect2                          ## in pixels of the stage
+	var hull := PackedVector2Array()        ## its outline, for bouncing
+	var at := Vector2.ZERO                  ## its middle in the drawing it was taken from, seen from the feet
+	var on := Vector2i(-1, -1)              ## the two joints that say where it is in any other drawing
+	var way := 0.0                          ## the angle from the first to the second
+	var from := Vector2.ZERO                ## the first joint
+	var bleeds: Array = []                  ## where it is torn: [point, way out, width]
+	var area := 0.1
+	var metal := false
+	var ball := 0.0                         ## a radius, if it rolls
+	var rest := PackedVector2Array()        ## the ways it can lie: angle, height of its middle over the floor
 
 ## The way a blade travels through a clip, read from its drawings: where the hand is and where the tip is, at any moment between them.
 class Blade:
@@ -70,6 +88,8 @@ class Blade:
 		return PackedVector2Array([h, h + Vector2.from_angle(a) * lerpf(long[i], long[k], u), Vector2.ZERO])
 
 var sets := {}
+var joints := {}                            ## for every enemy: the names of its joints and their places in Frame.joints
+var chunks := {}                            ## for every enemy: the pieces it falls into, the ones at the back first
 var blades := {}
 var title_font: FontFile
 var ui_font: FontFile
@@ -80,6 +100,8 @@ func _enter_tree() -> void:
 	for who: String in WHO:
 		if ResourceLoader.exists("res://art/%s/%s.json" % [who, who]):
 			sets[who] = _read_set(who)
+		if ResourceLoader.exists("res://art/%s/%s_chunks.json" % [who, who]):
+			chunks[who] = _read_chunks(who)
 	title_font = font("res://fonts/SairaCondensed-800.woff")
 	ui_font = font("res://fonts/SairaCondensed-500.woff")
 	ui_bold = font("res://fonts/SairaCondensed-600.woff")
@@ -144,6 +166,9 @@ func _read_set(who: String) -> Dictionary:
 		pages.append(picture(dir + p))
 	var k: float = CELL / float(j.px)
 	var out := {}
+	joints[who] = {}
+	for n: String in j.get("joints", []):
+		joints[who][n] = joints[who].size()
 	for n: String in j.clips:
 		var c := Clip.new()
 		c.name = n
@@ -155,9 +180,43 @@ func _read_set(who: String) -> Dictionary:
 			fr.dst = Rect2(f.o[0] * k, f.o[1] * k, f.r[2] * k, f.r[3] * k)
 			fr.ticks = int(f.d)
 			for key: String in f:
-				if f[key] is Array and key != "r" and key != "o":
+				if f[key] is Array and not key in ["r", "o", "j"]:
 					fr.at[key] = Vector2(f[key][0], f[key][1])
+			var js: Array = f.get("j", [])
+			for i in js.size() / 2:
+				fr.joints.append(Vector2(js[i * 2], js[i * 2 + 1]))
 			c.frames.append(fr)
 			c.total += fr.ticks
 		out[n] = c
+	return out
+
+
+func _read_chunks(who: String) -> Array[Chunk]:
+	var dir := "res://art/%s/" % who
+	var j: Dictionary = read_json(dir + who + "_chunks.json")
+	var tex := picture(dir + who + "_chunks.png")
+	var k: float = CELL / float(j.px)
+	var out: Array[Chunk] = []
+	for p: Dictionary in j.pieces:
+		var c := Chunk.new()
+		c.name = p.name
+		c.tex = tex
+		c.src = Rect2(p.r[0], p.r[1], p.r[2], p.r[3])
+		c.dst = Rect2(p.off[0] * CELL, p.off[1] * CELL, p.r[2] * k, p.r[3] * k)
+		for q: Array in p.hull:
+			c.hull.append(Vector2(q[0], q[1]))
+		c.at = Vector2(p.at[0], p.at[1])
+		if p.has("on"):
+			c.on = Vector2i(joints[who][p.on[0]], joints[who][p.on[1]])
+			c.way = p.way
+			c.from = Vector2(p.from[0], p.from[1])
+		for q: Array in p.bleeds:
+			c.bleeds.append([Vector2(q[0], q[1]), Vector2(q[2], q[3]), float(q[4])])
+		c.area = p.area
+		c.metal = p.stuff == "metal" or (p.stuff == "thing" and j.stuff == "metal")
+		c.ball = p.get("round", 0.0)
+		for q: Array in p.rest:
+			if q[1] < 1.6 * float(p.rest[0][1]) + 0.03:          # it does not stay standing on its edge
+				c.rest.append(Vector2(q[0], q[1]))
+		out.append(c)
 	return out

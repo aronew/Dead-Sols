@@ -1,9 +1,11 @@
 class_name Mob
 extends Body
-## What every enemy shares: life, threat, breach, knockback, the thin life bar under its feet, and the way it ends.
-## Machines are cut in two. People fall.
+## What every enemy shares: life, threat, breach, knockback, the thin life bar under its feet, and the way it ends:
+## nobody lies down, they burst into pieces (gore.gd).
 
-const OIL := Color("16201f")
+## The parts of a body a cut can be on, and how much further away each one counts than it is.
+const BONES := [["waist", "chest", 0.0], ["chest", "neck", 0.12], ["hipN", "kneeN", 0.16], ["shoulderN", "elbowN", 0.22], ["kneeN", "ankleN", 0.40]]
+const WOUNDS := 3
 
 var game: Node
 var hero: Hero
@@ -24,7 +26,6 @@ var breach_at := 100.0          ## this much damage during a wind-up breaks it
 var micro := 0                  ## ticks of hit stun
 var flash := 0                  ## ticks left of the flat flash after a blow
 var bar := 0                    ## ticks the life bar stays up
-var dying := 0                  ## a fallen person stays for a while
 var dead := false               ## gone; the room may forget it
 var waiting := false            ## waiting for the new hour to reach it
 var flies := false
@@ -44,6 +45,7 @@ var sway_to := 0.0
 var low_blow := false           ## the last blow came down on it: it folds. One from below snaps its head back
 var strike_at := Rect2()        ## where the blow it is winding up for will land
 var over := Node2D.new()        ## drawn on top of it: a bowstring, a line of aim
+var wounds: Array = []          ## open cuts: [joint, joint, how far along, how far beside, angle to that line, half length, half width, own number, run down, place]
 var cloth: Array[Sash] = []     ## loose ends of cloth; the drawings only show the knots
 var cloth_at: Array[String] = []
 
@@ -55,6 +57,9 @@ func _ready() -> void:
 	material = Pen.FLAT
 	over.material = Pen.FLAT
 	sprite.setup(kind)
+	if machine:
+		(sprite.material as ShaderMaterial).set_shader_parameter("wound_wet", Gore.OIL)
+		(sprite.material as ShaderMaterial).set_shader_parameter("wound_deep", Gore.OIL_DARK)
 	hp_shown = hp
 
 
@@ -86,7 +91,7 @@ func middle() -> Vector2:
 
 
 func alive() -> bool:
-	return not dead and dying == 0
+	return not dead
 
 
 func winding_up() -> bool:
@@ -120,15 +125,6 @@ func tick() -> void:
 	sprite.set_flash(Art.CREAM, 1.0 if flash > 0 else 0.0)      # held through the freeze, then gone. It never fades
 	hp_shown = lerpf(hp_shown, hp, 0.10)
 	shake = 0.0
-	if dying > 0:
-		dying += 1
-		physics()
-		sprite.tick()
-		modulate.a = 1.0 if dying < 74 or dying % 6 < 3 else 0.0
-		dead = dying > 96
-		_blow()
-		queue_redraw()
-		return
 	if held > 0:
 		held -= 1
 		st -= 1
@@ -152,12 +148,80 @@ func tick() -> void:
 
 func _blow() -> void:
 	over.queue_redraw()
+	if not wounds.is_empty():
+		_wear()
 	for i in cloth.size():
 		cloth[i].tick(pos, pos + sprite.anchor(cloth_at[i]).rotated(sprite.rotation), dir, pos - last)
 
 
 func think() -> void:
 	pass
+
+
+## A point of the level in the drawing's own cells: from the feet, as if it faced right.
+func _drawn(p: Vector2) -> Vector2:
+	var q := (p - pos - sprite.position / Art.CELL).rotated(-sprite.rotation)
+	return Vector2(-q.x if sprite.flip else q.x, q.y)
+
+
+## A cut stays on the part of the body it was made on, whatever that does next. The fourth takes the place of the oldest.
+func _cut_open(at: Vector2, way: float, deep: float) -> void:
+	var p := _drawn(at)
+	var turn := way - sprite.rotation
+	if sprite.flip:
+		turn = PI - turn
+	var js := sprite.frame().joints
+	var names: Dictionary = Art.joints.get(kind, {})
+	var w := [-1, -1, 0.0, 0.0, turn, 0.30 * deep * randf_range(0.85, 1.2), 0.050 * deep * randf_range(0.85, 1.2), randf() * 40.0, 0.0, p]
+	if js.is_empty():
+		var box := sprite.frame().dst
+		var mid := box.get_center() / Art.CELL
+		w[9] = mid + (p - mid).limit_length(minf(box.size.x, box.size.y) / Art.CELL * 0.22)
+	else:
+		var best := 99.0
+		for b: Array in BONES:
+			var i: int = names[b[0]]
+			var k: int = names[b[1]]
+			var d := js[k] - js[i]
+			var u := clampf((p - js[i]).dot(d) / maxf(d.length_squared(), 0.001), 0.12, 0.88)
+			var gap: float = absf(p.y - js[i].lerp(js[k], u).y) + b[2]
+			if gap < best:
+				best = gap
+				w[0] = i
+				w[1] = k
+				w[2] = u
+				w[3] = clampf((p - js[i]).dot(d.normalized().orthogonal()), -0.12, 0.12)
+				w[4] = turn - d.angle()
+	wounds.append(w)
+	if wounds.size() > WOUNDS:
+		wounds.pop_front()
+	_wear()
+
+
+func _wear() -> void:
+	var js := sprite.frame().joints
+	var at := PackedVector4Array()
+	var how := PackedVector4Array()
+	for w: Array in wounds:
+		w[8] = minf(w[8] + 0.016, 1.0)
+		var turn: float = w[4]
+		if w[0] >= 0:
+			var a := js[w[0]]
+			var d := js[w[1]] - a
+			w[9] = a + d * w[2] + d.normalized().orthogonal() * w[3]
+			turn += d.angle()
+		at.append(Vector4(w[9].x * Art.CELL, w[9].y * Art.CELL, cos(turn), sin(turn)))
+		how.append(Vector4(w[5] * Art.CELL, w[6] * Art.CELL, w[7], w[8]))
+		if held == 0 and alive() and randf() < (0.045 if absf(pos.x - last.x) > 0.01 else 0.02):         # it leaves a trail
+			var q := Vector2(-w[9].x if sprite.flip else w[9].x, w[9].y).rotated(sprite.rotation)
+			game.gore.drip(pos + sprite.position / Art.CELL + q, machine)
+	while at.size() < WOUNDS:
+		at.append(Vector4(0, 0, 1, 0))
+		how.append(Vector4(1, 1, 0, 0))
+	var m := sprite.material as ShaderMaterial
+	m.set_shader_parameter("wound_at", at)
+	m.set_shader_parameter("wound_is", how)
+	m.set_shader_parameter("wounds", wounds.size())
 
 
 ## It leans away before a blow, whips forward with it, and rocks when it is hit. The feet stay where they are.
@@ -204,7 +268,9 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	game.fx.sparks(at, side, 9 if big or crit else 5, 0.42 if big else 0.34, Fx.HOT if crit else Fx.FOAM)
 	if machine:
 		game.fx.shards(at, side, 4 if big else 2, chips, 0.10)
-	game.fx.drops(at, side, 6 if big else 3, OIL, 0.08, 0.055)
+	if hp > 0.0:
+		game.gore.cut(at + Vector2(side * 0.1, 0), way, 1.6 if big or crit else 1.0, machine)
+		_cut_open(at, way, 1.5 if big or crit else 1.0)
 	bump.x += side * kick / heavy
 	sway_v += side * (0.085 if big or crit else 0.045) / maxf(heavy, 0.8)
 	sprite.squash = Vector2(0.93, 1.05) if not (big or crit) else Vector2(0.88, 1.09)
@@ -215,6 +281,8 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 		die(side, at, way)
 		return true
 	Sfx.play("crit" if crit else ("hit3" if big else "hit%d" % randi_range(1, 2)), -2.0 if big or crit else -4.0, randf_range(0.94, 1.06))
+	if not machine:
+		Sfx.play("gash", -5.0 if big or crit else -8.0, randf_range(0.88, 1.12))
 	if breach >= breach_at or sure:                             # whoever is cut through and lives goes down on his knees
 		breach = 0.0
 		broken()
@@ -242,31 +310,20 @@ func broken() -> void:
 	pass
 
 
+## It falls apart along the line of the last blow: people into flesh and blood, machines into steel and oil.
 func die(side: float, at: Vector2, way: float) -> void:
 	hp = 0.0
 	bar = 0
-	Sfx.play("cutdown" if machine else "die", -2.0)
-	Sfx.play("hit3", -4.0)
+	dead = true
+	visible = false
+	Sfx.play("cutdown" if machine else "die", -3.0)
+	Sfx.play("burst", -1.0)
+	var through := Vector2(pos.x, clampf(at.y, pos.y - tall * 0.72, pos.y - tall * 0.42)) if not flies else middle()
+	game.gore.burst(self, side, through, way, 1.25 if sure else 1.0)
 	if machine:
-		dead = true
-		sprite.set_flash(Art.CREAM, 0.0)
-		over.visible = false
-		# a flat or steep cut both look good; one along the body would only shave it
-		var a := wrapf(way, -PI * 0.5, PI * 0.5)
-		a = clampf(a, -1.05, 1.05)
-		game.fx.split(sprite, pos + sprite.position / Art.CELL, Vector2(pos.x, clampf(at.y, pos.y - tall * 0.72, pos.y - tall * 0.42)), a, side)
-		game.fx.shards(middle(), side, 9, chips, 0.14)
-		game.fx.drops(middle(), side, 14, OIL, 0.13, 0.08)
-	else:
-		dying = 1
-		state = "down"                                   # whatever was on its way, such as an aim, ends here
-		st = 0
-		dir = -side
-		sprite.flip = dir < 0.0
-		sprite.play("death", true)
-		sprite.rate = 1.0
-		bump = Vector2(side * 0.16 / heavy, -0.09)
-		grounded = false
+		game.fx.shards(middle(), side, 12, chips, 0.14)
+		game.fx.sparks(middle(), side, 14, 0.46, Fx.HOT)
+		game.fx.sparks(middle(), -side, 6, 0.30, Fx.FOAM)
 	game.fx.ring(middle(), 1.9, Fx.FOAM, 0.9, 13)
 	game.mob_died(self)
 

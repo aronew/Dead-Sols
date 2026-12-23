@@ -17,6 +17,7 @@ var world := Node2D.new()
 var actors := Node2D.new()
 var shade := Node2D.new()
 var fx := Fx.new()
+var gore := Gore.new()
 var birds := Birds.new()
 var hud := Hud.new()
 var hero := Hero.new()
@@ -99,12 +100,16 @@ func _ready() -> void:
 	add_child(stage)
 	stage.add_child(world)
 	scenery.show_film(stage.get_texture())
-	for n: Node2D in [shade, fx.trail, birds, actors, fx]:
+	for n: Node2D in [shade, fx.trail, birds, gore.behind, actors, fx, gore]:
 		world.add_child(n)
 	shade.draw.connect(_draw_shadows)
 	shade.material = Pen.FLAT
 	fx.level = level
 	birds.level = level
+	gore.level = level
+	gore.fx = fx
+	gore.rng.seed = 9
+	scenery.show_stains(gore.stains.get_texture())
 	fx.scenery = scenery
 	hours.scenery = scenery
 	add_child(hours)
@@ -175,6 +180,7 @@ func _warm_up() -> void:
 			n.draw_colored_polygon(pts, none))
 		world.add_child(n)
 		get_tree().create_timer(1.0).timeout.connect(n.queue_free)
+	gore.warm_up(hero.pos + Vector2(0, -3))
 
 
 func start() -> void:
@@ -188,6 +194,7 @@ func start() -> void:
 	shots_in_air.clear()
 	cuts.clear()
 	fx.clear()
+	gore.clear()
 	birds.birds.clear()
 	level.clear()
 	turns = 0
@@ -363,6 +370,7 @@ func _physics_process(_d: float) -> void:
 	if frozen > 0:
 		frozen -= 1
 		fx.tick()
+		gore.tick()
 		hero.remember_only()
 		acc = 1.0
 		return
@@ -376,6 +384,7 @@ func _physics_process(_d: float) -> void:
 		return
 	acc = minf(acc - 1.0, 0.99)
 	fx.tick()
+	gore.tick()
 	_world_tick()
 
 
@@ -406,6 +415,7 @@ func _world_tick() -> void:
 			if level.solid(int(floorf(b.pos.x)), int(floorf(b.pos.y - 0.5))):
 				note("INSIDE THE GROUND: %s at %.2f, %.2f in room %d" % ["hero" if b == hero else (b as Mob).kind, b.pos.x - level.rooms[here].at.x, b.pos.y - level.rooms[here].at.y, here])
 	fx.body_tick()
+	gore.body_tick()
 	birds.tick(hero, Rect2(cam, view))
 	_open_cuts()
 	_spread()
@@ -422,7 +432,9 @@ func _world_tick() -> void:
 		clear_time += 1
 		if clear_time % 60 == 1 and desk != Vector2.INF:
 			Sfx.play("tick", -9.0 if clear_time % 120 == 1 else -11.0, 1.0 if clear_time % 120 == 1 else 0.86)
-	Sfx.rain(scenery.mixed("rain", 0.0, hours.blend()))
+	var falls := scenery.mixed("rain", 0.0, hours.blend())
+	Sfx.rain(falls)
+	gore.stains.rinse(falls / 45.0)                            # in the rain a pool is washed away within two minutes
 	clock_near = clear_time > 70 and absf(hero.pos.x - desk.x) < 2.6 and absf(hero.pos.y - desk.y) < 1.0
 	clock_time = lerpf(clock_time, clock_goal, 0.055)
 	if (clock_near and pad.use and ending == 0) or ticks == turn_at:
@@ -449,6 +461,7 @@ func _enter(i: int) -> void:
 			m.queue_free()
 	mobs = mobs.filter(func(m: Mob) -> bool: return m.room >= i - 2)
 	birds.forget(level.rooms[maxi(i - 2, 0)].at.x)
+	gore.forget(level.rooms[maxi(i - 2, 0)].at.x)
 
 
 ## Every few rooms the light changes. The new one spreads from the gate she has just come through, and gives her strength back.
@@ -639,6 +652,7 @@ func _process(delta: float) -> void:
 	actors.modulate = hours.tint()
 	birds.modulate = actors.modulate
 	birds.show_at(alpha, Rect2(at, seen))
+	gore.show_at(alpha, part if frozen > 0 else alpha, at + seen * 0.5, actors.modulate, stage, world)
 	shade.queue_redraw()
 	fx.queue_redraw()
 
@@ -649,6 +663,7 @@ func on_screen(p: Vector2) -> Vector2:
 
 
 func _draw_shadows() -> void:
+	gore.shadows(shade)
 	_shadow(hero.position, hero.pos, 0.60)
 	for m in mobs:
 		if not m.waiting and awake(m):
@@ -670,6 +685,7 @@ func _shadow(at: Vector2, p: Vector2, wide: float) -> void:
 ## Hits every enemy touching the box once. angle: the way the blade travels, in degrees. Returns how many were hit this tick.
 func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary, angle := 0.0, crit := false, big := false) -> int:
 	var n := 0
+	gore.stir(area, dir)
 	for m in mobs:
 		if m.dead or m.waiting or done.has(m) or not area.intersects(m.box()):
 			continue

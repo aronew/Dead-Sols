@@ -15,11 +15,13 @@ uniform vec4 steps[8];                      // rings where something stepped or 
 varying flat vec2 k;
 varying vec3 at;
 varying flat vec3 eye;                      // the camera, seen from this place
+varying flat vec3 origin;                   // where this place is in the level
 
 void vertex() {
 	k = UV;
 	at = VERTEX;
-	eye = CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz;
+	origin = MODEL_MATRIX[3].xyz;
+	eye = CAMERA_POSITION_WORLD - origin;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	if (UV.y > 1.5) {
 		vec4 p = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX.xy, -0.02, 1.0);
@@ -68,6 +70,10 @@ void fragment() {
 		vec2 uv = vec2((s.x - eye.x) / view.x + 0.5, 0.5 - (s.y - eye.y) / view.y);
 		vec4 who = textureLod(stage, uv, 0.0);
 		c = mix(c, pow(who.rgb / max(who.a, 0.001), vec3(2.2)) * 0.62, who.a * 0.62 * damp);
+	}
+	if (!flows) {
+		vec3 spot = vec3(at.x, at.y, at.z) + origin;
+		c = mix(c, spill(c, on_floor(spot), spot.xz, fwidth(at.x) * 2.0, (int(k.x + 0.5) & 3) == 0 ? 0.0 : 1.0), 0.93);
 	}
 	// glints: a few long pale strokes that lie still
 	vec2 g = vec2(at.x * 0.42 + r1 * 9.0 + (flows ? floor(clock * 8.0) * 0.012 * (0.5 + r2) : 0.0), row);

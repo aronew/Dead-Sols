@@ -100,7 +100,35 @@ def hit(weight, crack, tone):
     return pad(thud * 1.15, c * crack, flesh * 0.9, edge)
 
 
+def patter(n, a, b, loud=0.3):
+    """Drops that fall one after another, thinning out: from a to b seconds."""
+    out = []
+    for _ in range(n):
+        t = a + (b - a) * rng.random() ** 1.7
+        d = 0.018 + 0.02 * rng.random()
+        f = rng.uniform(420, 1500)
+        x = band(noise(d), 700, 5200) * env(int(d * SR), 0.0006, 0.004) + sweep(d, f, f * 1.7) * env(int(d * SR), 0.002, 0.007) * 0.6
+        out.append(at(x * loud * rng.uniform(0.25, 1.0), t))
+    return pad(*out)
+
+
+def squelch(d, deep, wet):
+    """Something soft and wet that is torn: noise through a resonance that gulps up and down."""
+    n = int(d * SR)
+    t = T(d)
+    gulp = 1 + 0.55 * np.sin(2 * np.pi * (19 * t + 14 * t * t)) * np.exp(-t / (d * 0.6))
+    body = moving_band(noise(d), 260 * deep, 900 * deep, 3.2, 0.5) * gulp
+    return body * env(n, 0.004, d * 0.24) * 2.2 + band(noise(d), 1300, 5200) * env(n, 0.001, d * 0.09) * wet
+
+
 SOUNDS = dict(
+    gash=lambda: room(pad(moving_band(noise(0.16), 5200, 900, 2.0, 0.6) * env(int(.16 * SR), .001, .035) * 1.3, at(squelch(0.22, 1.2, 0.5), 0.012), patter(7, 0.07, 0.30, 0.16)), 0.4, 0.08),
+    burst=lambda: room(pad(sweep(0.5, 128, 30, 0.4) * env(int(.5 * SR), .001, .12) * 1.5, band(noise(0.22), 140, 1900) * env(int(.22 * SR), .001, .045) * 1.2,
+                           squelch(0.42, 0.85, 0.7), at(squelch(0.30, 1.35, 0.4) * 0.6, 0.07), patter(34, 0.12, 0.95, 0.30)), 0.7, 0.14),
+    thud=lambda: room(pad(low(noise(0.14), 210) * env(int(.14 * SR), .001, .030) * 3.2, sweep(0.12, 120, 52) * env(int(.12 * SR), .001, .030) * 0.9,
+                          squelch(0.12, 0.9, 0.25) * 0.5), 0.3, 0.07),
+    clank=lambda: room(pad(bell(0.4, 318, STEEL, 0.075) * 0.7, bell(0.3, 547, STEEL, 0.045) * 0.45, band(noise(0.05), 400, 3600) * env(int(.05 * SR), .0005, .010) * 0.9,
+                           at(bell(0.2, 361, STEEL, 0.03) * 0.25, 0.07)), 0.6, 0.14),
     swing1=lambda: room(swing(0.20, 700, 3600, 1900, 0.5), 0.5, 0.08),
     swing2=lambda: room(swing(0.20, 3300, 800, 1700, 0.5), 0.5, 0.08),
     swing3=lambda: room(swing(0.30, 420, 2900, 1200, 1.1), 0.6, 0.12),

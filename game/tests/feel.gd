@@ -25,6 +25,7 @@ func step(n := 1) -> void:
 	for i in n:
 		main.ticks += 1
 		main.fx.tick()
+		main.gore.tick()
 		if main.frozen > 0:
 			main.frozen -= 1
 			h.remember_only()
@@ -43,6 +44,7 @@ func fresh(x := 14.0, y := 17.0) -> void:
 	for s: Shot in main.shots_in_air:
 		s.queue_free()
 	main.shots_in_air.clear()
+	main.gore.clear()
 	pad.clear()
 	h.spawn(Vector2(x, y))
 	main.frozen = 0
@@ -332,8 +334,8 @@ func _ready() -> void:
 				break
 		var aimed := a.winding_up()
 		a.die(1.0, a.middle(), 0.0)
-		step()
-		truth("%s: beaten while taking aim, the aim is gone" % kind, aimed and not a.winding_up() and a.state == "down")
+		step(60)
+		truth("%s: beaten while taking aim, both it and the aim are gone" % kind, aimed and main.mobs.is_empty())
 
 	print("\n-- winning life back, and speed after a kill")
 	fresh(14.0)
@@ -354,6 +356,40 @@ func _ready() -> void:
 	x0 = h.pos.x
 	step(12)
 	check("run speed after two quick kills", (h.pos.x - x0) * 5.0, 12.8, 0.3, "cells/s")
+
+	print("\n-- whoever falls, falls apart")
+	for kind: String in ["riot", "wire", "archer", "tech", "press", "drone"]:
+		fresh(14.0)
+		var m := foe(kind, 16.0, 15.4 if kind == "drone" else 17.0)
+		_asleep(m)
+		m.sure = true
+		step(2)
+		m.heavy = 1000.0
+		m.hp = 5000.0
+		for i in 5:
+			m.sure = true
+			m.take(3.0, 1.0, 0.0, 0.4, false, i % 2 == 0)
+			step(3)
+		var open_: int = m.wounds.size()
+		m.hp = 1.0
+		m.sure = true
+		m.take(50.0, 1.0, 0.2, 0.3, false, true)
+		var parts: int = main.gore.pieces.size()
+		var most := 0
+		var spent := 0
+		var ticks := 300
+		for i in ticks:
+			var t0 := Time.get_ticks_usec()
+			main.gore.tick()
+			main.gore.body_tick()
+			main.gore.show_at(1.0, 1.0, h.pos, Color.WHITE, main.stage, main.world)
+			spent = maxi(spent, Time.get_ticks_usec() - t0)
+			most = maxi(most, main.gore.drops.size())
+		for p: Gore.Piece in main.gore.pieces:
+			if not p.still or absf(main.level.floor_below(p.pos.x, p.pos.y) - p.pos.y - p.low.y) >= 0.06:
+				print("        %s: still %s, at %.2f %.2f, lowest point %.2f, floor %.2f" % [p.chunk.name, p.still, p.pos.x, p.pos.y, p.pos.y + p.low.y, main.level.floor_below(p.pos.x, p.pos.y)])
+		var lie: bool = main.gore.pieces.all(func(p: Gore.Piece) -> bool: return p.still and absf(main.level.floor_below(p.pos.x, p.pos.y) - p.pos.y - p.low.y) < 0.06)
+		truth("%-7s %d wounds, %2d pieces that all come to rest on a floor; up to %d drops, %.1f ms for the worst tick" % [kind, open_, parts, most, spent / 1000.0], open_ == 3 and parts == (Art.chunks[kind] as Array).size() and lie and main.gore.drops.is_empty())
 
 	print("\n-- every platform can be reached")
 	for p in [[11.0, 17.0, 14.5, 13.0], [18.0, 13.0, 23.6, 11.0], [36.0, 17.0, 36.0, 13.0], [38.0, 13.0, 40.6, 9.0], [47.0, 14.0, 49.0, 10.0]]:

@@ -13,6 +13,7 @@ var clock_box := [0.0, 0.0, 0.0, 1.0]   ## the clock: its x, how far behind the 
 var steps := PackedVector4Array()       ## rings on the wet floor
 var step_next := 0
 var wheels: Array = []                  ## parts that turn: [node, radians a second]
+var walls: ShaderMaterial               ## of everything that stands still
 var falls: ShaderMaterial               ## of its falling water, if it has any
 var town := true                        ## whether the far city stands behind it
 var strip := Vector2(-9, 9)             ## the part of the picture that is its own, 0 left to 1 right
@@ -34,6 +35,7 @@ func open(what: String) -> void:
 
 	town = bool(head.get("city", true))
 	var solid := _look("place.gdshader")
+	walls = solid
 	if (head.rows as Array).has("fall"):
 		falls = solid
 		falls.set_shader_parameter("fall", (head.rows as Array).find("fall"))

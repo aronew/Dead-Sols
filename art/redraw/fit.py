@@ -61,6 +61,10 @@ def label(cell, spec, zones):
     wide = np.zeros(n, bool)
     wide[np.unique(comp[cv2.erode(gaps, disc(3)) > 0])] = True
     figure |= (gaps > 0) & ~wide[comp]
+    if spec.get("whole"):                                  # nothing to look through: a grey as pale as the ground is still the figure
+        n, comp = cv2.connectedComponents((~figure).astype(np.uint8), connectivity=4)
+        outside = np.unique(np.concatenate([comp[0], comp[-1], comp[:, 0], comp[:, -1]]))
+        figure |= ~np.isin(comp, outside)
     cost = [np.where(figure, 1e6, 0).astype(np.float32)]
     inkc = lab(rgb(spec["ink"][0])[None, None])[0, 0]
     d = L - inkc

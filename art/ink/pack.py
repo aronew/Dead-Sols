@@ -74,7 +74,7 @@ def poses(who, raw=None):
     for c in sorted(known):
         if os.path.exists(f"{raw}/{c}.json"):
             d = json.load(open(f"{raw}/{c}.json"))
-            d["anchors"] = [{k: v for k, v in a.items() if k == "dur" or (isinstance(v, list) and len(v) == 2)} for a in d["anchors"]]
+            d["anchors"] = [{k: v for k, v in a.items() if k in ("dur", "joints") or (isinstance(v, list) and len(v) == 2)} for a in d["anchors"]]
             out[c] = d
         elif c in old:
             out[c] = old[c]
@@ -146,7 +146,7 @@ def main():
             cv2.imwrite(f"{a.out}/.{fn}", new, [cv2.IMWRITE_PNG_COMPRESSION, 9])
             os.replace(f"{a.out}/.{fn}", f"{a.out}/{fn}")
     for f in glob.glob(f"{a.out}/{a.name}_*.png"):
-        if os.path.basename(f) not in names:
+        if os.path.basename(f) not in names and not f.endswith("_chunks.png"):
             os.remove(f)                             # a page left over from a bigger sheet
     out = dict(px=clips[0]["px"], pages=names, clips={})
     for k, (c, i) in enumerate(where):
@@ -158,6 +158,9 @@ def main():
         for key, v in c["anchors"][i].items():
             if isinstance(v, list):
                 fr[key] = [round(v[0], 3), round(-v[1], 3)]   # cells, y down
+        if "joints" in c["anchors"][i]:                   # for the pieces it falls into: x, y of every joint, in the order of the list
+            out.setdefault("joints", list(c["anchors"][i]["joints"]))
+            fr["j"] = [q for n in out["joints"] for v in [c["anchors"][i]["joints"][n]] for q in (round(v[0], 2), round(-v[1], 2))]
         cl["frames"].append(fr)
     json.dump(out, open(f"{a.out}/.{a.name}.json", "w"), separators=(",", ":"))
     os.replace(f"{a.out}/.{a.name}.json", f"{a.out}/{a.name}.json")

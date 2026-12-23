@@ -30,7 +30,7 @@
   "rim",
   "red"
  ],
- "loose": [],
+ "whole": true, "loose": [],
  "colours": {
   "shell": [
    "#eae2d2",

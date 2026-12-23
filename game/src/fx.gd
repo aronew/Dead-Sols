@@ -49,28 +49,9 @@ class Bit:
 	var frame: Art.Frame
 	var flip := false
 
-## One part of an enemy that was cut in two.
-class Half:
-	var frame: Art.Frame
-	var flip := false
-	var pts := PackedVector2Array()      ## pixels round the middle of the piece
-	var uvs := PackedVector2Array()
-	var seam := PackedVector2Array()
-	var seam_uvs := PackedVector2Array()
-	var pos := Vector2.ZERO              ## cells
-	var vel := Vector2.ZERO
-	var rot := 0.0
-	var spin := 0.0
-	var wait := 0
-	var t := 0
-	var life := 78
-	var ground := 1e9
-	var low := 0.5                       ## how far the piece reaches below its middle, in cells
-
 var trail := Node2D.new()                ## afterimages and the far half of a spin; sits behind the characters
 var sweeps: Array[Sweep] = []
 var bits: Array[Bit] = []
-var halves: Array[Half] = []
 var level: Level
 var scenery: Scenery
 var rng := RandomNumberGenerator.new()
@@ -92,7 +73,6 @@ func _init() -> void:
 func clear() -> void:
 	sweeps.clear()
 	bits.clear()
-	halves.clear()
 
 
 func _bit(kind: String, pos: Vector2, life: int, size: float, col: Color, vel := Vector2.ZERO) -> Bit:
@@ -192,18 +172,6 @@ func sparks(pos: Vector2, dir: float, n := 6, speed := 0.36, col := FOAM) -> voi
 		var b := _bit("spark", pos, rng.randi_range(8, 17), rng.randf_range(1.6, 3.0), col, v)
 		b.drag = 0.88
 		b.grav = 0.008
-
-
-## Oil, or water, thrown off something.
-func drops(pos: Vector2, dir: float, n := 7, col := Color("1a2422"), up := 0.10, size := 0.07) -> void:
-	for k in n:
-		var a := rng.randf_range(-1.1, 0.4)
-		var sp := rng.randf_range(0.08, 0.32)
-		var b := _bit("drop", pos + Vector2(rng.randf_range(-.12, .12), rng.randf_range(-.25, .25)), rng.randi_range(20, 36), rng.randf_range(0.4, 1.2) * size, col,
-			Vector2(cos(a) * dir * sp, sin(a) * sp - up))
-		b.grav = 0.012
-		b.drag = 0.965
-		b.ground = level.floor_below(b.pos.x, b.pos.y)
 
 
 func shards(pos: Vector2, dir: float, n: int, col: Color, size := 0.13) -> void:
@@ -354,59 +322,6 @@ func crest(on: CanvasItem, pts: PackedVector2Array) -> void:
 	on.draw_polyline(pts, INK, LINE * 1.2, true)
 
 
-# ------------------------------------------------------------------ cut in two
-## Splits the drawing of an enemy along a line and lets the parts fall. angle: of the cut, in radians.
-func split(sprite: InkSprite, at: Vector2, through: Vector2, angle: float, side: float, wait := 5) -> void:
-	var f := sprite.frame()
-	var mirror := -1.0 if sprite.flip else 1.0
-	var box := PackedVector2Array([f.dst.position, Vector2(f.dst.end.x, f.dst.position.y), f.dst.end, Vector2(f.dst.position.x, f.dst.end.y)])
-	var p0 := (through - at) * C * Vector2(mirror, 1.0)          # the cut, in the drawing's own pixels
-	var d := Vector2(cos(angle) * mirror, sin(angle))
-	var n := Vector2(-d.y, d.x)
-	if n.y > 0.0:
-		n = -n                                                   # points up: the first half is the upper one
-	for up: float in [1.0, -1.0]:
-		var poly := PackedVector2Array()
-		var seam := PackedVector2Array()
-		for i in 4:
-			var a := box[i]
-			var b := box[(i + 1) % 4]
-			var da := (a - p0).dot(n) * up
-			var db := (b - p0).dot(n) * up
-			if da >= 0.0:
-				poly.append(a)
-			if (da > 0.0 and db < 0.0) or (da < 0.0 and db > 0.0):
-				var x := a.lerp(b, da / (da - db))
-				poly.append(x)
-				seam.append(x)
-		if poly.size() < 3 or seam.size() < 2:
-			continue
-		var h := Half.new()
-		h.frame = f
-		h.flip = sprite.flip
-		var mid := Vector2.ZERO
-		for q in poly:
-			mid += q / poly.size()
-		mid.y = lerpf(mid.y, p0.y, 0.4)
-		for q in poly:
-			h.pts.append((q - mid) * Vector2(mirror, 1.0))
-			h.uvs.append((f.src.position + (q - f.dst.position) / f.dst.size * f.src.size) / f.tex.get_size())
-		var t := n * up * LINE * 1.3
-		for q: Vector2 in [seam[0], seam[1], seam[1] + t, seam[0] + t]:
-			h.seam.append((q - mid) * Vector2(mirror, 1.0))
-			h.seam_uvs.append((f.src.position + (q - f.dst.position) / f.dst.size * f.src.size) / f.tex.get_size())
-		h.pos = at + mid * Vector2(mirror, 1.0) / C
-		h.wait = wait
-		h.vel = Vector2(side * (0.085 if up > 0.0 else 0.022), -0.115 if up > 0.0 else -0.015)
-		h.spin = side * (0.055 if up > 0.0 else -0.018)
-		h.ground = level.floor_below(h.pos.x, h.pos.y - 0.1)
-		h.low = 0.36 if up > 0.0 else 0.42
-		halves.append(h)
-	var b := _bit("cut", through, 12 + wait, 3.4, FOAM)
-	b.rot = angle
-	b.tone = PALE
-
-
 # ------------------------------------------------------------------ life
 func tick() -> void:
 	for b in bits:
@@ -434,7 +349,7 @@ func tick() -> void:
 	trail.queue_redraw()
 
 
-## Blades and falling parts belong to the bodies: they stand still when time does.
+## Blades belong to the bodies: they stand still when time does.
 func body_tick() -> void:
 	for s in sweeps:
 		s.t += 1
@@ -445,21 +360,6 @@ func body_tick() -> void:
 			else:
 				s.seen = s.sprite.time
 	sweeps = sweeps.filter(func(s: Sweep) -> bool: return is_instance_valid(s.owner) and s.over < 5 and s.seen < s.to + s.lag + 1.0)
-	for h in halves:
-		h.t += 1
-		if h.t <= h.wait:
-			continue
-		h.vel.y += 0.0125
-		h.vel *= 0.985
-		h.pos += h.vel
-		h.rot += h.spin
-		if h.pos.y > h.ground - h.low:
-			h.pos.y = h.ground - h.low
-			if h.vel.y > 0.09:
-				kick_up(Vector2(h.pos.x, h.ground), signf(h.vel.x), 0.7)
-			h.vel = Vector2(h.vel.x * 0.55, -h.vel.y * 0.24 if h.vel.y > 0.05 else 0.0)
-			h.spin *= 0.45
-	halves = halves.filter(func(h: Half) -> bool: return h.t < h.life)
 
 
 # ------------------------------------------------------------------ drawing
@@ -475,8 +375,6 @@ func _draw_trail() -> void:
 
 
 func _draw() -> void:
-	for h in halves:
-		_half(h)
 	_clouds()
 	for b in bits:
 		match b.kind:
@@ -854,12 +752,3 @@ func _ghost(b: Bit) -> void:
 	trail.draw_set_transform(b.pos * C, b.rot, Vector2(-1.0 if b.flip else 1.0, 1.0))
 	trail.draw_texture_rect_region(b.frame.tex, b.frame.dst, b.frame.src, Color(b.col, 0.52 if u < 0.6 else 0.28))
 	trail.draw_set_transform(Vector2.ZERO)
-
-
-func _half(h: Half) -> void:
-	if h.life - h.t < 24 and h.t % 6 < 3:             # gone in a flicker, like a cel lifted off the table
-		return
-	draw_set_transform(h.pos * C, h.rot)
-	draw_polygon(h.pts, PackedColorArray([Color.WHITE]), h.uvs, h.frame.tex)
-	draw_polygon(h.seam, PackedColorArray([Color(0.06, 0.08, 0.08)]), h.seam_uvs, h.frame.tex)
-	draw_set_transform(Vector2.ZERO)

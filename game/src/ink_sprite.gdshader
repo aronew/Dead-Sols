@@ -5,8 +5,53 @@ uniform vec3 ink : source_color = vec3(0.047, 0.063, 0.086);
 varying vec4 tint;
 #include "res://src/stark.gdshaderinc"
 
+// Where a blade went in (Mob.wear): a cut, what has soaked in around it, and what runs down from it. All in pixels from the feet.
+uniform int wounds = 0;
+uniform vec4 wound_at[3];                   // where, and which way it goes
+uniform vec4 wound_is[3];                   // half its length, half its width, a number of its own, how far it has run down
+uniform vec3 wound_wet : source_color = vec3(0.64, 0.08, 0.12);
+uniform vec3 wound_deep : source_color = vec3(0.30, 0.03, 0.07);
+varying vec2 spot;
+
 void vertex() {
 	tint = COLOR;
+	spot = VERTEX;
+}
+
+float rough(float x, float s) {             // -1 to 1, without jumps
+	float i = floor(x);
+	float f = x - i;
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(fract(sin(i * 91.7 + s) * 437.5), fract(sin((i + 1.0) * 91.7 + s) * 437.5), f) * 2.0 - 1.0;
+}
+
+// How much of it is wet, and how much is the cut itself.
+vec2 wound(vec2 p) {
+	vec2 all = vec2(0.0);
+	float px = max(length(vec2(dFdx(p.x), dFdy(p.x))), 0.01);
+	for (int i = 0; i < wounds; i++) {
+		vec2 along = wound_at[i].zw;
+		vec2 d = p - wound_at[i].xy;
+		vec4 is = wound_is[i];
+		float x = dot(d, along);
+		float y = dot(d, vec2(-along.y, along.x));
+		float u = x / is.x;
+		float w = sqrt(max(1.0 - u * u, 0.0));
+		float wet = 0.0;
+		if (abs(u) < 1.0) {
+			float edge = abs(y) - is.y * w * (1.0 + 0.50 * rough(x * 0.17 + sign(y) * 7.0, is.z) + 0.30 * rough(x * 0.45, is.z + sign(y)));
+			wet = clamp(0.5 - edge / px, 0.0, 1.0);
+			all.y = max(all.y, clamp(0.5 - (abs(y + is.y * 0.15) - is.y * 0.24 * w) / px, 0.0, 1.0));
+		}
+		for (int k = 0; k < 3; k++) {
+			vec2 r = d - along * is.x * ((float(k) - 1.0) * 0.52 + 0.22 * rough(float(k) * 3.7, is.z + 9.0));
+			float far = is.y * (1.6 + 4.6 * fract(is.z * (float(k) + 1.37))) * is.w;
+			float thick = is.y * (r.y > far - is.y * 0.3 ? 0.30 : 0.20);
+			wet = max(wet, clamp(0.5 - (length(vec2(r.x, r.y - clamp(r.y, 0.0, far))) - thick) / px, 0.0, 1.0));
+		}
+		all.x = max(all.x, wet);
+	}
+	return all;
 }
 
 void fragment() {
@@ -32,6 +77,11 @@ void fragment() {
 	float shrink = length(dx / TEXTURE_PIXEL_SIZE);
 	if (least < 0.16) {
 		c.rgb = mix(c.rgb, darkest.rgb, clamp(shrink - 1.5, 0.0, 1.0) * 0.55);
+	}
+	vec2 cut = wounds > 0 ? wound(spot) : vec2(0.0);
+	if (cut.x > 0.0) {                       // the ink of the drawing stays on top of it
+		float line = smoothstep(0.070, 0.115, dot(c.rgb, vec3(0.3, 0.59, 0.11)));
+		c.rgb = mix(c.rgb, mix(wound_wet, wound_deep, cut.y), cut.x * line);
 	}
 	c *= tint;
 	if (flash.a > 0.0) {
@@ -60,6 +110,9 @@ void fragment() {
 				lum = min(lum, t.a < 0.5 ? 1.0 : dot(t.rgb, vec3(0.3, 0.59, 0.11)));
 			}
 			all += is_red(here) ? (lum < 0.14 ? fig_line : fig_red) : mix(fig_line, fig_fill, smoothstep(0.30, 0.40, lum));
+		}
+		if (cut.x > 0.5) {
+			all = 4.0 * (wound_wet.r > 0.3 ? fig_red : fig_line);
 		}
 		c = vec4(all * 0.25, sum.a * 0.25 * tint.a);
 	}

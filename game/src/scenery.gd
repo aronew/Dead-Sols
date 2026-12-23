@@ -60,6 +60,13 @@ func show_film(t: Texture2D) -> void:
 		p.wet.set_shader_parameter("stage", t)
 
 
+## The map of everything that has been spilled. Rooms and the walls between them show it.
+func show_stains(t: Texture2D) -> void:
+	_tell("stains", t)
+	for n: Array in [["blood", Gore.BLOOD], ["blood_dark", Gore.BLOOD_DARK], ["blood_light", Gore.BLOOD_LIGHT], ["oil", Gore.OIL], ["oil_dark", Gore.OIL_DARK], ["oil_light", Gore.OIL_LIGHT]]:
+		_tell(n[0], n[1])
+
+
 ## Opens a place now, so nobody waits for it later.
 func prepare(what: String, called := "") -> void:
 	called = called if called else what
@@ -69,6 +76,8 @@ func prepare(what: String, called := "") -> void:
 	add_child(p)
 	p.open(what)
 	p.wet.set_shader_parameter("stage", film)
+	if p.walls and not what in ["city", "clouds"]:
+		p.walls.set_shader_parameter("soiled", 1.0)
 	p.visible = false
 	stock[called] = p
 	if hours.is_empty():
@@ -120,6 +129,7 @@ func stark(how: int) -> void:
 	_figures("fig_shade", shade)
 	_figures("fig_ink", ink)
 	_figures("fig_red", Color("e0382a") if how == 2 else Color("b3261c"))
+	_tell("stark_red", Color("e0382a") if how == 2 else Color("b3261c"))
 	_figures("fig_fill", night if how == 2 else sky)
 	_figures("fig_line", sky if how == 2 else ink)
 	RenderingServer.global_shader_parameter_set("fig_stark", minf(how, 1.0))

@@ -84,7 +84,17 @@ def anchors_now():
                footN=at("footN"), footF=at("footF"))
     for k, (b, x, y, z) in json.loads(bpy.context.scene.get("points", "{}")).items():
         pts[k] = at(b, y, x, z)
-    return {k: [round(v.x, 4), round(v.z, 4)] for k, v in pts.items()}
+    out = {k: [round(v.x, 4), round(v.z, 4)] for k, v in pts.items()}
+    # the joints: art/ink/parts.py cuts the body into pieces, and the game lays them where they are in the pose it dies in
+    bones = arm.pose.bones
+    joints = dict(neck=at("neck"), top=at("head", 0.36), waist=at("hips"), chest=at("chest"), grip=at("weapon"), tip=at("weapon", bpy.context.scene["blade"]))
+    for t in "NF":
+        joints.update({"shoulder" + t: at("uarm" + t), "elbow" + t: at("farm" + t), "wrist" + t: at("hand" + t), "hip" + t: at("thigh" + t),
+                       "knee" + t: at("shin" + t), "ankle" + t: at("foot" + t), "toe" + t: at("foot" + t, 0.20)})
+    if "shield" in bones:
+        joints.update(shieldlow=at("shield", -0.6), shieldtop=at("shield", 0.6))
+    out["joints"] = {k: [round(v.x, 3), round(v.z, 3)] for k, v in joints.items()}
+    return out
 
 
 def exact_now(parts):
