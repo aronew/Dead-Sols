@@ -20,7 +20,7 @@ srv.listen(0, async () => {
   const hold = async (keys, ms) => { for (const k of keys) await p.keyboard.down(k); await p.waitForTimeout(ms); for (const k of keys) await p.keyboard.up(k); };
   for (let i = 0; i < 3; i++) {
     await hold(['KeyD'], 1500); await hold(['KeyD', 'Space'], 500); await hold(['KeyJ'], 2500); await hold(['KeyK'], 200);
-    await hold(['KeyA', 'Space'], 300); await hold(['KeyS', 'KeyJ'], 300); await hold(['KeyF'], 200); await hold(['KeyE'], 200); await hold(['KeyM'], 100);
+    await hold(['KeyA', 'Space'], 300); await hold(['KeyS', 'KeyJ'], 300); await hold(['KeyF'], 200); await hold(['KeyM'], 100);
     await p.setViewportSize({ width: 700 + i * 40, height: 400 });
   }
   await hold(['KeyR'], 100); await p.waitForTimeout(3000);

@@ -10,7 +10,6 @@ var attack := false
 var attack_held := false
 var dodge := false
 var heal := false
-var use := false
 
 var newest := 0.0       ## the direction that was pressed last
 
@@ -19,12 +18,12 @@ static var holding := "keys"
 
 const KEYS := {
 	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],
-	"jump": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP], "attack": [KEY_J, KEY_X], "dodge": [KEY_K, KEY_SHIFT, KEY_C], "heal": [KEY_F, KEY_Q], "use": [KEY_E], "restart": [KEY_R],
+	"jump": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP], "attack": [KEY_J, KEY_X], "dodge": [KEY_K, KEY_SHIFT, KEY_C], "heal": [KEY_F, KEY_Q], "restart": [KEY_R],
 }
 const BUTTONS := {
 	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "up": [JOY_BUTTON_DPAD_UP], "down": [JOY_BUTTON_DPAD_DOWN],
 	"jump": [JOY_BUTTON_A], "attack": [JOY_BUTTON_X], "dodge": [JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER], "heal": [JOY_BUTTON_LEFT_SHOULDER],
-	"use": [JOY_BUTTON_Y], "restart": [JOY_BUTTON_BACK],
+	"restart": [JOY_BUTTON_BACK],
 }
 const STICK := {"left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0], "up": [JOY_AXIS_LEFT_Y, -1.0], "down": [JOY_AXIS_LEFT_Y, 1.0]}
 
@@ -78,7 +77,6 @@ func read() -> void:
 	attack_held = Input.is_action_pressed("attack")
 	dodge = Input.is_action_just_pressed("dodge")
 	heal = Input.is_action_just_pressed("heal")
-	use = Input.is_action_just_pressed("use")
 
 
 func clear() -> void:
@@ -90,4 +88,3 @@ func clear() -> void:
 	attack_held = false
 	dodge = false
 	heal = false
-	use = false

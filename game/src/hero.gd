@@ -582,7 +582,7 @@ func prey() -> Mob:
 	var near := CUT_REACH
 	var way := signf(pad.x) if pad.x != 0.0 else dir
 	for m: Mob in game.mobs:
-		if not m.alive() or m.waiting or m.held > 0 or not (edge > 0 or m.open()):
+		if not m.alive() or m.held > 0 or not (edge > 0 or m.open()):
 			continue
 		var d := m.pos.x - pos.x
 		var theirs := edge > 0 and is_instance_valid(rival) and m == rival
@@ -637,7 +637,7 @@ func _cut() -> void:
 		var way := Rect2(minf(cut_from, cut_to), pos.y - 1.9, absf(cut_to - cut_from), 1.9).grow_side(SIDE_RIGHT if dir > 0.0 else SIDE_LEFT, 0.3)
 		var n := 0
 		for m: Mob in game.mobs:
-			if m.alive() and not m.waiting and way.intersects(m.box()):
+			if m.alive() and way.intersects(m.box()):
 				game.cut_later(m, CUT_OPENS + 3 + n * 4, CUT_POWER, dir)
 				n += 1
 		game.fx.flash_step(Vector2(cut_from - dir * 0.6, pos.y - 1.02), Vector2(cut_to + dir * 1.9, pos.y - 1.02))

@@ -48,7 +48,6 @@ void fragment() {
 			}
 		}
 	}
-	bool fresh = is_new(SCREEN_UV);
-	ALBEDO = mix(sky(vec2(0.0), fresh), stark > 0.5 ? stark_ink : vec3(1.0), 0.55);
+	ALBEDO = mix(sky(vec2(0.0, 0.3)), stark > 0.5 ? stark_ink : vec3(1.0), 0.55);
 	ALPHA = a * amount;
 }

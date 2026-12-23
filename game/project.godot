@@ -64,6 +64,38 @@ fig_line={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+day={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+day_air={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+day_sun={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+day_sky_0={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+day_sky_1={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+day_sky_2={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+day_sky_3={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+day_tint={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
 
 [physics]
 

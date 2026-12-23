@@ -66,7 +66,7 @@ def towers():
 
 
 def lit_windows():
-    """Somebody is still up. They only show at night: by day they have the colour of the wall."""
+    """At dusk they light up one after another. By day they have the colour of the wall."""
     r = random.Random(8)
     with S.part("lit windows", line=0, cast=0, sun=0) as p:
         for x, y, w, top, k in ((-13, 92, 17, 36, 0.16), (11, 96, 19, 26.5, 0.2), (69, 92, 14.5, 33.5, 0.18), (86, 100, 21, 14, 0.2), (112, 92, 17, 36, 0.16), (160, 96, 19, 26.5, 0.2),
@@ -75,7 +75,7 @@ def lit_windows():
                 for j in range(int((top + 12) / 2.7)):
                     if r.random() < k:
                         u, v = x + 1.5 + i * 1.9, top - 1.6 - j * 2.7
-                        p.mark(rect(u, u + (2.7 if r.random() < 0.2 else 0.95), v, v + 1.25), y - 0.15, "tower_lit")
+                        p.mark(rect(u, u + (2.7 if r.random() < 0.2 else 0.95), v, v + 1.25), y - 0.15, "far_eve_" + r.choice("abcdef"))
 
 
 towers(); lit_windows()

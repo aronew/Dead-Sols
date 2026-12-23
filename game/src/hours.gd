@@ -1,93 +1,124 @@
 class_name Hours
-extends Node2D
-## The time of day. When it changes, a circle of new light runs across the picture; behind its edge every colour is new.
+extends RefCounted
+## The time of day and the weather. Both go on by themselves, so slowly that nobody sees them move: a whole day takes about ten
+## minutes. The colours of all hours are one picture (art/hours.py) with a column for every stop of the day. The shaders read it
+## between two columns, so every colour of the city glides. Nothing in the game depends on it: it is only there to be looked at.
 
-const TICKS := 64
-const REACH := 34.0                 ## cells; past every corner of the picture
+const DAWN := Vector2(6.5, 1.5)     ## the middle and how far it reaches, in hours
+const DUSK := Vector2(18.3, 1.7)
 
-var scenery: Scenery
-var index := 0
-var before := 0
-var t := TICKS
-var centre := Vector2.ZERO          ## in cells of the room, so the circle stays put while the camera moves
-var eye := Vector2.ZERO             ## the top left corner of the picture
-var scale_ := 83.0                  ## pixels per cell on screen
-var dial := false                   ## it comes out of a clock: its rim is drawn as the edge of a dial
+var time := 13.0                    ## 0 to 24
+var falling := true                 ## whether it is raining, or about to
+var left := 170.0                   ## seconds until that changes
+var clouds := 1.0                   ## how grey the sky is
+var rain := 1.0
+var wet := 1.0                      ## the floors. They dry slowly and never quite
+var still := false                  ## for pictures: the time stands
+var rng := RandomNumberGenerator.new()
+var lines := {}
+var skies: Array = []               ## of every column: four colours from the top of the picture to its foot
+var tints: Array[Color] = []
+var starks: Array = []
+var at := Vector3.ZERO              ## the column under a clear sky, the one under clouds, and how much of that one there is
+var tint := Color.WHITE             ## the light the characters stand in
+var stark: Array[Color] = []        ## the four colours of a flash frame
 
 
-func jump_to(i: int) -> void:
-	index = i % scenery.hours.size()
-	before = index
-	t = TICKS
-	scenery.show_hours(before, index)
+func _init() -> void:
+	lines = Art.read_json("res://art/station/day.json")
+	for c: Dictionary in lines.columns:
+		skies.append((c.sky as Array).map(func(s: String) -> Color: return Color(s)))
+		starks.append((c.stark as Array).map(func(s: String) -> Color: return Color(s)))
+		tints.append(Color(c.tint as String))
+	settle()
 
 
-func turn_to(i: int, from: Vector2, clock := false) -> void:
-	dial = clock
-	before = index
-	index = i % scenery.hours.size()
-	centre = from
-	t = 0
-	scenery.show_hours(before, index)
+## A fixed weather, for pictures. how: 0 a clear sky, 1 rain, anything between is a few clouds and wet floors.
+func set_weather(how: float) -> void:
+	falling = how > 0.5
+	clouds = how
+	rain = clampf(how * 2.0 - 1.0, 0.0, 1.0)
+	wet = maxf(how, 0.62)
+	left = 1e6
 
 
 func tick() -> void:
-	if t < TICKS:
-		t += 1
+	var dt := 1.0 / 60.0
+	if not still:
+		time = fposmod(time + dt * lerpf(1.0 / 20.0, 1.0 / 36.0, maxf(near(DAWN), near(DUSK))), 24.0)
+	left -= dt
+	if left <= 0.0:
+		falling = not falling
+		left = rng.randf_range(130.0, 210.0) if falling else rng.randf_range(40.0, 70.0)
+	# clouds draw together before the first drops, and break up after the last
+	clouds = move_toward(clouds, 1.0 if falling or left < 20.0 else 0.0, dt / 26.0)
+	rain = move_toward(rain, 1.0 if falling and clouds > 0.7 else 0.0, dt / 9.0)
+	wet = move_toward(wet, 1.0 if rain > 0.25 else 0.62, dt * (0.05 if rain > 0.25 else 0.004))
+	settle()
 
 
-func radius() -> float:
-	var u := float(t) / TICKS
-	return REACH * (u * u * (1.6 - 0.6 * u)) if t < TICKS else 1e6
+## 1 in the middle of a time of day, 0 away from it.
+func near(what: Vector2) -> float:
+	return smoothstep(what.y, what.y * 0.35, absf(time - what.x))
 
 
-## 0 while the old hour is everywhere, 1 once the new one is.
-func blend() -> float:
-	return clampf(float(t) / TICKS * 1.4 - 0.2, 0.0, 1.0)
+## Works out the colours of this moment.
+func settle() -> void:
+	# at dawn and at dusk the clouds always break, even while it rains: nobody should miss the sun
+	at = Vector3(_along(lines.clear), _along(lines.cloudy), smoothstep(0.0, 1.0, clouds) * (1.0 - 0.95 * maxf(near(DAWN), near(DUSK))))
+	tint = tints[floori(at.x)].lerp(tints[ceili(at.x)], fposmod(at.x, 1.0)).lerp(tints[floori(at.y)].lerp(tints[ceili(at.y)], fposmod(at.y, 1.0)), at.z)
+	stark = _colours(starks)
 
 
-func title() -> String:
-	return scenery.hours[index].name
+func _along(line: Array) -> float:
+	var i := 1
+	while i < line.size() - 1 and time >= line[i][0]:
+		i += 1
+	return lerpf(line[i - 1][1], line[i][1], clampf((time - line[i - 1][0]) / (line[i][0] - line[i - 1][0]), 0.0, 1.0))
 
 
-## What the station clock says.
-func time() -> float:
-	return float(scenery.hours[index].get("time", 5.17))
+func _colours(of: Array) -> Array[Color]:
+	var out: Array[Color] = []
+	for i in 4:
+		var a: Color = (of[floori(at.x)][i] as Color).lerp(of[ceili(at.x)][i], fposmod(at.x, 1.0))
+		var b: Color = (of[floori(at.y)][i] as Color).lerp(of[ceili(at.y)][i], fposmod(at.y, 1.0))
+		out.append(a.lerp(b, at.z))
+	return out
 
 
-## The light the characters stand in.
-func tint() -> Color:
-	return Color(scenery.hours[before].get("tint", "#ffffff") as String).lerp(Color(scenery.hours[index].get("tint", "#ffffff") as String), blend())
+## How dark it is: 0 to 1.
+func night() -> float:
+	return smoothstep(17.5, 20.2, time) if time > 12.0 else 1.0 - smoothstep(5.0, 7.3, time)
 
 
-func advance(corner: Vector2, px: float) -> void:
-	eye = corner
-	scale_ = px
-	if t < TICKS and dial:
-		centre = scenery.clock_middle()       # it keeps growing out of the clock while the camera moves
-	scenery.spread(centre - eye, radius())
-	visible = t < TICKS
-	if visible:
-		queue_redraw()
+## Which part of the windows is lit. Some go out again in the small hours.
+func lamps() -> float:
+	var small := smoothstep(2.6, 0.8, absf(fposmod(time + 12.0, 24.0) - 14.4))
+	return maxf(night() * (1.0 - 0.45 * small), 0.16 * clouds)
 
 
-## The rim of the circle.
-func _draw() -> void:
-	var c := (centre - eye) * scale_
-	var r := radius() * scale_
-	var u := float(t) / TICKS
-	var thin := 1.0 - 0.5 * u
-	draw_arc(c, r, 0, TAU, 160, Art.INK, 13.0 * thin, true)
-	draw_arc(c, r, 0, TAU, 160, Art.CREAM, 8.0 * thin, true)
-	draw_arc(c, r + 22.0, 0, TAU, 160, Color(Art.CREAM, 0.8), 2.5 * thin, true)
-	if not dial:
-		return
-	var spin := t * 0.010
-	var small := clampf(r / 190.0, 0.0, 1.0)              # while it is still tiny its marks would run into each other
-	if small < 0.3:
-		return
-	for i in 60:
-		var d := Vector2.from_angle(TAU * i / 60.0 + spin)
-		var big := i % 5 == 0
-		draw_line(c + d * (r - (46.0 if big else 24.0) * small), c + d * (r - 9.0 * small), Art.INK, (12.0 if big else 6.0) * thin * small, true)
-		draw_line(c + d * (r - (42.0 if big else 21.0) * small), c + d * (r - 9.0 * small), Art.RED if big else Art.CREAM, (7.0 if big else 2.5) * thin * small, true)
+## Tells the shaders.
+func show() -> void:
+	var wide := float((lines.columns as Array).size())
+	_tell("day", Vector4((at.x + 0.5) / wide, (at.y + 0.5) / wide, at.z, lamps()))
+	# The sun comes up behind the city on the left and goes down on the right. It lingers where open sky is seen most: some four
+	# cells above the middle of the picture. The moon crosses in between
+	var s := clampf(time - 6.9 if time < 12.0 else 17.7 - time, -2.0, 2.0)
+	var sun := Vector2((-3.0 + 1.6 * s) * (1.0 if time < 12.0 else -1.0), 4.5 + 1.5 * s + 1.1 * s * s * s)
+	var dark := night()
+	var late := fposmod(time - 19.0, 24.0)
+	var moon := Vector2(-7.0 + 1.2 * late, -2.5 + 7.1 * sin(PI * clampf(late / 10.6, 0.0, 1.0)))
+	_tell("day_sun", Vector4(sun.x, sun.y, lerpf(2.3, 1.5, smoothstep(0.0, 7.0, sun.y)), (1.0 - at.z) * (1.0 if dark < 0.97 else -smoothstep(0.97, 1.0, dark))))
+	_tell("day_air", Vector4(rain, wet, moon.x, moon.y))
+	var sky := _colours(skies)
+	for i in 4:
+		_tell("day_sky_%d" % i, _light(sky[i]))
+	_tell("day_tint", _light(tint))
+
+
+func _light(c: Color) -> Vector3:
+	return Vector3(c.r, c.g, c.b)
+
+
+func _tell(what: String, how: Variant) -> void:
+	RenderingServer.global_shader_parameter_set(what, how)

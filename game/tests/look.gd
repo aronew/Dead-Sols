@@ -1,21 +1,25 @@
 extends Node
 ## Takes stills of rooms without the game:
-##   godot --path game res://tests/look.tscn -- --rooms=station --out=folder "--at=0,7.1;18,7.1" [--view=13] [--hour=1]
+##   godot --path game res://tests/look.tscn -- --rooms=station --out=folder "--at=0,7.1;18,7.1" [--view=13] [--hour=15.5] [--weather=1]
 ## at: the top left corners of the pictures, in cells of the first room.
 
 func _ready() -> void:
-	var opt := {"rooms": "station", "out": ".", "at": "0,7.1", "view": "13", "hour": "1"}
+	var opt := {"rooms": "station", "out": ".", "at": "0,7.1", "view": "13", "hour": "15.5", "weather": "1"}
 	for a in OS.get_cmdline_user_args():
 		opt[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	var scenery := Scenery.new()
 	add_child(scenery)
 	scenery.level = Level.new()
+	scenery.day = Hours.new()
+	scenery.day.time = float(opt.hour)
+	scenery.day.set_weather(float(opt.weather))
+	scenery.day.settle()
+	scenery.day.show()
 	for n: String in (opt.rooms as String).split(","):
 		var r := Room.new(Run.full(n))
 		scenery.prepare(r.data.place)
 		scenery.level.add(r)
 	scenery.prepare_common()
-	scenery.show_hours(int(opt.hour) - 1, int(opt.hour) - 1)
 	scenery.show_film(ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8)))
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	var h := float(opt.view)

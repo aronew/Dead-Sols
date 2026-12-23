@@ -1,15 +1,13 @@
 class_name Place
 extends Node3D
 ## One piece of scenery, drawn in flat colour with thin ink: a room, the wall between two rooms, or the far city.
-## art/place.sh builds its file. The colours of all hours come from the palette of the area it belongs to.
+## art/place.sh builds its file. Its colours come from the picture of the day of the area it belongs to (art/hours.py).
 
 var looks: Array[ShaderMaterial] = []
 var wet := ShaderMaterial.new()
-var pals: Array[ImageTexture] = []
-var hours: Array = []
+var pals := {}                          ## the pictures of the colours, by their file. All places share them
 var roofs: Array = []                   ## where it stays dry: from x, to x, height, from how deep, to how deep
 var hands: ShaderMaterial               ## of its clock, if it has one
-var clock_box := [0.0, 0.0, 0.0, 1.0]   ## the clock: its x, how far behind the hero, height, radius
 var steps := PackedVector4Array()       ## rings on the wet floor
 var step_next := 0
 var wheels: Array = []                  ## parts that turn: [node, radians a second]
@@ -24,15 +22,11 @@ func open(what: String) -> void:
 	var file := FileAccess.get_file_as_bytes(dir + "place.bin")
 	var n := file.decode_u32(4)
 	var head: Dictionary = JSON.parse_string(file.slice(12, 12 + n).get_string_from_utf8())
-	var pal: Dictionary = Art.read_json("res://art/%s/palette.json" % head.palette)
-	hours = pal.hours
 	var raw := file.slice(12 + n).decompress(file.decode_u32(8), FileAccess.COMPRESSION_DEFLATE)
 	var part := {}
 	for p: Array in head.parts:
 		part[p[0]] = raw.slice(int(p[1]), int(p[1]) + int(p[2]))
-	for h: Dictionary in hours:
-		pals.append(_palette(head, pal, h))
-
+	var pal := _colours("res://art/%s/palette.bin" % (what if head.own else head.palette), (head.rows as Array).size() * 4)
 	town = bool(head.get("city", true))
 	var solid := _look("place.gdshader")
 	walls = solid
@@ -41,7 +35,13 @@ func open(what: String) -> void:
 		falls.set_shader_parameter("fall", (head.rows as Array).find("fall"))
 		falls.set_shader_parameter("fall_stroke", (head.rows as Array).find("fall_shade"))
 	_fill(part, "solid", solid)
-	_fill(part, "sky", _look("cloud.gdshader"))
+	if part.has("sky_pos"):
+		var up := _look("cloud.gdshader")
+		var moon: Array = head.get("moon", [0, 0, 0])
+		up.set_shader_parameter("moon", (head.rows as Array).find("moon"))
+		up.set_shader_parameter("streak", (head.rows as Array).find("streak"))
+		up.set_shader_parameter("moon_at", Vector4(moon[0], moon[2], moon[1], 0))
+		_fill(part, "sky", up)
 	if part.has("wet_pos"):
 		wet = _look("wet.gdshader")
 		wet.set_shader_parameter("mirror", Art.picture(dir + "mirror.png"))
@@ -63,11 +63,9 @@ func open(what: String) -> void:
 	roofs = head.roofs
 	var clock: Variant = head.get("clock")
 	if clock:
-		clock_box = clock
 		hands = _look("hands.gdshader")
 		hands.render_priority = 3
 		hands.set_shader_parameter("row_ink", head.rows.find("clock_ink"))
-		hands.set_shader_parameter("row_red", head.rows.find("stripe"))
 		var q := MeshInstance3D.new()
 		var mesh := QuadMesh.new()
 		mesh.size = Vector2.ONE * 2.0 * float(clock[3])
@@ -78,6 +76,8 @@ func open(what: String) -> void:
 		add_child(q)
 	for k in 8:
 		steps.append(Vector4(0, 0, 0, 9))
+	for m in looks:
+		m.set_shader_parameter("pal", pal)
 
 
 static func painted(file: String) -> ShaderMaterial:
@@ -148,28 +148,14 @@ func _mesh(a: Array, format: int, m: ShaderMaterial, hub: Node3D) -> void:
 	hub.add_child(node)
 
 
-## One row for every colour of the place: in the light, in shadow, underside, ink. An hour may override any of them.
-func _palette(head: Dictionary, pal: Dictionary, hour: Dictionary) -> ImageTexture:
-	var rows: Array = head.rows
-	var img := Image.create(4, rows.size(), false, Image.FORMAT_RGBA8)
-	var mine: Dictionary = hour.get("colours", {})
-	for y in rows.size():
-		var row: String = rows[y]
-		var c: Array = mine.get(row, pal.colours.get(row, head.extra[row][pals.size()] if head.extra.has(row) else ["#ff00ff"]))
-		for x in 4:
-			var col := Color(c[mini(x, c.size() - 1)] as String)
-			if x == 3 and c.size() < 4:
-				col = Color("151a17")
-			elif x == 2 and c.size() < 3:
-				col = col.darkened(0.15)
-			if x == 1 and pal.colours.has(row) and _black(Color(pal.colours[row][0] as String)):
-				col.a = 0.0                                  # says: solid ink in the stark frames
-			img.set_pixel(x, y, col)
-	return ImageTexture.create_from_image(img)
-
-
-func _black(c: Color) -> bool:
-	return c.a > 0.5 and c.get_luminance() < 0.28
+func _colours(file: String, rows: int) -> ImageTexture:
+	if not pals.has(file):
+		var b := FileAccess.get_file_as_bytes(file)
+		var size := Vector2i(b.decode_u32(0), b.decode_u32(4))
+		if size.y != rows:
+			push_error("%s has %d colours and the place %d: run art/place.sh again" % [file, size.y, rows])
+		pals[file] = ImageTexture.create_from_image(Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGBA8, b.slice(8)))
+	return pals[file]
 
 
 ## The strip of the picture that is its own.
@@ -184,27 +170,10 @@ func tell(what: String, how: Variant) -> void:
 		m.set_shader_parameter(what, how)
 
 
-func show_hours(was: int, now: int) -> void:
-	for m in looks:
-		m.set_shader_parameter("pal_was", pals[was])
-		m.set_shader_parameter("pal_now", pals[now])
-		sky_of(m, hours[was], hours[now])
-
-
-static func sky_of(m: ShaderMaterial, was: Dictionary, now: Dictionary) -> void:
-	m.set_shader_parameter("sky_a_was", Color(was.sky[0] as String))
-	m.set_shader_parameter("sky_b_was", Color(was.sky[1] as String))
-	m.set_shader_parameter("sky_a_now", Color(now.sky[0] as String))
-	m.set_shader_parameter("sky_b_now", Color(now.sky[1] as String))
-
-
-## time: in hours. awake: 1 when the clock can be turned; then its red second hand runs. Until then it is stuck, and twitches.
-func set_clock(time: float, awake: float, clock: float) -> void:
+## time: in hours.
+func set_clock(time: float) -> void:
 	hands.set_shader_parameter("hour", time / 12.0)
 	hands.set_shader_parameter("minute", fposmod(time, 1.0))
-	var beat := floorf(clock)
-	var part := clock - beat
-	hands.set_shader_parameter("second", (beat + 1.0 - exp(-12.0 * part) * cos(part * 38.0)) / 60.0 if awake > 0.5 else 0.617 + 0.011 * exp(-7.0 * part) * absf(cos(part * 30.0)))
 
 
 ## A ring on the wet floor, at a point of the place.
@@ -213,8 +182,8 @@ func ring(x: float, deep: float, height: float) -> void:
 	step_next = (step_next + 1) % steps.size()
 
 
-## Before every picture. damp: how wet the floors are.
-func look(delta: float, clock: float, damp: float) -> void:
+## Before every picture.
+func look(delta: float, clock: float) -> void:
 	for i in steps.size():
 		steps[i].w += delta
 	for w: Array in wheels:
@@ -223,4 +192,3 @@ func look(delta: float, clock: float, damp: float) -> void:
 		falls.set_shader_parameter("clock", clock)
 	wet.set_shader_parameter("clock", clock)
 	wet.set_shader_parameter("steps", steps)
-	wet.set_shader_parameter("wet", damp)

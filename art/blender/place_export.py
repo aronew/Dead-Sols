@@ -74,6 +74,8 @@ def write(name, path, says, known):
                             cast=int(ob.get("cast", 1)), floor=int(ob.get("floor", 0)), draw=int(ob.get("draw", 1)), reads=int(ob.get("reads", 0)), when=int(ob.get("when", 0)),
                             turn=[float(q) for q in ob.get("turn", [])]))
         bm.free(); ev.to_mesh_clear()
+    used = {names[m] for m in mat}                    # parts that are only lines have no material
+    extra = {k: v for k, v in extra.items() if k in used}
     os.makedirs(os.path.dirname(path), exist_ok=True)
     np.savez_compressed(path, V=np.array(V, np.float32), L=np.array(L, np.int32), start=np.array(start, np.int32), mat=np.array(mat, np.int32),
                         smooth=np.array(smooth, bool), owner=np.array(owner, np.int32), E=np.array(E, np.int32).reshape(-1, 2),

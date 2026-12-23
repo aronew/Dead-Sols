@@ -6,7 +6,7 @@ A 2D action roguevania that should play like Dead Cells and look like a crisp an
 
 You start in a rainy station and run on through the city: a tall yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge past a waterfall. Every room is built by hand. Which rooms come, in which order, which way round and who waits in them is new in every run. There are no ladders and no loading screens between rooms.
 
-One hero, six kinds of enemy. Every four rooms the light changes, from rain to night, morning and noon, and the enemies slowly get stronger.
+One hero, six kinds of enemy, and they slowly get stronger. The day goes by while you play: the sun comes up behind the city, clouds draw together, it rains, the sun goes down and one window after another lights up. A whole day takes about ten minutes.
 
 - **[docs/path.md](docs/path.md)**: how the game gets made, and in what order
 - **[docs/rooms.md](docs/rooms.md)**: how rooms become a level, and how to add one
@@ -27,7 +27,6 @@ Install [Godot 4.7](https://godotengine.org), open `game/project.godot` and pres
 | Cut straight through | Roll at the last moment, then strike | B, then X |
 | Slam, in the air | S + J | Down + X |
 | Drink | F or Q | LB |
-| Set the clock forward | E | Y |
 | Restart | R | Back |
 | Sound, flash frames | M, N | |
 
@@ -82,7 +81,7 @@ This plans 300 runs and checks each of them: no room twice in a row, every door 
 godot --path game -- --bot
 ```
 
-A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--hour=3` starts at a later hour, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round.
+A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round.
 
 ## Build for the browser
 

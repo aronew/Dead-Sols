@@ -251,7 +251,6 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 		"slam":
 			pad.y = 1.0
 			pad.attack = true
-		"use": pad.use = true
 
 
 ## One decision per attack, made the moment it starts to matter.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dead Sols</title>
-<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and chains katana strikes against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway and a stone bridge by a waterfall. The hand-built rooms are shuffled into a new level every run, and the light changes from rain to night, morning and noon. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
+<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and chains katana strikes against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway and a stone bridge by a waterfall. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>
 @font-face { font-family: "Saira Condensed"; src: url(SairaCondensed-500.woff) format("woff"); font-weight: 500; font-display: swap }
@@ -67,7 +67,6 @@ kbd + kbd { margin-left: -4px }
 <div id="touch" aria-hidden="true">
   <div id="stick"><i><b></b></i></div>
   <button class="small" data-key="KeyF" style="right:178px;bottom:26px;--c:#f5a63a">Drink</button>
-  <button class="small" data-key="KeyE" style="right:112px;bottom:178px;--c:#f5a63a">Turn</button>
   <button data-key="KeyK" style="right:20px;bottom:112px;--c:#9fd0c4">Roll</button>
   <button data-key="KeyJ" style="right:104px;bottom:86px">Strike</button>
   <button data-key="Space" style="right:22px;bottom:22px">Jump</button>
@@ -76,7 +75,6 @@ kbd + kbd { margin-left: -4px }
 <main id="cover">
   <div id="top">
     <h1>Dead Sols</h1>
-    <p>every clock in the city stopped at ten past five</p>
   </div>
   <div id="foot">
     <button id="play" disabled><i></i><span>Loading</span></button>
@@ -90,7 +88,6 @@ kbd + kbd { margin-left: -4px }
       <li><kbd>K</kbd><kbd>J</kbd>roll late, then cut straight through</li>
       <li><kbd>S</kbd><kbd>J</kbd>slam, in the air</li>
       <li><kbd>F</kbd>drink</li>
-      <li><kbd>E</kbd>set the clock</li>
       <li><kbd>M</kbd>sound</li>
       <li><kbd>N</kbd>flash frames</li>
       <li>A gamepad works too.</li>
@@ -210,7 +207,7 @@ kbd + kbd { margin-left: -4px }
   // ---- start
   async function begin() {
     play.disabled = true;
-    label.textContent = 'Winding the clock';
+    label.textContent = 'Starting';
     if (touch) {
       try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { /* not allowed here */ }
     }
@@ -235,7 +232,7 @@ kbd + kbd { margin-left: -4px }
   };
 
   // ---- thumbs: every button presses a key
-  const KEY = { Space: ' ', KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyK: 'k', KeyE: 'e', KeyF: 'f' };
+  const KEY = { Space: ' ', KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyK: 'k', KeyF: 'f' };
   const down = {};
   const press = (code, on) => {
     if (!!down[code] === on) return;

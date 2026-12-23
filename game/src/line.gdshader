@@ -56,7 +56,6 @@ void fragment() {
 	if (elsewhere(SCREEN_UV)) {
 		discard;
 	}
-	bool fresh = is_new(SCREEN_UV);
-	ALBEDO = mix(tone(int(k.x + 0.5), fresh), sky(SCREEN_UV, fresh), k.y);
+	ALBEDO = mix(tone(int(k.x + 0.5)), sky(SCREEN_UV), k.y);
 	ALPHA = clamp(wide + 0.5 - abs(across), 0.0, 1.0) * ink;
 }

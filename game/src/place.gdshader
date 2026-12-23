@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled, ambient_light_disabled, fog_disabled;
-// Flat film colour. The mesh carries the row of the palette, so a new hour is only a new palette.
+// Flat film colour. The mesh carries the row of the palette, so the day can go by without touching it.
 #include "res://src/look.gdshaderinc"
 uniform int fall = -1;       // the row of the palette that is falling water, and the one of its strokes
 uniform int fall_stroke = -1;
@@ -11,7 +11,7 @@ varying vec3 at;
 varying vec3 spot;           // the same point in the level
 
 void vertex() {
-	k = vec2(UV.x, mod(UV.y, 2.0));
+	k = vec2(float(lit(int(UV.x + 0.5))), mod(UV.y, 2.0));
 	at = VERTEX;
 	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
@@ -25,14 +25,13 @@ void fragment() {
 	if (elsewhere(SCREEN_UV)) {
 		discard;
 	}
-	bool fresh = is_new(SCREEN_UV);
 	int id = int(k.x + 0.5);
 	if (id >> 2 == fall) {   // long strokes run down it, drawn on twos like everything that moves
 		float t = floor(clock * 12.0) / 12.0;
 		float n = 0.62 * soft(vec2(at.x * 7.0, at.y * 0.42 + t * 1.5)) + 0.38 * soft(vec2(at.x * 15.0 + 5.0, at.y * 0.75 + t * 2.4));
 		id = n > 0.57 ? fall_stroke * 4 + (id & 3) : id;
 	}
-	vec3 c = tone(id, fresh);
+	vec3 c = tone(id);
 	// a trace of brushwork, so large walls are painted and not printed
 	vec3 n = abs(normalize(cross(dFdx(at), dFdy(at))));
 	vec2 p = n.z > 0.6 ? at.xy : (n.y > 0.6 ? at.xz : at.zy);
@@ -49,5 +48,9 @@ void fragment() {
 			c = spill(c, on_floor(spot), spot.xz, px * 2.0, dim);
 		}
 	}
-	ALBEDO = mix(c, sky(SCREEN_UV, fresh), k.y);
+	c = mix(c, sky(SCREEN_UV), k.y);
+	if (spot.z < -24.0 && day_sun.w > 0.0 && stark < 0.5) {
+		c = mix(c, sun_colour(), 0.42 * flare(SCREEN_UV) * smoothstep(-24.0, -70.0, spot.z));
+	}
+	ALBEDO = c;
 }

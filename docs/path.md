@@ -8,7 +8,7 @@ Films like Akira look the way they do because every frame is a decision: one lin
 
 | | Made in | Then |
 |---|---|---|
-| Places | Blender: plain models with flat colours | The game draws them live as inked 3D: exact shadows, one thin line, four hours of the day |
+| Places | Blender: plain models with flat colours | The game draws them live as inked 3D: exact shadows, one thin line, every time of the day |
 | Hero and enemies | Blender: a rough figure on a skeleton, posed for every drawing | Each pose is drawn over once, cleaned up by a script, and played as a 2D drawing |
 | Swings, hits, water, dust | Drawn by code in Godot, in the same flat style | |
 | Feel | Godot, in steps of 1/60 second | Checked by a test after every change |

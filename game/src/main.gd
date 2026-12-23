@@ -53,8 +53,6 @@ var stark_wait := 0
 var smooth: Smooth
 var steady := false                  ## no flash frames and hardly any shaking; key N
 var hush := 0.0                       ## how far the place has fallen back into the dark
-var hour := 1                         ## how often the light has changed, counted from 1
-var turns := 0                        ## how often the player has turned the clock: that wakes stronger enemies
 var farthest := 0                     ## the last room of this run she has been in
 var best := 0                         ## and of all runs since the game was opened
 var cleared := {}                     ## the rooms with nobody left in them
@@ -65,17 +63,12 @@ var ticks := 0
 var calm := true                      ## nobody notices the hero until the player makes a first move
 var here := 0                         ## the room the hero is in
 var due: Array = []                   ## enemies of the rooms ahead that still have to be made, one at a time: [room, plan]
-var clock_face := Vector2.ZERO
-var clock_near := false
-var clock_time := 0.0                 ## in hours
-var clock_goal := 0.0
 
 var shots: Array[int] = []
 var shot_dir := ""
 var film := Vector2i(-1, -1)
 var film_dir := ""
 var trace := false                    ## print what happens, for checking balance without a screen
-var turn_at := -1                     ## for captures: turn the clock at this tick
 var start_at := Vector2.ZERO          ## for captures: begin somewhere else
 var only: PackedStringArray = []      ## for captures: only these kinds of enemies
 var seed_ := 0                        ## for captures: always the same run
@@ -111,8 +104,7 @@ func _ready() -> void:
 	gore.rng.seed = 9
 	scenery.show_stains(gore.stains.get_texture())
 	fx.scenery = scenery
-	hours.scenery = scenery
-	add_child(hours)
+	scenery.day = hours
 	var top := CanvasLayer.new()
 	top.add_child(hud)
 	add_child(top)
@@ -123,7 +115,6 @@ func _ready() -> void:
 	actors.add_child(hero)
 	_fit()
 	get_window().size_changed.connect(_fit)
-	hours.jump_to(hour - 1)
 	smooth.done = film.x >= 0 or not shots.is_empty() or OS.has_feature("movie")
 	start()
 	_warm_up()
@@ -140,7 +131,9 @@ func _read_args() -> void:
 				bot.game = self
 				bot.script_name = what if what else "play"
 				seed_ = 1
-			"--hour": hour = int(what)                      # --hour=3   start at a later hour
+			"--hour": hours.time = float(what)              # --hour=18.5   the time it begins at
+			"--weather": hours.set_weather(float(what))     # --weather=1   always rain, 0 never
+			"--still": hours.still = true                   # the time of day stands
 			"--rooms": run.fixed = what.split(",")          # --rooms=station,yard   only these rooms, in this order
 			"--seed": seed_ = int(what)                     # --seed=7   always the same run
 			"--bare": hud.visible = false                   # no words or bars, for cover art
@@ -150,7 +143,6 @@ func _read_args() -> void:
 			"--finish":                                     # --finish=3    see what a weak machine would show, 0 to 3
 				smooth.settle(int(what))
 				smooth.fresh = 0
-			"--turn": turn_at = int(what)
 			"--at": start_at = Vector2(float(what.get_slice(",", 0)), float(what.get_slice(",", 1)))
 			"--only": only = what.split(",")                # --only=tech,drone   or --only=none
 			"--shots":                                      # --shots=folder:90,150,240   saves those frames, then quits
@@ -197,10 +189,11 @@ func start() -> void:
 	gore.clear()
 	birds.birds.clear()
 	level.clear()
-	turns = 0
 	farthest = 0
 	cleared.clear()
 	run.begin(seed_ if seed_ else randi())
+	if seed_:
+		hours.rng.seed = seed_
 	while level.rooms.size() < 3 and _add_room():
 		pass
 	while not due.is_empty():
@@ -208,8 +201,6 @@ func start() -> void:
 	hero.spawn(level.rooms[0].begin() if start_at == Vector2.ZERO else start_at)
 	here = level.room_at(hero.pos.x)
 	clear_time = 0
-	clock_time = hours.time()
-	clock_goal = clock_time
 	calm = start_at == Vector2.ZERO
 	ground_y = hero.pos.y
 	lead = 0.0
@@ -234,13 +225,13 @@ func _add_room() -> bool:
 	level.add(r)
 	var i := level.rooms.size() - 1
 	birds.settle(r)
-	for e: Dictionary in run.foes(r, i, turns):
+	for e: Dictionary in run.foes(r, i):
 		due.append([i, e])
 	return true
 
 
-## Makes one enemy that is waiting to be made. later: it stays unseen until the new light reaches it.
-func _next_due(later := false) -> void:
+## Makes one enemy that is waiting to be made.
+func _next_due() -> void:
 	var one: Array = due.pop_front()
 	var e: Dictionary = one[1]
 	if only.size() > 0 and not only.has(e.kind):
@@ -254,8 +245,6 @@ func _next_due(later := false) -> void:
 	m.hp_max = m.hp
 	m.hp_shown = m.hp
 	m.dir = float(e.get("dir", -1))
-	m.waiting = later
-	m.visible = not later
 
 
 func make(kind: String, at: Vector2) -> Mob:
@@ -346,7 +335,6 @@ func _physics_process(_d: float) -> void:
 		pad.read()
 		if Input.is_action_just_pressed("restart"):
 			restart()
-	hours.tick()
 	if trace and ticks % 300 == 0:
 		note("is at %.2f, %.2f in room %d" % [hero.pos.x - level.rooms[here].at.x, hero.pos.y - level.rooms[here].at.y, here])
 		for m in mobs:
@@ -394,6 +382,8 @@ func _world_tick() -> void:
 	for m in mobs:
 		m.last = m.pos
 	hero.tick()
+	if not calm:
+		hours.tick()
 	if calm and (pad.attack or absf(hero.pos.x - level.rooms[0].begin().x) > 1.5):
 		calm = false
 	if level.room_at(hero.pos.x) != here:
@@ -401,9 +391,7 @@ func _world_tick() -> void:
 	if not due.is_empty() and ticks % 4 == 0:
 		_next_due()
 	for m in mobs:
-		if m.waiting:
-			_reveal(m)
-		elif not m.dead and awake(m):
+		if not m.dead and awake(m):
 			m.tick()
 	for s in shots_in_air.duplicate():
 		s.tick()
@@ -427,18 +415,10 @@ func _world_tick() -> void:
 	cam.x += (goal.x - cam.x) * 0.085
 	climb += (goal.y - cam.y) * 0.022 - climb * 0.297          # like a spring that never swings past: it starts and stops softly
 	cam.y += climb
-	var desk := clock_desk()
 	if left_in(here) == 0:
 		clear_time += 1
-		if clear_time % 60 == 1 and desk != Vector2.INF:
-			Sfx.play("tick", -9.0 if clear_time % 120 == 1 else -11.0, 1.0 if clear_time % 120 == 1 else 0.86)
-	var falls := scenery.mixed("rain", 0.0, hours.blend())
-	Sfx.rain(falls)
-	gore.stains.rinse(falls / 45.0)                            # in the rain a pool is washed away within two minutes
-	clock_near = clear_time > 70 and absf(hero.pos.x - desk.x) < 2.6 and absf(hero.pos.y - desk.y) < 1.0
-	clock_time = lerpf(clock_time, clock_goal, 0.055)
-	if (clock_near and pad.use and ending == 0) or ticks == turn_at:
-		turn_clock()
+	Sfx.rain(hours.rain)
+	gore.stains.rinse(hours.rain / 45.0)                       # in the rain a pool is washed away within two minutes
 	if hero.grounded:
 		ground_y = hero.pos.y
 
@@ -455,7 +435,7 @@ func _enter(i: int) -> void:
 		farthest = i
 		best = maxi(best, i)
 		if i % Run.PART == 0:
-			_next_part(level.rooms[i])
+			_rest()
 	for m in mobs:                                        # nobody comes back from that far behind
 		if m.room < i - 2:
 			m.queue_free()
@@ -464,29 +444,14 @@ func _enter(i: int) -> void:
 	gore.forget(level.rooms[maxi(i - 2, 0)].at.x)
 
 
-## Every few rooms the light changes. The new one spreads from the gate she has just come through, and gives her strength back.
-func _next_part(r: Room) -> void:
-	hour += 1
-	_rest()
-	clock_face = r.out(0.0, r.left - 2.0)
-	fx.rays(hero.pos + Vector2(0, -1.0), 2.0)
-	kick(Vector2(0, 0.10))
-	Sfx.play("breach", -4.0, 0.7)
-	hours.turn_to(hour - 1, clock_face)
-	_set_clock_on()
-	hud.show_hour(false)
-
-
+## At every fourth gate she gets her strength back.
 func _rest() -> void:
 	hero.hp = hero.hp_max
 	hero.rally = hero.hp
 	hero.flasks = 2
-
-
-func _set_clock_on() -> void:
-	clock_goal = hours.time()
-	while clock_goal < clock_time + 1.0:
-		clock_goal += 12.0
+	fx.ring(hero.pos + Vector2(0, -1.0), 1.7, Fx.FOAM, 0.9, 18)
+	Sfx.play("drink", -4.0, 0.8)
+	hud.show_rest()
 
 
 func awake(m: Mob) -> bool:
@@ -499,41 +464,6 @@ func left_in(i: int) -> int:
 	for m in mobs:
 		n += 1 if m.room == i and not m.dead else 0
 	return n
-
-
-## Where the station clock is turned, if there is one in this room.
-func clock_desk() -> Vector2:
-	var r := level.rooms[here]
-	return r.out(r.data.dial[0], r.data.dial[1]) if r.data.has("dial") else Vector2.INF
-
-
-func turn_clock() -> void:
-	note("turns the clock")
-	clock_face = scenery.clock_middle()
-	hour += 1
-	turns += 1
-	_rest()
-	fx.rays(clock_face, 3.4)
-	kick(Vector2(0, 0.2))
-	Sfx.play("breach", -2.0, 0.7)
-	hours.turn_to(hour - 1, clock_face, true)
-	_set_clock_on()
-	hud.show_hour(true)
-	clear_time = 0
-	cleared.erase(here)
-	for e: Dictionary in run.foes(level.rooms[here], here, turns):
-		due.push_front([here, e])
-		_next_due(true)
-	birds.settle(level.rooms[here], hero.pos)
-
-
-func _reveal(m: Mob) -> void:
-	if hours.radius() < m.middle().distance_to(clock_face) and hours.t < Hours.TICKS:
-		return
-	m.waiting = false
-	m.visible = true
-	fx.ring(m.middle(), 1.5, Fx.FOAM, 0.9, 14)
-	fx.rays(m.middle(), 0.9)
 
 
 ## Bodies of the same kind shoulder each other apart so a pack never becomes one silhouette.
@@ -550,7 +480,7 @@ func _spread() -> void:
 	if hero.state in [Hero.S.DODGE, Hero.S.MANTLE, Hero.S.SLAM, Hero.S.DEAD] or hero.passing():
 		return
 	for m in mobs:
-		if m.waiting or m.dead or not m.grounded or absf(m.pos.y - hero.pos.y) > 1.6:
+		if m.dead or not m.grounded or absf(m.pos.y - hero.pos.y) > 1.6:
 			continue
 		var d := hero.pos.x - m.pos.x
 		var room_left := absf(d) - (0.62 + m.half)
@@ -644,12 +574,10 @@ func _process(delta: float) -> void:
 	at = focus - (focus - at) / k                     # the focus of a punch stays where it is on screen
 	world.scale = Vector2.ONE * k
 	world.position = -at * C * k
-	scenery.set_clock(clock_time, 1.0 if left_in(here) == 0 else 0.0)
-	scenery.look(at, seen, delta * (0.0 if frozen > 0 else rate), hours.blend())
+	scenery.look(at, seen, delta * (0.0 if frozen > 0 else rate))
 	scenery.stark(0 if stark <= 0 else (2 if stark > stark_dark else 1))
 	scenery.hush(hush)
-	hours.advance(at, 1080.0 / seen.y)
-	actors.modulate = hours.tint()
+	actors.modulate = hours.tint
 	birds.modulate = actors.modulate
 	birds.show_at(alpha, Rect2(at, seen))
 	gore.show_at(alpha, part if frozen > 0 else alpha, at + seen * 0.5, actors.modulate, stage, world)
@@ -666,7 +594,7 @@ func _draw_shadows() -> void:
 	gore.shadows(shade)
 	_shadow(hero.position, hero.pos, 0.60)
 	for m in mobs:
-		if not m.waiting and awake(m):
+		if awake(m):
 			_shadow(m.position, m.pos, m.shadow)
 
 
@@ -687,7 +615,7 @@ func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary
 	var n := 0
 	gore.stir(area, dir)
 	for m in mobs:
-		if m.dead or m.waiting or done.has(m) or not area.intersects(m.box()):
+		if m.dead or done.has(m) or not area.intersects(m.box()):
 			continue
 		done[m] = true
 		if m.take(power * rng.randf_range(0.92, 1.08), dir, push, deg_to_rad(angle), crit, big):
@@ -729,13 +657,13 @@ func _open_cuts() -> void:
 
 
 func raining() -> bool:
-	return scenery.mixed("rain", 0.0, hours.blend()) > 0.3
+	return hours.rain > 0.3
 
 
 ## Is there anybody near who means trouble?
 func close_by(at: Vector2, far: float) -> bool:
 	for m in mobs:
-		if m.alive() and not m.waiting and m.aware() and m.pos.distance_to(at) < far:
+		if m.alive() and m.aware() and m.pos.distance_to(at) < far:
 			return true
 	return false
 
@@ -755,8 +683,6 @@ func shudder(at: Vector2, amount: float) -> void:
 func gap_ahead(from: Vector2, dir: float) -> float:
 	var best := 99.0
 	for m in mobs:
-		if m.waiting:
-			continue
 		var d := (m.pos.x - from.x) * dir - m.half
 		if d > -0.4 and d < best and absf(m.pos.y - from.y) < 2.2:
 			best = d
@@ -765,7 +691,7 @@ func gap_ahead(from: Vector2, dir: float) -> float:
 
 func inside_mob(b: Rect2) -> bool:
 	for m in mobs:
-		if not m.waiting and m.box().grow(-0.1).intersects(b):
+		if m.box().grow(-0.1).intersects(b):
 			return true
 	return false
 
@@ -779,7 +705,7 @@ func stagger_pack(who: Mob, wait: int) -> void:
 
 func note(what: String) -> void:
 	if trace:
-		print("%5d  %5.1fs  hour %d  life %3d  x %4.1f  left %d  %s" % [ticks, ticks / 60.0, hour, int(hero.hp), hero.pos.x, left_in(here), what])
+		print("%5d  %5.1fs  %05.2f  life %3d  x %4.1f  left %d  %s" % [ticks, ticks / 60.0, hours.time, int(hero.hp), hero.pos.x, left_in(here), what])
 
 
 func mob_died(m: Mob) -> void:
@@ -806,7 +732,6 @@ func hero_died() -> void:
 	Sfx.play("die", -2.0, 0.7)
 
 
+## The day goes on where it was.
 func restart() -> void:
-	hour = 1
-	hours.jump_to(0)
 	start()

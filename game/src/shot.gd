@@ -84,7 +84,7 @@ func _arrow() -> void:
 		_try_hero()
 	else:
 		for m: Mob in game.mobs:
-			if m.alive() and not m.waiting and not struck.has(m) and m.box().grow(0.15).intersects(box()):
+			if m.alive() and not struck.has(m) and m.box().grow(0.15).intersects(box()):
 				struck[m] = true
 				game.freeze(6)
 				game.punch(0.04, m.middle())

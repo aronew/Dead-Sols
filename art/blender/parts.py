@@ -140,8 +140,14 @@ def neon(S, name, text, x, y, top, k=0.9, mat="neon_a", arm=None, deep=0.34):
                 p.box(min(arm, x), max(arm, x), y + deep * 0.3, y + deep * 0.3 + 0.12, z - 0.06, z + 0.06, "frame")
 
 
+def evening(x, z, share=0.55):
+    """The glass of a dark window: many of them light up at dusk, one after another."""
+    k = math.sin(x * 12.9898 + z * 78.233) * 43758.5453 % 1.0
+    return "eve_" + "abcdef"[int(k / share * 6)] if k < share else "pane"
+
+
 def window(p, x, z, w, h, y, glass="pane", frame="frame", bars=(2, 1), sill="lip", blind=0.0):
-    p.mark(rect(x, x + w, z, z + h), y, glass)
+    p.mark(rect(x, x + w, z, z + h), y, evening(x, z) if glass == "pane" else glass)
     if blind:
         p.mark(rect(x, x + w, z + h * (1 - blind), z + h), y, "blind", 0.012)
     t = 0.07
@@ -503,7 +509,7 @@ def far_house(p, rng, x, y, z, w, h, d=6.0, low=20.0, wall="plaster", roof="tile
     u = x + 0.8
     while u < x + w - 1.2:
         for v in (z - 2.3, z - 5.2):
-            g = "pane_dim" if rng.random() < 0.3 else "pane"
+            g = "pane_dim" if rng.random() < 0.3 else evening(u, v)
             p.mark(rect(u, u + 0.95, v, v + 1.4), y, g)
             p.box(u - 0.12, u + 1.07, y - 0.12, y, v - 0.16, v, "wood", skip="k")
         u += rng.uniform(1.9, 2.8)

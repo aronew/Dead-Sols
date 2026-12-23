@@ -22,7 +22,7 @@ from shapely.geometry import Polygon, box
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, f"{ROOT}/art")
-from hours import at_hour  # noqa: E402
+from hours import bake  # noqa: E402
 SUN = np.array((-0.80, 0.95, -0.92))                # the way the light travels: left, into the picture, down
 SUN /= np.linalg.norm(SUN)
 LAMP = np.array((0.15, 0.55, -1.0))                 # indoors: from the ceiling
@@ -279,9 +279,10 @@ def main():
             side = "front" if not ob["floor"] and a0[1] + b0[1] < -1e-6 else "back"
             near = 2 if ob["floor"] == 2 and a0[1] + b0[1] < -1e-6 else 0
             lines[side].append((*a0, *b0, *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"] + near))
-    # materials that are not in the palette: their colours at every hour
-    extra = {k: [c] + [at_hour(k, c, h["grade"]) for h in pal["hours"][1:]] for k, c in info["extra"].items()}
-    head, body = dict(rows=rows, extra=extra, parts=[], turns=[obs[o]["turn"] for o in turns], **says), []
+    # materials that are not in the palette: this place gets a picture of its colours of its own
+    if info["extra"]:
+        bake(pal, f"game/art/{into}/palette.bin", info["extra"])
+    head, body = dict(rows=rows, own=info["extra"], parts=[], turns=[obs[o]["turn"] for o in turns], **says), []
 
     def put(name, arr):
         b = arr.astype("<f4").tobytes()

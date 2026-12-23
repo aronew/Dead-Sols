@@ -88,7 +88,7 @@ static func full(n: String) -> String:
 ## Who waits in a room. i: its place in the run. more: how much stronger than that alone they are.
 ## The room says where somebody may stand and who suits the spot. How many of the spots are taken grows a little on the way;
 ## what really grows is how strong they are.
-func foes(r: Room, i: int, more := 0) -> Array:
+func foes(r: Room, i: int) -> Array:
 	var spots: Array = r.data.get("spots", []).filter(func(e: Dictionary) -> bool: return i == 0 or not _at_the_door(r, e))
 	var many := clampi(roundi(r.worth() * lerpf(0.60, 0.95, minf(i / 12.0, 1.0))), mini(4, spots.size()), spots.size())
 	var ranged := 2 + mini(i / 5, 2)
@@ -109,7 +109,7 @@ func foes(r: Room, i: int, more := 0) -> Array:
 		had[kind] = had.get(kind, 0) + 1
 		ranged -= 1 if kind in RANGED else 0
 		air -= 1 if kind in AIR else 0
-		out.append({"kind": kind, "x": e.x, "y": e.y, "dir": e.get("dir", -1), "tier": float(i) / PART + more})
+		out.append({"kind": kind, "x": e.x, "y": e.y, "dir": e.get("dir", -1), "tier": float(i) / PART})
 	return out
 
 

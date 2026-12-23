@@ -10,7 +10,7 @@ A level is made the way Dead Cells makes them: **people build the rooms, the gam
 - After it, every room comes once before any comes again, and never twice in a row.
 - Each of them works both ways round. The yard is a climb in one run and a way down in the next.
 - A room only says where somebody *can* stand, and who suits the spot. The run picks some of these spots, mixes the kinds, and lets only a few strike from afar.
-- Every four rooms the light changes, and life and flasks are full again. Clearing a room fills one flask.
+- Every four rooms, life and flasks are full again. Clearing a room fills one flask.
 - The same seed always plans the same run, so any run can be played again.
 
 Rooms meet in the doorway of a thick wall, and the next two are always ready before you get there. That is why nothing has to load.
@@ -37,7 +37,7 @@ Two cells between two floors is an easy step. Three or four need the second jump
 5. **Look at it.** Take pictures of any spot in any light:
 
    ```bash
-   godot --path game res://tests/look.tscn -- --rooms=yard --out=/tmp "--at=0,22;10,10" --hour=2
+   godot --path game res://tests/look.tscn -- --rooms=yard --out=/tmp "--at=0,22;10,10" --hour=18.5 --weather=0
    ```
 
 6. **Fill it.** Add ten to fifteen `spots` for enemies, and `birds` for the pigeons.

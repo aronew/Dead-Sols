@@ -23,9 +23,8 @@ var dry := ""                       ## the roofs the rain knows of
 var stock := {}                     ## every place that has been opened, by its name
 var seen: Array[Place] = []         ## those in the picture
 var common := {}                    ## what all of them have been told
-var hours: Array = []
-var was := 0
-var now := 0
+var pals := {}                      ## the pictures of their colours, by their file
+var day: Hours
 var clock := 0.0
 var stark_now := 0
 var hush_now := 0.0
@@ -73,6 +72,7 @@ func prepare(what: String, called := "") -> void:
 	if stock.has(called) or not FileAccess.file_exists("res://art/%s/place.bin" % what):
 		return
 	var p := Place.new()
+	p.pals = pals
 	add_child(p)
 	p.open(what)
 	p.wet.set_shader_parameter("stage", film)
@@ -80,23 +80,6 @@ func prepare(what: String, called := "") -> void:
 		p.walls.set_shader_parameter("soiled", 1.0)
 	p.visible = false
 	stock[called] = p
-	if hours.is_empty():
-		hours = p.hours
-
-
-func show_hours(from: int, to: int) -> void:
-	was = from % hours.size()
-	now = to % hours.size()
-	for p in seen:
-		p.show_hours(was, now)
-	for m in looks:
-		Place.sky_of(m, hours[was], hours[now])
-
-
-## Where the light of the new hour has come to: the middle in cells from the top left of the picture, and how far, in cells.
-func spread(centre: Vector2, radius: float) -> void:
-	_tell("centre", centre)
-	_tell("radius", radius)
 
 
 func _tell(what: String, how: Variant) -> void:
@@ -112,12 +95,10 @@ func stark(how: int) -> void:
 	if how == stark_now:
 		return
 	stark_now = how
-	var named: Array = hours[now].get("stark", ["#dfe3cf", "#5f8f88", "#0d1615", "#f8eed8"])
-	var c: Array = named.map(func(s: String) -> Color: return Color(s))
-	var light: Color = c[0]
-	var shade: Color = c[1]
-	var ink: Color = c[2]
-	var sky: Color = c[3]
+	var light := day.stark[0]
+	var shade := day.stark[1]
+	var ink := day.stark[2]
+	var sky := day.stark[3]
 	var night := ink.darkened(0.3)
 	var tones := {"stark_light": light, "stark_shade": shade, "stark_ink": ink, "stark_solid": ink, "stark_sky": sky}
 	if how == 2:
@@ -147,23 +128,6 @@ func hush(k: float) -> void:
 	_tell("hush", k)
 
 
-## The middle of the clock face, if one is in the picture: the point of the hero's sheet that covers it, seen from where the camera is now.
-func clock_middle() -> Vector2:
-	for p in seen:
-		if p.hands:
-			var eye := Vector2(camera.position.x, ZERO - camera.position.y)
-			var c := Vector2(p.position.x + p.clock_box[0], ZERO - p.position.y - p.clock_box[2])
-			return eye + (c - eye) * FAR / (FAR + float(p.clock_box[1]))
-	return Vector2.ZERO
-
-
-## time: in hours. awake: 1 when the clock can be turned.
-func set_clock(time: float, awake: float) -> void:
-	for p in seen:
-		if p.hands:
-			p.set_clock(time, awake, clock)
-
-
 ## A ring on the wet floor, at a point of the level.
 func ring(at: Vector2, deep := 0.0) -> void:
 	var r := level.rooms[level.room_at(at.x)]
@@ -172,14 +136,11 @@ func ring(at: Vector2, deep := 0.0) -> void:
 		p.ring(at.x - p.position.x, deep, ZERO - at.y - p.position.y)
 
 
-## Something from the look of the hour, halfway between the old one and the new one.
-func mixed(key: String, fallback: float, k: float) -> float:
-	return lerpf(float(hours[was].get(key, fallback)), float(hours[now].get(key, fallback)), k)
-
-
-## at: the top left corner of the picture, in cells of the level. view: how many cells it shows. k: how far the new hour has come.
-func look(at: Vector2, view: Vector2, delta: float, k := 1.0) -> void:
+## at: the top left corner of the picture, in cells of the level. view: how many cells it shows.
+func look(at: Vector2, view: Vector2, delta: float) -> void:
 	clock += delta
+	if Engine.get_frames_drawn() % 3 == 0:
+		day.show()
 	camera.position = Vector3(at.x + view.x * 0.5, ZERO - at.y - view.y * 0.5, FAR)
 	camera.fov = rad_to_deg(2.0 * atan(view.y * 0.5 / FAR))
 	_tell("view", view)
@@ -211,18 +172,17 @@ func look(at: Vector2, view: Vector2, delta: float, k := 1.0) -> void:
 	for p in seen:
 		if not before.has(p):
 			p.visible = true
-			p.show_hours(was, now)
 			for n: String in common:
 				p.tell(n, common[n])
-	var falls := mixed("rain", 0.0, k)
-	var wet := mixed("wet", 1.0, k)
 	for p in seen:
-		p.look(delta, clock, wet)
+		p.look(delta, clock)
+		if p.hands:
+			p.set_clock(day.time)
 	for i in rain.size():
-		rain_sheets[i].visible = falls > 0.01
+		rain_sheets[i].visible = day.rain > 0.01
 		rain[i].set_shader_parameter("clock", clock)
-		rain[i].set_shader_parameter("amount", falls * RAIN[i][5])
-	if falls > 0.01:
+		rain[i].set_shader_parameter("amount", day.rain * RAIN[i][5])
+	if day.rain > 0.01:
 		_roofs(roofs, view)
 
 
@@ -261,7 +221,7 @@ func _far_away(town: Vector2) -> Array[Place]:
 		p.only(town)
 		out.append(p)
 	var c: Place = stock["clouds"]
-	c.position = Vector3(maxf(x - 60.0, 0.0), lift, 0)
+	c.position = Vector3(x - 60.0 + 34.0 * sin(clock * 0.013), lift, 0)      # they drift
 	out.append(c)
 	return out
 

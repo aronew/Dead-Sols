@@ -1,14 +1,15 @@
-// Shared by everything that belongs to the place: the palette of the hour, the air between you and far things,
-// the edge of a new hour spreading across the picture, and the single stark frames that a heavy blow is worth.
-uniform sampler2D pal_was : filter_nearest, repeat_disable, source_color;
-uniform sampler2D pal_now : filter_nearest, repeat_disable, source_color;
-uniform vec3 sky_a_was : source_color;
-uniform vec3 sky_b_was : source_color;
-uniform vec3 sky_a_now : source_color;
-uniform vec3 sky_b_now : source_color;
+// Shared by everything that belongs to the place: the colours of this moment of the day, the air between you and far things,
+// and the single stark frames that a heavy blow is worth.
+uniform sampler2D pal : filter_linear, repeat_disable, source_color;      // art/hours.py. Across: the stops of the day. Down: every row four times
+global uniform vec4 day;                    // where across we are, under a clear sky and under clouds. How cloudy it is. How many lamps are on
+global uniform vec4 day_air;                // how hard it rains, how wet the floors are, and where the moon stands
+global uniform vec4 day_sun;                // where the sun stands, in cells from the middle of the picture, its size, how bright. Below 0: stars
+global uniform vec3 day_sky_0;              // the sky, from the top of the picture to its foot
+global uniform vec3 day_sky_1;
+global uniform vec3 day_sky_2;
+global uniform vec3 day_sky_3;
+global uniform vec3 day_tint;               // the light the characters stand in
 uniform vec2 view = vec2(23.1, 13.0);       // cells on screen
-uniform vec2 centre = vec2(0.0);            // where the new hour started, in cells from the top left of the picture
-uniform float radius = 1e6;                 // how far it has come
 uniform float stark = 0.0;                  // 1: the picture is only light, shade and ink
 uniform vec3 stark_light : source_color = vec3(1.0);
 uniform vec3 stark_shade : source_color = vec3(0.5);
@@ -16,7 +17,7 @@ uniform vec3 stark_ink : source_color = vec3(0.0);
 uniform vec3 stark_solid : source_color = vec3(0.0);        // what is almost black anyway: spotted in, like on a manga page
 uniform vec3 stark_sky : source_color = vec3(1.0);
 uniform float hush = 0.0;                   // 1: the place falls back into the dark, and only the characters stay lit
-uniform sampler2D stains : filter_linear, repeat_enable;     // what has been spilled (stains.gd). red: blood, green: oil
+uniform sampler2D stains : filter_linear, repeat_enable, hint_default_black;     // what has been spilled (stains.gd). red: blood, green: oil
 uniform vec3 blood : source_color = vec3(0.6, 0.08, 0.1);
 uniform vec3 blood_dark : source_color = vec3(0.4, 0.04, 0.07);
 uniform vec3 blood_light : source_color = vec3(0.8, 0.18, 0.18);
@@ -34,31 +35,53 @@ vec3 quiet(vec3 c) {
 	return mix(c, c * vec3(0.12, 0.17, 0.20), hush);
 }
 
-bool is_new(vec2 uv) {
-	return distance(uv * view, centre) < radius;
+// Pale gold close to the roofs, almost white high up
+vec3 sun_colour() {
+	return mix(vec3(1.0, 0.89, 0.65), vec3(1.0, 0.97, 0.88), smoothstep(-1.0, 5.0, day_sun.y));
 }
 
-vec3 sky(vec2 uv, bool fresh) {
-	float t = smoothstep(0.05, 0.95, uv.y);
-	vec3 c = fresh ? mix(sky_a_now, sky_b_now, t) : mix(sky_a_was, sky_b_was, t);
-	return quiet(mix(c, stark_sky, stark));
+// How much of its glow lies over a point of the picture. In front of it far towers fade a little
+float flare(vec2 uv) {
+	float d = distance((uv - 0.5) * vec2(view.x, -view.y), day_sun.xy) - day_sun.z;
+	return max(day_sun.w, 0.0) * exp(-max(d, 0.0) / 3.0);
 }
 
-vec3 tone(int id, bool fresh) {
-	ivec2 at = ivec2(id & 3, id >> 2);
-	vec3 c = fresh ? texelFetch(pal_now, at, 0).rgb : texelFetch(pal_was, at, 0).rgb;
+vec3 heaven(float y) {
+	vec3 c = mix(day_sky_0, day_sky_1, smoothstep(0.0, 0.30, y));
+	c = mix(c, day_sky_2, smoothstep(0.22, 0.56, y));
+	return mix(c, day_sky_3, smoothstep(0.48, 0.95, y));
+}
+
+vec3 sky(vec2 uv) {
+	return quiet(mix(heaven(uv.y), stark_sky, stark));
+}
+
+// A row of the palette as it is now
+vec4 now(int id) {
+	float y = (float(id) + 0.5) / float(textureSize(pal, 0).y);
+	vec4 c = textureLod(pal, vec2(day.x, y), 0.0);
+	if (day.z > 0.001) {
+		c = mix(c, textureLod(pal, vec2(day.y, y), 0.0), day.z);
+	}
+	return c;
+}
+
+vec3 tone(int id) {
+	vec3 c = now(id).rgb;
 	if (stark > 0.0) {
-		float paper = fresh ? texelFetch(pal_now, ivec2(1, at.y), 0).a : texelFetch(pal_was, ivec2(1, at.y), 0).a;
-		vec3 s = at.x == 3 ? stark_ink : (paper < 0.5 ? stark_solid : (at.x == 0 ? stark_light : stark_shade));
+		int col = id & 3;
+		float paper = texelFetch(pal, ivec2(0, (id & ~3) + 1), 0).a;
+		vec3 s = col == 3 ? stark_ink : (paper < 0.5 ? stark_solid : (col == 0 ? stark_light : stark_shade));
 		c = mix(c, s, stark);
 	}
 	return quiet(c);
 }
 
-// 1, or 0 for a thing that is not there at this hour, such as clouds in a clear sky.
-float there(int id, bool fresh) {
-	ivec2 at = ivec2(0, id >> 2);
-	return fresh ? texelFetch(pal_now, at, 0).a : texelFetch(pal_was, at, 0).a;
+// A window that lights up at dusk looks like any other pane until its moment has come.
+int lit(int id) {
+	int row = id & ~3;
+	float when = texelFetch(pal, ivec2(0, row + 2), 0).a;
+	return when > 0.95 || day.w > when / 0.902 ? id : int(texelFetch(pal, ivec2(0, row + 3), 0).a * 255.0 + 0.5) * 4 + (id & 3);
 }
 
 float hash(vec2 p) {
@@ -128,7 +151,7 @@ vec3 spill(vec3 c, vec2 d, vec2 q, float px, float dim) {
 	vec3 k = black ? mix(oil, oil_dark, dim) : mix(blood, blood_dark, dim);
 	k = mix(k, black ? oil_dark : blood_dark, 0.85 * (1.0 - smoothstep(0.53, 0.53 + max(w, 0.05), e)));
 	float shine = smoothstep(0.70, 0.74, soft(vec2(q.x * 1.5, q.y * 5.0) + 11.0)) * smoothstep(0.62, 0.70, e) * (1.0 - 0.8 * dim);
-	k = mix(k, black ? oil_light : blood_light, shine * (black ? 0.5 : 0.75));
+	k = mix(k, black ? oil_light : blood_light, shine * (black ? 0.5 : 0.75)) * day_tint;
 	k = quiet(mix(k, black ? stark_ink : stark_red, stark));
 	return mix(c, k, on * 0.96);
 }
