@@ -424,7 +424,7 @@ func _fit() -> void:
 ## The sheet of the characters has exactly as many pixels as the window, so its ink stays sharp. For a window smaller than full HD it is
 ## drawn larger and then reduced in one clean step (stage.gdshader): lines about a pixel wide would break into blocks otherwise.
 func _fit_stage() -> void:
-	var win := Vector2(get_viewport().get_texture().get_size())
+	var win := get_viewport().get_visible_rect().size * get_viewport().get_stretch_transform().get_scale()     # real pixels: the size of the viewport's own texture is only right at full HD
 	var px := Vector2i((win * clampf(1080.0 / maxf(win.y, 1.0), 1.0, 2.0)).round())
 	if stage.size != px and px.x > 0:
 		stage.size = px
