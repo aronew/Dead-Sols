@@ -27,6 +27,8 @@ ap.add_argument("--ss", type=int, default=3, help="supersampling for the ink ste
 ap.add_argument("--blend")
 ap.add_argument("--use-open", action="store_true")
 ap.add_argument("--threads", type=int, default=0)
+ap.add_argument("--quick", action="store_true", help="only a look at the poses: skip the second render for the redraw step")
+ap.add_argument("--data", action="store_true", help="no pictures at all, only write each clip's .json again")
 ap.add_argument("--window", default="-2.3,-0.45,2.5,3.1", help="x0,z0,x1,z1 in cells")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
@@ -66,6 +68,8 @@ else:
     bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, f
     bpy.context.scene["clip_index"] = json.dumps(meta)
     bpy.context.scene["blade"] = D.get("blade", 1.45)
+    bpy.context.scene["apart"] = ",".join(D.get("apart", ()))       # left out of the picture that gets painted over
+    bpy.context.scene["exact"] = ",".join(D.get("exact", D.get("apart", ())))      # drawn on top again, exactly
 
 
 def anchors_now():
@@ -78,6 +82,17 @@ def anchors_now():
     pts = dict(neck=at("neck", 0.03), head=at("head", 0.18), hips=at("hips"), hand=at("weapon"), tip=at("weapon", bpy.context.scene["blade"]),
                footN=at("footN"), footF=at("footF"))
     return {k: [round(v.x, 4), round(v.z, 4)] for k, v in pts.items()}
+
+
+def exact_now(parts):
+    """The parts the game draws exactly, such as a blade, as outlines: every corner as x, z and depth."""
+    out, look = {}, bpy.context.evaluated_depsgraph_get()
+    for o in parts:
+        e = o.evaluated_get(look)
+        m = e.to_mesh()
+        out[o.name] = dict(points=[[round(v, 4) for v in (q.x, q.z, q.y)] for q in (e.matrix_world @ v.co for v in m.vertices)], faces=[list(f.vertices) for f in m.polygons])
+        e.to_mesh_clear()
+    return out
 
 
 x0, z0, x1, z1 = map(float, a.window.split(","))
@@ -105,12 +120,29 @@ Keep the number of frames per clip. How long each drawing is held is set in art/
 
 if a.out:
     os.makedirs(a.out, exist_ok=True)
+    # which flat colour stands for which material: the redraw step reads the parts of the model from it
+    tone = lambda v: round(255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055))
+    with open(f"{a.out}/colours.{os.getpid()}", "w") as f:
+        json.dump({m.name.partition("_")[2] or m.name: "#%02X%02X%02X" % tuple(tone(v) for v in m.diffuse_color[:3]) for m in bpy.data.materials if m.use_nodes}, f)
+    os.replace(f"{a.out}/colours.{os.getpid()}", f"{a.out}/colours.txt")
+    apart, exact = ([bpy.data.objects[k] for k in sc.get(key, "").split(",") if k in bpy.data.objects] for key in ("apart", "exact"))
     for n in names:
         m = meta[n]
         for i in range(m["count"]):
             sc.frame_set(m["start"] + i)
             m["anchors"][i].update(anchors_now())
+            if exact:
+                m["anchors"][i]["exact"] = exact_now(exact)
+            if a.data:
+                continue
             sc.render.filepath = os.path.abspath(f"{a.out}/{n}_{i:02d}.exr")
             bpy.ops.render.render(write_still=True)
+            if apart and not a.quick:                                          # once more without the parts that are never painted over
+                for o in apart:
+                    o.hide_render = True
+                sc.render.filepath = os.path.abspath(f"{a.out}/{n}_{i:02d}.body.exr")
+                bpy.ops.render.render(write_still=True)
+                for o in apart:
+                    o.hide_render = False
         json.dump(dict(name=n, px=a.px, ss=a.ss, window=[x0, z0, x1, z1], **m), open(f"{a.out}/{n}.json", "w"))
         print("clip", n, m["count"], flush=True)

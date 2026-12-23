@@ -1,53 +1,32 @@
 class_name Hours
 extends Node2D
-## The time of day. Turning the great dial sends a circle of new light across the room and repaints it behind the edge.
+## The time of day. Turning the station clock sends a circle of new light across the picture; behind its edge every colour is new.
 
 const TICKS := 64
-const REACH := 2500.0           ## pixels; past every corner of the screen
+const REACH := 34.0                 ## cells; past every corner of the picture
 
-var list: Array = []
-var ramps: Array[ImageTexture] = []
-var tones: Array[Image] = []        ## the same colours, for scripts: asking the graphics card for them would stall it
-var paint := ShaderMaterial.new()   ## shared by every scenery sprite
+var place: Place
 var index := 0
 var before := 0
 var t := TICKS
-var centre := Vector2.ZERO          ## pixels, in room space, so the circle stays put while the camera moves
-var origin := Vector2.ZERO          ## where room space sits on screen this frame
-
-
-func _init() -> void:
-	list = (Art.read_json("res://art/hours.json") as Dictionary).hours
-	for h: Dictionary in list:
-		var img := Image.create(256, 1, false, Image.FORMAT_RGB8)
-		var k := 0
-		for x in 256:
-			var u := x / 255.0
-			while k < h.ramp.size() - 2 and u > h.ramp[k + 1][0]:
-				k += 1
-			var a: Array = h.ramp[k]
-			var b: Array = h.ramp[k + 1]
-			img.set_pixel(x, 0, Color(a[1]).lerp(Color(b[1]), clampf((u - a[0]) / (b[0] - a[0]), 0.0, 1.0)))
-		ramps.append(ImageTexture.create_from_image(img))
-		tones.append(img)
-	paint.shader = preload("res://src/hour.gdshader")
-	paint.set_shader_parameter("noon", ramps[0])
-	jump_to(0)
+var centre := Vector2.ZERO          ## in cells of the room, so the circle stays put while the camera moves
+var eye := Vector2.ZERO             ## the top left corner of the picture
+var scale_ := 83.0                  ## pixels per cell on screen
 
 
 func jump_to(i: int) -> void:
-	index = i % list.size()
+	index = i % place.hours.size()
 	before = index
 	t = TICKS
-	_apply()
+	place.show_hours(before, index)
 
 
 func turn_to(i: int, from: Vector2) -> void:
 	before = index
-	index = i % list.size()
+	index = i % place.hours.size()
 	centre = from
 	t = 0
-	_apply()
+	place.show_hours(before, index)
 
 
 func tick() -> void:
@@ -65,38 +44,24 @@ func blend() -> float:
 	return clampf(float(t) / TICKS * 1.4 - 0.2, 0.0, 1.0)
 
 
-func mixed(key: String) -> Variant:
-	var a: Variant = list[before][key]
-	var b: Variant = list[index][key]
-	if a is String:
-		return Color(a as String).lerp(Color(b as String), blend())
-	return lerpf(a, b, blend())
+func title() -> String:
+	return place.hours[index].name
 
 
-## The colour the current hour gives to a brightness. Used for mist, dust and other things drawn by code.
-func shade(l: float) -> Color:
-	var x := int(clampf(l, 0.0, 1.0) * 255.0)
-	return tones[before].get_pixel(x, 0).lerp(tones[index].get_pixel(x, 0), blend())
+## What the station clock says.
+func time() -> float:
+	return float(place.hours[index].get("time", 5.17))
 
 
-func _apply() -> void:
-	paint.set_shader_parameter("was", ramps[before])
-	paint.set_shader_parameter("now", ramps[index])
-	paint.set_shader_parameter("cool_was", list[before].cool)
-	paint.set_shader_parameter("cool_now", list[index].cool)
-	paint.set_shader_parameter("accent_was", _matrix(list[before].accent))
-	paint.set_shader_parameter("accent_now", _matrix(list[index].accent))
+## The light the characters stand in.
+func tint() -> Color:
+	return Color(place.hours[before].get("tint", "#ffffff") as String).lerp(Color(place.hours[index].get("tint", "#ffffff") as String), blend())
 
 
-## Rows in the file, columns in the engine.
-static func _matrix(r: Array) -> Basis:
-	return Basis(Vector3(r[0][0], r[1][0], r[2][0]), Vector3(r[0][1], r[1][1], r[2][1]), Vector3(r[0][2], r[1][2], r[2][2]))
-
-
-func advance(room_at: Vector2) -> void:
-	origin = room_at
-	paint.set_shader_parameter("centre", centre + origin)
-	paint.set_shader_parameter("radius", radius())
+func advance(corner: Vector2, px: float) -> void:
+	eye = corner
+	scale_ = px
+	place.spread(centre - eye, radius())
 	visible = t < TICKS
 	if visible:
 		queue_redraw()
@@ -104,15 +69,16 @@ func advance(room_at: Vector2) -> void:
 
 ## The rim of the circle, drawn as the edge of a dial.
 func _draw() -> void:
-	var c := centre + origin
-	var r := radius()
-	var thin := 1.0 - 0.5 * float(t) / TICKS
-	draw_arc(c, r, 0, TAU, 160, Art.INK, 17.0 * thin, true)
-	draw_arc(c, r, 0, TAU, 160, Art.GOLD, 9.0 * thin, true)
-	draw_arc(c, r + 26.0, 0, TAU, 160, Art.CREAM, 3.0 * thin, true)
+	var c := (centre - eye) * scale_
+	var r := radius() * scale_
+	var u := float(t) / TICKS
+	var thin := 1.0 - 0.5 * u
+	draw_arc(c, r, 0, TAU, 160, Art.INK, 13.0 * thin, true)
+	draw_arc(c, r, 0, TAU, 160, Art.CREAM, 8.0 * thin, true)
+	draw_arc(c, r + 22.0, 0, TAU, 160, Color(Art.CREAM, 0.8), 2.5 * thin, true)
 	var spin := t * 0.010
 	for i in 60:
 		var d := Vector2.from_angle(TAU * i / 60.0 + spin)
 		var big := i % 5 == 0
-		draw_line(c + d * (r - (44.0 if big else 26.0)), c + d * (r - 8.0), Art.INK, (12.0 if big else 7.0) * thin, true)
-		draw_line(c + d * (r - (40.0 if big else 23.0)), c + d * (r - 8.0), Art.CREAM if big else Art.GOLD, (6.0 if big else 2.5) * thin, true)
+		draw_line(c + d * (r - (46.0 if big else 24.0)), c + d * (r - 9.0), Art.INK, (12.0 if big else 6.0) * thin, true)
+		draw_line(c + d * (r - (42.0 if big else 21.0)), c + d * (r - 9.0), Art.RED if big else Art.CREAM, (7.0 if big else 2.5) * thin, true)

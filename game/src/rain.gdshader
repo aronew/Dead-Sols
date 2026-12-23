@@ -1,0 +1,53 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled, ambient_light_disabled, fog_disabled;
+// Rain the way it is drawn on film: long thin pale strokes, nearly upright. One sheet of it hangs at a fixed depth, so walls and
+// trains in front of it hide it, and under a roof it stays dry.
+#include "res://src/look.gdshaderinc"
+uniform float deep = 0.0;                   // how far behind the hero this sheet hangs, in cells
+uniform float clock = 0.0;
+uniform float amount = 1.0;
+uniform float gap = 0.8;                    // cells between two strokes
+uniform float stroke = 1.5;                 // length of a stroke
+uniform float bold = 1.2;                   // width in pixels of a 1080p picture
+uniform vec4 roofs[8];                      // from x, to x, height, 1 if it is there
+uniform vec2 roofs_deep[8];                 // from, to
+const float LEAN = 0.085;
+
+void vertex() {
+	vec4 p = PROJECTION_MATRIX * VIEW_MATRIX * vec4(CAMERA_POSITION_WORLD.xy, -deep, 1.0);
+	POSITION = vec4(VERTEX.xy * 2.0, p.z / p.w, 1.0);
+}
+
+void fragment() {
+	float far = (16.0 + deep) / 16.0;
+	vec2 at = CAMERA_POSITION_WORLD.xy + (SCREEN_UV - 0.5) * vec2(view.x, -view.y) * far;
+	float pixel = view.y * far / VIEWPORT_SIZE.y;
+	float a = 0.0;
+	for (int layer = 0; layer < 2; layer++) {
+		float id = float(layer) * 31.0 + deep;
+		float w = gap * (1.0 + 0.6 * float(layer));
+		float u = (at.x - at.y * LEAN) / w + float(layer) * 0.37;
+		float col = floor(u);
+		float speed = 27.0 * (0.92 + 0.16 * hash(vec2(col, id)));
+		float period = stroke * (6.0 + 3.0 * hash(vec2(col, id + 3.0)));
+		float v = (at.y + clock * speed) / period + hash(vec2(col, id + 7.0));
+		float drop = floor(v);
+		float f = fract(v) * period / stroke;                 // 0 at the foot of the stroke, 1 at its top
+		float x = 0.12 + 0.76 * hash(vec2(col + drop * 7.0, id + 11.0));
+		float off = abs(fract(u) - x) * w / pixel;             // in pixels
+		float half_w = 0.5 * bold * VIEWPORT_SIZE.y / 1080.0;
+		float on = step(f, 1.0) * clamp(half_w + 0.5 - off, 0.0, 1.0) * min(1.0, smoothstep(0.0, 0.05, f) * smoothstep(1.0, 0.55, f) * 1.4);
+		a = max(a, on * (0.65 + 0.35 * hash(vec2(drop, col + id))));
+	}
+	for (int i = 0; i < 8; i++) {
+		if (roofs[i].w > 0.5 && at.y < roofs[i].z && deep > roofs_deep[i].x && deep < roofs_deep[i].y) {
+			float x = at.x + (roofs[i].z - at.y) * LEAN;       // where this stroke came past the roof
+			if (x > roofs[i].x && x < roofs[i].y) {
+				a = 0.0;
+			}
+		}
+	}
+	bool fresh = is_new(SCREEN_UV);
+	ALBEDO = mix(sky(vec2(0.0), fresh), stark > 0.5 ? stark_ink : vec3(1.0), 0.55);
+	ALPHA = a * amount;
+}

@@ -18,6 +18,11 @@ var flip := false:
 var rate := 1.0         ## playback speed (run speed matches ground speed)
 var _acc := 0.0
 var squash := Vector2.ONE
+var lean := 0.0         ## slant of the whole drawing, sideways per cell of height
+var breathing := false
+var breath := 0.0
+var shake := Vector2.ZERO
+var _drawn := Vector3.ZERO
 
 
 func setup(set_name: String, first := "idle") -> void:
@@ -77,6 +82,16 @@ func tick() -> void:
 		if squash.distance_to(Vector2.ONE) < 0.004:
 			squash = Vector2.ONE
 		queue_redraw()
+	breath = breath + 1.0 / 60.0 if breathing else 0.0
+	var now := Vector3(lean, _chest(), 0.0)
+	if now.distance_to(_drawn) > 0.0004:
+		_drawn = now
+		queue_redraw()
+
+
+## A slow breath: the feet stay, chest and head rise by a pixel or two.
+func _chest() -> float:
+	return 0.0 if not breathing else 0.0085 * (0.5 - 0.5 * cos(breath * TAU / 2.9))
 
 
 func frame() -> Art.Frame:
@@ -96,5 +111,6 @@ func set_flash(c: Color, amount: float) -> void:
 
 func _draw() -> void:
 	var f := frame()
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-squash.x if flip else squash.x, squash.y))
+	var high := squash.y * (1.0 + _drawn.y)
+	draw_set_transform_matrix(Transform2D(Vector2(-squash.x if flip else squash.x, 0.0), Vector2(-_drawn.x * high, high), Vector2.ZERO))
 	draw_texture_rect_region(f.tex, f.dst, f.src)

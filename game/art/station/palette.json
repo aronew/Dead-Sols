@@ -1,8 +1,11 @@
 {
  "about": "Every surface of the place has a row here: in the light, in shadow, underside, ink line. Taken from the painted style frames.",
- "painted_on": ["stripe", "stripe_flake", "hazard", "wall_drip", "edge_drip", "under_drip", "far_drip", "train_drip", "roof_drip", "sign_ink", "glass_glare", "warm_shade", "warm_glare", "window_shade"],
- "lights": ["lamp", "warm", "warm_floor", "warm_dark", "warm_glare", "warm_deep", "warm_shade", "warm_line", "seat", "window", "window_shade", "vend_glow"],
+ "painted_on": ["stripe", "stripe_flake", "hazard", "wall_drip", "edge_drip", "under_drip", "far_drip", "train_drip", "roof_drip", "sign_ink", "glass_glare", "warm_shade", "warm_glare", "window_shade", "deck_drip", "lab_stripe", "lab_drip", "lab_edge_drip", "lab_floor_worn", "lab_win_light", "crt_glow", "clock_ink", "vend_a", "vend_b", "vend_low", "vend_glow", "bone_mark"],
+ "lights": ["lamp", "warm", "warm_floor", "warm_dark", "warm_glare", "warm_deep", "warm_shade", "warm_line", "seat", "window", "window_shade", "vend_glow", "clock", "clock_ink", "crt_glow"],
  "wet": ["floor"],
+ "roofs_about": "Where it stays dry: from x, to x, height, and from how deep to how deep. The clock: x, depth, height, radius.",
+ "roofs": [[-99, 13.6, 14.6, -2.6, 5.4], [-99, 12.6, 7.2, 4.4, 11.6], [33, 39, 4, -0.85, 2.9], [43.5, 59.3, 14, -1.4, 8], [50.6, 99, 14, -2.6, 6.4]],
+ "clock": [65.0, 4.62, 10.35, 2.75],
  "colours": {
   "floor": ["#7a8a83", "#69776f", "#4c5a55", "#1c2320"],
   "lip": ["#e6dcc4", "#b4ae9a", "#8d8877", "#1c2320"],
@@ -58,9 +61,51 @@
   "vend": ["#a34a3a", "#7c392d", "#5f2d24", "#170f0c"],
   "vend_glow": ["#f6ead0", "#f6ead0", "#f6ead0", "#3b2c1c"],
   "cable": ["#1f2a27", "#1f2a27", "#1f2a27", "#141c1a"],
-  "ink": ["#151a17", "#151a17", "#151a17", "#151a17"]
+  "ink": ["#151a17", "#151a17", "#151a17", "#151a17"],
+  "deck": ["#5c6e68", "#465550", "#36433f", "#151a17"],
+  "deck_low": ["#34433f", "#2a3633", "#212c29", "#151a17"],
+  "deck_lip": ["#dad6c2", "#a7a595", "#7d7c70", "#151a17"],
+  "deck_drip": ["#4f5f5a", "#3d4a46", "#303b38", "#151a17"],
+  "seat_out": ["#8c5a43", "#6d4534", "#543528", "#151a17"],
+  "vend_a": ["#d9b45e", "#b08f49", "#8c723b", "#151a17"],
+  "vend_b": ["#4e8a7c", "#3d6d62", "#30564d", "#151a17"],
+  "vend_low": ["#5a2a22", "#47211b", "#3a1b16", "#151a17"],
+  "lab_wall": ["#dccab6", "#97968a", "#7a7c70", "#1f2a28"],
+  "lab_side": ["#c9b8a5", "#87877b", "#6d7066", "#1f2a28"],
+  "lab_flake": ["#c4b19c", "#828275", "#6d7066", "#1f2a28"],
+  "lab_drip": ["#c8b6a2", "#86867a", "#6d7066", "#1f2a28"],
+  "lab_stripe": ["#c67561", "#8f5b4e", "#6e463d", "#1f2a28"],
+  "lab_floor": ["#e0cebd", "#a5a193", "#7e8075", "#1f2a28"],
+  "lab_floor_worn": ["#cfbdab", "#979385", "#7e8075", "#1f2a28"],
+  "lab_edge": ["#2f4549", "#263a3d", "#1c2b2d", "#0d1514"],
+  "lab_edge_flake": ["#506468", "#40535a", "#2c3d40", "#0d1514"],
+  "lab_edge_drip": ["#263a3d", "#1f3033", "#1a2729", "#0d1514"],
+  "lab_lip": ["#efe2d0", "#b3ae9f", "#8a8a7e", "#1f2a28"],
+  "lab_frame": ["#2d4745", "#243a39", "#1b2926", "#0c1312"],
+  "lab_deep": ["#1d2c2a", "#1b2926", "#1b2926", "#0c1312"],
+  "lab_win": ["#8fb89f", "#6f9682", "#608572", "#1f322b"],
+  "lab_win_dark": ["#608572", "#4c6a5b", "#40594d", "#1f322b"],
+  "lab_win_light": ["#a9cdb4", "#83aa93", "#6f9682", "#1f322b"],
+  "ring": ["#8bb49c", "#6a8f7b", "#567564", "#1a2723"],
+  "ring_side": ["#6a8474", "#54695d", "#45574d", "#1a2723"],
+  "sill": ["#8b9a89", "#6c786b", "#586257", "#1f2a28"],
+  "vent": ["#7f8c7e", "#636e62", "#50594f", "#1f2a28"],
+  "bone": ["#e6d8c6", "#a9a496", "#86857a", "#1f2a28"],
+  "bed_frame": ["#4d6664", "#3b504e", "#2f403e", "#0f1817"],
+  "bed_strap": ["#a94a3b", "#7f392e", "#612c24", "#0f1817"],
+  "crt": ["#b9b7a6", "#8b8b7d", "#6c6d61", "#1a2320"],
+  "crt_dark": ["#22302e", "#1b2625", "#161f1e", "#0c1312"],
+  "crt_glow": ["#a9e0bd", "#a9e0bd", "#a9e0bd", "#20433a"],
+  "clock": ["#f7e7c3", "#f7e7c3", "#f7e7c3", "#3a3226"],
+  "clock_ink": ["#2b2f2b", "#2b2f2b", "#2b2f2b", "#2b2f2b"],
+  "leaf": ["#b8433b", "#8b332f", "#6d2a28", "#2b1213"],
+  "trunk": ["#4f3f37", "#3b302a", "#2f2621", "#151110"]
  },
  "hours": [
-  {"name": "Rain", "sky": ["#bfe0ce", "#a5cfba"], "rain": 1.0}
+  {
+   "name": "Rain",
+   "sky": ["#bfe0ce", "#a5cfba"],
+   "rain": 1.0
+  }
  ]
 }

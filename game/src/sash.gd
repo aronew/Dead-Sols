@@ -1,0 +1,165 @@
+class_name Sash
+extends Node2D
+## The two ends of the red sash. They trail behind the hero and are the loudest movement cue on screen, so they are simulated
+## every tick and drawn as flat inked cloth: narrow at the knot, wide at the end, cut like a swallow's tail.
+
+const C := Art.CELL
+const N := 9
+const LIGHT := Color("b9433a")
+const DARK := Color("7c302b")
+const LINE := 1.7
+
+class Tail:
+	var p := PackedVector2Array()
+	var q := PackedVector2Array()
+	var seg := 0.12
+	var wide := 0.13
+	var phase := 0.0
+	var root := Vector2.ZERO
+
+var tails: Array[Tail] = []
+var clock := 0.0
+var flat := Color(0, 0, 0, 0)       ## one flat colour for a moment, together with the hero
+var origin := Vector2.ZERO          ## the hero's feet this tick; drawing is relative to them
+var breeze := 0.0                   ## the rest of the last movement, so the cloth settles slowly
+
+
+func _init() -> void:
+	for k in 2:
+		var t := Tail.new()
+		t.seg = [0.128, 0.104][k]
+		t.wide = [0.150, 0.138][k]
+		t.phase = k * 2.3
+		t.root = Vector2(0.0, 0.035 * k)
+		for i in N:
+			t.p.append(Vector2.ZERO)
+			t.q.append(Vector2.ZERO)
+		tails.append(t)
+
+
+func reset(at: Vector2) -> void:
+	for t in tails:
+		for i in N:
+			t.p[i] = at + Vector2(-0.06, 0.10) * i
+			t.q[i] = t.p[i]
+
+
+## at: the knot at the back of the waist, in room cells. dir: facing. move: this tick's movement.
+func tick(at_feet: Vector2, at: Vector2, dir: float, move: Vector2) -> void:
+	clock += 1.0 / 60.0
+	origin = at_feet
+	breeze = lerpf(breeze, clampf(move.length() * 6.0, 0.0, 1.0), 0.12)
+	var gust := 0.5 + 0.5 * sin(clock * 1.1) * sin(clock * 0.37 + 1.0)
+	for t in tails:
+		var k := t.phase / 2.3
+		for i in range(1, N):
+			var v := (t.p[i] - t.q[i]) * 0.90
+			t.q[i] = t.p[i]
+			var u := float(i) / (N - 1)
+			var wave := sin(clock * (3.4 + 11.0 * breeze) - i * 0.80 + t.phase)
+			# at rest: weight, and a light wind from the front that comes and goes
+			var pull := Vector2(-dir * (0.0026 + 0.0022 * gust + 0.0012 * k), 0.0056 * (1.0 - 0.62 * breeze))
+			pull.y += wave * (0.0009 + 0.0075 * breeze) * (0.30 + u)
+			pull.x += cos(clock * 2.3 - i * 0.7 + t.phase) * 0.0007 * (1.0 - breeze)
+			t.p[i] += v + pull
+		t.p[0] = at + t.root
+		t.q[0] = t.p[0]
+		for _k in 7:
+			for i in range(1, N):
+				var d := t.p[i] - t.p[i - 1]
+				var L := d.length()
+				if L < 0.0001:
+					continue
+				var fix := d * ((L - t.seg) / L)
+				if i == 1:
+					t.p[1] -= fix
+				else:
+					t.p[i] -= fix * 0.5
+					t.p[i - 1] += fix * 0.5
+			for i in range(2, N):           # cloth resists folding flat onto itself
+				var d := t.p[i] - t.p[i - 2]
+				var L := d.length()
+				if L < t.seg * 1.5 and L > 0.0001:
+					var push := d * ((t.seg * 1.5 - L) / L) * 0.35
+					t.p[i] += push
+					if i > 2:
+						t.p[i - 2] -= push
+			t.p[0] = at + t.root
+	queue_redraw()
+
+
+func _draw() -> void:
+	for k in [1, 0]:
+		if flat.a > 0.5:
+			_ribbon(tails[k], flat, flat)
+		else:
+			_ribbon(tails[k], LIGHT if k == 0 else LIGHT.lerp(DARK, 0.30), DARK)
+
+
+## All the ink goes down first and the colour on top of it, so a fold never cuts a black line through the cloth.
+func _ribbon(t: Tail, light: Color, dark: Color) -> void:
+	var pts := _smooth(t.p)
+	var n := pts.size()
+	var a := PackedVector2Array()
+	var b := PackedVector2Array()
+	var m := PackedVector2Array()
+	var width := PackedFloat32Array()
+	var side := Vector2.ZERO
+	for i in n:
+		var u := float(i) / (n - 1)
+		var d := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var s := Vector2(d.y, -d.x)
+		if i == 0 and s.y > 0.0:
+			s = -s
+		elif i > 0 and s.dot(side) < 0.0:
+			s = -s
+		side = s
+		var w := t.wide * (0.30 + 0.70 * pow(u, 0.75)) * 0.5
+		width.append(w)
+		a.append((pts[i] + s * w) * C)
+		b.append((pts[i] - s * w) * C)
+		m.append((pts[i] - s * w * (0.15 + 0.35 * sin(u * 5.0 + t.phase))) * C)
+	var e := n - 1
+	var way := (pts[e] - pts[e - 1]).normalized() * C
+	var tip_a := a[e] + way * 0.085
+	var tip_b := b[e] + way * 0.060
+	var notch := pts[e] * C - way * 0.030
+	for i in range(1, e):
+		draw_circle(pts[i] * C, width[i] * C + LINE * 0.5, Art.INK, true, -1.0, true)
+	var rim := a.duplicate()
+	rim.append_array([tip_a, notch, tip_b])
+	for i in range(e, -1, -1):
+		rim.append(b[i])
+	draw_polyline(rim, Art.INK, LINE * 2.0, true)
+	_band(a, b, light)
+	for i in range(1, e):
+		draw_circle(pts[i] * C, width[i] * C - 0.8, light, true, -1.0, true)
+	_tip(a[e], b[e], tip_a, tip_b, notch, light)
+	_band(m, b, dark)
+	_tip(m[e], b[e], m[e].lerp(notch, 0.8), tip_b, notch, dark)
+
+
+func _tip(a: Vector2, b: Vector2, ta: Vector2, tb: Vector2, notch: Vector2, col: Color) -> void:
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PackedInt32Array([0, 2, 4, 0, 4, 1, 1, 4, 3]),
+		PackedVector2Array([a, b, ta, tb, notch]), PackedColorArray([col]))
+
+
+func _smooth(p: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in p.size() - 1:
+		var p0 := p[maxi(i - 1, 0)]
+		var p3 := p[mini(i + 2, p.size() - 1)]
+		for k in 3:
+			out.append(p[i].cubic_interpolate(p[i + 1], p0, p3, k / 3.0) - origin)
+	out.append(p[p.size() - 1] - origin)
+	return out
+
+
+func _band(a: PackedVector2Array, b: PackedVector2Array, col: Color) -> void:
+	var n := a.size()
+	var pts := a.duplicate()
+	pts.append_array(b)
+	var idx := PackedInt32Array()
+	for i in n - 1:
+		idx.append_array([i, i + 1, n + i, i + 1, n + i + 1, n + i])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, PackedColorArray([col]))

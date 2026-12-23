@@ -1,8 +1,10 @@
 class_name Hud
 extends Control
-## Small on purpose. Life is a ruled bar next to a sundial; everything else stays out of the picture.
+## Small on purpose. Life is five round lamps; everything else stays out of the picture.
 
-const ROMAN := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
+const LAMPS := 5
+const RED := Color("b9433a")
+const DIM := Color("22302d")
 
 var game: Node
 var iris := 0.0                 ## 0 closed, 1 open
@@ -11,7 +13,10 @@ var intro := 1.0
 var moved := false
 var veil := ColorRect.new()
 var clear_shown := 0.0
-var ask := 0.0                  ## the prompt at the dial
+var ask := 0.0                  ## the prompt at the clock
+var hour_shown := 0.0           ## the big time, for a moment, after the clock was turned
+var pop := PackedFloat32Array([0, 0, 0, 0, 0])      ## a lamp jumps when it is hit
+var life_last := 100.0
 
 
 func _ready() -> void:
@@ -35,17 +40,27 @@ func close_iris() -> void:
 	iris_goal = 0.0
 
 
+func show_hour() -> void:
+	hour_shown = 3.2
+
+
 func _process(delta: float) -> void:
 	iris = move_toward(iris, iris_goal, delta * (1.1 if iris_goal > 0.0 else 2.2))
 	var h: Hero = game.hero
 	if h.pos.x > 9.0 or not game.hour == 1:
 		moved = true
-	intro = move_toward(intro, 0.0 if moved else 1.0, delta * 1.2)
-	clear_shown = move_toward(clear_shown, 1.0 if game.mobs.is_empty() and game.clear_time > 50 and game.clear_time < 330 and not game.dial.near else 0.0, delta * 1.6)
-	ask = move_toward(ask, 1.0 if game.dial.near else 0.0, delta * 5.0)
+	intro = move_toward(intro, 0.0 if moved else 1.0, delta * 1.6)
+	hour_shown = maxf(hour_shown - delta, 0.0)
+	var quiet: bool = game.fought and game.mobs.is_empty() and game.clear_time > 50 and game.clear_time < 330 and not game.clock_near and game.ending == 0
+	clear_shown = move_toward(clear_shown, 1.0 if quiet else 0.0, delta * 2.4)
+	ask = move_toward(ask, 1.0 if game.clock_near else 0.0, delta * 6.0)
+	for i in LAMPS:
+		if h.hp < life_last and h.hp < (i + 1) * 20.0 and life_last > i * 20.0:
+			pop[i] = 1.0
+		pop[i] = move_toward(pop[i], 0.0, delta * 3.2)
+	life_last = h.hp
 	var m := veil.material as ShaderMaterial
-	var c: Vector2 = (h.position + game.actors.position + Vector2(0, -80)) / size
-	m.set_shader_parameter("centre", c)
+	m.set_shader_parameter("centre", game.on_screen(h.position / Art.CELL + Vector2(0, -1.1)) / size)
 	m.set_shader_parameter("shape", size.x / size.y)
 	m.set_shader_parameter("iris", iris * iris)
 	m.set_shader_parameter("hurt", game.hurt_flash)
@@ -53,95 +68,138 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _text(f: Font, at: Vector2, t: String, size_: int, col: Color, centre := false, edge := 10) -> void:
+func _wide(f: Font, t: String, size_: int) -> float:
+	return f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x
+
+
+func _text(f: Font, at: Vector2, t: String, size_: int, col: Color, centre := false, edge := 6) -> void:
 	if centre:
-		at.x -= f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x * 0.5
+		at.x -= _wide(f, t, size_) * 0.5
 	if edge > 0:
 		draw_string_outline(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size_, edge, Color(Art.INK, col.a))
 	draw_string(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size_, col)
 
 
-func _slab(x: float, y: float, w: float, h: float, col: Color) -> void:
-	if w <= 0.5:
+## One round lamp. full: how much is left in it; shown: the same, a moment ago.
+func _lamp(c: Vector2, r: float, full: float, shown: float) -> void:
+	draw_circle(c, r + 3.0, Art.INK, true, -1.0, true)
+	draw_circle(c, r, DIM, true, -1.0, true)
+	if shown > full + 0.01:
+		_level(c, r, shown, RED)
+	if full > 0.0:
+		_level(c, r, full, Art.CREAM)
+
+
+## The part of a circle below a level, from the bottom up.
+func _level(c: Vector2, r: float, k: float, col: Color) -> void:
+	if k >= 0.995:
+		draw_circle(c, r, col, true, -1.0, true)
 		return
-	var k := h * 0.45
-	draw_colored_polygon(PackedVector2Array([Vector2(x + k, y), Vector2(x + k + w, y), Vector2(x + w, y + h), Vector2(x, y + h)]), col)
+	var y := r * (1.0 - 2.0 * k)
+	var a := asin(clampf(y / r, -1.0, 1.0))
+	var pts := PackedVector2Array()
+	for i in 25:
+		pts.append(c + Vector2.from_angle(lerpf(a, PI - a, i / 24.0)) * r)
+	if pts[0].distance_to(pts[24]) > 1.0:
+		draw_colored_polygon(pts, col)
+
+
+func _capsule(c: Vector2, full: bool) -> void:
+	for pass_ in 2:
+		var w := 9.0 if pass_ == 0 else 6.0
+		var col := Art.INK if pass_ == 0 else (Color("f0b357") if full else DIM)
+		draw_line(c + Vector2(0, -7), c + Vector2(0, 7), col, w * 2.0, true)
+		draw_circle(c + Vector2(0, -7), w, col, true, -1.0, true)
+		draw_circle(c + Vector2(0, 7), w, col, true, -1.0, true)
+	if full:
+		draw_line(c + Vector2(-2.4, -6), c + Vector2(-2.4, 4), Color("fff1d2"), 2.0, true)
+
+
+## A key, as a small inked cap. Returns how wide it is.
+func _key(at: Vector2, t: String, a: float) -> float:
+	var w := maxf(_wide(Art.ui_bold, t, 26) + 20.0, 36.0)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(Art.CREAM, a)
+	box.border_color = Color(Art.INK, a)
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(7)
+	box.border_width_bottom = 6
+	draw_style_box(box, Rect2(at.x, at.y - 28, w, 41))
+	_text(Art.ui_bold, Vector2(at.x + w * 0.5, at.y), t, 26, Color(Art.INK, a), true, 0)
+	return w
 
 
 func _draw() -> void:
 	var h: Hero = game.hero
-	# sundial
-	var c := Vector2(76, 74)
-	draw_circle(c, 34, Art.INK, true, -1.0, true)
-	draw_circle(c, 29, Color("2b2f63"), true, -1.0, true)
-	draw_arc(c, 25, 0, TAU, 48, Art.GOLD, 2.5, true)
-	for i in 12:
-		var a := TAU * i / 12.0
-		draw_line(c + Vector2.from_angle(a) * 19, c + Vector2.from_angle(a) * 23, Art.GOLD, 2.0, true)
-	var sweep := -PI * 0.5 + TAU * (1.0 - h.hp / h.hp_max)
-	draw_colored_polygon(PackedVector2Array([c + Vector2.from_angle(sweep) * 19, c + Vector2.from_angle(sweep + 1.9) * 6, c + Vector2.from_angle(sweep - 1.9) * 6]), Art.CREAM)
-	# life
-	var x := 118.0
-	var y := 56.0
-	var full := 390.0
-	_slab(x - 5, y - 5, full + 12, 32, Art.INK)
-	_slab(x, y, full, 22, Color("2a2347"))
-	_slab(x, y, full * h.hp_shown / h.hp_max, 22, Color("d8506a"))
-	_slab(x, y, full * h.hp / h.hp_max, 22, Art.CREAM if h.hp > 35.0 else Color("ff9a86"))
-	for i in range(1, 10):
-		var tx := x + full * i / 10.0
-		draw_line(Vector2(tx + 3, y + 15), Vector2(tx, y + 22), Color(Art.INK, 0.45), 2.0, true)
+	for i in LAMPS:
+		var full := clampf((h.hp - i * 20.0) / 20.0, 0.0, 1.0)
+		var shown := clampf((h.hp_shown - i * 20.0) / 20.0, 0.0, 1.0)
+		var jump := sin(pop[i] * PI * 3.0) * pop[i]
+		_lamp(Vector2(52 + i * 47, 52 - jump * 7.0), 16.0 * (1.0 + 0.22 * pop[i]), full, shown)
 	for i in 2:
-		var p := Vector2(x + 18 + i * 34, y + 46)
-		var d := PackedVector2Array([p + Vector2(0, -13), p + Vector2(10, 0), p + Vector2(0, 13), p + Vector2(-10, 0)])
-		draw_colored_polygon(d, Art.GOLD if i < h.flasks else Color("2a2347"))
-		d.append(d[0])
-		draw_polyline(d, Art.INK, 4.0, true)
-	# hour and what is left of it
-	var left: int = game.mobs.size()
-	var title: String = "Hour " + ROMAN[mini(game.hour, 12)]
-	var tw := Art.title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
-	var plate := maxf(tw, left * 26.0) + 44.0
-	var edge := size.x - 68.0
-	_slab(edge - plate - 16, 40, plate, 44.0 + (34.0 if left > 0 else 0.0), Art.INK)
-	_text(Art.title_font, Vector2(edge - 20 - tw, 74), title, 34, Art.CREAM, false, 0)
+		_capsule(Vector2(52 + LAMPS * 47 + 6 + i * 27, 52), i < h.flasks)
+	# the time, and what is left of it
+	var edge := size.x - 48.0
+	var clock: String = _time(game.clock_time)
+	var tw := _wide(Art.title_font, "00:00", 46)
+	_text(Art.title_font, Vector2(edge - tw, 68), clock, 46, Art.CREAM, false, 7)
+	var left := 0
+	for m: Mob in game.mobs:
+		left += 0 if m.dead else 1
 	for i in left:
-		var p := Vector2(edge - 31 - i * 26, 98)
-		var d := PackedVector2Array([p + Vector2(0, -9), p + Vector2(7, 0), p + Vector2(0, 9), p + Vector2(-7, 0)])
-		draw_colored_polygon(d, Color("d8506a"))
-		d.append(d[0])
-		draw_polyline(d, Art.INK, 3.5, true)
+		var p := Vector2(edge - tw - 26 - i * 21, 52)
+		draw_circle(p, 8.0, Art.INK, true, -1.0, true)
+		draw_circle(p, 5.2, RED, true, -1.0, true)
 	var half := size.x * 0.5
 	if intro > 0.0:
-		var e := ease(intro, 0.4)
-		_text(Art.title_font, Vector2(half + 230, 330 - 16 * (1.0 - e)), "Dead Sols", 150, Color(Art.CREAM, e), true, 26)
-		_text(Art.ui_font, Vector2(half + 230, 384 - 16 * (1.0 - e)), "the sun stopped at noon", 38, Color(Art.CREAM, e), true, 12)
-		var rows: Array = {
-			"keys": [["A  D", "run"], ["Space", "jump, twice"], ["J", "strike"], ["K", "dodge through"], ["S + J", "slam, in the air"], ["F", "drink"]],
-			"pad": [["Stick", "run"], ["A", "jump, twice"], ["X", "strike"], ["B", "dodge through"], ["Down + X", "slam, in the air"], ["LB", "drink"]],
-			"touch": [],
-		}[Pad.holding]
-		var bx := half - 760.0
-		for r: Array in rows:
-			_text(Art.ui_bold, Vector2(bx, 1010), r[0], 32, Color(Art.GOLD, e))
-			var w := Art.ui_bold.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
-			_text(Art.ui_font, Vector2(bx + w + 14, 1010), r[1], 30, Color(Art.CREAM, e))
-			bx += w + 14 + Art.ui_font.get_string_size(r[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 52
-	if clear_shown > 0.0:
+		_title(half, ease(intro, 0.4))
+	if hour_shown > 0.0:
+		var e := clampf(hour_shown * 2.0, 0.0, 1.0) * clampf((3.2 - hour_shown) * 5.0, 0.0, 1.0)
+		_text(Art.title_font, Vector2(half, 318), clock, 190, Color(Art.CREAM, e), true, 16)
+		_text(Art.ui_bold, Vector2(half, 372), (game.hours.title() as String).to_upper(), 40, Color(Art.CREAM, e), true, 8)
+	elif clear_shown > 0.0:
 		var e := ease(clear_shown, 0.4)
-		_text(Art.title_font, Vector2(half, 300), "The hour is yours", 86, Color(Art.CREAM, e), true, 22)
-		_text(Art.ui_font, Vector2(half, 350), "the great dial is awake, to the east", 34, Color(Art.CREAM, e), true, 12)
+		_text(Art.title_font, Vector2(half, 290), "ROOM CLEAR", 104, Color(Art.CREAM, e), true, 12)
+		_text(Art.ui_font, Vector2(half, 338), "the station clock is ticking again, to the east", 34, Color(Art.CREAM, e), true, 8)
 	if ask > 0.0:
-		var key: String = {"keys": "E", "pad": "Y", "touch": "Turn"}[Pad.holding]
-		var what := "turn back the hour"
-		var kw := maxf(Art.ui_bold.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x + 26.0, 46.0)
-		var ww := Art.ui_font.get_string_size(what, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
-		var full_w := kw + ww + 58.0
-		var mid: Vector2 = h.position + game.actors.position + Vector2(0, -262 + 14 * (1.0 - ask) + 3.0 * sin(Time.get_ticks_msec() * 0.004))
-		var left_x := clampf(mid.x - full_w * 0.5, 40.0, size.x - 40.0 - full_w)
-		_slab(left_x - 14, mid.y - 34, full_w, 68, Color(Art.INK, ask))
-		_slab(left_x + 14, mid.y - 23, kw, 46, Color(Art.GOLD, ask))
-		_text(Art.ui_bold, Vector2(left_x + 24 + kw * 0.5, mid.y + 12), key, 34, Color(Art.INK, ask), true, 0)
-		_text(Art.ui_font, Vector2(left_x + kw + 42, mid.y + 11), what, 34, Color(Art.CREAM, ask), false, 0)
+		var key: String = {"keys": "E", "pad": "Y", "touch": "TURN"}[Pad.holding]
+		var what := "set the clock forward"
+		var full_w := maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0) + 12.0 + _wide(Art.ui_bold, what, 32)
+		var mid: Vector2 = game.on_screen(h.position / Art.CELL + Vector2(0, -2.95)) + Vector2(0, 10 * (1.0 - ask) + 2.5 * sin(Time.get_ticks_msec() * 0.004))
+		var x := clampf(mid.x - full_w * 0.5, 40.0, size.x - 40.0 - full_w)
+		var w := _key(Vector2(x, mid.y), key, ask)
+		_text(Art.ui_bold, Vector2(x + w + 12, mid.y + 2), what, 32, Color(Art.CREAM, ask), false, 8)
 	if h.state == Hero.S.DEAD and game.ending < 130:
-		_text(Art.title_font, Vector2(half, 320), "The day ends", 110, Color(Art.CREAM, clampf((130 - game.ending) / 30.0, 0, 1)), true, 24)
+		_text(Art.title_font, Vector2(half, 330), "TIME'S UP", 170, Color(Art.CREAM, clampf((130 - game.ending) / 22.0, 0, 1)), true, 16)
+
+
+func _title(half: float, e: float) -> void:
+	var up := -14.0 * (1.0 - e)
+	var x := half + 190.0
+	_text(Art.title_font, Vector2(x, 330 + up), "DEAD SOLS", 196, Color(Art.CREAM, e), true, 16)
+	var w := _wide(Art.title_font, "DEAD SOLS", 196)
+	draw_rect(Rect2(x - w * 0.5 - 2, 350 + up, w + 4, 11), Color(Art.INK, e))
+	draw_rect(Rect2(x - w * 0.5, 352 + up, w, 7), Color(RED, e))
+	_text(Art.ui_bold, Vector2(x, 404 + up), "every clock in the city stopped at ten past five", 35, Color(Art.CREAM, e), true, 8)
+	var rows: Array = {
+		"keys": [["A", "D", "run"], ["SPACE", "jump, twice"], ["J", "strike"], ["K", "dodge through"], ["S", "J", "slam, in the air"], ["F", "drink"]],
+		"pad": [["STICK", "run"], ["A", "jump, twice"], ["X", "strike"], ["B", "dodge through"], ["DOWN", "X", "slam, in the air"], ["LB", "drink"]],
+		"touch": [],
+	}[Pad.holding]
+	var wide := -44.0
+	for r: Array in rows:
+		for i in r.size() - 1:
+			wide += maxf(_wide(Art.ui_bold, r[i], 26) + 20.0, 36.0) + 5.0
+		wide += 7.0 + _wide(Art.ui_bold, r[r.size() - 1], 29) + 44.0
+	var bx := half - wide * 0.5
+	for r: Array in rows:
+		for i in r.size() - 1:
+			bx += _key(Vector2(bx, 1026), r[i], e) + 5.0
+		var what: String = r[r.size() - 1]
+		_text(Art.ui_bold, Vector2(bx + 7, 1027), what, 29, Color(Art.CREAM, e), false, 7)
+		bx += 7.0 + _wide(Art.ui_bold, what, 29) + 44.0
+
+
+func _time(t: float) -> String:
+	var m := roundi(fposmod(t, 24.0) * 60.0)
+	return "%d:%02d" % [(m / 60) % 24, m % 60]

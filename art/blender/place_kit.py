@@ -314,7 +314,8 @@ class Place:
 
     def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0):
         """fog: 0 to 1, how far it sinks into the sky colour. line: weight of its outlines. sun=0: indoors, lit from above.
-        cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it."""
+        cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it.
+        floor=2: you can jump up through it, so all of it is drawn behind the hero."""
         return Part(self, name, fog=fog, line=line, sun=sun, cast=cast, floor=floor)
 
     def _finish(self, p):

@@ -71,7 +71,17 @@ def cut(poly, n, d):
 
 
 D = {}
-FRONT = box(-1e4, -1e4, 0.0, 1e4)                    # in the plane of a floor, whose first axis is y
+
+
+def nearer(o, B):
+    """The half of a surface's own plane that lies in front of the hero, or None when all of it is on one side."""
+    g = B[1]
+    k = float(np.hypot(*g))
+    if k < 1e-6:
+        return box(-1e4, -1e4, 1e4, 1e4) if o[1] < -1e-6 else None
+    g = g / k
+    p, t = -o[1] / k * g, np.array((-g[1], g[0])) * 1e4
+    return Polygon([p + t, p - t, p - t - g * 1e4, p + t - g * 1e4])
 
 
 def surface(k):
@@ -82,12 +92,14 @@ def surface(k):
     back = lambda p, lift: (o + np.c_[p, ] @ B.T) + n * lift
     area = r["poly"]
     dark = 2 if n[2] < -0.6 else 1
-    walk = bool(ob["floor"]) and n[2] > 0.99
+    walk = (ob["floor"] == 1 and n[2] > 0.99) or ob["floor"] == 2
+    front = nearer(o, B) if walk else None
     out = []
 
     def add(tone, g, lift):
-        # The strip of floor in front of the hero is cut off on its own: feet have to be drawn over it.
-        for near, h in ((1, g.intersection(FRONT)), (0, g.difference(FRONT))) if walk else ((0, g),):
+        # The strip of floor in front of the hero is cut off on its own: feet have to be drawn over it. Of a platform you can
+        # jump up through, that is true for every part.
+        for near, h in ((1, g.intersection(front)), (0, g.difference(front))) if front is not None else ((0, g),):
             for p in polys(h):
                 pts, tri = triangles(p)
                 if len(tri):
@@ -234,12 +246,13 @@ def main():
                     continue
                 kind = 1
         bits = [(p, q)]
-        if not ob["floor"] and p[1] * q[1] < -1e-6:      # crosses the plane the hero runs in
+        if ob["floor"] != 1 and p[1] * q[1] < -1e-6:     # crosses the plane the hero runs in
             c = p + (q - p) * (p[1] / (p[1] - q[1]))
             bits = [(p, c), (c, q)]
         for a0, b0 in bits:
             side = "front" if not ob["floor"] and a0[1] + b0[1] < -1e-6 else "back"
-            lines[side].append((*a0, *b0, *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"]))
+            near = 2 if ob["floor"] == 2 and a0[1] + b0[1] < -1e-6 else 0
+            lines[side].append((*a0, *b0, *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"] + near))
     head, body = dict(rows=rows, extra=info["extra"], mirror=MIRROR, parts=[]), []
 
     def put(name, arr):

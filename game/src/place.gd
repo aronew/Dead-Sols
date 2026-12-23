@@ -4,7 +4,8 @@ extends Node3D
 ## Everything the player does happens on one flat sheet that stands in it, exactly where the hero runs.
 
 const FAR := 16.0                   ## from the camera to that sheet, in cells
-const KINDS := ["solid", "wet"]
+## The sheets of rain: how far behind the hero, drawing order, cells between strokes, their length, their width in pixels, how strong
+const RAIN := [[34.0, 1, 2.1, 2.5, 1.0, 0.40], [11.0, 2, 1.7, 2.1, 1.1, 0.50], [-0.9, 14, 2.3, 1.7, 1.3, 0.62], [-6.5, 24, 2.6, 1.5, 1.7, 0.70]]
 
 var camera := Camera3D.new()
 var ground := 17.0                  ## the row of the room that is height 0 of the place
@@ -13,7 +14,16 @@ var wet := ShaderMaterial.new()
 var sheet := ShaderMaterial.new()
 var pals: Array[ImageTexture] = []
 var hours: Array = []
+var rain: Array[ShaderMaterial] = []
+var rain_sheets: Array[Node] = []
+var hands: ShaderMaterial           ## the station clock, if the place has one
+var clock_box := [0.0, 0.0, 0.0, 1.0]   ## its x, how far behind the hero, height, radius
 var clock := 0.0
+var was := 0
+var now := 0
+var steps := PackedVector4Array()   ## rings on the wet floor
+var step_next := 0
+var stark_now := 0.0
 
 
 func open(dir: String) -> void:
@@ -34,12 +44,44 @@ func open(dir: String) -> void:
 	_fill(part, "solid", solid)
 	wet = _look("wet.gdshader")
 	wet.set_shader_parameter("mirror", Art.picture(dir + "mirror.png"))
-	var m: Array = head.mirror
-	wet.set_shader_parameter("mirror_box", Vector4(m[0], m[1], m[2], m[3]))
+	var mb: Array = head.mirror
+	wet.set_shader_parameter("mirror_box", Vector4(mb[0], mb[1], mb[2], mb[3]))
 	_fill(part, "wet", wet)
 	_ink(part, "back", 0)
 	sheet = _quad("stage.gdshader", 10)
 	_ink(part, "front", 20)
+	for r: Array in RAIN:
+		var m := _look("rain.gdshader")
+		_quad("", r[1], m)
+		rain_sheets.append(get_child(get_child_count() - 1))
+		m.set_shader_parameter("deep", r[0])
+		m.set_shader_parameter("gap", r[2])
+		m.set_shader_parameter("stroke", r[3])
+		m.set_shader_parameter("bold", r[4])
+		var box := PackedVector4Array()
+		var deep := PackedVector2Array()
+		for k in 8:
+			var q: Array = pal.roofs[k] if k < pal.get("roofs", []).size() else [0, 0, 0, 0, 0]
+			box.append(Vector4(q[0], q[1], q[2], 1.0 if k < pal.get("roofs", []).size() else 0.0))
+			deep.append(Vector2(q[3], q[4]))
+		m.set_shader_parameter("roofs", box)
+		m.set_shader_parameter("roofs_deep", deep)
+		rain.append(m)
+	if pal.has("clock"):
+		clock_box = pal.clock
+		hands = _look("hands.gdshader")
+		hands.render_priority = 3
+		hands.set_shader_parameter("row_ink", head.rows.find("clock_ink"))
+		hands.set_shader_parameter("row_red", head.rows.find("stripe"))
+		var q := MeshInstance3D.new()
+		var mesh := QuadMesh.new()
+		mesh.size = Vector2.ONE * 2.0 * float(pal.clock[3])
+		q.mesh = mesh
+		q.material_override = hands
+		q.position = Vector3(pal.clock[0], pal.clock[2], -float(pal.clock[1]) + 0.03)
+		add_child(q)
+	for k in 8:
+		steps.append(Vector4(0, 0, 0, 9))
 
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	camera.keep_aspect = Camera3D.KEEP_HEIGHT
@@ -138,9 +180,9 @@ func jump_to(i: int) -> void:
 	show_hours(i, i)
 
 
-func show_hours(was: int, now: int) -> void:
-	was = was % pals.size()
-	now = now % pals.size()
+func show_hours(from: int, to: int) -> void:
+	was = from % pals.size()
+	now = to % pals.size()
 	for m in looks:
 		m.set_shader_parameter("pal_was", pals[was])
 		m.set_shader_parameter("pal_now", pals[now])
@@ -150,11 +192,68 @@ func show_hours(was: int, now: int) -> void:
 		m.set_shader_parameter("sky_b_now", Color(hours[now].sky[1] as String))
 
 
-## at: the top left corner of the picture, in cells of the room. view: how many cells it shows.
-func look(at: Vector2, view: Vector2, delta: float) -> void:
+## Where the light of the new hour has come to: the middle in cells from the top left of the picture, and how far, in cells.
+func spread(centre: Vector2, radius: float) -> void:
+	for m in looks:
+		m.set_shader_parameter("centre", centre)
+		m.set_shader_parameter("radius", radius)
+
+
+## The picture as light, shade and ink only. how: 0 or 1.
+func stark(how: float) -> void:
+	if how == stark_now:
+		return
+	stark_now = how
+	var c: Array = hours[now].get("stark", ["#dfe3cf", "#5f8f88", "#0d1615", "#f8eed8"])
+	for m: ShaderMaterial in looks + [sheet]:
+		m.set_shader_parameter("stark", how)
+		m.set_shader_parameter("stark_light", Color(c[0] as String))
+		m.set_shader_parameter("stark_shade", Color(c[1] as String))
+		m.set_shader_parameter("stark_ink", Color(c[2] as String))
+		m.set_shader_parameter("stark_sky", Color(c[3] as String))
+
+
+## The middle of the clock face, as a point of the hero's sheet that covers it when the hero stands below.
+func clock_middle() -> Vector2:
+	return Vector2(clock_box[0], ground - clock_box[2])
+
+
+## time: in hours. awake: 1 when the clock can be turned; then its red second hand runs. Until then it is stuck, and twitches.
+func set_clock(time: float, awake: float) -> void:
+	if hands == null:
+		return
+	hands.set_shader_parameter("hour", time / 12.0)
+	hands.set_shader_parameter("minute", fposmod(time, 1.0))
+	var beat := floorf(clock)
+	var part := clock - beat
+	hands.set_shader_parameter("second", (beat + 1.0 - exp(-12.0 * part) * cos(part * 38.0)) / 60.0 if awake > 0.5 else 0.617 + 0.011 * exp(-7.0 * part) * absf(cos(part * 30.0)))
+
+
+## A ring on the wet floor, at a point of the room.
+func ring(at: Vector2, deep := 0.0) -> void:
+	steps[step_next] = Vector4(at.x, deep, ground - at.y, 0.0)
+	step_next = (step_next + 1) % steps.size()
+
+
+## Something from the look of the hour, halfway between the old one and the new one.
+func mixed(key: String, fallback: float, k: float) -> float:
+	return lerpf(float(hours[was].get(key, fallback)), float(hours[now].get(key, fallback)), k)
+
+
+## at: the top left corner of the picture, in cells of the room. view: how many cells it shows. k: how far the new hour has come.
+func look(at: Vector2, view: Vector2, delta: float, k := 1.0) -> void:
 	clock += delta
 	camera.position = Vector3(at.x + view.x * 0.5, ground - at.y - view.y * 0.5, FAR)
 	camera.fov = rad_to_deg(2.0 * atan(view.y * 0.5 / FAR))
 	for m in looks:
 		m.set_shader_parameter("view", view)
+	for i in steps.size():
+		steps[i].w += delta
 	wet.set_shader_parameter("clock", clock)
+	wet.set_shader_parameter("steps", steps)
+	wet.set_shader_parameter("wet", mixed("wet", 1.0, k))
+	var falls := mixed("rain", 0.0, k)
+	for i in rain.size():
+		(rain_sheets[i] as Node3D).visible = falls > 0.01
+		rain[i].set_shader_parameter("clock", clock)
+		rain[i].set_shader_parameter("amount", falls * RAIN[i][5])

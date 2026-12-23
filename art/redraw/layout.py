@@ -1,0 +1,123 @@
+"""Lays rendered poses out on one large picture, ready to be drawn over by an illustrator or an image model.
+
+  python3 art/redraw/layout.py hero run            ->  build/redraw/hero/run.png and run.json
+  python3 art/redraw/layout.py hero swings atk1,atk2:0-3 --cols 5 --rows 2
+
+Every pose keeps its own place on the sheet. art/redraw/fit.py uses that to put the finished drawings back on the animation,
+so the timing, the feet and the reach of the blade stay exactly as they play.
+
+A figure that is turned as a whole, as in a somersault, is laid out upright, and poses that differ only in that turn share one
+place: they are drawn once and turned back afterwards.
+"""
+import argparse
+import json
+import os
+import sys
+
+import cv2
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, f"{ROOT}/art/ink")
+import ink  # noqa: E402
+
+GROUND = (0xAA, 0xB8, 0xAF)
+LINE = 0.0245                                          # width of an ink line, in cells
+
+
+def poses(who, spec):
+    """'atk1,atk2:0-3' -> [(clip, number)]"""
+    out = []
+    for part in spec.split(","):
+        clip, _, span = part.partition(":")
+        n = json.load(open(f"{ROOT}/build/raw/{who}/{clip}.json"))["count"]
+        a, _, b = span.partition("-")
+        out += [(clip, i) for i in (range(int(a), int(b or a) + 1) if span else range(n))]
+    return out
+
+
+def meta(who, clip):
+    return json.load(open(f"{ROOT}/build/raw/{who}/{clip}.json"))
+
+
+def upright(m, i, to=None):
+    """2x3 matrix on the full-size render: turns the pose upright about its pivot, and moves it to where pose `to` stands."""
+    at = m["anchors"][i].get("pose")
+    raw, (x0, _, _, z1) = m["px"] * m["ss"], m["window"]
+    if not at or not at["turn"] and not to:
+        return np.float32([[1, 0, 0], [0, 1, 0]])
+    spot = lambda q: ((q[0] - x0) * raw, (z1 - q[1]) * raw)
+    c, q = spot(at["pivot"]), spot((to or at)["pivot"])
+    M = cv2.getRotationMatrix2D(c, at["turn"], 1.0)
+    M[:, 2] += (q[0] - c[0], q[1] - c[1])
+    return M.astype(np.float32)
+
+
+def body(who, clip, i):
+    """The figure without the parts the game draws itself (the blade), at full render size."""
+    f = f"{ROOT}/build/raw/{who}/{clip}_{i:02d}"
+    p = ink.read_passes(f + ".body.exr" if os.path.exists(f + ".body.exr") else f + ".exr")
+    m = meta(who, clip)
+    px = m["px"] * m["ss"]
+    a = ink.ink(p, 1, ink_rgb=(12, 15, 17), w_out=LINE * px / 2, w_form=LINE * px / 2 * 0.8, w_crease=LINE * px / 2 * 0.5, color_lines=0, noise=0)
+    a = np.dstack([a[..., :3] * a[..., 3:], a[..., 3]]).astype(np.float32)
+    if m["anchors"][i].get("pose", {}).get("turn"):
+        a = cv2.warpAffine(a, upright(m, i), a.shape[1::-1], flags=cv2.INTER_CUBIC)
+    return a, px
+
+
+def lay_out(who, name, spec, cols=5, rows=2, size=(3840, 2160), margin=34, mirror=False, most=0.0):
+    W, H = size
+    cw, ch = W // cols, H // rows
+    groups = {}
+    for clip, i in poses(who, spec):
+        key = meta(who, clip)["anchors"][i].get("pose", {}).get("key", f"{clip}{i}")
+        groups.setdefault(key, []).append((clip, i))
+    if len(groups) > cols * rows:
+        sys.exit(f"{name}: {len(groups)} poses do not fit on {cols} x {rows}")
+    crops = []
+    for same in groups.values():
+        im, px = body(who, *same[0])
+        solid = im[..., 3] > 0.5
+        ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]
+        y0, y1, x0, x1 = ys[0], ys[-1] + 1, xs[0], xs[-1] + 1
+        crops.append((same, im[y0:y1, x0:x1], x0, y0))
+    s = min(min((cw - 2 * margin) / c[1].shape[1], (ch - 2 * margin) / c[1].shape[0]) for c in crops)
+    s = min(s, 1.0, most / px if most else 1.0)
+    sheet = np.ones((H, W, 3), np.float32) * np.array(GROUND, np.float32) / 255
+    cells = []
+    for k, (same, im, x0, y0) in enumerate(crops):
+        h, w = round(im.shape[0] * s), round(im.shape[1] * s)
+        pm = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA)
+        if mirror:
+            pm = pm[:, ::-1]
+        cx, cy = (k % cols) * cw, (k // cols) * ch
+        ox, oy = cx + (cw - w) // 2, cy + (ch - h) // 2
+        at = sheet[oy:oy + h, ox:ox + w]
+        at[:] = pm[..., :3] + at * (1 - pm[..., 3:])
+        cells.append(dict(poses=[[c, i] for c, i in same], cell=[cx, cy, cw, ch], at=[ox, oy, w, h], src=[int(x0), int(y0), im.shape[1], im.shape[0]]))
+    os.makedirs(f"{ROOT}/build/redraw/{who}", exist_ok=True)
+    out = f"{ROOT}/build/redraw/{who}/{name}"
+    cv2.imwrite(out + ".png", (np.clip(sheet[..., ::-1], 0, 1) * 255 + 0.5).astype(np.uint8))
+    json.dump(dict(who=who, size=[W, H], scale=s, mirror=mirror, cells=cells), open(out + ".json", "w"), indent=1)
+    print(f"{out}.png: {len(cells)} places for {sum(len(c['poses']) for c in cells)} drawings, {s * px:.0f} px per cell")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("who")
+    ap.add_argument("name", nargs="?", help="a sheet from art/redraw/<who>.json, a clip, or any name if poses follow. Nothing: every sheet in that file")
+    ap.add_argument("poses", nargs="?")
+    ap.add_argument("--cols", type=int)
+    ap.add_argument("--rows", type=int)
+    ap.add_argument("--size", default="3840x2160")
+    ap.add_argument("--margin", type=int, default=34)
+    ap.add_argument("--mirror", action="store_true", help="turn every pose to face left, like the character's model sheet")
+    a = ap.parse_args()
+    f = f"{ROOT}/art/redraw/{a.who}.json"
+    spec = json.load(open(f)) if os.path.exists(f) else {}
+    known = spec.get("sheets", {})
+    todo = {a.name: a.poses or known.get(a.name, a.name)} if a.name else known
+    cols, rows = spec.get("grid", [5, 2])
+    for name, what in todo.items():
+        lay_out(a.who, name, what, a.cols or cols, a.rows or rows, tuple(map(int, a.size.split("x"))), a.margin, a.mirror or spec.get("mirror", False), spec.get("px_per_cell", 0))

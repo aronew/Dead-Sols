@@ -1,0 +1,43 @@
+{
+ "about": "How the hero's finished drawings are cleaned up. Each row: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "stuck": ["slam_land"],
+ "front": ["heal"],
+ "no_blade": ["roll:1-8"],
+ "exact": {"blade": {"colour": "#f1ede4", "line": 1.5, "over": 0.14}, "guard": {"colour": "#73603f", "line": 1.5, "over": 0.14}},
+ "sheets": {
+  "run": "run:0-9",
+  "start": "run:10-14,run_start,turn:0-1",
+  "stop": "turn:2,run_stop,idle,land:1-2,mantle:3-4",
+  "air": "jump,apex,fall:0-2",
+  "tuck": "fall:3,flip,roll",
+  "hit1": "atk1",
+  "hit2": "atk2",
+  "hit3": "atk3:0-9",
+  "hit4": "atk3:10-11,atk4:0-7",
+  "rush": "atk4:8-10,rush:0-6",
+  "air1": "rush:7,air1,air2:0",
+  "air2": "air2:1-9,slam_fall,slam_land:0-2",
+  "land": "slam_land:3-5,land_hard,hurt:0-1",
+  "rest": "hurt:2,mantle:0-2,death",
+  "heal": "heal,land:0"
+ },
+ "ground": "#a5b5ac",
+ "ink": ["#0b0e16", "#0c1016"],
+ "fine": ["white", "hair_light", "hilt", "guard", "skin", "skin_shade"],
+ "colours": {
+  "cream":        ["#dcc9b0", "#e9dbc3", ["cream", "creamF", "collar", "cuff", "sleeve"], 0.10],
+  "cream_shade":  ["#93836f", "#a1967f", ["cream", "creamF", "collar", "cuff", "sleeve"], 0.10],
+  "skin":         ["#e5bf9f", "#e9c09f", ["skin", "skinF"], 0.10],
+  "skin_shade":   ["#b88b6e", "#b98d70", ["skin", "skinF"], 0.10],
+  "red":          ["#a04741", "#b9433a", ["red", "red0", "red1", "red2"], 0.06],
+  "red_shade":    ["#6b302d", "#7c302b", ["red", "red0", "red1", "red2"], 0.06],
+  "cloth":        ["#444348", "#3d3f44", ["cloth", "clothF", "band", "bandF", "boot", "bootF", "sock", "sockF"], 0.10],
+  "cloth_shade":  ["#202328", "#22252a", ["cloth", "clothF", "band", "bandF", "boot", "bootF", "sock", "sockF", "under"], 0.10],
+  "hair":         ["#394152", "#29324c", ["hair"], 0.26],
+  "hair_shade":   ["#1f2430", "#171c2c", ["hair"], 0.26],
+  "hair_light":   ["#5c6377", "#465478", ["hair"], 0.05],
+  "white":        ["#efe6da", "#f0e9dd", ["skin"], 0.05],
+  "hilt":         ["#5e4334", "#5c382e", ["hilt"], 0.06],
+  "guard":        ["#6e5f48", "#73603f", ["guard"], 0.06]
+ }
+}

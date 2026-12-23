@@ -1,16 +1,17 @@
-"""Inks a folder of raw passes and packs them into sprite pages plus one JSON the game reads.
+"""Packs a character's drawings into sprite pages plus one JSON the game reads.
 
   python3 art/ink/pack.py hero
 
-Each frame stores where it sits relative to the character's feet, how many ticks it is
-held, and anchor points (scarf, hand, blade tip) so effects can attach to the drawing.
-If art/paintover/<name>/<clip>_<nn>.png exists it replaces the rendered frame, which is
-how hand-painted fixes from Krita get into the game.
+The finished drawings live in art/paintover/<name>/<clip>_<nn>.png. A pose that has none yet is inked straight from the
+rough 3D model, so a new move can be played and tuned before anyone draws it.
+Each frame stores where it sits relative to the character's feet, how many ticks it is held, and anchor points
+(hips, hand, blade tip) so effects can attach to the drawing.
 """
 import argparse
 import glob
 import json
 import os
+import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -22,7 +23,7 @@ import ink  # noqa: E402
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OPTS = {"wisp": dict(w_out=1.0, w_form=0.7)}         # small characters need thinner lines
+ROUGH = dict(ink_rgb=(0x0c, 0x0f, 0x11), w_out=1.0, w_form=0.8, w_crease=0.4, color_lines=0.1, noise=0.1)
 
 
 def one(job):
@@ -65,15 +66,16 @@ def one(job):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("name", help="hero, zealot or wisp")
+    ap.add_argument("name", help="hero, or the name of an enemy")
     ap.add_argument("--raw", help="folder with the raw passes, if not build/raw/<name>")
     ap.add_argument("--out", help="folder for the finished sheet, if not game/art/<name>")
     ap.add_argument("--workers", type=int, default=min(8, max(1, (os.cpu_count() or 4) - 1)))
     ap.add_argument("--page", type=int, default=2048)
     a = ap.parse_args()
     os.chdir(ROOT)
-    a.raw, a.out, opts = a.raw or f"build/raw/{a.name}", a.out or f"game/art/{a.name}", OPTS.get(a.name, {})
-    clips = [json.load(open(f)) for f in sorted(glob.glob(f"{a.raw}/*.json"))]
+    a.raw, a.out, opts = a.raw or f"build/raw/{a.name}", a.out or f"game/art/{a.name}", ROUGH
+    known = subprocess.run([sys.executable, "art/clips.py", a.name], capture_output=True, text=True, check=True).stdout.split()
+    clips = [json.load(open(f"{a.raw}/{c}.json")) for c in sorted(known) if os.path.exists(f"{a.raw}/{c}.json")]
     if not clips:
         raise SystemExit(f"Nothing in {a.raw} yet. Run: art/render.sh {a.name}")
     jobs, where = [], []
@@ -140,9 +142,8 @@ def main():
     json.dump(out, open(f"{a.out}/.{a.name}.json", "w"), separators=(",", ":"))
     os.replace(f"{a.out}/.{a.name}.json", f"{a.out}/{a.name}.json")
     print(a.name, len(ims), "frames on", len(pages), "pages")
-    painted = [f"{c['name']} {i}" for (c, i), j in zip(where, jobs) if os.path.exists(j[3])]
-    if painted:
-        print("painted by hand, so no longer following the 3D model:", ", ".join(painted))
+    rough = [f"{c['name']} {i}" for (c, i), j in zip(where, jobs) if not os.path.exists(j[3])]
+    print("no finished drawing yet, shown as the rough model:" if rough else "every pose has its finished drawing", ", ".join(rough))
     godot.refresh(a.out)
 
 

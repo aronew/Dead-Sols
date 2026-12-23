@@ -9,8 +9,8 @@ void vertex() {
 	k = vec2(UV.x, mod(UV.y, 2.0));
 	at = VERTEX;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
-	if (UV.y > 1.5) {        // the strip of floor in front of the hero: it lets feet and shadows be drawn over it
-		vec4 p = PROJECTION_MATRIX * VIEW_MATRIX * vec4(VERTEX.xy, -0.02, 1.0);
+	if (UV.y > 1.5) {        // floors and platforms in front of the hero: they let feet and shadows be drawn over them
+		vec4 p = PROJECTION_MATRIX * VIEW_MATRIX * vec4(VERTEX.xy, tucked(VERTEX.z), 1.0);
 		POSITION.z = p.z / p.w * POSITION.w;
 	}
 }

@@ -1,26 +1,39 @@
 class_name Fx
 extends Node2D
-## Every effect is a small drawing with an ink outline, shown for a few ticks. No soft glows, no smoke textures.
+## Every effect is a small clean drawing: flat colour, one thin ink line, sharp ends, gone after a few ticks. Nothing glows or smokes.
 
 const C := Art.CELL
+const LINE := 1.9                    ## the ink line of the characters, in pixels of the stage
+const INK := Color("12201d")
+const FOAM := Color("fffaea")        ## the light on a blade
+const PALE := Color("9fd0c4")        ## its second tone
+const HOT := Color("f5a63a")         ## a critical blow
+const RED := Color("d9402f")         ## danger. Only enemies use it
+const ROSE := Color("ffcdb4")
 
-class Slash:
+## The path a blade cuts through the air, taken from the drawings themselves, so the arc always meets the sword.
+class Sweep:
 	var owner: Node2D
-	var at: Vector2          ## centre, cells from the owner's feet
-	var r: Vector2
-	var tilt := 0.0
-	var a0 := 0.0
-	var a1 := 0.0
-	var wide := 0.4
+	var sprite: InkSprite
+	var clip: Art.Clip
+	var blade: Art.Blade
 	var dir := 1.0
+	var from := 0.0                  ## ticks of the clip
+	var to := 0.0
+	var reach := 1.2                 ## how far past the tip it cuts
+	var thick := 0.62
+	var lag := 5.0                   ## how many ticks of the path stay visible
+	var fill := FOAM
+	var tone := PALE
+	var spots := PackedVector2Array()   ## where the owner stood at every tick
 	var t := 0
-	var life := 9
-	var fill: Color
-	var edge: Color
+	var over := 0                    ## ticks since the owner stopped swinging
+	var ground := 1000.0
+	var seen := -1                   ## the tick of the clip it was on last
 
 class Bit:
 	var kind: String
-	var pos: Vector2         ## cells
+	var pos: Vector2                 ## cells
 	var vel: Vector2
 	var size := 0.1
 	var rot := 0.0
@@ -30,17 +43,39 @@ class Bit:
 	var grav := 0.0
 	var drag := 1.0
 	var col: Color
+	var tone: Color
 	var ground := 1000.0
 	var pts: PackedVector2Array
 	var frame: Art.Frame
 	var flip := false
 
-var trail := Node2D.new()    ## afterimages; sits behind the characters
-var slashes: Array[Slash] = []
+## One part of an enemy that was cut in two.
+class Half:
+	var frame: Art.Frame
+	var flip := false
+	var pts := PackedVector2Array()      ## pixels round the middle of the piece
+	var uvs := PackedVector2Array()
+	var seam := PackedVector2Array()
+	var seam_uvs := PackedVector2Array()
+	var pos := Vector2.ZERO              ## cells
+	var vel := Vector2.ZERO
+	var rot := 0.0
+	var spin := 0.0
+	var wait := 0
+	var t := 0
+	var life := 78
+	var ground := 1000.0
+	var low := 0.5                       ## how far the piece reaches below its middle, in cells
+
+var trail := Node2D.new()                ## afterimages and the far half of a spin; sits behind the characters
+var sweeps: Array[Sweep] = []
 var bits: Array[Bit] = []
+var halves: Array[Half] = []
 var room: Room
-var hours: Hours
+var place: Place
 var rng := RandomNumberGenerator.new()
+var dust_light := Color("d9dccb")
+var dust_shade := Color("9fada3")
 
 
 func _init() -> void:
@@ -51,10 +86,10 @@ func _init() -> void:
 	trail.draw.connect(_draw_trail)
 
 
-func _draw_trail() -> void:
-	for b in bits:
-		if b.kind == "ghost":
-			_ghost(b)
+func clear() -> void:
+	sweeps.clear()
+	bits.clear()
+	halves.clear()
 
 
 func _bit(kind: String, pos: Vector2, life: int, size: float, col: Color, vel := Vector2.ZERO) -> Bit:
@@ -69,92 +104,176 @@ func _bit(kind: String, pos: Vector2, life: int, size: float, col: Color, vel :=
 	return b
 
 
-# ------------------------------------------------------------------ the vocabulary
-func slash(who: Node2D, dir: float, at: Vector2, r: Vector2, a0: float, a1: float, wide: float, tilt := 0.0, enemy := false, life := 9) -> void:
-	var s := Slash.new()
+# ------------------------------------------------------------------ the vocabulary: blades
+## who swings, which ticks of the drawing the arc covers.
+func sweep(who: Body, sprite: InkSprite, dir: float, from: float, to: float, reach := 1.2, thick := 0.62, lag := 5.0, enemy := false, hot := false) -> void:
+	var s := Sweep.new()
 	s.owner = who
+	s.sprite = sprite
+	s.clip = sprite.clip
+	s.blade = Art.blade(sprite.who, sprite.clip.name)
 	s.dir = dir
-	s.at = at
-	s.r = r
-	s.a0 = deg_to_rad(a0)
-	s.a1 = deg_to_rad(a1)
-	s.wide = wide
-	s.tilt = deg_to_rad(tilt)
-	s.life = life
-	s.fill = Art.DANGER if enemy else Art.CREAM
-	s.edge = Color("ffd0c4") if enemy else Art.GOLD
-	slashes.append(s)
+	s.from = from
+	s.to = to
+	s.reach = reach
+	s.thick = thick
+	s.lag = lag
+	if enemy:
+		s.fill = RED
+		s.tone = ROSE
+	elif hot:
+		s.tone = HOT
+	for i in sprite.time + 1:
+		s.spots.append(who.pos)
+	if who.grounded:
+		s.ground = who.pos.y + 0.02
+	sweeps.append(s)
 
 
-func star(pos: Vector2, size: float, gold := false) -> void:
-	var b := _bit("star", pos, 8, size, Art.GOLD if gold else Art.CREAM)
+## The moment steel meets something: a long thin cut along the blade's way, and a burst across it.
+func cut(pos: Vector2, angle: float, big := false, hot := false) -> void:
+	var b := _bit("cut", pos, 9 if big else 7, 2.7 if big else 1.75, FOAM)
+	b.rot = angle
+	b.tone = HOT if hot else PALE
+	star(pos, 1.05 if big else 0.72, hot)
+
+
+func star(pos: Vector2, size: float, hot := false) -> void:
+	var b := _bit("star", pos, 7, size, HOT if hot else FOAM)
 	b.rot = rng.randf_range(0, TAU)
-	var n := 9
+	var n := 8
 	for k in n * 2:
-		var a := TAU * k / (n * 2.0)
-		var rr := (rng.randf_range(0.62, 1.12) if k % 2 == 0 else rng.randf_range(0.20, 0.30))
-		b.pts.append(Vector2(cos(a), sin(a)) * rr)
+		var a := TAU * (k + rng.randf_range(-0.22, 0.22)) / (n * 2.0)
+		b.pts.append(Vector2.from_angle(a) * (rng.randf_range(0.55, 1.2) if k % 2 == 0 else rng.randf_range(0.17, 0.26)))
 
 
-func streaks(pos: Vector2, dir: float, n := 5, speed := 0.42) -> void:
+func sparks(pos: Vector2, dir: float, n := 6, speed := 0.36, col := FOAM) -> void:
 	for k in n:
-		var a := rng.randf_range(-0.55, 0.55)
-		var v := Vector2(cos(a) * dir, sin(a)) * speed * rng.randf_range(0.7, 1.3)
-		var b := _bit("streak", pos + v, rng.randi_range(6, 10), rng.randf_range(0.03, 0.055), Art.CREAM, v)
-		b.drag = 0.80
+		var a := rng.randf_range(-1.0, 0.7)
+		var v := Vector2(cos(a) * dir, sin(a)) * speed * rng.randf_range(0.45, 1.35)
+		var b := _bit("spark", pos, rng.randi_range(8, 17), rng.randf_range(1.6, 3.0), col, v)
+		b.drag = 0.88
+		b.grav = 0.008
 
 
-func splat(pos: Vector2, dir: float, n := 9, col := Color("2a1838"), up := 0.10) -> void:
+## Oil, or water, thrown off something.
+func drops(pos: Vector2, dir: float, n := 7, col := Color("1a2422"), up := 0.10, size := 0.07) -> void:
 	for k in n:
-		var a := rng.randf_range(-0.9, 0.5)
-		var sp := rng.randf_range(0.08, 0.34)
-		var b := _bit("drop", pos + Vector2(rng.randf_range(-.15, .15), rng.randf_range(-.3, .3)), rng.randi_range(20, 38), rng.randf_range(0.035, 0.11), col,
+		var a := rng.randf_range(-1.1, 0.4)
+		var sp := rng.randf_range(0.08, 0.32)
+		var b := _bit("drop", pos + Vector2(rng.randf_range(-.12, .12), rng.randf_range(-.25, .25)), rng.randi_range(20, 36), rng.randf_range(0.4, 1.2) * size, col,
 			Vector2(cos(a) * dir * sp, sin(a) * sp - up))
-		b.grav = 0.011
+		b.grav = 0.012
 		b.drag = 0.965
 		b.ground = room.floor_below(b.pos.x, b.pos.y)
 
 
-func puff(pos: Vector2, vel: Vector2, size := 0.16, life := 16) -> void:
-	var b := _bit("puff", pos, life + rng.randi_range(-3, 3), size * rng.randf_range(0.75, 1.2), Color("e9f2dc"), vel)
-	b.drag = 0.88
-
-
-func dust(pos: Vector2, dir: float, n := 3, size := 0.15) -> void:
+func shards(pos: Vector2, dir: float, n: int, col: Color, size := 0.13) -> void:
 	for k in n:
-		puff(pos + Vector2(rng.randf_range(-.12, .12), -0.05), Vector2(dir * rng.randf_range(0.03, 0.10), -rng.randf_range(0.005, 0.045)), size)
+		var a := rng.randf_range(-2.5, -0.4)
+		var sp := rng.randf_range(0.07, 0.25)
+		var b := _bit("shard", pos + Vector2(rng.randf_range(-.2, .2), rng.randf_range(-.3, .3)), rng.randi_range(46, 80), size * rng.randf_range(0.45, 1.25), col,
+			Vector2(cos(a) * sp + dir * 0.10, sin(a) * sp))
+		b.tone = col.darkened(0.32)
+		b.grav = 0.013
+		b.drag = 0.985
+		b.spin = rng.randf_range(-0.4, 0.4)
+		b.ground = room.floor_below(b.pos.x, b.pos.y)
+		var m := rng.randi_range(3, 5)
+		for q in m:
+			var t := TAU * q / m + rng.randf_range(-0.35, 0.35)
+			b.pts.append(Vector2(cos(t) * 1.25, sin(t) * 0.8) * rng.randf_range(0.6, 1.1))
 
 
-func land_dust(pos: Vector2, force: float) -> void:
-	var n := 3 + int(force * 1.2)
-	for k in mini(n, 8):
+# ------------------------------------------------------------------ feet, dust and water
+func puff(pos: Vector2, vel: Vector2, size := 0.16, life := 16) -> void:
+	var b := _bit("puff", pos, life + rng.randi_range(-3, 3), size * rng.randf_range(0.75, 1.2), dust_light, vel)
+	b.drag = 0.87
+
+
+## Water thrown up where something hits the wet floor: a few thin blades of water, then drops and rings.
+func splash(pos: Vector2, force: float, dir := 0.0) -> void:
+	place.ring(pos, rng.randf_range(-0.1, 0.25))
+	var b := _bit("crown", pos, 9 + int(force * 2.0), 0.20 + 0.16 * force, Color("eaf6ea"))
+	b.vel = Vector2(dir, 0)
+	var n := 3 + int(force * 2.0)
+	for k in n:
+		var u := (k + 0.5) / n * 2.0 - 1.0
+		b.pts.append(Vector2(u * 1.1 + dir * 0.5 + rng.randf_range(-.12, .12), -(1.0 - 0.55 * absf(u)) * rng.randf_range(0.7, 1.25)))
+	for k in 2 + int(force * 4.0):
+		var a := rng.randf_range(-2.7, -0.45)
+		var sp := rng.randf_range(0.05, 0.10 + 0.07 * force)
+		var d := _bit("bead", pos + Vector2(rng.randf_range(-.15, .15) * force, -0.04), rng.randi_range(14, 26), rng.randf_range(0.018, 0.034 + 0.012 * force), Color("eaf6ea"),
+			Vector2(cos(a) * sp + dir * 0.05, sin(a) * sp))
+		d.grav = 0.011
+		d.drag = 0.97
+		d.ground = pos.y
+
+
+## A step, a take-off, a skid. force: about 0.3 for a footfall, 1 for a jump.
+func kick_up(pos: Vector2, dir: float, force := 0.6) -> void:
+	if room.wet(pos):
+		splash(pos, force, dir)
+		return
+	for k in 1 + int(force * 3.0):
+		puff(pos + Vector2(rng.randf_range(-.12, .12), -0.05), Vector2(dir * rng.randf_range(0.03, 0.10), -rng.randf_range(0.004, 0.035)), 0.07 + 0.08 * force)
+
+
+func land(pos: Vector2, force: float) -> void:
+	if room.wet(pos):
+		splash(pos, 0.5 + force * 0.20)
+		for s: float in [-1.0, 1.0]:
+			var b := _bit("sheet", pos + Vector2(s * 0.22, 0), 9 + int(force), 0.30 + 0.085 * force, Color("eaf6ea"))
+			b.rot = s
+		return
+	for k in mini(3 + int(force * 1.2), 9):
 		var s := -1.0 if k % 2 == 0 else 1.0
-		puff(pos + Vector2(s * rng.randf_range(0.1, 0.35), -0.05), Vector2(s * rng.randf_range(0.05, 0.10 + 0.012 * force), -rng.randf_range(0.0, 0.03)), 0.13 + 0.012 * force)
+		puff(pos + Vector2(s * rng.randf_range(0.1, 0.35), -0.05), Vector2(s * rng.randf_range(0.05, 0.10 + 0.014 * force), -rng.randf_range(0.0, 0.03)), 0.11 + 0.012 * force)
 
 
-func ring(pos: Vector2, size: float, col := Art.CREAM, flat := 0.28, life := 14) -> void:
+## The ground gives way: a flat shock, cracks and chips.
+func quake(pos: Vector2, size: float, enemy := false) -> void:
+	ring(pos, size * 1.15, ROSE if enemy else FOAM, 0.20, 17)
+	land(pos, 6.0 + size)
+	var b := _bit("cracks", pos, 74, size, INK)
+	for s: float in [-1.0, 1.0]:
+		for k in 3:
+			var x := s * rng.randf_range(0.10, 0.22) * size
+			var y := (k - 1) * 0.05 * size
+			var long := size * rng.randf_range(0.35, 0.8)
+			b.pts.append(Vector2(x, y))
+			for q in 3:
+				x += s * long / 3.0
+				y += rng.randf_range(-0.05, 0.05) * size
+				b.pts.append(Vector2(x, clampf(y, -0.06 * size, 0.10 * size)))
+	shards(pos + Vector2(0, -0.2), 0.0, 5 + int(size * 2.0), dust_light, 0.11)
+
+
+# ------------------------------------------------------------------ signs
+func ring(pos: Vector2, size: float, col := FOAM, flat := 0.28, life := 14) -> void:
 	var b := _bit("ring", pos, life, size, col)
 	b.rot = flat
 
 
-func glint(pos: Vector2, size := 0.9, col := Art.DANGER) -> void:
+func glint(pos: Vector2, size := 0.9, col := RED) -> void:
 	_bit("glint", pos, 13, size, col)
 
 
-func shards(pos: Vector2, dir: float, n: int, col: Color, size := 0.16) -> void:
+func rays(pos: Vector2, size := 1.0, col := FOAM) -> void:
+	_bit("rays", pos, 16, size, col)
+
+
+## Air torn along by something fast. dir: which way it moves.
+func wind(pos: Vector2, dir: float, n := 5, tall := 1.7, long := 2.2, vel := 0.0) -> void:
 	for k in n:
-		var a := rng.randf_range(-2.4, -0.4)
-		var sp := rng.randf_range(0.08, 0.24)
-		var b := _bit("shard", pos + Vector2(rng.randf_range(-.2, .2), rng.randf_range(-.3, .3)), rng.randi_range(46, 80), size * rng.randf_range(0.5, 1.2), col,
-			Vector2(cos(a) * sp + dir * 0.09, sin(a) * sp))
-		b.grav = 0.012
-		b.drag = 0.985
-		b.spin = rng.randf_range(-0.35, 0.35)
-		b.ground = room.floor_below(b.pos.x, b.pos.y)
-		var m := rng.randi_range(3, 5)
-		for q in m:
-			var t := TAU * q / m + rng.randf_range(-0.3, 0.3)
-			b.pts.append(Vector2(cos(t), sin(t)) * rng.randf_range(0.6, 1.1))
+		var b := _bit("wind", pos + Vector2(-dir * rng.randf_range(0.0, 0.9), -tall * (k + rng.randf_range(0.1, 0.9)) / n), rng.randi_range(6, 11), long * rng.randf_range(0.5, 1.15), FOAM, Vector2(vel, 0))
+		b.rot = 0.0 if dir > 0.0 else PI
+
+
+func fall_lines(pos: Vector2, n := 2) -> void:
+	for k in n:
+		var b := _bit("wind", pos + Vector2(rng.randf_range(-.45, .45), rng.randf_range(-1.9, -0.6)), 7, rng.randf_range(1.0, 2.2), FOAM)
+		b.rot = PI * 0.5
 
 
 func ghost(sprite: InkSprite, pos: Vector2, col: Color, life := 14) -> void:
@@ -163,23 +282,64 @@ func ghost(sprite: InkSprite, pos: Vector2, col: Color, life := 14) -> void:
 	b.flip = sprite.flip
 
 
-func rays(pos: Vector2, size := 1.0, col := Art.GOLD) -> void:
-	_bit("rays", pos, 20, size, col)
-
-
-func line(from: Vector2, to: Vector2, life := 10) -> void:
-	var b := _bit("line", from, life, 0.05, Art.CREAM)
-	b.vel = to - from
+# ------------------------------------------------------------------ cut in two
+## Splits the drawing of an enemy along a line and lets the parts fall. angle: of the cut, in radians.
+func split(sprite: InkSprite, at: Vector2, through: Vector2, angle: float, side: float, wait := 5) -> void:
+	var f := sprite.frame()
+	var mirror := -1.0 if sprite.flip else 1.0
+	var box := PackedVector2Array([f.dst.position, Vector2(f.dst.end.x, f.dst.position.y), f.dst.end, Vector2(f.dst.position.x, f.dst.end.y)])
+	var p0 := (through - at) * C * Vector2(mirror, 1.0)          # the cut, in the drawing's own pixels
+	var d := Vector2(cos(angle) * mirror, sin(angle))
+	var n := Vector2(-d.y, d.x)
+	if n.y > 0.0:
+		n = -n                                                   # points up: the first half is the upper one
+	for up: float in [1.0, -1.0]:
+		var poly := PackedVector2Array()
+		var seam := PackedVector2Array()
+		for i in 4:
+			var a := box[i]
+			var b := box[(i + 1) % 4]
+			var da := (a - p0).dot(n) * up
+			var db := (b - p0).dot(n) * up
+			if da >= 0.0:
+				poly.append(a)
+			if (da > 0.0 and db < 0.0) or (da < 0.0 and db > 0.0):
+				var x := a.lerp(b, da / (da - db))
+				poly.append(x)
+				seam.append(x)
+		if poly.size() < 3 or seam.size() < 2:
+			continue
+		var h := Half.new()
+		h.frame = f
+		h.flip = sprite.flip
+		var mid := Vector2.ZERO
+		for q in poly:
+			mid += q / poly.size()
+		mid.y = lerpf(mid.y, p0.y, 0.4)
+		for q in poly:
+			h.pts.append((q - mid) * Vector2(mirror, 1.0))
+			h.uvs.append((f.src.position + (q - f.dst.position) / f.dst.size * f.src.size) / f.tex.get_size())
+		var t := n * up * LINE * 1.3
+		for q: Vector2 in [seam[0], seam[1], seam[1] + t, seam[0] + t]:
+			h.seam.append((q - mid) * Vector2(mirror, 1.0))
+			h.seam_uvs.append((f.src.position + (q - f.dst.position) / f.dst.size * f.src.size) / f.tex.get_size())
+		h.pos = at + mid * Vector2(mirror, 1.0) / C
+		h.wait = wait
+		h.vel = Vector2(side * (0.085 if up > 0.0 else 0.022), -0.115 if up > 0.0 else -0.015)
+		h.spin = side * (0.055 if up > 0.0 else -0.018)
+		h.ground = room.floor_below(h.pos.x, h.pos.y - 0.1)
+		h.low = 0.36 if up > 0.0 else 0.42
+		halves.append(h)
+	var b := _bit("cut", through, 12 + wait, 3.4, FOAM)
+	b.rot = angle
+	b.tone = PALE
 
 
 # ------------------------------------------------------------------ life
 func tick() -> void:
-	for s in slashes:
-		s.t += 1
-	slashes = slashes.filter(func(s: Slash) -> bool: return s.t < s.life and is_instance_valid(s.owner))
 	for b in bits:
 		b.t += 1
-		if b.kind in ["drop", "shard", "streak", "puff"]:
+		if b.kind in ["drop", "shard", "spark", "puff", "bead", "wind"]:
 			b.vel.y += b.grav
 			b.vel *= b.drag
 			b.pos += b.vel
@@ -192,6 +352,8 @@ func tick() -> void:
 					if absf(b.vel.y) < 0.02:
 						b.vel = Vector2.ZERO
 						b.spin = 0.0
+				elif b.kind == "bead":
+					b.t = b.life
 				else:
 					b.vel = Vector2.ZERO
 					b.grav = 0.0
@@ -200,34 +362,81 @@ func tick() -> void:
 	trail.queue_redraw()
 
 
+## Blades and falling parts belong to the bodies: they stand still when time does.
+func body_tick() -> void:
+	for s in sweeps:
+		s.t += 1
+		if is_instance_valid(s.owner):
+			s.spots.append((s.owner as Body).pos)
+			if s.over > 0 or s.sprite.clip != s.clip or s.sprite.time < s.seen:      # cut short, or the same clip started again
+				s.over += 1
+			else:
+				s.seen = s.sprite.time
+	sweeps = sweeps.filter(func(s: Sweep) -> bool: return is_instance_valid(s.owner) and s.over < 5 and s.seen < s.to + s.lag + 1.0)
+	for h in halves:
+		h.t += 1
+		if h.t <= h.wait:
+			continue
+		h.vel.y += 0.0125
+		h.vel *= 0.985
+		h.pos += h.vel
+		h.rot += h.spin
+		if h.pos.y > h.ground - h.low:
+			h.pos.y = h.ground - h.low
+			if h.vel.y > 0.09:
+				kick_up(Vector2(h.pos.x, h.ground), signf(h.vel.x), 0.7)
+			h.vel = Vector2(h.vel.x * 0.55, -h.vel.y * 0.24 if h.vel.y > 0.05 else 0.0)
+			h.spin *= 0.45
+	halves = halves.filter(func(h: Half) -> bool: return h.t < h.life)
+
+
 # ------------------------------------------------------------------ drawing
+func _draw_trail() -> void:
+	for b in bits:
+		if b.kind == "ghost":
+			_ghost(b)
+		elif b.kind == "cracks":
+			_cracks(b)
+	for s in sweeps:
+		if s.blade.ring:
+			_sweep(trail, s, -1.0)
+
+
 func _draw() -> void:
+	for h in halves:
+		_half(h)
+	_puffs()
 	for b in bits:
 		match b.kind:
-			"puff": _puff(b)
 			"drop": _drop(b)
 			"ring": _ring(b)
 			"shard": _shard(b)
 			"rays": _rays(b)
-	for s in slashes:
-		_slash(s)
+			"crown": _crown(b)
+			"sheet": _sheet(b)
+			"bead": draw_circle(b.pos * C, b.size * C, b.col, true, -1.0, true)
+			"wind": _wind(b)
+	for s in sweeps:
+		_sweep(self, s, 1.0 if s.blade.ring else 0.0)
 	for b in bits:
 		match b.kind:
+			"cut": _cut(b)
 			"star": _star(b)
-			"streak": _streak(b)
+			"spark": _spark(b)
 			"glint": _glint(b)
-			"line": _line(b)
 
 
 ## Filled band between two edges with the same number of points. Never fails to triangulate.
-func band(a: PackedVector2Array, b: PackedVector2Array, col: Color) -> void:
+func band(on: CanvasItem, a: PackedVector2Array, b: PackedVector2Array, col: Color) -> void:
 	var n := a.size()
+	if n < 2:
+		return
 	var pts := a.duplicate()
 	pts.append_array(b)
 	var idx := PackedInt32Array()
 	for i in n - 1:
 		idx.append_array([i, i + 1, n + i, i + 1, n + i + 1, n + i])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, PackedColorArray([col]))
+	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), idx, pts, PackedColorArray([col]))
 
 
 func fan(pts: PackedVector2Array, centre: Vector2, col: Color) -> void:
@@ -240,76 +449,158 @@ func fan(pts: PackedVector2Array, centre: Vector2, col: Color) -> void:
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, p, PackedColorArray([col]))
 
 
-func outline(pts: PackedVector2Array, width: float, col := Art.INK) -> void:
+func outline(pts: PackedVector2Array, width := LINE, col := INK) -> void:
 	var p := pts.duplicate()
 	p.append(pts[0])
 	draw_polyline(p, col, width, true)
 
 
-func _slash(s: Slash) -> void:
-	var u := float(s.t - s.t % 2) / s.life           # drawn on twos
-	var c := s.owner.position + s.at * Vector2(s.dir, 1.0) * C
-	var tail := lerpf(s.a0, s.a1, clampf(u * 1.25 - 0.12, 0.0, 0.86))
-	var w := s.wide * pow(1.0 - u, 0.8)
-	_crescent(s, c, tail, s.a1, w, 1.0, 0.0, s.fill, true)
-	if u < 0.62:
-		_crescent(s, c, lerpf(tail, s.a1, 0.18), lerpf(tail, s.a1, 0.97), w * 0.30, 1.0 - w * 0.62, 0.0, s.edge, false)
-	# two dry-brush lines outside the main stroke
-	for k in 2:
-		var off := 1.07 + 0.075 * k + u * 0.10
-		var p := PackedVector2Array()
-		var f0 := lerpf(tail, s.a1, 0.30 + 0.22 * k)
-		var f1 := lerpf(tail, s.a1, 0.80 + 0.12 * k)
-		for i in 13:
-			p.append(_arc(s, c, lerpf(f0, f1, i / 12.0), off))
-		draw_polyline(p, s.fill, 3.5 * (1.0 - u) + 0.8, true)
+## A stroke that is thickest at `thick` of its length and runs out to nothing at both ends.
+func _stroke(on: CanvasItem, pts: PackedVector2Array, width: float, col: Color, thick := 0.6) -> void:
+	var n := pts.size()
+	var a := PackedVector2Array()
+	var b := PackedVector2Array()
+	for i in n:
+		var d := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var s := Vector2(-d.y, d.x)
+		var u := float(i) / (n - 1)
+		var w := width * 0.5 * (u / thick if u < thick else (1.0 - u) / (1.0 - thick))
+		a.append(pts[i] + s * w)
+		b.append(pts[i] - s * w)
+	band(on, a, b, col)
 
 
-func _arc(s: Slash, c: Vector2, a: float, k: float) -> Vector2:
-	var v := (Vector2(cos(a) * s.r.x, sin(a) * s.r.y) * k * C).rotated(s.tilt)
-	v.x *= s.dir
-	return c + v
-
-
-func _crescent(s: Slash, c: Vector2, a0: float, a1: float, w: float, k: float, _g: float, col: Color, inked: bool) -> void:
-	const N := 26
+# ---- the arc of a blade
+## side: 0 draws all of it, 1 only what passes in front of the body, -1 only what passes behind.
+func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
+	var now := float(s.sprite.time) if s.over == 0 else s.seen + s.over * 2.0
+	var head := s.to
+	if s.over == 0:
+		head = minf(s.blade.at[mini(s.sprite.index, s.blade.at.size() - 1)], s.to)
+	else:
+		head = minf(s.seen, s.to)
+	var tail := maxf(s.from, now - s.lag)
+	if head - tail < 0.12:
+		return
+	var age := clampf((now - s.to) / s.lag + 0.35, 0.0, 1.0)
+	var w := s.thick * (1.0 - pow(age, 2.2) * 0.8) * clampf((head - tail) / (s.lag * 0.7), 0.0, 1.0)
+	const N := 34
 	var outer := PackedVector2Array()
 	var inner := PackedVector2Array()
+	var mid := PackedVector2Array()
+	var runs: Array = []
 	for i in N + 1:
-		var t := float(i) / N
-		var a := lerpf(a0, a1, t)
-		var th := w * pow(sin(PI * pow(t, 1.55)), 0.75)
-		outer.append(_arc(s, c, a, k))
-		inner.append(_arc(s, c, a, k - th))
-	band(outer, inner, col)
-	var p := outer.duplicate()
-	var q := inner.duplicate()
-	q.reverse()
-	p.append_array(q)
-	draw_polyline(p, Art.INK if inked else col, 4.0 if inked else 1.5, true)
+		var u := float(i) / N
+		var time := lerpf(tail, head, u)
+		var p := s.blade.sample(time)
+		var show := side == 0.0 or p[2].x * side > 0.0
+		if not show:
+			if outer.size() > 1:
+				runs.append([outer, inner, mid])
+			outer = PackedVector2Array()
+			inner = PackedVector2Array()
+			mid = PackedVector2Array()
+			continue
+		var th := w * pow(sin(PI * pow(u, 1.75) * 0.93 + 0.02), 0.72)
+		var at := _spot(s, time)
+		var hand := p[0]
+		var v := p[1] - p[0]
+		outer.append(_flip(s, at, hand + v * s.reach))
+		inner.append(_flip(s, at, hand + v * (s.reach - th)))
+		mid.append(_flip(s, at, hand + v * (s.reach - th * 0.52)))
+	if outer.size() > 1:
+		runs.append([outer, inner, mid])
+	for r: Array in runs:
+		band(on, r[0], r[1], s.fill)
+		band(on, r[2], r[1], s.tone)
+		on.draw_polyline(r[0], INK, LINE, true)
+		on.draw_polyline(r[1], INK, LINE * 0.8, true)
+	# a few dry strokes that run ahead of the edge
+	for k in 3:
+		var off: float = s.reach * [1.055, 1.12, 0.60][k]
+		var a: float = lerpf(tail, head, [0.30, 0.52, 0.46][k])
+		var b: float = lerpf(tail, head, [0.90, 0.985, 0.94][k])
+		var line := PackedVector2Array()
+		for i in 15:
+			var time := lerpf(a, b, i / 14.0)
+			var p := s.blade.sample(time)
+			if side != 0.0 and p[2].x * side <= 0.0:
+				continue
+			line.append(_flip(s, _spot(s, time), p[0] + (p[1] - p[0]) * off))
+		if line.size() > 3:
+			_stroke(on, line, (4.4 if k < 2 else 3.0) * (1.0 - 0.6 * age), s.fill if k < 2 else INK, 0.75)
+
+
+func _spot(s: Sweep, time: float) -> Vector2:
+	var i := clampi(int(time), 0, s.spots.size() - 1)
+	var k := mini(i + 1, s.spots.size() - 1)
+	var here := s.spots[s.spots.size() - 1]
+	# most of the arc travels with the body, the rest stays where it was cut
+	return (s.owner.position / C).lerp(s.owner.position / C + s.spots[i].lerp(s.spots[k], time - i) - here, 0.6)
+
+
+func _flip(s: Sweep, at: Vector2, p: Vector2) -> Vector2:
+	var q := at + Vector2(p.x * s.dir, p.y)
+	if q.y > s.ground:                                # a low swing slides along the floor instead of cutting into it
+		q.y = s.ground + (q.y - s.ground) * 0.16
+	return q * C
+
+
+func _cut(b: Bit) -> void:
+	var u := float(b.t) / b.life
+	var grow := minf(0.55 + b.t * 0.28, 1.0) * (1.0 + 0.35 * u)
+	var w := b.size * 0.066 * C * (minf(0.4 + b.t * 0.4, 1.0) if u < 0.35 else pow(1.0 - (u - 0.35) / 0.65, 1.4))
+	var d := Vector2.from_angle(b.rot) * b.size * grow * C
+	var n := Vector2.from_angle(b.rot + PI * 0.5)
+	var c := b.pos * C
+	if w < 0.4:
+		return
+	var line := PackedVector2Array()
+	for i in 13:
+		line.append(c + d * (i / 6.0 - 1.0))
+	_stroke(self, line, w * 2.0 + LINE * 2.0, INK, 0.5)
+	_stroke(self, line, w * 2.0, b.tone, 0.5)
+	_stroke(self, line, w * 1.35, b.col, 0.5)
+	if b.t < 5:                                       # thin lines beside it
+		for s: float in [-1.0, 1.0]:
+			var side := PackedVector2Array([c + n * s * w * 2.1 - d * 0.42, c + n * s * w * 1.9, c + n * s * w * 2.1 + d * 0.42])
+			_stroke(self, side, 2.6, b.col, 0.5)
 
 
 func _star(b: Bit) -> void:
 	var c := b.pos * C
-	var u := float(b.t) / b.life
 	var stage := b.t / 2
-	var grow: float = [0.75, 1.15, 1.35, 1.5][mini(stage, 3)]
 	var pts := PackedVector2Array()
-	for i in b.pts.size():
-		var thin := 1.0 if i % 2 == 0 else (1.0 - u * 1.1)
-		pts.append(c + b.pts[i].rotated(b.rot) * b.size * grow * maxf(thin, 0.12) * C)
-	fan(pts, c, b.col)
-	outline(pts, 3.5)
-	if stage == 0:
-		draw_circle(c, b.size * 0.30 * C, Art.INK)
+	if stage < 2:
+		var k: float = [0.72, 1.12][stage]
+		for i in b.pts.size():
+			pts.append(c + b.pts[i].rotated(b.rot) * b.size * k * C)
+		fan(pts, c, b.col)
+		outline(pts)
+		return
+	for i in range(0, b.pts.size(), 2):               # then only its points fly on
+		var d := b.pts[i].rotated(b.rot) * b.size * C
+		var r0 := 0.95 + 0.30 * (stage - 2)
+		_stroke(self, PackedVector2Array([c + d * r0, c + d * (r0 + 0.16), c + d * (r0 + (0.42 if stage == 2 else 0.22))]), 6.0 if stage == 2 else 3.6, INK, 0.4)
+		_stroke(self, PackedVector2Array([c + d * r0, c + d * (r0 + 0.16), c + d * (r0 + (0.42 if stage == 2 else 0.22))]), 4.0 if stage == 2 else 2.0, b.col, 0.4)
 
 
-func _streak(b: Bit) -> void:
+func _spark(b: Bit) -> void:
 	var u := float(b.t) / b.life
 	var a := b.pos * C
-	var e := (b.pos - b.vel * 2.6) * C
-	draw_line(a, e, Art.INK, b.size * 2.6 * (1.0 - u) * C + 3.0, true)
-	draw_line(a, e, b.col, b.size * 2.0 * (1.0 - u) * C + 0.8, true)
+	var e := (b.pos - b.vel * 2.9) * C
+	if a.distance_to(e) < 2.0:
+		return
+	_stroke(self, PackedVector2Array([e, e.lerp(a, 0.7), a]), b.size * (1.0 - u * 0.6) + 2.2, INK, 0.7)
+	_stroke(self, PackedVector2Array([e, e.lerp(a, 0.7), a]), b.size * (1.0 - u * 0.6) + 0.6, b.col, 0.7)
+
+
+func _wind(b: Bit) -> void:
+	var u := float(b.t) / b.life
+	var d := Vector2.from_angle(b.rot)
+	var a := b.pos * C - d * b.size * C * u * 0.35
+	var e := a - d * b.size * C * (1.0 - u * u)
+	_stroke(self, PackedVector2Array([e, e.lerp(a, 0.75), a]), 3.2 * (1.0 - u) + 0.8, Color(b.col, 0.9), 0.75)
 
 
 func _drop(b: Bit) -> void:
@@ -320,39 +611,49 @@ func _drop(b: Bit) -> void:
 	if speed > 0.03:                                  # a drop in flight: round head, long tapering tail
 		var d := b.vel / speed
 		var n := Vector2(-d.y, d.x)
-		var tail := p - d * (r * 1.6 + speed * 2.4 * C)
 		var pts := PackedVector2Array()
 		for i in 9:
 			var a := lerpf(-1.75, 1.75, i / 8.0)
 			pts.append(p + (d * cos(a) + n * sin(a)) * r)
 		pts.append(p - d * (r + speed * 0.7 * C) + n * r * 0.42)
-		pts.append(tail)
+		pts.append(p - d * (r * 1.6 + speed * 2.4 * C))
 		pts.append(p - d * (r + speed * 0.7 * C) - n * r * 0.42)
 		fan(pts, p, b.col)
-		outline(pts, 1.5, b.col)
+		outline(pts, 1.2, b.col)
 	else:
-		draw_set_transform(p, 0.0, Vector2(1.5, 0.45))
+		draw_set_transform(p, 0.0, Vector2(1.6, 0.40))
 		draw_circle(Vector2.ZERO, r, b.col, true, -1.0, true)
 		draw_set_transform(Vector2.ZERO)
 
 
-func _puff(b: Bit) -> void:
-	var u := float(b.t) / b.life
-	var r := b.size * (0.55 + 0.75 * minf(u * 3.0, 1.0)) * (1.0 - pow(u, 2.5)) * C
-	var p := b.pos * C
-	draw_circle(p, r + 2.2, hours.shade(0.36), true, -1.0, true)     # dust has the colour of the stone it comes from
-	draw_circle(p, r, hours.shade(0.90), true, -1.0, true)
+## Dust is one flat cloud: the ink of every puff first, then the colour on top, so neighbours melt together.
+func _puffs() -> void:
+	for pass_ in 3:
+		for b in bits:
+			if b.kind != "puff":
+				continue
+			var u := float(b.t) / b.life
+			var r := b.size * (0.55 + 0.75 * minf(u * 3.0, 1.0)) * (1.0 - pow(u, 2.5)) * C
+			var p := b.pos * C
+			if r < 1.0:
+				continue
+			match pass_:
+				0: draw_circle(p, r + LINE, INK, true, -1.0, true)
+				1: draw_circle(p, r, dust_shade, true, -1.0, true)
+				2: draw_circle(p + Vector2(-0.16, -0.22) * r, r * 0.76, dust_light, true, -1.0, true)
 
 
 func _ring(b: Bit) -> void:
 	var u := float(b.t) / b.life
 	var r := b.size * (1.0 - pow(1.0 - u, 3.0)) * C
 	var pts := PackedVector2Array()
-	for i in 41:
-		var a := TAU * i / 40.0
+	for i in 49:
+		var a := TAU * i / 48.0
 		pts.append(b.pos * C + Vector2(cos(a), sin(a) * b.rot) * r)
-	var w := 9.0 * (1.0 - u) + 0.8
-	draw_polyline(pts, Art.INK, w + 3.5 * (1.0 - u), true)
+	var w := 6.5 * (1.0 - u)
+	if w < 0.5:
+		return
+	draw_polyline(pts, INK, w + LINE * 1.6 * (1.0 - u * 0.5), true)
 	draw_polyline(pts, b.col, w, true)
 
 
@@ -362,48 +663,92 @@ func _glint(b: Bit) -> void:
 	var c := b.pos * C
 	var pts := PackedVector2Array()
 	for i in 8:
-		var a := TAU * i / 8.0 + u * 0.5
-		var rr := b.size * k * (1.0 if i % 4 == 0 else (0.62 if i % 2 == 0 else 0.11))
+		var a := TAU * i / 8.0
+		var rr := b.size * k * (1.0 if i % 4 == 0 else (0.55 if i % 2 == 0 else 0.085))
 		pts.append(c + Vector2(cos(a), sin(a)) * rr * C)
 	fan(pts, c, b.col)
-	outline(pts, 2.5)
+	outline(pts)
 	var inner := PackedVector2Array()
 	for p in pts:
 		inner.append(c + (p - c) * 0.5)
-	fan(inner, c, Color.WHITE)
+	fan(inner, c, FOAM)
 
 
 func _shard(b: Bit) -> void:
 	var u := float(b.t) / b.life
 	var s := b.size * (1.0 - pow(u, 6.0)) * C
 	var pts := PackedVector2Array()
+	var low := PackedVector2Array()
 	for p in b.pts:
 		pts.append(b.pos * C + p.rotated(b.rot) * s)
-	fan(pts, b.pos * C, b.col)
-	outline(pts, 2.5)
+		low.append(b.pos * C + p.rotated(b.rot) * s * 0.62 + Vector2(-0.12, -0.16) * s)
+	fan(pts, b.pos * C, b.tone)
+	fan(low, b.pos * C, b.col)
+	outline(pts, LINE * 0.9)
 
 
 func _rays(b: Bit) -> void:
 	var u := float(b.t) / b.life
 	var c := b.pos * C
-	for i in 14:
-		var a := TAU * i / 14.0
-		var d := Vector2(cos(a), sin(a))
-		var r0 := b.size * (0.55 + 0.9 * u) * C
-		var r1 := r0 + b.size * (0.55 if i % 2 == 0 else 0.3) * (1.0 - u) * C
-		var w := Vector2(-d.y, d.x) * b.size * 0.055 * (1.0 - u) * C
-		var tri := PackedVector2Array([c + d * r0, c + d * lerpf(r0, r1, 0.35) + w, c + d * r1, c + d * lerpf(r0, r1, 0.35) - w])
-		fan(tri, c + d * lerpf(r0, r1, 0.4), b.col)
-		outline(tri, 2.8)
+	for i in 18:
+		var a := TAU * (i + 0.5) / 18.0
+		var d := Vector2.from_angle(a)
+		var r0 := b.size * (0.55 + 1.0 * (1.0 - pow(1.0 - u, 2.0))) * C
+		var r1 := r0 + b.size * (0.75 if i % 2 == 0 else 0.4) * (1.0 - u) * C
+		var line := PackedVector2Array([c + d * r0, c + d * lerpf(r0, r1, 0.3), c + d * r1])
+		_stroke(self, line, 5.2 * (1.0 - u) + 1.6, INK, 0.3)
+		_stroke(self, line, 3.4 * (1.0 - u) + 0.6, b.col, 0.3)
 
 
-func _line(b: Bit) -> void:
+func _crown(b: Bit) -> void:
 	var u := float(b.t) / b.life
-	draw_line(b.pos * C, (b.pos + b.vel) * C, Color(b.col, 0.9 * (1.0 - u)), 5.0 * (1.0 - u), true)
+	var up := sin(PI * pow(u, 0.55))
+	var c := b.pos * C
+	for q in b.pts:
+		var d := q * b.size * C
+		var foot := c + Vector2(d.x * (0.25 + 0.65 * u), 0)
+		var top := foot + Vector2(d.x * 0.75, d.y * 1.5) * up
+		var bend := foot.lerp(top, 0.5) + Vector2(-d.x * 0.10, 0)
+		_stroke(self, PackedVector2Array([foot, bend, top]), 5.0 * (1.0 - u * 0.5), Color(INK, 0.75), 0.25)
+		_stroke(self, PackedVector2Array([foot, bend, top]), 3.0 * (1.0 - u * 0.5), b.col, 0.25)
+
+
+## A low sheet of water pushed sideways.
+func _sheet(b: Bit) -> void:
+	var u := float(b.t) / b.life
+	var out := b.size * (1.0 - pow(1.0 - u, 2.4)) * 2.4
+	var high := b.size * sin(PI * pow(u, 0.6)) * 0.75
+	var c := b.pos * C
+	var pts := PackedVector2Array([c + Vector2(b.rot * out * 0.45, 0) * C, c + Vector2(b.rot * out * 0.72, -high * 0.55) * C, c + Vector2(b.rot * out * 1.10, -high) * C,
+		c + Vector2(b.rot * out * 0.98, -high * 0.36) * C, c + Vector2(b.rot * out, 0) * C])
+	if high * C > 2.0:
+		fan(pts, c + Vector2(b.rot * out * 0.85, -high * 0.35) * C, b.col)
+		outline(pts, LINE * 0.8)
+
+
+func _cracks(b: Bit) -> void:
+	var u := float(b.t) / b.life
+	var k := minf(b.t / 4.0, 1.0)
+	for i in range(0, b.pts.size(), 4):
+		var line := PackedVector2Array()
+		for q in 4:
+			line.append((b.pos + b.pts[i] + (b.pts[i + q] - b.pts[i]) * k) * C)
+		var w := 3.6 * (1.0 - pow(u, 4.0))
+		for q in 3:
+			trail.draw_line(line[q], line[q + 1], Color(INK, 0.85), w * (1.0 - q * 0.28), true)
 
 
 func _ghost(b: Bit) -> void:
 	var u := float(b.t) / b.life
 	trail.draw_set_transform(b.pos * C, 0.0, Vector2(-1.0 if b.flip else 1.0, 1.0))
-	trail.draw_texture_rect_region(b.frame.tex, b.frame.dst, b.frame.src, Color(b.col, 0.62 * (1.0 - u)))
+	trail.draw_texture_rect_region(b.frame.tex, b.frame.dst, b.frame.src, Color(b.col, 0.60 * (1.0 - u)))
 	trail.draw_set_transform(Vector2.ZERO)
+
+
+func _half(h: Half) -> void:
+	if h.life - h.t < 24 and h.t % 6 < 3:             # gone in a flicker, like a cel lifted off the table
+		return
+	draw_set_transform(h.pos * C, h.rot)
+	draw_polygon(h.pts, PackedColorArray([Color.WHITE]), h.uvs, h.frame.tex)
+	draw_polygon(h.seam, PackedColorArray([Color(0.06, 0.08, 0.08)]), h.seam_uvs, h.frame.tex)
+	draw_set_transform(Vector2.ZERO)

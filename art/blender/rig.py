@@ -9,6 +9,7 @@ Results are written to a normal Blender armature as keyframes, so every clip can
 opened and pushed further by hand.
 """
 import bpy
+import hashlib
 import math
 from mathutils import Matrix, Vector
 
@@ -420,8 +421,28 @@ def key_clip(ob, rest, parent, clip, D, start):
             hips=pt(T["hips"].translation),
             hand=pt(wm.translation),
             tip=pt(wm @ Vector((0, D.get("blade", 1.45), 0))),
-            footN=pt(T["footN"].translation), footF=pt(T["footF"].translation)))
+            footN=pt(T["footN"].translation), footF=pt(T["footF"].translation),
+            pose=dict(turn=round(P["brot"] % 360, 3), pivot=[round(P["hx"] + P["bpx"] + P["ox"], 4), round(P["hz"] * D["scale"] + P["bpz"] + P["oz"], 4)],
+                      key=pose_key(P))))
     return anchors
+
+
+def pose_key(P):
+    """Two drawings with the same key show the same pose, only turned or moved as a whole."""
+    text = ",".join(f"{k}{P[k]:.3f}" for k in sorted(P) if k not in ("brot", "ox", "oz"))
+    return hashlib.md5(text.encode()).hexdigest()[:10]
+
+
+SPOTS = (("head", 0.17, 0.27), ("chest", 0.17, 0.19), ("hips", 0.0, 0.18), ("shinN", 0.0, 0.13), ("shinF", 0.0, 0.13),
+         ("footN", 0.0, 0.12), ("footF", 0.0, 0.12), ("footN", 0.2, 0.05), ("footF", 0.2, 0.05), ("farmN", 0.0, 0.07), ("farmF", 0.0, 0.07))
+
+
+def settle(P, D):
+    """Moves a pose up or down until its lowest part just touches the ground."""
+    P = {**DEFAULT, **P, "oz": 0.0}
+    T, s = solve(P, D), D["scale"]
+    P["oz"] = -min((T[b] @ Vector((0, along * s, 0))).z - r * s for b, along, r in SPOTS)
+    return P
 
 
 # ------------------------------------------------------------------ skinning

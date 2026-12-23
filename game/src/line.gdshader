@@ -35,7 +35,7 @@ void vertex() {
 	vec2 d = (q.xy / q.w - p.xy / p.w) * scale;
 	float len = length(d);
 	d = len > 1e-4 ? d / len : vec2(1.0, 0.0);
-	k = UV;
+	k = vec2(UV.x, mod(UV.y, 2.0));
 	float real = VIEWPORT_SIZE.y / 1080.0;
 	float far = mix(1.0, 0.62, smoothstep(22.0, 90.0, -a.z));
 	wide = px * w * far * real;
@@ -46,6 +46,10 @@ void vertex() {
 	across = (abs(CUSTOM0.w) > 1.5 ? -side : side) * r;
 	vec2 o = (vec2(-d.y, d.x) * side * r - d * min(r, wide)) / scale;
 	POSITION = vec4(p.xy + o * p.w, p.zw);
+	if (UV.y > 1.5) {
+		vec4 t = PROJECTION_MATRIX * vec4((VIEW_MATRIX * vec4(VERTEX.xy, tucked(VERTEX.z), 1.0)).xyz * 0.99995, 1.0);
+		POSITION.z = t.z / t.w * POSITION.w;
+	}
 }
 
 void fragment() {

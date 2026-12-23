@@ -1,0 +1,243 @@
+"""Puts finished drawings back on the animation they were drawn from.
+
+  python3 art/redraw/fit.py hero run finished.png        finished.png was drawn over build/redraw/hero/run.png
+
+For every pose: cuts the drawing out, lines it up with the 3D pose, turns it into clean flat colours, adds the parts the game
+draws exactly (the blade), and saves it as art/paintover/<who>/<clip>_<nn>.png. art/ink/pack.py takes it from there.
+"""
+import argparse
+import json
+import os
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import cv2
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, f"{ROOT}/art/ink")
+import ink  # noqa: E402
+from layout import meta as clip_meta, poses, upright  # noqa: E402
+
+FINE = 4                                               # work this many times finer than the finished sprite
+CAMERA = 60.0                                          # how far the camera of the renders stands from the character
+
+
+def rgb(h):
+    return np.array([int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)], np.float32) / 255
+
+
+def lab(im):
+    return cv2.cvtColor(im.astype(np.float32), cv2.COLOR_RGB2Lab)
+
+
+def disc(r):
+    return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+
+
+def model_parts(who, clip, i):
+    """Which material is where in the 3D pose, from its flat colours."""
+    f = f"{ROOT}/build/raw/{who}/{clip}_{i:02d}"
+    p = ink.read_passes(f + ".body.exr" if os.path.exists(f + ".body.exr") else f + ".exr")
+    return p
+
+
+def label(cell, spec, zones):
+    """Every pixel gets the number of its colour. 0 ground, 1 ink, 2... the rows of the character's colour file."""
+    L = lab(cell)
+    ground = np.median(np.concatenate([L[:12].reshape(-1, 3), L[-12:].reshape(-1, 3)]), 0)
+    rows = list(spec["colours"].values())
+    far = np.linalg.norm(L - ground, axis=2)
+    figure = far > 11
+    figure = cv2.morphologyEx(figure.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    n, comp, stat, _ = cv2.connectedComponentsWithStats(figure, connectivity=8)
+    keep = np.zeros(n, bool)
+    big = stat[1:, 4].max()
+    keep[1:] = stat[1:, 4] > max(150, big * 0.004)
+    figure = keep[comp]
+    cost = [np.where(figure, 1e6, 0).astype(np.float32)]
+    inkc = lab(rgb(spec["ink"][0])[None, None])[0, 0]
+    d = L - inkc
+    cost.append(np.sqrt(d[..., 0] ** 2 + (d[..., 1] ** 2 + d[..., 2] ** 2) * 0.35))
+    for (seen, _, _, _), z in zip(rows, zones):
+        d = L - lab(rgb(seen)[None, None])[0, 0]
+        cost.append(np.where(z, np.sqrt(d[..., 0] ** 2 + (d[..., 1] ** 2 + d[..., 2] ** 2) * 2.0), 1e5).astype(np.float32))
+    cost = np.stack(cost)
+    cost[1:, ~figure] = 1e6
+    lb = cost.argmin(0).astype(np.uint8)
+    # A sliver of colour along an ink line is only the soft edge of the line: give it to its neighbours.
+    sure = lb <= 1
+    for k in range(2, len(cost)):
+        m = (lb == k).astype(np.uint8)
+        fine = list(spec["colours"])[k - 2] in spec["fine"]          # small things such as an eye keep their small shapes
+        sure |= (cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8) if fine else disc(2)) > 0)
+    sure &= ~((lb == 0) & figure)
+    _, near = cv2.distanceTransformWithLabels((~sure).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    table = np.zeros(near.max() + 1, np.uint8)
+    table[near[sure]] = lb[sure]
+    return table[near]
+
+
+def line_up(drawn, model):
+    """Scale and shift that lay the drawing on the pose: a search for the largest overlap. Both are masks of one size."""
+    k = 0.25
+    a = cv2.resize(drawn.astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    b = cv2.resize(model.astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    h, w = a.shape
+    best = (-1, 1.0, 0.0, 0.0)
+
+    def score(s, x, y):
+        M = np.float32([[s, 0, x + (1 - s) * w / 2], [0, s, y + (1 - s) * h / 2]])
+        c = cv2.warpAffine(a, M, (w, h))
+        return float(np.minimum(c, b).sum() / np.maximum(c, b).sum())
+    step, sstep, at = 4.0, 0.02, (1.0, 0.0, 0.0)
+    best = score(*at)
+    while step > 0.2:
+        moved = False
+        for ds, dx, dy in ((0, step, 0), (0, -step, 0), (0, 0, step), (0, 0, -step), (sstep, 0, 0), (-sstep, 0, 0)):
+            t = (min(1.06, max(0.94, at[0] + ds)), at[1] + dx, at[2] + dy)
+            q = score(*t)
+            if q > best + 1e-5:
+                best, at, moved = q, t, True
+        if not moved:
+            step, sstep = step / 2, sstep / 2
+    return at[0], at[1] / k, at[2] / k, best
+
+
+def draw_exact(under, parts, spec, win, px, body, raw, low=None, front=False):
+    """Draws a blade and the like exactly, from its corners: flat colour, one even ink line. It is hidden only where the body is
+    clearly in front of it, so a blade held along a thick trouser leg stays whole."""
+    k = px * FINE
+    fh, fw = under.shape[0] * FINE, under.shape[1] * FINE
+    away = np.where(body["A"] > 0.5, body["Z"] - CAMERA, 1e3).astype(np.float32)
+    away = cv2.erode(away, np.ones((3, 3), np.uint8))
+    away = cv2.resize(away, (fw, fh), interpolation=cv2.INTER_NEAREST)
+    for name, part in parts.items():
+        look = spec["exact"][name]
+        q = np.array(part["points"], np.float64)
+        flat = np.stack([(q[:, 0] - win[0]) * k, (win[3] - q[:, 1]) * k], 1)
+        shape = np.zeros((fh, fw), np.uint8)
+        for f in part["faces"]:
+            cv2.fillPoly(shape, [np.round(flat[f] * 16).astype(np.int32)], 1, shift=4)
+        if low is not None:
+            shape[round((win[3] - low) * k):] = 0            # it stands in the ground
+        A = np.column_stack([flat, np.ones(len(flat))])
+        plane = np.linalg.lstsq(A, q[:, 2], rcond=1e-3)[0]   # how deep it is, everywhere
+        yy, xx = np.nonzero(cv2.dilate(shape, disc(round(look["line"] * FINE))))
+        seen = np.zeros_like(shape)
+        seen[yy, xx] = (plane[0] * xx + plane[1] * yy + plane[2]) < away[yy, xx] + (9 if front else look["over"])
+        seen = cv2.morphologyEx(seen, cv2.MORPH_OPEN, disc(FINE))
+        line = cv2.dilate(shape, disc(round(look["line"] * FINE))) & seen
+        fill = shape & seen
+        rgb_ = np.zeros((fh, fw, 3), np.float32)
+        rgb_[...] = rgb(spec["ink"][1])
+        rgb_[fill > 0] = rgb(look["colour"])
+        top = ink.down(rgb_, (line > 0).astype(np.float32), FINE)
+        al = top[..., 3:] + under[..., 3:] * (1 - top[..., 3:])
+        col = (top[..., :3] * top[..., 3:] + under[..., :3] * under[..., 3:] * (1 - top[..., 3:])) / np.maximum(al, 1e-5)
+        under = np.dstack([col, al])
+    return under
+
+
+def one(job):
+    who, c, cell, lay_scale, mirror, spec = job
+    clip, i = c["poses"][0]
+    m0 = clip_meta(who, clip)
+    px, raw = m0["px"], m0["px"] * m0["ss"]
+    first = m0["anchors"][i].get("pose")
+    p = model_parts(who, clip, i)
+    H, W = p["A"].shape
+    # from the upright render to this picture's place on the sheet
+    sx, sy, sw, sh = c["src"]
+    ox, oy = c["at"][0] - c["cell"][0], c["at"][1] - c["cell"][1]
+    ch, cw = cell.shape[:2]
+    k = c["at"][2] / sw
+    if mirror:
+        to_cell = np.float32([[-k, 0, ox + (sx + sw) * k], [0, k, oy - sy * k]])
+    else:
+        to_cell = np.float32([[k, 0, ox - sx * k], [0, k, oy - sy * k]])
+    square = lambda m: np.vstack([m, [0, 0, 1]])
+    see = (square(to_cell) @ square(upright(m0, i)))[:2].astype(np.float32)
+    flat = (ink.to_srgb(p["flat"]) * 255 + 0.5).astype(np.int32)
+    solid = p["A"] > 0.5
+    reach = lay_scale * raw
+    zones, bald = [], np.zeros((ch, cw), bool)
+    names, loose = spec["model"], spec.get("loose", ["hair"])
+    for row in spec["colours"].values():
+        m = np.zeros((H, W), bool)
+        for part in row[2]:
+            if part in names:
+                m |= solid & (np.abs(flat - np.array(names[part])).sum(-1) < 7)
+        m = cv2.warpAffine(m.astype(np.uint8), see, (cw, ch), flags=cv2.INTER_NEAREST) > 0
+        if not set(row[2]) & set(loose):
+            bald |= m
+        zones.append(cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) < row[3] * reach)
+    lb = label(cell, spec, zones)
+    away = [n + 2 for n, r in enumerate(spec["colours"].values()) if set(r[2]) & set(loose)]
+    drawn = (lb > 1) & ~np.isin(lb, away)
+    s, dx, dy, fit = line_up(cv2.morphologyEx(drawn.astype(np.uint8), cv2.MORPH_CLOSE, disc(4)), bald)
+    B = np.linalg.inv(np.array([[s, 0, dx + (1 - s) * cw / 2], [0, s, dy + (1 - s) * ch / 2], [0, 0, 1]]))
+    table = np.stack([np.zeros(3), rgb(spec["ink"][1])] + [rgb(r[1]) for r in spec["colours"].values()]).astype(np.float32)
+    n = len(table)
+    for clip, i in c["poses"]:
+        mt = clip_meta(who, clip)
+        win = mt["window"]
+        # from the finished sprite, FINE times finer, to the render, upright, to the sheet, to the drawing
+        q = raw / (px * FINE)
+        M = (B @ square(to_cell) @ square(upright(mt, i, first)) @ np.array([[q, 0, 0], [0, q, 0], [0, 0, 1]]))[:2].astype(np.float32)
+        fw, fh = round((win[2] - win[0]) * px) * FINE, round((win[3] - win[1]) * px) * FINE
+        score, out = np.full((fh, fw), -1, np.float32), np.zeros((fh, fw), np.uint8)
+        for j in range(n):
+            m = (lb == j).astype(np.float32)
+            if not m.any():
+                continue
+            m = cv2.GaussianBlur(m, (0, 0), 1.1)
+            m = cv2.warpAffine(m, M, (fw, fh), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderValue=1.0 if j == 0 else 0.0)
+            if j == 1:
+                m += 0.04                                  # thin lines win a tie
+            t = m > score
+            out[t], score[t] = j, m[t]
+        if spec.get("bolder"):
+            out[cv2.dilate((out == 1).astype(np.uint8), disc(spec["bolder"])) > 0] = 1
+        done = ink.down(table[out], (out > 0).astype(np.float32), FINE)
+        # the parts the game draws itself go on top where the pose shows them
+        parts = mt["anchors"][i].get("exact")
+        if parts and (clip, i) not in spec["bare"]:
+            done = draw_exact(done, parts, spec, win, px, ink.read_passes(f"{ROOT}/build/raw/{who}/{clip}_{i:02d}.body.exr"), raw,
+                              low=0.0 if clip in spec.get("stuck", []) else None, front=clip in spec.get("front", []))
+        path = f"{ROOT}/art/paintover/{who}/{clip}_{i:02d}.png"
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        ink.save(path, done)
+    return f"{' '.join(f'{a} {b}' for a, b in c['poses'])}  overlap {fit:.3f}  scale {s:.3f}  shift {dx / reach:+.3f} {dy / reach:+.3f} cells"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("who"); ap.add_argument("name"); ap.add_argument("picture")
+    ap.add_argument("--only", help="numbers of the poses on the sheet to take, such as 0,3,4")
+    a = ap.parse_args()
+    lay = json.load(open(f"{ROOT}/build/redraw/{a.who}/{a.name}.json"))
+    spec = json.load(open(f"{ROOT}/art/redraw/{a.who}.json"))
+    spec["model"] = {k: [int(v[i:i + 2], 16) for i in (1, 3, 5)] for k, v in json.load(open(f"{ROOT}/build/raw/{a.who}/colours.txt")).items()}
+    spec["bare"] = [x for part in spec.get("no_blade", []) for x in poses(a.who, part)]
+    im = cv2.cvtColor(cv2.imread(a.picture), cv2.COLOR_BGR2RGB)
+    k = lay["size"][0] / im.shape[1]
+    if abs(k - 1) > 1e-3:                                  # a larger picture is worked on at its own size
+        for c in lay["cells"]:
+            c["cell"] = [round(v / k) for v in c["cell"]]
+            c["at"] = [v / k for v in c["at"]]
+        lay["scale"] /= k
+    im = im.astype(np.float32) / 255
+    pick = [int(v) for v in a.only.split(",")] if a.only else range(len(lay["cells"]))
+    jobs = []
+    for j in pick:
+        c = lay["cells"][j]
+        x, y, w, h = c["cell"]
+        jobs.append((a.who, c, im[y:y + h, x:x + w], lay["scale"], lay["mirror"], spec))
+    with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 1)) as ex:
+        for line in ex.map(one, jobs):
+            print(line, flush=True)
+
+
+if __name__ == "__main__":
+    main()

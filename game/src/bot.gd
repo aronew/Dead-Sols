@@ -1,7 +1,7 @@
 class_name Bot
 extends RefCounted
 ## Plays the room by itself, for recording and for checking that the whole loop works. Run with:  godot --path game -- --bot
-## --bot=idle stands still, --bot=run tours the room.
+## --bot=idle stands still, --bot=tour runs through the station and shows every move, --bot=blade shows every swing on the spot.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
 ## It only presses buttons a player could press, and it reads the same warnings.
 
@@ -25,8 +25,8 @@ func fill(pad: Pad) -> void:
 	press_wait = maxi(press_wait - 1, 0)
 	if script_name == "idle":
 		return
-	if script_name == "run":
-		_run_only(pad, h)
+	if script_name == "tour" or script_name == "blade":
+		_play_list(pad, h, TOUR if script_name == "tour" else BLADE)
 		return
 	var foe := _nearest(h)
 	if jump_hold > 0:
@@ -34,32 +34,32 @@ func fill(pad: Pad) -> void:
 		pad.jump_held = true
 	# danger first
 	for m: Mob in game.mobs:
-		if m is Zealot:
-			var left := 999
-			if m.state == "windup":
-				left = Zealot.WIND - m.st
-			elif m.state == "strike" and m.st < Zealot.SWING_LEAD:
-				left = Zealot.SWING_LEAD - m.st
-			elif m.state == "sweep" and m.st < 20:
-				left = 20 - m.st
-			if left < 12 and _sees(m) and (m as Zealot).area.grow(0.3).intersects(h.box()) and h.dodge_wait == 0 and h.state != Hero.S.DODGE:
-				pad.dodge = true
-				pad.x = signf(m.pos.x - h.pos.x)
-				return
-		elif m is Wisp and (m.state == "dash" or (m.state == "charge" and m.st > 26)) and m.pos.distance_to(h.pos + Vector2(0, -1)) < 4.0 and h.dodge_wait == 0 and _sees(m):
+		if not m.alive():
+			continue
+		var d := m.danger()
+		if d[0] < 12 and (d[1] as Rect2).grow(0.3).intersects(h.box()) and h.dodge_wait == 0 and h.state != Hero.S.DODGE and _sees(m):
 			pad.dodge = true
 			pad.x = signf(m.pos.x - h.pos.x)
+			return
+	for s: Node2D in game.shots_in_air:
+		if (s.call("danger") as Rect2).intersects(h.box().grow(0.2)) and h.dodge_wait == 0 and h.state != Hero.S.DODGE:
+			pad.dodge = true
+			pad.x = -signf(s.get("vel").x) if s.get("vel").x != 0.0 else h.dir
 			return
 	if h.hp < 45.0 and h.flasks > 0 and h.grounded and (foe == null or foe.pos.distance_to(h.pos) > 5.0):
 		pad.heal = true
 		return
 	if foe == null:
-		_go_to(pad, h, game.dial.at.x)
-		if game.dial.near and game.clear_time > 150:
+		_go_to(pad, h, game.clock_at.x)
+		if game.clock_near and game.clear_time > 150:
 			pad.use = true
 		return
 	var d := foe.pos - h.pos
 	var gap := absf(d.x)
+	if foe.guards(signf(d.x), false) and h.grounded and gap < 2.6 and h.dodge_wait == 0 and h.state != Hero.S.ATTACK:      # get behind a shield
+		pad.dodge = true
+		pad.x = signf(d.x)
+		return
 	var high := h.pos.y - foe.pos.y
 	if h.state == Hero.S.ATTACK or h.state == Hero.S.SLAM:
 		if press_wait == 0 and gap < 3.0 and absf(high) < 2.6:
@@ -98,7 +98,7 @@ func fill(pad: Pad) -> void:
 		pad.jump_held = true
 		jump_hold = 8
 		press_wait = 20
-	elif foe is Zealot and gap > 4.2 and gap < 5.6 and high > -0.6 and int(foe.hp) % 2 == 0 and press_wait == 0:
+	elif not foe.flies and gap > 4.2 and gap < 5.6 and high > -0.6 and int(foe.hp) % 2 == 0 and press_wait == 0:
 		pad.jump = true
 		pad.jump_held = true
 		jump_hold = 8
@@ -109,6 +109,8 @@ func _nearest(h: Hero) -> Mob:
 	var best: Mob = null
 	var score := 1e9
 	for m: Mob in game.mobs:
+		if not m.alive():
+			continue
 		var s := absf(m.pos.x - h.pos.x) + absf(m.pos.y - h.pos.y) * 1.4 + (0.0 if m.aware() else 2.0)
 		if s < score:
 			score = s
@@ -125,23 +127,56 @@ func _go_to(pad: Pad, h: Hero, x: float) -> void:
 		jump_hold = 8
 
 
-## A tour of the movement: run, hop, double jump, platforms, slam, dodge.
-func _run_only(pad: Pad, h: Hero) -> void:
-	pad.x = 1.0
-	var plan := {70: "jump", 96: "jump", 150: "dodge", 200: "jump", 222: "jump", 262: "jump", 284: "jump", 330: "slam", 400: "dodge", 440: "jump", 462: "jump", 500: "attack", 540: "jump", 562: "jump"}
-	if plan.has(t):
-		match plan[t]:
-			"jump":
-				pad.jump = true
-				jump_hold = 8
-			"dodge": pad.dodge = true
-			"attack": pad.attack = true
-			"slam":
-				pad.y = 1.0
-				pad.attack = true
+## Each step: how to hold the stick, what ends the step, what to press then. x: a place, t: ticks, g: the next touch of the ground.
+const TOUR := [
+	[1, "x", 9.6, "jump+"], [1, "t", 15, "jump"], [1, "g", 0, ""], [1, "x", 18.6, "jump+"], [1, "t", 17, "jump"], [1, "g", 0, ""], [1, "x", 28.4, "jump+"],
+	[1, "t", 16, "air"], [1, "t", 13, "air"], [1, "g", 0, ""], [1, "x", 38.2, "jump+"], [1, "t", 14, "jump"], [1, "g", 0, ""], [1, "x", 44.6, "jump+"], [1, "t", 15, "slam"], [0, "g", 0, ""], [0, "t", 26, ""],
+	[1, "t", 1, "strike"], [1, "t", 13, "strike"], [1, "t", 14, "strike"], [1, "t", 18, "strike"], [0, "t", 38, ""],
+	[-1, "t", 34, ""], [1, "t", 8, "dodge"], [1, "t", 17, "strike"], [1, "t", 14, "strike"], [1, "t", 26, ""], [1, "x", 57.4, "jump+"], [1, "t", 16, "jump"], [1, "g", 0, ""], [1, "x", 63.6, ""], [0, "t", 90, "use"], [0, "t", 200, ""],
+]
+const BLADE := [
+	[0, "t", 20, "strike"], [0, "t", 14, "strike"], [0, "t", 16, "strike"], [0, "t", 20, "strike"], [0, "t", 60, "strike"], [0, "t", 14, "strike"], [0, "t", 16, "strike"], [0, "t", 20, "strike"], [0, "t", 60, ""],
+	[1, "t", 40, "dodge"], [1, "t", 17, "strike"], [1, "t", 14, "strike"], [0, "t", 16, "strike"], [0, "t", 50, ""], [-1, "t", 60, "jump+"], [-1, "t", 14, "air"], [-1, "t", 13, "air"], [-1, "g", 0, ""], [0, "t", 40, ""],
+	[1, "t", 6, "jump+"], [1, "t", 20, "jump"], [1, "t", 20, "slam"], [0, "g", 0, ""], [0, "t", 60, ""],
+]
+var step := 0
+var step_t := 0
+var step_air := false
+
+
+func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 	if jump_hold > 0:
 		jump_hold -= 1
 		pad.jump_held = true
+	if step >= list.size():
+		return
+	var s: Array = list[step]
+	pad.x = s[0]
+	step_t += 1
+	step_air = step_air or not h.grounded
+	var done := false
+	match s[1]:
+		"x": done = h.pos.x >= float(s[2])
+		"t": done = step_t >= int(s[2])
+		"g": done = (step_air and h.grounded) or step_t > 180
+	if not done:
+		return
+	game.note("step %d %s at %.1f, %.1f on %s" % [step, s[3], h.pos.x, h.pos.y, h.sprite.clip.name])
+	step += 1
+	step_t = 0
+	step_air = not h.grounded
+	match s[3]:
+		"jump": pad.jump = true
+		"jump+":
+			pad.jump = true
+			pad.jump_held = true
+			jump_hold = 8
+		"dodge": pad.dodge = true
+		"strike", "air": pad.attack = true
+		"slam":
+			pad.y = 1.0
+			pad.attack = true
+		"use": pad.use = true
 
 
 ## One decision per attack, made the moment it starts to matter.

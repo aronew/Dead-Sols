@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // Flashes the fills and leaves the ink alone, so a hit still reads as a drawing.
 uniform vec4 flash : source_color = vec4(1.0, 0.96, 0.85, 0.0);
-uniform vec3 ink : source_color = vec3(0.0706, 0.0588, 0.1255);
+uniform vec3 ink : source_color = vec3(0.047, 0.063, 0.086);
 
 void fragment() {
 	vec4 c = COLOR;          // already the texture times the node's tint

@@ -1,6 +1,6 @@
 """Synthesises every sound in the game. No samples, no licences to track.
 
-  python3 tools/make_sounds.py            all sounds and the music bed
+  python3 tools/make_sounds.py            all sounds, the rain and the music bed
   python3 tools/make_sounds.py hit1 warn  just these
 """
 import os
@@ -125,6 +125,21 @@ SOUNDS = dict(
     breach=lambda: room(pad(bell(2.4, 196, [(1, 1, 1, 0), (2.02, .8, .8, 1), (2.4, .6, .7, 2), (3.0, .5, .5, .3), (4.5, .35, .35, 1), (6.7, .2, .2, 2)], 0.75) * 0.6, hit(2.0, 1.2, 0.8)), 2.0, 0.3),
     wisp=lambda: room(sweep(0.5, 520, 1240, 2.2) * np.sin(np.pi * T(0.5) / 0.5) ** 1.2 * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * T(0.5))) * 0.6, 0.7, 0.18),
     dash=lambda: room(pad(moving_band(noise(0.35), 900, 3800, 3.0) * env(int(.35 * SR), .01, .10) * 1.6, sweep(0.35, 1300, 380) * env(int(.35 * SR), .004, .07) * 0.4), 0.6, 0.14),
+    block=lambda: room(pad(bell(0.6, 610, STEEL, 0.13) * 0.55, bell(0.4, 1730, STEEL, 0.05) * 0.3, hit(0.8, 1.4, 1.1) * 0.7), 0.7, 0.16),
+    deflect=lambda: room(pad(bell(0.9, 1980, STEEL, 0.17) * 0.45, bell(0.8, 2637, CHIME, 0.15) * 0.25, band(noise(0.05), 2500, 9000) * env(int(.05 * SR), .0004, .008)), 0.9, 0.2),
+    splash=lambda: pad(band(noise(0.20), 700, 5200) * env(int(.2 * SR), .003, .035) * 1.0, low(noise(0.12), 380) * env(int(.12 * SR), .001, .022) * 1.8,
+                       *[at(sweep(0.05, 700 + 260 * k, 1300 + 330 * k) * env(int(.05 * SR), .004, .012) * 0.22, 0.03 + 0.027 * k) for k in range(5)]),
+    wet=lambda: pad(band(noise(0.09), 900, 4800) * env(int(.09 * SR), .002, .014) * 0.9, low(noise(0.07), 260) * env(int(.07 * SR), .001, .015) * 1.6,
+                    at(sweep(0.04, 900, 1700) * env(int(.04 * SR), .003, .010) * 0.18, 0.022)),
+    bow=lambda: room(pad(pluck(196, 0.30, 0.9) * env(int(.3 * SR), .001, .05) * 1.4, moving_band(noise(0.22), 1200, 4200, 1.8) * env(int(.22 * SR), .004, .05) * 1.2), 0.5, 0.12),
+    draw=lambda: room(band(noise(0.45), 300, 1500) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * (26 + 30 * T(0.45)) * T(0.45)))) * np.sin(np.pi * T(0.45) / 0.45) * 0.8, 0.4, 0.1),
+    wire=lambda: room(pad(moving_band(noise(0.30), 1400, 5200, 2.6) * env(int(.3 * SR), .006, .09) * 1.6, bell(0.4, 1480, STEEL, 0.06) * 0.25), 0.6, 0.14),
+    reel=lambda: pad(*[at(bell(0.05, 1900 + 40 * k, STEEL, 0.008) * 0.6 + 0 * k, 0.024 * k) for k in range(16)]),
+    stomp=lambda: room(pad(sweep(0.35, 96, 36, 0.5) * env(int(.35 * SR), .001, .09) * 1.4, band(noise(0.12), 160, 1800) * env(int(.12 * SR), .001, .024) * 0.9, bell(0.3, 268, STEEL, 0.05) * 0.16), 0.8, 0.18),
+    steam=lambda: high(noise(0.7), 2600) * np.sin(np.pi * (T(0.7) / 0.7) ** 0.5) ** 1.5 * 0.7 + pad(sweep(0.7, 70, 118) * np.sin(np.pi * T(0.7) / 0.7) * 0.5),
+    tick=lambda: room(pad(band(noise(0.05), 1800, 6000) * env(int(.05 * SR), .0004, .005), bell(0.2, 940, STEEL, 0.02) * 0.4), 1.2, 0.35),
+    cutdown=lambda: room(pad(hit(2.2, 1.3, 0.8), bell(1.2, 830, STEEL, 0.24) * 0.32, at(moving_band(noise(0.5), 3800, 500, 2.2) * env(int(.5 * SR), .004, .12) * 1.3, 0.02),
+                             *[at(bell(0.18, f, STEEL, 0.03) * 0.16, t) for f, t in ((1700, .16), (2300, .24), (1450, .33), (2800, .41))]), 1.2, 0.22),
     drink=lambda: room(pad(*[at(sweep(0.09, 380 + 90 * k, 620 + 120 * k) * env(int(.09 * SR), .006, .025) * 0.6, 0.12 * k) for k in range(4)]), 0.6, 0.14),
 )
 
@@ -139,6 +154,37 @@ def pluck(f, d, bright=0.5):
         out[i:i + m] = buf[:m]
         buf = 0.4985 * (buf + np.roll(buf, 1)) * 0.994
     return out * np.minimum(np.arange(len(out)) / 60, 1)
+
+
+def rain():
+    """Steady rain on stone and tin, with single drops near by. The ends meet, so it loops without a seam."""
+    L = 14.0
+    n = int(L * SR)
+    out = np.zeros((n, 2))
+    fade = int(1.5 * SR)
+    for ch in range(2):
+        x = noise(L + 1.5)
+        y = band(x, 900, 9000, 1) * 0.55 + band(x, 250, 1100, 1) * 0.35 + low(noise(L + 1.5), 160) * 0.8
+        slow = np.interp(np.arange(len(y)), np.linspace(0, len(y), 24), 0.88 + 0.24 * rng.random(24))
+        y = y * slow
+        y[:fade] = y[:fade] * np.sqrt(np.linspace(0, 1, fade)) + y[n:n + fade] * np.sqrt(np.linspace(1, 0, fade))
+        out[:, ch] = y[:n] * 0.10
+    for _ in range(520):                          # drops close to the ear
+        d = 0.012 + 0.03 * rng.random()
+        f = rng.uniform(1300, 5200)
+        x = sweep(d, f, f * rng.uniform(1.1, 1.6)) * env(int(d * SR), 0.0008, d * 0.22) * rng.uniform(0.02, 0.13)
+        i, pan = rng.integers(0, n), rng.random()
+        idx = (i + np.arange(len(x))) % n
+        out[idx, 0] += x * np.sqrt(1 - pan)
+        out[idx, 1] += x * np.sqrt(pan)
+    return out / np.max(np.abs(out)) * 0.6
+
+
+def save_ogg(name, m):
+    with sf.SoundFile(f"{OUT}/{name}.ogg", "w", SR, 2, format="OGG", subtype="VORBIS") as f:
+        for i in range(0, len(m), 8192):          # libsndfile crashes on one long Vorbis write
+            f.write(m[i:i + 8192])
+    print(f"{name}: {len(m) / SR:.1f}s, {os.path.getsize(f'{OUT}/{name}.ogg') // 1024} KB, peak {np.max(np.abs(m)):.2f}")
 
 
 def music():
@@ -203,9 +249,7 @@ if __name__ == "__main__":
         x[-tail:] *= np.linspace(1, 0, tail)
         sf.write(f"{OUT}/{name}.wav", x, SR, subtype="PCM_16")
         print(f"{name}: {len(x) / SR:.2f}s")
+    if not want or "rain" in want:
+        save_ogg("rain", rain())
     if not want or "music" in want:
-        m = music()
-        with sf.SoundFile(f"{OUT}/music.ogg", "w", SR, 2, format="OGG", subtype="VORBIS") as f:
-            for i in range(0, len(m), 8192):      # libsndfile crashes on one long Vorbis write
-                f.write(m[i:i + 8192])
-        print(f"music: {len(m) / SR:.1f}s, {os.path.getsize(OUT + '/music.ogg') // 1024} KB, peak {np.max(np.abs(m)):.2f}")
+        save_ogg("music", music())

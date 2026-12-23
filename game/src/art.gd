@@ -2,13 +2,12 @@ extends Node
 ## Sprite atlases made by art/ink/pack.py. Distances in the game are in cells; one cell is 72 pixels at 1080p.
 
 const CELL := 72.0
-const INK := Color("120f20")
-const CREAM := Color("fff4d8")
-const GOLD := Color("ffb52e")
-const DANGER := Color("ff3b4e")
-const PLUM := Color("6d3a5c")
-const BONE := Color("efe3cb")
-const MINT := Color("a9d6bf")
+const WHO := ["hero", "tech", "drone", "riot", "wire", "press", "archer"]
+const INK := Color("12201d")
+const CREAM := Color("f6ecd6")
+const RED := Color("b9433a")
+const TEAL := Color("9fd0c4")
+const HOT := Color("f5a63a")
 
 class Frame:
 	var tex: Texture2D
@@ -23,18 +22,80 @@ class Clip:
 	var frames: Array[Frame] = []
 	var total := 0
 
+## The way a blade travels through a clip, read from its drawings: where the hand is and where the tip is, at any moment between them.
+class Blade:
+	var at := PackedFloat32Array()          ## the tick each drawing starts on
+	var hand := PackedVector2Array()
+	var turn := PackedFloat32Array()        ## its angle, wound on without jumps
+	var long := PackedFloat32Array()
+	var ring := false                       ## a flat circle round the body; its far half passes behind
+
+	func _init(clip: Clip) -> void:
+		var t := 0
+		var last := 0.0
+		for f in clip.frames:
+			var h: Vector2 = f.at.get("hand", Vector2(0, -1))
+			var v: Vector2 = (f.at.get("tip", h + Vector2(1, 0)) as Vector2) - h
+			var a := v.angle()
+			if at.size() > 0:
+				a = last + wrapf(a - last, -PI, PI)
+			last = a
+			at.append(t)
+			hand.append(h)
+			turn.append(a)
+			long.append(v.length())
+			t += f.ticks
+
+	## The hand, the tip, and in the third one how far in front of the body the blade is (only for a ring).
+	func sample(time: float) -> PackedVector2Array:
+		var n := at.size()
+		var i := 0
+		while i < n - 2 and time >= at[i + 1]:
+			i += 1
+		var u := clampf((time - at[i]) / maxf(at[i + 1] - at[i], 1.0), 0.0, 1.0) if n > 1 else 0.0
+		var k := mini(i + 1, n - 1)
+		var a := lerpf(turn[i], turn[k], u)
+		if ring:
+			var d := Vector2(cos(a), sin(a) * 0.21)
+			return PackedVector2Array([hand[i] + d * 0.30, hand[i] + d * long[i], Vector2(sin(a), 0)])
+		var h0 := hand[maxi(i - 1, 0)]
+		var h3 := hand[mini(k + 1, n - 1)]
+		var h := hand[i].cubic_interpolate(hand[k], h0, h3, u)
+		return PackedVector2Array([h, h + Vector2.from_angle(a) * lerpf(long[i], long[k], u), Vector2.ZERO])
+
 var sets := {}
+var blades := {}
 var title_font: FontFile
 var ui_font: FontFile
 var ui_bold: FontFile
 
 
 func _enter_tree() -> void:
-	for who in ["hero", "zealot", "wisp"]:
-		sets[who] = _read_set(who)
-	title_font = font("res://fonts/MarcellusSC.woff")
-	ui_font = font("res://fonts/JosefinSans.woff")
-	ui_bold = font("res://fonts/JosefinSans-SemiBold.woff")
+	for who: String in WHO:
+		if ResourceLoader.exists("res://art/%s/%s.json" % [who, who]):
+			sets[who] = _read_set(who)
+	title_font = font("res://fonts/SairaCondensed-800.woff")
+	ui_font = font("res://fonts/SairaCondensed-500.woff")
+	ui_bold = font("res://fonts/SairaCondensed-600.woff")
+
+
+func blade(who: String, clip: String) -> Blade:
+	var key := who + "/" + clip
+	if not blades.has(key):
+		var b := Blade.new(sets[who][clip])
+		if key == "hero/atk3":                      # one and a half turns, flat, at the height of the ribs
+			b.ring = true
+			b.at = PackedFloat32Array([0, 2, 4, 6, 8, 10, 12, 14, 16, 34])
+			var turns := [170, 180, 25, -20, -180, -205, -290, -355, -520, -530]
+			b.hand.clear()
+			b.turn.clear()
+			b.long.clear()
+			for i in turns.size():
+				b.hand.append(Vector2(0.05, -1.32))
+				b.turn.append(deg_to_rad(turns[i]))
+				b.long.append(1.72)
+		blades[key] = b
+	return blades[key]
 
 
 ## Pictures, fonts and sounds normally come through Godot's importer. The web page ships the plain files instead,

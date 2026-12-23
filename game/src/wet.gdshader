@@ -9,6 +9,7 @@ uniform sampler2D stage : filter_linear, repeat_disable;
 uniform float back = -4.4;                  // where the wall stands
 uniform float clock = 0.0;
 uniform float wet = 1.0;
+uniform vec4 steps[8];                      // rings where something stepped or fell: x, depth, height, age in seconds
 varying flat vec2 k;
 varying vec3 at;
 
@@ -44,7 +45,7 @@ void fragment() {
 	float r1 = hash(vec2(row, 3.0)), r2 = hash(vec2(row, 11.0));
 	float shift = (r1 - 0.5) * 0.16 + (r2 > 0.78 ? (r1 - 0.5) * 0.9 : 0.0);
 	shift += 0.05 * sin(floor(clock * 5.0) * 1.7 + row * 2.3);
-	vec2 q = vec2(at.x + (at.x - eye.x) * reach + shift, (eye.y - at.y) * reach);
+	vec2 q = vec2(at.x + (at.x - eye.x) * reach + shift, at.y + (eye.y - at.y) * reach);
 	vec4 m = behind(q, fresh);
 	float bright = dot(m.rgb, vec3(0.3, 0.6, 0.1));
 	float under = dot(base, vec3(0.3, 0.6, 0.1));
@@ -58,7 +59,7 @@ void fragment() {
 		vec2 s = vec2(at.x + (at.x - eye.x) * at.z / gone + shift * 0.35, at.y + up);
 		vec2 uv = vec2((s.x - eye.x) / view.x + 0.5, 0.5 - (s.y - eye.y) / view.y);
 		vec4 who = textureLod(stage, uv, 0.0);
-		c = mix(c, who.rgb / max(who.a, 0.001) * 0.72, who.a * 0.62 * wet);
+		c = mix(c, pow(who.rgb / max(who.a, 0.001), vec3(2.2)) * 0.62, who.a * 0.62 * wet);
 	}
 	// glints: a few long pale strokes that lie still
 	vec2 g = vec2(at.x * 0.42 + r1 * 9.0, row);
@@ -68,20 +69,33 @@ void fragment() {
 	if (here > 0.80 && lie > here - 0.72 && lie < here - 0.72 + 0.55 * r2 + 0.15 && stroke > 0.35 && stroke < 0.62) {
 		c = mix(c, sky(vec2(0.0, 0.0), fresh), 0.55 * wet);
 	}
-	// rain rings
-	for (int i = 0; i < 2; i++) {
-		vec2 cell = vec2(1.55, 1.05);
-		vec2 p = at.xz / cell + vec2(float(i) * 0.47, float(i) * 0.61);
-		vec2 id = floor(p);
-		float h = hash(id + float(i) * 17.0);
-		float t = fract(clock * (0.55 + 0.35 * h) + h * 7.0);
-		vec2 o = (fract(p) - 0.5 - (vec2(hash(id + 5.0), hash(id + 9.0)) - 0.5) * 0.45) * cell;
+	// rings of the rain: few, wide, thin
+	vec2 cell = vec2(2.9, 1.5);
+	vec2 p = at.xz / cell + vec2(0.31, 0.17) + vec2(0.0, floor(at.x / cell.x) * 0.37);
+	vec2 id = floor(p);
+	float h = hash(id + 17.0);
+	float beat = clock * (0.42 + 0.25 * h) + h * 7.0;
+	float t = fract(beat);
+	float turn = floor(beat);
+	if (hash(id + turn * 3.1) < 0.42 * wet) {
+		vec2 o = (fract(p) - 0.5 - (vec2(hash(id + 5.0 + turn), hash(id + 9.0 + turn)) - 0.5) * vec2(0.6, 0.35)) * cell;
 		float d = length(o);
-		float rr = 0.05 + 0.34 * t;
-		float w = fwidth(d);
-		float ring = 1.0 - smoothstep(0.55 * w, 1.35 * w, abs(d - rr));
-		float broken = step(0.18, fract(atan(o.y, o.x) * 0.159 * 2.0 + h));
-		c = mix(c, sky(vec2(0.0, 0.0), fresh), ring * broken * (1.0 - t) * 0.85 * wet * step(0.35, hash(id + 2.0)));
+		float rr = 0.10 + 0.42 * (1.0 - (1.0 - t) * (1.0 - t));
+		float w = max(fwidth(d), 0.004);
+		float ring = 1.0 - smoothstep(0.5 * w, 1.2 * w, abs(d - rr));
+		ring *= step(0.24, fract(atan(o.y, o.x) * 0.159 + h * 3.0));
+		c = mix(c, sky(vec2(0.0, 0.0), fresh), ring * (1.0 - t * t) * 0.62);
+	}
+	for (int i = 0; i < 8; i++) {
+		float age = steps[i].w;
+		if (age < 0.75 && abs(steps[i].z - at.y) < 0.1) {
+			float d = length((at.xz - steps[i].xy) * vec2(1.0, 1.25));
+			float grown = 1.0 - exp(-4.0 * age);
+			float w = max(fwidth(d), 0.004);
+			float on = 1.0 - smoothstep(0.6 * w, 1.5 * w, abs(d - (0.10 + 0.95 * grown)));
+			on = max(on, 0.7 * (1.0 - smoothstep(0.5 * w, 1.2 * w, abs(d - 0.62 * grown))));
+			c = mix(c, sky(vec2(0.0, 0.0), fresh), on * (1.0 - age / 0.75) * wet);
+		}
 	}
 	ALBEDO = c;
 }

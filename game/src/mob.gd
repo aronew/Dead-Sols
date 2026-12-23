@@ -1,6 +1,9 @@
 class_name Mob
 extends Body
-## What every enemy shares: life, threat, breach, knockback, the health tick under its feet, dying into ink.
+## What every enemy shares: life, threat, breach, knockback, the thin life bar under its feet, and the way it ends.
+## Machines are cut in two. People fall.
+
+const OIL := Color("16201f")
 
 var game: Node
 var hero: Hero
@@ -17,20 +20,26 @@ var cooldown := 0
 var global_cd := 0              ## one second between any two attacks
 var breach := 0.0
 var micro := 0                  ## ticks of hit stun
-var flash := 0                 ## ticks left of the flat flash after a blow
+var flash := 0                  ## ticks left of the flat flash after a blow
 var bar := 0                    ## ticks the life bar stays up
-var dead := false
+var dying := 0                  ## a fallen person stays for a while
+var dead := false               ## gone; the room may forget it
 var waiting := false            ## waiting for the new hour to reach it
+var flies := false
+var machine := true
+var shadow := 0.62              ## half as wide as the ellipse under it, in cells
 var power := 1.0                ## multiplies the damage of every attack; grows with the hour
 var heavy := 1.0                ## divides knockback
-var blood := Color("3a1f49")
-var shard_col := Art.BONE
+var chips := Color("e6dcc6")    ## what flies off it
 var home := Vector2.ZERO
+var shake := 0.0                ## trembles while the world stands still
+var strike_at := Rect2()        ## where the blow it is winding up for will land
 
 
 func _ready() -> void:
 	add_child(sprite)
 	sprite.setup(kind)
+	hp_shown = hp
 
 
 func go(s: String, clip := "", restart := true) -> void:
@@ -44,25 +53,49 @@ func middle() -> Vector2:
 	return pos + Vector2(0, -tall * 0.5)
 
 
+func alive() -> bool:
+	return not dead and dying == 0
+
+
 func winding_up() -> bool:
 	return false
 
 
+## Does not flinch.
 func armoured() -> bool:
 	return false
 
 
+## Does its guard stop a blow that travels this way? from: the way the hero is facing.
+func guards(_from: float, _big: bool) -> bool:
+	return false
+
+
+## For a player who watches: ticks until its next blow lands (999: none is coming), and where.
+func danger() -> Array:
+	return [999, Rect2()]
+
+
 func tick() -> void:
 	st += 1
-	cooldown = maxi(cooldown - 1, 0)
-	global_cd = maxi(global_cd - 1, 0)
 	bar = maxi(bar - 1, 0)
-	if not winding_up():
-		breach = maxf(breach - 20.0 / 60.0, 0.0)
-	micro = maxi(micro - 1, 0)
 	flash = maxi(flash - 1, 0)
 	sprite.set_flash(Art.CREAM, 1.0 if flash > 0 else 0.0)      # held through the freeze, then gone. It never fades
 	hp_shown = lerpf(hp_shown, hp, 0.10)
+	shake = 0.0
+	if dying > 0:
+		dying += 1
+		physics()
+		sprite.tick()
+		sprite.modulate.a = 1.0 if dying < 74 or dying % 6 < 3 else 0.0
+		dead = dying > 96
+		queue_redraw()
+		return
+	cooldown = maxi(cooldown - 1, 0)
+	global_cd = maxi(global_cd - 1, 0)
+	if not winding_up():
+		breach = maxf(breach - 20.0 / 60.0, 0.0)
+	micro = maxi(micro - 1, 0)
 	think()
 	sprite.flip = dir < 0.0
 	sprite.tick()
@@ -89,30 +122,45 @@ func aware() -> bool:
 	return threat >= 1.0
 
 
-func take(power: float, from: float, kick: float, crit: bool, big: bool) -> void:
-	if dead:
-		return
-	hp -= power
-	threat += power
-	flash = 3
+## A blow from the hero. angle: the way the blade travels, for a hero who faces right. Returns whether it got through.
+func take(force: float, from: float, kick: float, angle: float, crit: bool, big: bool) -> bool:
+	if not alive():
+		return false
 	bar = 150
-	var at := Vector2(clampf(hero.pos.x + from * 1.5, pos.x - half * 1.6, pos.x + half * 1.6) if from != 0.0 else pos.x, clampf(hero.pos.y - 1.15, pos.y - tall, pos.y - 0.3))
-	game.fx.star(at, 1.05 if big or crit else 0.72, crit)
-	var side := from if from != 0.0 else signf(pos.x - hero.pos.x)
-	game.fx.streaks(at, side, 8 if big else 5)
-	game.fx.splat(at, side, 13 if big else 8, blood)
+	var side := from if from != 0.0 else (signf(pos.x - hero.pos.x) if pos.x != hero.pos.x else 1.0)
+	var at := Vector2(clampf(hero.pos.x + from * 1.5, pos.x - half * 1.5, pos.x + half * 1.5) if from != 0.0 else pos.x, clampf(hero.pos.y - 1.15, pos.y - tall * 0.9, pos.y - 0.35))
+	if guards(from, big):
+		blocked(force, side, Vector2(pos.x + dir * (half + 0.35), at.y))
+		return false
+	hp -= force
+	threat += force
+	flash = 3
+	shake = 1.0
+	var way := Vector2(cos(angle) * side, sin(angle)).angle()
+	game.fx.cut(at, way, big or crit, crit)
+	game.fx.sparks(at, side, 9 if big or crit else 5, 0.42 if big else 0.34, Fx.HOT if crit else Fx.FOAM)
+	if machine:
+		game.fx.shards(at, side, 4 if big else 2, chips, 0.10)
+	game.fx.drops(at, side, 6 if big else 3, OIL, 0.08, 0.055)
 	bump.x += side * kick / heavy
 	if winding_up():
-		breach += power
+		breach += force
 	if hp <= 0.0:
-		die(side)
-		return
+		die(side, at, way)
+		return true
 	Sfx.play("crit" if crit else ("hit3" if big else "hit%d" % randi_range(1, 2)), -2.0 if big or crit else -4.0, randf_range(0.94, 1.06))
 	if breach >= 100.0:
 		breach = 0.0
 		broken()
 	elif not armoured():
 		flinch()
+	return true
+
+
+func blocked(_force: float, side: float, at: Vector2) -> void:
+	game.fx.star(at, 0.62)
+	game.fx.sparks(at, -side, 7, 0.36)
+	Sfx.play("block", -5.0, randf_range(0.95, 1.08))
 
 
 func flinch() -> void:
@@ -123,26 +171,48 @@ func broken() -> void:
 	pass
 
 
-func die(side: float) -> void:
-	dead = true
-	game.fx.splat(middle(), side, 26, blood, 0.14)
-	game.fx.shards(pos + Vector2(0, -tall * 0.85), side, 7, shard_col, 0.17)
-	game.fx.star(middle(), 1.5)
-	game.fx.ring(middle(), 2.0, Art.CREAM, 0.9, 14)
-	Sfx.play("die", -2.0)
+func die(side: float, at: Vector2, way: float) -> void:
+	hp = 0.0
+	bar = 0
+	Sfx.play("cutdown" if machine else "die", -2.0)
 	Sfx.play("hit3", -4.0)
+	if machine:
+		dead = true
+		sprite.set_flash(Art.CREAM, 0.0)
+		# a flat or steep cut both look good; one along the body would only shave it
+		var a := wrapf(way, -PI * 0.5, PI * 0.5)
+		a = clampf(a, -1.05, 1.05)
+		game.fx.split(sprite, pos + sprite.position / Art.CELL, Vector2(pos.x, clampf(at.y, pos.y - tall * 0.72, pos.y - tall * 0.42)), a, side)
+		game.fx.shards(middle(), side, 9, chips, 0.14)
+		game.fx.drops(middle(), side, 14, OIL, 0.13, 0.08)
+	else:
+		dying = 1
+		dir = -side
+		sprite.flip = dir < 0.0
+		sprite.play("death", true)
+		sprite.rate = 1.0
+		bump = Vector2(side * 0.16 / heavy, -0.09)
+		grounded = false
+	game.fx.ring(middle(), 1.9, Fx.FOAM, 0.9, 13)
 	game.mob_died(self)
+
+
+## Drawing position; while the world stands still the one who was hit trembles.
+func place(alpha: float) -> void:
+	super(alpha)
+	if shake > 0.0 and game.frozen > 0:
+		position.x += (3.5 if game.frozen % 2 == 0 else -3.5)
 
 
 ## The life bar is a thin inked rule that only shows while it matters.
 func _draw() -> void:
-	if bar <= 0 or dead:
+	if bar <= 0 or not alive():
 		return
 	var a := clampf(bar / 20.0, 0.0, 1.0)
-	var wide := 1.5 * Art.CELL
-	var at := Vector2(-wide * 0.5, 0.34 * Art.CELL)
-	draw_rect(Rect2(at - Vector2(3, 3), Vector2(wide + 6, 13)), Color(Art.INK, a))
-	draw_rect(Rect2(at, Vector2(wide * clampf(hp_shown / hp_max, 0, 1), 7)), Color(Art.CREAM, a))
-	draw_rect(Rect2(at, Vector2(wide * clampf(hp / hp_max, 0, 1), 7)), Color(Color("d8506a"), a))
+	var wide := 1.35 * Art.CELL
+	var at := Vector2(-wide * 0.5, 0.30 * Art.CELL)
+	draw_rect(Rect2(at - Vector2(2.5, 2.5), Vector2(wide + 5, 9)), Color(Art.INK, a))
+	draw_rect(Rect2(at, Vector2(wide * clampf(hp_shown / hp_max, 0, 1), 4)), Color(Art.CREAM, a))
+	draw_rect(Rect2(at, Vector2(wide * clampf(hp / hp_max, 0, 1), 4)), Color(Fx.RED, a))
 	if breach > 0.0:
-		draw_rect(Rect2(at + Vector2(0, 11), Vector2(wide * clampf(breach / 100.0, 0, 1), 4)), Color(Art.GOLD, a))
+		draw_rect(Rect2(at + Vector2(0, 8), Vector2(wide * clampf(breach / 100.0, 0, 1), 3)), Color(Fx.HOT, a))
