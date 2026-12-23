@@ -214,7 +214,7 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 		die(side, at, way)
 		return true
 	Sfx.play("crit" if crit else ("hit3" if big else "hit%d" % randi_range(1, 2)), -2.0 if big or crit else -4.0, randf_range(0.94, 1.06))
-	if breach >= breach_at:
+	if breach >= breach_at or sure:                             # whoever is cut through and lives goes down on his knees
 		breach = 0.0
 		broken()
 	elif not armoured():

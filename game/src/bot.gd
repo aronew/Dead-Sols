@@ -3,6 +3,7 @@ extends RefCounted
 ## Plays the room by itself, for recording and for checking that the whole loop works. Run with:  godot --path game -- --bot
 ## --bot=idle stands still, --bot=tour runs through the station and shows every move, --bot=blade shows every swing on the spot.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
+## --bot=duel walks up to one enemy after the other, waits for the blow and answers it with the cut straight through.
 ## It only presses buttons a player could press, and it reads the same warnings.
 
 var game: Node
@@ -20,7 +21,7 @@ func fill(pad: Pad) -> void:
 	t += 1
 	pad.clear()
 	var h: Hero = game.hero
-	if h.state == Hero.S.DEAD or t < 110:          # long enough to read the title
+	if h.state == Hero.S.DEAD or (t < 110 and script_name != "duel"):          # long enough to read the title
 		return
 	press_wait = maxi(press_wait - 1, 0)
 	if script_name == "idle":
@@ -37,7 +38,7 @@ func fill(pad: Pad) -> void:
 		if not m.alive():
 			continue
 		var d := m.danger()
-		if d[0] < 12 and (d[1] as Rect2).grow(0.3).intersects(h.box()) and h.dodge_wait == 0 and h.state != Hero.S.DODGE and _sees(m):
+		if d[0] < (6 if script_name == "duel" else 12) and (d[1] as Rect2).grow(0.3).intersects(h.box()) and h.dodge_wait == 0 and h.state != Hero.S.DODGE and _sees(m):
 			pad.dodge = true
 			pad.x = signf(m.pos.x - h.pos.x)
 			return
@@ -49,6 +50,10 @@ func fill(pad: Pad) -> void:
 	if h.prey() and press_wait == 0 and h.state != Hero.S.CUT:       # somebody is off balance: straight through
 		pad.attack = true
 		press_wait = 16
+		return
+	if script_name == "duel":                                         # waits for the blow, answers it, stands still
+		if foe and absf(foe.pos.x - h.pos.x) > 2.4 and h.state == Hero.S.MOVE:
+			_go_to(pad, h, foe.pos.x)
 		return
 	if h.hp < 45.0 and h.flasks > 0 and h.grounded and (foe == null or foe.pos.distance_to(h.pos) > 5.0):
 		pad.heal = true

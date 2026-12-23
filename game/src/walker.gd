@@ -189,6 +189,8 @@ func broken() -> void:
 	cooldown = 63
 	spent = false
 	go("stagger", "stagger")
+	if sure:                    # the cut has said it all
+		return
 	game.slow(18, 0.30)
 	game.punch(0.035, middle())
 	game.fx.rays(middle(), 1.7, Fx.HOT)
