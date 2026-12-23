@@ -83,15 +83,20 @@ func tick() -> void:
 			squash = Vector2.ONE
 		queue_redraw()
 	breath = breath + 1.0 / 60.0 if breathing else 0.0
-	var now := Vector3(lean, _chest(), 0.0)
+	var full := _lung()
+	var now := Vector3(lean + 0.010 * full * (1.0 if flip else -1.0), 0.015 * full, 0.0)
 	if now.distance_to(_drawn) > 0.0004:
 		_drawn = now
 		queue_redraw()
 
 
-## A slow breath: the feet stay, chest and head rise by a pixel or two.
-func _chest() -> float:
-	return 0.0 if not breathing else 0.0085 * (0.5 - 0.5 * cos(breath * TAU / 2.9))
+## A slow breath, 0 empty to 1 full: in quickly, out slowly, then a short rest. The feet stay; chest and head rise and lean back
+## by a few pixels.
+func _lung() -> float:
+	if not breathing:
+		return 0.0
+	var u := fposmod(breath / 2.8, 1.0)
+	return smoothstep(0.0, 0.38, u) * (1.0 - smoothstep(0.46, 0.92, u))
 
 
 func frame() -> Art.Frame:
