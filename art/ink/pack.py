@@ -5,7 +5,8 @@
 The finished drawings live in art/paintover/<name>/<clip>_<nn>.png. A pose that has none yet is inked straight from the
 rough 3D model, so a new move can be played and tuned before anyone draws it.
 Each frame stores where it sits relative to the character's feet, how many ticks it is held, and anchor points
-(hips, hand, blade tip) so effects can attach to the drawing.
+(hips, hand, blade tip) so effects can attach to the drawing. All of that comes from the last render, and is kept in
+art/paintover/<name>/poses.json: whoever only paints needs neither Blender nor a render.
 """
 import argparse
 import glob
@@ -64,6 +65,26 @@ def one(job):
     return crop, int(x0), int(y0)
 
 
+def poses(who, raw=None):
+    """Every clip of a character: what the last render said about it, or what poses.json remembers."""
+    raw, kept = raw or f"{ROOT}/build/raw/{who}", f"{ROOT}/art/paintover/{who}/poses.json"
+    known = subprocess.run([sys.executable, f"{ROOT}/art/clips.py", who], capture_output=True, text=True, check=True).stdout.split()
+    old = json.load(open(kept)) if os.path.exists(kept) else {}
+    out = {}
+    for c in sorted(known):
+        if os.path.exists(f"{raw}/{c}.json"):
+            d = json.load(open(f"{raw}/{c}.json"))
+            d["anchors"] = [{k: v for k, v in a.items() if k == "dur" or (isinstance(v, list) and len(v) == 2)} for a in d["anchors"]]
+            out[c] = d
+        elif c in old:
+            out[c] = old[c]
+    if out and out != old:
+        os.makedirs(os.path.dirname(kept), exist_ok=True)
+        with open(kept, "w") as f:
+            f.write("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}" for k, v in out.items()) + "\n}\n")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name", help="hero, or the name of an enemy")
@@ -74,8 +95,7 @@ def main():
     a = ap.parse_args()
     os.chdir(ROOT)
     a.raw, a.out, opts = a.raw or f"build/raw/{a.name}", a.out or f"game/art/{a.name}", ROUGH
-    known = subprocess.run([sys.executable, "art/clips.py", a.name], capture_output=True, text=True, check=True).stdout.split()
-    clips = [json.load(open(f"{a.raw}/{c}.json")) for c in sorted(known) if os.path.exists(f"{a.raw}/{c}.json")]
+    clips = list(poses(a.name, a.raw).values())
     if not clips:
         raise SystemExit(f"Nothing in {a.raw} yet. Run: art/render.sh {a.name}")
     jobs, where = [], []

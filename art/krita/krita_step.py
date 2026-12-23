@@ -1,12 +1,12 @@
-"""The hand-drawn step. Turns a rendered clip into a layered Krita animation, and brings your painting back.
+"""The hand-drawn step. Opens a move's finished drawings in Krita as an animation, and brings your painting into the game.
 
   python3 art/krita/krita_step.py open hero idle     writes art/paintover/hero/idle.kra
-  (draw in Krita: the layer PAINT HERE is empty and on top; line, shadow and fill can be redrawn too; save)
-  python3 art/krita/krita_step.py send hero idle     brings back the drawings you changed and repacks the sprites
+  (paint in Krita: the layer PAINT HERE is empty and on top, the drawings of the game are below it; save)
+  python3 art/krita/krita_step.py send hero idle     puts the drawings you changed into the game
 
 The timeline runs at 60 frames a second with every drawing held as long as the game holds it, so playback in Krita
-is the real speed. Drawings you did not touch keep following the Blender render. A drawing you have painted stops
-following it, so finish the pose in Blender before you paint.
+is the real speed. Only drawings you changed are replaced. Paint within the lines of the pose: how far a blade reaches and
+where the feet stand is decided by the 3D model, not by the drawing.
 Krita is found on the PATH, in the usual install places, or through the KRITA variable.
 """
 import glob
@@ -26,7 +26,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path[:0] = [os.path.join(ROOT, "art/ink"), os.path.join(ROOT, "art/krita")]
 import ink  # noqa: E402
 import kra  # noqa: E402
-from pack import OPTS  # noqa: E402
+from pack import ROUGH, poses  # noqa: E402
 
 
 def krita_program():
@@ -37,11 +37,20 @@ def krita_program():
 
 
 def clip_info(who, clip):
-    f = f"{ROOT}/build/raw/{who}/{clip}.json"
-    if not os.path.exists(f):
-        raise SystemExit(f"{who} {clip} has not been rendered yet. Run: art/render.sh {who} {clip}")
-    c = json.load(open(f))
+    c = poses(who).get(clip)
+    if not c:
+        raise SystemExit(f"{who} has no move called {clip}. There are: {', '.join(poses(who)) or 'none yet, run art/render.sh ' + who}")
     return c, [int(a["dur"]) for a in c["anchors"]]
+
+
+def drawing(who, c, i):
+    """One drawing as the game shows it now: the finished one, or the rough model where nobody has drawn yet."""
+    f, raw = f"{ROOT}/art/paintover/{who}/{c['name']}_{i:02d}.png", f"{ROOT}/build/raw/{who}/{c['name']}_{i:02d}.exr"
+    if os.path.exists(f):
+        return cv2.cvtColor(cv2.imread(f, cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)
+    if not os.path.exists(raw):
+        raise SystemExit(f"{who} {c['name']} has a pose without a drawing, and it has not been rendered here. Run: art/render.sh {who} {c['name']}")
+    return (np.clip(ink.ink(ink.read_passes(raw), c["ss"], **ROUGH), 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
 def refit(files, file, c):
@@ -90,48 +99,39 @@ def flatten(who, clip, tag, file):
     return refit(out, file, c)
 
 
-def fresh(who, clip, path):
-    """Writes the untouched layered file, straight from the render."""
-    c, holds = clip_info(who, clip)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    parts = dict(line=[], shadow=[], fill=[])
-    for i in range(c["count"]):
-        _, pieces = ink.ink(ink.read_passes(f"{ROOT}/build/raw/{who}/{clip}_{i:02d}.exr"), c["ss"], layers=True, **OPTS.get(who, {}))
-        for k in parts:
-            parts[k].append((np.clip(pieces[k], 0, 1) * 255 + 0.5).astype(np.uint8))
-    h, w = parts["line"][0].shape[:2]
-    kra.write(path, w, h, [("PAINT HERE", [None] * c["count"])] + list(parts.items()), holds, title=f"{who} {clip}, window " + " ".join(f"{v:.6f}" for v in c["window"]))
-    return c["count"], sum(holds)
-
-
 def do_open(who, clip):
     path = f"{ROOT}/art/paintover/{who}/{clip}.kra"
     if os.path.exists(path) and "--again" not in sys.argv:
-        raise SystemExit(f"{os.path.relpath(path, ROOT)} already exists. Add --again to start over (whatever is painted in it is lost).")
-    n, frames = fresh(who, clip, path)
-    print(f"{os.path.relpath(path, ROOT)}: {n} drawings, {frames} frames at 60 a second")
+        raise SystemExit(f"{os.path.relpath(path, ROOT)} already exists. Add --again to start over from the drawings in the game.")
+    c, holds = clip_info(who, clip)
+    pics = [drawing(who, c, i) for i in range(c["count"])]
+    h, w = pics[0].shape[:2]
+    kra.write(path, w, h, [("PAINT HERE", [None] * len(pics)), ("drawings", pics)], holds,
+              title=f"{who} {clip}, window " + " ".join(f"{v:.6f}" for v in c["window"]))
+    print(f"{os.path.relpath(path, ROOT)}: {len(pics)} drawings, {sum(holds)} frames at 60 a second")
+
+
+def same(a, b):
+    """Two drawings, as seen: what is transparent does not count, and neither does a rounding step."""
+    if a.shape != b.shape:
+        return False
+    pa, pb = (x[..., :3].astype(np.float32) * x[..., 3:] / 255 for x in (a, b))
+    return max(np.abs(pa - pb).max(), np.abs(a[..., 3].astype(int) - b[..., 3]).max()) <= 3
 
 
 def do_send(who, clip):
-    path, tmp = f"{ROOT}/art/paintover/{who}/{clip}.kra", f"{ROOT}/build/krita/{who}/{clip}"
+    path = f"{ROOT}/art/paintover/{who}/{clip}.kra"
     if not os.path.exists(path):
         raise SystemExit(f"{os.path.relpath(path, ROOT)} is not there. Start with: python3 art/krita/krita_step.py open {who} {clip}")
-    raw = f"{ROOT}/build/raw/{who}/{clip}.json"
-    if not os.path.exists(f"{tmp}/before_00.png") or os.path.getmtime(f"{tmp}/before_00.png") < os.path.getmtime(raw):
-        fresh(who, clip, f"{tmp}/untouched.kra")            # what the file looked like before anyone drew on it
-        flatten(who, clip, "before", f"{tmp}/untouched.kra")
+    c, _ = clip_info(who, clip)
     changed = []
     for i, f in enumerate(flatten(who, clip, "after", path)):
-        a, b = (cv2.imread(x, cv2.IMREAD_UNCHANGED) for x in (f.replace("after_", "before_"), f))
-        dst = f"{ROOT}/art/paintover/{who}/{clip}_{i:02d}.png"
-        if a.shape != b.shape or np.abs(a.astype(int) - b)[(a[..., 3] > 0) | (b[..., 3] > 0)].max(initial=0) > 2:
-            if not os.path.exists(dst) or open(dst, "rb").read() != open(f, "rb").read():
-                shutil.copyfile(f, dst)
+        if not same(cv2.cvtColor(cv2.imread(f, cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA), drawing(who, c, i)):
+            shutil.copyfile(f, f"{ROOT}/art/paintover/{who}/{clip}_{i:02d}.png")
             changed.append(i)
-        elif os.path.exists(dst):
-            os.remove(dst)
-    print("painted drawings:", changed or "none")
-    subprocess.run([sys.executable, "art/ink/pack.py", who], cwd=ROOT, check=True)
+    print("drawings that changed:", ", ".join(map(str, changed)) or "none")
+    if changed:
+        subprocess.run([sys.executable, "art/ink/pack.py", who], cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

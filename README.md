@@ -1,10 +1,10 @@
 # Dead Sols
 
-A 2D action roguevania that should play like Dead Cells and look as clean as Nine Sols. World, characters and art are original. The title is a working title.
+A 2D action roguevania that should play like Dead Cells and look like a crisp anime film: one thin ink line, flat colour, hard shadows. World, characters and art are original. The title is a working title.
 
-![Noon turning to dusk at the great dial](web/cover.jpg)
+![The hero cuts down an enemy at a rainy station](web/cover.jpg)
 
-This is the first room: one hero, two kinds of enemy, and a great dial that repaints the whole room from noon to dusk, night and dawn. Each turn of the dial brings the enemies back stronger.
+This is the first playable place, a station in the rain where every clock has stopped. One hero, six kinds of enemy, and a big clock that turns the whole place from rain to night, morning and noon. Every hour the enemies come back stronger.
 
 - **[docs/path.md](docs/path.md)**: how the game gets made, and in what order
 - **[docs/look.md](docs/look.md)**: the rules that keep the art looking like one hand drew it
@@ -18,36 +18,53 @@ Install [Godot 4.7](https://godotengine.org), open `game/project.godot` and pres
 | Run | A D or arrows | Left stick |
 | Jump, twice | Space or Z | A |
 | Strike (hold to keep swinging) | J, X or left mouse | X |
-| Dodge through a blow | K, Shift, C or right mouse | B |
+| Roll through a blow | K, Shift, C or right mouse | B |
+| Long leap | Roll, then jump | B, then A |
+| Cut straight through | Roll at the last moment, then strike | B, then X |
 | Slam, in the air | S + J | Down + X |
 | Drink | F or Q | LB |
-| Turn the dial | E | Y |
-| Restart, sound on or off | R, M | |
+| Set the clock forward | E | Y |
+| Restart | R | Back |
+| Sound, flash frames | M, N | |
 
-Dodge at the last moment and time slows down, and your next hit does double damage.
+Roll at the last moment and time slows down. Strike while the enemy is marked, and the hero cuts straight through it.
 
 ## Change something
 
-The art tools need [Blender 5.3](https://www.blender.org) or newer, [Krita 5](https://krita.org) and Python 3 with `python3 -m pip install numpy opencv-python OpenEXR`. The `.sh` scripts need a Unix shell; on Windows, use Git Bash. They look for Blender in the usual places on Linux, Mac and Windows, but have only been run on Linux so far.
-
 | To change | Do this |
 |---|---|
-| How the hero moves | The numbers at the top of `game/src/hero.gd`, then run the feel test |
-| A pose, a swing, a costume | `art/source/hero.blend` in Blender. Then `art/render.sh hero` and `python3 art/ink/pack.py hero` |
+| How the hero moves and hits | The numbers at the top of `game/src/hero.gd`, then run the feel test |
+| Which enemies stand where | `enemies` in `game/rooms/station_01.json` |
+| How an enemy fights | Its own small file in `game/src`, for example `riot.gd` |
+| The station itself | Open `art/source/station.blend`, add or change models, then `bash art/place.sh station` |
+| The colours of an hour | `game/art/station/palette.json`, then `python3 art/hours.py station` |
 | A drawing, by hand | `python3 art/krita/krita_step.py open hero idle`, paint in Krita, save, then the same with `send` |
-| What stands in the room | Add your own models to `art/source/noon_grave_near.blend` (or `far`, `mid`, `play`, `front`). Then `LAYERS=near art/paint.sh noon_grave` |
-| The shape of the room | The `grid` in `game/rooms/noon_grave_01.json`. Then `art/paint.sh noon_grave` builds the stone to fit |
-| The colours of an hour | `game/art/hours.json`. Nothing to render |
+| A pose or a whole move | See [docs/path.md](docs/path.md#a-new-move) |
+| A sound | `python3 tools/make_sounds.py hit1` |
 
-Any model with an ordinary Blender material is drawn in the game's style: flat colour, shadow tone and ink lines are made for you. Every Blender file explains itself in its Scripting tab. `DRAFT=1` in front of `art/paint.sh` gives a quick, rough version.
+**Your own models** go into the collection MINE of `station.blend`. Give them ordinary Blender materials with a Base Color: the game draws their shadows and ink lines by itself. The file explains itself in its Scripting tab. The room's floors and walls are the `grid` in `station_01.json`; the models only show them.
 
-Krita can open a clip once it has been rendered on your computer: `art/render.sh hero idle`.
+The art tools need [Blender 5.3](https://www.blender.org) or newer, [Krita 5](https://krita.org) for painting, and Python 3 with these packages:
 
 ```bash
-godot --headless --path game res://tests/feel.tscn
+python3 -m pip install numpy opencv-python OpenEXR shapely mapbox-earcut scipy soundfile
 ```
 
-That is the feel test: 28 measurements of speed, jump height, dodge timing and damage. It fails if a change drifts away from the tuning. If you change the feel on purpose, change the target in `game/tests/feel.gd` as well.
+The `.sh` scripts need a Unix shell; on Windows, use Git Bash. They look for Blender in the usual places on Linux, Mac and Windows, but have only been run on Linux so far.
+
+## Test
+
+```bash
+godot --headless --path game --fixed-fps 60 res://tests/feel.tscn
+```
+
+The feel test measures speed, jumps, dodges, swings and every enemy's timing, and fails if a change drifts away from the tuning. If you change the feel on purpose, change the target in `game/tests/feel.gd` as well.
+
+```bash
+godot --path game -- --bot
+```
+
+A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings. `--hour=3` starts at a later hour.
 
 ## Build for the browser
 
@@ -55,7 +72,7 @@ That is the feel test: 28 measurements of speed, jump height, dodge timing and d
 web/build.sh
 ```
 
-The result is `game/export/page`, a folder any web host can serve. Windows and Linux builds are set up in Godot under Project, Export. The Linux build has been run; the Windows build has been made but never started.
+The result is `game/export/page`, a folder any web host can serve. Windows and Linux builds are set up in Godot under Project, Export; the Windows build has never been started.
 
 ## Folders
 
@@ -63,10 +80,12 @@ The result is `game/export/page`, a folder any web host can serve. Windows and L
 |---|---|
 | `game/` | The Godot project: code, rooms, finished art and sound |
 | `art/source/` | Blender files to open and edit |
-| `art/blender/` | The scripts that first built those files, and that build the rooms |
-| `art/ink/` | Turns the renders into flat colour and ink lines, and packs them for the game |
-| `art/krita/`, `art/paintover/` | The hand-drawn step, and what has been painted so far |
+| `art/blender/` | The scripts that first built those files, and that render and export them |
+| `art/ink/` | Cuts the shadows and finds the lines of a place; packs the drawings of a character |
+| `art/redraw/` | Lays rough poses out for drawing, and puts the finished drawings back on the animation |
+| `art/paintover/` | Every finished drawing, one picture per pose |
+| `art/krita/` | Opens those drawings in Krita and brings them back |
 | `tools/` | The script that makes every sound and the music |
 | `web/` | The browser page |
 
-Godot and the two fonts (Marcellus SC, Josefin Sans) keep their own licences, in `web/` and `game/fonts/`.
+Godot and the font Saira Condensed keep their own licences, in `web/` and `game/fonts/`.
