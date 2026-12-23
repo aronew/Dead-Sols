@@ -17,6 +17,10 @@ from mathutils.geometry import tessellate_polygon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# The wall between two rooms (gate.py) in cells, measured from the joint and the floor of the door: half as wide as its front, where
+# its back stands, how high the door is, and how far it reaches down and up
+GATE = dict(half=2.25, back=1.3, high=4.0, low=-40.0, top=46.0)
+
 
 def area2(p):
     return sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1] for i in range(len(p))) / 2
@@ -155,6 +159,17 @@ class Part:
             self.face(rings[0][::-1], cap or mat)
             self.face(rings[-1], cap or mat)
 
+    def lathe(self, x, y, profile, mat, n=20, caps=True, sides=None):
+        """Turned around an upright axis, for lanterns, tanks and pots. profile: (radius, height) from the bottom up.
+        sides: a material for each band."""
+        rings = [self.pts([(x + r * math.cos(a), y + r * math.sin(a), z) for a in (math.tau * (j + 0.5) / n for j in range(n))]) for r, z in profile]
+        for i, (A, B) in enumerate(zip(rings, rings[1:])):
+            for j in range(n):
+                self.face((A[j], A[(j + 1) % n], B[(j + 1) % n], B[j]), sides[i] if sides else mat, True)
+        if caps:
+            self.face(rings[0][::-1], sides[0] if sides else mat)
+            self.face(rings[-1], sides[-1] if sides else mat)
+
     def wire(self, pts, w=0.6):
         """An ink line that belongs to no face. w is its weight; 1 is a full outline."""
         i = self.pts(pts)
@@ -292,9 +307,13 @@ class Part:
 
 
 class Place:
-    def __init__(self, name, seed=1):
-        self.name, self.rng = name, random.Random(seed)
-        self.palette = json.load(open(f"{ROOT}/game/art/{name}/palette.json"))
+    """palette: the area this place belongs to, for example "station". All places of an area share its colours."""
+
+    def __init__(self, name, seed=1, palette=None):
+        self.name, self.rng, self.area = name, random.Random(seed), palette or name
+        self.palette = json.load(open(f"{ROOT}/game/art/{self.area}/palette.json"))
+        os.makedirs(f"{ROOT}/game/art/{name}", exist_ok=True)
+        self.says = {"palette": self.area, "roofs": []}      # what else the game has to know about it
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.file = f"{ROOT}/art/source/{name}.blend"
         kept = []
@@ -315,7 +334,7 @@ class Place:
         if key not in self.mats:
             row = self.palette["colours"].get(key)
             if row is None:
-                raise SystemExit(f"No colour called '{key}' in game/art/{self.name}/palette.json")
+                raise SystemExit(f"No colour called '{key}' in game/art/{self.area}/palette.json")
             m = bpy.data.materials.get(key) or bpy.data.materials.new(key)
             m.use_fake_user = True
             h = row[0].lstrip("#")
@@ -323,11 +342,45 @@ class Place:
             self.mats[key] = m
         return self.mats[key]
 
-    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0):
+    def wide(self, cells):
+        """How wide the room is. With it, art/place.sh also makes the same place the other way round: <name>_flip."""
+        self.says["wide"] = cells
+
+    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None):
         """fog: 0 to 1, how far it sinks into the sky colour. line: weight of its outlines. sun=0: indoors, lit from above.
         cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it.
-        floor=2: you can jump up through it, so all of it is drawn behind the hero."""
-        return Part(self, name, fog=fog, line=line, sun=sun, cast=cast, floor=floor)
+        floor=2: you can jump up through it, so all of it is drawn behind the hero.
+        draw=0: nobody sees it, only its shadow.
+        reads=1: one sign with writing. It stays readable when the place is turned the other way round.
+        when=1: not there when it is turned round. when=2: only there then.
+        turn=(x, depth, height, speed): it goes round that point like a wheel seen from the front, speed in degrees a second."""
+        how = dict(fog=fog, line=line, sun=sun, cast=cast, floor=floor, draw=draw, reads=reads, when=when)
+        if turn:
+            how.update(turn=[float(q) for q in turn], cast=0, sun=0)
+        return Part(self, name, **how)
+
+    def doors(self, left, x, right):
+        """The doors to the next rooms: heights of their floors, and where the right one is. The game puts a thick wall there; here it
+        only throws its shadow into the room. Keep 3.5 cells of floor at every door free, nothing nearer to the viewer than 1.5
+        within 2.3 cells of it, and go on building for some 6 cells beyond it."""
+        g = GATE
+        for name, at, z, when in (("shadow of the next room", x, right, 1), ("shadow of the next room, turned round", 0, left, 2)):
+            if z is not None:
+                with self.part(name, draw=0, when=when) as p:
+                    p.box(at - g["half"], at + g["half"], -1.6, g["back"], z + g["high"], z + g["top"], "wall")
+                    p.box(at - 3.4, at + 3.4, g["back"], 3.6, z, z + g["top"], "wall")
+
+    def dry(self, x0, x1, height, deep0, deep1):
+        """A roof the rain knows of: from x0 to x1, how high, and how deep into the picture it covers."""
+        self.says["roofs"].append([x0, x1, height, deep0, deep1])
+
+    def mirror(self, x0, x1, z0, z1, deep=4.4, px=20):
+        """What the wet floors reflect: this part of the wall behind them, which stands at the depth deep."""
+        self.says["mirror"] = [x0, x1, z0, z1, px, deep]
+
+    def clock(self, x, deep, height, r):
+        """A clock face. The game draws its hands."""
+        self.says["clock"] = [x, deep, height, r]
 
     def _finish(self, p):
         me = bpy.data.meshes.new(p.name)
@@ -353,6 +406,7 @@ class Place:
         for key in self.palette["colours"]:
             self.material(key)
         scene = bpy.context.scene
+        scene["place"] = json.dumps(self.says)
         cam = bpy.data.objects.new("GAME CAMERA", bpy.data.cameras.new("GAME CAMERA"))      # what the player sees
         cam.data.sensor_fit, cam.data.angle = "VERTICAL", 2 * math.atan(6.5 / 16)
         cam.location, cam.rotation_euler = (11.6, -16, 4.4), (math.pi / 2, 0, 0)
@@ -383,6 +437,10 @@ Custom properties of an object (Object Properties, Custom Properties). All are o
   sun    0: indoors, no sun shadows on it
   cast   0: throws no shadow
   floor  1: its top is walked on, so feet are drawn over it. 2: you can jump up through it
+  draw   0: nobody sees it, only its shadow
+  reads  1: a sign with writing, which stays readable when the place is turned the other way round
+  when   1: not there when the place is turned round. 2: only there then
+  turn   four numbers, x, depth, height, speed: it goes round that point like a wheel, speed in degrees a second
 
 What the hero can stand on is not decided here but in the grid of game/rooms/{name}_01.json.
 

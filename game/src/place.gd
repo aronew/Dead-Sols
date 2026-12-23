@@ -12,6 +12,7 @@ var hands: ShaderMaterial               ## of its clock, if it has one
 var clock_box := [0.0, 0.0, 0.0, 1.0]   ## the clock: its x, how far behind the hero, height, radius
 var steps := PackedVector4Array()       ## rings on the wet floor
 var step_next := 0
+var wheels: Array = []                  ## parts that turn: [node, radians a second]
 var strip := Vector2(-9, 9)             ## the part of the picture that is its own, 0 left to 1 right
 
 
@@ -20,7 +21,7 @@ func open(what: String) -> void:
 	var file := FileAccess.get_file_as_bytes(dir + "place.bin")
 	var n := file.decode_u32(4)
 	var head: Dictionary = JSON.parse_string(file.slice(12, 12 + n).get_string_from_utf8())
-	var pal: Dictionary = Art.read_json("res://art/%s/palette.json" % head.get("palette", what))
+	var pal: Dictionary = Art.read_json("res://art/%s/palette.json" % head.palette)
 	hours = pal.hours
 	var raw := file.slice(12 + n).decompress(file.decode_u32(8), FileAccess.COMPRESSION_DEFLATE)
 	var part := {}
@@ -36,11 +37,19 @@ func open(what: String) -> void:
 		wet.set_shader_parameter("mirror", Art.picture(dir + "mirror.png"))
 		var mb: Array = head.mirror
 		wet.set_shader_parameter("mirror_box", Vector4(mb[0], mb[1], mb[2], mb[3]))
+		wet.set_shader_parameter("back", -float(mb[5]))
 		_fill(part, "wet", wet)
 	_ink(part, "back", 0)
 	_ink(part, "front", 20)
-	roofs = head.get("roofs", pal.get("roofs", []))
-	var clock: Variant = head.get("clock", pal.get("clock"))
+	for t: Array in head.get("turns", []):
+		var hub := Node3D.new()
+		hub.position = Vector3(t[0], t[2], -t[1])
+		add_child(hub)
+		_fill(part, "wheel%d" % wheels.size(), _look("place.gdshader"), hub)
+		_ink(part, "wheel%d_ink" % wheels.size(), 0, hub)
+		wheels.append([hub, -deg_to_rad(t[3])])
+	roofs = head.roofs
+	var clock: Variant = head.get("clock")
 	if clock:
 		clock_box = clock
 		hands = _look("hands.gdshader")
@@ -81,17 +90,17 @@ func _look(file: String) -> ShaderMaterial:
 	return m
 
 
-func _fill(part: Dictionary, kind: String, m: ShaderMaterial) -> void:
+func _fill(part: Dictionary, kind: String, m: ShaderMaterial, hub: Node3D = self) -> void:
 	if not part.has(kind + "_pos"):
 		return
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = (part[kind + "_pos"] as PackedByteArray).to_vector3_array()
 	a[Mesh.ARRAY_TEX_UV] = (part[kind + "_uv"] as PackedByteArray).to_vector2_array()
-	_mesh(a, 0, m)
+	_mesh(a, 0, m, hub)
 
 
-func _ink(part: Dictionary, kind: String, order: int) -> void:
+func _ink(part: Dictionary, kind: String, order: int, hub: Node3D = self) -> void:
 	if not part.has(kind + "_pos"):
 		return
 	var a := []
@@ -112,10 +121,10 @@ func _ink(part: Dictionary, kind: String, order: int) -> void:
 	var rgba := Mesh.ARRAY_CUSTOM_RGBA_FLOAT
 	var m := _look("line.gdshader")
 	m.render_priority = order
-	_mesh(a, (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT), m)
+	_mesh(a, (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT), m, hub)
 
 
-func _mesh(a: Array, format: int, m: ShaderMaterial) -> void:
+func _mesh(a: Array, format: int, m: ShaderMaterial, hub: Node3D) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, format)
 	mesh.surface_set_material(0, m)
@@ -123,7 +132,7 @@ func _mesh(a: Array, format: int, m: ShaderMaterial) -> void:
 	node.mesh = mesh
 	node.extra_cull_margin = 16384.0
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	hub.add_child(node)
 
 
 ## One row for every colour of the place: in the light, in shadow, underside, ink. An hour may override any of them.
@@ -195,6 +204,8 @@ func ring(x: float, deep: float, height: float) -> void:
 func look(delta: float, clock: float, damp: float) -> void:
 	for i in steps.size():
 		steps[i].w += delta
+	for w: Array in wheels:
+		w[0].rotation.z = fposmod(clock * w[1], TAU)
 	wet.set_shader_parameter("clock", clock)
 	wet.set_shader_parameter("steps", steps)
 	wet.set_shader_parameter("wet", damp)

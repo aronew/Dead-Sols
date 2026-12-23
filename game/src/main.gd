@@ -83,6 +83,7 @@ func _ready() -> void:
 	_read_args()
 	for n in run.places():
 		scenery.prepare(n)
+	scenery.prepare_common()
 	stage.transparent_bg = true
 	stage.disable_3d = true
 	stage.size_2d_override_stretch = true

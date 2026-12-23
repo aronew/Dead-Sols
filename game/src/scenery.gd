@@ -10,6 +10,7 @@ const ZERO := 17.0                  ## the row of the level that is height 0 in 
 ## The sheets of rain: how far behind the hero, drawing order, cells between strokes, their length, their width in pixels, how strong
 const RAIN := [[34.0, 1, 2.1, 2.5, 1.0, 0.40], [11.0, 2, 1.7, 2.1, 1.1, 0.50], [-0.9, 14, 2.3, 1.7, 1.3, 0.62], [-6.5, 24, 2.6, 1.5, 1.7, 0.70]]
 const ROOFS := 8
+const CITY := 350.0                 ## the far city repeats after so many cells
 
 var camera := Camera3D.new()
 var level: Level
@@ -187,6 +188,8 @@ func look(at: Vector2, view: Vector2, delta: float, k := 1.0) -> void:
 		here.append(p)
 		for q: Array in p.roofs:
 			roofs.append([q[0] + p.position.x, q[1] + p.position.x, q[2] + p.position.y, q[3], q[4], strip])
+	here.append_array(_walls(roofs))
+	here.append_array(_far_away())
 	for p in seen:
 		p.visible = here.has(p)
 	var before := seen
@@ -207,6 +210,52 @@ func look(at: Vector2, view: Vector2, delta: float, k := 1.0) -> void:
 		rain[i].set_shader_parameter("amount", falls * RAIN[i][5])
 	if falls > 0.01:
 		_roofs(roofs, view)
+
+
+## Opens everything that no room has to ask for.
+func prepare_common() -> void:
+	for n: Array in [["gate", "gate 0"], ["gate", "gate 1"], ["city", "city 0"], ["city", "city 1"], ["clouds", "clouds"]]:
+		prepare(n[0], n[1])
+
+
+## The walls between the rooms: those that can be in the picture.
+func _walls(roofs: Array) -> Array[Place]:
+	var out: Array[Place] = []
+	for i in range(1, level.rooms.size()):
+		var r := level.rooms[i]
+		if absf(r.at.x - camera.position.x) < 24.0 and stock.has("gate 0"):
+			var p: Place = stock["gate %d" % (i % 2)]
+			p.position = Vector3(r.at.x, ZERO - r.at.y - r.left, 0)
+			roofs.push_front([r.at.x - 2.3, r.at.x + 2.3, p.position.y + 4.0, -1.55, 1.6, Vector2(-9, 9)])
+			out.append(p)
+	return out
+
+
+## Towers, clouds, the moon. The city stands still while the hero climbs, so height can be felt; along the next room it follows.
+func _far_away() -> Array[Place]:
+	var out: Array[Place] = []
+	if not stock.has("city 0"):
+		return out
+	var x := camera.position.x
+	var i := level.room_at(x)
+	var r := level.rooms[i]
+	var lift := lerpf(_foot(i - 1), _foot(i), smoothstep(0.0, 1.0, (x - r.at.x) / r.w))
+	for n in range(floori((x - 40.0) / CITY), floori((x + 280.0) / CITY) + 1):
+		var p: Place = stock["city %d" % posmod(n, 2)]
+		p.position = Vector3(n * CITY, lift, 0)
+		out.append(p)
+	var c: Place = stock["clouds"]
+	c.position = Vector3(maxf(x - 60.0, 0.0), lift, 0)
+	out.append(c)
+	return out
+
+
+## How much higher than the first room a room begins.
+func _foot(i: int) -> float:
+	if i <= 0:
+		return 0.0
+	var r := level.rooms[i]
+	return ZERO - r.at.y - r.left - 6.0
 
 
 ## Where in the picture a joint is, 0 left to 1 right.

@@ -1,6 +1,7 @@
 """Turns the shapes of a place into what the game draws: flat colour, hard sun shadows, thin ink.
 
-  python3 art/ink/place.py station     reads build/raw/station/place.npz, writes place.bin and mirror.png in game/art/station
+  python3 art/ink/place.py station          reads build/raw/station/place.npz, writes place.bin and, for wet floors, mirror.png in game/art/station
+  python3 art/ink/place.py yard --flip      the same place the other way round, in game/art/yard_flip, with shadows of its own
 
 Shadows are cut as exact shapes, not pixels: every sunlit surface is seen from the sun, whatever stands in the way is
 subtracted from it, and both halves become polygons. They stay razor sharp at any size of screen.
@@ -29,7 +30,6 @@ LAMP /= np.linalg.norm(LAMP)
 EPS = 0.03                                          # things closer to a surface than this are painted on it
 REACH = 16.0                                        # longest shadow, in cells
 TINY = 0.0004
-MIRROR = (-6.0, 78.0, -1.0, 15.0, 20)               # what a wet floor reflects: x from, to, z from, to, pixels per cell
 CREASE = np.cos(np.radians(28))
 
 U = np.cross(SUN, (0, 0, 1.0)); U /= np.linalg.norm(U)
@@ -154,6 +154,7 @@ def surface(k):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
+    ap.add_argument("--flip", action="store_true")
     ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4))
     a = ap.parse_args()
     os.chdir(ROOT)
@@ -161,12 +162,22 @@ def main():
     info = json.loads(str(z["info"]))
     V, L, S, mat, smooth, owner = z["V"].astype(np.float64), z["L"], z["start"], z["mat"], z["smooth"], z["owner"]
     obs, names = info["objects"], info["materials"]
-    pal = json.load(open(f"game/art/{a.name}/palette.json"))
+    says = info["says"]
+    into = a.name + ("_flip" if a.flip else "")
+    if a.flip:
+        if "wide" not in says:
+            return
+        os.makedirs(f"game/art/{into}", exist_ok=True)
+        V = turn_round(V, owner, L, S, obs, says)
+    pal = json.load(open(f"game/art/{says['palette']}/palette.json"))
     rows = list(pal["colours"]) + list(info["extra"])
     painted = set(pal.get("painted_on", []))           # stains, stripes: patches without an outline
     unlit = set(pal.get("lights", []))
 
     loops = [V[L[S[i]:S[i + 1]]] for i in range(len(mat))]
+    if a.flip:                                         # seen in a mirror, a shape runs the other way round
+        loops = [p if obs[o]["reads"] else p[::-1] for p, o in zip(loops, owner)]
+    here = [ob["when"] != (1 if a.flip else 2) for ob in obs]
     N = np.zeros((len(loops), 3))
     for i, p in enumerate(loops):
         q = np.roll(p, -1, 0)
@@ -193,10 +204,12 @@ def main():
             g = g.buffer(0)
         if g.is_empty:
             continue
+        if not obs[owner[i]]["draw"] or not here[owner[i]]:
+            continue
         light = names[mat[i]] in unlit
-        surfaces.append(dict(n=n, d=d, B=B, poly=g, ob=dict(obs[owner[i]], sun=0 if light else obs[owner[i]]["sun"]), smooth=bool(smooth[i]),
+        surfaces.append(dict(n=n, d=d, B=B, poly=g, ob=dict(obs[owner[i]], sun=0 if light else obs[owner[i]]["sun"]), smooth=bool(smooth[i]), owner=int(owner[i]),
                              mat=rows.index(names[mat[i]]), light=light))
-    cast = [i for i in np.nonzero(good)[0] if obs[owner[i]]["cast"] and obs[owner[i]]["sun"] and N[i] @ SUN < -0.01 and names[mat[i]] not in painted]
+    cast = [i for i in np.nonzero(good)[0] if here[owner[i]] and obs[owner[i]]["cast"] and obs[owner[i]]["sun"] and N[i] @ SUN < -0.01 and names[mat[i]] not in painted]
     casters = [loops[i] for i in cast]
     shapes = np.array([Polygon(p @ VIEW2) for p in casters], dtype=object) if casters else []
     D.update(surfaces=surfaces, casters=casters, tree=STRtree(shapes) if casters else None,
@@ -214,20 +227,27 @@ def main():
     wet = {rows.index(k) for k in pal.get("wet", [])}
     sky = {rows.index(k) for k, c in pal["colours"].items() if len(c[0]) == 9}           # see-through at some hours: clouds, the moon
     fills = {"solid": ([], []), "wet": ([], []), "sky": ([], [])}
+    turns = [o for o, ob in enumerate(obs) if ob["turn"] and here[o]]                    # what goes round like a wheel is kept apart
+    hub = {o: np.array((obs[o]["turn"][0], obs[o]["turn"][1], obs[o]["turn"][2])) for o in turns}
+    wheel = {o: f"wheel{i}" for i, o in enumerate(turns)}
+    fills.update({k: ([], []) for k in wheel.values()})
     for r, parts in zip(surfaces, res):
         for tone, pts, tri, near in parts:
             t = 0 if r["light"] else tone
-            P, A = fills["sky" if r["mat"] in sky else "wet" if r["mat"] in wet and r["n"][2] > 0.99 else "solid"]
+            o = r["owner"]
+            if o in hub:
+                pts = pts - hub[o]
+            P, A = fills[wheel[o] if o in hub else "sky" if r["mat"] in sky else "wet" if r["mat"] in wet and r["n"][2] > 0.99 else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
             A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near)), (tri.size, 1)))
     # ---- lines. Those in front of the hero are kept apart, they are drawn after the characters.
     E, EF, EW, EO = z["E"], z["EF"], z["EW"], z["EO"]
     first = {o: rows.index(names[mat[np.nonzero(owner == o)[0][0]]]) for o in np.unique(owner)}
-    lines = {"back": [], "front": []}
+    lines = {"back": [], "front": [], **{k + "_ink": [] for k in wheel.values()}}
     for (va, vb), (f, g), w, o in zip(E, EF, EW, EO):
         ob = obs[o]
         p, q = V[va], V[vb]
-        if np.linalg.norm(p - q) < 1e-5 or ob["line"] <= 0:
+        if np.linalg.norm(p - q) < 1e-5 or ob["line"] <= 0 or not ob["draw"] or not here[o]:
             continue
         if f < 0:                                        # an edge without a face
             kind, n1, n2, weight = 2, (0, 0, 0), (0, 0, 0), w
@@ -249,6 +269,9 @@ def main():
                     continue
                 kind = 1
         bits = [(p, q)]
+        if o in hub:
+            lines[wheel[o] + "_ink"].append((*(p - hub[o]), *(q - hub[o]), *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"]))
+            continue
         if ob["floor"] != 1 and p[1] * q[1] < -1e-6:     # crosses the plane the hero runs in
             c = p + (q - p) * (p[1] / (p[1] - q[1]))
             bits = [(p, c), (c, q)]
@@ -258,7 +281,7 @@ def main():
             lines[side].append((*a0, *b0, *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"] + near))
     # materials that are not in the palette: their colours at every hour
     extra = {k: [c] + [at_hour(k, c, h["grade"]) for h in pal["hours"][1:]] for k, c in info["extra"].items()}
-    head, body = dict(rows=rows, extra=extra, mirror=MIRROR, parts=[]), []
+    head, body = dict(rows=rows, extra=extra, parts=[], turns=[obs[o]["turn"] for o in turns], **says), []
 
     def put(name, arr):
         b = arr.astype("<f4").tobytes()
@@ -284,19 +307,65 @@ def main():
             put(f"{layer}_c2", np.c_[np.repeat(n2, 4, 0), np.repeat(kind, 4)])
     raw = b"".join(body)
     h = json.dumps(head).encode()
-    out = f"game/art/{a.name}/place.bin"
+    out = f"game/art/{into}/place.bin"
     packed = zlib.compress(raw, 9)
     with open(out + ".new", "wb") as f:
         f.write(b"PLC1" + np.uint32([len(h), len(raw)]).tobytes() + h + packed)
     os.replace(out + ".new", out)
-    mirror(f"game/art/{a.name}/mirror.png", fills["solid"])
+    if fills["wet"][0]:
+        mirror(f"game/art/{into}/mirror.png", fills["solid"], says["mirror"], far_city(says["palette"]))
     print(f"{out}: {nt} triangles, {nl} lines, {os.path.getsize(out) / 1e6:.2f} MB")
 
 
-def mirror(path, fill):
+def turn_round(V, owner, L, S, obs, says):
+    """The place the other way round: what was on the left is on the right. Signs with writing only change their place."""
+    wide = says["wide"]
+    V = V.copy()
+    at = {}
+    for i, o in enumerate(owner):
+        at.setdefault(int(o), []).append(L[S[i]:S[i + 1]])
+    done = np.zeros(len(V), bool)
+    for o, faces in at.items():
+        if obs[o]["reads"]:
+            k = np.unique(np.concatenate(faces))
+            x = V[k, 0]
+            V[k, 0] = x + wide - (x.min() + x.max())
+            done[k] = True
+    V[~done, 0] = wide - V[~done, 0]
+    for ob in obs:
+        if ob["turn"]:
+            ob["turn"] = [wide - ob["turn"][0], *ob["turn"][1:3], -ob["turn"][3]]
+    says["roofs"] = [[wide - r[1], wide - r[0], *r[2:]] for r in says["roofs"]]
+    if "mirror" in says:
+        m = says["mirror"]
+        says["mirror"] = [wide - m[1], wide - m[0], *m[2:]]
+    if "clock" in says:
+        says["clock"][0] = wide - says["clock"][0]
+    return V
+
+
+def far_city(area):
+    """The triangles of the finished city, if it has the same colours."""
+    f = "game/art/city/place.bin"
+    if not os.path.exists(f):
+        return None
+    b = open(f, "rb").read()
+    n = int.from_bytes(b[4:8], "little")
+    head = json.loads(b[12:12 + n])
+    if head["palette"] != area:
+        return None
+    raw = zlib.decompress(b[12 + n:])
+    part = {k: np.frombuffer(raw[a:a + m], "<f4") for k, a, m in head["parts"]}
+    pos = part["solid_pos"].reshape(-1, 3, 3)
+    return np.stack([pos[..., 0], -pos[..., 2], pos[..., 1]], -1), part["solid_uv"].reshape(-1, 2)[::3]
+
+
+def mirror(path, fill, box_, behind):
     """The view straight at the wall behind the platform. Red is the row of the palette, green the tone, blue the fog."""
-    x0, x1, z0, z1, k = MIRROR
+    x0, x1, z0, z1, k, _ = box_
     pos, uv = np.concatenate(fill[0]).reshape(-1, 3, 3), np.concatenate(fill[1])[::3]
+    if behind:                                           # the far city stands behind every room
+        pos, uv = np.concatenate([pos, behind[0]]), np.concatenate([uv, behind[1]])
     keep = (pos[:, :, 1].min(1) > 1.0) & (np.ptp(pos[:, :, 0], 1) > 1e-4) & (np.ptp(pos[:, :, 2], 1) > 1e-4)
     pos, uv = pos[keep], uv[keep]
     img = np.full((round((z1 - z0) * k), round((x1 - x0) * k), 3), 255, np.uint8)            # 255: open sky

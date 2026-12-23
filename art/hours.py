@@ -6,7 +6,7 @@ Reads game/art/<place>/palette.json. "colours" are the rows of the first hour, p
 says how it differs under "grade", and gets its own "colours" from this script:
 
   light, shade   what the sun and the shadows do to a colour: [tint, how strongly, brighter or darker, more or less colourful]
-  far            the same for the rows that stand far away (tower_*), which lean on the sky
+  far            the same for the rows that stand far away (tower_*, hill_*), which lean on the sky
   lamps          for the rows in "lights": things that shine by themselves. [colour, how strongly, brighter, colourful]
   ink            the colour of the lines close by
   own            rows painted by hand for this hour: they win
@@ -50,7 +50,7 @@ def at_hour(name, row, g, lamps=()):
         return list(row)
     if name in lamps:
         return [grade(c, g["lamps"]) for c in row]
-    if name.startswith("tower"):
+    if name.startswith(("tower", "hill", "mist")):
         return [grade(c, g["far"]) for c in row]
     return [grade(row[0], g["light"])] + [grade(c, g["shade"]) for c in row[1:3]] + ([grade(row[3], g["ink"])] if len(row) > 3 else [])
 

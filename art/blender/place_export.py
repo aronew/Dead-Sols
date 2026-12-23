@@ -27,7 +27,7 @@ def _base(m):
     return m.diffuse_color[:3] if m else (0.6, 0.6, 0.6)
 
 
-def write(name, path, known):
+def write(name, path, says, known):
     dg = bpy.context.evaluated_depsgraph_get()
     V, L, start, mat, smooth, owner = [], [], [0], [], [], []
     E, EF, EW, EO = [], [], [], []
@@ -71,17 +71,19 @@ def write(name, path, known):
             E.append((v0 + e.verts[0].index, v0 + e.verts[1].index)); EO.append(oid); EW.append(w)
             EF.append((lf[0] if lf else -1, lf[1] if len(lf) == 2 else (-1 if len(lf) < 2 else lf[-1])))
         objects.append(dict(name=ob.name, fog=float(ob.get("fog", 0.0)), line=float(ob.get("line", 1.0)), sun=int(ob.get("sun", 1)),
-                            cast=int(ob.get("cast", 1)), floor=int(ob.get("floor", 0))))
+                            cast=int(ob.get("cast", 1)), floor=int(ob.get("floor", 0)), draw=int(ob.get("draw", 1)), reads=int(ob.get("reads", 0)), when=int(ob.get("when", 0)),
+                            turn=[float(q) for q in ob.get("turn", [])]))
         bm.free(); ev.to_mesh_clear()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     np.savez_compressed(path, V=np.array(V, np.float32), L=np.array(L, np.int32), start=np.array(start, np.int32), mat=np.array(mat, np.int32),
                         smooth=np.array(smooth, bool), owner=np.array(owner, np.int32), E=np.array(E, np.int32).reshape(-1, 2),
                         EF=np.array(EF, np.int32).reshape(-1, 2), EW=np.array(EW, np.float32), EO=np.array(EO, np.int32),
-                        info=json.dumps(dict(name=name, objects=objects, materials=names, extra=extra)))
+                        info=json.dumps(dict(name=name, says=says, objects=objects, materials=names, extra=extra)))
     print(f"{len(objects)} parts, {len(mat)} faces, {len(E)} edges")
 
 
 if __name__ == "__main__":
     name = sys.argv[sys.argv.index("--") + 1]
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    write(name, f"{root}/build/raw/{name}/place.npz", set(json.load(open(f"{root}/game/art/{name}/palette.json"))["colours"]))
+    says = json.loads(bpy.context.scene["place"])
+    write(name, f"{root}/build/raw/{name}/place.npz", says, set(json.load(open(f"{root}/game/art/{says['palette']}/palette.json"))["colours"]))

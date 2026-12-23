@@ -15,7 +15,7 @@ var fixed: PackedStringArray = []     ## for captures: only these rooms
 func places() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for n: String in (Array(fixed) if fixed.size() > 0 else ROOMS):
-		out.append(Room.new(n if n.ends_with("_01") else n + "_01").data.place)
+		out.append(Room.new(full(n)).data.place)
 	return out
 
 
@@ -35,7 +35,14 @@ func next() -> Room:
 	elif made > 0:
 		return null
 	made += 1
-	return Room.new(name if name.ends_with("_01") else name + "_01")
+	return Room.new(full(name))
+
+
+## "yard" is short for "yard_01", and "yard~" for the same room the other way round.
+static func full(n: String) -> String:
+	if n.contains("_"):
+		return n
+	return n.trim_suffix("~") + "_01" + ("~" if n.ends_with("~") else "")
 
 
 ## Who waits in a room. i: its place in the run. tier: how much stronger than at the start they are.

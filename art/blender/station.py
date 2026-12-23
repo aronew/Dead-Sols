@@ -4,16 +4,21 @@ The hero runs along y = 0, the platform is at z = 0. The rows of game/rooms/stat
 """
 import math
 import os
-import random
 import sys
 
 import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from parts import arrow, bench, gantry, number
 from place_kit import Place, arc, bend, circle, rect, rounded
 
 S = Place("station", seed=11)
+S.mirror(-6, 78, -1, 15)
+S.doors(None, 72, 6)
+S.dry(-99, 13.6, 14.6, -2.6, 5.4); S.dry(-99, 12.6, 7.2, 4.4, 11.6)          # the great roof, the waiting room
+S.dry(33, 39, 4, -0.85, 2.9)                                                 # the shelter
+S.dry(43.5, 59.3, 14, -1.4, 8); S.dry(50.6, 69.7, 14, -2.6, 6.4)             # the laboratory, the terrace
 
 
 # ================================================================== ground
@@ -105,18 +110,6 @@ def entrance():
         p.mark(p.blot(0.0, 11.2, 0.8, 0.6, 18, 0.5), -2.6, "roof_flake")
 
 
-def bench(p, x0, x1, y, mat):
-    n = max(1, round((x1 - x0) / 1.3))
-    w = (x1 - x0) / n
-    p.box(x0, x1, y - 0.75, y + 0.02, 0.78, 0.98, mat)
-    for i in range(n):                                                   # the back leans away
-        a, b = x0 + i * w + 0.05, x0 + (i + 1) * w - 0.05
-        p.extrude([(y - 0.05, 0.98), (y + 0.35, 2.12), (y + 0.5, 2.12), (y + 0.12, 0.98)], "yz", a, b, mat)
-    for x in (x0 + 0.35, (x0 + x1) / 2, x1 - 0.35):
-        p.box(x - 0.05, x + 0.05, y - 0.62, y - 0.52, 0, 0.78, "frame")
-        p.box(x - 0.05, x + 0.05, y - 0.12, y - 0.02, 0, 0.78, "frame")
-
-
 def side_wall():
     with S.part("side wall") as p:
         p.box(5.4, 12.6, 4.4, 5.0, 0, 7.3, "wall")
@@ -199,56 +192,8 @@ def railings():
 
 
 # ================================================================== the way on: gantries, the raised block, the shelter
-def gantry(name, x0, x1, z, foot, posts, rail=True, back=1.3):
-    """A steel walkway you can jump up through. It has a pale rim, so it reads at a glance."""
-    with S.part(name, floor=2) as p:
-        p.box(x0, x1, -0.74, back, z - 0.075, z, "deck_lip", top="deck", bottom="deck_low")
-        p.box(x0 + 0.02, x1 - 0.02, -0.68, -0.56, z - 0.38, z - 0.075, "deck")
-        p.box(x0 + 0.02, x1 - 0.02, back - 0.14, back - 0.02, z - 0.38, z - 0.075, "deck")
-        for x in (x0 + 0.02, x1 - 0.14):
-            p.box(x, x + 0.12, -0.56, back - 0.14, z - 0.38, z - 0.075, "deck")
-        n = round((x1 - x0) / 0.9)
-        for i in range(1, n):
-            x = x0 + (x1 - x0) * i / n
-            p.box(x - 0.04, x + 0.04, -0.56, back - 0.14, z - 0.26, z - 0.075, "deck_low")
-        p.bolts([(x0 + 0.25 + (x1 - x0 - 0.5) * i / n, z - 0.23) for i in range(n + 1)], -0.68, 0.035, 0.4)
-        for x, h in ((x0 + 0.9, 0.2), (x1 - 1.3, 0.26)):
-            p.drip(x, z - 0.075, -0.68, h, "deck_drip", 0.03)
-    with S.part(name + " legs") as p:
-        y = back - 0.42
-        for x in posts:
-            p.box(x - 0.12, x + 0.12, y, y + 0.24, foot, z - 0.38, "deck")
-            p.box(x - 0.26, x + 0.26, y - 0.13, y + 0.37, foot, foot + 0.1, "deck")
-            for s in (-1, 1):
-                q = x + s * 0.95
-                if x0 + 0.1 < q < x1 - 0.1:
-                    p.extrude([(x + s * 0.1, z - 1.45), (x + s * 0.1, z - 1.22), (q - s * 0.08, z - 0.38), (q + s * 0.12, z - 0.38)], "xz", y + 0.06, y + 0.18, "deck")
-        if rail:
-            p.railing(x0 + 0.12, x1 - 0.12, back - 0.1, z, "rail", 1.15, 1.5, 0.045)
-
-
-def number(p, x, z, y, k, mat, w=0.09):
-    """A drawn 3, for platform 3."""
-    pts = [Vector(q) for q in ((0, 1), (0.62, 1), (0.28, 0.58), (0.5, 0.58), (0.66, 0.42), (0.66, 0.18), (0.5, 0.0), (0.18, 0.0), (0.0, 0.16))]
-    way = [(b - a).normalized() for a, b in zip(pts, pts[1:])]
-    side = [Vector((-u.y, u.x)) for u in way]
-    left, right = [], []
-    for i, q in enumerate(pts):                       # one outline round the whole stroke, so no joint shows
-        a, b = side[max(i - 1, 0)], side[min(i, len(side) - 1)]
-        m = (a + b).normalized()
-        m *= min(1.0 / max(m.dot(b), 0.1), 2.0) * w * 0.5 / k
-        left.append(q + m)
-        right.append(q - m)
-    p.mark([(x + k * q.x, z + k * q.y) for q in left + right[::-1]], y, mat)
-
-
-def arrow(p, x, z, y, k, mat):
-    p.mark([(x, z + 0.06 * k), (x + 0.6 * k, z + 0.06 * k), (x + 0.6 * k, z - 0.06 * k), (x, z - 0.06 * k)], y, mat)
-    p.mark([(x + 0.52 * k, z + 0.26 * k), (x + 0.92 * k, z), (x + 0.52 * k, z - 0.26 * k)], y, mat)
-
-
 def first_steps():
-    gantry("gantry", 13, 19, 4, 0, (14.2, 17.8))
+    gantry(S, "gantry", 13, 19, 4, 0, (14.2, 17.8))
     with S.part("platform sign") as p:
         for x in (15.0, 17.0):
             p.box(x - 0.03, x + 0.03, 0.32, 0.38, 3.35, 3.7, "deck")
@@ -276,7 +221,7 @@ def first_steps():
             p.wire([(25.82, -0.67, z), (26.53, -0.67, z)], 0.5)
     with S.part("block rail") as p:
         p.railing(22.4, 29.6, 4.1, 2, "rail", 1.5, 1.9, 0.07)
-    gantry("lookout", 23, 29, 6, 2, (24.0, 28.0))
+    gantry(S, "lookout", 23, 29, 6, 2, (24.0, 28.0))
     with S.part("speaker") as p:                                        # a loudspeaker and a cable on the lookout
         p.box(28.05, 28.2, 0.9, 1.05, 6, 9.1, "deck")
         p.cyl((28.05, 0.98, 8.75), (27.45, 0.98, 8.62), 0.12, "sign", 14, 0.36, cap="deck_low")
@@ -487,7 +432,7 @@ def lab():
             p.wire([(x, 2.97, 9.47), (x, 2.97, 10.23)], 0.9)
         for z in (9.7, 10.0):
             p.wire([(57.15, 2.97, z), (57.65, 2.97, z)], 0.9)
-    gantry("lab ledge", 40, 45, 8, 1, (43.2,), rail=False)
+    gantry(S, "lab ledge", 40, 45, 8, 1, (43.2,), rail=False)
     with S.part("ledge stays") as p:
         for x in (40.6,):
             p.tube([(x, 1.1, 8), (44.0, 2.2, 11.2)], 0.035, "deck", 6)
@@ -495,6 +440,7 @@ def lab():
 
 # ================================================================== the terrace with the great clock
 CLOCK = (65.0, 10.35, 2.75)                              # where its middle is, and its radius; the hands are drawn by the game
+S.clock(65.0, 4.62, 10.35, 2.75)
 
 
 def terrace():
@@ -549,8 +495,8 @@ def terrace():
         p.cyl((64.8, 1.6, 7.0), (64.8, 1.53, 7.12), 0.09, "stripe", 12); p.cyl((65.06, 1.6, 7.0), (65.06, 1.53, 7.12), 0.06, "lamp", 12)
         p.tube([(65.36, 1.66, 7.0), (65.44, 1.40, 7.62)], 0.032, "deck", 6); p.cyl((65.43, 1.42, 7.56), (65.45, 1.36, 7.72), 0.075, "stripe", 10)
     with S.part("terrace roof") as p:
-        p.extrude([(61, 14.0), (84, 14.0), (84, 23), (50.6, 23), (50.6, 20.4), (59.6, 14.5)], "xz", -2.6, 6.4, "roof")
-        for x in (56.4, 60.2, 64.6, 69.0, 73.4):
+        p.extrude([(61, 14.0), (69.7, 14.0), (69.7, 23), (50.6, 23), (50.6, 20.4), (59.6, 14.5)], "xz", -2.6, 6.4, "roof")
+        for x in (56.4, 60.2, 64.6, 69.0):
             z = 14.0 if x > 61 else 14.5 + (59.6 - x) * 0.655 if x < 59.6 else 14.25
             p.wire([(x, -2.61, z), (x, -2.61, 23)], 0.7)
         for y in (0.2, 2.8):
@@ -560,16 +506,6 @@ def terrace():
         for x in (62.2, 66.0):
             p.box(x, x + 2.3, 0.2, 0.95, 13.9, 14.0, "frame")
             p.box(x + 0.07, x + 2.23, 0.27, 0.88, 13.88, 13.9, "lamp")
-    with S.part("way out") as p:
-        p.box(70, 84, -1.5, 3.0, 10, 14.2, "wall")
-        p.box(69.97, 70, -1.5, 3.0, 10, 10.35, "hazard")
-        p.stripes(70.3, 73.0, 10.0, 10.42, -1.5, "hazard", 5, 0.6)
-        for x, h in ((70.6, 1.2), (71.4, 0.5), (71.52, 0.9)):
-            p.drip(x, 13.9, -1.5, h, "wall_drip")
-        p.wire([(71.2, -1.506, 10.42), (71.2, -1.506, 14)], 0.45)
-        p.box(70.35, 71.6, -1.62, -1.5, 11.5, 12.1, "deck"); p.mark(rect(70.42, 71.53, 11.56, 12.04), -1.62, "vend_glow")
-        arrow(p, 70.62, 11.8, -1.62, 0.8, "stripe")
-        p.box(73.0, 84, 0.9, 3, 6, 10, "wall"); p.box(72.985, 84, 0.885, 0.9, 7.62, 8.22, "stripe")
     with S.part("terrace railing") as p:
         p.railing(58.4, 60.7, 5.0, 6, "rail", 1.5, 1.2, 0.07)
 
@@ -625,121 +561,7 @@ def highway():
             p.crack(1.6, 0.6, 1.6, 1.6)
 
 
-def tower(p, x, y, w, d, h, mat, foot=-70):
-    p.box(x, x + w, y, y + d, foot, h, mat)
-
-
-def towers():
-    y, a = 92, "tower_a"
-
-    def windows(p, *boxes):
-        for q in boxes:
-            c = rect(*q); p.wire([(u, y - 0.1, v) for u, v in c + c[:1]], 0.6)
-
-    def pair(p, x):                                                       # a tall pair with an aerial
-        tower(p, x, y, 17, 18, 38, a); tower(p, x - 4, y + 6, 6, 14, 27, a); tower(p, x + 2.5, y + 5, 7.5, 10, 40, a)
-        p.wire([(x + 7.6, y - 0.1, -60), (x + 7.6, y - 0.1, 38)], 0.8); p.wire([(x + 9, y - 0.1, 6), (x + 9, y - 0.1, 34.5), (x + 7.8, y - 0.1, 34.5)], 0.6)
-        windows(p, (x + 11.5, x + 15.3, 32.4, 33.7), (x + 3, x + 6, 17, 17.01), (x + 2, x + 6, -4, -2.7), (x + 14.4, x + 16.2, 12, 12.9))
-        for u, h in ((x + 7.0, 46), (x + 8.8, 49.5)):
-            p.box(u, u + 0.32, y + 8, y + 8.32, 38, h, a)
-
-    def low(p, x):                                                        # a lower block
-        tower(p, x, y + 4, 19, 18, 28.5, a); tower(p, x + 2.4, y + 8, 10.5, 10, 31.8, a); tower(p, x - 1.8, y + 10, 4, 8, 23, a)
-        windows(p, (x + 11.5, x + 17.7, 24.3, 25.4)); p.box(x + 7, x + 7.7, y + 11, y + 12, 31.8, 34, a)
-
-    def tank(p, x):                                                       # the water tank
-        p.cyl((x, y, -70), (x, y, 28), 8.3, a, 36); p.cyl((x, y, 28), (x, y, 31.5), 9.8, a, 36)
-        p.cyl((x, y, 31.5), (x, y, 41), 9.2, a, 36); p.cyl((x, y, 41), (x, y, 43.2), 9.9, a, 36)
-        p.cyl((x, y, 43.2), (x, y, 43.9), 5.0, a, 24)
-        for z in (33.0, 34.6, 36.2, 37.8, 39.2):
-            p.cyl((x, y, z), (x, y, z + 0.7), 9.32, "tower_win", 36)
-        for t in range(-75, 76, 25):
-            c, s = math.sin(math.radians(t)), -math.cos(math.radians(t))
-            p.box(x + 9.4 * c - 0.55, x + 9.4 * c + 0.55, y + 9.4 * s, y + 9.4 * s + 1, 31.5, 41, a)
-        p.tube(bend([(x - 9.6, y - 3, -60), (x - 9.6, y - 3, 21), (x - 7.4, y - 3, 21)], 1.2), 0.4, a, 8)
-        p.tube(bend([(x + 9.3, y - 3, -60), (x + 9.3, y - 3, 25), (x + 7.4, y - 3, 25)], 1.2), 0.4, a, 8)
-
-    def slim(p, x):
-        tower(p, x, y, 14.5, 18, 35.5, a); tower(p, x - 2.8, y + 5, 4, 12, 31.5, a); tower(p, x + 2, y + 4, 5.5, 8, 37.2, a)
-        windows(p, (x + 2.4, x + 7, 28.6, 29.7), (x + 3, x + 4.6, -2, 8)); p.box(x + 9.4, x + 9.75, y + 8, y + 8.35, 35.5, 44, a)
-    with S.part("towers", line=0.8, cast=0) as p:
-        pair(p, -13); low(p, 11); tank(p, 48); slim(p, 69)
-        tower(p, 86, y + 8, 21, 20, 16, a); tower(p, 97, y + 12, 9, 14, 21, a)
-        pair(p, 112); tank(p, 146); low(p, 160)
-        slim(p, -42); low(p, -72); tower(p, 27, y + 14, 9, 14, 9, a); tower(p, 32, y + 12, 7, 14, 2, a)
-    with S.part("far towers", line=0.7, cast=0) as p:
-        y2, b = 150, "tower_b"
-        for x, w, h in ((-120, 30, 30), (-92, 20, 42), (-60, 16, 12), (-46, 40, 3), (-16, 26, 14), (12, 10, 34), (22, 14, 20), (36, 14, 5), (64, 28, 8), (78, 14, 27),
-                        (92, 34, 1), (118, 22, 33), (140, 30, 14), (166, 24, 40), (190, 40, 18)):
-            tower(p, x, y2 + (x % 7), w, 20, h, b, -110)
-        for i in range(9):                                                # rooftops stepping down into the mist
-            tower(p, 40 + 6 * i, y2 - 20 + i, 6, 10, -4 - 5 * ((i * 5) % 4), b, -110)
-
-
-def heap(r, humps, x0, x1, base, step=0.8, shift=(0, 0), grow=1.0):
-    """The outline of a heaped cloud: the upper edge of many circles, flat below. humps: (x, height, radius)."""
-    circles = []
-    for x, z, k in humps:
-        circles.append((x + shift[0] * k, z - k + shift[1] * k, k * grow))
-        for i in range(9):                                                # small humps sit on the big ones
-            a = math.radians(12 + 156 * (i + r.uniform(-0.3, 0.3)) / 8)
-            q = k * r.uniform(0.20, 0.42)
-            circles.append((x + (k - q * 0.55) * math.cos(a) + shift[0] * k, z - k + (k - q * 0.55) * math.sin(a) + shift[1] * k, q * grow))
-    n = round((x1 - x0) / step)
-    top = []
-    for i in range(n + 1):
-        x = x0 + (x1 - x0) * i / n
-        top.append((x, max([base + 0.01] + [z + math.sqrt(k * k - (x - c) ** 2) for c, z, k in circles if abs(x - c) < k])))
-    return top
-
-
-def lens(x, z, w, h, r):
-    """A thin flat cloud."""
-    n, a, b = 40, r.uniform(0, 6), r.uniform(0, 6)
-    t = [-1 + 2 * i / n for i in range(n + 1)]
-    up = [(x + w * u, z + h * max(0.0, 1 - u * u) ** 0.7 * (0.75 + 0.25 * math.sin(5 * u + a) + 0.12 * math.sin(13 * u + b))) for u in t]
-    low = [(x + w * u, z - 0.22 * h * max(0.0, 1 - u * u) ** 0.5) for u in t]
-    return low + up[-2:0:-1]
-
-
-def weather():
-    """What hangs in the sky. Each hour shows its own: a colour that is see-through in the palette is not there."""
-    r = random.Random(5)
-    how = dict(line=0, cast=0, sun=0)
-    big = [(-262, 150, 62), (-190, 118, 48), (-120, 134, 52), (-52, 112, 40), (16, 128, 44), (74, 176, 66), (150, 140, 50), (214, 116, 44), (290, 158, 60), (370, 128, 55)]
-    far = [(x, 122 + 22 * math.sin(x * 0.021 + 1) + r.uniform(-12, 12), 46) for x in range(-340, 440, 46)]
-    with S.part("clouds", **how) as p:
-        p.mark([(-360, -140), (460, -140)] + heap(r, far, -360, 460, -140)[::-1], 446, "cloud_far")
-        state = r.getstate()
-        edge = heap(r, big, -340, 440, -140)
-        p.mark([(-340, -140), (440, -140)] + edge[::-1], 440, "cloud")
-        r.setstate(state)
-        low = heap(r, big, -340, 440, -140, shift=(-0.24, -0.30), grow=0.97)
-        p.mark([(-340, -140), (440, -140)] + [(x, min(z, e - 2.2)) for (x, z), (_, e) in zip(low, edge)][::-1], 436, "cloud_shade")
-    with S.part("streaks", **how) as p:
-        for x, z, w, h in ((-150, 150, 70, 9), (-105, 141, 52, 7), (-10, 164, 62, 9), (32, 156, 48, 6), (118, 128, 40, 6), (170, 172, 78, 11), (214, 163, 58, 7), (262, 136, 46, 7), (330, 160, 66, 9)):
-            for k in range(3):
-                p.mark(lens(x + r.uniform(-0.45, 0.45) * w, z - 3.4 * k + r.uniform(-1, 1), w * r.uniform(0.55, 1.0), h * r.uniform(0.55, 1.0), r), 430 - 0.4 * k, "streak")
-    with S.part("moon", **how) as p:
-        p.mark(circle(-14, 133, 29, 96), 444, "moon")
-        for x, z, w, h in ((-24, 143, 16, 12), (-5, 130, 20, 14), (-21, 121, 10, 8), (0, 147, 7, 6)):
-            p.mark(p.blot(x, z, w, h, 22, 0.4), 443, "moon_mark")
-
-
-def lit_windows():
-    """Somebody is still up. They only show at night: by day they have the colour of the wall."""
-    r = random.Random(8)
-    with S.part("lit windows", line=0, cast=0, sun=0) as p:
-        for x, y, w, top, k in ((-13, 92, 17, 36, 0.16), (11, 96, 19, 26.5, 0.2), (69, 92, 14.5, 33.5, 0.18), (86, 100, 21, 14, 0.2), (112, 92, 17, 36, 0.16), (160, 96, 19, 26.5, 0.2),
-                                (-42, 92, 14.5, 33.5, 0.18), (-72, 96, 19, 26.5, 0.2)):
-            for i in range(int((w - 2) / 1.9)):
-                for j in range(int((top + 12) / 2.7)):
-                    if r.random() < k:
-                        u, v = x + 1.5 + i * 1.9, top - 1.6 - j * 2.7
-                        p.mark(rect(u, u + (2.7 if r.random() < 0.2 else 0.95), v, v + 1.25), y - 0.15, "tower_lit")
-
-
-platforms(); entrance(); side_wall(); train(); railings(); first_steps(); shelter(); catenary(); lab(); terrace(); maple(); highway(); towers(); lit_windows(); weather()
+platforms(); entrance(); side_wall(); train(); railings(); first_steps(); shelter(); catenary(); lab(); terrace(); maple(); highway()
 
 if __name__ == "__main__":
     S.save()

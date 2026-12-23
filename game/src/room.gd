@@ -2,6 +2,7 @@ class_name Room
 extends RefCounted
 ## One hand-built room, as game/rooms/<name>.json describes it, and where it lies in the level.
 ## In its grid # is solid, = are boards you can jump up through, and . is air. The top row goes on upwards, the bottom row downwards.
+## A name that ends in ~ is the same room the other way round: what was a climb becomes a way down.
 
 var name := ""
 var data := {}
@@ -16,7 +17,9 @@ var right := -1
 
 func _init(room_name: String) -> void:
 	name = room_name
-	data = Art.read_json("res://rooms/%s.json" % name)
+	data = Art.read_json("res://rooms/%s.json" % name.trim_suffix("~"))
+	if name.ends_with("~"):
+		_turn_round()
 	w = (data.grid[0] as String).length()
 	h = data.grid.size()
 	ground = int(data.get("ground", 17))
@@ -52,3 +55,16 @@ func wall(on_right: bool) -> void:
 		var x := w - 1 - k if on_right else k
 		for y in h:
 			cells[y * w + x] = 0 if y >= foot - Level.DOOR and y < foot else 1
+
+
+func _turn_round() -> void:
+	var wide := (data.grid[0] as String).length()
+	data.grid = data.grid.map(func(row: String) -> String: return row.reverse())
+	data.place += "_flip"
+	var l: Variant = data.get("left", -1)
+	data.left = data.get("right", -1)
+	data.right = l
+	data.wet = data.get("wet", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
+	data.birds = data.get("birds", []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))
+	for e: Dictionary in data.get("spots", []):
+		e.x = wide - float(e.x)

@@ -12,4 +12,4 @@ if [ -n "${REBUILD:-}" ] || [ ! -f "$file" ]; then
 fi
 "$BLENDER" -b "$file" -P art/blender/place_export.py -- "$name" > "$log/export.log" 2>&1
 grep " parts, " "$log/export.log" || { tail -15 "$log/export.log"; exit 1; }
-"$PYTHON" art/ink/place.py "$name"
+"$PYTHON" art/ink/place.py "$name" & "$PYTHON" art/ink/place.py "$name" --flip; wait $!      # and the other way round, if the room can be

@@ -11,9 +11,10 @@ func _ready() -> void:
 	add_child(scenery)
 	scenery.level = Level.new()
 	for n: String in (opt.rooms as String).split(","):
-		var r := Room.new(n if n.ends_with("_01") else n + "_01")
+		var r := Room.new(Run.full(n))
 		scenery.prepare(r.data.place)
 		scenery.level.add(r)
+	scenery.prepare_common()
 	scenery.show_hours(int(opt.hour) - 1, int(opt.hour) - 1)
 	scenery.show_film(ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8)))
 	get_viewport().msaa_3d = Viewport.MSAA_4X
