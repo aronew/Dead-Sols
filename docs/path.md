@@ -45,7 +45,7 @@ Each step ends with something you can play. Do not start the next one until the 
 
 1. **One place that feels right.** Done when you play it for fun and do not want to change the movement.
 2. **An area.** *This is where we are.* Ten to twenty rooms built by hand, joined into a new level every run. The joining works, with seven rooms so far. Done when three runs in a row feel different.
-3. **More to fight with.** Three or four weapons, each with its own rhythm. Done when you have a favourite.
+3. **More to fight with.** Three or four weapons, each with its own rhythm. Eight are [drawn to choose from](concepts/weapons/README.md). Done when you have a favourite.
 4. **A boss.** One big fight, with more drawings than anything else in the game. Done when you lose and go straight back in.
 5. **The run.** Choices between rooms, things you keep after death, a reason to go again.
 6. **The next area**, with its own colours, its own rooms and its own enemies. Only now, when the tools have been proven on the first.

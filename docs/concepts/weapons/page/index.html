@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weapon concepts</title>
+<meta name="claude:search" content="Concept drawings of eight weapons for an anime-style action platformer: giant sword, twin blades on a cord, long katana, whip sword, motor sword, laser cannon, red SMG and double-barrel hand cannon. Each one plays as four key drawings in its own rhythm against enemies on a stage from the game, with notes on pace, reach and what only that weapon does.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600&display=swap">
+<style>
+@font-face { font-family: "Saira Condensed"; src: url(type/SairaCondensed-600.woff) format("woff"); font-weight: 600; font-display: swap }
+@font-face { font-family: "Saira Condensed"; src: url(type/SairaCondensed-800.woff) format("woff"); font-weight: 800; font-display: swap }
+:root { color-scheme: light; --page: #edeee7; --ink: #12201d; --soft: #4b5a55; --line: #c2cac1; --card: #a3b2aa; --edge: #12201d; --red: #a93a32 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --page: #101816; --ink: #f1ead9; --soft: #a9b6b0; --line: #2d3b36; --card: #9baaa2; --edge: #060a09; --red: #ec776b } }
+:root[data-theme="dark"] { color-scheme: dark; --page: #101816; --ink: #f1ead9; --soft: #a9b6b0; --line: #2d3b36; --card: #9baaa2; --edge: #060a09; --red: #ec776b }
+* { box-sizing: border-box }
+body { margin: 0; -webkit-text-size-adjust: 100%; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.55 Saira, "Segoe UI", system-ui, sans-serif }
+main { width: min(100% - 2.5rem, max(46rem, (100svh - 23rem) * 16 / 9), 80rem); margin: 0 auto; padding: 1.5rem 0 4rem }
+h1, h2, h3, table th { font-family: "Saira Condensed", Saira, sans-serif; line-height: 1.08; margin: 0; text-wrap: balance }
+h1 { font-size: 2.25rem; font-weight: 800 } h2 { font-size: clamp(2.5rem, 5vw, 3.75rem); font-weight: 800 } h3 { font-size: 1.25rem; font-weight: 600; margin-top: 1.25rem }
+p { margin: .35rem 0 0; max-width: 62ch; text-wrap: pretty }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer } button:focus-visible { outline: 3px solid var(--red); outline-offset: 3px }
+[hidden] { display: none !important }
+.top p { color: var(--soft); max-width: 78ch }
+.card { display: grid; place-items: center; background: var(--card); border: 2px solid var(--edge); margin: 0; overflow: hidden } .card img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; min-width: 0; min-height: 0 }
+.pick { display: grid; grid-template-columns: 5fr 3fr; gap: 0 1.5rem; margin: 1rem 0 .75rem }
+.pick > div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; align-content: start }
+.pick button, .beats button { display: grid; gap: .3rem; font-size: .9375rem; font-weight: 500; line-height: 1.2; text-align: left; color: var(--soft); align-content: start }
+.pick .card { height: 3.5rem; padding: .3rem .5rem } .pick button:hover, .beats button:hover { color: var(--ink) } .pick [aria-selected="true"] { color: var(--ink); font-weight: 600 } .pick [aria-selected="true"] .card { box-shadow: 0 0 0 2px var(--red); border-color: var(--red) }
+#stage { display: block; width: 100%; aspect-ratio: 16 / 9; border: 2px solid var(--edge); background: var(--card); cursor: pointer }
+.under { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; margin-top: .75rem }
+.keys { display: grid; gap: .5rem; align-content: start } .keys button { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; border: 2px solid var(--ink); font-weight: 600 } .keys svg { width: 1.125rem; height: 1.125rem; fill: currentColor }
+.keys button:hover { border-color: var(--red) } #slow[aria-pressed="true"] { background: var(--ink); color: var(--page) }
+.beats { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem } .beats .card { height: 6rem; padding: .3rem; position: relative }
+.beats .card::after { content: ""; position: absolute; inset: auto 0 0 0; height: 5px; background: #a93a32; transform: scaleX(0); transform-origin: left } .beats [data-on] { color: var(--ink); font-weight: 600 } .beats [data-on] .card::after { transform: scaleX(var(--gone, 0)) }
+.note { color: var(--soft); font-size: .9375rem; margin-top: .75rem }
+.sheet { display: grid; grid-template-columns: 6fr 4fr 3fr; grid-template-rows: auto 1fr; gap: 1.25rem; margin-top: 3rem }
+.stance { grid-row: 1 / 3; padding: 1.25rem; min-height: 34rem } .stance img { max-height: 40rem } .words { grid-column: 2 / 4 } .lead { font-size: 1.25rem; font-weight: 500; line-height: 1.35 } .weapon, .run { padding: 1rem; min-height: 13rem } .weapon { grid-column: 2 } .run { grid-column: 3 }
+dl { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: 1.25rem 0 0; padding-top: 1rem; border-top: 2px solid var(--line) } dt { color: var(--soft); font-size: .9375rem } dd { margin: 0; font-weight: 600 }
+.all { margin-top: 4rem } .all h2 { font-size: 2.25rem } table { border-collapse: collapse; width: 100%; margin-top: 1rem } thead th { text-align: left; font-size: 1.0625rem; font-weight: 600; color: var(--soft); padding: 0 1rem .4rem 0 } tbody th { text-align: left; font-size: 1.25rem; font-weight: 600; white-space: nowrap } tbody th, td { vertical-align: top; border-top: 2px solid var(--line); padding: .65rem 1rem .65rem 0 }
+@media (max-width: 60rem) { .sheet { grid-template-columns: 1fr 1fr } .stance { grid-row: auto; min-height: 0 } .words { grid-column: 1 / 3; grid-row: 1 } .stance { grid-column: 1 / 3 } .stance img { max-height: 32rem } .weapon { grid-column: 1 } .run { grid-column: 2 } .pick { display: flex; gap: .5rem; overflow-x: auto; margin-inline: -1.25rem; padding: .25rem 1.25rem .5rem; scroll-padding: 1.25rem } .pick > div { display: contents } .pick button { flex: 0 0 7.75rem } }
+@media (max-width: 48rem) { main { width: calc(100% - 2.5rem); padding-top: 1rem } h1 { font-size: 1.875rem } #stage { aspect-ratio: 1; width: calc(100% + 2.5rem); margin-inline: -1.25rem; border-inline: 0 } .under { grid-template-columns: minmax(0, 1fr) } .keys { grid-template-columns: 1fr 1fr } .beats { gap: .375rem } .beats .card { height: clamp(3.75rem, 17vw, 6rem); padding: .2rem } .beats button { font-size: clamp(.8125rem, 2.4vw, .9375rem) }
+ .sheet { grid-template-columns: minmax(0, 1fr); margin-top: 2rem } .words, .stance, .weapon, .run { grid-column: 1; grid-row: auto } .weapon, .run { min-height: 0 }
+ thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden } tbody tr { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--line); padding: .75rem 0 } tbody th, td { border: 0; padding: 0 .5rem 0 0 } tbody th, td:last-child { grid-column: 1 / 3 } td:nth-child(2), td:nth-child(3) { font-weight: 600 } }
+</style>
+</head>
+<body>
+<main>
+<header class="top"><h1>Weapon concepts</h1><p>Five swords and three guns, each with its own way of moving. These are drawings only: nothing is animated or in the game yet. Tell me in the chat which ones you want and what should look different.</p></header>
+<div class="pick" role="tablist" aria-label="Weapons"><div role="presentation"><button role="tab" value="giant" id="tab-giant" aria-controls="about-giant" aria-selected="true"><span class="card"><img src="hero/giant_weapon.webp" width="954" height="167" alt=""></span>Giant sword</button><button role="tab" value="twin" id="tab-twin" aria-controls="about-twin" aria-selected="false" tabindex=-1><span class="card"><img src="hero/twin_weapon.webp" width="731" height="244" alt=""></span>Twin blades</button><button role="tab" value="long" id="tab-long" aria-controls="about-long" aria-selected="false" tabindex=-1><span class="card"><img src="hero/long_weapon.webp" width="805" height="123" alt=""></span>Long katana</button><button role="tab" value="segment" id="tab-segment" aria-controls="about-segment" aria-selected="false" tabindex=-1><span class="card"><img src="hero/segment_weapon.webp" width="985" height="336" alt=""></span>Whip sword</button><button role="tab" value="motor" id="tab-motor" aria-controls="about-motor" aria-selected="false" tabindex=-1><span class="card"><img src="hero/motor_weapon.webp" width="928" height="254" alt=""></span>Motor sword</button></div><div role="presentation"><button role="tab" value="beam" id="tab-beam" aria-controls="about-beam" aria-selected="false" tabindex=-1><span class="card"><img src="hero/beam_weapon.webp" width="915" height="302" alt=""></span>Laser cannon</button><button role="tab" value="pistol" id="tab-pistol" aria-controls="about-pistol" aria-selected="false" tabindex=-1><span class="card"><img src="hero/pistol_weapon.webp" width="797" height="400" alt=""></span>Red SMG</button><button role="tab" value="double" id="tab-double" aria-controls="about-double" aria-selected="false" tabindex=-1><span class="card"><img src="hero/double_weapon.webp" width="882" height="365" alt=""></span>Double-barrel</button></div></div>
+<canvas id="stage" width="1600" height="900" role="img" aria-label="Giant sword in four key drawings, played in rhythm"></canvas>
+<div class="under"><div class="keys"><button id="play" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5z"/></svg><span>Play</span></button><button id="slow" aria-pressed="false">Slow</button></div>
+<div class="beats" data-of="giant" role="group" aria-label="Giant sword: the key drawings"><button value="0"><span class="card"><img src="hero/giant_stance.webp" width="617" height="874" alt="" loading="lazy"></span>Stance</button><button value="1"><span class="card"><img src="hero/giant_1.webp" width="909" height="601" alt="" loading="lazy"></span>Rip up</button><button value="2"><span class="card"><img src="hero/giant_2.webp" width="1090" height="576" alt="" loading="lazy"></span>Full turn</button><button value="3"><span class="card"><img src="hero/giant_3.webp" width="597" height="617" alt="" loading="lazy"></span>Leap</button><button value="4"><span class="card"><img src="hero/giant_4.webp" width="1099" height="568" alt="" loading="lazy"></span>Smash</button></div><div class="beats" data-of="twin" role="group" aria-label="Twin blades: the key drawings" hidden><button value="0"><span class="card"><img src="hero/twin_stance.webp" width="819" height="800" alt="" loading="lazy"></span>Stance</button><button value="1"><span class="card"><img src="hero/twin_1.webp" width="789" height="332" alt="" loading="lazy"></span>Crossing cut</button><button value="2"><span class="card"><img src="hero/twin_2.webp" width="794" height="328" alt="" loading="lazy"></span>Low spin</button><button value="3"><span class="card"><img src="hero/twin_3.webp" width="603" height="424" alt="" loading="lazy"></span>Wheel</button><button value="4"><span class="card"><img src="hero/twin_4.webp" width="926" height="272" alt="" loading="lazy"></span>Slide through</button></div><div class="beats" data-of="long" role="group" aria-label="Long katana: the key drawings" hidden><button value="0"><span class="card"><img src="hero/long_stance.webp" width="838" height="717" alt="" loading="lazy"></span>Stance</button><button value="1"><span class="card"><img src="hero/long_1.webp" width="1329" height="445" alt="" loading="lazy"></span>Draw</button><button value="2"><span class="card"><img src="hero/long_2.webp" width="1148" height="705" alt="" loading="lazy"></span>Rising cut</button><button value="3"><span class="card"><img src="hero/long_3.webp" width="1078" height="582" alt="" loading="lazy"></span>Cut down</button><button value="4"><span class="card"><img src="hero/long_4.webp" width="1150" height="543" alt="" loading="lazy"></span>Back in the sheath</button></div><div class="beats" data-of="segment" role="group" aria-label="Whip sword: the key drawings" hidden><button value="0"><span class="card"><img src="hero/segment_stance.webp" width="988" height="837" alt="" loading="lazy"></span>Stance</button><button value="1"><span class="card"><img src="hero/segment_1.webp" width="1281" height="571" alt="" loading="lazy"></span>Lash</button><button value="2"><span class="card"><img src="hero/segment_2.webp" width="1226" height="523" alt="" loading="lazy"></span>Ring</button><button value="3"><span class="card"><img src="hero/segment_3.webp" width="1309" height="691" alt="" loading="lazy"></span>Overhead</button><button value="4"><span class="card"><img src="hero/segment_4.webp" width="1414" height="503" alt="" loading="lazy"></span>Reel in</button></div><div class="beats" data-of="motor" role="group" aria-label="Motor sword: the key drawings" hidden><button value="0"><span class="card"><img src="hero/motor_stance.webp" width="753" height="866" alt="" loading="lazy"></span>Stance</button><button value="1"><span class="card"><img src="hero/motor_1.webp" width="866" height="414" alt="" loading="lazy"></span>Thrust</button><button value="2"><span class="card"><img src="hero/motor_2.webp" width="678" height="489" alt="" loading="lazy"></span>Rip up</button><button value="3"><span class="card"><img src="hero/motor_3.webp" width="877" height="491" alt="" loading="lazy"></span>Swing around</button><button value="4"><span class="card"><img src="hero/motor_4.webp" width="864" height="473" alt="" loading="lazy"></span>Full weight</button></div><div class="beats" data-of="beam" role="group" aria-label="Laser cannon: the key drawings" hidden><button value="0"><span class="card"><img src="hero/beam_stance.webp" width="648" height="836" alt="" loading="lazy"></span>Stance</button><button value="1"><span class="card"><img src="hero/beam_1.webp" width="750" height="461" alt="" loading="lazy"></span>Charge</button><button value="2"><span class="card"><img src="hero/beam_2.webp" width="1040" height="488" alt="" loading="lazy"></span>Fire</button><button value="3"><span class="card"><img src="hero/beam_3.webp" width="628" height="510" alt="" loading="lazy"></span>Fire from the air</button><button value="4"><span class="card"><img src="hero/beam_4.webp" width="449" height="580" alt="" loading="lazy"></span>Cool down</button></div><div class="beats" data-of="pistol" role="group" aria-label="Red SMG: the key drawings" hidden><button value="0"><span class="card"><img src="hero/pistol_stance.webp" width="663" height="859" alt="" loading="lazy"></span>Stance</button><button value="1"><span class="card"><img src="hero/pistol_1.webp" width="911" height="401" alt="" loading="lazy"></span>Knee slide</button><button value="2"><span class="card"><img src="hero/pistol_2.webp" width="690" height="476" alt="" loading="lazy"></span>Somersault</button><button value="3"><span class="card"><img src="hero/pistol_3.webp" width="753" height="526" alt="" loading="lazy"></span>Shoot behind</button><button value="4"><span class="card"><img src="hero/pistol_4.webp" width="365" height="575" alt="" loading="lazy"></span>Reload</button></div><div class="beats" data-of="double" role="group" aria-label="Double-barrel: the key drawings" hidden><button value="0"><span class="card"><img src="hero/double_stance.webp" width="444" height="858" alt="" loading="lazy"></span>Stance</button><button value="1"><span class="card"><img src="hero/double_1.webp" width="837" height="528" alt="" loading="lazy"></span>Point blank</button><button value="2"><span class="card"><img src="hero/double_2.webp" width="398" height="559" alt="" loading="lazy"></span>Blast jump</button><button value="3"><span class="card"><img src="hero/double_3.webp" width="525" height="574" alt="" loading="lazy"></span>Open it</button><button value="4"><span class="card"><img src="hero/double_4.webp" width="527" height="549" alt="" loading="lazy"></span>On with the sword</button></div></div>
+<p class="note">You see four key drawings per weapon in the rhythm I have in mind, in front of rooms and enemies from the game. The finished moves get every drawing in between. Click a drawing to stop on it.</p>
+<section class="sheet" id="about-giant" role="tabpanel" aria-labelledby="tab-giant">
+<figure class="card stance"><img src="hero/giant_stance.webp" width="617" height="874" alt="Her with the giant sword" loading="lazy"></figure>
+<div class="words"><h2>Giant sword</h2><p class="lead">Slow and huge. Nothing stands in its way.</p>
+<h3>How she fights with it</h3><p>She carries it on her shoulder and drags it behind her when she runs, sparks flying. Every swing takes her whole body: she rips it out of the ground, lets the weight turn her once around, jumps after it and brings it down.</p>
+<h3>What only it does</h3><p>It goes straight through shields, and a swing she has started can’t be knocked out of her.</p>
+<dl><div><dt>Pace</dt><dd>Very slow</dd></div><div><dt>Reach</dt><dd>Long</dd></div><div><dt>From the first hit to the last</dt><dd>2.0 seconds</dd></div></dl></div>
+<figure class="card weapon"><img src="hero/giant_weapon.webp" width="954" height="167" alt="The giant sword on its own" loading="lazy"></figure>
+<figure class="card run"><img src="hero/giant_run.webp" width="968" height="494" alt="How she runs with the giant sword" loading="lazy"></figure>
+</section><section class="sheet" id="about-twin" role="tabpanel" aria-labelledby="tab-twin" hidden>
+<figure class="card stance"><img src="hero/twin_stance.webp" width="819" height="800" alt="Her with the twin blades" loading="lazy"></figure>
+<div class="words"><h2>Twin blades</h2><p class="lead">Fast and low. She never stands still.</p>
+<h3>How she fights with it</h3><p>Two short blades on one red cord. She fights like a cat, close to the ground: a crossing cut, a low spin with one blade let out on the cord, a somersault with both blades out, and a slide that ends behind the enemy.</p>
+<h3>What only it does</h3><p>Each cut is small, but every one keeps bleeding. Stay close and the wounds add up.</p>
+<dl><div><dt>Pace</dt><dd>Fastest</dd></div><div><dt>Reach</dt><dd>Very short</dd></div><div><dt>From the first hit to the last</dt><dd>0.8 seconds</dd></div></dl></div>
+<figure class="card weapon"><img src="hero/twin_weapon.webp" width="731" height="244" alt="The twin blades on its own" loading="lazy"></figure>
+<figure class="card run"><img src="hero/twin_run.webp" width="912" height="379" alt="How she runs with the twin blades" loading="lazy"></figure>
+</section><section class="sheet" id="about-long" role="tabpanel" aria-labelledby="tab-long" hidden>
+<figure class="card stance"><img src="hero/long_stance.webp" width="838" height="717" alt="Her with the long katana" loading="lazy"></figure>
+<div class="words"><h2>Long katana</h2><p class="lead">Patience, then one very long cut.</p>
+<h3>How she fights with it</h3><p>She keeps it in its sheath and waits. The first cut comes straight out of the sheath, then one that rises, then one down with both hands. She puts it away, and only with that click do the enemies fall apart.</p>
+<h3>What only it does</h3><p>The first cut out of the sheath hits hardest. Waiting for the right moment pays.</p>
+<dl><div><dt>Pace</dt><dd>Waits, then strikes</dd></div><div><dt>Reach</dt><dd>Very long</dd></div><div><dt>From the draw to the sheath</dt><dd>2.2 seconds</dd></div></dl></div>
+<figure class="card weapon"><img src="hero/long_weapon.webp" width="805" height="123" alt="The long katana on its own" loading="lazy"></figure>
+<figure class="card run"><img src="hero/long_run.webp" width="685" height="563" alt="How she runs with the long katana" loading="lazy"></figure>
+</section><section class="sheet" id="about-segment" role="tabpanel" aria-labelledby="tab-segment" hidden>
+<figure class="card stance"><img src="hero/segment_stance.webp" width="988" height="837" alt="Her with the whip sword" loading="lazy"></figure>
+<div class="words"><h2>Whip sword</h2><p class="lead">A sword that opens into a whip.</p>
+<h3>How she fights with it</h3><p>Bone-white plates on a steel cable, with a small winch at the grip. Closed, it is a sword. Open, it reaches across the room: a lash to the front, a ring all around her, one from above out of a jump. Then the winch pulls everything back in.</p>
+<h3>What only it does</h3><p>It hits far away and on all sides, and light enemies get hooked and pulled to her.</p>
+<dl><div><dt>Pace</dt><dd>Medium</dd></div><div><dt>Reach</dt><dd>Longest of the swords</dd></div><div><dt>From the first hit to the last</dt><dd>2.2 seconds</dd></div></dl></div>
+<figure class="card weapon"><img src="hero/segment_weapon.webp" width="985" height="336" alt="The whip sword on its own" loading="lazy"></figure>
+<figure class="card run"><img src="hero/segment_run.webp" width="519" height="454" alt="How she runs with the whip sword" loading="lazy"></figure>
+</section><section class="sheet" id="about-motor" role="tabpanel" aria-labelledby="tab-motor" hidden>
+<figure class="card stance"><img src="hero/motor_stance.webp" width="753" height="866" alt="Her with the motor sword" loading="lazy"></figure>
+<div class="words"><h2>Motor sword</h2><p class="lead">Loud, and stronger than she is.</p>
+<h3>How she fights with it</h3><p>An engine with a chain of hooks. The thrust drags her through the air behind it, she rips it up, it swings her around, and at the end she puts a boot on it and leans in with her full weight.</p>
+<h3>What only it does</h3><p>Hold the button and it keeps sawing. The longer she holds, the more damage and the bigger the mess.</p>
+<dl><div><dt>Pace</dt><dd>Medium, it pulls her along</dd></div><div><dt>Reach</dt><dd>Medium</dd></div><div><dt>From the first hit to the last</dt><dd>2.5 seconds</dd></div></dl></div>
+<figure class="card weapon"><img src="hero/motor_weapon.webp" width="928" height="254" alt="The motor sword on its own" loading="lazy"></figure>
+<figure class="card run"><img src="hero/motor_run.webp" width="702" height="554" alt="How she runs with the motor sword" loading="lazy"></figure>
+</section><section class="sheet" id="about-beam" role="tabpanel" aria-labelledby="tab-beam" hidden>
+<figure class="card stance"><img src="hero/beam_stance.webp" width="648" height="836" alt="Her with the laser cannon" loading="lazy"></figure>
+<div class="words"><h2>Laser cannon</h2><p class="lead">Charge up. One beam. Everybody in line.</p>
+<h3>How she fights with it</h3><p>An open fork of two rails, with a battery on a strap and a red cable. She kneels while the five lamps fill up, then the beam goes through everyone in its way and the kick pushes her back. She can fire it downwards out of a jump, too. Then it has to cool.</p>
+<h3>What only it does</h3><p>Hold to charge. The more lamps are lit, the thicker the beam.</p>
+<dl><div><dt>Pace</dt><dd>Slow, it has to charge</dd></div><div><dt>Reach</dt><dd>The whole screen</dd></div><div><dt>From charging to cooling down</dt><dd>2.8 seconds</dd></div></dl></div>
+<figure class="card weapon"><img src="hero/beam_weapon.webp" width="915" height="302" alt="The laser cannon on its own" loading="lazy"></figure>
+<figure class="card run"><img src="hero/beam_run.webp" width="626" height="547" alt="How she runs with the laser cannon" loading="lazy"></figure>
+</section><section class="sheet" id="about-pistol" role="tabpanel" aria-labelledby="tab-pistol" hidden>
+<figure class="card stance"><img src="hero/pistol_stance.webp" width="663" height="859" alt="Her with the red SMG" loading="lazy"></figure>
+<div class="words"><h2>Red SMG</h2><p class="lead">She never stops moving.</p>
+<h3>How she fights with it</h3><p>Small, bright red, with her own stickers on it. She shoots while she slides on her knees, upside down out of a somersault, and behind her while she runs. One hand, always a bit cheeky.</p>
+<h3>What only it does</h3><p>Many weak shots, and the only gun that fires during every move she makes.</p>
+<dl><div><dt>Pace</dt><dd>Very fast</dd></div><div><dt>Reach</dt><dd>Far</dd></div><div><dt>From the slide to the reload</dt><dd>2.1 seconds</dd></div></dl></div>
+<figure class="card weapon"><img src="hero/pistol_weapon.webp" width="797" height="400" alt="The red SMG on its own" loading="lazy"></figure>
+<figure class="card run"><img src="hero/pistol_run.webp" width="935" height="424" alt="How she runs with the red SMG" loading="lazy"></figure>
+</section><section class="sheet" id="about-double" role="tabpanel" aria-labelledby="tab-double" hidden>
+<figure class="card stance"><img src="hero/double_stance.webp" width="444" height="858" alt="Her with the double-barrel" loading="lazy"></figure>
+<div class="words"><h2>Double-barrel</h2><p class="lead">Two shots. Very close, very loud.</p>
+<h3>How she fights with it</h3><p>A short hand cannon with two fat barrels. One blast at arm’s length throws the enemy across the room. Pointed at the ground, it lifts her into the air. She flicks it open, the shells fly out, and she goes on with the katana.</p>
+<h3>What only it does</h3><p>Two shots, then reload. It throws enemies back and gives her one extra jump.</p>
+<dl><div><dt>Pace</dt><dd>Two shots, then reload</dd></div><div><dt>Reach</dt><dd>Very short</dd></div><div><dt>From the first hit to the last</dt><dd>2.4 seconds</dd></div></dl></div>
+<figure class="card weapon"><img src="hero/double_weapon.webp" width="882" height="365" alt="The double-barrel on its own" loading="lazy"></figure>
+<figure class="card run"><img src="hero/double_run.webp" width="570" height="487" alt="How she runs with the double-barrel" loading="lazy"></figure>
+</section>
+<section class="all"><h2>Side by side</h2><p>What each one does is an idea, so change whatever you like. She would carry one sword and one gun at a time, and the one she isn’t using hangs on her back.</p>
+<table><thead><tr><th scope="col">Weapon</th><th scope="col">Pace</th><th scope="col">Reach</th><th scope="col">What only it does</th></tr></thead><tbody><tr><th scope="row">Giant sword</th><td>Very slow</td><td>Long</td><td>It goes straight through shields, and a swing she has started can’t be knocked out of her.</td></tr><tr><th scope="row">Twin blades</th><td>Fastest</td><td>Very short</td><td>Each cut is small, but every one keeps bleeding. Stay close and the wounds add up.</td></tr><tr><th scope="row">Long katana</th><td>Waits, then strikes</td><td>Very long</td><td>The first cut out of the sheath hits hardest. Waiting for the right moment pays.</td></tr><tr><th scope="row">Whip sword</th><td>Medium</td><td>Longest of the swords</td><td>It hits far away and on all sides, and light enemies get hooked and pulled to her.</td></tr><tr><th scope="row">Motor sword</th><td>Medium, it pulls her along</td><td>Medium</td><td>Hold the button and it keeps sawing. The longer she holds, the more damage and the bigger the mess.</td></tr><tr><th scope="row">Laser cannon</th><td>Slow, it has to charge</td><td>The whole screen</td><td>Hold to charge. The more lamps are lit, the thicker the beam.</td></tr><tr><th scope="row">Red SMG</th><td>Very fast</td><td>Far</td><td>Many weak shots, and the only gun that fires during every move she makes.</td></tr><tr><th scope="row">Double-barrel</th><td>Two shots, then reload</td><td>Very short</td><td>Two shots, then reload. It throws enemies back and gives her one extra jump.</td></tr></tbody></table></section>
+</main>
+<script>
+{
+const T = {"hero":{"giant":{"poses":[[909,601,350.4,598.7,1,0.0,1.25],[1090,576,573.1,569.6,1,-0.21,0.47],[597,617,427.3,534.0,0,-0.66,0.81],[1099,568,289.2,562.0,1,0.09,1.25]],"sheet":{"stance":{"w":617,"h":874,"x":394.0,"y":870.0,"k":0.6714},"weapon":{"w":954,"h":167},"run":{"w":968,"h":494}}},"twin":{"poses":[[789,332,329.6,326.0,1,-0.22,1.25],[794,328,238.0,323.4,1,0.52,0.95],[603,424,295.2,418.0,0,-0.01,0.61],[926,272,575.5,264.4,1,0.4,1.07]],"sheet":{"stance":{"w":819,"h":800,"x":371.5,"y":796.0,"k":0.5048},"weapon":{"w":731,"h":244},"run":{"w":912,"h":379}}},"long":{"poses":[[1329,445,769.5,426.3,1,-0.1,0.45],[1148,705,546.2,701.2,1,-0.13,0.46],[1078,582,556.6,574.8,1,-0.3,1.17],[1150,543,499.4,543.4,1,-0.02,0.45]],"sheet":{"stance":{"w":838,"h":717,"x":413.5,"y":713.0,"k":0.5071},"weapon":{"w":805,"h":123},"run":{"w":685,"h":563}}},"segment":{"poses":[[1281,571,247.7,553.8,1,-0.02,1.07],[1226,523,586.2,485.9,1,-0.13,1.25],[1309,691,266.5,557.0,1,-0.3,0.76],[1414,503,249.8,479.1,1,-0.04,1.08]],"sheet":{"stance":{"w":988,"h":837,"x":403.0,"y":833.0,"k":0.6452},"weapon":{"w":985,"h":336},"run":{"w":519,"h":454}}},"motor":{"poses":[[866,414,282.0,410.0,0,-0.79,0.48],[678,489,246.9,483.7,1,0.04,1.17],[877,491,341.7,488.0,1,-0.25,0.45],[864,473,296.5,469.2,0,0.07,1.25]],"sheet":{"stance":{"w":753,"h":866,"x":290.5,"y":862.0,"k":0.6333},"weapon":{"w":928,"h":254},"run":{"w":702,"h":554}}},"beam":{"poses":[[750,461,245.1,457.2,0,0.2,0.95],[1040,488,300.4,483.3,1,0.07,1.25],[628,510,216.8,497.4,1,-0.11,0.45],[449,580,160.4,574.8,0,0.31,0.67]],"sheet":{"stance":{"w":648,"h":836,"x":291.5,"y":832.0,"k":0.6476},"weapon":{"w":915,"h":302},"run":{"w":626,"h":547}}},"pistol":{"poses":[[911,401,416.4,393.9,1,-0.12,1.25],[690,476,274.8,363.4,1,0.17,0.84],[753,526,487.5,523.0,1,0.84,0.45],[365,575,158.7,569.1,0,0.18,0.67]],"sheet":{"stance":{"w":663,"h":859,"x":269.0,"y":855.0,"k":0.631},"weapon":{"w":797,"h":400},"run":{"w":935,"h":424}}},"double":{"poses":[[837,528,266.6,524.3,1,0.22,1.05],[398,559,196.9,327.4,1,0.0,0.45],[525,574,316.8,568.1,0,0.0,0.94],[527,549,272.4,542.8,0,-0.07,1.16]],"sheet":{"stance":{"w":444,"h":858,"x":221.5,"y":854.0,"k":0.6286},"weapon":{"w":882,"h":365},"run":{"w":570,"h":487}}}},"foe":{"tech":{"idle":[161,371,45.0,371.0,144.0],"hurt":[246,364,134.0,366.0,144.0],"hurt2":[355,303,89.0,302.0,144.0],"stagger":[283,339,160.0,339.0,144.0],"stunned":[365,254,90.0,238.0,144.0],"strike":[314,437,129.0,432.0,144.0],"pulled":[527,503,229.7,479.1,244]},"riot":{"idle":[183,319,61.0,315.0,144.0],"hurt":[242,319,121.0,314.0,144.0],"hurt2":[272,272,90.0,266.0,144.0],"stagger":[341,354,186.0,349.0,144.0],"stunned":[276,265,69.0,237.0,144.0]},"wire":{"idle":[188,291,75.0,287.0,144.0],"hurt":[208,304,109.0,299.0,144.0],"hurt2":[226,236,96.0,231.0,144.0],"stagger":[211,286,111.0,280.0,144.0],"stunned":[215,235,85.0,214.0,144.0],"kick":[304,302,113.0,298.0,144.0]}},"bits":{"tech":{"oil":true,"px":144,"of":[{"r":[223,151,116,56],"off":[-0.362,-0.209],"at":[0.466,-1.548],"rest":[[3.037,0.168],[0.317,0.125],[1.74,0.444]],"from":[-0.318,-0.252],"way":1.06},{"r":[390,0,59,107],"off":[-0.152,-0.451],"at":[0.597,-0.354],"rest":[[4.691,0.136],[1.821,0.187],[-0.059,0.282]],"from":[-0.01,-0.431],"way":1.6236},{"r":[260,0,126,113],"off":[-0.441,-0.357],"at":[-0.677,-2.65],"rest":[[-0.737,0.083],[2.38,0.09]],"from":[0.318,0.348],"way":-2.3909},{"r":[0,0,159,147],"off":[-0.458,-0.551],"at":[0.138,-0.803],"rest":[[4.647,0.43],[2.633,0.421],[0.433,0.407]],"from":[-0.138,-0.29],"way":0.4832},{"r":[163,0,93,139],"off":[-0.34,-0.463],"at":[-0.014,-1.606],"rest":[[-1.231,0.271],[1.364,0.264],[2.164,0.312]],"from":[-0.006,0.124],"way":-1.5533},{"r":[167,151,52,73],"off":[-0.175,-0.234],"at":[0.064,-2.169],"rest":[[4.69,0.159],[2.872,0.228],[1.172,0.162]],"from":[-0.077,0.287],"way":-1.3253},{"r":[73,151,90,78],"off":[-0.285,-0.293],"at":[-0.479,-0.235],"rest":[[3.679,0.137],[0.991,0.192],[-0.08,0.232]],"from":[0.387,-0.228],"way":2.6233},{"r":[0,151,69,99],"off":[-0.234,-0.395],"at":[-0.412,-2.007],"rest":[[4.317,0.169],[1.716,0.21],[-0.242,0.241]],"from":[0.235,0.202],"way":-2.9626}]},"riot":{"oil":false,"px":144,"of":[{"r":[60,256,85,69],"off":[-0.246,-0.276],"at":[0.649,-1.071],"rest":[[2.824,0.207],[0.286,0.186],[4.653,0.241]],"from":[-0.197,-0.149],"way":0.254},{"r":[224,256,67,54],"off":[-0.199,-0.218],"at":[0.568,-0.143],"rest":[[0.017,0.145],[2.213,0.152],[-1.401,0.163]],"from":[-0.033,0.036],"way":0.0},{"r":[238,0,102,99],"off":[-0.375,-0.331],"at":[0.313,-0.579],"rest":[[-0.634,0.244],[2.533,0.219],[4.322,0.372]],"from":[-0.289,-0.201],"way":0.5042},{"r":[0,0,99,252],"off":[-0.351,-0.885],"at":[0.525,-1.136],"rest":[[-1.444,0.282],[1.721,0.266],[0.154,0.852]],"from":[0.01,0.579],"way":-1.7105},{"r":[103,0,131,118],"off":[-0.489,-0.406],"at":[0.149,-1.24],"rest":[[-0.819,0.389],[2.765,0.371],[0.366,0.391]],"from":[0.002,0.123],"way":-0.9451},{"r":[149,256,71,69],"off":[-0.247,-0.218],"at":[0.4,-1.671],"rest":[[-0.785,0.187],[0.941,0.22],[4.264,0.211]],"from":[-0.038,0.262],"way":-1.4888},{"r":[344,0,115,90],"off":[-0.397,-0.302],"at":[-0.305,-0.532],"rest":[[0.59,0.191],[3.913,0.214],[-1.107,0.42]],"from":[0.265,-0.274],"way":2.3726},{"r":[0,256,56,73],"off":[-0.206,-0.231],"at":[-0.69,-0.192],"rest":[[3.897,0.152],[1.296,0.154],[-0.8,0.15]],"from":[-0.052,-0.007],"way":0.8103},{"r":[295,256,45,53],"off":[-0.15,-0.172],"at":[-1.1,-0.341],"rest":[[1.153,0.113],[4.599,0.113],[3.064,0.166]],"from":[0.007,0.048],"way":-1.3048},{"r":[344,256,126,19],"off":[-0.442,-0.064],"at":[-1.475,-0.241],"rest":[[3.158,0.054],[-0.02,0.059],[4.712,0.438]],"from":[0.369,-0.001],"way":3.1416}]},"wire":{"oil":false,"px":144,"of":[{"r":[192,158,70,43],"off":[-0.232,-0.147],"at":[0.434,-1.228],"rest":[[0.311,0.081],[3.417,0.091]],"from":[-0.228,0.073],"way":-0.3596},{"r":[327,0,65,56],"off":[-0.247,-0.212],"at":[1.108,-1.045],"rest":[[3.533,0.142],[1.119,0.138],[-0.25,0.151]],"from":[-0.009,0.051],"way":-1.1301},{"r":[0,158,126,55],"off":[-0.419,-0.189],"at":[0.509,-1.054],"rest":[[-0.05,0.179],[3.17,0.175],[-1.535,0.404]],"from":[-0.438,-0.017],"way":0.0151},{"r":[130,158,58,53],"off":[-0.184,-0.211],"at":[-0.052,-0.143],"rest":[[0.019,0.143],[4.308,0.143],[1.796,0.172]],"from":[-0.066,0.028],"way":0.0},{"r":[0,0,75,154],"off":[-0.255,-0.526],"at":[0.04,-0.766],"rest":[[1.734,0.226],[-1.47,0.22],[-0.063,0.529]],"from":[-0.087,-0.239],"way":1.1947},{"r":[79,0,119,92],"off":[-0.417,-0.33],"at":[-0.097,-1.281],"rest":[[-0.718,0.263],[2.561,0.246],[0.039,0.297]],"from":[0.047,0.119],"way":-1.779},{"r":[202,0,81,80],"off":[-0.269,-0.263],"at":[-0.078,-1.765],"rest":[[0.754,0.219],[-1.104,0.233],[2.981,0.25]],"from":[-0.032,0.319],"way":-1.5621},{"r":[287,0,36,80],"off":[-0.106,-0.275],"at":[-0.353,-1.871],"rest":[[4.659,0.092],[1.422,0.126],[-0.143,0.273]],"from":[-0.002,-0.101],"way":-1.593}]}},"reel":{"tip":[1.628,0.949],"hook":[-1.218,1.031],"at":3.592}};
+const TILE = 244, HIGH = 6.2, WIDE = HIGH * 16 / 9, FLOOR = HIGH * .82;
+const BLOOD = ['#a4141f', '#a4141f', '#6a0c17', '#d2343a'], OIL = ['#191b21', '#191b21', '#0b0d11', '#7f979c'];
+const INK = '#12201d', CREAM = '#fff6e2';
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* What happens, weapon by weapon. p: which drawing (0 is her stance). ms: how long. dx: how far she goes, go: in what time.
+   see: how long the swing stays on the picture. stop: the moment everything stands still on a hit. h, arc: height in the air.
+   on: [step, ms after it began]. */
+const PLAN = {
+  giant: { tint: '#fffbf4', x: 2.55, steps: [
+      { p: 0, ms: 900 }, { p: 0, ms: 260, lean: -8, dx: -.14, go: 240 },
+      { p: 1, ms: 700, dx: .6, go: 80, see: 190, stop: 140, shake: .1, zoom: .03 },
+      { p: 2, ms: 560, dx: .3, go: 300, see: 230, stop: 80, shake: .06, zoom: .02 },
+      { p: 3, ms: 460, dx: .75, even: 1, h: [.2, 1.5], out: 1 },
+      { p: 4, ms: 1500, dx: .1, see: 210, stop: 200, shake: .24, zoom: .06 }],
+    foes: [{ who: 'riot', x: 4.75, seg: [{ on: [0, 0], pose: 'idle' }, { on: [2, 25], pose: 'stagger', up: 8.6, vx: .55, g: 21, spin: 70, cut: [-70, 26] }, { on: [3, 25], pose: 'hurt2', up: 5.4, vx: 1.35, g: 10.2, spin: -95, cut: [-20, 26] }, { on: [5, 20], burst: 1.35, x: 6.7, y0: 0, y: .5, cut: [-60, 44] }] }],
+    dust: [{ on: [2, 25], x: -.9, n: 6 }, { on: [5, 20], x: 2.5, n: 16, big: 1.7 }], stars: [{ on: [2, 25], x: 1.75, y: 1.1, r: .7 }, { on: [3, 25], x: 1.85, y: 1.35, r: .55 }, { on: [5, 20], x: 2.55, y: .3, r: 1.15 }], cracks: [{ on: [5, 20], x: 2.5 }] },
+  twin: { tint: '#ffd9bd', x: 2.3, steps: [
+      { p: 0, ms: 700 }, { p: 1, ms: 170, dx: 1.05, go: 90, see: 130, stop: 40, ghost: 1 }, { p: 2, ms: 200, dx: .25, see: 140, stop: 40 },
+      { p: 3, ms: 330, dx: 1.0, even: 1, h: [0, 0], arc: .45, turn: 540, mid: 204, ghost: 1 }, { p: 4, ms: 1050, dx: 2.5, go: 330, see: 260, ghost: 1 }, { p: 0, ms: 650 }],
+    foes: [{ who: 'wire', x: 4.7, seg: [{ on: [0, 0], pose: 'idle' }, { on: [1, 25], pose: 'hurt', kb: .12, cut: [-25, 12] }, { on: [2, 25], pose: 'hurt2', kb: .1, cut: [200, 10] }, { on: [3, 70], pose: 'hurt', kb: .05, cut: [-90, 10] }, { on: [3, 170], pose: 'hurt2', kb: .05, cut: [-40, 12] }, { on: [3, 270], pose: 'hurt', kb: .06, cut: [-120, 12] }, { on: [4, 40], pose: 'stagger', kb: .1, cut: [0, 14] }, { on: [4, 560], burst: .9, y: .9, cut: [-90, 34] }] }],
+    drip: [{ foe: 0, from: [2, 60], to: [4, 540] }], dust: [{ on: [4, 60], x: -.5, n: 7 }], stars: [{ on: [1, 25], x: 1.35, y: .7, r: .42 }, { on: [2, 25], x: 1.4, y: .6, r: .36 }, { on: [3, 70], x: .9, y: 1.2, r: .34 }, { on: [3, 170], x: .6, y: .9, r: .34 }, { on: [3, 270], x: .3, y: 1.1, r: .34 }] },
+  long: { tint: '#ffeadb', x: 2.15, steps: [
+      { p: 0, ms: 1300 }, { p: 1, ms: 480, dx: 1.7, go: 85, see: 190, stop: 100, shake: .05, ghost: 1 }, { p: 2, ms: 380, dx: .2, see: 180, stop: 60 }, { p: 3, ms: 460, dx: .15, see: 190, stop: 80, shake: .05 },
+      { p: 4, ms: 1900, see: [620, 800], hit: 620, stop: 150, shake: .12, zoom: .03, show: 640 }],
+    foes: [{ who: 'wire', x: 5.45, seg: [{ on: [0, 0], pose: 'idle' }, { on: [1, 25], pose: 'hurt' }, { on: [4, 620], burst: 1.05, y: 1.1, cut: [-35, 44] }] }, { who: 'tech', x: 6.25, seg: [{ on: [0, 0], pose: 'idle' }, { on: [1, 25], pose: 'hurt' }, { on: [4, 700], burst: 1.05, y: 1.2, cut: [-60, 40] }] }],
+    dust: [{ on: [1, 25], x: -1.2, n: 7 }], line: [{ on: [4, 620], x: 1.75, y: 1.33 }] },
+  segment: { tint: '#ffffff', x: 2.0, steps: [
+      { p: 0, ms: 750 }, { p: 1, ms: 400, dx: .15, see: 170, stop: 60, shake: .04 }, { p: 2, ms: 470, dx: .1, see: 200, stop: 60, shake: .05 }, { p: 3, ms: 520, dx: .25, h: [.27, .27], arc: .1, see: 200, stop: 90, shake: .08 }, { p: 4, ms: 1500, pull: 560, see: 0, hit: 580, stop: 150, shake: .12, zoom: .03, show: 60 }],
+    foes: [{ who: 'wire', x: 4.35, seg: [{ on: [0, 0], pose: 'idle' }, { on: [1, 25], pose: 'hurt', kb: .1, cut: [-20, 12] }, { on: [2, 25], burst: 1, y: .8, cut: [-10, 36] }] }, { who: 'tech', x: 6.15, seg: [{ on: [0, 0], pose: 'idle' }, { on: [1, 35], pose: 'hurt', kb: .2, cut: [-30, 14] }, { on: [3, 25], pose: 'hurt2', kb: 0, cut: [-90, 16] }, { on: [4, 0], pose: 'pulled', hook: 200, in: 360 }, { on: [4, 580], burst: 1.1, y: 1.1, cut: [-12, 44] }] }],
+    dust: [{ on: [3, 25], x: 3.95, n: 7 }], stars: [{ on: [1, 25], x: 3.8, y: 1.35, r: .5 }, { on: [2, 25], x: 2.05, y: .9, r: .55 }, { on: [3, 25], x: 3.95, y: .1, r: .5 }, { on: [4, 580], x: 2.35, y: 1.25, r: .7 }] },
+  motor: { tint: '#ffe2c8', x: 1.45, shiver: .011, steps: [
+      { p: 0, ms: 750 }, { p: 1, ms: 560, dx: 2.9, go: 540, even: 1, h: [.12, .05], arc: .12, hit: 270, stop: 60, shiver: .022 }, { p: 2, ms: 420, dx: .1, see: 200, stop: 130, shake: .12, zoom: .03 }, { p: 3, ms: 520, dx: .15, see: 230, stop: 80, shake: .09 }, { p: 4, ms: 1650, dx: .2, hit: 720, stop: 140, shake: .16, zoom: .04, show: 60, shiver: .03, sparks: 1 }],
+    foes: [{ who: 'tech', x: 5.15, seg: [{ on: [0, 0], pose: 'idle' }, { on: [1, 270], pose: 'hurt', pin: 2.25, cut: [-108, 9], more: 6 }, { on: [2, 25], pose: 'stagger', up: 6.6, vx: .1, g: 20, spin: 46, cut: [-80, 26] }, { on: [3, 40], pose: 'hurt2', up: 2.6, vx: .55, g: 26, spin: -70, cut: [-10, 32] }, { on: [4, 25], pose: 'stunned', pin: 1.75, cut: [-96, 9], more: 13 }, { on: [4, 720], burst: 1.3, y: .9, cut: [-75, 44] }] }],
+    dust: [{ on: [1, 20], x: -.6, n: 6 }], stars: [{ on: [2, 25], x: 1.7, y: 1.3, r: .6 }, { on: [3, 40], x: 1.95, y: 1.1, r: .75 }, { on: [4, 720], x: 1.7, y: .75, r: .9 }] },
+  beam: { tint: '#f4d9d0', x: 2.5, steps: [
+      { p: 0, ms: 600 }, { p: 1, ms: 1050, charge: [1.97, 1.31], show: 820 }, { p: 2, ms: 760, dx: -.8, go: 520, see: 300, stop: 120, shake: .18, zoom: .03, ray: [1.3, 1.465, 0, .46], flash: .3 }, { p: 3, ms: 760, dx: .7, go: 700, h: [1.25, 1.05], arc: .28, see: 280, stop: 80, shake: .08, ray: [1.1, .65, 47.4, .3], flash: .18, hit: 40 }, { p: 4, ms: 1500 }],
+    foes: [{ who: 'riot', x: 6.05, seg: [{ on: [0, 0], pose: 'idle' }, { on: [2, 25], pose: 'stagger', kb: .7, cut: [0, 20] }, { on: [2, 190], burst: 1, y: 1.1, cut: [-10, 34] }] }, { who: 'wire', x: 7.45, seg: [{ on: [0, 0], pose: 'idle' }, { on: [2, 35], pose: 'stagger', kb: .7, cut: [0, 18] }, { on: [2, 270], burst: 1, y: 1.1, cut: [-10, 34] }] }, { who: 'tech', x: 8.85, seg: [{ on: [0, 0], pose: 'idle' }, { on: [2, 45], pose: 'stagger', kb: .6, cut: [0, 18] }, { on: [2, 350], burst: 1, y: 1.1, cut: [-10, 34] }] }, { who: 'tech', x: 12.2, seg: [{ on: [0, 0], pose: 'idle' }, { on: [2, 330], pose: 'strike', to: [3.75, 0], in: 465, arc: .55 }, { on: [3, 40], burst: 1.15, y: 1.1, cut: [25, 44] }] }],
+    dust: [{ on: [2, 25], x: -.7, n: 8 }, { on: [3, 40], x: 2.75, n: 12, big: 1.3 }], stars: [{ on: [3, 40], x: 1.95, y: -.3, r: .6 }] },
+  pistol: { tint: '#fff3e3', x: 1.75, steps: [
+      { p: 0, ms: 550 }, { p: 1, ms: 760, dx: 2.7, go: 740, fire: 640, show: 335, shot: [1.05, 1.29, 0] }, { p: 2, ms: 600, dx: 3.75, even: 1, h: [.55, .55], arc: 1.75, swing: [-50, 45], mid: 205, fire: 210, show: 130, shot: [.9, .1, 36] }, { p: 3, ms: 700, dx: 1.35, even: 1, h: [0, 0], arc: .08, fire: 560, show: 240, shot: [-1.17, 1.74, 180] }, { p: 4, ms: 1100 }],
+    foes: [{ who: 'wire', x: 6.1, seg: [{ on: [0, 0], pose: 'idle' }, { on: [1, 60], pose: 'hurt', kb: .12, cut: [-10, 6] }, { on: [1, 200], pose: 'hurt2', kb: .1, cut: [-30, 6] }, { on: [1, 340], pose: 'hurt', kb: .12, cut: [-5, 7] }, { on: [1, 480], pose: 'stagger', kb: .2, cut: [-20, 8] }, { on: [1, 640], burst: .85, y: 1.1, cut: [-15, 26] }] }, { who: 'tech', x: 7.15, seg: [{ on: [0, 0], pose: 'idle' }, { on: [2, 70], pose: 'hurt2', kb: .05, cut: [60, 7] }, { on: [2, 190], pose: 'hurt', kb: -.1, cut: [100, 7] }, { on: [3, 50], pose: 'hurt2', kb: -.3, cut: [180, 8] }, { on: [3, 200], pose: 'stagger', kb: -.25, cut: [190, 8] }, { on: [3, 340], pose: 'hurt2', kb: -.3, cut: [180, 8] }, { on: [3, 480], burst: .85, y: 1.2, cut: [180, 26] }] }],
+    dust: [{ on: [1, 30], x: -.9, n: 8 }] },
+  double: { tint: '#d5d6e4', x: 2.6, steps: [
+      { p: 0, ms: 800 }, { p: 1, ms: 760, dx: -.35, go: 420, see: 140, stop: 140, shake: .2, zoom: .05, flash: .26 }, { p: 2, ms: 720, dx: .7, even: 1, h: [.9, 2.5], out: 1, see: 150, stop: 130, shake: .18, flash: .22 }, { p: 3, ms: 640, dx: .3, go: 300 }, { p: 4, ms: 1300, dx: .35 }],
+    foes: [{ who: 'riot', x: 4.65, seg: [{ on: [0, 0], pose: 'idle' }, { on: [1, 25], pose: 'stagger', up: 5.4, vx: 7.6, g: 20, spin: 250, cut: [-8, 44] }, { on: [1, 565], burst: .95, y: .7, cut: [-20, 40] }] }, { who: 'wire', x: 9.95, seg: [{ on: [0, 0], pose: 'idle' }, { on: [1, 440], pose: 'kick', to: [3.25, .3], in: 340, arc: .95, tilt: 14 }, { on: [2, 24], burst: 1.25, y: .9, cut: [-28, 44] }] }],
+    dust: [{ on: [1, 25], x: .3, n: 7 }, { on: [2, 20], x: 0, n: 16, big: 1.6 }, { on: [3, 10], x: 0, n: 6 }] },
+};
+
+const dice = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const soft = u => 1 - (1 - u) ** 3, clamp = (v, a, b) => Math.min(Math.max(v, a), b), rad = Math.PI / 180;
+
+function heroAt(d, w) {
+  let i = d.steps.length - 1; while (i > 0 && d.steps[i].w > w) i--;
+  const q = d.steps[i], l = Math.max(w - q.w, 0), u = clamp(l / (q.go || Math.min(q.ms, 170)), 0, 1), v = clamp(l / q.ms, 0, 1);
+  const x = q.x + (q.dx || 0) * (q.even ? clamp(l / (q.go || q.ms), 0, 1) : soft(u));
+  const y = q.h ? q.h[0] + (q.h[1] - q.h[0]) * (q.out ? soft(v) : v) + (q.arc || 0) * 4 * v * (1 - v) : 0;
+  return { i, q, l, v, x, y };
+}
+function foeAt(d, f, w) {
+  let i = f.seg.length - 1; while (i > 0 && f.seg[i].t > w) i--;
+  const q = f.seg[i], s = (w - q.t) / 1000; if (q.burst) return null;
+  let x = q.x0, y = q.y0, r = 0, pose = q.pose;
+  if (q.pin) { const h = heroAt(d, w), e = soft(clamp(s / .09, 0, 1)); x = q.x0 + (h.x + q.pin - q.x0) * e; y = q.y0 * (1 - e); r = Math.sin(w * .09) * 2.5; }
+  else if (q.hook) { const h = heroAt(d, w), e = clamp((s * 1000 - q.hook) / q.in, 0, 1), a = h.x + T.reel.at; x = a + (h.x + 2.45 - a) * e * e + (e ? 0 : Math.sin(w * .12) * .025); y = 0; r = e * -9; }
+  else if (q.to) { const e = clamp(s * 1000 / q.in, 0, 1); x = q.x0 + (q.to[0] - q.x0) * e; y = q.y0 + (q.to[1] - q.y0) * e + (q.arc || 0) * 4 * e * (1 - e); r = q.tilt || 0; }
+  else if (q.up !== undefined) {
+    const land = (q.up + Math.sqrt(q.up * q.up + 2 * q.g * q.y0)) / q.g;
+    if (s < land) { x += q.vx * s; y += q.up * s - .5 * q.g * s * s; r = q.spin * s; } else { x += q.vx * (land + .1 * (1 - Math.exp(-(s - land) * 8))); y = 0; pose = 'stunned'; }
+  } else if (q.kb) { x += q.kb * (1 - Math.exp(-s * 9)); if (q.y0 > 0) y = Math.max(q.y0 - 10 * s * s, 0); }
+  return { x, y, r, pose, since: s };
+}
+function ready(name) {
+  const d = PLAN[name]; if (d.len) return d;
+  let w = 0, s = 0, x = d.x; const roll = dice(name.length * 977 + name.charCodeAt(0));
+  for (const q of d.steps) { q.w = w; q.s = s; q.x = x; q.hit ??= 25; q.stop ??= 0; w += q.ms; s += q.ms + q.stop; x += q.dx || 0; }
+  d.len = s; d.world = w; const lit = c => '#' + [1, 3, 5].map(k => Math.round(parseInt(c.slice(k, k + 2), 16) * parseInt(d.tint.slice(k, k + 2), 16) / 255).toString(16).padStart(2, '0')).join(''); d.dim = lit('#cfc4ac'); d.pale = lit('#f3ead5'); d.drops = []; d.bits = []; d.blots = []; d.puffs = [];
+  const time = on => d.steps[on[0]].w + on[1], G = 38;
+  const drop = (t, x, y, way, speed, size, oil) => {
+    const vx = Math.cos(way) * speed, vy = -Math.sin(way) * speed, deep = roll() * .34 - .16, land = (vy + Math.sqrt(vy * vy + 2 * G * Math.max(y + deep, .01))) / G;
+    d.drops.push({ t, x, y, vx, vy, land, deep, size, col: (oil ? OIL : BLOOD)[Math.floor(roll() * 4)] });
+  };
+  const spill = (t, x, y, way, n, oil) => {
+    for (let k = 0; k < n; k++) { const big = roll() ** 2.4; drop(t + roll() * 25, x + (roll() - .5) * .3, y + (roll() - .5) * .4, (way + (roll() + roll() - 1) * 48) * rad, 2.5 + roll() * (4 + n * .16), .016 + .06 * big, oil); }
+    d.blots.push({ t, x, y, way: way * rad, size: .15 + Math.min(n, 44) * .0135, oil, seed: Math.floor(roll() * 1e6) });
+  };
+  for (const f of d.foes || []) {
+    f.oil = T.bits[f.who].oil;
+    f.seg.forEach((q, i) => {
+      q.t = time(q.on); const before = i ? foeAt(d, { seg: f.seg.slice(0, i) }, q.t) : { x: f.x, y: 0 }; q.x0 = q.x ?? before.x; q.y0 ??= q.y !== undefined && !q.burst ? q.y : before.y; q.vx ??= 0; q.spin ??= 0; q.g ??= 24;
+      if (q.cut) for (let m = 0; m <= (q.more || 0); m++) { const h = q.pin ? heroAt(d, q.t + m * 45).x + q.pin - .15 : q.x0; spill(q.t + m * 45, h, q.y0 + (q.burst ? q.y : 1.15), q.cut[0], q.cut[1], f.oil); }
+      if (q.burst) T.bits[f.who].of.forEach((b, k) => {
+        const px = q.x0 - b.at[0] * .8, py = Math.max(q.y0 - b.at[1] * .85, .2), rest = b.rest[Math.floor(roll() * b.rest.length)], g = 30;
+        const vx = (px - q.x0) * 3 + Math.cos(q.cut[0] * rad) * 1.8 * q.burst + (roll() - .5) * 3.4 * q.burst, vy = (2.2 + roll() * 5.2) * q.burst;
+        const a = (vy + Math.sqrt(vy * vy + 2 * g * Math.max(py - rest[1], .01))) / g, hop = .3 * (g * a - vy);
+        d.bits.push({ t: q.t, who: f.who, k, px, py, vx, vy, g, a, hop, b: 2 * hop / g, rest, spin: (roll() < .5 ? -1 : 1) * (4 + roll() * 6), deep: roll() * .26 - .12 });
+      });
+    });
+  }
+  for (const q of d.drip || []) for (let t = time(q.from); t < time(q.to); t += 38) { const f = foeAt(d, d.foes[q.foe], t); if (f) drop(t, f.x + (roll() - .5) * .3, f.y + .7 + roll() * .8, (roll() < .5 ? -120 : -60) * rad, .8 + roll() * 1.5, .02 + roll() * .035, d.foes[q.foe].oil); }
+  for (const q of d.dust || []) for (let k = 0; k < q.n; k++) { const h = heroAt(d, time(q.on)), side = roll() < .5 ? -1 : 1, z = q.big || 1; const far = roll(); d.puffs.push({ t: time(q.on) + roll() * 30, x: h.x + q.x + side * far * .28 * z, vx: side * (.25 + far * 1.1) * z, up: (.04 + roll() * .22) * z, r: (.2 - far * .11) * z, long: 300 + (1 - far) * 260 }); }
+  for (const q of [...(d.stars || []), ...(d.cracks || []), ...(d.line || [])]) { const h = heroAt(d, time(q.on)); q.t = time(q.on); q.X = h.x + q.x; q.Y = h.y + (q.y || 0); q.seed = Math.floor(roll() * 1e6); }
+  return d;
+}
+
+/* The picture */
+const cv = document.getElementById('stage'), g = cv.getContext('2d'), kept = {};
+let now = null, t = 0, playing = false, rate = 1, seen = true, last = 0, dirty = true;
+function fetchPicture(src, tint) {
+  const key = src + (tint || ''); if (kept[key]) return kept[key];
+  return kept[key] = new Promise(done => { const im = new Image(); im.onload = () => {
+    if (!tint || tint === '#ffffff') return done(im);
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'multiply'; q.fillStyle = tint; q.fillRect(0, 0, c.width, c.height); q.globalCompositeOperation = 'destination-in'; q.drawImage(im, 0, 0); done(c);
+  }; im.onerror = () => done(null); im.src = src; });
+}
+async function load(name) {
+  const d = ready(name), H = T.hero[name], jobs = [fetchPicture(`place/${name}.webp`), fetchPicture(`hero/${name}_stance.webp`, d.tint)];
+  H.poses.forEach((p, i) => { jobs.push(fetchPicture(`hero/${name}_${i + 1}.webp`, d.tint), p[4] ? fetchPicture(`hero/${name}_${i + 1}b.webp`, d.tint) : null); });
+  const [place, stance, ...rest] = await Promise.all(jobs), foes = {}, bits = {};
+  await Promise.all((d.foes || []).map(async f => { bits[f.who] = await fetchPicture(`foe/${f.who}_bits.webp`, d.tint); foes[f.who] = {}; await Promise.all([...new Set(f.seg.map(q => q.pose).filter(p => p).concat(f.seg.some(q => q.up) ? 'stunned' : []))].map(async p => { foes[f.who][p] = await fetchPicture(`foe/${f.who}_${p}.webp`, d.tint); })); }));
+  return { name, d, place, stance, poses: H.poses.map((p, i) => ({ a: rest[i * 2], b: rest[i * 2 + 1] || rest[i * 2], at: p })), sheet: H.sheet.stance, foes, bits };
+}
+function size() {
+  const r = cv.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2), w = Math.round(r.width * k), h = Math.round(r.height * k);
+  if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; dirty = true; }
+}
+const star = (x, y, r, n, seed, thin) => { const roll = dice(seed); g.beginPath(); for (let k = 0; k < n * 2; k++) { const a = k / n / 2 * Math.PI * 2 + seed, q = k % 2 ? r * thin : r * (.55 + roll() * .45); g.lineTo(x + Math.cos(a) * q, y - Math.sin(a) * q); } g.closePath(); };
+
+function splash(x, r, seed) {   // rounded fingers of different length, and a few drops that have come loose
+  const roll = dice(seed), n = 9, at = (a, q) => [x + Math.cos(a) * q, Math.sin(a) * q], tip = []; for (let k = 0; k < n; k++) tip.push(r * (.5 + roll() * .6));
+  g.beginPath(); for (let k = 0; k < n; k++) { const a = k / n * 6.283 + .2, w = .16, b = a + 3.1416 / n, c = (k + 1) / n * 6.283 + .2; if (!k) g.moveTo(...at(a - w, tip[0])); g.quadraticCurveTo(...at(a, tip[k] * 1.16), ...at(a + w, tip[k])); g.quadraticCurveTo(...at(b, r * .22), ...at(c - w, tip[(k + 1) % n])); } g.closePath();
+  for (let k = 0; k < 6; k++) { const a = roll() * 6.283, q = r * (1.15 + roll() * .5), z = r * (.04 + roll() * .07); const [px, py] = at(a, q); g.moveTo(px + z, py); g.arc(px, py, z, 0, 7); }
+}
+function draw() {
+  if (!now) return; const { d } = now, W = cv.width, H = cv.height;
+  let i = d.steps.length - 1; while (i > 0 && d.steps[i].s > t) i--;
+  const q = d.steps[i], l = t - q.s, world = q.w + (l < q.hit ? l : l < q.hit + q.stop ? q.hit : l - q.stop), since = l - q.hit;
+  const me = heroAt(d, world), high = W / H > 1.5 ? 5.5 : W / H > 1.15 ? 5.3 : 4.9, wide = high * W / H, u = H / high;
+  let mid = 0; for (let k = 0; k < 10; k++) mid += heroAt(d, Math.max(world - k * 45, 0)).x / 10;
+  const left = clamp(mid + .95 - wide / 2, 0, Math.max(WIDE - wide, 0)), top = HIGH - high - (HIGH - high) * .25;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
+  let sx = 0, sy = 0, z = 1;
+  if (since >= 0 && since < 300) { const fade = 1 - since / 300, k = Math.floor(since / 33); if (q.shake) { sx = q.shake * fade * (k % 2 ? 1 : -1); sy = q.shake * .7 * fade * (k % 3 - 1); } z += (q.zoom || 0) * fade * fade + (q.shake || 0) * 1.7 / wide * fade; }
+  z += .012; const fx = (me.x + 1.2 - left) * u, fy = (FLOOR - 1 - top) * u;
+  const big = u * z; g.setTransform(big, 0, 0, big, clamp(fx - fx * z - left * big + sx * u, W - WIDE * big, 0), clamp(fy - fy * z - top * big + sy * u, H - HIGH * big, 0));   // never past the edge of the picture
+  if (now.place) g.drawImage(now.place, 0, 0, WIDE, HIGH);
+
+  /* what lies on the floor */
+  for (const c of d.cracks || []) if (world >= c.t) { const roll = dice(c.seed), grow = clamp((world - c.t) / 70, 0, 1); g.strokeStyle = INK; g.lineCap = 'round'; for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + roll(), r = (.5 + roll() * .9) * grow; g.lineWidth = .02; g.beginPath(); g.moveTo(c.X, FLOOR); g.lineTo(c.X + Math.cos(a) * r * .5, FLOOR + Math.sin(a + .2) * r * .07); g.lineTo(c.X + Math.cos(a + .15) * r, FLOOR + Math.sin(a) * r * .15); g.stroke(); } }
+  for (const c of d.drops) { const s = (world - c.t) / 1000; if (s < c.land) continue; const k = clamp((s - c.land) * 12, .3, 1); g.fillStyle = c.col; g.beginPath(); g.ellipse(c.x + c.vx * c.land, FLOOR + c.deep, c.size * 2.3 * k, c.size * .75 * k, 0, 0, 7); g.fill(); }
+  const shade = (x, y, r) => { const k = clamp(1 - y * .22, .3, 1); g.fillStyle = 'rgba(18,32,29,.26)'; g.beginPath(); g.ellipse(x, FLOOR + .03, r * k, .085 * k, 0, 0, 7); g.fill(); };
+  for (const b of d.bits) { const s = (world - b.t) / 1000; if (s < 0 || !now.bits[b.who]) continue; const c = T.bits[b.who], p = c.of[b.k]; let x, y;
+    if (s < b.a) { x = b.px + b.vx * s; y = b.py + b.vy * s - .5 * b.g * s * s; } else { const e = Math.min(s - b.a, b.b); x = b.px + b.vx * b.a + b.vx * .5 * e; y = b.rest[1] + b.hop * e - .5 * b.g * e * e; }
+    g.save(); g.translate(x, FLOOR + b.deep - y); g.scale(-1, 1); g.rotate(b.rest[0] + b.spin * Math.max(1 - s / b.a, 0)); g.drawImage(now.bits[b.who], ...p.r, p.off[0], p.off[1], p.r[2] / c.px, p.r[3] / c.px); g.restore(); }
+
+  /* enemies face left */
+  for (const f of d.foes || []) { const s = foeAt(d, f, world); if (!s) continue; const im = now.foes[f.who][s.pose], m = T.foe[f.who][s.pose]; if (!im) continue; shade(s.x, s.y, .5);
+    const jolt = s.since < .1 && s.since >= 0 && f.seg.length > 1 && world > f.seg[1].t ? Math.sin(l * 1.7) * .03 : 0;
+    g.save(); g.translate(s.x + jolt, FLOOR - s.y - .95); g.rotate(s.r * rad); g.translate(0, .95); g.scale(-1 / m[4], 1 / m[4]); g.drawImage(im, -m[2], -m[3]); g.restore(); }
+
+  /* her */
+  const figure = (at, step, age, alpha) => {
+    const k = step.p; let im, ax, ay, sc;
+    if (!k) { im = now.stance; ax = now.sheet.x; ay = now.sheet.y; sc = now.sheet.k / TILE; } else {
+      const p = now.poses[k - 1], swing = step.fire ? age < step.fire && Math.floor(age / 55) % 2 === 0 : step.see === undefined ? true : Array.isArray(step.see) ? age >= step.see[0] && age < step.see[1] : age < step.see;
+      im = swing ? p.a : p.b; ax = p.at[2]; ay = p.at[3]; sc = 1 / TILE; }
+    if (!im) return; const snap = clamp(1 - age / 90, 0, 1) * (k ? 1 : 0), sh = (step.shiver ?? d.shiver ?? 0) + (step.pull && age < step.pull ? .01 : 0) + (step.charge ? .012 * age / step.ms : 0), j = Math.floor(t / 34);
+    g.save(); g.globalAlpha = alpha; g.translate(at.x + sh * (j % 2 ? 1 : -1), FLOOR - at.y + sh * .6 * (j % 3 - 1));
+    if (step.lean) g.rotate(step.lean * rad * soft(clamp(age / 200, 0, 1)));
+    if (step.turn || step.swing) { const m = step.mid / TILE, a = step.turn ? step.turn * at.v : step.swing[0] + (step.swing[1] - step.swing[0]) * at.v; g.translate(0, -m); g.rotate(a * rad); g.translate(0, m); }
+    const air = k ? 0 : Math.sin(t / 330) * .005; g.scale(sc * (1 + .07 * snap - air * .5), sc * (1 - .045 * snap + air)); g.drawImage(im, -ax, -ay); g.restore();
+  };
+  const age = world - q.w; const foot = q.p ? now.poses[q.p - 1].at : null; if (foot && !me.y) shade(me.x + foot[5], 0, foot[6]); else shade(me.x, me.y, .62);
+  if (q.pull && age < q.pull) { const f = d.foes.find(f => f.seg.some(s => s.hook)), s = foeAt(d, f, world); if (s && s.pose === 'pulled') { g.strokeStyle = INK; g.lineWidth = .034; g.beginPath(); g.moveTo(me.x + T.reel.tip[0], FLOOR - T.reel.tip[1]); g.lineTo(s.x + T.reel.hook[0], FLOOR - T.reel.hook[1]); g.stroke(); g.strokeStyle = '#56707a'; g.lineWidth = .014; g.stroke(); } }
+  if (q.ghost && age < (q.go || q.ms) + 90) for (const k of [3, 2, 1]) { const w = world - k * 26; if (w > q.w) figure(heroAt(d, w), q, Math.max(w - q.w, 100), .13); }
+  figure(me, q, age, 1);
+
+  /* light, sparks, dust, what flies */
+  for (const pass of [0, 1, 2]) for (const p of d.puffs) { const s = world - p.t; if (s < 0 || s > p.long) continue; const e = s / p.long, r = p.r * (.55 + soft(e) * .75) * Math.sqrt(1 - e ** 3), x = p.x + p.vx * soft(e) * .5, y = FLOOR + .04 - r * .55 - p.up * e; if (r < .02) continue; g.fillStyle = pass === 0 ? INK : pass === 1 ? d.dim : d.pale; g.beginPath(); if (pass === 0) g.arc(x, y, r + .016, 0, 7); else if (pass === 1) g.arc(x, y, r, 0, 7); else g.arc(x - r * .1, y - r * .16, r * .84, 0, 7); g.fill(); }
+  for (const c of d.drops) { const s = (world - c.t) / 1000; if (s < 0 || s >= c.land) continue; const x = c.x + c.vx * s, y = c.y + c.vy * s - .5 * 38 * s * s, vy = c.vy - 38 * s; const v = Math.hypot(c.vx, vy) || 1, a = Math.atan2(-vy, c.vx), tail = c.size + v * .024, z = c.size; g.fillStyle = c.col; g.beginPath(); g.arc(x, FLOOR - y, z, a - 1.6, a + 1.6); g.lineTo(x - Math.cos(a) * tail, FLOOR - y - Math.sin(a) * tail); g.closePath(); g.fill(); }
+  for (const b of d.blots) { const s = world - b.t; if (s < 0 || s > 110) continue; const torn = s > 55, r = b.size * (torn ? .62 : 1 + s / 55 * .45); g.save(); g.translate(b.x, FLOOR - b.y); g.rotate(b.way); if (torn) g.translate(b.size * 1.5, 0); g.scale(torn ? 1.9 : 1.7, torn ? .62 : .8); splash(r * .45, r, b.seed + torn); g.restore(); g.fillStyle = b.oil ? OIL[0] : BLOOD[0]; g.fill(); }   // flat colour: a big splash, then a torn one, then only drops
+  for (const s of d.stars || []) { const e = world - s.t; if (e < 0 || e > 85) continue; star(s.X, FLOOR - s.Y, s.r * (1 - e / 140), 8, s.seed, .24); g.fillStyle = CREAM; g.strokeStyle = INK; g.lineJoin = 'miter'; g.lineWidth = .018; g.fill(); g.stroke(); }
+  if (q.charge) { const e = age / q.ms, x = me.x + q.charge[0], y = FLOOR - q.charge[1], roll = dice(Math.floor(t / 50)); g.strokeStyle = CREAM; g.lineCap = 'round'; for (let k = 0; k < 7; k++) { const a = roll() * 6.283, r = .25 + roll() * .5; g.lineWidth = .014; g.globalAlpha = .35 + .6 * e; g.beginPath(); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a) * r * .62, y + Math.sin(a) * r * .62); g.stroke(); } g.globalAlpha = 1; g.fillStyle = CREAM; g.strokeStyle = '#175e57'; g.lineWidth = .022; g.beginPath(); g.arc(x, y, (.03 + .12 * e) * (1 + .12 * (Math.floor(t / 45) % 2)), 0, 7); g.fill(); g.stroke(); }
+  if (q.ray && age < q.see + 90) { const e = clamp((age - q.see + 40) / 130, 0, 1), beat = Math.floor(t / 36), th = q.ray[3] * (1 - e) * (beat % 2 ? .8 : 1), tilt = q.ray[2] * rad, X = me.x + q.ray[0] + .1, Y = FLOOR - me.y - q.ray[1], roll = dice(beat); if (th > .005) {
+    g.save(); g.beginPath(); g.rect(-20, -20, 60, 20 + FLOOR + .05); g.clip(); g.translate(X, Y); g.rotate(tilt); const bar = (w, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, -w / 2); g.lineTo(w * .5, -w / 2); g.quadraticCurveTo(-w * .3, 0, w * .5, w / 2); g.lineTo(16, w / 2); g.fill(); };
+    bar(th + .036, INK); bar(th, '#9fd0c4'); bar(th * .62, '#fff8e4'); g.fillStyle = CREAM; for (let k = 0; k < 7; k++) { const o = (roll() < .5 ? -1 : 1) * (th / 2 + .07 + roll() * .34), x = .3 + roll() * 7; g.fillRect(x, o, .4 + roll() * 1.3, .016); } g.restore();
+    if (tilt) { star(X + (FLOOR - Y) / Math.tan(tilt), FLOOR - .03, th * (2.1 + (beat % 2) * .5), 9, beat, .34); g.fillStyle = '#fff8e4'; g.strokeStyle = INK; g.lineWidth = .018; g.fill(); g.stroke(); } } }
+  if (q.fire && age < q.fire) { const a = q.shot[2] * rad + (q.swing ? (q.swing[0] + (q.swing[1] - q.swing[0]) * me.v) * rad : 0); let ox = q.shot[0], oy = q.shot[1]; if (q.swing) { const m = q.mid / TILE, b = (q.swing[0] + (q.swing[1] - q.swing[0]) * me.v) * rad, y = oy - m; [ox, oy] = [ox * Math.cos(b) + y * Math.sin(b), y * Math.cos(b) - ox * Math.sin(b) + m]; } g.strokeStyle = CREAM; g.lineCap = 'butt'; g.lineWidth = .034; for (let k = 0; k < 4; k++) { const r = .9 + ((age * .022 + k * 1.15) % 4.6), x = me.x + ox + Math.cos(a) * r, y = FLOOR - me.y - oy + Math.sin(a) * r; if (y > FLOOR) continue; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * .34, y + Math.sin(a) * .34); g.stroke(); } }
+  if (q.sparks) { const roll = dice(Math.floor(t / 40)); g.lineCap = 'round'; for (let k = 0; k < 9; k++) { const a = (-20 - roll() * 95) * rad, r = .15 + roll() * 1.1; g.strokeStyle = k % 3 ? '#f5a63a' : CREAM; g.lineWidth = .02 + roll() * .022; const x = me.x + 1.18, y = FLOOR - .42; g.beginPath(); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a) * (r + .2), y + Math.sin(a) * (r + .2)); g.stroke(); } }
+  for (const s of d.line || []) { const e = world - s.t; if (e < 0 || e > 170) continue; const k = 1 - e / 170; g.fillStyle = CREAM; g.beginPath(); g.moveTo(s.X - 9, FLOOR - s.Y - 1.2); g.lineTo(s.X, FLOOR - s.Y - .05 * k); g.lineTo(s.X + 9, FLOOR - s.Y + 1.2); g.lineTo(s.X, FLOOR - s.Y + .05 * k); g.closePath(); g.fill(); }
+
+  if (q.flash && playing && since >= 0 && since < 110) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = q.flash * (1 - since / 110); g.fillStyle = '#fff6e2'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+
+  /* a sheet of ink passes between two rounds */
+  g.setTransform(1, 0, 0, 1, 0, 0); const c = t < 170 ? 1 + (170 - (170 - t)) / 170 : t > d.len - 170 ? (t - d.len + 170) / 170 : -1;
+  if (c >= 0 && playing) { const w = W * 1.35, x = c <= 1 ? -w + (w - W * .12) * c : -W * .12 + (W * 1.3) * (c - 1); g.fillStyle = INK; g.beginPath(); g.moveTo(x + H * .22, 0); g.lineTo(x + w + H * .22, 0); g.lineTo(x + w, H); g.lineTo(x, H); g.closePath(); g.fill(); }
+  mark(q.p, clamp(l / (q.ms + q.stop), 0, 1));
+}
+
+/* Buttons */
+const tabs = [...document.querySelectorAll('.pick button')], notes = [...document.querySelectorAll('.sheet')], play = document.getElementById('play'), slow = document.getElementById('slow');
+let tiles = [], lit = -1;
+function mark(p, e) { if (p !== lit) { lit = p; tiles.forEach((b, i) => b.toggleAttribute('data-on', i === p)); } const b = tiles[p]; if (b) b.style.setProperty('--gone', playing ? e.toFixed(3) : 1); }
+function go(on) { playing = on; play.setAttribute('aria-pressed', on); play.querySelector('span').textContent = on ? 'Stop' : 'Play'; play.querySelector('path').setAttribute('d', on ? 'M5 4h4v12H5zM11 4h4v12h-4z' : 'M6 3.5v13l11-6.5z'); dirty = true; }
+function hold(p) { const d = now.d, q = d.steps.find(s => s.p === p); go(false); t = q.s + (p ? q.show ?? q.hit + q.stop + 100 : 400); dirty = true; }
+let asked = 0;
+async function choose(name, start) {
+  const mine = ++asked; tabs.forEach(b => { const on = b.value === name; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }); notes.forEach(s => { s.hidden = s.id !== 'about-' + name; });
+  document.querySelectorAll('.beats').forEach(s => { s.hidden = s.dataset.of !== name; }); tiles = [...document.querySelector(`.beats[data-of="${name}"]`).querySelectorAll('button')]; lit = -1; cv.setAttribute('aria-label', document.querySelector(`#about-${name} h2`).textContent + ' in four key drawings, played in rhythm');
+  if (start) try { history.replaceState(null, '', '#' + name); } catch { /* the page works without its own link */ }
+  const next = await load(name); if (mine !== asked) return; now = next; t = 0; size(); if (still.matches && !start) hold(1); else go(true); document.body.dataset.ready = name;
+  const k = tabs.findIndex(b => b.value === name), after = tabs[(k + 1) % tabs.length].value; setTimeout(() => load(after), 900);
+}
+tabs.forEach((b, i) => { b.onclick = () => choose(b.value, true); b.onkeydown = e => { const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!s) return; e.preventDefault(); const n = tabs[(i + s + tabs.length) % tabs.length]; n.focus(); choose(n.value, true); }; });
+document.querySelectorAll('.beats button').forEach(b => { b.onclick = () => now && hold(+b.value); });
+play.onclick = () => now && go(!playing); cv.onclick = () => now && go(!playing);
+slow.onclick = () => { rate = rate === 1 ? .35 : 1; slow.setAttribute('aria-pressed', rate !== 1); };
+new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(cv); new ResizeObserver(size).observe(cv);
+function loop(ms) { requestAnimationFrame(loop); const dt = Math.min(ms - last, 50); last = ms; if (!now || !seen || document.hidden) return; if (playing) { t += dt * rate; if (t >= now.d.len) t = 0; draw(); } else if (dirty) { dirty = false; draw(); } }
+window.stageAt = (ms, run) => { playing = !!run; t = ms; draw(); playing = false; dirty = false; };   // for checks
+window.stagePlan = name => { const d = ready(name); return { len: d.len, steps: d.steps.map(q => [q.p, q.s, q.ms, q.stop, q.hit]) }; };
+addEventListener('hashchange', () => { const n = location.hash.slice(1); if (PLAN[n] && now && now.name !== n) choose(n, true); });
+requestAnimationFrame(loop); const first = location.hash.slice(1); choose(PLAN[first] ? first : 'giant');
+}
+
+</script>
+</body>
+</html>

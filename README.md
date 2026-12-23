@@ -11,6 +11,7 @@ One hero, six kinds of enemy, and they slowly get stronger. The day goes by whil
 - **[docs/path.md](docs/path.md)**: how the game gets made, and in what order
 - **[docs/rooms.md](docs/rooms.md)**: how rooms become a level, and how to add one
 - **[docs/look.md](docs/look.md)**: the rules that keep the art looking like one hand drew it
+- **[docs/concepts/weapons](docs/concepts/weapons/README.md)**: eight new weapons on paper, to choose from
 
 ## Play
 
