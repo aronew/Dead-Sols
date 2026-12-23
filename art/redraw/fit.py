@@ -55,13 +55,19 @@ def label(cell, spec, zones):
     big = stat[1:, 4].max()
     keep[1:] = stat[1:, 4] > max(150, big * 0.004)
     figure = keep[comp]
+    # Where a pale fill meets a black line the mixture can have the very colour of the ground: gaps without any width are no gaps.
+    gaps = (~figure).astype(np.uint8)
+    n, comp = cv2.connectedComponents(gaps, connectivity=4)
+    wide = np.zeros(n, bool)
+    wide[np.unique(comp[cv2.erode(gaps, disc(3)) > 0])] = True
+    figure |= (gaps > 0) & ~wide[comp]
     cost = [np.where(figure, 1e6, 0).astype(np.float32)]
     inkc = lab(rgb(spec["ink"][0])[None, None])[0, 0]
     d = L - inkc
     cost.append(np.sqrt(d[..., 0] ** 2 + (d[..., 1] ** 2 + d[..., 2] ** 2) * 0.35))
-    for (seen, _, _, _), z in zip(rows, zones):
+    for (seen, _, _, _), z in zip(rows, zones):          # z: 0 on the part itself, 1 as far from it as the colour may go
         d = L - lab(rgb(seen)[None, None])[0, 0]
-        cost.append(np.where(z, np.sqrt(d[..., 0] ** 2 + (d[..., 1] ** 2 + d[..., 2] ** 2) * 2.0), 1e5).astype(np.float32))
+        cost.append(np.where(z < 1, np.sqrt(d[..., 0] ** 2 + (d[..., 1] ** 2 + d[..., 2] ** 2) * 2.0) + 5 * z, 1e5).astype(np.float32))
     cost = np.stack(cost)
     cost[1:, ~figure] = 1e6
     lb = cost.argmin(0).astype(np.uint8)
@@ -132,6 +138,11 @@ def draw_exact(under, parts, spec, win, px, body, raw, low=None, front=False):
         rgb_ = np.zeros((fh, fw, 3), np.float32)
         rgb_[...] = rgb(spec["ink"][1])
         rgb_[fill > 0] = rgb(look["colour"])
+        if "side" in look:                                   # a second tone along one edge: the ground edge of a blade, a side face
+            edge = np.zeros_like(shape)
+            cv2.polylines(edge, [np.round(flat[look["side"]["along"]] * 16).astype(np.int32)], False, 1, 1, shift=4)
+            near = cv2.distanceTransform(1 - edge, cv2.DIST_L2, 5) < look["side"]["wide"] * k
+            rgb_[(fill > 0) & near] = rgb(look["side"]["colour"])
         top = ink.down(rgb_, (line > 0).astype(np.float32), FINE)
         al = top[..., 3:] + under[..., 3:] * (1 - top[..., 3:])
         col = (top[..., :3] * top[..., 3:] + under[..., :3] * under[..., 3:] * (1 - top[..., 3:])) / np.maximum(al, 1e-5)
@@ -171,7 +182,7 @@ def one(job):
         m = cv2.warpAffine(m.astype(np.uint8), see, (cw, ch), flags=cv2.INTER_NEAREST) > 0
         if not set(row[2]) & set(loose):
             bald |= m
-        zones.append(cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) < row[3] * reach)
+        zones.append(cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) / (row[3] * reach))
     lb = label(cell, spec, zones)
     away = [n + 2 for n, r in enumerate(spec["colours"].values()) if set(r[2]) & set(loose)]
     drawn = (lb > 1) & ~np.isin(lb, away)

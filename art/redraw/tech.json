@@ -1,5 +1,5 @@
 {
- "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
  "mirror": true,
  "sheets": {
   "walk": "idle,walk",
@@ -14,5 +14,129 @@
    "chop": "raise a heavy cleaver overhead, bring it down with the whole body behind it, and get up again; the last one is knocked back by a blow",
    "sweep": "are first knocked back by a blow, then drag a heavy cleaver round in one low wide sweep, and at the end sink on one knee, stunned"
   }
+ },
+ "ground": "#a6b3ab",
+ "ink": [
+  "#0b0c0f",
+  "#0c1016"
+ ],
+ "exact": {
+  "blade": {
+   "colour": "#b9c0c2",
+   "line": 1.5,
+   "over": 0.14,
+   "side": {
+    "colour": "#e3e8e6",
+    "along": [
+     1,
+     2,
+     3
+    ],
+    "wide": 0.05
+   }
+  }
+ },
+ "fine": [
+  "joint",
+  "joint_shade",
+  "cable",
+  "hilt"
+ ],
+ "loose": [],
+ "colours": {
+  "bone": [
+   "#d8d0c2",
+   "#ebe4d3",
+   [
+    "bone",
+    "boneF"
+   ],
+   0.1
+  ],
+  "bone_shade": [
+   "#85867b",
+   "#a09f90",
+   [
+    "bone",
+    "boneF"
+   ],
+   0.1
+  ],
+  "apron": [
+   "#789481",
+   "#6c9a80",
+   [
+    "apron"
+   ],
+   0.12
+  ],
+  "apron_shade": [
+   "#44574a",
+   "#40604f",
+   [
+    "apron"
+   ],
+   0.12
+  ],
+  "skirt": [
+   "#2d3a42",
+   "#27344c",
+   [
+    "skirt"
+   ],
+   0.12
+  ],
+  "skirt_shade": [
+   "#1a2225",
+   "#182031",
+   [
+    "skirt",
+    "apron"
+   ],
+   0.12
+  ],
+  "joint": [
+   "#717271",
+   "#6c727a",
+   [
+    "joint",
+    "jointF"
+   ],
+   0.08
+  ],
+  "joint_shade": [
+   "#4c4f4f",
+   "#474b53",
+   [
+    "joint",
+    "jointF"
+   ],
+   0.08
+  ],
+  "cable": [
+   "#2c3338",
+   "#2b2e36",
+   [
+    "dark"
+   ],
+   0.08
+  ],
+  "eye": [
+   "#0e1013",
+   "#0e1013",
+   [
+    "eye",
+    "bone"
+   ],
+   0.06
+  ],
+  "hilt": [
+   "#3f362f",
+   "#4a3327",
+   [
+    "hilt"
+   ],
+   0.08
+  ]
  }
 }

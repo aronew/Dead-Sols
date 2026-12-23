@@ -1,5 +1,5 @@
 {
- "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
  "grid": [
   4,
   2
@@ -20,5 +20,152 @@
    "slam": "lift the huge fist high, hold it overhead, and bring it down on the ground like a press; the first is one more walking drawing",
    "sweep": "swing the huge fist round in a wide backhand; the fifth is jolted by a blow, and the last two sink on one knee, switched off for a moment"
   }
+ },
+ "ground": "#a6b3ab",
+ "ink": [
+  "#0b0c0f",
+  "#0c1016"
+ ],
+ "exact": {},
+ "fine": [
+  "cup",
+  "cup_shade",
+  "light",
+  "frame",
+  "claw"
+ ],
+ "loose": [],
+ "colours": {
+  "cream": [
+   "#e0c7af",
+   "#e6d3b8",
+   [
+    "fore",
+    "foreF",
+    "knee",
+    "kneeF",
+    "pad",
+    "padF",
+    "shell"
+   ],
+   0.12
+  ],
+  "cream_shade": [
+   "#928070",
+   "#a18d78",
+   [
+    "fore",
+    "foreF",
+    "knee",
+    "kneeF",
+    "pad",
+    "padF",
+    "shell"
+   ],
+   0.12
+  ],
+  "block": [
+   "#907b72",
+   "#8f7d74",
+   [
+    "block"
+   ],
+   0.12
+  ],
+  "block_shade": [
+   "#483d3b",
+   "#564843",
+   [
+    "block"
+   ],
+   0.12
+  ],
+  "dark": [
+   "#4e454e",
+   "#494353",
+   [
+    "dark",
+    "darkF",
+    "foot",
+    "footF",
+    "pelvis",
+    "shin",
+    "shinF"
+   ],
+   0.12
+  ],
+  "dark_shade": [
+   "#282229",
+   "#28232f",
+   [
+    "dark",
+    "darkF",
+    "foot",
+    "footF",
+    "pelvis",
+    "shin",
+    "shinF"
+   ],
+   0.12
+  ],
+  "cup": [
+   "#b27a5c",
+   "#bb7b52",
+   [
+    "cup",
+    "cupF"
+   ],
+   0.1
+  ],
+  "cup_shade": [
+   "#634234",
+   "#6f452f",
+   [
+    "cup",
+    "cupF"
+   ],
+   0.1
+  ],
+  "frame": [
+   "#252227",
+   "#22202a",
+   [
+    "frame"
+   ],
+   0.06
+  ],
+  "light": [
+   "#8bee9c",
+   "#7ff0a2",
+   [
+    "light"
+   ],
+   0.05
+  ],
+  "red": [
+   "#aa4f42",
+   "#b4453a",
+   [
+    "red"
+   ],
+   0.12
+  ],
+  "red_shade": [
+   "#5c2b27",
+   "#74302a",
+   [
+    "red"
+   ],
+   0.12
+  ],
+  "claw": [
+   "#6f625d",
+   "#7b6c66",
+   [
+    "darkF",
+    "foreF"
+   ],
+   0.14
+  ]
  }
 }

@@ -1,5 +1,5 @@
 {
- "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
  "mirror": true,
  "sheets": {
   "walk": "idle,kick:3,walk,hurt",
@@ -14,5 +14,149 @@
    "throw": "crouch, whirl a wire over the head, pull the arm far back, throw it forward in a very long lunge, haul it in with both hands, and at the end spring backwards",
    "kick": "lift the knee and kick out straight, set the foot down, then kneel stunned, and in the last four are thrown backwards off their feet and fall to the ground on their back"
   }
+ },
+ "ground": "#a6b3ab",
+ "ink": [
+  "#0b0c0f",
+  "#0c1016"
+ ],
+ "exact": {},
+ "fine": [
+  "skin",
+  "skin_shade",
+  "bone",
+  "bone_shade",
+  "belt",
+  "white"
+ ],
+ "loose": [
+  "hair"
+ ],
+ "colours": {
+  "jacket": [
+   "#9e5a4a",
+   "#b14f3c",
+   [
+    "jacket",
+    "jacketF",
+    "sleeve",
+    "collar",
+    "cuff"
+   ],
+   0.12
+  ],
+  "jacket_shade": [
+   "#3f2b2d",
+   "#632d29",
+   [
+    "jacket",
+    "jacketF",
+    "sleeve",
+    "collar",
+    "cuff"
+   ],
+   0.12
+  ],
+  "shirt": [
+   "#2a282c",
+   "#2a2933",
+   [
+    "shirt"
+   ],
+   0.12
+  ],
+  "skin": [
+   "#dcb195",
+   "#e5b592",
+   [
+    "skin",
+    "skinF"
+   ],
+   0.1
+  ],
+  "skin_shade": [
+   "#a67a62",
+   "#b17f62",
+   [
+    "skin",
+    "skinF"
+   ],
+   0.1
+  ],
+  "bone": [
+   "#d8bea4",
+   "#e8dcc6",
+   [
+    "bone",
+    "palm"
+   ],
+   0.1
+  ],
+  "bone_shade": [
+   "#7d7168",
+   "#9c917f",
+   [
+    "bone",
+    "palm"
+   ],
+   0.1
+  ],
+  "hair": [
+   "#444046",
+   "#39364a",
+   [
+    "hair"
+   ],
+   0.26
+  ],
+  "hair_shade": [
+   "#1d1a1f",
+   "#1d1b27",
+   [
+    "hair"
+   ],
+   0.26
+  ],
+  "cloth": [
+   "#4f474e",
+   "#4d4656",
+   [
+    "cloth",
+    "clothF",
+    "pocket",
+    "boot",
+    "bootF"
+   ],
+   0.12
+  ],
+  "cloth_shade": [
+   "#232025",
+   "#26232d",
+   [
+    "cloth",
+    "clothF",
+    "pocket",
+    "boot",
+    "bootF"
+   ],
+   0.12
+  ],
+  "belt": [
+   "#64483c",
+   "#6d4836",
+   [
+    "belt",
+    "reel"
+   ],
+   0.08
+  ],
+  "white": [
+   "#efe6da",
+   "#f0e9dd",
+   [
+    "skin"
+   ],
+   0.05
+  ]
  }
 }

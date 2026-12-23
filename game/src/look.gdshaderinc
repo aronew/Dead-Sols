@@ -34,6 +34,12 @@ vec3 tone(int id, bool fresh) {
 	return c;
 }
 
+// 1, or 0 for a thing that is not there at this hour, such as clouds in a clear sky.
+float there(int id, bool fresh) {
+	ivec2 at = ivec2(0, id >> 2);
+	return fresh ? texelFetch(pal_now, at, 0).a : texelFetch(pal_was, at, 0).a;
+}
+
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
 	q += dot(q, q.yzx + 33.33);

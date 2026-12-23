@@ -1,5 +1,5 @@
 {
- "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
  "sheets": {
   "walk": "idle,walk,block",
   "strike": "windup,strike,hurt,stagger:0",
@@ -13,5 +13,176 @@
    "strike": "raise a baton high over the shield, bring it down in a deep lunge and recover; the last two are knocked back by a blow",
    "bash": "draw the shield in and ram it forward with a long step, then kneel stunned, and in the last four are thrown backwards off their feet and fall to the ground on their back"
   }
+ },
+ "ground": "#a6b3ab",
+ "ink": [
+  "#0b0c0f",
+  "#0c1016"
+ ],
+ "exact": {
+  "blade": {
+   "colour": "#e6d4b6",
+   "line": 1.5,
+   "over": 0.14,
+   "side": {
+    "colour": "#b09b80",
+    "along": [
+     0,
+     3
+    ],
+    "wide": 0.032
+   }
+  },
+  "cap": {
+   "colour": "#5a5560",
+   "line": 1.5,
+   "over": 0.14,
+   "side": {
+    "colour": "#3f3b46",
+    "along": [
+     0,
+     3
+    ],
+    "wide": 0.032
+   }
+  }
+ },
+ "fine": [
+  "skin",
+  "skin_shade",
+  "strap",
+  "clamp",
+  "visor",
+  "red",
+  "red_shade"
+ ],
+ "loose": [],
+ "colours": {
+  "cream": [
+   "#e0c6a9",
+   "#e6d4b6",
+   [
+    "bib",
+    "peak",
+    "plate",
+    "shell"
+   ],
+   0.12
+  ],
+  "cream_shade": [
+   "#a8957e",
+   "#a8977d",
+   [
+    "bib",
+    "peak",
+    "plate",
+    "shell"
+   ],
+   0.12
+  ],
+  "pad": [
+   "#828b7c",
+   "#76947f",
+   [
+    "pad"
+   ],
+   0.12
+  ],
+  "pad_shade": [
+   "#4b544c",
+   "#47594e",
+   [
+    "pad"
+   ],
+   0.12
+  ],
+  "suit": [
+   "#4e434a",
+   "#4b4453",
+   [
+    "sleeve",
+    "suit",
+    "suitF",
+    "boot",
+    "bootF",
+    "glove",
+    "gloveF"
+   ],
+   0.12
+  ],
+  "suit_shade": [
+   "#221e22",
+   "#25212b",
+   [
+    "sleeve",
+    "suit",
+    "suitF",
+    "boot",
+    "bootF",
+    "glove",
+    "gloveF",
+    "belt"
+   ],
+   0.12
+  ],
+  "skin": [
+   "#c7906c",
+   "#d39a72",
+   [
+    "skin",
+    "skinF"
+   ],
+   0.1
+  ],
+  "skin_shade": [
+   "#8f6248",
+   "#9c6a4d",
+   [
+    "skin",
+    "skinF"
+   ],
+   0.1
+  ],
+  "red": [
+   "#9b4a43",
+   "#b4473c",
+   [
+    "red"
+   ],
+   0.09
+  ],
+  "red_shade": [
+   "#6b302a",
+   "#7a2f28",
+   [
+    "red"
+   ],
+   0.09
+  ],
+  "strap": [
+   "#6b5248",
+   "#6b4c3d",
+   [
+    "belt",
+    "bib"
+   ],
+   0.12
+  ],
+  "clamp": [
+   "#585153",
+   "#57525c",
+   [
+    "grip"
+   ],
+   0.1
+  ],
+  "visor": [
+   "#131416",
+   "#16181e",
+   [
+    "visor"
+   ],
+   0.07
+  ]
  }
 }

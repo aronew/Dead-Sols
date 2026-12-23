@@ -1,5 +1,5 @@
 {
- "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
  "sheets": {
   "walk": "idle,walk,hurt,stagger:0",
   "draw": "draw,drawlow,shoot,shootlow,stagger:1",
@@ -13,5 +13,192 @@
    "draw": "draw a bow, hold the aim, and let go; the last one kneels, stunned",
    "fall": "hop backwards, strike with a long bow held like a staff, and in the last four are thrown backwards off their feet and fall to the ground on their back"
   }
+ },
+ "ground": "#a6b3ab",
+ "ink": [
+  "#0b0c0f",
+  "#0c1016"
+ ],
+ "exact": {
+  "bow": {
+   "colour": "#8a5a40",
+   "line": 1.5,
+   "over": 0.14
+  },
+  "bowgrip": {
+   "colour": "#5a3b2e",
+   "line": 1.5,
+   "over": 0.14
+  }
+ },
+ "fine": [
+  "skin",
+  "skin_shade",
+  "red",
+  "red_shade",
+  "sole",
+  "white"
+ ],
+ "loose": [
+  "hair"
+ ],
+ "colours": {
+  "straw": [
+   "#d9af82",
+   "#dfb67f",
+   [
+    "straw"
+   ],
+   0.12
+  ],
+  "straw_shade": [
+   "#b98f69",
+   "#b88a5c",
+   [
+    "straw"
+   ],
+   0.12
+  ],
+  "poncho": [
+   "#7e886f",
+   "#76966f",
+   [
+    "poncho"
+   ],
+   0.12
+  ],
+  "poncho_shade": [
+   "#3a4237",
+   "#425741",
+   [
+    "poncho"
+   ],
+   0.12
+  ],
+  "cream": [
+   "#d9c0a5",
+   "#e6d5bb",
+   [
+    "cream",
+    "creamF",
+    "wrap",
+    "wrapF"
+   ],
+   0.12
+  ],
+  "cream_shade": [
+   "#6f6459",
+   "#97886f",
+   [
+    "cream",
+    "creamF",
+    "wrap",
+    "wrapF"
+   ],
+   0.12
+  ],
+  "cloth": [
+   "#4e434b",
+   "#4b4455",
+   [
+    "cloth",
+    "clothF"
+   ],
+   0.12
+  ],
+  "cloth_shade": [
+   "#242226",
+   "#26232d",
+   [
+    "cloth",
+    "clothF"
+   ],
+   0.12
+  ],
+  "band": [
+   "#454143",
+   "#3f3a46",
+   [
+    "band",
+    "bandF"
+   ],
+   0.08
+  ],
+  "shoe": [
+   "#353535",
+   "#302e38",
+   [
+    "shoe",
+    "shoeF"
+   ],
+   0.08
+  ],
+  "sole": [
+   "#cda781",
+   "#c9a274",
+   [
+    "shoe",
+    "shoeF"
+   ],
+   0.08
+  ],
+  "hair": [
+   "#353535",
+   "#2c2b36",
+   [
+    "hair"
+   ],
+   0.2
+  ],
+  "hair_shade": [
+   "#1c1b1c",
+   "#1a1922",
+   [
+    "hair"
+   ],
+   0.2
+  ],
+  "skin": [
+   "#ddb290",
+   "#e4b48f",
+   [
+    "skin",
+    "skinF"
+   ],
+   0.1
+  ],
+  "skin_shade": [
+   "#8a6553",
+   "#a87d62",
+   [
+    "skin",
+    "skinF"
+   ],
+   0.1
+  ],
+  "red": [
+   "#aa4b43",
+   "#b9433a",
+   [
+    "red"
+   ],
+   0.09
+  ],
+  "red_shade": [
+   "#4a2a29",
+   "#7c302b",
+   [
+    "red"
+   ],
+   0.09
+  ],
+  "white": [
+   "#efe6da",
+   "#f0e9dd",
+   [
+    "skin"
+   ],
+   0.05
+  ]
  }
 }

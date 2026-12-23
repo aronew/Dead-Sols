@@ -1,5 +1,5 @@
 {
- "about": "How the finished drawings of this enemy are cleaned up. Each row of colours: the colour as drawn, the colour in the game, the parts of the 3D model it belongs to, and how far from that part it may appear, in cells.",
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
  "grid": [
   4,
   2
@@ -17,5 +17,113 @@
   "motion": {
    "all": "hover, tilt forward, tilt back, aim, dash, and in the last two are knocked about by a blow"
   }
+ },
+ "ground": "#a6b3ab",
+ "ink": [
+  "#0b0c0f",
+  "#0c1016"
+ ],
+ "exact": {},
+ "fine": [
+  "glint",
+  "claw",
+  "rim",
+  "red"
+ ],
+ "loose": [],
+ "colours": {
+  "shell": [
+   "#eae2d2",
+   "#ece5d4",
+   [
+    "shell"
+   ],
+   0.12
+  ],
+  "shell_shade": [
+   "#9f9a90",
+   "#a9a494",
+   [
+    "shell"
+   ],
+   0.12
+  ],
+  "lens": [
+   "#191919",
+   "#101216",
+   [
+    "lens"
+   ],
+   0.08
+  ],
+  "glint": [
+   "#f0eeec",
+   "#f3efe6",
+   [
+    "lens",
+    "hot"
+   ],
+   0.04
+  ],
+  "hot": [
+   "#f33634",
+   "#f23a35",
+   [
+    "hot"
+   ],
+   0.08
+  ],
+  "rim": [
+   "#343434",
+   "#3a3d43",
+   [
+    "rim",
+    "mouth"
+   ],
+   0.08
+  ],
+  "pod": [
+   "#a5a6a6",
+   "#9aa1a3",
+   [
+    "pod",
+    "podF"
+   ],
+   0.1
+  ],
+  "pod_shade": [
+   "#686a69",
+   "#5f666a",
+   [
+    "pod",
+    "podF"
+   ],
+   0.1
+  ],
+  "under": [
+   "#464646",
+   "#43464e",
+   [
+    "under",
+    "claw"
+   ],
+   0.12
+  ],
+  "claw": [
+   "#666867",
+   "#6b7078",
+   [
+    "claw"
+   ],
+   0.1
+  ],
+  "red": [
+   "#c63d3c",
+   "#c8403a",
+   [
+    "red"
+   ],
+   0.14
+  ]
  }
 }

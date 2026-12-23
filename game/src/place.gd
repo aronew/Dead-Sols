@@ -42,6 +42,7 @@ func open(dir: String) -> void:
 	_quad("sky.gdshader", -100, _look("sky.gdshader"))
 	var solid := _look("place.gdshader")
 	_fill(part, "solid", solid)
+	_fill(part, "sky", _look("cloud.gdshader"))
 	wet = _look("wet.gdshader")
 	wet.set_shader_parameter("mirror", Art.picture(dir + "mirror.png"))
 	var mb: Array = head.mirror
@@ -161,7 +162,7 @@ func _mesh(a: Array, format: int, m: ShaderMaterial) -> void:
 ## One row for every colour of the place: in the light, in shadow, underside, ink. An hour may override any of them.
 func _palette(head: Dictionary, pal: Dictionary, hour: Dictionary) -> ImageTexture:
 	var rows: Array = head.rows
-	var img := Image.create(4, rows.size(), false, Image.FORMAT_RGB8)
+	var img := Image.create(4, rows.size(), false, Image.FORMAT_RGBA8)
 	var mine: Dictionary = hour.get("colours", {})
 	for y in rows.size():
 		var name: String = rows[y]

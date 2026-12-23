@@ -210,11 +210,12 @@ def main():
     # ---- fills. A colour is a row of the palette; every row has four entries: lit, shade, underside, line.
     game = lambda p: np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1).astype(np.float32)          # x, up, towards the viewer
     wet = {rows.index(k) for k in pal.get("wet", [])}
-    fills = {"solid": ([], []), "wet": ([], [])}
+    sky = {rows.index(k) for k, c in pal["colours"].items() if len(c[0]) == 9}           # see-through at some hours: clouds, the moon
+    fills = {"solid": ([], []), "wet": ([], []), "sky": ([], [])}
     for r, parts in zip(surfaces, res):
         for tone, pts, tri, near in parts:
             t = 0 if r["light"] else tone
-            P, A = fills["wet" if r["mat"] in wet and r["n"][2] > 0.99 else "solid"]
+            P, A = fills["sky" if r["mat"] in sky else "wet" if r["mat"] in wet and r["n"][2] > 0.99 else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
             A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near)), (tri.size, 1)))
     # ---- lines. Those in front of the hero are kept apart, they are drawn after the characters.

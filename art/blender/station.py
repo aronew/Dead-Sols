@@ -4,6 +4,7 @@ The hero runs along y = 0, the platform is at z = 0. The rows of game/rooms/stat
 """
 import math
 import os
+import random
 import sys
 
 import bpy
@@ -670,7 +671,70 @@ def towers():
             tower(p, 40 + 6 * i, y2 - 20 + i, 6, 10, -4 - 5 * ((i * 5) % 4), b, -110)
 
 
-platforms(); entrance(); side_wall(); train(); railings(); first_steps(); shelter(); catenary(); lab(); terrace(); maple(); highway(); towers()
+def heap(r, humps, x0, x1, base, step=0.8, shift=(0, 0), grow=1.0):
+    """The outline of a heaped cloud: the upper edge of many circles, flat below. humps: (x, height, radius)."""
+    circles = []
+    for x, z, k in humps:
+        circles.append((x + shift[0] * k, z - k + shift[1] * k, k * grow))
+        for i in range(9):                                                # small humps sit on the big ones
+            a = math.radians(12 + 156 * (i + r.uniform(-0.3, 0.3)) / 8)
+            q = k * r.uniform(0.20, 0.42)
+            circles.append((x + (k - q * 0.55) * math.cos(a) + shift[0] * k, z - k + (k - q * 0.55) * math.sin(a) + shift[1] * k, q * grow))
+    n = round((x1 - x0) / step)
+    top = []
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n
+        top.append((x, max([base + 0.01] + [z + math.sqrt(k * k - (x - c) ** 2) for c, z, k in circles if abs(x - c) < k])))
+    return top
+
+
+def lens(x, z, w, h, r):
+    """A thin flat cloud."""
+    n, a, b = 40, r.uniform(0, 6), r.uniform(0, 6)
+    t = [-1 + 2 * i / n for i in range(n + 1)]
+    up = [(x + w * u, z + h * max(0.0, 1 - u * u) ** 0.7 * (0.75 + 0.25 * math.sin(5 * u + a) + 0.12 * math.sin(13 * u + b))) for u in t]
+    low = [(x + w * u, z - 0.22 * h * max(0.0, 1 - u * u) ** 0.5) for u in t]
+    return low + up[-2:0:-1]
+
+
+def weather():
+    """What hangs in the sky. Each hour shows its own: a colour that is see-through in the palette is not there."""
+    r = random.Random(5)
+    how = dict(line=0, cast=0, sun=0)
+    big = [(-262, 150, 62), (-190, 118, 48), (-120, 134, 52), (-52, 112, 40), (16, 128, 44), (74, 176, 66), (150, 140, 50), (214, 116, 44), (290, 158, 60), (370, 128, 55)]
+    far = [(x, 122 + 22 * math.sin(x * 0.021 + 1) + r.uniform(-12, 12), 46) for x in range(-340, 440, 46)]
+    with S.part("clouds", **how) as p:
+        p.mark([(-360, -140), (460, -140)] + heap(r, far, -360, 460, -140)[::-1], 446, "cloud_far")
+        state = r.getstate()
+        edge = heap(r, big, -340, 440, -140)
+        p.mark([(-340, -140), (440, -140)] + edge[::-1], 440, "cloud")
+        r.setstate(state)
+        low = heap(r, big, -340, 440, -140, shift=(-0.24, -0.30), grow=0.97)
+        p.mark([(-340, -140), (440, -140)] + [(x, min(z, e - 2.2)) for (x, z), (_, e) in zip(low, edge)][::-1], 436, "cloud_shade")
+    with S.part("streaks", **how) as p:
+        for x, z, w, h in ((-150, 150, 70, 9), (-105, 141, 52, 7), (-10, 164, 62, 9), (32, 156, 48, 6), (118, 128, 40, 6), (170, 172, 78, 11), (214, 163, 58, 7), (262, 136, 46, 7), (330, 160, 66, 9)):
+            for k in range(3):
+                p.mark(lens(x + r.uniform(-0.45, 0.45) * w, z - 3.4 * k + r.uniform(-1, 1), w * r.uniform(0.55, 1.0), h * r.uniform(0.55, 1.0), r), 430 - 0.4 * k, "streak")
+    with S.part("moon", **how) as p:
+        p.mark(circle(-14, 133, 29, 96), 444, "moon")
+        for x, z, w, h in ((-24, 143, 16, 12), (-5, 130, 20, 14), (-21, 121, 10, 8), (0, 147, 7, 6)):
+            p.mark(p.blot(x, z, w, h, 22, 0.4), 443, "moon_mark")
+
+
+def lit_windows():
+    """Somebody is still up. They only show at night: by day they have the colour of the wall."""
+    r = random.Random(8)
+    with S.part("lit windows", line=0, cast=0, sun=0) as p:
+        for x, y, w, top, k in ((-13, 92, 17, 36, 0.16), (11, 96, 19, 26.5, 0.2), (69, 92, 14.5, 33.5, 0.18), (86, 100, 21, 14, 0.2), (112, 92, 17, 36, 0.16), (160, 96, 19, 26.5, 0.2),
+                                (-42, 92, 14.5, 33.5, 0.18), (-72, 96, 19, 26.5, 0.2)):
+            for i in range(int((w - 2) / 1.9)):
+                for j in range(int((top + 12) / 2.7)):
+                    if r.random() < k:
+                        u, v = x + 1.5 + i * 1.9, top - 1.6 - j * 2.7
+                        p.mark(rect(u, u + (2.7 if r.random() < 0.2 else 0.95), v, v + 1.25), y - 0.15, "tower_lit")
+
+
+platforms(); entrance(); side_wall(); train(); railings(); first_steps(); shelter(); catenary(); lab(); terrace(); maple(); highway(); towers(); lit_windows(); weather()
 
 if __name__ == "__main__":
     os.makedirs(f"{ROOT}/build/raw/station", exist_ok=True)
