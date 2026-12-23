@@ -272,6 +272,13 @@ func tick() -> void:
 		if d.deep_v != 0.0:
 			d.deep = minf(d.deep + d.deep_v, FRONT)
 		var cell := Vector2i(d.pos.floor())
+		if level.slants.has(cell.x):
+			var f := level.meets(d.last, d.pos)
+			if f < INF:
+				d.pos.y = f
+				_land(d, f)
+				over = true
+				continue
 		if cell != d.cell:
 			_enter(d, cell)
 		over = over or d.gone
@@ -309,7 +316,10 @@ func tick() -> void:
 			var now: float = q[3] * (1.0 - pow(1.0 - float(q[4]) / q[5], 2.2))
 			var a := rng.randf() * TAU
 			var o := Vector2.from_angle(a) * now * rng.randf_range(0.15, 0.75)
-			stains.on_floor(q[0] + o.x * 1.15, q[1] + o.y, q[2], now * 0.36 + 0.03, 0.30, q[6])
+			var x: float = q[0] + o.x * 1.15
+			var y := level.path(Vector2(q[0], q[2]), x, absf(o.x) * 1.2 + 0.1)
+			if y < INF:                                      # it does not hang over an edge
+				stains.on_floor(x, q[1] + o.y, y, now * 0.36 + 0.03, 0.30, q[6])
 	pools = pools.filter(func(q: Array) -> bool: return q[4] < q[5])
 
 
@@ -341,6 +351,8 @@ func burst(m: Mob, side: float, through: Vector2, blade: float, power := 1.0) ->
 			p.pos.x = lerpf(p.pos.x, m.pos.x, 0.34)
 		if level.solid(floori(p.pos.x), floori(p.pos.y)):
 			p.pos.y = floorf(p.pos.y) - 0.15
+		if level.inside(p.pos):                              # in the steps
+			p.pos.y = level.slant(p.pos.x, p.pos.y - 1.0, p.pos.y) - 0.1
 		p.last = p.pos
 		p.last_rot = p.rot
 		_foot(p)
@@ -423,7 +435,7 @@ func _fly(p: Piece) -> void:
 	p.vel *= 0.991
 	p.deep = clampf(p.deep + p.deep_v, -1.0, FRONT - 0.35)
 	var reach := 0.16 * signf(p.vel.x)
-	if level.solid(floori(p.pos.x + p.vel.x + reach), floori(p.pos.y)):
+	if level.blocks(floori(p.pos.x + p.vel.x + reach), floori(p.pos.y), signi(int(signf(p.vel.x)))):
 		p.vel.x *= -0.35
 		p.spin *= -0.5
 	else:
@@ -433,7 +445,8 @@ func _fly(p: Piece) -> void:
 	p.pos.y += p.vel.y
 	p.rot += p.spin
 	_foot(p)
-	var g := _ground(p.pos.x, mid, foot)
+	var g := minf(_ground(p.pos.x, mid, foot), level.meets(p.last, p.pos + Vector2(0, p.low.y)))
+	var tilt := level.steep(Vector2(p.pos.x, g))
 	if p.pos.y + p.low.y < g - 0.001:
 		return
 	var hard := p.vel.y
@@ -441,6 +454,8 @@ func _fly(p: Piece) -> void:
 	if p.lain == 0:
 		_first_touch(p, g, hard)
 	p.lain += 1
+	if tilt != 0.0:                                           # down the stairs it goes
+		p.vel.x += tilt * (0.011 if p.chunk.ball > 0.0 else 0.003)
 	if hard > 0.075 and p.hops < 5:
 		p.hops += 1
 		p.vel = Vector2(p.vel.x * 0.62, -hard * 0.33)
@@ -455,7 +470,7 @@ func _fly(p: Piece) -> void:
 	if p.chunk.ball > 0.0:
 		p.vel.x *= 0.982
 		p.spin = p.vel.x / p.chunk.ball
-		if absf(p.vel.x) < 0.003:
+		if absf(p.vel.x) < 0.003 and tilt == 0.0:
 			p.still = true
 		return
 	p.vel.x *= 0.80

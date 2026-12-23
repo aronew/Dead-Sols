@@ -32,6 +32,7 @@ var view := Vector2(HIGH * 16.0 / 9.0, HIGH)
 var cam := Vector2.ZERO               ## top left corner of the picture, in cells
 var cam_last := Vector2.ZERO
 var ground_y := 0.0
+var slope := 0.0                     ## how far the picture goes ahead of her on stairs, up or down
 var lead := 0.0
 var climb := 0.0                      ## the speed of the camera, up and down
 var falling := 0.0                    ## how fast she drops below the last floor: the picture goes ahead of her, so the landing is seen
@@ -205,6 +206,7 @@ func start() -> void:
 	ground_y = hero.pos.y
 	lead = 0.0
 	falling = 0.0
+	slope = 0.0
 	climb = 0.0
 	cam = _cam_goal()
 	cam_last = cam
@@ -400,7 +402,7 @@ func _world_tick() -> void:
 		for b: Body in [hero] + mobs:
 			if b == hero and (hero.pos.y - cam.y < 2.5 or hero.pos.y - cam.y > HIGH - 0.6):
 				note("OUT OF THE PICTURE: hero at %.1f of %.0f, in room %d" % [hero.pos.y - cam.y, HIGH, here])
-			if level.solid(int(floorf(b.pos.x)), int(floorf(b.pos.y - 0.5))):
+			if level.solid(int(floorf(b.pos.x)), int(floorf(b.pos.y - 0.5))) or level.meets(b.pos, b.pos + Vector2(0, -0.06)) < INF:
 				note("INSIDE THE GROUND: %s at %.2f, %.2f in room %d" % ["hero" if b == hero else (b as Mob).kind, b.pos.x - level.rooms[here].at.x, b.pos.y - level.rooms[here].at.y, here])
 	fx.body_tick()
 	gore.body_tick()
@@ -520,6 +522,9 @@ func _cam_goal() -> Vector2:
 	elif hero.pos.y < ground_y - 4.2:
 		y = hero.pos.y + 4.2
 	y += falling * 19.0
+	# on stairs the picture goes ahead: what comes next is up there, or down there
+	slope = lerpf(slope, (hero.pos.y - hero.last.y) * 31.0 if hero.grounded else slope, 0.05)
+	y += slope
 	if gaze > 16:
 		y += 4.5
 	return Vector2(clampf(hero.pos.x + lead - view.x * 0.5, 0.0, level.w - view.x),
@@ -604,7 +609,7 @@ func _shadow(at: Vector2, p: Vector2, wide: float) -> void:
 	var k := clampf(1.0 - (f - p.y) / 6.0, 0.0, 1.0)
 	if k <= 0.0:
 		return
-	shade.draw_set_transform(Vector2(at.x, f * C + 1.0), 0.0, Vector2(1.0, 0.13))
+	shade.draw_set_transform(Vector2(at.x, f * C + 1.0), atan(level.steep(Vector2(p.x, f))), Vector2(1.0, 0.13))
 	shade.draw_circle(Vector2.ZERO, wide * (0.5 + 0.5 * k) * C, Color(0.055, 0.105, 0.095, 0.62 * k), true, -1.0, true)
 	shade.draw_set_transform(Vector2.ZERO)
 

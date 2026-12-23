@@ -136,9 +136,8 @@ func _kick() -> void:
 
 func _room_behind(n: int) -> bool:
 	for k in range(1, n + 1):
-		var x := int(floorf(pos.x - dir * (half + k)))
-		var y := int(floorf(pos.y + 0.5))
-		if level.solid(x, int(floorf(pos.y - 0.5))) or not (level.solid(x, y) or level.one_way(x, y)):
+		var x := pos.x - dir * (half + k)
+		if level.blocks(int(floorf(x)), int(floorf(pos.y - 0.5)), -int(dir)) or not level.goes_on(pos, x):
 			return false
 	return true
 

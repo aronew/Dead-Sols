@@ -127,9 +127,7 @@ func legs() -> void:
 
 
 func edge_ahead(way := 1.0) -> bool:
-	var x := int(floorf(pos.x + dir * way * (half + 0.25)))
-	var y := int(floorf(pos.y + 0.5))
-	return grounded and not level.solid(x, y) and not level.one_way(x, y)
+	return grounded and not level.goes_on(pos, pos.x + dir * way * (half + 0.25))
 
 
 ## A box in front of it, turned the way it faces.

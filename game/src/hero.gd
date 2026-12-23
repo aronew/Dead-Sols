@@ -92,6 +92,7 @@ var tumble := 0                 ## ticks left of the roll out of a long fall
 var rival: Mob = null           ## whose blow was just rolled through
 var cut_from := 0.0
 var cut_to := 0.0
+var cut_down := 0.0             ## how much lower the floor is there
 var target: Mob = null          ## who a strike would cut straight through right now
 var cuts_done := 0              ## how often that has been done: the first few times the key is shown
 var wet_blade := false          ## something was cut down: once it is quiet, the blade is flicked clean
@@ -334,7 +335,8 @@ func _try_jump() -> bool:
 		return false
 	if grounded and pad.y > 0.5:
 		var cy := int(roundf(pos.y))
-		var on_wood := false
+		var stair := level.on_boards(pos)
+		var on_wood := stair
 		for cx in range(int(floorf(pos.x - half + 0.01)), int(floorf(pos.x + half - 0.01)) + 1):
 			if level.solid(cx, cy):
 				on_wood = false
@@ -342,7 +344,7 @@ func _try_jump() -> bool:
 			on_wood = on_wood or level.one_way(cx, cy)
 		if on_wood:
 			jump_buf = 0
-			drop_y = float(cy)
+			drop_y = pos.y + 1.0 if stair else float(cy)
 			grounded = false
 			coyote = 0
 			vel.y = 0.06
@@ -539,8 +541,7 @@ func _chase(a: Dictionary) -> void:
 	if past > (CHASE if pad.x != 0.0 or combo > 0 else CHASE * 0.5) or past < -0.9:
 		return
 	var by := minf((past + 0.9) / (a.hit - st), CHASE_STEP if grounded else CHASE_STEP * 0.6)
-	var cx := int(floorf(pos.x + dir * (half + 0.25 + by)))
-	if grounded and not level.solid(cx, int(floorf(pos.y + 0.5))) and not level.one_way(cx, int(floorf(pos.y + 0.5))):
+	if grounded and not level.goes_on(pos, pos.x + dir * (half + 0.25 + by)):
 		return
 	step_x(by * dir)
 
@@ -551,7 +552,7 @@ func _lunge(power: float) -> void:
 		power *= clampf((ahead - 0.55), 0.0, 1.0)
 	elif pad.x == dir:
 		power *= 1.5
-	if not level.solid(int(floorf(pos.x + dir * (half + 0.4))), int(floorf(pos.y + 0.5))) and not level.one_way(int(floorf(pos.x + dir * (half + 0.4))), int(floorf(pos.y + 0.5))):
+	if not level.goes_on(pos, pos.x + dir * (half + 0.4)):
 		power = 0.0
 	vel.x += power * dir
 
@@ -586,7 +587,7 @@ func prey() -> Mob:
 			continue
 		var d := m.pos.x - pos.x
 		var theirs := edge > 0 and is_instance_valid(rival) and m == rival
-		if (signf(d) != way and absf(d) > 0.4 and not theirs) or absf(m.middle().y - (pos.y - 1.0)) > 1.35:
+		if (signf(d) != way and absf(d) > 0.4 and not theirs) or absf(m.middle().y - (along(m.pos.x) - 1.0)) > 1.35:
 			continue
 		var gap := absf(d) - (2.0 if theirs else 0.0)
 		if gap < near and absf(d) < CUT_REACH and level.sees(pos + Vector2(0, -1.0), m.middle()):
@@ -619,35 +620,39 @@ func _cut_through(m: Mob) -> void:
 
 ## As far as the floor goes on and no wall is in the way.
 func _far_side(goal: float) -> float:
-	var x := pos.x
-	while (goal - x) * dir > 0.0:
-		var next := x + dir * 0.2
-		var cx := int(floorf(next + dir * half))
-		for cy in range(int(floorf(pos.y - tall + 0.02)), int(floorf(pos.y - 0.02)) + 1):       # in the air the feet can be anywhere between two rows
-			if level.solid(cx, cy):
-				return x
-		if grounded and not level.solid(cx, int(roundf(pos.y))) and not level.one_way(cx, int(roundf(pos.y))):
-			return x
-		x = next
+	var at := pos
+	while (goal - at.x) * dir > 0.0:
+		var next := Vector2(at.x + dir * 0.2, at.y)
+		if grounded:
+			next.y = minf(level.path(at, next.x, 0.26), 1e9)
+			if next.y >= 1e9 or not level.goes_on(next, next.x + dir * half):
+				return at.x
+		var cx := int(floorf(next.x + dir * half))
+		for cy in range(int(floorf(next.y - tall + 0.02)), int(floorf(next.y - 0.02)) + 1):       # in the air the feet can be anywhere between two rows
+			if level.blocks(cx, cy, int(dir)):
+				return at.x
+		at = next
 	return goal
 
 
 func _cut() -> void:
 	if st == 5:                                             # everybody on the way stands still from now on
-		var way := Rect2(minf(cut_from, cut_to), pos.y - 1.9, absf(cut_to - cut_from), 1.9).grow_side(SIDE_RIGHT if dir > 0.0 else SIDE_LEFT, 0.3)
+		cut_down = along(cut_to) - pos.y
+		var way := Rect2(minf(cut_from, cut_to), pos.y - 1.9 + minf(cut_down, 0.0), absf(cut_to - cut_from), 1.9 + absf(cut_down)).grow_side(SIDE_RIGHT if dir > 0.0 else SIDE_LEFT, 0.3)
 		var n := 0
 		for m: Mob in game.mobs:
 			if m.alive() and way.intersects(m.box()):
 				game.cut_later(m, CUT_OPENS + 3 + n * 4, CUT_POWER, dir)
 				n += 1
-		game.fx.flash_step(Vector2(cut_from - dir * 0.6, pos.y - 1.02), Vector2(cut_to + dir * 1.9, pos.y - 1.02))
+		game.fx.flash_step(Vector2(cut_from - dir * 0.6, pos.y - 1.02), Vector2(cut_to + dir * 1.9, pos.y - 1.02 + cut_down))
 		game.fx.kick_up(pos, -dir, 1.0)
 		Sfx.play("iai", -2.0)
 		Sfx.hush(CUT_OPENS + 3)
 		wet_blade = true
 	if st in [6, 7, 8]:
 		game.fx.ghost(sprite, pos, Color("4f8f8a"), 8 + st)
-		pos.x = lerpf(cut_from, cut_to, [0.42, 0.86, 1.0][st - 6])
+		var to := lerpf(cut_from, cut_to, [0.42, 0.86, 1.0][st - 6])
+		pos = Vector2(to, along(to))
 	if st > 8:
 		physics()
 		if st == 9:
@@ -759,7 +764,8 @@ func _slam() -> void:
 		var big := fell >= 6.0
 		var r := 2.8 if big else 1.8
 		swing_hits = {}
-		var n: int = game.strike(Rect2(pos.x - r, pos.y - 1.8, r * 2.0, 2.2), 90.0 if big else 45.0, 0.0, 0.22, swing_hits, 86.0, edge > 0, true)
+		var tilt := absf(level.steep(pos)) * r                   # on stairs it reaches as far up and down as the steps do
+		var n: int = game.strike(Rect2(pos.x - r, pos.y - 1.8 - tilt, r * 2.0, 2.2 + tilt * 2.0), 90.0 if big else 45.0, 0.0, 0.22, swing_hits, 86.0, edge > 0, true)
 		edge = 0
 		game.fx.quake(pos + Vector2(dir * 0.5, 0), r)
 		game.kick(Vector2(0, 0.30 if big else 0.18))

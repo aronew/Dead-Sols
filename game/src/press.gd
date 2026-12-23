@@ -60,7 +60,8 @@ func follow() -> void:
 
 
 func begin() -> bool:
-	if absf(hero.pos.x - pos.x) > 6.4 or hero.pos.y > pos.y + 0.6 or hero.pos.y < pos.y - 2.6:
+	var up := along(hero.pos.x) - hero.pos.y                 # how far above the floor that leads from here to there, on stairs too
+	if absf(hero.pos.x - pos.x) > 6.4 or up < -0.6 or up > 2.6:
 		return false
 	wind("windup", "windup", SLAM, 70)
 	Sfx.play("steam", -10.0)

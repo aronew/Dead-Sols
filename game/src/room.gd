@@ -2,6 +2,8 @@ class_name Room
 extends RefCounted
 ## One hand-built room, as game/rooms/<name>.json describes it, and where it lies in the level.
 ## In its grid # is solid, = are boards you can jump up through, and . is air. The top row goes on upwards, the bottom row downwards.
+## > is a slanted floor that goes up to the right, < one that goes up to the left: as many of them as stand side by side take one row.
+## So >> is a stair, >>>> a gentle slope. ) and ( are the same for boards.
 ## A name that ends in ~ is the same room the other way round: what was a climb becomes a way down.
 
 var name := ""
@@ -9,6 +11,8 @@ var data := {}
 var w := 0
 var h := 0
 var cells := PackedByteArray()      ## 0 air, 1 solid, 2 boards
+var soft := PackedByteArray()       ## solid, but a slanted floor leads up over it: whoever comes from the left (1) or the right (2) walks on
+var slants: Array = []              ## the slanted floors: from x, y to x, y, and whether they are boards
 var at := Vector2i.ZERO             ## where its top left cell lies in the level
 var ground := 17                    ## the row that is height 0 of its scenery
 var left := -1                      ## the row of the floor in its door on the left, and on the right. -1: there is no door
@@ -30,6 +34,29 @@ func _init(room_name: String) -> void:
 		var row: String = data.grid[y]
 		for x in w:
 			cells[y * w + x] = 1 if row[x] == "#" else (2 if row[x] == "=" else 0)
+	_slant()
+
+
+func _slant() -> void:
+	soft.resize(w * h)
+	for y in h:
+		var row: String = data.grid[y]
+		var from := 0
+		for x in range(1, w + 1):
+			if x < w and row[x] == row[from]:
+				continue
+			var sign_ := row[from]
+			if sign_ in "><)(":
+				var up := sign_ in ">)"                     # to the right
+				slants.append([from, y + 1 if up else y, x, y if up else y + 1, sign_ in ")("])
+				var way := 1 if up else 2
+				for cx in range(from, x):
+					if y + 1 < h:
+						soft[(y + 1) * w + cx] |= way
+				var top := x if up else from - 1            # the floor it leads to
+				if top >= 0 and top < w:
+					soft[y * w + top] |= way
+			from = x
 
 
 ## What is in one cell of the level.
@@ -77,12 +104,19 @@ func worth() -> float:
 				floors += 1
 				long += run
 			run = 0
+	for s: Array in slants:
+		long += s[2] - s[0]
 	return 2.0 + 0.55 * floors + long / 30.0
 
 
 func _turn_round() -> void:
 	var wide := (data.grid[0] as String).length()
-	data.grid = data.grid.map(func(row: String) -> String: return row.reverse())
+	var other := {">": "<", "<": ">", ")": "(", "(": ")"}
+	data.grid = data.grid.map(func(row: String) -> String:
+		var back := ""
+		for x in range(wide - 1, -1, -1):
+			back += other.get(row[x], row[x])
+		return back)
 	data.place += "_flip"
 	var l: Variant = data.get("left", -1)
 	data.left = data.get("right", -1)

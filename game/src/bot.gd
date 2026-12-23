@@ -165,7 +165,8 @@ func _travel(pad: Pad, h: Hero) -> void:
 		var file := "res://tests/ways/%s.json" % r.name.replace("_01~", "_flip").replace("_01", "")
 		ways[r.name] = Art.read_json(file) if ResourceLoader.exists(file) else {}
 	var x := floori(h.pos.x) - r.at.x
-	var y := roundi(h.pos.y) - r.at.y
+	var there: float = game.level.path(h.pos, floorf(h.pos.x) + 0.5, 0.8)         # on stairs a place is the middle of its column
+	var y := roundi((there if there < INF else h.pos.y) - r.at.y)
 	var off := h.pos.x - floorf(h.pos.x) - 0.5
 	var how: Array = ways[r.name].get("%d,%d" % [x, y], [])
 	if x >= r.w - 1:                                    # through the door

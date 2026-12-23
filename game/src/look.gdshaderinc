@@ -115,7 +115,7 @@ vec2 on_wall(vec3 p) {
 }
 
 vec2 on_floor(vec3 p) {
-	float strip = 792.0 + mod(floor(17.5 - p.y), 16.0) * 72.0;
+	float strip = 792.0 + mod(floor(17.49 - p.y), 16.0) * 72.0;
 	return textureLod(stains, vec2(p.x / 96.0, (strip + clamp((p.z + 4.5) * 12.0, 0.5, 71.5)) / 1944.0), 0.0).rg;
 }
 

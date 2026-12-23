@@ -10,12 +10,14 @@ const BLEND := 9.0                  ## so far from a joint the limits of the cam
 
 var rooms: Array[Room] = []
 var owner := PackedInt32Array()     ## which room each column belongs to
+var slants := {}                    ## column -> the slanted floors over it: from x, y to x, y, boards or not
 var w := 0
 
 
 func clear() -> void:
 	rooms.clear()
 	owner.clear()
+	slants.clear()
 	w = 0
 
 
@@ -31,6 +33,9 @@ func add(r: Room) -> void:
 		owner.append(rooms.size())
 	rooms.append(r)
 	w = owner.size()
+	for s: Array in r.slants:
+		for cx in range(s[0], s[2]):
+			slants.get_or_add(cx + r.at.x, []).append([float(s[0] + r.at.x), float(s[1] + r.at.y), float(s[2] + r.at.x), float(s[3] + r.at.y), s[4]])
 
 
 func room_at(x: float) -> int:
@@ -45,6 +50,17 @@ func one_way(cx: int, cy: int) -> bool:
 	return cx >= 0 and cx < w and rooms[owner[cx]].cell(cx, cy) == 2
 
 
+## Does this cell stop somebody who comes this way, 1 to the right and -1 to the left? Under a slanted floor it does not.
+func blocks(cx: int, cy: int, way: int) -> bool:
+	if not solid(cx, cy):
+		return false
+	if cx < 0 or cx >= w:
+		return true
+	var r := rooms[owner[cx]]
+	cy -= r.at.y
+	return cy < 0 or cy >= r.h or (r.soft[cy * r.w + cx - r.at.x] & (1 if way > 0 else 2)) == 0
+
+
 ## First floor at or below y, solid or boards.
 func floor_below(x: float, y: float) -> float:
 	var cx := clampi(int(floorf(x)), 0, w - 1)
@@ -52,7 +68,81 @@ func floor_below(x: float, y: float) -> float:
 	var cy := int(ceilf(y - 0.02))
 	while cy < r.at.y + r.h and r.cell(cx, cy) == 0:
 		cy += 1
-	return cy
+	return minf(cy, slant(x, y - 0.02, cy)) if slants.has(cx) else float(cy)
+
+
+# ------------------------------------------------------------------ stairs and slopes: straight lines, whatever steps are drawn on them
+static func _high(s: Array, x: float) -> float:
+	return s[1] + (s[3] - s[1]) * (x - s[0]) / (s[2] - s[0])
+
+
+## The height of the highest slanted floor at x that lies between these two. INF: there is none. Boards only count below drop.
+func slant(x: float, from: float, to: float, drop := -INF) -> float:
+	var best := INF
+	for s: Array in slants.get(int(floorf(x)), []):
+		var y := _high(s, x)
+		if y >= from and y <= to and y < best and (not s[4] or y > drop):
+			best = y
+	return best
+
+
+## Where the floor goes on at x for somebody who stands at p, up or down by no more than reach. INF: nowhere.
+func path(p: Vector2, x: float, reach: float) -> float:
+	var best := INF
+	for s: Array in slants.get(int(floorf(x)), []):
+		var y := _high(s, x)
+		if absf(y - p.y) > reach or y > best:
+			continue
+		if s[4] and p.x > s[0] and p.x < s[2] and _high(s, p.x) < p.y - 0.02:      # stairs that lead up overhead
+			continue
+		best = y
+	if best < INF:
+		return best
+	var cx := int(floorf(x))
+	var cy := roundi(p.y)
+	return float(cy) if absf(cy - p.y) <= reach and (solid(cx, cy) or one_way(cx, cy)) else INF
+
+
+## Is there a floor to walk on at x, for somebody who stands at p?
+func goes_on(p: Vector2, x: float) -> bool:
+	return path(p, x, maxf(absf(x - p.x), 0.5) + 0.02) < INF
+
+
+## Does somebody stand on stairs of boards here, with nothing solid under them?
+func on_boards(p: Vector2) -> bool:
+	for s: Array in slants.get(int(floorf(p.x)), []):
+		if s[4] and absf(_high(s, p.x) - p.y) < 0.05:
+			return true
+	return false
+
+
+## How steep the floor is under somebody's feet: 0.5 goes down to the right, one cell on two.
+func steep(p: Vector2) -> float:
+	for s: Array in slants.get(int(floorf(p.x)), []):
+		if absf(_high(s, p.x) - p.y) < 0.05:
+			return (s[3] - s[1]) / (s[2] - s[0])
+	return 0.0
+
+
+## The slanted floor that something meets on its way from a to b: its height there. INF: none.
+func meets(a: Vector2, b: Vector2) -> float:
+	var best := INF
+	for s: Array in slants.get(int(floorf(b.x)), []):
+		var y := _high(s, b.x)
+		if b.y >= y and y < best and (a.y <= _high(s, a.x) + 0.02 or (not s[4] and b.y < y + 1.0)):
+			best = y
+	return best
+
+
+## Is this point in the ground?
+func inside(p: Vector2) -> bool:
+	if solid(int(floorf(p.x)), int(floorf(p.y))):
+		return true
+	for s: Array in slants.get(int(floorf(p.x)), []):
+		var y := _high(s, p.x)
+		if not s[4] and p.y > y and p.y < y + 1.0:
+			return true
+	return false
 
 
 ## Clear line of sight through solid cells.

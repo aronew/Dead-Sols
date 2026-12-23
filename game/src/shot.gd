@@ -71,7 +71,7 @@ func tick() -> void:
 func _arrow() -> void:
 	pos += vel
 	vel.y += 0.0004
-	if game.level.solid(int(floorf(pos.x)), int(floorf(pos.y))):
+	if game.level.inside(pos):
 		pos -= vel * 0.35
 		stuck = 80
 		game.fx.sparks(pos, -signf(vel.x), 4, 0.2)
@@ -111,7 +111,7 @@ func _hook() -> void:
 		pos += d.normalized() * 0.50 + Vector2(0, sin(t * 0.7) * 0.03)
 		return
 	pos += vel
-	if game.level.solid(int(floorf(pos.x)), int(floorf(pos.y))) or pos.distance_to(from) > WireJack.FAR:
+	if game.level.inside(pos) or pos.distance_to(from) > WireJack.FAR:
 		if pos.distance_to(from) <= WireJack.FAR:
 			game.fx.sparks(pos, -signf(vel.x), 4, 0.2)
 			Sfx.play("block", -14.0, 1.3)
@@ -123,10 +123,10 @@ func _hook() -> void:
 
 
 func _wave() -> void:
-	pos += vel
-	var x := int(floorf(pos.x))
-	var floor_ := absf(game.level.floor_below(pos.x, pos.y - 0.1) - pos.y) < 0.1
-	if absf(pos.x - from.x) > 6.4 or not floor_ or game.level.solid(x, int(floorf(pos.y - 0.4))):
+	var level: Level = game.level
+	var y := level.path(pos, pos.x + vel.x, absf(vel.x) + 0.06)         # it runs along the floor, up stairs and down
+	pos = Vector2(pos.x + vel.x, y if y < INF else pos.y)
+	if absf(pos.x - from.x) > 6.4 or y == INF or level.blocks(int(floorf(pos.x)), int(floorf(pos.y - 0.4)), int(signf(vel.x))):
 		game.fx.kick_up(pos, signf(vel.x), 0.9)
 		queue_free()
 		return
