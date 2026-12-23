@@ -34,7 +34,7 @@ Roll at the last moment and time slows down. Strike while the enemy is marked, a
 | To change | Do this |
 |---|---|
 | How the hero moves and hits | The numbers at the top of `game/src/hero.gd`, then run the feel test |
-| Which enemies stand where | `enemies` in `game/rooms/station_01.json` |
+| Which enemies stand where, and where the pigeons sit | `enemies` and `birds` in `game/rooms/station_01.json` |
 | How an enemy fights | Its own small file in `game/src`, for example `riot.gd` |
 | The station itself | Open `art/source/station.blend`, add or change models, then `bash art/place.sh station` |
 | The colours of an hour | `game/art/station/palette.json`, then `python3 art/hours.py station` |

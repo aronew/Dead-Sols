@@ -76,6 +76,7 @@ def flatten(who, clip, tag, file):
     """Asks Krita for every frame of the file; keeps the first frame of each drawing as <tag>_00.png, <tag>_01.png ..."""
     c, holds = clip_info(who, clip)
     tmp = f"{ROOT}/build/krita/{who}/{clip}"
+    os.makedirs(tmp, exist_ok=True)
     cmd = [krita_program(), file, "--export-sequence", "--export-filename", f"{tmp}/seq.png"]
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
         cmd = ["xvfb-run", "-a", *cmd]
