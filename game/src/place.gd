@@ -242,9 +242,10 @@ func hush(k: float) -> void:
 		m.set_shader_parameter("hush", k)
 
 
-## The middle of the clock face, as a point of the hero's sheet that covers it when the hero stands below.
+## The middle of the clock face: the point of the hero's sheet that covers it, seen from where the camera is now.
 func clock_middle() -> Vector2:
-	return Vector2(clock_box[0], ground - clock_box[2])
+	var eye := Vector2(camera.position.x, ground - camera.position.y)
+	return eye + (Vector2(clock_box[0], ground - clock_box[2]) - eye) * FAR / (FAR + float(clock_box[1]))
 
 
 ## time: in hours. awake: 1 when the clock can be turned; then its red second hand runs. Until then it is stuck, and twitches.

@@ -343,6 +343,7 @@ func _world_tick() -> void:
 
 func turn_clock() -> void:
 	note("turns the clock")
+	clock_face = place.clock_middle()
 	hour += 1
 	hero.hp = hero.hp_max
 	hero.rally = hero.hp

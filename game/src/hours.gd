@@ -61,6 +61,8 @@ func tint() -> Color:
 func advance(corner: Vector2, px: float) -> void:
 	eye = corner
 	scale_ = px
+	if t < TICKS:
+		centre = place.clock_middle()       # it keeps growing out of the clock while the camera moves
 	place.spread(centre - eye, radius())
 	visible = t < TICKS
 	if visible:
@@ -77,8 +79,11 @@ func _draw() -> void:
 	draw_arc(c, r, 0, TAU, 160, Art.CREAM, 8.0 * thin, true)
 	draw_arc(c, r + 22.0, 0, TAU, 160, Color(Art.CREAM, 0.8), 2.5 * thin, true)
 	var spin := t * 0.010
+	var small := clampf(r / 190.0, 0.0, 1.0)              # while it is still tiny its marks would run into each other
+	if small < 0.3:
+		return
 	for i in 60:
 		var d := Vector2.from_angle(TAU * i / 60.0 + spin)
 		var big := i % 5 == 0
-		draw_line(c + d * (r - (46.0 if big else 24.0)), c + d * (r - 9.0), Art.INK, (12.0 if big else 6.0) * thin, true)
-		draw_line(c + d * (r - (42.0 if big else 21.0)), c + d * (r - 9.0), Art.RED if big else Art.CREAM, (7.0 if big else 2.5) * thin, true)
+		draw_line(c + d * (r - (46.0 if big else 24.0) * small), c + d * (r - 9.0 * small), Art.INK, (12.0 if big else 6.0) * thin * small, true)
+		draw_line(c + d * (r - (42.0 if big else 21.0) * small), c + d * (r - 9.0 * small), Art.RED if big else Art.CREAM, (7.0 if big else 2.5) * thin * small, true)
