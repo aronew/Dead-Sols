@@ -236,8 +236,8 @@ func _draw() -> void:
 			_text(Art.ui_bold, Vector2(half, 294), "one flask is full again", 30, Color(Art.CREAM, e), true, 8)
 	if said_left > 0.0 and said_more != "":
 		var e := clampf(said_left * 4.0, 0.0, 1.0)
-		_text(Art.title_font, Vector2(half, 896), said, 66, Color(Art.CREAM, e), true, 12)
-		_text(Art.ui_bold, Vector2(half, 934), said_more, 31, Color(Art.CREAM, e), true, 8)
+		_text(Art.title_font, Vector2(half, 866), said, 66, Color(Art.CREAM, e), true, 12)
+		_text(Art.ui_bold, Vector2(half, 904), said_more, 31, Color(Art.CREAM, e), true, 8)
 	elif said_left > 0.0:
 		_text(Art.ui_bold, Vector2(half, size.y - 40), said, 34, Color(Art.CREAM, clampf(said_left * 4.0, 0.0, 1.0)), true, 8)
 	if is_instance_valid(h.target) and h.cuts_done < 3:             # until it has been learned

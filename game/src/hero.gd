@@ -45,7 +45,7 @@ var pad: Pad
 var sword := Arm.make("katana")
 var gun: Arm = null
 var arm: Arm = sword            ## the one of the two that is in her hands
-var coming: Arm = null          ## one that is being fetched
+var coming: Array[Arm] = [null, null]      ## another sword and another gun that are being fetched
 var sprite := InkSprite.new()
 var sash := Sash.new()
 var behind := Node2D.new()      ## for what the game draws of a weapon itself: behind her,
@@ -170,19 +170,24 @@ func invulnerable() -> bool:
 ## A sword takes the place of the sword, a gun the place of the gun. Its drawings are read bit by bit while she goes on.
 ## at_once: she has it now. in_hand: she shows it; otherwise it goes on her back.
 func take_up(n: String, at_once := false, in_hand := true) -> void:
-	if n == sword.name or (gun and n == gun.name) or (coming and n == coming.name):
+	var a := Arm.make(n)
+	var k := int(a.is_gun)
+	var now := gun if a.is_gun else sword
+	if coming[k] and coming[k].name == n:
 		return
-	coming = Arm.make(n)
-	if at_once:
-		while not Art.fetch(coming.art):
+	if coming[k]:
+		Art.leave(coming[k].art)
+	coming[k] = null if now and now.name == n else a
+	if at_once and coming[k]:
+		while not Art.fetch(a.art):
 			pass
-		_take(in_hand)
+		_take(k, in_hand)
 
 
-func _take(in_hand := true) -> void:
-	var a := coming
+func _take(k: int, in_hand := true) -> void:
+	var a := coming[k]
 	var old := gun if a.is_gun else sword
-	coming = null
+	coming[k] = null
 	a.given_to(self)
 	if a.is_gun:
 		gun = a
@@ -195,6 +200,11 @@ func _take(in_hand := true) -> void:
 		if old.art != "hero":
 			Art.drop(old.art)
 	game.hud.show_arms(a.is_gun)
+
+
+## Is she done with what she had in her hands?
+func _hands_free() -> bool:
+	return state == S.MOVE or state == S.ATTACK and st >= int(arm.swings[swing].free)
 
 
 ## Changes hands: the drawings change with the weapon, the movement goes on.
@@ -228,8 +238,11 @@ func box() -> Rect2:
 # ------------------------------------------------------------------ one tick
 func tick() -> void:
 	_remember()
-	if coming and Art.fetch(coming.art) and state == S.MOVE:
-		_take()
+	var k := 0 if coming[0] else 1
+	if coming[k] and Art.fetch(coming[k].art) and _hands_free():
+		if state == S.ATTACK:
+			_go(S.MOVE)
+		_take(k)
 	st += 1
 	match state:
 		S.MOVE: _move()

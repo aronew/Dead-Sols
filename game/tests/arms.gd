@@ -168,6 +168,16 @@ func _ready() -> void:
 	truth("in the air it holds her while it fills up (sank %.2f cells in 40 ticks)" % (h.pos.y - high), absf(h.pos.y - high) < 0.7 and not h.grounded)
 
 	print("\n-- the red SMG: three shots for a tap, and it fires during everything")
+	_with("laser")
+	pad.shoot = true
+	step(30)
+	h.take_up("smg", false)
+	var waited := 0
+	while h.gun.name != "smg" and waited < 400:
+		step()
+		await get_tree().process_frame
+		waited += 1
+	truth("she takes another gun while the last one still cools down", waited < 60 and h.arm.name == "smg")
 	_with("smg")
 	var smg: Arm = h.gun
 	pad.shoot = true
@@ -255,8 +265,21 @@ func _ready() -> void:
 	step(300)
 	await get_tree().process_frame
 	var had_nodes := _nodes()
+	h.take_up("giant")
+	h.take_up("laser")
+	for i in 400:
+		step()
+		await get_tree().process_frame                           # another thread reads the drawings
+		if h.coming[0] == null and h.coming[1] == null:
+			break
+	truth("a sword and a gun asked for at once: she has both", h.sword.name == "giant" and h.gun.name == "laser" and h.arm == h.gun)
 	for n: String in SIX + THREE + SIX + THREE:
 		h.take_up(n)
+		for i in 400:
+			if h.coming[0] == null and h.coming[1] == null:
+				break
+			step()
+			await get_tree().process_frame
 		pad.x = 1.0 if h.pos.x < 20.0 else -1.0
 		for i in 60:
 			pad.jump = i == 10

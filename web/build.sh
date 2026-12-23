@@ -39,15 +39,23 @@ for pat in ("icon.png", "sound/*.wav", "sound/*.ogg", "fonts/*.woff"):
         shutil.copyfile(f, dst)
 
 
+# Her other weapons are read in the middle of the game, so their sheets are cut into strips that take only a moment each (Art.Half).
+STRIP = 512
+
+
 def squeeze(f):
-    dst = f"{out}/game/{os.path.relpath(f, g)[:-4]}.webp"
+    dst = f"{out}/game/{os.path.relpath(f, g)[:-4]}"
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     im = Image.open(f)
     if im.mode not in ("RGB", "RGBA"):
         im = im.convert("RGBA" if "transparency" in im.info or "A" in im.mode else "RGB")
-    im.save(dst, "WEBP", lossless=True, quality=100, method=5, exact=True)
-    if any(high for _, high in ImageChops.difference(im, Image.open(dst).convert(im.mode)).getextrema()):
-        raise SystemExit(f"{dst} is not the same picture as {f}")
+    parts = {f"{dst}.webp": im}
+    if "/hero_" in os.path.dirname(f):
+        parts = {f"{dst}.{i}.webp": im.crop((0, y, im.width, min(y + STRIP, im.height))) for i, y in enumerate(range(0, im.height, STRIP))}
+    for name, part in parts.items():
+        part.save(name, "WEBP", lossless=True, quality=100, method=5, exact=True)
+        if any(high for _, high in ImageChops.difference(part, Image.open(name).convert(part.mode)).getextrema()):
+            raise SystemExit(f"{name} is not the same picture as {f}")
 
 
 with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 1)) as ex:

@@ -3,6 +3,7 @@ extends RefCounted
 ## Plays the room by itself, for recording and for checking that the whole loop works. Run with:  godot --path game -- --bot
 ## --bot=idle stands still, --bot=tour runs through the station and shows every move, --bot=blade shows every swing on the spot.
 ## --bot=arms goes through everything she can do with the weapon she carries: the whole round, out of a run, in the air, from above, after a roll.
+## --bot=dive comes down on them twice, and strikes out of a roll.
 ## --bot=saw keeps the button down in front of whoever stands there, once at the start of the round and once at its end.
 ## --bot=guns does the same with the gun. --bot=hail keeps its trigger down, first standing, then through everything else she can do.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
@@ -234,7 +235,12 @@ const HAIL := [
 	[0, "t", 12, "shoot", 165], [0, "t", 260, ""], [1, "t", 16, "shoot", 560], [1, "t", 26, "dodge"], [1, "t", 56, "jump+"], [1, "t", 14, "jump"], [1, "g", 0, ""], [1, "t", 30, ""],
 	[-1, "t", 50, "dodge"], [-1, "t", 56, "jump+"], [-1, "t", 14, "jump"], [-1, "g", 0, ""], [0, "t", 60, "dodge"], [0, "t", 90, ""],
 ]
-const LISTS := {"tour": TOUR, "blade": BLADE, "arms": ARMS, "saw": SAW, "guns": GUNS, "hail": HAIL}
+## Down out of a double jump, then once more out of a low one, then a strike out of a roll.
+const DIVE := [
+	[0, "t", 12, ""], [1, "t", 4, "jump+"], [1, "t", 17, "jump"], [1, "t", 17, "slam"], [0, "g", 0, ""], [0, "t", 60, ""], [-1, "t", 4, "jump+"], [-1, "t", 15, "slam"], [0, "g", 0, ""],
+	[0, "t", 60, ""], [1, "t", 6, "dodge"], [1, "t", 17, "strike"], [0, "t", 90, ""],
+]
+const LISTS := {"dive": DIVE, "tour": TOUR, "blade": BLADE, "arms": ARMS, "saw": SAW, "guns": GUNS, "hail": HAIL}
 var hold_on := 0             ## ticks the strike button stays down
 var grips := false           ## and it does so although the weapon in her hands does something else then
 var pull := 0                ## ticks the trigger stays down

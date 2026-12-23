@@ -24,6 +24,59 @@ class Clip:
 	var frames: Array[Frame] = []
 	var total := 0
 
+## Sheets that are being read while the game goes on. Another thread does it where there is one; in the browser they come in strips
+## (web/build.sh), and every tick has just one small thing to do.
+class Half:
+	const STRIP := "%s.%d.webp"
+	var dir: String
+	var j: Dictionary
+	var pages: Array[Texture2D] = []
+	var strips: Array[Image] = []
+	var whole: Image = null
+	var threads := false
+
+	func _init(from: String, what: Dictionary) -> void:
+		dir = from
+		j = what
+		threads = ResourceLoader.exists(dir + j.pages[0])
+		if threads:
+			for p: String in j.pages:
+				ResourceLoader.load_threaded_request(dir + p)
+
+	## Returns whether that was all.
+	func more() -> bool:
+		var p: String = dir + j.pages[pages.size()]
+		var strip := STRIP % [p.get_basename(), strips.size()]
+		if threads:
+			if ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				return false
+			pages.append(ResourceLoader.load_threaded_get(p))
+		elif whole and whole.has_mipmaps():
+			pages.append(ImageTexture.create_from_image(whole))
+			whole = null
+		elif whole:
+			whole.generate_mipmaps()
+		elif FileAccess.file_exists(strip):
+			strips.append(Image.load_from_file(strip))
+			strips[-1].convert(Image.FORMAT_RGBA8)
+		elif not strips.is_empty():
+			whole = join(strips)
+			strips.clear()
+		else:
+			pages.append(Art.picture(p))
+		return pages.size() == j.pages.size()
+
+	static func join(all: Array[Image]) -> Image:
+		var high := 0
+		for s in all:
+			high += s.get_height()
+		var out := Image.create_empty(all[0].get_width(), high, false, all[0].get_format())
+		high = 0
+		for s in all:
+			out.blit_rect(s, Rect2i(Vector2i.ZERO, s.get_size()), Vector2i(0, high))
+			high += s.get_height()
+		return out
+
 ## One of the pieces an enemy falls into (art/ink/chunks.py). Lengths are in cells from its middle, angles as it is drawn on the sheet.
 class Chunk:
 	var name: String
@@ -99,7 +152,7 @@ class Blade:
 		return PackedVector2Array([h, h + Vector2.from_angle(a) * lerpf(long[i], long[k], u), Vector2.ZERO])
 
 var sets := {}
-var half := {}                              ## sets that are being read: what is in them, and their pages so far
+var half := {}                              ## sets that are being read (Half)
 var joints := {}                            ## for every enemy: the names of its joints and their places in Frame.joints
 var chunks := {}                            ## for every enemy: the pieces it falls into, the ones at the back first
 var blades := {}
@@ -188,25 +241,29 @@ static func read_json(path: String) -> Variant:
 	return (load(path) as JSON).data
 
 
-## The drawings of one of her weapons, a page at a time, so that nothing stands still meanwhile. Returns whether they are all there.
+## The drawings of one of her weapons, bit by bit, so that nothing stands still meanwhile. Returns whether they are all there.
 func fetch(who: String) -> bool:
 	if sets.has(who):
 		return true
 	var dir := "res://art/%s/" % who
 	if not half.has(who):
-		half[who] = [read_json(dir + who + ".json"), [] as Array[Texture2D]]
+		half[who] = Half.new(dir, read_json(dir + who + ".json"))
 		return false
-	var j: Dictionary = half[who][0]
-	var pages: Array[Texture2D] = half[who][1]
-	if pages.size() < j.pages.size():
-		pages.append(picture(dir + j.pages[pages.size()]))
+	if not (half[who] as Half).more():
 		return false
+	var h: Half = half[who]
 	half.erase(who)
-	sets[who] = _read_set(who, j, pages)
+	sets[who] = _read_set(who, h.j, h.pages)
 	for n: String in sets["hero"]:                          # what has not been drawn with it yet, she does with the katana
 		if not sets[who].has(n):
 			sets[who][n] = sets["hero"][n]
 	return true
+
+
+## Nobody waits for it any more.
+func leave(who: String) -> void:
+	if half.has(who) and not (half[who] as Half).threads:
+		half.erase(who)
 
 
 func drop(who: String) -> void:

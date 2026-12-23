@@ -378,8 +378,8 @@ func choose(i: int) -> void:
 
 func next_arm(which: Array) -> void:
 	var now := hero.sword if which == Arm.SWORDS else hero.gun
-	if hero.coming:
-		now = hero.coming
+	if hero.coming[int(which == Arm.GUNS)]:
+		now = hero.coming[int(which == Arm.GUNS)]
 	var i := which.find(now.name) if now else -1
 	for k in which.size():
 		i = (i + 1) % which.size()

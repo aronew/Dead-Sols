@@ -129,7 +129,7 @@ kbd + kbd { margin-left: -4px }
   // A few at a time: browsers queue the rest anyway, and big files should not starve.
   async function fetchAll() {
     const names = Object.keys(FILES).sort((a, b) => FILES[b] - FILES[a]);
-    await Promise.all(Array.from({ length: 6 }, async () => { while (names.length) await fetchPart(names.shift()); }));
+    await Promise.all(Array.from({ length: 10 }, async () => { while (names.length) await fetchPart(names.shift()); }));
   }
 
   // Godot reads its project from one pack. Build it here from the plain files: pictures, sounds, fonts, and what is in game.json: scripts as text, models as base64.
