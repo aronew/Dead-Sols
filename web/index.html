@@ -3,61 +3,62 @@
 <head>
 <meta charset="utf-8">
 <title>Dead Sols</title>
-<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania with inked, hand-drawn looking art. You run, double jump, dodge through blows and chain sword hits in a ruined clockwork temple, then turn a great sundial that repaints the whole room from noon to dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
+<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordsman with a red sash runs, double jumps, rolls through blows and chains katana strikes against six kinds of machine and guard in a rainy train station, then turns the station clock to repaint the whole place from rain to night, morning and noon. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>
-@font-face { font-family: "Marcellus SC"; src: url(MarcellusSC.woff) format("woff"); font-display: swap }
-@font-face { font-family: "Josefin Sans"; src: url(JosefinSans.woff) format("woff"); font-weight: 400; font-display: swap }
-@font-face { font-family: "Josefin Sans"; src: url(JosefinSans-SemiBold.woff) format("woff"); font-weight: 600; font-display: swap }
-:root { color-scheme: dark; --ink: #120f20; --deep: #2a2347; --cream: #fff3d6; --gold: #ffb52e; --red: #ff3b4e }
+@font-face { font-family: "Saira Condensed"; src: url(SairaCondensed-500.woff) format("woff"); font-weight: 500; font-display: swap }
+@font-face { font-family: "Saira Condensed"; src: url(SairaCondensed-600.woff) format("woff"); font-weight: 600; font-display: swap }
+@font-face { font-family: "Saira Condensed"; src: url(SairaCondensed-800.woff) format("woff"); font-weight: 800; font-display: swap }
+:root { color-scheme: dark; --ink: #12201d; --deep: #28403b; --cream: #f6ecd6; --amber: #f5a63a; --mint: #9fd0c4; --red: #b9433a }
 * { box-sizing: border-box; min-width: 0 }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--cream); font: 400 17px/1.35 "Josefin Sans", "Trebuchet MS", sans-serif; overscroll-behavior: none }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--cream); font: 500 19px/1.3 "Saira Condensed", "Arial Narrow", sans-serif; overscroll-behavior: none }
 canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; outline: none; touch-action: none }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent }
 button:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px }
 
 /* cover */
-#cover { --side: max(20px, 5vmin); position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; overflow: auto; padding-top: max(20px, 5vmin);
-  background: var(--ink) url(cover.jpg) 74% 40% / cover; clip-path: circle(150% at 74% 40%); transition: clip-path .7s cubic-bezier(.6, 0, .9, .4) }
-#cover.open { clip-path: circle(0% at 74% 40%); pointer-events: none }
-h1 { margin: 0; font: 400 clamp(52px, 14vmin, 150px)/.95 "Marcellus SC", Georgia, serif; -webkit-text-stroke: .17em var(--ink); paint-order: stroke fill; text-wrap: balance }
-h1 + p { margin: .35em 0 0; font-size: clamp(19px, 3.4vmin, 34px); -webkit-text-stroke: .34em var(--ink); paint-order: stroke fill }
+#cover { --side: max(20px, 5vmin); position: fixed; inset: 0; display: flex; flex-direction: column; overflow: auto; background: var(--ink); clip-path: circle(150% at 44% 60%); transition: clip-path .7s cubic-bezier(.6, 0, .9, .4) }
+#cover.open { clip-path: circle(0% at 44% 60%); pointer-events: none }
+#top { flex: 1 0 auto; min-height: 260px; padding-block: max(18px, 4.5vmin) 60px; background: url(cover.jpg) 42% 24% / cover; border-bottom: 6px solid var(--ink) }
+h1 { margin: 0; width: max-content; max-width: 100%; font: 800 clamp(64px, 19vmin, 210px)/.82 "Saira Condensed", "Arial Narrow", sans-serif; letter-spacing: -.005em; text-transform: uppercase; -webkit-text-stroke: .085em var(--ink); paint-order: stroke fill }
+h1::after { content: ""; display: block; height: .058em; margin-top: .13em; background: var(--red); box-shadow: 0 0 0 max(2px, .012em) var(--ink) }
+h1 + p { margin: .5em 0 0; font-weight: 600; font-size: clamp(19px, 3.5vmin, 36px); -webkit-text-stroke: .24em var(--ink); paint-order: stroke fill }
 #cover > div { padding-inline: max(var(--side), env(safe-area-inset-left)) max(var(--side), env(safe-area-inset-right)) }
-#foot { background: var(--ink); padding-bottom: max(16px, 3vmin, env(safe-area-inset-bottom)) }
-#foot > * + * { margin-top: 14px }
-#play { position: relative; isolation: isolate; width: min(340px, 100%); height: 64px; background: var(--ink); transform: translateY(-50%) skewX(-24deg); margin: 0 0 -18px 14px; overflow: hidden; display: block }
-#play::before { content: ""; position: absolute; inset: 6px; background: var(--deep); z-index: -2 }
-#play i { position: absolute; inset: 6px; width: calc((100% - 12px) * var(--p, 0)); background: #d8506a; z-index: -1; transition: width .2s }
-#play span { display: block; transform: skewX(24deg); font-weight: 600; font-size: 21px }
+#foot { background: var(--ink); padding-block: 0 max(14px, 2.6vmin, env(safe-area-inset-bottom)) }
+#foot > * + * { margin-top: 12px }
+#play { position: relative; isolation: isolate; width: min(330px, 100%); height: 68px; background: var(--ink); transform: translateY(-50%); margin: 0 0 -22px; overflow: hidden; display: block; border-radius: 12px }
+#play::before { content: ""; position: absolute; inset: 5px; border-radius: 8px; background: var(--deep); z-index: -2 }
+#play i { position: absolute; inset: 5px; border-radius: 8px; width: calc((100% - 10px) * var(--p, 0)); background: var(--red); z-index: -1; transition: width .2s }
+#play span { display: block; font-weight: 600; font-size: 23px }
 #play:disabled { cursor: default }
-#play.ready i { background: var(--gold); width: calc(100% - 12px) }
+#play.ready i { background: var(--cream); width: calc(100% - 10px) }
 #play.ready { color: var(--ink) }
-#play.ready span { font-size: 27px }
-#play.ready:hover i { background: var(--cream) }
+#play.ready span { font-weight: 800; font-size: 34px; line-height: 1; text-transform: uppercase }
+#play.ready:hover i { background: #fff }
 #say, .phone { margin: 0 }
 #say:empty { display: none }
-ul { list-style: none; margin: 0; padding: 0 0 0 5px; display: flex; flex-wrap: wrap; gap: 10px 22px }
-li { display: flex; align-items: center; gap: 13px }
-kbd { font: 600 16px/1 "Josefin Sans", sans-serif; color: var(--ink); background: var(--gold); padding: 8px 12px 5px; transform: skewX(-24deg) }
-kbd b { display: block; font-weight: 600; transform: skewX(24deg) }
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 24px }
+li { display: flex; align-items: center; gap: 9px }
+kbd { font: 600 17px/1 "Saira Condensed", "Arial Narrow", sans-serif; color: var(--ink); background: var(--cream); padding: 6px 10px 5px; min-width: 32px; text-align: center; border-radius: 6px; box-shadow: 0 3px 0 #a89f8b }
+kbd + kbd { margin-left: -4px }
 .phone { display: none }
 
 /* thumbs */
 #touch { position: fixed; inset: 0; pointer-events: none; display: none; user-select: none; -webkit-user-select: none }
 #stick { position: absolute; left: 0; bottom: 0; width: 45%; height: 66%; pointer-events: auto; touch-action: none }
 #stick i, #stick b { position: absolute; border-radius: 50%; translate: -50% -50% }
-#stick i { width: 116px; height: 116px; left: max(92px, calc(env(safe-area-inset-left) + 78px)); bottom: -20px; border: 3px solid #fff3d688; background: #120f2055 }
+#stick i { width: 116px; height: 116px; left: max(92px, calc(env(safe-area-inset-left) + 78px)); bottom: -20px; border: 3px solid #f6ecd688; background: #12201d55 }
 #stick b { width: 50px; height: 50px; left: 58px; top: 58px; background: var(--cream); opacity: .85; box-shadow: 0 0 0 4px var(--ink) }
-#touch button { position: absolute; pointer-events: auto; touch-action: none; width: 74px; height: 74px; border-radius: 50%; background: #120f20aa; box-shadow: inset 0 0 0 3px var(--c, #fff3d6); font-weight: 600; font-size: 15px; padding-top: 3px }
-#touch button.small { width: 56px; height: 56px; font-size: 13px }
-#touch button.down { background: var(--c, #fff3d6); color: var(--ink) }
+#touch button { position: absolute; pointer-events: auto; touch-action: none; width: 74px; height: 74px; border-radius: 50%; background: #12201daa; box-shadow: inset 0 0 0 3px var(--c, #f6ecd6); font-weight: 600; font-size: 18px }
+#touch button.small { width: 58px; height: 58px; font-size: 16px }
+#touch button.down { background: var(--c, #f6ecd6); color: var(--ink) }
 #full { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: 10px; width: 44px; height: 44px; opacity: .45; display: none }
 #full:hover { opacity: 1 }
 #full svg { width: 22px; height: 22px; fill: none; stroke: var(--cream); stroke-width: 2.5 }
-@media (max-aspect-ratio: 3/4) { #cover { background-position: 66% 40% } }
+@media (max-aspect-ratio: 3/4) { #top { background-position: 44% 100% } }
 @media (pointer: coarse) { .keys { display: none } .phone { display: block } #full { display: none !important } }
-@media (max-height: 420px) { h1 { font-size: 58px } #play { height: 56px } }
-@media (max-width: 560px) { li { font-size: 16px } ul { gap: 9px 16px } }
+@media (max-height: 420px) { #top { min-height: 190px; background-position: 42% 84% } h1 { font-size: 70px } #play { height: 58px } }
+@media (max-width: 560px) { li { font-size: 18px } ul { gap: 9px 18px } }
 @media (prefers-reduced-motion: reduce) { #cover, #play i { transition: none } }
 </style>
 </head>
@@ -65,30 +66,30 @@ kbd b { display: block; font-weight: 600; transform: skewX(24deg) }
 <canvas id="canvas" tabindex="0">Dead Sols needs a browser that can draw games.</canvas>
 <div id="touch" aria-hidden="true">
   <div id="stick"><i><b></b></i></div>
-  <button class="small" data-key="KeyF" style="right:178px;bottom:26px;--c:#ffb52e">Drink</button>
-  <button class="small" data-key="KeyE" style="right:112px;bottom:178px;--c:#ffb52e">Turn</button>
-  <button data-key="KeyK" style="right:20px;bottom:112px;--c:#8f9bff">Dodge</button>
+  <button class="small" data-key="KeyF" style="right:178px;bottom:26px;--c:#f5a63a">Drink</button>
+  <button class="small" data-key="KeyE" style="right:112px;bottom:178px;--c:#f5a63a">Turn</button>
+  <button data-key="KeyK" style="right:20px;bottom:112px;--c:#9fd0c4">Roll</button>
   <button data-key="KeyJ" style="right:104px;bottom:86px">Strike</button>
   <button data-key="Space" style="right:22px;bottom:22px">Jump</button>
 </div>
 <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
 <main id="cover">
-  <div>
+  <div id="top">
     <h1>Dead Sols</h1>
-    <p>the sun stopped at noon</p>
+    <p>every clock in the city stopped at ten past five</p>
   </div>
   <div id="foot">
     <button id="play" disabled><i></i><span>Loading</span></button>
     <p id="say" role="status"></p>
     <ul class="keys">
-      <li><kbd><b>A D</b></kbd>run</li>
-      <li><kbd><b>Space</b></kbd>jump, twice</li>
-      <li><kbd><b>J</b></kbd>strike, or hold it</li>
-      <li><kbd><b>K</b></kbd>dodge through a blow</li>
-      <li><kbd><b>S + J</b></kbd>slam, in the air</li>
-      <li><kbd><b>F</b></kbd>drink</li>
-      <li><kbd><b>E</b></kbd>turn the dial</li>
-      <li><kbd><b>M</b></kbd>sound</li>
+      <li><kbd>A</kbd><kbd>D</kbd>run</li>
+      <li><kbd>Space</kbd>jump, twice</li>
+      <li><kbd>J</kbd>strike, or hold it</li>
+      <li><kbd>K</kbd>roll through a blow</li>
+      <li><kbd>S</kbd><kbd>J</kbd>slam, in the air</li>
+      <li><kbd>F</kbd>drink</li>
+      <li><kbd>E</kbd>set the clock</li>
+      <li><kbd>M</kbd>sound</li>
       <li>A gamepad works too.</li>
     </ul>
     <p class="phone">Best with the phone held sideways. The buttons appear when you start.</p>
@@ -127,9 +128,9 @@ kbd b { display: block; font-weight: 600; transform: skewX(24deg) }
     await Promise.all(Array.from({ length: 6 }, async () => { while (names.length) await fetchPart(names.shift()); }));
   }
 
-  // Godot reads its project from one pack. Build it here from the plain files: pictures, sounds, fonts, and the scripts in game.json.
+  // Godot reads its project from one pack. Build it here from the plain files: pictures, sounds, fonts, and what is in game.json: scripts as text, models as base64.
   async function makePack() {
-    const enc = new TextEncoder(), files = Object.entries(JSON.parse(await got['game.json'].text())).map(([path, text]) => [path, enc.encode(text)]);
+    const enc = new TextEncoder(), files = Object.entries(JSON.parse(await got['game.json'].text())).map(([path, text]) => [path, Array.isArray(text) ? Uint8Array.from(atob(text[0]), c => c.charCodeAt(0)) : enc.encode(text)]);
     for (const name in got) if (name.startsWith('game/')) files.push([name.slice(5), new Uint8Array(await got[name].arrayBuffer())]);
     let at = 112;                                              // the header is 112 bytes
     const rows = files.map(([path, data]) => { const r = { name: enc.encode(path), data, at }; at = (at + data.length + 15) & ~15; return r; });

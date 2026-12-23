@@ -435,11 +435,13 @@ func _attack() -> void:
 		vel.x = dir * lerpf(0.30, 0.13, st / 9.0)
 	if st == a.hit:
 		_swing_fx()
+	var r: Rect2 = a.reach
+	if dir < 0.0:
+		r.position.x = -r.position.x - r.size.x
+	r.position += pos
+	if st >= 2 and st < a.hit + 6:
+		game.swat(r, dir)
 	if st >= a.hit and st < a.hit + 3:
-		var r: Rect2 = a.reach
-		if dir < 0.0:
-			r.position.x = -r.position.x - r.size.x
-		r.position += pos
 		var power: float = a.power
 		var crit := edge > 0
 		if crit:

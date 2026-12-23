@@ -167,10 +167,13 @@ func got_him() -> void:
 	Sfx.play("reel", -6.0, 1.3)
 
 
-## His own hook, struck back along the wire.
+## His own hook, struck back along the wire: he is torn off his feet and lands in front of the blade.
 func yanked() -> void:
 	caught = false
-	bump.x += dir * 0.20
+	bump.x = dir * clampf((absf(hero.pos.x - pos.x) - 1.7) / 10.6, 0.10, 0.55)
+	vel.y = -0.10
+	grounded = false
+	game.fx.wind(pos, dir, 6, 1.8, 2.6)
 	breach = 0.0
 	broken()
 

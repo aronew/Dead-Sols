@@ -198,7 +198,7 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 		broken()
 	elif not armoured():
 		if big and grounded and not flies and heavy < 1.4:      # the light ones leave the ground, and can be kept there
-			vel.y = -0.21 / heavy
+			vel.y = -clampf(0.31 / heavy, 0.20, 0.29)
 			grounded = false
 		elif not grounded and not flies:
 			vel.y = minf(vel.y, -0.055)

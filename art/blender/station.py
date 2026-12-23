@@ -230,11 +230,17 @@ def gantry(name, x0, x1, z, foot, posts, rail=True, back=1.3):
 
 def number(p, x, z, y, k, mat, w=0.09):
     """A drawn 3, for platform 3."""
-    pts = [(0, 1), (0.62, 1), (0.28, 0.58), (0.5, 0.58), (0.66, 0.42), (0.66, 0.18), (0.5, 0.0), (0.18, 0.0), (0.0, 0.16)]
-    for (a, b), (c, d) in zip(pts, pts[1:]):
-        u = Vector((c - a, d - b)).normalized() * w * 0.5 / k
-        n = Vector((-u.y, u.x))
-        p.mark([(x + k * q[0], z + k * q[1]) for q in ((a - u.x - n.x, b - u.y - n.y), (c + u.x - n.x, d + u.y - n.y), (c + u.x + n.x, d + u.y + n.y), (a - u.x + n.x, b - u.y + n.y))], y, mat)
+    pts = [Vector(q) for q in ((0, 1), (0.62, 1), (0.28, 0.58), (0.5, 0.58), (0.66, 0.42), (0.66, 0.18), (0.5, 0.0), (0.18, 0.0), (0.0, 0.16))]
+    way = [(b - a).normalized() for a, b in zip(pts, pts[1:])]
+    side = [Vector((-u.y, u.x)) for u in way]
+    left, right = [], []
+    for i, q in enumerate(pts):                       # one outline round the whole stroke, so no joint shows
+        a, b = side[max(i - 1, 0)], side[min(i, len(side) - 1)]
+        m = (a + b).normalized()
+        m *= min(1.0 / max(m.dot(b), 0.1), 2.0) * w * 0.5 / k
+        left.append(q + m)
+        right.append(q - m)
+    p.mark([(x + k * q.x, z + k * q.y) for q in left + right[::-1]], y, mat)
 
 
 def arrow(p, x, z, y, k, mat):
@@ -484,7 +490,7 @@ def lab():
             p.wire([(57.15, 2.97, z), (57.65, 2.97, z)], 0.9)
     gantry("lab ledge", 40, 45, 8, 1, (43.2,), rail=False)
     with S.part("ledge stays") as p:
-        for x in (40.6, 42.6):
+        for x in (40.6,):
             p.tube([(x, 1.1, 8), (44.0, 2.2, 11.2)], 0.035, "deck", 6)
 
 

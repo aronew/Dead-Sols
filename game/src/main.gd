@@ -487,10 +487,14 @@ func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary
 			hero.won(false, power)
 	if n > 0:
 		kick(Vector2.from_angle(deg_to_rad(angle)) * Vector2(dir if dir != 0.0 else 1.0, 1.0) * (0.11 if big else 0.05))
-	for s: Shot in shots_in_air:                      # arrows and hooks can be struck out of the air
-		if area.grow(0.25).intersects(s.box()):
-			s.parry(dir if dir != 0.0 else hero.dir)
 	return n
+
+
+## Arrows and hooks can be struck out of the air, for as long as the blade is moving.
+func swat(area: Rect2, dir: float) -> void:
+	for s: Shot in shots_in_air:
+		if area.grow(0.25).intersects(s.box()):
+			s.parry(dir)
 
 
 ## The floor shakes, less the further away it happens.

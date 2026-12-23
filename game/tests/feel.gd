@@ -1,6 +1,6 @@
 extends Node
 ## Measures how the hero actually moves and fights, and fails if a change drifts from the numbers the game is tuned to.
-##   godot --headless --path game res://tests/feel.tscn
+##   godot --headless --path game --fixed-fps 60 res://tests/feel.tscn
 
 var fails := 0
 var main: Node
@@ -12,7 +12,13 @@ func check(what: String, got: float, want: float, slack: float, unit := "") -> v
 	var ok := absf(got - want) <= slack
 	if not ok:
 		fails += 1
-	print("%s  %-46s %8.3f %-9s target %.3f ± %.3f" % ["ok  " if ok else "FAIL", what, got, unit, want, slack])
+	print("%s  %-52s %8.3f %-8s target %.3f ± %.3f" % ["ok  " if ok else "FAIL", what, got, unit, want, slack])
+
+
+func truth(what: String, yes: bool) -> void:
+	if not yes:
+		fails += 1
+	print("%s  %s" % ["ok  " if yes else "FAIL", what])
 
 
 func step(n := 1) -> void:
@@ -34,26 +40,35 @@ func fresh(x := 14.0, y := 17.0) -> void:
 	for m: Mob in main.mobs:
 		m.queue_free()
 	main.mobs.clear()
+	for s: Shot in main.shots_in_air:
+		s.queue_free()
+	main.shots_in_air.clear()
 	pad.clear()
 	h.spawn(Vector2(x, y))
 	main.frozen = 0
 	main.slow_left = 0
-	h.dodge_wait = 0
+	main.ending = 0
 	main.calm = false
 	step(3)
 
 
 func foe(kind: String, x: float, y: float) -> Mob:
-	var m: Mob = Wisp.new() if kind == "wisp" else Zealot.new()
-	m.game = main
-	m.room = main.room
-	m.hero = h
-	m.pos = Vector2(x, y)
-	m.last = m.pos
-	m.home = m.pos
-	main.mobs.append(m)
-	main.actors.add_child(m)
+	return main.make(kind, Vector2(x, y))
+
+
+## Something to hit that never fights back.
+func dummy(x: float, y := 17.0) -> Mob:
+	var m := foe("tech", x, y)
+	m.hp = 10000.0
+	m.hp_max = 10000.0
+	m.heavy = 1000.0
 	return m
+
+
+func _asleep(m: Mob) -> void:
+	m.go("rest", "idle")
+	m.cooldown = 99
+	m.threat = 0.0
 
 
 func _ready() -> void:
@@ -64,11 +79,11 @@ func _ready() -> void:
 	h = main.hero
 	pad = main.pad
 
-	# run
-	fresh(3.0)
+	print("\n-- running")
+	fresh(5.0)
 	pad.x = 1.0
 	step(1)
-	check("ticks from press to moving", 1.0 if h.pos.x > 3.0 or absf(h.vel.x) > 0.0 else 2.0, 1.0, 0.0, "ticks")
+	truth("moves on the very tick of the press", h.pos.x > 5.0 or absf(h.vel.x) > 0.0)
 	step(50)
 	var x0 := h.pos.x
 	step(12)
@@ -79,16 +94,15 @@ func _ready() -> void:
 	# 0.163 cells a tick, times 0.548 every tick, adds up to 0.36
 	check("slide after letting go", h.pos.x - x0, 0.36, 0.06, "cells")
 
-	# jumps
+	print("\n-- jumping")
 	var tap := _jump(false, false)
 	var full := _jump(true, false)
 	var two := _jump(true, true)
-	check("tap jump height", tap.x, 1.42, 0.08, "cells")
-	check("held jump height", full.x, 2.33, 0.08, "cells")
-	check("held jump airtime", full.y, 0.583, 0.035, "s")
-	check("double jump height", two.x, 4.37, 0.12, "cells")
+	check("tapped jump", tap.x, 1.42, 0.08, "cells")
+	check("held jump", full.x, 2.33, 0.08, "cells")
+	check("time in the air", full.y, 0.583, 0.035, "s")
+	check("second jump on top", two.x, 4.37, 0.12, "cells")
 
-	# forgiveness
 	fresh(29.4, 15.0)
 	pad.x = 1.0
 	while h.grounded:
@@ -97,7 +111,7 @@ func _ready() -> void:
 	pad.jump = true
 	pad.jump_held = true
 	step()
-	check("jump on the 7th tick after leaving a ledge", 1.0 if h.vel.y < -0.2 and h.air_jumps == 1 else 0.0, 1.0, 0.0)
+	truth("a jump still works on the 7th tick after a ledge", h.vel.y < -0.2 and h.air_jumps == 1)
 	fresh()
 	pad.jump = true
 	step(20)
@@ -112,122 +126,181 @@ func _ready() -> void:
 			if h.vel.y < -0.15:
 				break
 			early += 1
-	check("jump pressed 6 or 7 ticks before landing", 1.0 if early in [7, 8] and h.vel.y < -0.15 else 0.0, 1.0, 0.0)
+	truth("a jump pressed 7 ticks before landing counts", early in [7, 8] and h.vel.y < -0.15)
+	fresh(43.0, 16.0)
+	pad.x = 1.0
+	pad.jump = true
+	pad.jump_held = true
+	step(60)
+	check("a jump at a two-cell wall pulls you up", h.pos.y, 14.0, 0.01, "row")
+	fresh(24.0, 11.0)
+	pad.x = -1.0
+	var fell_far := false
+	for i in 90:
+		step()
+		fell_far = fell_far or h.tumble > 0
+	truth("a long fall while running ends in a roll, not a stop", fell_far)
 
-	# dodge
+	print("\n-- rolling")
 	fresh(12.0)
 	pad.dodge = true
 	pad.x = 1.0
 	step()
-	check("ticks from press to safe", 1.0 if h.invulnerable() else 2.0, 1.0, 0.0, "ticks")
+	truth("safe on the very tick of the press", h.invulnerable())
 	pad.x = 0.0
 	x0 = h.pos.x
 	var n := 1
 	while h.state == Hero.S.DODGE:
 		step()
 		n += 1
-	check("dodge length", n / 60.0, 0.4, 0.034, "s")
-	check("dodge distance", h.pos.x - x0, 5.6, 0.5, "cells")
+	check("length of a roll", n / 60.0, 0.4, 0.034, "s")
+	check("distance of a roll", h.pos.x - x0, 5.6, 0.5, "cells")
 
-	# combo on something that does not fight back
+	print("\n-- striking")
 	fresh(14.0)
-	var dummy := foe("zealot", 15.8, 17.0)
-	dummy.hp = 10000.0
-	dummy.hp_max = 10000.0
-	dummy.heavy = 1000.0
-	var t := 0
+	var d := dummy(15.8)
 	var hits: Array[int] = []
-	var last_hp := dummy.hp
+	var last_hp := d.hp
+	var t := 0
 	pad.attack = true
-	while hits.size() < 3 and t < 200:
-		dummy.go("patrol")
-		dummy.turn = 5
-		dummy.threat = 0.0
+	while hits.size() < 4 and t < 260:
+		_asleep(d)
 		h.safe = 5
+		pad.attack_held = true
 		step()
 		t += 1
-		if dummy.hp < last_hp - 1.0:
+		if d.hp < last_hp - 1.0:
 			hits.append(t)
-			last_hp = dummy.hp
-		if t % 4 == 0:
-			pad.attack = true
-	check("ticks from press to first hit", hits[0] if hits.size() > 0 else 99, 7, 1.0, "ticks")
-	check("whole three-hit combo", (hits[2] - hits[0]) / 60.0 if hits.size() == 3 else 9.0, 0.60, 0.14, "s")
-	check("combo damage", 10000.0 - dummy.hp, 95.0, 9.0)
-
-	# the promise of the fight: the warning always leaves time, and a dodge always works
+			last_hp = d.hp
+	check("press to first hit", hits[0] if hits.size() > 0 else 99, 7, 0.0, "ticks")
+	check("first to fourth hit, button held", (hits[3] - hits[0]) / 60.0 if hits.size() == 4 else 9.0, 0.92, 0.10, "s")
+	check("the four blows together", 10000.0 - d.hp, 135.0, 9.0, "damage")
+	pad.attack_held = false
 	fresh(14.0)
-	var z := foe("zealot", 16.2, 17.0)
-	z.threat = 5.0
-	z.go("chase", "walk")
-	while z.state != "windup" and t < 900:
-		step()
-		t += 1
-	var w := 0
-	var hp := h.hp
-	while h.hp == hp and w < 90:
-		step()
-		w += 1
-	check("zealot wind-up", w / 60.0, 0.6, 0.034, "s")
-	check("zealot hit", hp - h.hp, 18.0, 0.01)
-	fresh(14.0)
-	z = foe("zealot", 16.2, 17.0)
-	z.threat = 5.0
-	z.go("chase", "walk")
-	while z.state != "windup":
-		step()
-	step(Zealot.WIND - 8)
+	d = dummy(18.6)
 	pad.dodge = true
 	pad.x = 1.0
-	step(20)
-	check("life lost when dodging on the warning", 100.0 - h.hp, 0.0, 0.0)
-	check("perfect dodge bonus is armed", 1.0 if h.edge > 0 else 0.0, 1.0, 0.0)
-
-	# every platform can be reached with jumps the player has
-	for p in [[12.0, 17.0, 14.5, 13.0], [18.0, 13.0, 23.6, 11.0], [36.0, 17.0, 36.0, 13.0], [38.0, 13.0, 40.6, 9.0], [47.0, 14.0, 49.0, 10.0]]:
-		check("reach platform at %d,%d" % [p[2], p[3]], 1.0 if _reach(p) else 0.0, 1.0, 0.0)
-	# ledges
-	fresh(43.0, 16.0)
-	pad.x = 1.0
-	pad.jump = true
-	pad.jump_held = true
-	step(60)
-	check("a jump at a 2-cell wall ends up on top", h.pos.y, 14.0, 0.01, "row")
-
-	# holding the strike button swings on its own, and lands the same three hits
-	fresh(14.0)
-	var target := foe("zealot", 15.6, 17.0)
-	target.hp = 10000.0
-	target.state = "rest"
+	step(16)
 	pad.attack = true
-	var landed_hits := 0
-	var hold_hp := target.hp
-	for i in 60:
-		pad.attack_held = true
-		target.state = "rest"
-		target.st = 0
-		step(1)
-		if target.hp < hold_hp:
-			landed_hits += 1
-			hold_hp = target.hp
+	last_hp = d.hp
+	for i in 16:
+		_asleep(d)
+		step()
+	truth("strike out of a roll becomes a rush", h.swing == "rush" and d.hp < last_hp)
+	fresh(14.0)
+	d = foe("tech", 15.7, 17.0)
+	d.hp = 400.0
+	var rose := 0.0
+	pad.attack_held = true
+	pad.attack = true
+	for i in 90:
+		if d.grounded:
+			_asleep(d)
+		h.safe = 5
+		step()
+		rose = maxf(rose, 17.0 - d.pos.y)
 	pad.attack_held = false
-	check("hits in the first second of holding strike", landed_hits, 4.0, 1.0)
+	check("the fourth blow lifts a light enemy", rose, 1.2, 0.2, "cells")
 
-	# nobody attacks while the player is still reading the controls
+	print("\n-- the promise of a fight: every blow is announced, every blow can be rolled through")
+	for who: Array in [["tech", 2.2, 36, 18.0], ["riot", 2.4, 31, 16.0], ["press", 2.6, 48, 24.0]]:
+		main.rng.seed = 7
+		var got := _windup(who[0], who[1], "windup", false)
+		check("%s: from raising the arm to the blow" % who[0], got.x, who[2], 2.0, "ticks")
+		check("%s: what it costs to stand still" % who[0], got.y, who[3], 0.01, "life")
+		got = _windup(who[0], who[1], "windup", true)
+		check("%s: what it costs to roll on the red glint" % who[0], got.y, 0.0, 0.0, "life")
+	truth("a blow rolled through at the last moment arms the double hit", h.edge > 0)
+
+	print("\n-- arrows and hooks can be struck back")
+	for kind: String in ["archer", "wire"]:
+		fresh(14.0)
+		var a := foe(kind, 21.0, 17.0)
+		a.dir = -1.0
+		a.threat = 5.0
+		var before := a.hp
+		var sent := false
+		for i in 400:
+			for s: Shot in main.shots_in_air:
+				if s.by == a and absf(s.pos.x - h.pos.x) < 2.4 + absf(s.vel.x) * 4.0 and h.state == Hero.S.MOVE:
+					pad.attack = true
+			h.dir = 1.0
+			h.safe = 5
+			step()
+			sent = sent or (a.hp < before if kind == "archer" else a.state == "stagger")
+			if sent:
+				break
+		truth("the archer is hit by its own arrow" if kind == "archer" else "a struck hook tears the Wire Jack off his feet", sent)
+
+	print("\n-- winning life back, and speed after a kill")
+	fresh(14.0)
+	d = dummy(15.8)
+	_asleep(d)
+	h.hurt(20.0, -1.0, h.pos)
+	step(20)
+	h.dir = 1.0
+	var low := h.hp
+	for i in 6:
+		h.won(false, 30.0)
+	check("life won back by striking after a wound", h.hp - low, 16.0, 2.6, "life")
+	fresh(5.0)
+	h.won(true, 0.0)
+	h.won(true, 0.0)
+	pad.x = 1.0
+	step(50)
+	x0 = h.pos.x
+	step(12)
+	check("run speed after two quick kills", (h.pos.x - x0) * 5.0, 12.8, 0.3, "cells/s")
+
+	print("\n-- every platform can be reached")
+	for p in [[11.0, 17.0, 14.5, 13.0], [18.0, 13.0, 23.6, 11.0], [36.0, 17.0, 36.0, 13.0], [38.0, 13.0, 40.6, 9.0], [47.0, 14.0, 49.0, 10.0]]:
+		truth("from row %d up to %d, %d" % [p[1], p[2], p[3]], _reach(p))
+
+	print("\n-- peace until the first move")
+	main.start_at = Vector2.ZERO
 	main.start()
 	pad.clear()
 	step(600)
 	check("life lost by standing still for 10 seconds", 100.0 - h.hp, 0.0, 0.0)
 	pad.x = 1.0
 	step(20)
-	check("the room wakes up on the first move", 0.0 if main.calm else 1.0, 1.0, 0.0)
+	truth("the station wakes up on the first move", not main.calm)
 
 	print("\n%s" % ("all good" if fails == 0 else "%d FAILED" % fails))
 	get_tree().quit(1 if fails > 0 else 0)
 
 
+## Stands in front of an enemy and lets it wind up. Returns how long that took, and what it cost.
+func _windup(kind: String, gap: float, s: String, roll: bool) -> Vector2:
+	fresh(14.0)
+	var m := foe(kind, 14.0 + gap, 17.0)
+	m.dir = -1.0
+	m.threat = 5.0
+	m.go("chase", "walk")
+	var t := 0
+	while m.state != s and t < 600:
+		if m.state not in ["chase", s]:
+			m.go("chase", "walk")
+			m.cooldown = 0
+			m.global_cd = 0
+		step()
+		t += 1
+	var life := h.hp
+	h.safe = 0
+	var n := 0
+	while h.hp == life and n < 70:
+		if roll and m.danger()[0] <= 9 and h.state == Hero.S.MOVE:
+			pad.dodge = true
+			pad.x = 1.0
+		step()
+		n += 1
+		if roll and h.edge > 0:
+			break
+	return Vector2(n, life - h.hp)
+
+
 func _jump(held: bool, twice: bool) -> Vector2:
-	fresh(11.5)
+	fresh(11.0)
 	pad.jump = true
 	pad.jump_held = held
 	var top := 0.0

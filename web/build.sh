@@ -5,7 +5,8 @@
 #                           holds the engine code this game never called while web/profile.js was recording it.
 #                           Needs wasm-split (from Binaryen) on the PATH.
 #   SPLIT=record web/build.sh   records web/engine.profile again first. Only needed after changing Godot version.
-# The page ships the game as plain files (pictures, sounds, fonts, and the scripts in one JSON) and packs them in memory.
+# The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
+# and packs them in memory.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=game/export/page; raw=game/export/web
@@ -17,15 +18,18 @@ cp "$raw/index.audio.position.worklet.js" "$out/engine.audio.position.worklet.js
 cp "$raw/index.wasm" "$out/engine.wasm"
 cp game/fonts/*.woff web/cover.jpg "$out/"
 # the engine and the fonts ask for their licences to travel with them
-{ echo "Dead Sols runs on Godot Engine and uses the fonts Marcellus SC and Josefin Sans. Their licences:"
-  for l in web/GODOT-LICENSE.txt game/fonts/MarcellusSC-LICENSE.txt game/fonts/JosefinSans-LICENSE.txt; do printf '\n\n----------\n\n'; cat "$l"; done; } > "$out/licences.txt"
+{ echo "Dead Sols runs on Godot Engine and uses the font Saira Condensed. Their licences:"
+  for l in web/GODOT-LICENSE.txt game/fonts/SairaCondensed-LICENSE.txt; do printf '\n\n----------\n\n'; cat "$l"; done; } > "$out/licences.txt"
 python3 - "$out" <<'P'
-import glob, json, os, re, shutil, sys
+import base64, glob, json, os, re, shutil, sys
 out, g = sys.argv[1], "game"
 text = ["project.godot", "main.tscn", ".godot/global_script_class_cache.cfg"]
-for pat in ("src/*.gd", "src/*.gdshader", "rooms/*.json", "art/*.json", "art/*/*.json"):
+for pat in ("src/*.gd", "src/*.gdshader", "src/*.gdshaderinc", "rooms/*.json", "art/*/*.json"):
     text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}"))]
-json.dump({t: open(f"{g}/{t}").read() for t in text}, open(f"{out}/game.json", "w"), indent=0)
+files = {t: open(f"{g}/{t}").read() for t in text}
+for f in sorted(glob.glob(f"{g}/art/*/*.bin")):          # many hosts refuse .bin files, so these travel as text
+    files[os.path.relpath(f, g)] = [base64.b64encode(open(f, "rb").read()).decode()]
+json.dump(files, open(f"{out}/game.json", "w"), indent=0)
 for pat in ("icon.png", "art/*/*.png", "sound/*.wav", "sound/*.ogg", "fonts/*.woff"):
     for f in sorted(glob.glob(f"{g}/{pat}")):
         dst = f"{out}/game/{os.path.relpath(f, g)}"
