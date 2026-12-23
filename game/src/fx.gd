@@ -156,12 +156,17 @@ func open_cut(pos: Vector2, angle: float) -> void:
 	sparks(pos, -1.0, 9, 0.44, FOAM)
 
 
-## One drop thrown off the blade.
-func fling(pos: Vector2, vel: Vector2) -> void:
-	var b := _bit("drop", pos, 24, rng.randf_range(0.030, 0.055), Color("eaf6ea"), vel)
-	b.grav = 0.011
-	b.drag = 0.97
-	b.ground = room.floor_below(pos.x, pos.y)
+## Water leaving a blade in one swing: a few big drops fly far, most are small and fall close by. No two are alike.
+func spray(tip: Vector2, dir: float) -> void:
+	for k in 22:
+		var far := rng.randf()
+		var big := pow(rng.randf(), 2.4)
+		var at := tip + Vector2(-dir * far * rng.randf_range(0.1, 0.8), -1.1 * far + rng.randf_range(-0.12, 0.12))
+		var vel := Vector2(dir * (0.05 + 0.21 * far * rng.randf_range(0.65, 1.2)), 0.02 - 0.10 * far * rng.randf_range(0.2, 1.4))
+		var b := _bit("drop", at, rng.randi_range(12, 34), 0.011 + 0.046 * big, Color("eaf6ea"), vel)
+		b.grav = rng.randf_range(0.0075, 0.0125)
+		b.drag = lerpf(0.945, 0.985, big)                      # the air stops the small ones first
+		b.ground = room.floor_below(tip.x, tip.y - 0.5)
 
 
 ## pos: INF for nobody. left: how much time there is for it, 1 to 0.

@@ -922,9 +922,7 @@ func _flick() -> void:
 	wet_blade = false
 	Sfx.play("swing1", -15.0, 1.55)
 	game.fx.sweep(self, sprite, dir, 5.0, 12.0, 1.0, 0.16, 4.0)
-	var tip := pos + sprite.anchor("tip", Vector2(dir * 1.6, -0.7))
-	for k in 9:
-		game.fx.fling(tip + Vector2(-dir * k * 0.09, -k * 0.10), Vector2(dir * (0.10 + 0.022 * k), -0.02 - 0.012 * k))
+	game.fx.spray(pos + sprite.anchor("tip", Vector2(dir * 1.6, -0.7)), dir)
 
 
 func _run_from(i: int) -> void:
