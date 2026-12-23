@@ -16,7 +16,8 @@ Install [Godot 4.7](https://godotengine.org), open `game/project.godot` and pres
 | | Keys | Gamepad |
 |---|---|---|
 | Run | A D or arrows | Left stick |
-| Jump, twice | Space or Z | A |
+| Jump, twice | Space, W, Up or Z | A |
+| Drop through a platform | S + Space | Down + A |
 | Strike (hold to keep swinging) | J, X or left mouse | X |
 | Roll through a blow | K, Shift, C or right mouse | B |
 | Long leap | Roll, then jump | B, then A |

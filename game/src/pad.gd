@@ -12,12 +12,14 @@ var dodge := false
 var heal := false
 var use := false
 
+var newest := 0.0       ## the direction that was pressed last
+
 ## What the player is holding, so the hints name the right buttons: "keys", "pad" or "touch".
 static var holding := "keys"
 
 const KEYS := {
 	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],
-	"jump": [KEY_SPACE, KEY_Z], "attack": [KEY_J, KEY_X], "dodge": [KEY_K, KEY_SHIFT, KEY_C], "heal": [KEY_F, KEY_Q], "use": [KEY_E], "restart": [KEY_R],
+	"jump": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP], "attack": [KEY_J, KEY_X], "dodge": [KEY_K, KEY_SHIFT, KEY_C], "heal": [KEY_F, KEY_Q], "use": [KEY_E], "restart": [KEY_R],
 }
 const BUTTONS := {
 	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "up": [JOY_BUTTON_DPAD_UP], "down": [JOY_BUTTON_DPAD_DOWN],
@@ -61,9 +63,15 @@ static func watch(e: InputEvent) -> void:
 
 
 func read() -> void:
+	if Input.is_action_just_pressed("left"):
+		newest = -1.0
+	if Input.is_action_just_pressed("right"):
+		newest = 1.0
 	x = Input.get_axis("left", "right")
-	y = Input.get_axis("up", "down")
 	x = 0.0 if absf(x) < 0.3 else signf(x)
+	if Input.is_action_pressed("left") and Input.is_action_pressed("right"):
+		x = newest                    # on a quick turn both keys are down for a moment: the last one wins, he never stops dead
+	y = Input.get_axis("up", "down")
 	jump_held = Input.is_action_pressed("jump")
 	jump = Input.is_action_just_pressed("jump")
 	attack = Input.is_action_just_pressed("attack")

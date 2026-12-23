@@ -494,6 +494,7 @@ func _process(delta: float) -> void:
 	hours.advance(at, 1080.0 / seen.y)
 	actors.modulate = hours.tint()
 	birds.modulate = actors.modulate
+	birds.show_at(alpha, Rect2(at, seen))
 	shade.queue_redraw()
 	fx.queue_redraw()
 

@@ -35,6 +35,7 @@ class Bird:
 	var home := Vector2.ZERO             ## where it belongs, and how far it may walk
 	var span := 1.0
 	var pos := Vector2.ZERO              ## cells
+	var last := Vector2.ZERO             ## a tick ago
 	var vel := Vector2.ZERO
 	var dir := 1.0
 	var mood := "stand"
@@ -60,6 +61,8 @@ var room: Room
 var rng := RandomNumberGenerator.new()
 var flapped := 0                         ## ticks until the next flock may be heard
 var shapes := {}
+var between := 1.0
+var shown := Rect2()
 
 
 func _init() -> void:
@@ -94,6 +97,7 @@ func settle(far_from := Vector2.INF) -> void:
 			b.span = maxf(n * 0.40, 0.8)
 			b.home = home
 			b.pos = home + Vector2((i - (n - 1) * 0.5) * 0.7 + rng.randf_range(-0.2, 0.2), 0.0)
+			b.last = b.pos
 			b.dir = 1.0 if rng.randf() < 0.5 else -1.0
 			b.left = rng.randi_range(5, 130)
 			b.coat = [0, 0, 0, 0, 1, 1, 1, 2][rng.randi_range(0, 7)]
@@ -115,6 +119,7 @@ func tick(hero: Body, seen: Rect2) -> void:
 		scare(hero.pos, 3.5)
 	for b in birds:
 		b.t += 1
+		b.last = b.pos
 		if b.mood == "fly":
 			_fly(b)
 		elif b.wait >= 0:
@@ -129,6 +134,12 @@ func tick(hero: Body, seen: Rect2) -> void:
 		if f.pos.y < f.ground - 0.03:
 			f.pos += Vector2(sin(f.t * 0.075 + f.phase) * 0.016, 0.0125 + 0.006 * absf(cos(f.t * 0.075 + f.phase)))
 	feathers = feathers.filter(func(f: Feather) -> bool: return f.t < 260)
+
+
+## Between two ticks: how far from the last one to this one, and the part of the room on screen.
+func show_at(part: float, seen: Rect2) -> void:
+	between = part
+	shown = seen.grow(0.8)
 	queue_redraw()
 
 
@@ -203,10 +214,13 @@ func _shape(what: String, at: Transform2D, fill: Color) -> void:
 
 func _draw() -> void:
 	for b in birds:
+		if not shown.has_point(b.pos):
+			continue
+		var at := b.last.lerp(b.pos, between) * C
 		if b.mood == "fly":
-			_draw_flying(b)
+			_draw_flying(b, at)
 		else:
-			_draw_standing(b)
+			_draw_standing(b, at)
 	for f in feathers:
 		var a := sin(f.t * 0.075 + f.phase)
 		var p := f.pos * C
@@ -216,10 +230,10 @@ func _draw() -> void:
 		Pen.stroke(self, PackedVector2Array([p - d * 0.72, p + Vector2(0, 1.0), p + d * 0.72]), 3.0, Color(FEATHER, fade), 0.5)
 
 
-func _draw_standing(b: Bird) -> void:
+func _draw_standing(b: Bird, spot: Vector2) -> void:
 	var c: Array = COATS[b.coat]
 	var s := C * SIZE
-	var at := Transform2D(Vector2(b.dir * s, 0), Vector2(0, s), b.pos * C)
+	var at := Transform2D(Vector2(b.dir * s, 0), Vector2(0, s), spot)
 	var down: bool = b.mood == "peck" and b.t % 11 < 6 and b.wait < 0
 	var step: bool = b.mood == "walk" and b.t % 9 < 4 and b.wait < 0
 	var alert := step or b.wait >= 0
@@ -245,11 +259,11 @@ func _head(at: Transform2D, pts: Array, col: Color, eye: Vector2) -> void:
 	draw_circle(at * eye, 1.3, Color("d9762f"), true, -1.0, true)
 
 
-func _draw_flying(b: Bird) -> void:
+func _draw_flying(b: Bird, spot: Vector2) -> void:
 	var c: Array = COATS[b.coat]
 	var tilt := clampf(b.vel.y * 3.4, -0.62, 0.25)
 	var s := C * SIZE * b.size
-	var at := Transform2D(Vector2(b.dir * cos(tilt), sin(tilt)) * s, Vector2(-b.dir * sin(tilt), cos(tilt)) * s, b.pos * C)
+	var at := Transform2D(Vector2(b.dir * cos(tilt), sin(tilt)) * s, Vector2(-b.dir * sin(tilt), cos(tilt)) * s, spot)
 	var wing := "wing%d" % b.beat
 	_shape(wing, at * Transform2D(0.0, Vector2(0.92, 0.94), 0.0, Vector2(0.062, -0.020)), c[1])          # the far one
 	_shape("fly", at, c[0])

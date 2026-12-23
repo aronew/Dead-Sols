@@ -353,6 +353,34 @@ func _ready() -> void:
 	step(20)
 	truth("the station wakes up on the first move", not main.calm)
 
+	print("\n-- the last press wins")
+	fresh(14.0)
+	h.hp = 40.0
+	h.rally = 40.0
+	pad.attack = true
+	pad.attack_held = true
+	step(2)
+	pad.heal = true
+	step(1)
+	for i in 14:
+		if h.state != Hero.S.HEAL:
+			step(1)
+	truth("a drink pressed in the middle of a swing comes right after it", h.state == Hero.S.HEAL)
+	pad.clear()
+	var keys := Pad.new()
+	Input.action_press("right")
+	keys.read()
+	var before := keys.x
+	await get_tree().process_frame
+	Input.action_press("left")
+	keys.read()
+	truth("left pressed while right is still held: he turns at once", before == 1.0 and keys.x == -1.0)
+	await get_tree().process_frame
+	Input.action_release("left")
+	keys.read()
+	truth("left let go again: he runs right again", keys.x == 1.0)
+	Input.action_release("right")
+
 	print("\n%s" % ("all good" if fails == 0 else "%d FAILED" % fails))
 	get_tree().quit(1 if fails > 0 else 0)
 

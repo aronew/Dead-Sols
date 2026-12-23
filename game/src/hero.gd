@@ -16,6 +16,7 @@ const COYOTE := 8               # a jump still works for 7 ticks after the groun
 const JUMP_BUFFER := 9          # a jump pressed up to 7 ticks before landing still counts
 const ATTACK_BUFFER := 13
 const DODGE_BUFFER := 18
+const HEAL_BUFFER := 30
 const DODGE_TICKS := 24
 const DODGE_WAIT := 22
 const DODGE_PUSH := 0.1066
@@ -64,6 +65,7 @@ var coyote := 0
 var jump_buf := 0
 var attack_buf := 0
 var dodge_buf := 0
+var heal_buf := 0
 var dodge_wait := 0
 var air_jumps := 1
 var air_swings := 0
@@ -126,6 +128,7 @@ func spawn(at: Vector2) -> void:
 	jump_buf = 0                 # nothing pressed in the last life carries into this one
 	attack_buf = 0
 	dodge_buf = 0
+	heal_buf = 0
 	dodge_wait = 0
 	coyote = 0
 	hold = 0
@@ -237,6 +240,7 @@ func _remember() -> void:
 	jump_buf = JUMP_BUFFER if pad.jump else maxi(jump_buf - 1, 0)
 	attack_buf = ATTACK_BUFFER if pad.attack else maxi(attack_buf - 1, 0)
 	dodge_buf = DODGE_BUFFER if pad.dodge else maxi(dodge_buf - 1, 0)
+	heal_buf = HEAL_BUFFER if pad.heal and hp < hp_max else maxi(heal_buf - 1, 0)
 	dodge_wait = maxi(dodge_wait - 1, 0)
 	coyote = maxi(coyote - 1, 0)
 	safe = maxi(safe - 1, 0)
@@ -255,6 +259,8 @@ func remember_only() -> void:
 		attack_buf = ATTACK_BUFFER
 	if pad.dodge:
 		dodge_buf = DODGE_BUFFER
+	if pad.heal and hp < hp_max:
+		heal_buf = HEAL_BUFFER
 
 
 func _run(control := 1.0) -> void:
@@ -496,6 +502,9 @@ func _attack() -> void:
 		if st > a.hit:
 			_go(S.MOVE)
 			return
+	if st >= a.next and _try_heal():
+		combo = 0
+		return
 	if (attack_buf > 0 or pad.attack_held) and st >= a.next:       # holding the button keeps the combo going
 		attack_buf = ATTACK_BUFFER
 		_advance()
@@ -819,8 +828,9 @@ func _hurt() -> void:
 
 
 func _try_heal() -> bool:
-	if not pad.heal or flasks <= 0 or not grounded or hp >= hp_max:
+	if heal_buf <= 0 or flasks <= 0 or not grounded or hp >= hp_max:
 		return false
+	heal_buf = 0
 	flasks -= 1
 	game.note("drinks")
 	_go(S.HEAL)
