@@ -70,6 +70,7 @@ else:
     bpy.context.scene["blade"] = D.get("blade", 1.45)
     bpy.context.scene["apart"] = ",".join(D.get("apart", ()))       # left out of the picture that gets painted over
     bpy.context.scene["exact"] = ",".join(D.get("exact", D.get("apart", ())))      # drawn on top again, exactly
+    bpy.context.scene["points"] = json.dumps(D.get("points", {}))     # more places the game wants to know: {name: [bone, x, y, z]}
 
 
 def anchors_now():
@@ -78,9 +79,11 @@ def anchors_now():
     arm = next((o for o in bpy.context.scene.objects if o.type == "ARMATURE" and "weapon" in o.pose.bones), None)
     if arm is None:
         return {}
-    at = lambda b, y=0.0: arm.matrix_world @ arm.pose.bones[b].matrix @ Vector((0, y, 0))
+    at = lambda b, y=0.0, x=0.0, z=0.0: arm.matrix_world @ arm.pose.bones[b].matrix @ Vector((x, y, z))
     pts = dict(neck=at("neck", 0.03), head=at("head", 0.18), hips=at("hips"), hand=at("weapon"), tip=at("weapon", bpy.context.scene["blade"]),
                footN=at("footN"), footF=at("footF"))
+    for k, (b, x, y, z) in json.loads(bpy.context.scene.get("points", "{}")).items():
+        pts[k] = at(b, y, x, z)
     return {k: [round(v.x, 4), round(v.z, 4)] for k, v in pts.items()}
 
 

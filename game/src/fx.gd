@@ -186,9 +186,19 @@ func shards(pos: Vector2, dir: float, n: int, col: Color, size := 0.13) -> void:
 
 
 # ------------------------------------------------------------------ feet, dust and water
-func puff(pos: Vector2, vel: Vector2, size := 0.16, life := 16) -> void:
-	var b := _bit("puff", pos, life + rng.randi_range(-3, 3), size * rng.randf_range(0.75, 1.2), dust_light, vel)
-	b.drag = 0.87
+## One drawn cloud of dust that hugs the floor: low where it starts, a curl where it ends, then it thins out to streaks.
+## way: -1 or 1 for the side it rolls to, 0 for a small cloud that only spreads. long, high: in cells.
+func cloud(pos: Vector2, way: float, long: float, high: float, life := 20) -> void:
+	var b := _bit("cloud", pos, life, high, dust_light, Vector2(way, 0))
+	b.tone = dust_shade
+	b.ground = pos.y
+	var n := clampi(3 + int(long * 3.5), 3, 7)
+	for k in n:
+		var u := (k + 0.5) / n
+		var x := long * (u if way != 0.0 else u - 0.5) * (way if way != 0.0 else 1.0)
+		var r := high * (0.34 + 0.66 * pow(u, 1.3) if way != 0.0 else 0.55 + 0.45 * sin(PI * u)) * rng.randf_range(0.82, 1.12)
+		b.pts.append(Vector2(x + rng.randf_range(-.04, .04), r))
+		b.pts.append(Vector2(rng.randf_range(0.0, 0.22), rng.randf_range(0.8, 1.25)))        # how late it goes, how far it drifts
 
 
 ## Water thrown up where something hits the wet floor: a few thin blades of water, then drops and rings.
@@ -215,8 +225,7 @@ func kick_up(pos: Vector2, dir: float, force := 0.6) -> void:
 	if room.wet(pos):
 		splash(pos, force, dir)
 		return
-	for k in 1 + int(force * 3.0):
-		puff(pos + Vector2(rng.randf_range(-.12, .12), -0.05), Vector2(dir * rng.randf_range(0.03, 0.10), -rng.randf_range(0.004, 0.035)), 0.07 + 0.08 * force)
+	cloud(pos, signf(dir) if absf(dir) > 0.1 else 0.0, 0.25 + 0.65 * force, 0.075 + 0.105 * force, 14 + int(force * 9.0))
 
 
 func land(pos: Vector2, force: float) -> void:
@@ -226,9 +235,8 @@ func land(pos: Vector2, force: float) -> void:
 			var b := _bit("sheet", pos + Vector2(s * 0.22, 0), 9 + int(force), 0.30 + 0.085 * force, Color("eaf6ea"))
 			b.rot = s
 		return
-	for k in mini(3 + int(force * 1.2), 9):
-		var s := -1.0 if k % 2 == 0 else 1.0
-		puff(pos + Vector2(s * rng.randf_range(0.1, 0.35), -0.05), Vector2(s * rng.randf_range(0.05, 0.10 + 0.014 * force), -rng.randf_range(0.0, 0.03)), 0.11 + 0.012 * force)
+	for way: float in [-1.0, 1.0]:
+		cloud(pos + Vector2(way * 0.12, 0), way, 0.45 + 0.085 * force, 0.11 + 0.017 * force, 17 + int(force))
 
 
 ## The ground gives way: a flat shock, cracks and chips.
@@ -339,7 +347,7 @@ func split(sprite: InkSprite, at: Vector2, through: Vector2, angle: float, side:
 func tick() -> void:
 	for b in bits:
 		b.t += 1
-		if b.kind in ["drop", "shard", "spark", "puff", "bead", "wind"]:
+		if b.kind in ["drop", "shard", "spark", "bead", "wind"]:
 			b.vel.y += b.grav
 			b.vel *= b.drag
 			b.pos += b.vel
@@ -405,7 +413,7 @@ func _draw_trail() -> void:
 func _draw() -> void:
 	for h in halves:
 		_half(h)
-	_puffs()
+	_clouds()
 	for b in bits:
 		match b.kind:
 			"drop": _drop(b)
@@ -626,21 +634,39 @@ func _drop(b: Bit) -> void:
 		draw_set_transform(Vector2.ZERO)
 
 
-## Dust is one flat cloud: the ink of every puff first, then the colour on top, so neighbours melt together.
-func _puffs() -> void:
+## Dust: the ink of every lobe first, then the shade, then the light, so the lobes melt into one drawn shape with a flat foot.
+func _clouds() -> void:
 	for pass_ in 3:
 		for b in bits:
-			if b.kind != "puff":
+			if b.kind != "cloud":
 				continue
 			var u := float(b.t) / b.life
-			var r := b.size * (0.55 + 0.75 * minf(u * 3.0, 1.0)) * (1.0 - pow(u, 2.5)) * C
-			var p := b.pos * C
-			if r < 1.0:
-				continue
-			match pass_:
-				0: draw_circle(p, r + LINE, INK, true, -1.0, true)
-				1: draw_circle(p, r, dust_shade, true, -1.0, true)
-				2: draw_circle(p + Vector2(-0.16, -0.22) * r, r * 0.76, dust_light, true, -1.0, true)
+			var out := 1.0 - pow(1.0 - minf(u * 1.5, 1.0), 2.6)
+			for k in range(0, b.pts.size(), 2):
+				var lobe := b.pts[k]
+				var own := b.pts[k + 1]
+				var v := clampf((u - own.x * 0.4) / (1.0 - own.x * 0.4), 0.0, 1.0)
+				var r := lobe.y * (0.45 + 0.55 * minf(u * 5.0, 1.0)) * C
+				var thin := 1.0 - smoothstep(0.30, 1.0, v)                 # it sinks into a streak instead of shrinking to a ball
+				if thin < 0.10:
+					continue
+				var p := (b.pos + Vector2(lobe.x * lerpf(0.35, own.y * 1.15, out), 0)) * C + Vector2(0, -r * 0.62 * thin)
+				var rx := r * (1.0 + 0.55 * v)
+				var ry := r * thin
+				var floor_ := b.ground * C + 1.0
+				match pass_:
+					0: _lobe(p, rx + LINE * 0.8, ry + LINE * 0.8, floor_ + LINE, INK, 1.4)
+					1: _lobe(p, rx, ry, floor_, b.tone, 0.0)
+					2: _lobe(p + Vector2(-0.14 * rx, -0.24 * ry), rx * 0.80, ry * 0.76, floor_, b.col, 0.0)
+
+
+func _lobe(p: Vector2, rx: float, ry: float, floor_: float, col: Color, rim: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 18:
+		var a := TAU * i / 18.0
+		pts.append(Vector2(p.x + cos(a) * rx, minf(p.y + sin(a) * ry, floor_)))
+	fan(pts, Vector2(p.x, minf(p.y, floor_ - 0.5)), col)
+	outline(pts, maxf(rim, 1.0), col)
 
 
 func _ring(b: Bit) -> void:
@@ -741,7 +767,7 @@ func _cracks(b: Bit) -> void:
 func _ghost(b: Bit) -> void:
 	var u := float(b.t) / b.life
 	trail.draw_set_transform(b.pos * C, 0.0, Vector2(-1.0 if b.flip else 1.0, 1.0))
-	trail.draw_texture_rect_region(b.frame.tex, b.frame.dst, b.frame.src, Color(b.col, 0.60 * (1.0 - u)))
+	trail.draw_texture_rect_region(b.frame.tex, b.frame.dst, b.frame.src, Color(b.col, 0.52 if u < 0.6 else 0.28))
 	trail.draw_set_transform(Vector2.ZERO)
 
 

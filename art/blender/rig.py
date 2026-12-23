@@ -48,6 +48,11 @@ def frame(pos, direction, lateral):
     return m
 
 
+def bone(D, name, tag):
+    """A length that may differ from side to side, such as one long arm."""
+    return D.get(name + tag, D[name])
+
+
 def ik(a, target, l1, l2, pole):
     """Two-bone solve. Returns (elbow, end)."""
     a, t = Vector(a), Vector(target)
@@ -94,7 +99,7 @@ def solve(P, D):
     def arm(side, tag, tgt, el):
         sh = chest0 + Rc @ Vector((0, side * D["sh_w"], D["sh_up"]))
         pole = Vector((math.cos(math.radians(el)), side * 0.45, math.sin(math.radians(el))))
-        e, w = ik(sh, tgt, D["uarm"], D["farm"], pole)
+        e, w = ik(sh, tgt, bone(D, "uarm", tag), bone(D, "farm", tag), pole)
         hinge = (e - sh).cross(w - e)
         hinge = hinge.normalized() if hinge.length > 1e-5 else Vector((0, 1, 0))
         # Keep the hinge on the same side as the rest pose so sleeves never flip inside out.
@@ -106,14 +111,19 @@ def solve(P, D):
         T["hand" + tag] = frame(w, w - e, hinge)
         return w, (w - e).normalized()
 
-    w, fd = arm(-1, "N", mid + Vector((P["nhx"], P["nhy"], P["nhz"])) * s, P["nel"])
+    near, far = (mid + Vector((P[h + "x"], P[h + "y"], P[h + "z"])) * s for h in ("nh", "fh"))
+    if D.get("armed") == "F":
+        arm(-1, "N", near, P["nel"])
+        w, fd = arm(1, "F", far, P["fel"])
+    else:
+        w, fd = arm(-1, "N", near, P["nel"])
     grip_pos = w + fd * D["hand"] * 0.6
     side = Vector((0, 1, 0))
     side = Matrix.Rotation(math.radians(P["wr"]), 3, wdir) @ (side - wdir * side.dot(wdir)).normalized()
     T["weapon"] = frame(grip_pos, wdir, side)
-    free = mid + Vector((P["fhx"], P["fhy"], P["fhz"])) * s
-    held = grip_pos - wdir * 0.13 * s - fd * D["hand"] * 0.4 + Vector((0, 0.03, 0))
-    arm(1, "F", free.lerp(held, P["grip"]), P["fel"])
+    if D.get("armed") != "F":
+        held = grip_pos - wdir * 0.13 * s - fd * D["hand"] * 0.4 + Vector((0, 0.03, 0))
+        arm(1, "F", far.lerp(held, P["grip"]), P["fel"])
 
     for sd, tag, a, b in ((-1, "N", "nf", "nk"), (1, "F", "ff", "fk")):
         hj = H + Rh @ Vector((0, sd * D["hip_w"], -0.02 * s))
@@ -127,6 +137,8 @@ def solve(P, D):
         fy = math.radians(P["hyaw"] * 0.7)
         fdir = Vector((math.cos(fa) * math.cos(fy), -math.sin(fy) * math.cos(fa), -math.sin(fa)))
         T["foot" + tag] = frame(an, fdir, lat)
+    for name, place in D.get("more", {}).items():             # a shield, a bowstring: whatever this character has besides a body
+        T[name] = place(P, D, T)
 
     if P["brot"] or P["ox"] or P["oz"]:
         piv = Vector((P["hx"] + P["bpx"], 0, P["hz"] * s + P["bpz"]))
@@ -170,16 +182,19 @@ def rest_frames(D):
     T["head"] = frame((0, 0, z + D["neck"]), up, lat)
     for sd, tag in ((-1, "N"), (1, "F")):
         y = sd * D["sh_w"]
+        ez = sh - bone(D, "uarm", tag)
         T["uarm" + tag] = frame((0, y, sh), dn, lat)
-        T["farm" + tag] = frame((0, y, sh - D["uarm"]), dn, lat)
-        T["hand" + tag] = frame((0, y, sh - D["uarm"] - D["farm"]), dn, lat)
+        T["farm" + tag] = frame((0, y, ez), dn, lat)
+        T["hand" + tag] = frame((0, y, ez - bone(D, "farm", tag)), dn, lat)
         y = sd * D["hip_w"]
         hz = D["hip"] - 0.02 * s
         T["thigh" + tag] = frame((0, y, hz), dn, lat)
         T["shin" + tag] = frame((0, y, hz - D["thigh"]), dn, lat)
         T["foot" + tag] = frame((0, y, hz - D["thigh"] - D["shin"]), fw, lat)
-    h = T["handN"].translation + dn * D["hand"] * 0.6
+    h = T["hand" + D.get("armed", "N")].translation + dn * D["hand"] * 0.6
     T["weapon"] = frame(h, fw, lat)
+    for name in D.get("more", {}):
+        T[name] = frame(h, up, lat)
     for name, anc, outw, _ in D.get("tails", TAILS):
         p = Vector((anc[0], anc[1], D["hip"] + anc[2]))
         for i in range(3):
@@ -194,7 +209,7 @@ LENGTH = dict(root=0.2, hips=0.12, spine=0.2, chest=0.26, neck=0.08, head=0.36, 
 
 def build_armature(name, D):
     rest = rest_frames(D)
-    parent = dict(PARENT)
+    parent = dict(PARENT, weapon="hand" + D.get("armed", "N"), **{name: "root" for name in D.get("more", {})})
     for t in D.get("tails", TAILS):
         for i in range(3):
             parent[f"{t[0]}{i}"] = "hips" if i == 0 else f"{t[0]}{i - 1}"

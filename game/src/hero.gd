@@ -503,8 +503,8 @@ func _try_dodge() -> bool:
 
 
 func _dodge() -> void:
-	if st % 3 == 1 and st < 20:
-		game.fx.ghost(sprite, pos, Fx.HOT if edge > 0 else Color("4f8f8a"), 12)
+	if st in [2, 7, 13]:                                # far enough apart that they never pile up
+		game.fx.ghost(sprite, pos, Fx.HOT if edge > 0 else Color("4f8f8a"), 11)
 	if st > 9 and jump_buf > 0 and (grounded or coyote > 0 or air_jumps > 0):
 		dodge_wait = DODGE_WAIT
 		var keep := vel.x
@@ -551,8 +551,8 @@ func _slam() -> void:
 	physics(1.6 if st > 5 else 0.1)
 	if st > 5:
 		game.fx.fall_lines(pos, 2)
-		if st % 2 == 0:
-			game.fx.ghost(sprite, pos, Color("4f8f8a"), 8)
+		if st % 4 == 0:
+			game.fx.ghost(sprite, pos, Color("4f8f8a"), 9)
 	if grounded:
 		drop_y = -99.0
 		var fell := pos.y - slam_from
