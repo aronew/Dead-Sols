@@ -24,6 +24,8 @@ var dabs: Array = []                ## what still has to be painted: [transform,
 var wipes: Array[Rect2] = []
 var washed := 0.0                   ## how much the rain has to take away
 var damp := 0                       ## ticks until everything has been washed away for sure
+var lake := INF                     ## the row of open water in the picture: what is spilled into it thins out by itself, within half a minute
+var thinned := 0.0
 var from := Vector2i(1 << 20, 0)    ## the first column and the first row of the walls that are on the map
 var lane_from := 0
 var asked := false
@@ -47,7 +49,9 @@ func _init() -> void:
 			wipe.draw_rect(r, Color.BLACK))
 	wash.draw.connect(func() -> void:
 		if washed >= 1.0:
-			wash.draw_rect(Rect2(Vector2.ZERO, SIZE), Color(floorf(washed) / 255.0, floorf(washed) / 255.0, 0.0, 1.0)))
+			wash.draw_rect(Rect2(Vector2.ZERO, SIZE), Color(floorf(washed) / 255.0, floorf(washed) / 255.0, 0.0, 1.0))
+		if thinned >= 1.0 and lake < INF:
+			wash.draw_rect(Rect2(0, LANES_AT + posmod(roundi(lake), LANES) * LANE, SIZE.x, LANE), Color(floorf(thinned) / 255.0, floorf(thinned) / 255.0, 0.0, 1.0)))
 	paint.draw.connect(_draw_dabs)
 
 
@@ -133,11 +137,14 @@ func rinse(k: float) -> void:
 	if damp > 0:
 		damp -= 1
 		washed += k
+		if lake < INF:
+			thinned += 0.17
 
 
 func clear() -> void:
 	dabs.clear()
 	washed = 0.0
+	thinned = 0.0
 	damp = 0
 	from = Vector2i(1 << 20, 0)
 	wipes = [Rect2(Vector2.ZERO, SIZE)]
@@ -169,7 +176,7 @@ func _coming(a: int, b: int, n: int) -> Array:
 
 ## Before every picture.
 func show_up() -> void:
-	if blind or (dabs.is_empty() and wipes.is_empty() and washed < 1.0):
+	if blind or (dabs.is_empty() and wipes.is_empty() and washed < 1.0 and thinned < 1.0):
 		return
 	for n: Node2D in [wipe, wash, paint]:
 		n.queue_redraw()
@@ -185,5 +192,6 @@ func _drawn() -> void:
 	dabs.clear()
 	wipes.clear()
 	washed -= floorf(washed)
+	thinned -= floorf(thinned)
 	for n: Node2D in [wipe, wash, paint]:
 		n.queue_redraw()

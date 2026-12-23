@@ -26,6 +26,9 @@ var common := {}                    ## what all of them have been told
 var pals := {}                      ## the pictures of their colours, by their file
 var day: Hours
 var clock := 0.0
+var water_row := INF                ## the row of the level at which open water stands, if there is any in the picture
+var deep := SubViewport.new()       ## the picture of the world as open water sees it: from as far below it as the eye is above it
+var deep_eye: Camera3D
 var stark_now := 0
 var hush_now := 0.0
 
@@ -34,6 +37,7 @@ func _init() -> void:
 	var sky := Place.painted("sky.gdshader")
 	looks.append(sky)
 	add_child(Place.over_all(sky, -100))
+	(get_child(-1) as MeshInstance3D).layers = Place.SEEN | Place.DEEP
 	sheet = Place.painted("stage.gdshader")
 	add_child(Place.over_all(sheet, 10))
 	for r: Array in RAIN:
@@ -48,7 +52,21 @@ func _init() -> void:
 	camera.keep_aspect = Camera3D.KEEP_HEIGHT
 	camera.near = 1.0
 	camera.far = 1000.0
+	deep_eye = camera.duplicate()
+	camera.cull_mask = Place.SEEN
+	deep_eye.cull_mask = Place.DEEP
 	add_child(camera)
+	deep.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	deep.msaa_3d = Viewport.MSAA_2X
+	deep.add_child(deep_eye)
+	add_child(deep)
+
+
+## Draws once, unseen, with everything that only some rooms need: see Main._warm_up.
+func warm_up() -> void:
+	var n := Place.over_all(Place.painted("water.gdshader"), 0)
+	add_child(n)
+	get_tree().create_timer(1.0).timeout.connect(n.queue_free)
 
 
 ## The picture with the characters on it. Wet floors show it upside down.
@@ -56,7 +74,7 @@ func show_film(t: Texture2D) -> void:
 	film = t
 	sheet.set_shader_parameter("stage", t)
 	for p: Place in stock.values():
-		p.wet.set_shader_parameter("stage", t)
+		p.mirrors(t, deep.get_texture())
 
 
 ## The map of everything that has been spilled. Rooms and the walls between them show it.
@@ -75,7 +93,7 @@ func prepare(what: String, called := "") -> void:
 	p.pals = pals
 	add_child(p)
 	p.open(what)
-	p.wet.set_shader_parameter("stage", film)
+	p.mirrors(film, deep.get_texture())
 	if p.walls and not what in ["city", "clouds"]:
 		p.walls.set_shader_parameter("soiled", 1.0)
 	p.visible = false
@@ -163,8 +181,13 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 	for p in here:
 		if p.town:
 			town = Vector2(minf(town.x, p.strip.x), maxf(town.y, p.strip.y))
+	var lake: Place = null              # the room in the picture that has open water
+	for p in here:
+		if p.pool < INF and (not lake or p.strip.y - p.strip.x > lake.strip.y - lake.strip.x):
+			lake = p
 	here.append_array(_walls(roofs))
-	here.append_array(_far_away(town))
+	var far := _far_away(town)
+	here.append_array(far)
 	for p in seen:
 		p.visible = here.has(p)
 	var before := seen
@@ -174,6 +197,14 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 			p.visible = true
 			for n: String in common:
 				p.tell(n, common[n])
+	water_row = ZERO - lake.position.y - lake.pool if lake else INF
+	deep.render_target_update_mode = SubViewport.UPDATE_ALWAYS if lake else SubViewport.UPDATE_DISABLED
+	if lake:
+		var win := get_viewport().get_visible_rect().size * get_viewport().get_stretch_transform().get_scale()
+		if deep.size != Vector2i(win.round()) and win.x >= 1.0:
+			deep.size = Vector2i(win.round())
+		deep_eye.fov = camera.fov
+		deep_eye.position = Vector3(camera.position.x, 2.0 * (lake.position.y + lake.pool) - camera.position.y, camera.position.z)
 	for p in seen:
 		p.look(delta, clock)
 		if p.hands:

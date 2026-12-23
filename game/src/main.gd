@@ -80,6 +80,7 @@ func _ready() -> void:
 	rng.seed = 12
 	fx.rng.seed = 5
 	smooth = Smooth.new(get_viewport())
+	smooth.deep = scenery.deep
 	add_child(scenery)
 	scenery.level = level
 	_read_args()
@@ -174,6 +175,7 @@ func _warm_up() -> void:
 		world.add_child(n)
 		get_tree().create_timer(1.0).timeout.connect(n.queue_free)
 	gore.warm_up(hero.pos + Vector2(0, -3))
+	scenery.warm_up()
 
 
 func start() -> void:
@@ -238,7 +240,10 @@ func _next_due() -> void:
 	var e: Dictionary = one[1]
 	if only.size() > 0 and not only.has(e.kind):
 		return
-	var m := make(e.kind, level.rooms[one[0]].out(float(e.x) + 0.5, e.y))
+	var at := level.rooms[one[0]].out(float(e.x) + 0.5, e.y)
+	if e.kind != "drone":
+		at.y = level.floor_below(at.x, at.y - 1.0)             # on stairs the floor lies between two rows
+	var m := make(e.kind, at)
 	if m == null:
 		return
 	m.room = one[0]
@@ -522,8 +527,14 @@ func _cam_goal() -> Vector2:
 	elif hero.pos.y < ground_y - 4.2:
 		y = hero.pos.y + 4.2
 	y += falling * 19.0
+	if hero.state == Hero.S.SLAM:                              # straight down, and too fast to follow: the picture goes to where she will land
+		var land := level.floor_below(hero.pos.x, hero.pos.y)
+		for i in 4:                                            # she breaks through boards
+			if level.one_way(floori(hero.pos.x), roundi(land)):
+				land = level.floor_below(hero.pos.x, land + 1.0)
+		y = maxf(ground_y, minf(land, hero.pos.y + 7.0))
 	# on stairs the picture goes ahead: what comes next is up there, or down there
-	slope = lerpf(slope, (hero.pos.y - hero.last.y) * 31.0 if hero.grounded else slope, 0.05)
+	slope = lerpf(slope, (hero.pos.y - hero.last.y) * 31.0 if hero.grounded else slope, 0.25 if hero.state == Hero.S.CUT else 0.05)
 	y += slope
 	if gaze > 16:
 		y += 4.5
@@ -580,6 +591,7 @@ func _process(delta: float) -> void:
 	world.scale = Vector2.ONE * k
 	world.position = -at * C * k
 	scenery.look(at, seen, delta * (0.0 if frozen > 0 else rate))
+	gore.stains.lake = scenery.water_row
 	scenery.stark(0 if stark <= 0 else (2 if stark > stark_dark else 1))
 	scenery.hush(hush)
 	actors.modulate = hours.tint

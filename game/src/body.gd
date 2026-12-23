@@ -77,6 +77,9 @@ func _lifted(to: Vector2) -> float:
 		var now := Level._high(s, to.x)
 		if to.y > now and (to.y < now + 1.0 if not s[4] else (pos.y <= Level._high(s, pos.x) + 0.02 and now > drop_y)):
 			y = minf(y, now)
+	var row := floorf(to.y)
+	if y == INF and to.y - row < 0.26 and level.solid(int(floorf(to.x)), int(row)) and not level.solid(int(floorf(to.x)), int(row) - 1):
+		y = row                                                # where a slope ends at the top, its last bit goes over into the floor there
 	return y
 
 

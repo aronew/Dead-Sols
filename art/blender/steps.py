@@ -8,8 +8,10 @@ import math
 import os
 import random
 import sys
+from functools import partial
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import parts
 from parts import (GINKGO, ac, boards, canopy, crate, door, far_house, fence, flag, gantry, lantern, laundry, leaves, maple, mist, neon, pine, plant, poster, sag, shutter, slope,
                    stroke, tank, window, windows, word)
 from place_kit import RIM, Part, Place, bend, circle, rect, rounded
@@ -143,50 +145,7 @@ def hill():
 
 
 # ------------------------------------------------------------ houses
-def house(name, x0, x1, foot, top, mat, holes=(), back=9.0, band=None):
-    """A front with openings, and the walls behind it."""
-    with S.part(name) as p:
-        p.extrude([rect(x0, x1, foot, top)] + [rect(*h) for h in holes], "xz", WALL, WALL + 0.35, mat, side=mat)
-        p.box(x0, x0 + 0.3, WALL + 0.35, back, foot, top, mat); p.box(x1 - 0.3, x1, WALL + 0.35, back, foot, top, mat)
-        p.box(x0, x1, back, back + 0.3, foot, top, mat)
-        if band:
-            p.box(x0 - 0.05, x1 + 0.05, WALL - 0.14, WALL, band, band + 0.2, "stone", skip="k")
-        for _ in range(max(2, round((x1 - x0) / 3))):
-            p.drip(S.rng.uniform(x0 + 0.4, x1 - 0.4), top - 0.1, WALL, S.rng.uniform(0.6, 1.7), mat.replace("lab_wall", "lab") + "_drip")
-
-
-def inside(name, x0, x1, z0, z1, back=7.6, mats=("warm", "warm_dark", "warm_floor", "warm_deep")):
-    """A room that is always lit."""
-    with S.part(name, sun=0, line=0.8) as p:
-        p.box(x0 - 0.3, x1 + 0.3, back, back + 0.2, z0, z1 + 0.3, mats[0]); p.box(x0 - 0.3, x0, WALL + 0.35, back, z0, z1 + 0.3, mats[1]); p.box(x1, x1 + 0.3, WALL + 0.35, back, z0, z1 + 0.3, mats[1])
-        p.box(x0 - 0.3, x1 + 0.3, WALL, back, z0 - 0.02, z0 + 0.012, mats[2]); p.box(x0 - 0.3, x1 + 0.3, WALL + 0.35, back, z1, z1 + 0.2, mats[3])
-
-
-def tiles(name, x0, x1, z, y0=3.7, y1=9.4, rise=2.1, mat="tile"):
-    """A red roof with its eaves towards the street. z: the eaves."""
-    ym = (y0 + y1) / 2
-    with S.part(name) as p:
-        p.extrude([(y0, z - 0.14), (y0, z + 0.12), (ym, z + rise), (y1, z + 0.12), (y1, z - 0.14), (ym, z + rise - 0.5)], "yz", x0 - 0.45, x1 + 0.45, mat, side=mat,
-                  sides=["tile_edge", mat, mat, "tile_edge", "wood_dark", "wood_dark"])
-        k = (rise - 0.12) / (ym - y0)
-        n = round((x1 - x0 + 0.9) / 0.62)
-        for i in range(1, n):                                              # rows of round tiles
-            x = x0 - 0.45 + (x1 - x0 + 0.9) * i / n
-            p.wire([(x, y0 - 0.01, z - 0.10), (x, y0 - 0.01, z + 0.13), (x, ym, z + rise + 0.01)], 0.4)
-        for t in (0.34, 0.67):
-            y = y0 + (ym - y0) * t
-            p.wire([(x0 - 0.45, y, z + 0.13 + k * (y - y0)), (x1 + 0.45, y, z + 0.13 + k * (y - y0))], 0.35)
-        p.box(x0 - 0.55, x1 + 0.55, ym - 0.16, ym + 0.16, z + rise - 0.06, z + rise + 0.22, "tile_edge")
-        for _ in range(3):
-            i = S.rng.randint(1, n - 2)
-            a, b = (x0 - 0.45 + (x1 - x0 + 0.9) * j / n for j in (i, i + 1))
-            u, v = y0 + (ym - y0) * 0.36, y0 + (ym - y0) * 0.65
-            p.poly([(a, u, z + 0.135 + k * (u - y0)), (b, u, z + 0.135 + k * (u - y0)), (b, v, z + 0.135 + k * (v - y0)), (a, v, z + 0.135 + k * (v - y0))], "tile_flake")
-    with S.part(name + " rafters") as p:
-        n = round((x1 - x0) / 0.9)
-        for i in range(n + 1):
-            x = x0 + (x1 - x0) * i / n
-            p.box(x - 0.07, x + 0.07, y0 + 0.1, WALL, z - 0.30, z - 0.13, "wood", skip="kt")
+house, inside, tiles = (partial(f, S) for f in (parts.house, parts.inside, parts.tiles))
 
 
 def shop():

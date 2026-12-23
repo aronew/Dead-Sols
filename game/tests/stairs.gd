@@ -136,8 +136,8 @@ func _ready() -> void:
 		pad.clear()
 	var deep := 0
 	var made := 0
-	for spot: Array in [[7.0, 1.0], [9.0, 1.0], [33.0, -1.0], [31.0, -1.0], [37.0, 1.0]]:
-		for up: float in [0.01, 0.2, 0.6, 1.1]:                            # out of the air, at the foot of a slope
+	for spot: Array in [[7.0, 1.0], [9.0, 1.0], [33.0, -1.0], [31.0, -1.0], [37.0, 1.0], [12.7, 1.0], [14.0, 1.0], [15.3, 1.0], [27.3, -1.0], [25.9, -1.0], [24.7, -1.0], [43.0, 1.0], [45.0, 1.0]]:
+		for up: float in [0.01, 0.1, 0.2, 0.6, 1.1]:                       # out of the air, at the foot of a slope and at its top end
 			fresh(spot[0], _floor(spot[0]) - up)
 			h.grounded = false
 			h.dir = spot[1]
@@ -151,7 +151,7 @@ func _ready() -> void:
 				made += 1 if h.state == Hero.S.CUT and i < 3 else 0
 				deep += 1 if level.inside(h.pos + Vector2(0, -0.06)) else 0
 			pad.clear()
-	truth("the same out of the air at the foot of a slope (%d cuts): never into the ground" % (made / 3), deep == 0 and made > 40)
+	truth("the same out of the air at both ends of a slope (%d cuts): never into the ground" % (made / 3), deep == 0 and made > 40)
 	fresh(12.0, 16.6)                                                      # and if anything ever put her there
 	step(1)
 	truth("somebody in the ground under stairs is on top of them at once", _on(h) and absf(h.pos.y - 15.0) < 0.01)

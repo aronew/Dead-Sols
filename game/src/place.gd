@@ -4,7 +4,8 @@ extends Node3D
 ## art/place.sh builds its file. Its colours come from the picture of the day of the area it belongs to (art/hours.py).
 
 var looks: Array[ShaderMaterial] = []
-var wet := ShaderMaterial.new()
+var wet := ShaderMaterial.new()         ## of its wet floors
+var water := ShaderMaterial.new()       ## and of its open water
 var pals := {}                          ## the pictures of the colours, by their file. All places share them
 var roofs: Array = []                   ## where it stays dry: from x, to x, height, from how deep, to how deep
 var hands: ShaderMaterial               ## of its clock, if it has one
@@ -16,6 +17,10 @@ var falls: ShaderMaterial               ## of its falling water, if it has any
 var runs: Array[ShaderMaterial] = []    ## of the water that runs off its edges, and of the rain where it lands
 var town := true                        ## whether the far city stands behind it
 var strip := Vector2(-9, 9)             ## the part of the picture that is its own, 0 left to 1 right
+var pool := INF                         ## how high its open water stands, if it has any
+
+const SEEN := 1                         ## the layer of what the camera sees
+const DEEP := 2                         ## and of what open water sees
 
 
 func open(what: String) -> void:
@@ -35,14 +40,17 @@ func open(what: String) -> void:
 		falls = solid
 		falls.set_shader_parameter("fall", (head.rows as Array).find("fall"))
 		falls.set_shader_parameter("fall_stroke", (head.rows as Array).find("fall_shade"))
-	_fill(part, "solid", solid)
+	var far := what in ["city", "clouds"]               # open water shows these too
+	var all := _fill(part, "solid", solid)
+	if far and all:
+		all.layers = SEEN | DEEP
 	if part.has("sky_pos"):
 		var up := _look("cloud.gdshader")
 		var moon: Array = head.get("moon", [0, 0, 0])
 		up.set_shader_parameter("moon", (head.rows as Array).find("moon"))
 		up.set_shader_parameter("streak", (head.rows as Array).find("streak"))
 		up.set_shader_parameter("moon_at", Vector4(moon[0], moon[2], moon[1], 0))
-		_fill(part, "sky", up)
+		_fill(part, "sky", up).layers = SEEN | DEEP
 	if part.has("wet_pos"):
 		wet = _look("wet.gdshader")
 		wet.set_shader_parameter("mirror", Art.picture(dir + "mirror.png"))
@@ -63,6 +71,8 @@ func open(what: String) -> void:
 		_fill(part, "wheel%d" % wheels.size(), _look("place.gdshader"), hub)
 		_ink(part, "wheel%d_ink" % wheels.size(), 0, hub)
 		wheels.append([hub, -deg_to_rad(t[3])] + ([hub.position, Vector3(t[4], t[5], 0), float(t[6])] if t.size() > 4 else []))
+	if head.has("pool"):
+		_open_water(head, part)
 	roofs = head.roofs
 	var clock: Variant = head.get("clock")
 	if clock:
@@ -100,20 +110,38 @@ static func over_all(m: ShaderMaterial, order: int) -> MeshInstance3D:
 	return q
 
 
+## Open water: its surface, and what is seen in it (scenery.gd): this place without its smallest things and without its ink.
+func _open_water(head: Dictionary, part: Dictionary) -> void:
+	pool = head.pool[2]
+	_fill(part, "pool", walls).layers = DEEP
+	for w: Array in wheels:
+		(w[0].get_child(0) as MeshInstance3D).layers = SEEN | DEEP
+	water = _look("water.gdshader")
+	water.set_shader_parameter("drops", float(head.get("drops", 1.0)))
+	water.set_shader_parameter("river", (head.rows as Array).find("water"))
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	var p := PackedVector3Array()
+	for q: Vector2 in [Vector2(-float(head.pool[3]), 0), Vector2(0, 11)]:   # behind the hero, and in front of her
+		p.append_array([Vector3(-90, pool, q.x), Vector3(210, pool, q.x), Vector3(-90, pool, q.y), Vector3(210, pool, q.x), Vector3(210, pool, q.y), Vector3(-90, pool, q.y)])
+	a[Mesh.ARRAY_VERTEX] = p
+	_mesh(a, 0, water, self)
+
+
 func _look(file: String) -> ShaderMaterial:
 	var m := painted(file)
 	looks.append(m)
 	return m
 
 
-func _fill(part: Dictionary, kind: String, m: ShaderMaterial, hub: Node3D = self) -> void:
+func _fill(part: Dictionary, kind: String, m: ShaderMaterial, hub: Node3D = self) -> MeshInstance3D:
 	if not part.has(kind + "_pos"):
-		return
+		return null
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = (part[kind + "_pos"] as PackedByteArray).to_vector3_array()
 	a[Mesh.ARRAY_TEX_UV] = (part[kind + "_uv"] as PackedByteArray).to_vector2_array()
-	_mesh(a, 0, m, hub)
+	return _mesh(a, 0, m, hub)
 
 
 func _ink(part: Dictionary, kind: String, order: int, hub: Node3D = self) -> void:
@@ -159,7 +187,7 @@ func _squares(n: int) -> PackedInt32Array:
 	return idx
 
 
-func _mesh(a: Array, format: int, m: ShaderMaterial, hub: Node3D) -> void:
+func _mesh(a: Array, format: int, m: ShaderMaterial, hub: Node3D) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, format)
 	mesh.surface_set_material(0, m)
@@ -168,6 +196,7 @@ func _mesh(a: Array, format: int, m: ShaderMaterial, hub: Node3D) -> void:
 	node.extra_cull_margin = 16384.0
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hub.add_child(node)
+	return node
 
 
 func _colours(file: String, rows: int) -> ImageTexture:
@@ -185,6 +214,13 @@ func only(part: Vector2) -> void:
 	if part != strip:
 		strip = part
 		tell("part", part)
+
+
+## The pictures for everything that mirrors: the characters, and the world as open water sees it.
+func mirrors(them: Texture2D, world: Texture2D) -> void:
+	for m: ShaderMaterial in [wet, water]:
+		m.set_shader_parameter("stage", them)
+	water.set_shader_parameter("deep", world)
 
 
 func tell(what: String, how: Variant) -> void:
@@ -217,5 +253,7 @@ func look(delta: float, clock: float) -> void:
 		falls.set_shader_parameter("clock", clock)
 	for m in runs:
 		m.set_shader_parameter("clock", clock)
-	wet.set_shader_parameter("clock", clock)
-	wet.set_shader_parameter("steps", steps)
+	water.set_shader_parameter("pool", position.y + pool)
+	for m: ShaderMaterial in [wet, water]:
+		m.set_shader_parameter("clock", clock)
+		m.set_shader_parameter("steps", steps)

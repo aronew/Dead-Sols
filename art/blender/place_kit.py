@@ -525,6 +525,11 @@ class Place:
         """What the wet floors reflect: this part of the wall behind them, which stands at the depth deep."""
         self.says["mirror"] = [x0, x1, z0, z1, px, deep]
 
+    def pool(self, x0, x1, height, deep):
+        """Open water between two banks, from x0 to x1, that runs into the picture for so many cells. In front of the banks it is as wide as
+        the picture. It mirrors everything above it. Build nothing that shows its surface: the game draws it."""
+        self.says["pool"] = [x0, x1, height, deep]
+
     def clock(self, x, deep, height, r):
         """A clock face. The game draws its hands."""
         self.says["clock"] = [x, deep, height, r]

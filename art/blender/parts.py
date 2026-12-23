@@ -103,6 +103,7 @@ KANA = {
     "メ": (((.80, .96), (.62, .50), (.12, .02)), ((.22, .72), (.86, .16))),
     "ン": (((.10, .88), (.40, .68)), ((.10, .06), (.60, .24), (.94, .78))),
     "ホ": (((.06, .70), (.94, .70)), ((.50, .98), (.50, .02)), ((.27, .50), (.08, .16)), ((.73, .50), (.92, .16))),
+    "ボ": (((.04, .66), (.86, .66)), ((.45, .94), (.45, .02)), ((.24, .48), (.06, .16)), ((.66, .48), (.84, .16)), ((.76, .98), (.82, .84)), ((.92, .98), (.98, .84))),
     "テ": (((.20, .92), (.80, .92)), ((.06, .60), (.94, .60)), ((.54, .60), (.46, .24), (.20, .00))),
     "ル": (((.30, .90), (.28, .36), (.04, .04)), ((.60, .94), (.60, .08), (.96, .44))),
     "コ": (((.10, .88), (.86, .88), (.86, .04)), ((.08, .08), (.86, .08))),
@@ -378,6 +379,56 @@ def poster(p, x, z, w, h, y, rng):
         p.mark(rect(x + w * 0.12, x + w * 0.88, z + h * 0.5, z + h * 0.86), y, b, 0.012)
     for i in range(3):
         p.wire([(x + w * 0.14, y - 0.012, z + h * (0.30 - 0.09 * i)), (x + w * rng.uniform(0.5, 0.88), y - 0.012, z + h * (0.30 - 0.09 * i))], 0.5)
+
+
+# ================================================================== houses along a street
+FRONT = 4.6                                                               # how deep their fronts stand
+
+
+def house(S, name, x0, x1, foot, top, mat, holes=(), back=9.0, band=None):
+    """A front with openings, and the walls behind it."""
+    with S.part(name) as p:
+        p.extrude([rect(x0, x1, foot, top)] + [rect(*h) for h in holes], "xz", FRONT, FRONT + 0.35, mat, side=mat)
+        p.box(x0, x0 + 0.3, FRONT + 0.35, back, foot, top, mat); p.box(x1 - 0.3, x1, FRONT + 0.35, back, foot, top, mat)
+        p.box(x0, x1, back, back + 0.3, foot, top, mat)
+        if band:
+            p.box(x0 - 0.05, x1 + 0.05, FRONT - 0.14, FRONT, band, band + 0.2, "stone", skip="k")
+        for _ in range(max(2, round((x1 - x0) / 3))):
+            p.drip(S.rng.uniform(x0 + 0.4, x1 - 0.4), top - 0.1, FRONT, S.rng.uniform(0.6, 1.7), mat.replace("lab_wall", "lab") + "_drip")
+
+
+def inside(S, name, x0, x1, z0, z1, back=7.6, mats=("warm", "warm_dark", "warm_floor", "warm_deep")):
+    """A room that is always lit."""
+    with S.part(name, sun=0, line=0.8) as p:
+        p.box(x0 - 0.3, x1 + 0.3, back, back + 0.2, z0, z1 + 0.3, mats[0]); p.box(x0 - 0.3, x0, FRONT + 0.35, back, z0, z1 + 0.3, mats[1]); p.box(x1, x1 + 0.3, FRONT + 0.35, back, z0, z1 + 0.3, mats[1])
+        p.box(x0 - 0.3, x1 + 0.3, FRONT, back, z0 - 0.02, z0 + 0.012, mats[2]); p.box(x0 - 0.3, x1 + 0.3, FRONT + 0.35, back, z1, z1 + 0.2, mats[3])
+
+
+def tiles(S, name, x0, x1, z, y0=3.7, y1=9.4, rise=2.1, mat="tile"):
+    """A red roof with its eaves towards the street. z: the eaves."""
+    ym = (y0 + y1) / 2
+    with S.part(name) as p:
+        p.extrude([(y0, z - 0.14), (y0, z + 0.12), (ym, z + rise), (y1, z + 0.12), (y1, z - 0.14), (ym, z + rise - 0.5)], "yz", x0 - 0.45, x1 + 0.45, mat, side=mat,
+                  sides=["tile_edge", mat, mat, "tile_edge", "wood_dark", "wood_dark"])
+        k = (rise - 0.12) / (ym - y0)
+        n = round((x1 - x0 + 0.9) / 0.62)
+        for i in range(1, n):                                              # rows of round tiles
+            x = x0 - 0.45 + (x1 - x0 + 0.9) * i / n
+            p.wire([(x, y0 - 0.01, z - 0.10), (x, y0 - 0.01, z + 0.13), (x, ym, z + rise + 0.01)], 0.4)
+        for t in (0.34, 0.67):
+            y = y0 + (ym - y0) * t
+            p.wire([(x0 - 0.45, y, z + 0.13 + k * (y - y0)), (x1 + 0.45, y, z + 0.13 + k * (y - y0))], 0.35)
+        p.box(x0 - 0.55, x1 + 0.55, ym - 0.16, ym + 0.16, z + rise - 0.06, z + rise + 0.22, "tile_edge")
+        for _ in range(3):
+            i = S.rng.randint(1, n - 2)
+            a, b = (x0 - 0.45 + (x1 - x0 + 0.9) * j / n for j in (i, i + 1))
+            u, v = y0 + (ym - y0) * 0.36, y0 + (ym - y0) * 0.65
+            p.poly([(a, u, z + 0.135 + k * (u - y0)), (b, u, z + 0.135 + k * (u - y0)), (b, v, z + 0.135 + k * (v - y0)), (a, v, z + 0.135 + k * (v - y0))], "tile_flake")
+    with S.part(name + " rafters") as p:
+        n = round((x1 - x0) / 0.9)
+        for i in range(n + 1):
+            x = x0 + (x1 - x0) * i / n
+            p.box(x - 0.07, x + 0.07, y0 + 0.1, FRONT, z - 0.30, z - 0.13, "wood", skip="kt")
 
 
 # ================================================================== roofs, arches, leaves, mist

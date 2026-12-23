@@ -176,6 +176,43 @@ def sheltered(height, roofs, r):
     return shapely.union_all(np.array(out)) if out else Polygon()
 
 
+def above(t, height):
+    """The parts of these triangles that lie above a height, and the lines in which they cross it."""
+    s = t[:, :, 2] - height
+    s[np.abs(s) < 1e-5] = 0
+    whole = (s >= 0).all(1)
+    P, cuts = [t[whole]], [q[d == 0] for q, d in zip(t[whole], s[whole]) if (d == 0).sum() == 2]
+    for q, d in zip(t[~whole], s[~whole]):
+        if (d <= 0).all():
+            continue
+        p, c = [], []
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            if d[a] >= 0:
+                p.append(q[a])
+            if d[a] == 0:
+                c.append(q[a])
+            if d[a] * d[b] < 0:
+                p.append(q[a] + (q[b] - q[a]) * (d[a] / (d[a] - d[b]))); c.append(p[-1])
+        P.append(np.array([[p[0], p[i], p[i + 1]] for i in range(1, len(p) - 1)]))
+        if len(c) == 2:
+            cuts.append(c)
+    return np.concatenate(P), cuts
+
+
+def joined(cuts, n):
+    """The same lines, all of them on one plane with this normal, with those that touch made into one."""
+    along = np.cross(n, (0, 0, 1.0))
+    along /= max(np.linalg.norm(along), 1e-9)
+    out = []
+    for a, b in sorted((sorted(c, key=lambda p: p @ along) for c in cuts), key=lambda c: c[0] @ along):
+        if out and a @ along < out[-1][1] @ along + 1e-3:
+            if b @ along > out[-1][1] @ along:
+                out[-1][1] = b
+        else:
+            out.append([a, b])
+    return out
+
+
 def running_water(floors, slopes, corners, roofs, edges, wide, r):
     """Where water runs off an edge, and where the rain hits the ground. Every one is a small upright sheet the game draws on
     (runs.gdshader): what it is (0 drops that fall one by one, 1 a thin string, 2 the rain on the floor, 3 where such a drop lands,
@@ -344,12 +381,26 @@ def main():
     hub = {o: np.array((obs[o]["turn"][0], obs[o]["turn"][1], obs[o]["turn"][2])) for o in turns}
     wheel = {o: f"wheel{i}" for i, o in enumerate(turns)}
     fills.update({k: ([], []) for k in wheel.values()})
+    pool, deep, shore = says.get("pool"), ([], []), []   # open water, what it shows (all but the small things and the floors), and where it ends
     for r, parts in zip(surfaces, res):
+        wide = 0.0
+        if pool and r["owner"] not in hub:
+            g = r["poly"]
+            c = r["n"] * r["d"] + np.array(g.centroid.coords[0]) @ r["B"].T
+            wide = 2 * g.area / max(g.length, 1e-6) * 16 / (16 + max(c[1], 0)) * (r["n"][2] < 0.99)
+            if r["light"] or r["smooth"]:                # a lantern, a boat: round things are made of many small pieces
+                wide *= 4
         for tone, pts, tri, near in parts:
             t = 0 if r["light"] else tone
             o = r["owner"]
             if o in hub:
                 pts = pts - hub[o]
+            elif pool:
+                cut, cuts = above(pts[tri], pool[2])
+                pts, tri = cut.reshape(-1, 3), np.arange(3 * len(cut)).reshape(-1, 3)
+                shore += [(*q, r["ob"]["fog"]) for q in joined(cuts, r["n"]) if r["n"][2] < 0.9]
+                if wide > 0.05 and len(cut):
+                    deep[0].append(pts[tri[:, ::-1].ravel()]); deep[1].append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * r["light"])), (tri.size, 1)))
             P, A = fills[wheel[o] if o in hub else "sky" if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
             A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + 4 * r["soaked"])), (tri.size, 1)))
@@ -381,17 +432,27 @@ def main():
                 if not (smooth[f] and smooth[g]):
                     continue
                 kind = 1
-        bits = [(p, q)]
         if o in hub:
             lines[wheel[o] + "_ink"].append((*(p - hub[o]), *(q - hub[o]), *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"]))
             continue
+        if pool:                                         # what is under water does not show
+            if max(p[2], q[2]) <= pool[2] + 1e-5:
+                continue
+            if min(p[2], q[2]) < pool[2]:
+                c = p + (q - p) * ((pool[2] - p[2]) / (q[2] - p[2]))
+                p, q = (p, c) if p[2] > q[2] else (c, q)
         if ob["floor"] != 1 and p[1] * q[1] < -1e-6:     # crosses the plane the hero runs in
             c = p + (q - p) * (p[1] / (p[1] - q[1]))
             bits = [(p, c), (c, q)]
+        else:
+            bits = [(p, q)]
         for a0, b0 in bits:
             side = "front" if not ob["floor"] and a0[1] + b0[1] < -1e-6 else "back"
             near = 2 if ob["floor"] == 2 and a0[1] + b0[1] < -1e-6 else 0
             lines[side].append((*a0, *b0, *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"] + near))
+    for p, q, fog in shore:                              # a thin pale line runs round everything that stands in open water
+        if np.linalg.norm(p - q) > 0.02:
+            lines["back"].append((*p, *q, 0, 0, 0, 0, 0, 0, 2, 0.9, rows.index("mist_a") * 4, fog + 2 * (p[1] + q[1] < -1e-6)))
     # materials that are not in the palette: this place gets a picture of its colours of its own
     if info["extra"]:
         bake(pal, f"game/art/{into}/palette.bin", info["extra"])
@@ -402,6 +463,8 @@ def main():
         head["parts"].append([name, sum(map(len, body)), len(b)])
         body.append(b)
     nt = nl = 0
+    if pool:
+        fills["pool"] = deep
     for kind, (P, A) in fills.items():
         if P:
             put(f"{kind}_pos", game(np.concatenate(P))); put(f"{kind}_uv", np.concatenate(A))
@@ -424,6 +487,8 @@ def main():
         floors = [(*flat(r), r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and r["n"][2] > 0.99]
         slopes = [(flat(r)[0], r["n"], r["d"], r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and 0.85 < r["n"][2] <= 0.99]
         corners = {o: np.concatenate([loops[i] for i in np.nonzero(owner == o)[0]]) for o in {f[2] for f in floors}}
+        if pool:                                         # the rain falls into it as well
+            floors.append((box(pool[0], -4.0, pool[1], 9.0), pool[2], -1, True)); corners[-1] = np.zeros((0, 3))
         runs = running_water(floors, slopes, corners, says["roofs"], says["edges"], says.get("wide", 72), r_)
         for layer, some in (("runs_back", [q for q in runs if q[2] >= 0]), ("runs_front", [q for q in runs if q[2] < 0])):
             if some:
@@ -469,6 +534,8 @@ def turn_round(V, owner, L, S, obs, says):
     if "mirror" in says:
         m = says["mirror"]
         says["mirror"] = [wide - m[1], wide - m[0], *m[2:]]
+    if "pool" in says:
+        says["pool"] = [wide - says["pool"][1], wide - says["pool"][0], *says["pool"][2:]]
     if "clock" in says:
         says["clock"][0] = wide - says["clock"][0]
     return V

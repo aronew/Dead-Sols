@@ -264,11 +264,11 @@ func _ready() -> void:
 	d.go("stagger", "stagger")
 	var c1 := _cut()
 	truth("he stops where the floor ends", c1.cut and h.grounded and h.pos.y == 15.0 and h.pos.x < 30.0)
-	fresh(37.4)
-	d = dummy(39.4)
+	fresh(52.4, 14.0)
+	d = dummy(54.4, 14.0)
 	d.go("stagger", "stagger")
 	c1 = _cut()
-	truth("he stops in front of a wall", c1.cut and h.pos.x < 41.0 and h.pos.y == 17.0)
+	truth("he stops in front of a wall", c1.cut and h.pos.x < 56.0 and h.pos.y == 14.0)
 
 	print("\n-- enemies turn round, fall to their knees and get up again")
 	for who: String in ["tech", "riot", "wire", "press", "archer"]:

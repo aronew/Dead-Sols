@@ -10,6 +10,7 @@ const SLOW := 1.0 / 48.0
 const QUIET := 2.5                  ## seconds that do not count: loading, or coming back to the window
 
 var view: Viewport
+var deep: Viewport                  ## what open water sees (scenery.gd). It keeps step
 var step := 0
 var fresh := STEPS.size()           ## pictures left at the very start: they go through every step once, so nothing has to be built for one later
 var beats := PackedFloat32Array()
@@ -70,3 +71,6 @@ func settle(to: int) -> void:
 	step = to
 	view.msaa_3d = STEPS[to][0]
 	view.scaling_3d_scale = STEPS[to][1]
+	if deep:
+		deep.msaa_3d = mini(STEPS[to][0], Viewport.MSAA_2X) as Viewport.MSAA
+		deep.scaling_3d_scale = STEPS[to][1]

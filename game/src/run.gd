@@ -4,7 +4,7 @@ extends RefCounted
 ## every time. The same seed plans the same run.
 
 const FIRST := "station_01"
-const ROOMS := ["yard", "steps", "roofs", "bridge", "market"]
+const ROOMS := ["yard", "steps", "canal", "roofs", "bridge", "market"]
 const PART := 4                       ## after so many rooms everybody is one step stronger, and she is healed
 const RANGED := ["archer", "wire"]    ## those who strike from afar: only a few at once
 const AIR := ["drone"]
