@@ -152,7 +152,7 @@ func _go(s: S) -> void:
 
 
 func floor_gap() -> float:
-	return room.floor_below(pos.x, pos.y) - pos.y
+	return level.floor_below(pos.x, pos.y) - pos.y
 
 
 func invulnerable() -> bool:
@@ -310,7 +310,7 @@ func _landing() -> void:
 	game.fx.land(pos, f * 0.8)
 	sprite.squash = Vector2(1.10 + f * 0.012, 0.90 - f * 0.012)
 	Sfx.play("land", -9.0 + f * 0.9)
-	if room.wet(pos):
+	if level.wet(pos):
 		Sfx.play("splash", -15.0 + f, randf_range(0.9, 1.1))
 	if f > LONG_FALL:
 		game.kick(Vector2(0, 0.06 + 0.012 * f))
@@ -336,10 +336,10 @@ func _try_jump() -> bool:
 		var cy := int(roundf(pos.y))
 		var on_wood := false
 		for cx in range(int(floorf(pos.x - half + 0.01)), int(floorf(pos.x + half - 0.01)) + 1):
-			if room.solid(cx, cy):
+			if level.solid(cx, cy):
 				on_wood = false
 				break
-			on_wood = on_wood or room.one_way(cx, cy)
+			on_wood = on_wood or level.one_way(cx, cy)
 		if on_wood:
 			jump_buf = 0
 			drop_y = float(cy)
@@ -383,7 +383,7 @@ func _try_mantle() -> bool:
 	var cx := int(floorf(pos.x + (half + 0.1) * wall))
 	var top := -1
 	for cy in range(int(floorf(pos.y - 0.02)), int(floorf(pos.y - 1.75)) - 1, -1):
-		if room.solid(cx, cy):
+		if level.solid(cx, cy):
 			top = cy
 	if top < 0:
 		return false
@@ -392,7 +392,7 @@ func _try_mantle() -> bool:
 	if rise > limit or rise < 0.02:
 		return false
 	for k in range(1, 3):
-		if room.solid(cx, top - k) or room.solid(int(floorf(pos.x)), top - k):
+		if level.solid(cx, top - k) or level.solid(int(floorf(pos.x)), top - k):
 			return false
 	mantle_from = pos
 	mantle_to = Vector2(float(cx) + (half + 0.06 if wall > 0 else 1.0 - half - 0.06), float(top))
@@ -424,7 +424,7 @@ func _try_attack(out_of_dodge := false) -> bool:
 	if attack_buf <= 0:
 		return false
 	tumble = 0
-	if not grounded and pad.y > 0.5 and room.floor_below(pos.x, pos.y) - pos.y > 1.2:
+	if not grounded and pad.y > 0.5 and level.floor_below(pos.x, pos.y) - pos.y > 1.2:
 		attack_buf = 0
 		_go(S.SLAM)
 		slam_from = pos.y
@@ -538,7 +538,7 @@ func _chase(a: Dictionary) -> void:
 		return
 	var by := minf((past + 0.9) / (a.hit - st), CHASE_STEP if grounded else CHASE_STEP * 0.6)
 	var cx := int(floorf(pos.x + dir * (half + 0.25 + by)))
-	if grounded and not room.solid(cx, int(floorf(pos.y + 0.5))) and not room.one_way(cx, int(floorf(pos.y + 0.5))):
+	if grounded and not level.solid(cx, int(floorf(pos.y + 0.5))) and not level.one_way(cx, int(floorf(pos.y + 0.5))):
 		return
 	step_x(by * dir)
 
@@ -549,7 +549,7 @@ func _lunge(power: float) -> void:
 		power *= clampf((ahead - 0.55), 0.0, 1.0)
 	elif pad.x == dir:
 		power *= 1.5
-	if not room.solid(int(floorf(pos.x + dir * (half + 0.4))), int(floorf(pos.y + 0.5))) and not room.one_way(int(floorf(pos.x + dir * (half + 0.4))), int(floorf(pos.y + 0.5))):
+	if not level.solid(int(floorf(pos.x + dir * (half + 0.4))), int(floorf(pos.y + 0.5))) and not level.one_way(int(floorf(pos.x + dir * (half + 0.4))), int(floorf(pos.y + 0.5))):
 		power = 0.0
 	vel.x += power * dir
 
@@ -587,7 +587,7 @@ func prey() -> Mob:
 		if (signf(d) != way and absf(d) > 0.4 and not theirs) or absf(m.middle().y - (pos.y - 1.0)) > 1.35:
 			continue
 		var gap := absf(d) - (2.0 if theirs else 0.0)
-		if gap < near and absf(d) < CUT_REACH and room.sees(pos + Vector2(0, -1.0), m.middle()):
+		if gap < near and absf(d) < CUT_REACH and level.sees(pos + Vector2(0, -1.0), m.middle()):
 			near = gap
 			best = m
 	return best
@@ -622,9 +622,9 @@ func _far_side(goal: float) -> float:
 		var next := x + dir * 0.2
 		var cx := int(floorf(next + dir * half))
 		for k in range(1, 3):
-			if room.solid(cx, int(roundf(pos.y)) - k):
+			if level.solid(cx, int(roundf(pos.y)) - k):
 				return x
-		if grounded and not room.solid(cx, int(roundf(pos.y))) and not room.one_way(cx, int(roundf(pos.y))):
+		if grounded and not level.solid(cx, int(roundf(pos.y))) and not level.one_way(cx, int(roundf(pos.y))):
 			return x
 		x = next
 	return goal
@@ -890,7 +890,7 @@ func _animate() -> void:
 				if sprite.index != step_index:
 					step_index = sprite.index
 					if step_index == 1 or step_index == 9:
-						Sfx.play("wet" if room.wet(pos) else "step", -17.0, randf_range(0.92, 1.1))
+						Sfx.play("wet" if level.wet(pos) else "step", -17.0, randf_range(0.92, 1.1))
 						game.fx.kick_up(pos + Vector2(dir * 0.32, 0), -dir * 0.4, 0.22)
 		else:
 			if n == "run" or n == "turn":
@@ -903,7 +903,7 @@ func _animate() -> void:
 					sprite.play("flick" if n == "rush" and wet_blade and not game.close_by(pos, 7.0) else "idle")
 			elif n != "idle":
 				sprite.play("idle")
-			elif sprite.time > (16 if wet_blade else 460) and (wet_blade or (room.wet(pos) and game.raining())) and not game.close_by(pos, 9.0):
+			elif sprite.time > (16 if wet_blade else 460) and (wet_blade or (level.wet(pos) and game.raining())) and not game.close_by(pos, 9.0):
 				sprite.play("flick")                        # and now and then when he just stands in the rain
 	else:
 		if n == "flip" and (sprite.time < 24 or vel.y < 0.10):

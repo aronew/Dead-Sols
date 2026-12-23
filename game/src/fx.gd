@@ -71,8 +71,8 @@ var trail := Node2D.new()                ## afterimages and the far half of a sp
 var sweeps: Array[Sweep] = []
 var bits: Array[Bit] = []
 var halves: Array[Half] = []
-var room: Room
-var place: Place
+var level: Level
+var scenery: Scenery
 var rng := RandomNumberGenerator.new()
 var mark_at := Vector2.INF               ## over somebody who can be cut straight through
 var mark_left := 0.0
@@ -166,7 +166,7 @@ func spray(tip: Vector2, dir: float) -> void:
 		var b := _bit("drop", at, rng.randi_range(12, 34), 0.011 + 0.046 * big, Color("eaf6ea"), vel)
 		b.grav = rng.randf_range(0.0075, 0.0125)
 		b.drag = lerpf(0.945, 0.985, big)                      # the air stops the small ones first
-		b.ground = room.floor_below(tip.x, tip.y - 0.5)
+		b.ground = level.floor_below(tip.x, tip.y - 0.5)
 
 
 ## pos: INF for nobody. left: how much time there is for it, 1 to 0.
@@ -203,7 +203,7 @@ func drops(pos: Vector2, dir: float, n := 7, col := Color("1a2422"), up := 0.10,
 			Vector2(cos(a) * dir * sp, sin(a) * sp - up))
 		b.grav = 0.012
 		b.drag = 0.965
-		b.ground = room.floor_below(b.pos.x, b.pos.y)
+		b.ground = level.floor_below(b.pos.x, b.pos.y)
 
 
 func shards(pos: Vector2, dir: float, n: int, col: Color, size := 0.13) -> void:
@@ -216,7 +216,7 @@ func shards(pos: Vector2, dir: float, n: int, col: Color, size := 0.13) -> void:
 		b.grav = 0.013
 		b.drag = 0.985
 		b.spin = rng.randf_range(-0.4, 0.4)
-		b.ground = room.floor_below(b.pos.x, b.pos.y)
+		b.ground = level.floor_below(b.pos.x, b.pos.y)
 		var m := rng.randi_range(3, 5)
 		for q in m:
 			var t := TAU * q / m + rng.randf_range(-0.35, 0.35)
@@ -241,7 +241,7 @@ func cloud(pos: Vector2, way: float, long: float, high: float, life := 20) -> vo
 
 ## Water thrown up where something hits the wet floor: a few thin blades of water, then drops and rings.
 func splash(pos: Vector2, force: float, dir := 0.0) -> void:
-	place.ring(pos, rng.randf_range(-0.1, 0.25))
+	scenery.ring(pos, rng.randf_range(-0.1, 0.25))
 	var b := _bit("crown", pos, 9 + int(force * 2.0), 0.20 + 0.16 * force, Color("eaf6ea"))
 	b.vel = Vector2(dir, 0)
 	var n := 3 + int(force * 2.0)
@@ -260,14 +260,14 @@ func splash(pos: Vector2, force: float, dir := 0.0) -> void:
 
 ## A step, a take-off, a skid. force: about 0.3 for a footfall, 1 for a jump.
 func kick_up(pos: Vector2, dir: float, force := 0.6) -> void:
-	if room.wet(pos):
+	if level.wet(pos):
 		splash(pos, force, dir)
 		return
 	cloud(pos, signf(dir) if absf(dir) > 0.1 else 0.0, 0.25 + 0.65 * force, 0.075 + 0.105 * force, 14 + int(force * 9.0))
 
 
 func land(pos: Vector2, force: float) -> void:
-	if room.wet(pos):
+	if level.wet(pos):
 		splash(pos, 0.5 + force * 0.20)
 		for s: float in [-1.0, 1.0]:
 			var b := _bit("sheet", pos + Vector2(s * 0.22, 0), 9 + int(force), 0.30 + 0.085 * force, Color("eaf6ea"))
@@ -399,7 +399,7 @@ func split(sprite: InkSprite, at: Vector2, through: Vector2, angle: float, side:
 		h.wait = wait
 		h.vel = Vector2(side * (0.085 if up > 0.0 else 0.022), -0.115 if up > 0.0 else -0.015)
 		h.spin = side * (0.055 if up > 0.0 else -0.018)
-		h.ground = room.floor_below(h.pos.x, h.pos.y - 0.1)
+		h.ground = level.floor_below(h.pos.x, h.pos.y - 0.1)
 		h.low = 0.36 if up > 0.0 else 0.42
 		halves.append(h)
 	var b := _bit("cut", through, 12 + wait, 3.4, FOAM)

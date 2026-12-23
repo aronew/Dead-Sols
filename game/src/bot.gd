@@ -61,9 +61,8 @@ func fill(pad: Pad) -> void:
 		pad.heal = true
 		return
 	if foe == null:
-		_go_to(pad, h, game.clock_at.x)
-		if game.clock_near and game.clear_time > 150:
-			pad.use = true
+		var r: Room = game.level.rooms[game.here]
+		_go_to(pad, h, r.at.x + r.w + 3.0)
 		return
 	var d := foe.pos - h.pos
 	var gap := absf(d.x)

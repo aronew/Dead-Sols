@@ -71,13 +71,13 @@ func tick() -> void:
 func _arrow() -> void:
 	pos += vel
 	vel.y += 0.0004
-	if game.room.solid(int(floorf(pos.x)), int(floorf(pos.y))):
+	if game.level.solid(int(floorf(pos.x)), int(floorf(pos.y))):
 		pos -= vel * 0.35
 		stuck = 80
 		game.fx.sparks(pos, -signf(vel.x), 4, 0.2)
 		Sfx.play("block", -16.0, 1.5)
 		return
-	if t > 90 or pos.x < -2.0 or pos.x > game.room.w + 2.0:
+	if t > 90 or pos.x < -2.0 or pos.x > game.level.w + 2.0:
 		queue_free()
 		return
 	if foe:
@@ -111,7 +111,7 @@ func _hook() -> void:
 		pos += d.normalized() * 0.50 + Vector2(0, sin(t * 0.7) * 0.03)
 		return
 	pos += vel
-	if game.room.solid(int(floorf(pos.x)), int(floorf(pos.y))) or pos.distance_to(from) > WireJack.FAR:
+	if game.level.solid(int(floorf(pos.x)), int(floorf(pos.y))) or pos.distance_to(from) > WireJack.FAR:
 		if pos.distance_to(from) <= WireJack.FAR:
 			game.fx.sparks(pos, -signf(vel.x), 4, 0.2)
 			Sfx.play("block", -14.0, 1.3)
@@ -125,8 +125,8 @@ func _hook() -> void:
 func _wave() -> void:
 	pos += vel
 	var x := int(floorf(pos.x))
-	var floor_ := absf(game.room.floor_below(pos.x, pos.y - 0.1) - pos.y) < 0.1
-	if absf(pos.x - from.x) > 6.4 or not floor_ or game.room.solid(x, int(floorf(pos.y - 0.4))):
+	var floor_ := absf(game.level.floor_below(pos.x, pos.y - 0.1) - pos.y) < 0.1
+	if absf(pos.x - from.x) > 6.4 or not floor_ or game.level.solid(x, int(floorf(pos.y - 0.4))):
 		game.fx.kick_up(pos, signf(vel.x), 0.9)
 		queue_free()
 		return

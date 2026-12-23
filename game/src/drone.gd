@@ -59,10 +59,10 @@ func think() -> void:
 			if not aware():
 				go("hover")
 			var perch := hero.pos + Vector2(side * 3.7, -2.8 + sin(bob) * 0.25)
-			perch.x = clampf(perch.x, 1.0, room.w - 1.0)
+			perch.x = clampf(perch.x, 1.0, level.w - 1.0)
 			want = (perch - pos) * 0.055
 			dir = signf(hero.pos.x - pos.x) if absf(hero.pos.x - pos.x) > 0.3 else dir
-			if pos.distance_to(perch) < 1.6 and cooldown == 0 and global_cd == 0 and micro == 0 and st > 20 and room.sees(middle(), _heart()):
+			if pos.distance_to(perch) < 1.6 and cooldown == 0 and global_cd == 0 and micro == 0 and st > 20 and level.sees(middle(), _heart()):
 				aim = (_heart() - middle()).normalized()
 				go("charge", "charge")
 				Sfx.play("wisp", -8.0)
@@ -104,7 +104,7 @@ func think() -> void:
 			if st >= 14:
 				go("hunt")
 		"stagger":
-			want = Vector2(0, 0.02 if room.floor_below(pos.x, pos.y) - pos.y > 0.5 else -0.004)
+			want = Vector2(0, 0.02 if level.floor_below(pos.x, pos.y) - pos.y > 0.5 else -0.004)
 			if st % 9 == 0:
 				game.fx.sparks(middle(), game.rng.randf_range(-1.0, 1.0), 2, 0.2, Fx.HOT)
 			if st >= daze:

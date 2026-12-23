@@ -47,12 +47,15 @@ void vertex() {
 	vec2 o = (vec2(-d.y, d.x) * side * r - d * min(r, wide)) / scale;
 	POSITION = vec4(p.xy + o * p.w, p.zw);
 	if (UV.y > 1.5) {
-		vec4 t = PROJECTION_MATRIX * vec4((VIEW_MATRIX * vec4(VERTEX.xy, tucked(VERTEX.z), 1.0)).xyz * 0.99995, 1.0);
+		vec4 t = PROJECTION_MATRIX * vec4((MODELVIEW_MATRIX * vec4(VERTEX.xy, tucked(VERTEX.z), 1.0)).xyz * 0.99995, 1.0);
 		POSITION.z = t.z / t.w * POSITION.w;
 	}
 }
 
 void fragment() {
+	if (elsewhere(SCREEN_UV)) {
+		discard;
+	}
 	bool fresh = is_new(SCREEN_UV);
 	ALBEDO = mix(tone(int(k.x + 0.5), fresh), sky(SCREEN_UV, fresh), k.y);
 	ALPHA = clamp(wide + 0.5 - abs(across), 0.0, 1.0) * ink;

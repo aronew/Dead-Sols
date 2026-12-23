@@ -65,8 +65,8 @@ func follow() -> void:
 		if turn == 0:
 			turn_round()
 		return
-	var level := absf(hero.pos.y - pos.y) < 1.6
-	if gap < 3.2 and level and hop_wait == 0 and _room_behind(3):
+	var even := absf(hero.pos.y - pos.y) < 1.6
+	if gap < 3.2 and even and hop_wait == 0 and _room_behind(3):
 		hop_wait = 130
 		go("hop", "hop")
 		bump = Vector2(-dir * 0.32, 0.0)
@@ -79,7 +79,7 @@ func follow() -> void:
 		return
 	if reaches(ROD):
 		wind("rod", "strike", ROD, 40)
-	elif gap < 16.0 and (gap > 2.4 or not level) and room.sees(_bow(), _heart()):
+	elif gap < 16.0 and (gap > 2.4 or not even) and level.sees(_bow(), _heart()):
 		aim = _aim()
 		low = aim.y > 0.30
 		wind("draw", "drawlow" if low else "draw", Rect2(), 50)
@@ -127,7 +127,7 @@ func _room_behind(n: int) -> bool:
 	for k in range(1, n + 1):
 		var x := int(floorf(pos.x - dir * (half + k)))
 		var y := int(floorf(pos.y + 0.5))
-		if room.solid(x, int(floorf(pos.y - 0.5))) or not (room.solid(x, y) or room.one_way(x, y)):
+		if level.solid(x, int(floorf(pos.y - 0.5))) or not (level.solid(x, y) or level.one_way(x, y)):
 			return false
 	return true
 

@@ -1,58 +1,54 @@
 class_name Room
 extends RefCounted
-## What the hero can stand on, bump into and see through: a grid of cells. The scenery is modelled around the same grid.
+## One hand-built room, as game/rooms/<name>.json describes it, and where it lies in the level.
+## In its grid # is solid, = are boards you can jump up through, and . is air. The top row goes on upwards, the bottom row downwards.
 
-var grid: PackedStringArray
+var name := ""
+var data := {}
 var w := 0
 var h := 0
-var data := {}
-var place: Place
+var cells := PackedByteArray()      ## 0 air, 1 solid, 2 boards
+var at := Vector2i.ZERO             ## where its top left cell lies in the level
+var ground := 17                    ## the row that is height 0 of its scenery
+var left := -1                      ## the row of the floor in its door on the left, and on the right. -1: there is no door
+var right := -1
 
 
-func open(room_name: String, scenery: Place) -> void:
-	data = Art.read_json("res://rooms/%s.json" % room_name)
-	grid = PackedStringArray(data.grid)
-	w = grid[0].length()
-	h = grid.size()
-	place = scenery
+func _init(room_name: String) -> void:
+	name = room_name
+	data = Art.read_json("res://rooms/%s.json" % name)
+	w = (data.grid[0] as String).length()
+	h = data.grid.size()
+	ground = int(data.get("ground", 17))
+	left = int(data.get("left", -1))
+	right = int(data.get("right", -1))
+	cells.resize(w * h)
+	for y in h:
+		var row: String = data.grid[y]
+		for x in w:
+			cells[y * w + x] = 1 if row[x] == "#" else (2 if row[x] == "=" else 0)
 
 
-func solid(cx: int, cy: int) -> bool:
-	if cx < 0 or cx >= w:
-		return true
-	if cy < 0:
-		return grid[0][cx] == "#"
+## What is in one cell of the level.
+func cell(cx: int, cy: int) -> int:
+	cx -= at.x
+	cy -= at.y
 	if cy >= h:
-		return true
-	return grid[cy][cx] == "#"
+		return 1
+	if cy < 0:
+		return 1 if cells[cx] == 1 else 0
+	return cells[cy * w + cx]
 
 
-func one_way(cx: int, cy: int) -> bool:
-	return cx >= 0 and cx < w and cy >= 0 and cy < h and grid[cy][cx] == "="
+## A point of the room as a point of the level.
+func out(x: float, y: float) -> Vector2:
+	return Vector2(x + at.x, y + at.y)
 
 
-## First floor at or below y (solid or one-way), or h.
-func floor_below(x: float, y: float) -> float:
-	var cx := int(floorf(x))
-	for cy in range(int(ceilf(y - 0.02)), h + 1):
-		if solid(cx, cy) or one_way(cx, cy):
-			return cy
-	return h
-
-
-## Clear line of sight through solid cells.
-func sees(a: Vector2, b: Vector2) -> bool:
-	var n := int(a.distance_to(b) * 2.0) + 1
-	for i in range(1, n):
-		var p := a.lerp(b, float(i) / n)
-		if solid(int(floorf(p.x)), int(floorf(p.y))):
-			return false
-	return true
-
-
-## Is there water on the floor at this spot?
-func wet(at: Vector2) -> bool:
-	for r: Array in data.get("wet", []):
-		if at.x >= float(r[0]) and at.x < float(r[1]):
-			return true
-	return false
+## Builds its half of the wall between two rooms, with the way through.
+func wall(on_right: bool) -> void:
+	var foot := right if on_right else left
+	for k in Level.WALL:
+		var x := w - 1 - k if on_right else k
+		for y in h:
+			cells[y * w + x] = 0 if y >= foot - Level.DOOR and y < foot else 1

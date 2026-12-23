@@ -59,7 +59,7 @@ func _process(delta: float) -> void:
 	intro = move_toward(intro, 0.0 if moved else 1.0, delta * 1.6)
 	hour_shown = maxf(hour_shown - delta, 0.0)
 	said_left = maxf(said_left - delta, 0.0)
-	var quiet: bool = game.fought and game.mobs.is_empty() and game.clear_time > 50 and game.clear_time < 330 and not game.clock_near and game.ending == 0
+	var quiet: bool = game.fought and game.left_in(game.here) == 0 and game.clear_time > 50 and game.clear_time < 330 and not game.clock_near and game.ending == 0
 	clear_shown = move_toward(clear_shown, 1.0 if quiet else 0.0, delta * 2.4)
 	ask = move_toward(ask, 1.0 if game.clock_near else 0.0, delta * 6.0)
 	for i in LAMPS:
@@ -151,10 +151,7 @@ func _draw() -> void:
 	var clock: String = _time(game.clock_time)
 	var tw := _wide(Art.title_font, "00:00", 46)
 	_text(Art.title_font, Vector2(edge - tw, 68), clock, 46, Art.CREAM, false, 7)
-	var left := 0
-	for m: Mob in game.mobs:
-		left += 0 if m.dead else 1
-	for i in left:
+	for i in game.left_in(game.here):
 		var p := Vector2(edge - tw - 26 - i * 21, 52)
 		draw_circle(p, 8.0, Art.INK, true, -1.0, true)
 		draw_circle(p, 5.2, RED, true, -1.0, true)

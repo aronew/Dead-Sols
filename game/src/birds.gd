@@ -57,7 +57,7 @@ class Feather:
 
 var birds: Array[Bird] = []
 var feathers: Array[Feather] = []
-var room: Room
+var level: Level
 var rng := RandomNumberGenerator.new()
 var flapped := 0                         ## ticks until the next flock may be heard
 var shapes := {}
@@ -84,11 +84,11 @@ func _round(flat: Array) -> PackedVector2Array:
 	return out
 
 
-## New flocks for a new hour. far_from: flocks close to the hero stay away, so nobody sees them appear.
-func settle(far_from := Vector2.INF) -> void:
-	birds = birds.filter(func(b: Bird) -> bool: return b.mood == "fly" or b.pos.distance_to(far_from) < 15.0)
+## The flocks of one room. far_from: those close to the hero stay away, so nobody sees them appear.
+func settle(room: Room, far_from := Vector2.INF) -> void:
+	birds = birds.filter(func(b: Bird) -> bool: return b.mood == "fly" or b.pos.distance_to(far_from) < 15.0 or b.pos.x < room.at.x or b.pos.x > room.at.x + room.w)
 	for f: Array in room.data.get("birds", []):
-		var home := Vector2(f[0], f[1])
+		var home := room.out(f[0], f[1])
 		if home.distance_to(far_from) < 15.0:
 			continue
 		var n := int(f[2])
@@ -148,7 +148,7 @@ func _potter(b: Bird) -> void:
 	b.left -= 1
 	if b.mood == "walk" and b.t % 9 < 4:
 		var x := b.pos.x + b.dir * 0.022
-		if absf(x - b.home.x) < b.span and room.floor_below(x + b.dir * 0.2, b.pos.y) == b.pos.y:
+		if absf(x - b.home.x) < b.span and level.floor_below(x + b.dir * 0.2, b.pos.y) == b.pos.y:
 			b.pos.x = x
 		else:
 			b.dir = -b.dir
@@ -185,7 +185,7 @@ func _take_off(b: Bird) -> void:
 		var f := Feather.new()
 		f.pos = b.pos + Vector2(rng.randf_range(-0.2, 0.2), -0.1)
 		f.phase = rng.randf() * TAU
-		f.ground = room.floor_below(f.pos.x, b.pos.y - 0.2)
+		f.ground = level.floor_below(f.pos.x, b.pos.y - 0.2)
 		feathers.append(f)
 	for o in birds:                                  # one bird up, and its neighbours follow
 		if o.mood != "fly" and o.wait < 0 and absf(o.pos.x - b.pos.x) < 2.4 and absf(o.pos.y - b.pos.y) < 1.0:

@@ -10,12 +10,15 @@ void vertex() {
 	at = VERTEX;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	if (UV.y > 1.5) {        // floors and platforms in front of the hero: they let feet and shadows be drawn over them
-		vec4 p = PROJECTION_MATRIX * VIEW_MATRIX * vec4(VERTEX.xy, tucked(VERTEX.z), 1.0);
+		vec4 p = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX.xy, tucked(VERTEX.z), 1.0);
 		POSITION.z = p.z / p.w * POSITION.w;
 	}
 }
 
 void fragment() {
+	if (elsewhere(SCREEN_UV)) {
+		discard;
+	}
 	bool fresh = is_new(SCREEN_UV);
 	vec3 c = tone(int(k.x + 0.5), fresh);
 	// a trace of brushwork, so large walls are painted and not printed

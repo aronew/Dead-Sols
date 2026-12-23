@@ -12,13 +12,15 @@ uniform float wet = 1.0;
 uniform vec4 steps[8];                      // rings where something stepped or fell: x, depth, height, age in seconds
 varying flat vec2 k;
 varying vec3 at;
+varying flat vec3 eye;                      // the camera, seen from this place
 
 void vertex() {
 	k = UV;
 	at = VERTEX;
+	eye = CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	if (UV.y > 1.5) {
-		vec4 p = PROJECTION_MATRIX * VIEW_MATRIX * vec4(VERTEX.xy, -0.02, 1.0);
+		vec4 p = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX.xy, -0.02, 1.0);
 		POSITION.z = p.z / p.w * POSITION.w;
 	}
 }
@@ -35,9 +37,11 @@ vec4 behind(vec2 q, bool fresh) {
 }
 
 void fragment() {
+	if (elsewhere(SCREEN_UV)) {
+		discard;
+	}
 	bool fresh = is_new(SCREEN_UV);
 	vec3 base = tone(int(k.x + 0.5), fresh);
-	vec3 eye = CAMERA_POSITION_WORLD;
 	float gone = eye.z - at.z;
 	float reach = (at.z - back) / gone;                          // how far the mirrored ray still has to go to the wall
 	// strokes: thin near the wall, thick near the viewer

@@ -5,7 +5,7 @@ extends Node2D
 const TICKS := 64
 const REACH := 34.0                 ## cells; past every corner of the picture
 
-var place: Place
+var scenery: Scenery
 var index := 0
 var before := 0
 var t := TICKS
@@ -15,18 +15,18 @@ var scale_ := 83.0                  ## pixels per cell on screen
 
 
 func jump_to(i: int) -> void:
-	index = i % place.hours.size()
+	index = i % scenery.hours.size()
 	before = index
 	t = TICKS
-	place.show_hours(before, index)
+	scenery.show_hours(before, index)
 
 
 func turn_to(i: int, from: Vector2) -> void:
 	before = index
-	index = i % place.hours.size()
+	index = i % scenery.hours.size()
 	centre = from
 	t = 0
-	place.show_hours(before, index)
+	scenery.show_hours(before, index)
 
 
 func tick() -> void:
@@ -45,25 +45,25 @@ func blend() -> float:
 
 
 func title() -> String:
-	return place.hours[index].name
+	return scenery.hours[index].name
 
 
 ## What the station clock says.
 func time() -> float:
-	return float(place.hours[index].get("time", 5.17))
+	return float(scenery.hours[index].get("time", 5.17))
 
 
 ## The light the characters stand in.
 func tint() -> Color:
-	return Color(place.hours[before].get("tint", "#ffffff") as String).lerp(Color(place.hours[index].get("tint", "#ffffff") as String), blend())
+	return Color(scenery.hours[before].get("tint", "#ffffff") as String).lerp(Color(scenery.hours[index].get("tint", "#ffffff") as String), blend())
 
 
 func advance(corner: Vector2, px: float) -> void:
 	eye = corner
 	scale_ = px
 	if t < TICKS:
-		centre = place.clock_middle()       # it keeps growing out of the clock while the camera moves
-	place.spread(centre - eye, radius())
+		centre = scenery.clock_middle()       # it keeps growing out of the clock while the camera moves
+	scenery.spread(centre - eye, radius())
 	visible = t < TICKS
 	if visible:
 		queue_redraw()

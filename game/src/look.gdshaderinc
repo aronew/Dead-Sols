@@ -16,6 +16,11 @@ uniform vec3 stark_ink : source_color = vec3(0.0);
 uniform vec3 stark_solid : source_color = vec3(0.0);        // what is almost black anyway: spotted in, like on a manga page
 uniform vec3 stark_sky : source_color = vec3(1.0);
 uniform float hush = 0.0;                   // 1: the place falls back into the dark, and only the characters stay lit
+uniform vec2 part = vec2(-9.0, 9.0);        // a room is drawn from here to here, 0 left to 1 right in the picture. Its neighbour takes over there
+
+bool elsewhere(vec2 uv) {
+	return uv.x < part.x || uv.x > part.y;
+}
 
 vec3 quiet(vec3 c) {
 	return mix(c, c * vec3(0.12, 0.17, 0.20), hush);

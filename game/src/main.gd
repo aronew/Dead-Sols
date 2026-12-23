@@ -1,15 +1,17 @@
 extends Node2D
-## Runs the game: the clock (hit stop, slow motion), the camera, who hits whom, and the hour that repeats.
-## The scenery is a real place (Place). Everybody in it is drawn flat on one sheet that stands where the hero runs (stage).
+## Runs the game: time (hit stop, slow motion), the camera, who hits whom, and the run from room to room.
+## The rooms are real places (Scenery). Everybody in them is drawn flat on one sheet that stands where the hero runs (stage).
 
 const HIGH := 13.0                    ## the picture always shows this many cells from top to bottom
 const WIDEST := 2560.0 / 1080.0       ## a wide window shows more of the room, up to here
 const FEET := 0.76                    ## the floor sits this far down the picture
 const C := Art.CELL
+const AWAKE := 30.0                   ## enemies of other rooms do nothing while the hero is further away than this
 
 var rng := RandomNumberGenerator.new()
-var place := Place.new()
-var room := Room.new()
+var scenery := Scenery.new()
+var level := Level.new()
+var run := Run.new()
 var stage := SubViewport.new()
 var world := Node2D.new()
 var actors := Node2D.new()
@@ -53,7 +55,8 @@ var clear_time := 0
 var fought := false                   ## there was somebody here to beat
 var ticks := 0
 var calm := true                      ## nobody notices the hero until the player makes a first move
-var clock_at := Vector2.ZERO          ## the desk where the station clock is turned
+var here := 0                         ## the room the hero is in
+var due: Array = []                   ## enemies of the rooms ahead that still have to be made, one at a time: [room, plan]
 var clock_face := Vector2.ZERO
 var clock_near := false
 var clock_time := 0.0                 ## in hours
@@ -67,6 +70,7 @@ var trace := false                    ## print what happens, for checking balanc
 var turn_at := -1                     ## for captures: turn the clock at this tick
 var start_at := Vector2.ZERO          ## for captures: begin somewhere else
 var only: PackedStringArray = []      ## for captures: only these kinds of enemies
+var seed_ := 0                        ## for captures: always the same run
 
 
 func _ready() -> void:
@@ -74,9 +78,11 @@ func _ready() -> void:
 	rng.seed = 12
 	fx.rng.seed = 5
 	smooth = Smooth.new(get_viewport())
-	add_child(place)
-	room.open("station_01", place)
-	place.open("res://art/%s/" % room.data.place)
+	add_child(scenery)
+	scenery.level = level
+	_read_args()
+	for n in run.places():
+		scenery.prepare(n)
 	stage.transparent_bg = true
 	stage.disable_3d = true
 	stage.size_2d_override_stretch = true
@@ -84,85 +90,89 @@ func _ready() -> void:
 	stage.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(stage)
 	stage.add_child(world)
-	place.sheet.set_shader_parameter("stage", stage.get_texture())
-	place.wet.set_shader_parameter("stage", stage.get_texture())
+	scenery.show_film(stage.get_texture())
 	for n: Node2D in [shade, fx.trail, birds, actors, fx]:
 		world.add_child(n)
 	shade.draw.connect(_draw_shadows)
 	shade.material = Pen.FLAT
-	fx.room = room
-	birds.room = room
-	fx.place = place
-	hours.place = place
+	fx.level = level
+	birds.level = level
+	fx.scenery = scenery
+	hours.scenery = scenery
 	add_child(hours)
 	var top := CanvasLayer.new()
 	top.add_child(hud)
 	add_child(top)
 	hud.game = self
 	hero.game = self
-	hero.room = room
+	hero.level = level
 	hero.pad = pad
 	actors.add_child(hero)
-	clock_at = Vector2(room.data.dial[0], room.data.dial[1])
-	clock_face = place.clock_middle()
 	_fit()
 	get_window().size_changed.connect(_fit)
-	hours.jump_to(0)
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--bot"):
-			bot = Bot.new()
-			bot.game = self
-			bot.script_name = a.get_slice("=", 1) if "=" in a else "play"
-		if a.begins_with("--hour="):          # --hour=3   start at a later hour
-			hour = int(a.get_slice("=", 1))
-			hours.jump_to(hour - 1)
-		if a == "--bare":                     # no words or bars, for cover art
-			hud.visible = false
-		if a == "--touch":                    # the web page adds this on phones; it brings its own buttons
-			Pad.holding = "touch"
-		if a == "--calm":                     # the web page adds this when the system asks for less motion
-			steady = true
-		if a == "--trace":
-			trace = true
-		if a.begins_with("--finish="):        # --finish=3    see what a weak machine would show, 0 to 3
-			smooth.settle(int(a.get_slice("=", 1)))
-		if a.begins_with("--turn="):
-			turn_at = int(a.get_slice("=", 1))
-		if a.begins_with("--at="):
-			start_at = Vector2(float(a.get_slice("=", 1).get_slice(",", 0)), float(a.get_slice(",", 1)))
-		if a.begins_with("--only="):          # --only=tech,drone   or --only=none
-			only = a.get_slice("=", 1).split(",")
-		if a.begins_with("--shots="):         # --shots=folder:90,150,240   saves those frames, then quits
-			var part := a.trim_prefix("--shots=").rsplit(":", true, 1)
-			shot_dir = part[0]
-			for n in part[1].split(","):
-				shots.append(int(n))
-		if a.begins_with("--film="):          # --film=folder:120-480   saves every frame in that span as JPG, then quits
-			var part := a.trim_prefix("--film=").rsplit(":", true, 1)
-			film_dir = part[0]
-			film = Vector2i(int(part[1].get_slice("-", 0)), int(part[1].get_slice("-", 1)))
-			RenderingServer.render_loop_enabled = false
+	hours.jump_to(hour - 1)
 	smooth.done = film.x >= 0 or not shots.is_empty() or OS.has_feature("movie")
-	clock_time = hours.time()
-	clock_goal = clock_time
 	start()
 	Sfx.music()
+
+
+func _read_args() -> void:
+	randomize()
+	for a in OS.get_cmdline_user_args():
+		var what := a.get_slice("=", 1) if "=" in a else ""
+		match a.get_slice("=", 0):
+			"--bot":
+				bot = Bot.new()
+				bot.game = self
+				bot.script_name = what if what else "play"
+				seed_ = 1
+			"--hour": hour = int(what)                      # --hour=3   start at a later hour
+			"--rooms": run.fixed = what.split(",")          # --rooms=station,yard   only these rooms, in this order
+			"--seed": seed_ = int(what)                     # --seed=7   always the same run
+			"--bare": hud.visible = false                   # no words or bars, for cover art
+			"--touch": Pad.holding = "touch"                # the web page adds this on phones; it brings its own buttons
+			"--calm": steady = true                         # the web page adds this when the system asks for less motion
+			"--trace": trace = true
+			"--finish": smooth.settle(int(what))            # --finish=3    see what a weak machine would show, 0 to 3
+			"--turn": turn_at = int(what)
+			"--at": start_at = Vector2(float(what.get_slice(",", 0)), float(what.get_slice(",", 1)))
+			"--only": only = what.split(",")                # --only=tech,drone   or --only=none
+			"--shots":                                      # --shots=folder:90,150,240   saves those frames, then quits
+				var part := what.rsplit(":", true, 1)
+				shot_dir = part[0]
+				for n in part[1].split(","):
+					shots.append(int(n))
+			"--film":                                       # --film=folder:120-480   saves every frame in that span as JPG, then quits
+				var part := what.rsplit(":", true, 1)
+				film_dir = part[0]
+				film = Vector2i(int(part[1].get_slice("-", 0)), int(part[1].get_slice("-", 1)))
+				RenderingServer.render_loop_enabled = false
 
 
 func start() -> void:
 	for m in mobs:
 		m.queue_free()
 	mobs.clear()
+	due.clear()
 	fought = false
 	for s in shots_in_air:
 		s.queue_free()
 	shots_in_air.clear()
 	cuts.clear()
 	fx.clear()
-	hero.spawn(Vector2(room.data.spawn[0], room.data.spawn[1]) if start_at == Vector2.ZERO else start_at)
 	birds.birds.clear()
-	birds.settle()
-	populate()
+	level.clear()
+	run.begin(seed_ if seed_ else randi())
+	while level.rooms.size() < 3 and _add_room():
+		pass
+	while not due.is_empty():
+		_next_due()
+	var spot: Array = level.rooms[0].data.spawn
+	hero.spawn(Vector2(spot[0], spot[1]) if start_at == Vector2.ZERO else start_at)
+	here = level.room_at(hero.pos.x)
+	clear_time = 0
+	clock_time = hours.time()
+	clock_goal = clock_time
 	calm = start_at == Vector2.ZERO
 	ground_y = hero.pos.y
 	lead = 0.0
@@ -177,23 +187,36 @@ func start() -> void:
 	hud.open_iris()
 
 
-## later: they stay unseen until the new light reaches them.
-func populate(later := false) -> void:
-	for e: Dictionary in room.data.enemies:
-		if hour < int(e.get("from", 1)) or (only.size() > 0 and not only.has(e.kind)):
-			continue
-		var m := make(e.kind, Vector2(e.x + 0.5, e.y))
-		if m == null:
-			continue
-		var k := 1.0 + 0.12 * (hour - 1)
-		m.power = 1.0 + 0.18 * (hour - 1)
-		m.hp *= k
-		m.hp_max *= k
-		m.hp_shown = m.hp
-		m.dir = float(e.get("dir", -1))
-		m.waiting = later
-		m.visible = not later
-	clear_time = 0
+## Builds the next room of the run behind the last one. Returns whether there was one.
+func _add_room() -> bool:
+	var r := run.next()
+	if r == null:
+		return false
+	level.add(r)
+	var i := level.rooms.size() - 1
+	birds.settle(r)
+	for e: Dictionary in run.foes(r, i, hour):
+		due.append([i, e])
+	return true
+
+
+## Makes one enemy that is waiting to be made. later: it stays unseen until the new light reaches it.
+func _next_due(later := false) -> void:
+	var one: Array = due.pop_front()
+	var e: Dictionary = one[1]
+	if only.size() > 0 and not only.has(e.kind):
+		return
+	var m := make(e.kind, level.rooms[one[0]].out(float(e.x) + 0.5, e.y))
+	if m == null:
+		return
+	m.room = one[0]
+	m.power = 1.0 + 0.18 * e.tier
+	m.hp *= 1.0 + 0.12 * e.tier
+	m.hp_max = m.hp
+	m.hp_shown = m.hp
+	m.dir = float(e.get("dir", -1))
+	m.waiting = later
+	m.visible = not later
 
 
 func make(kind: String, at: Vector2) -> Mob:
@@ -201,7 +224,8 @@ func make(kind: String, at: Vector2) -> Mob:
 	if Art.sets.has(kind):
 		m = (load("res://src/%s.gd" % kind) as GDScript).new()
 		m.game = self
-		m.room = room
+		m.level = level
+		m.room = here
 		m.hero = hero
 		m.pos = at
 		m.last = at
@@ -302,7 +326,7 @@ func _physics_process(_d: float) -> void:
 		if ending == 34:
 			hud.close_iris()
 		if ending == 0:
-			start()
+			restart()
 	if frozen > 0:
 		frozen -= 1
 		fx.tick()
@@ -328,12 +352,16 @@ func _world_tick() -> void:
 	for m in mobs:
 		m.last = m.pos
 	hero.tick()
-	if calm and (pad.attack or absf(hero.pos.x - float(room.data.spawn[0])) > 1.5):
+	if calm and (pad.attack or absf(hero.pos.x - float(level.rooms[0].data.spawn[0])) > 1.5):
 		calm = false
+	if level.room_at(hero.pos.x) != here:
+		_enter(level.room_at(hero.pos.x))
+	if not due.is_empty() and ticks % 4 == 0:
+		_next_due()
 	for m in mobs:
 		if m.waiting:
 			_reveal(m)
-		elif not m.dead:
+		elif not m.dead and awake(m):
 			m.tick()
 	for s in shots_in_air.duplicate():
 		s.tick()
@@ -349,12 +377,13 @@ func _world_tick() -> void:
 	var goal := _cam_goal()
 	cam.x += (goal.x - cam.x) * 0.085
 	cam.y += (goal.y - cam.y) * 0.075
-	if mobs.is_empty():
+	var desk := clock_desk()
+	if left_in(here) == 0:
 		clear_time += 1
-		if clear_time % 60 == 1:
+		if clear_time % 60 == 1 and desk != Vector2.INF:
 			Sfx.play("tick", -9.0 if clear_time % 120 == 1 else -11.0, 1.0 if clear_time % 120 == 1 else 0.86)
-	Sfx.rain(place.mixed("rain", 0.0, hours.blend()))
-	clock_near = clear_time > 70 and absf(hero.pos.x - clock_at.x) < 2.6 and absf(hero.pos.y - clock_at.y) < 1.0
+	Sfx.rain(scenery.mixed("rain", 0.0, hours.blend()))
+	clock_near = clear_time > 70 and absf(hero.pos.x - desk.x) < 2.6 and absf(hero.pos.y - desk.y) < 1.0
 	clock_time = lerpf(clock_time, clock_goal, 0.055)
 	if (clock_near and pad.use and ending == 0) or ticks == turn_at:
 		turn_clock()
@@ -362,9 +391,37 @@ func _world_tick() -> void:
 		ground_y = hero.pos.y
 
 
+## The hero comes into another room. Two more are always ready ahead.
+func _enter(i: int) -> void:
+	here = i
+	clear_time = 0
+	fought = left_in(i) > 0
+	note("enters room %d, %s" % [i, level.rooms[i].name])
+	while level.rooms.size() < i + 3 and _add_room():
+		pass
+
+
+func awake(m: Mob) -> bool:
+	return m.room == here or absf(m.pos.x - hero.pos.x) < AWAKE
+
+
+## How many of the enemies of a room are still alive.
+func left_in(i: int) -> int:
+	var n := 0
+	for m in mobs:
+		n += 1 if m.room == i and not m.dead else 0
+	return n
+
+
+## Where the station clock is turned, if there is one in this room.
+func clock_desk() -> Vector2:
+	var r := level.rooms[here]
+	return r.out(r.data.dial[0], r.data.dial[1]) if r.data.has("dial") else Vector2.INF
+
+
 func turn_clock() -> void:
 	note("turns the clock")
-	clock_face = place.clock_middle()
+	clock_face = scenery.clock_middle()
 	hour += 1
 	hero.hp = hero.hp_max
 	hero.rally = hero.hp
@@ -377,8 +434,11 @@ func turn_clock() -> void:
 	while clock_goal < clock_time + 1.0:
 		clock_goal += 12.0
 	hud.show_hour()
-	populate(true)
-	birds.settle(hero.pos)
+	clear_time = 0
+	for e: Dictionary in run.foes(level.rooms[here], here, hour):
+		due.push_front([here, e])
+		_next_due(true)
+	birds.settle(level.rooms[here], hero.pos)
 
 
 func _reveal(m: Mob) -> void:
@@ -435,13 +495,14 @@ func _fit_stage() -> void:
 
 func _cam_goal() -> Vector2:
 	lead = lerpf(lead, hero.dir * 1.9 + clampf((hero.pos.x - hero.last.x) * 9.0, -1.7, 1.7), 0.045)
+	var ends := level.limits(hero.pos.x)
 	var y := ground_y
 	if hero.pos.y > ground_y:
 		y = hero.pos.y
 	elif hero.pos.y < ground_y - 4.2:
 		y = hero.pos.y + 4.2
-	return Vector2(clampf(hero.pos.x + lead - view.x * 0.5, 0.0, room.w - view.x),
-		clampf(y - FEET * HIGH, -3.0, float(room.data.get("cam_bottom", room.h)) - HIGH))
+	return Vector2(clampf(hero.pos.x + lead - view.x * 0.5, 0.0, level.w - view.x),
+		clampf(y - FEET * HIGH, ends.x, ends.y - HIGH))
 
 
 func _save_shots() -> void:
@@ -480,7 +541,8 @@ func _process(delta: float) -> void:
 	var alpha := 1.0 if frozen > 0 else clampf(acc + part * rate, 0.0, 1.0)
 	hero.place(alpha)
 	for m in mobs:
-		m.place(alpha)
+		if awake(m):
+			m.place(alpha)
 	for s in shots_in_air:
 		s.place(alpha)
 	var k := lerpf(zoom_last, zoom, part)
@@ -489,10 +551,10 @@ func _process(delta: float) -> void:
 	at = focus - (focus - at) / k                     # the focus of a punch stays where it is on screen
 	world.scale = Vector2.ONE * k
 	world.position = -at * C * k
-	place.set_clock(clock_time, 1.0 if mobs.is_empty() else 0.0)
-	place.look(at, seen, delta * (0.0 if frozen > 0 else rate), hours.blend())
-	place.stark(0 if stark <= 0 else (2 if stark > stark_dark else 1))
-	place.hush(hush)
+	scenery.set_clock(clock_time, 1.0 if left_in(here) == 0 else 0.0)
+	scenery.look(at, seen, delta * (0.0 if frozen > 0 else rate), hours.blend())
+	scenery.stark(0 if stark <= 0 else (2 if stark > stark_dark else 1))
+	scenery.hush(hush)
 	hours.advance(at, 1080.0 / seen.y)
 	actors.modulate = hours.tint()
 	birds.modulate = actors.modulate
@@ -501,7 +563,7 @@ func _process(delta: float) -> void:
 	fx.queue_redraw()
 
 
-## Where a point of the room is on the screen, in the pixels the HUD is drawn in.
+## Where a point of the level is on the screen, in the pixels the HUD is drawn in.
 func on_screen(p: Vector2) -> Vector2:
 	return (p * C * world.scale + world.position) * (1080.0 / (HIGH * C))
 
@@ -509,15 +571,15 @@ func on_screen(p: Vector2) -> Vector2:
 func _draw_shadows() -> void:
 	_shadow(hero.position, hero.pos, 0.60)
 	for m in mobs:
-		if not m.waiting:
+		if not m.waiting and awake(m):
 			_shadow(m.position, m.pos, m.shadow)
 
 
 ## A flat dark ellipse right under the feet; it shrinks as the body rises.
 func _shadow(at: Vector2, p: Vector2, wide: float) -> void:
-	var f := room.floor_below(p.x, p.y - 0.05)
+	var f := level.floor_below(p.x, p.y - 0.05)
 	var k := clampf(1.0 - (f - p.y) / 6.0, 0.0, 1.0)
-	if k <= 0.0 or f >= room.h:
+	if k <= 0.0:
 		return
 	shade.draw_set_transform(Vector2(at.x, f * C + 1.0), 0.0, Vector2(1.0, 0.13))
 	shade.draw_circle(Vector2.ZERO, wide * (0.5 + 0.5 * k) * C, Color(0.055, 0.105, 0.095, 0.62 * k), true, -1.0, true)
@@ -571,7 +633,7 @@ func _open_cuts() -> void:
 
 
 func raining() -> bool:
-	return place.mixed("rain", 0.0, hours.blend()) > 0.3
+	return scenery.mixed("rain", 0.0, hours.blend()) > 0.3
 
 
 ## Is there anybody near who means trouble?
@@ -621,13 +683,13 @@ func stagger_pack(who: Mob, wait: int) -> void:
 
 func note(what: String) -> void:
 	if trace:
-		print("%5d  %5.1fs  hour %d  life %3d  x %4.1f  left %d  %s" % [ticks, ticks / 60.0, hour, int(hero.hp), hero.pos.x, mobs.filter(func(q: Mob) -> bool: return not q.dead).size(), what])
+		print("%5d  %5.1fs  hour %d  life %3d  x %4.1f  left %d  %s" % [ticks, ticks / 60.0, hour, int(hero.hp), hero.pos.x, left_in(here), what])
 
 
 func mob_died(m: Mob) -> void:
 	note("%s dies" % m.kind)
 	hero.won(true, 0.0)
-	var last := mobs.filter(func(q: Mob) -> bool: return not q.dead).is_empty()
+	var last := m.room == here and left_in(here) == 0
 	freeze(13 if last else 7)
 	kick(Vector2(0, 0.10))
 	punch(0.10 if last else 0.045, m.middle())
@@ -648,6 +710,4 @@ func hero_died() -> void:
 func restart() -> void:
 	hour = 1
 	hours.jump_to(0)
-	clock_time = hours.time()
-	clock_goal = clock_time
 	start()

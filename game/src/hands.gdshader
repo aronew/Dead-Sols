@@ -18,6 +18,9 @@ float hand(vec2 p, float turn, float from, float to, float w0, float w1) {
 }
 
 void fragment() {
+	if (elsewhere(SCREEN_UV)) {
+		discard;
+	}
 	bool fresh = is_new(SCREEN_UV);
 	vec2 p = vec2(UV.x - 0.5, 0.5 - UV.y) * 2.0;
 	float d = min(hand(p, hour, -0.16, 0.52, 0.055, 0.040), hand(p, minute, -0.20, 0.80, 0.036, 0.022));

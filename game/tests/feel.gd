@@ -93,6 +93,7 @@ func _asleep(m: Mob) -> void:
 
 func _ready() -> void:
 	main = (load("res://main.tscn") as PackedScene).instantiate()
+	main.run.fixed = ["station"]
 	add_child(main)
 	await get_tree().process_frame
 	main.set_physics_process(false)

@@ -8,7 +8,7 @@ const BUMP_Y := 0.969536        # 0.94 per step
 const DRAG := 0.948683          # 0.9 per step
 const GRAVITY := 0.016678       # settles at 19.5 cells per second
 
-var room: Room
+var level: Level
 var pos := Vector2.ZERO
 var last := Vector2.ZERO        ## position at the previous tick, for smooth drawing between ticks
 var vel := Vector2.ZERO
@@ -38,7 +38,7 @@ func step_x(d: float) -> void:
 		var cx := int(floorf(edge))
 		var hit := false
 		for cy in range(int(floorf(pos.y - tall + 0.02)), int(floorf(pos.y - 0.02)) + 1):
-			if room.solid(cx, cy):
+			if level.solid(cx, cy):
 				hit = true
 				break
 		if hit:
@@ -60,7 +60,7 @@ func step_y(d: float) -> void:
 		var to := pos.y + d + (0.02 if was else 0.0)
 		for cy in range(int(ceilf(from - 0.001)), int(floorf(to)) + 1):
 			for cx in range(x0, x1 + 1):
-				if room.solid(cx, cy) or (room.one_way(cx, cy) and float(cy) > drop_y):
+				if level.solid(cx, cy) or (level.one_way(cx, cy) and float(cy) > drop_y):
 					pos.y = float(cy)
 					grounded = true
 					vel.y = 0.0
@@ -76,7 +76,7 @@ func step_y(d: float) -> void:
 		var top := pos.y - tall
 		var cy := int(floorf(top + d))
 		for cx in range(x0, x1 + 1):
-			if room.solid(cx, cy):
+			if level.solid(cx, cy):
 				# a clipped corner slides you round it instead of stopping the jump
 				for off: float in [0.1, 0.2, 0.3, 0.4]:
 					for s: float in [1.0, -1.0]:
@@ -97,7 +97,7 @@ func step_y(d: float) -> void:
 func _free(x: float, top: float) -> bool:
 	for cx in range(int(floorf(x - half + 0.01)), int(floorf(x + half - 0.01)) + 1):
 		for cy in range(int(floorf(top)), int(floorf(top + tall - 0.03)) + 1):
-			if room.solid(cx, cy):
+			if level.solid(cx, cy):
 				return false
 	return true
 

@@ -63,7 +63,7 @@ func follow() -> void:
 		if reaches(KICK):
 			_kick()
 			return
-		if gap > 2.6 and gap < FAR - 0.4 and absf(_heart().y - _hand().y) < 2.2 and room.sees(middle(), _heart()):
+		if gap > 2.6 and gap < FAR - 0.4 and absf(_heart().y - _hand().y) < 2.2 and level.sees(middle(), _heart()):
 			aim = _aim()
 			wind("windup", "windup", Rect2(), 46)
 			return
@@ -138,7 +138,7 @@ func _room_behind(n: int) -> bool:
 	for k in range(1, n + 1):
 		var x := int(floorf(pos.x - dir * (half + k)))
 		var y := int(floorf(pos.y + 0.5))
-		if room.solid(x, int(floorf(pos.y - 0.5))) or not (room.solid(x, y) or room.one_way(x, y)):
+		if level.solid(x, int(floorf(pos.y - 0.5))) or not (level.solid(x, y) or level.one_way(x, y)):
 			return false
 	return true
 

@@ -11,6 +11,7 @@ uniform float stroke = 1.5;                 // length of a stroke
 uniform float bold = 1.2;                   // width in pixels of a 1080p picture
 uniform vec4 roofs[8];                      // from x, to x, height, 1 if it is there
 uniform vec2 roofs_deep[8];                 // from, to
+uniform vec2 roofs_part[8];                 // the strip of the picture that belongs to its room
 const float LEAN = 0.085;
 
 void vertex() {
@@ -40,7 +41,7 @@ void fragment() {
 		a = max(a, on * (0.65 + 0.35 * hash(vec2(drop, col + id))));
 	}
 	for (int i = 0; i < 8; i++) {
-		if (roofs[i].w > 0.5 && at.y < roofs[i].z && deep > roofs_deep[i].x && deep < roofs_deep[i].y) {
+		if (roofs[i].w > 0.5 && SCREEN_UV.x > roofs_part[i].x && SCREEN_UV.x < roofs_part[i].y && at.y < roofs[i].z && deep > roofs_deep[i].x && deep < roofs_deep[i].y) {
 			float x = at.x + (roofs[i].z - at.y) * LEAN;       // where this stroke came past the roof
 			if (x > roofs[i].x && x < roofs[i].y) {
 				a = 0.0;
