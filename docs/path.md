@@ -10,6 +10,7 @@ Films like Akira look the way they do because every frame is a decision: one lin
 |---|---|---|
 | Places | Blender: plain models with flat colours | The game draws them live as inked 3D: exact shadows, one thin line, every time of the day |
 | Hero and enemies | Blender: a rough figure on a skeleton, posed for every drawing | Each pose is drawn over once, cleaned up by a script, and played as a 2D drawing |
+| Her weapons | One clean picture of each, traced from the approved drawing | A script lays it into every drawing of her, turned the way the pose holds it |
 | Swings, hits, dust, blood, oil, rain | Drawn by code in Godot, in the same flat style | |
 | The pieces a body bursts into | Cut out of the finished drawings, each with a painted cut face | They fly, roll down stairs, and lie where they stop |
 | Open water | The game looks at the world a second time, from below the water | The picture is torn into strokes, the way a background painter paints a reflection |
@@ -39,13 +40,25 @@ A new enemy is the same, plus one model sheet and a small file of behaviour in `
 
 It also needs its pieces. `art/chunks/<name>.json` says which drawing each piece is cut out of and where it was severed, `python3 art/ink/chunks.py <name> --look pieces.png` cuts them, paints the cut faces and shows them all on one sheet. Flesh bleeds, metal loses oil.
 
+## A new weapon
+
+Her body is drawn without the weapon: she closes her fists on a short plain rod. The weapon comes in afterwards, always from the same picture. So it is exactly the same in every drawing, and it can be changed, turned or made longer without drawing her again.
+
+1. **Design it.** Show her with it, and what the hits look like, before anything is animated. The eight we have began in [docs/concepts/weapons](concepts/weapons/README.md).
+2. **Make its picture.** Add an entry to `art/weapons/plates.json`, then `python3 art/weapons/plates.py whip`. Plain long shapes are redrawn exactly in `traced.py` and `guns.py`; everything else is cut out of the approved drawing.
+3. **Pose it.** `art/blender/hero_whip.py` puts it into her hands, `art/blender/clips_hero_whip.py` holds the moves. Whatever isn't in there she does like with the katana. Render with `REBUILD=1 bash art/render.sh hero_whip`.
+4. **Make it fight.** One file in `game/src/arms`: when each hit lands, how far it reaches, how far it carries her, what flies. Everything special goes in there too. Add its name to `SWORDS` or `GUNS` in `arm.gd`. `godot --path game -- --bot=arms --sword=whip` plays every move, with the rough figure at first. **Get it right now.**
+5. **Draw her.** The same as steps 2 to 4 of a new move, with `art/redraw/hero_whip.json`. A weapon took four to six sheets, 13 to 20 credits.
+6. **Lay the weapon in.** `python3 art/weapons/arm.py hero_whip`, then `python3 art/ink/pack.py hero_whip`. `python3 art/weapons/loose.py` makes its picture for the card and for her back.
+7. **Test it.** Add what it should do to `game/tests/arms.gd`.
+
 ## Build order
 
 Each step ends with something you can play. Do not start the next one until the "done when" is true.
 
 1. **One place that feels right.** Done when you play it for fun and do not want to change the movement.
 2. **An area.** *This is where we are.* Ten to twenty rooms built by hand, joined into a new level every run. The joining works, with seven rooms so far. Done when three runs in a row feel different.
-3. **More to fight with.** Three or four weapons, each with its own rhythm. Eight are [drawn to choose from](concepts/weapons/README.md). Done when you have a favourite.
+3. **More to fight with.** Six swords and three guns, each with its own rhythm. They are all in the game, on the keys 1 to 9. Done when you have a favourite.
 4. **A boss.** One big fight, with more drawings than anything else in the game. Done when you lose and go straight back in.
 5. **The run.** Choices between rooms, things you keep after death, a reason to go again.
 6. **The next area**, with its own colours, its own rooms and its own enemies. Only now, when the tools have been proven on the first.

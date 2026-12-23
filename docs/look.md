@@ -10,12 +10,13 @@ A frame from an anime film: one thin line, flat colour, hard shadows, and nothin
 6. **Distance is paler colour.** Far things lean towards the sky. They are never blurred. There is always some air behind the hero, so she never drowns in a busy wall.
 7. **Drawings are held.** The game runs at 60 steps a second, but every drawing stays up for two to eight of them. Wind-ups are held long, blows snap.
 8. **Effects are drawn too.** Swings are crescents, hits are stars, water flies off the blade as drops. All flat, all with an ink edge.
-9. **Colours say who.** Cream and teal belong to the hero's blade. Gold is the big cut. A red glint means a blow is coming.
+9. **Colours say who.** Cream and teal belong to the hero's blade and to the beam of her laser. Gold is the big cut. Her other guns flash cream and orange. A red glint means a blow is coming.
 10. **The biggest blow is staged like a film cut.** The place falls dark, one negative frame, a few frames of pure ink, then colour again. It is short and rare, and N switches it off.
 11. **The screen stays free.** Life is five cream circles. Words appear only while they are needed.
 12. **What can be stood on has a pale rim.** One thin, light edge along the front, on concrete, wood, steel and tiles alike. Nothing else in front has one, so a glance is enough.
 13. **Water mirrors in strokes.** Never a smooth mirror: horizontal strokes that swing a little, and at night long broken columns of light.
 14. **Blood is a shape too.** Flat red with one dark tone, no gloss except a few light flecks while it is wet. Machines lose black oil. Rain washes both away.
+15. **A weapon is one picture.** Every drawing of her gets the same one, turned but never redrawn, with the line of rule 1 around it. Each has a shape of its own that can be told from far away.
 
 ## Sizes
 

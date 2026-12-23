@@ -6,12 +6,12 @@ A 2D action roguevania that should play like Dead Cells and look like a crisp an
 
 You start in a rainy station and run on through the city: a tall yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge past a waterfall, a street of stairs up a hillside, a canal that mirrors the whole city. Every room is built by hand. Which rooms come, in which order, which way round and who waits in them is new in every run. There are no ladders and no loading screens between rooms.
 
-One hero, six kinds of enemy, and they slowly get stronger. The day goes by while you play: the sun comes up behind the city, clouds draw together, it rains, the sun goes down and one window after another lights up. A whole day takes about ten minutes.
+One hero, six swords, three guns, six kinds of enemy, and they slowly get stronger. The day goes by while you play: the sun comes up behind the city, clouds draw together, it rains, the sun goes down and one window after another lights up. A whole day takes about ten minutes.
 
 - **[docs/path.md](docs/path.md)**: how the game gets made, and in what order
 - **[docs/rooms.md](docs/rooms.md)**: how rooms become a level, and how to add one
 - **[docs/look.md](docs/look.md)**: the rules that keep the art looking like one hand drew it
-- **[docs/concepts/weapons](docs/concepts/weapons/README.md)**: eight new weapons on paper, to choose from
+- **[docs/concepts/weapons](docs/concepts/weapons/README.md)**: the drawings her weapons began as
 
 ## Play
 
@@ -27,17 +27,40 @@ Install [Godot 4.7](https://godotengine.org), open `game/project.godot` and pres
 | Long leap | Roll, then jump | B, then A |
 | Cut straight through | Roll at the last moment, then strike | B, then X |
 | Slam, in the air | S + J | Down + X |
+| Shoot, or hold it | L, V or E | Y |
+| Another sword | 1 to 6 | Left trigger |
+| Another gun | 7 to 9 | Press the right stick |
 | Drink | F or Q | LB |
 | Restart | R | Back |
 | Sound, flash frames | M, N | |
 
 Roll at the last moment and time slows down. Strike while the enemy is marked, and the hero cuts straight through it.
 
+On a phone there are buttons on the screen, and a tap on one of the two weapon cards takes the next sword or gun.
+
+## Weapons
+
+She carries one sword and one gun. The one she isn't using hangs on her back. All of them can be taken at any time for now; finding them comes later.
+
+| | Weapon | How she fights with it |
+|---|---|---|
+| 1 | Katana | The first one. Quick, four cuts, no weakness |
+| 2 | Giant sword | Slow and long. Goes through shields, and a swing she has started can't be knocked out of her |
+| 3 | Twin blades | The fastest, and very short. Small cuts that keep bleeding; the last one slides her through the enemy |
+| 4 | Long katana | The first cut out of the sheath hits hardest. Every cut leaves a line, and all of them open when the blade clicks back in |
+| 5 | Whip sword | Hits far and on all sides, hooks light enemies and reels them in |
+| 6 | Motor sword | Hold the button and it keeps sawing, even through a shield |
+| 7 | Laser cannon | Hold to charge, let go to fire. One beam through everybody, up to five lamps strong |
+| 8 | Red SMG | A tap is three shots, holding it empties the magazine. She fires while running, sliding, jumping and turning over |
+| 9 | Double-barrel | Two shots up close that throw enemies back. In the air, the first one lifts her |
+
 ## Change something
 
 | To change | Do this |
 |---|---|
-| How the hero moves and hits | The numbers at the top of `game/src/hero.gd`, then run the feel test |
+| How the hero moves | The numbers at the top of `game/src/hero.gd`, then run the feel test |
+| How a weapon fights | Its own small file in `game/src/arms`, for example `whip.gd`, then run the weapon test |
+| How a weapon looks | Its entry in `art/weapons/plates.json`. See [docs/path.md](docs/path.md#a-new-weapon) |
 | Which rooms can come in a run | `ROOMS` at the top of `game/src/run.gd` |
 | Where enemies can stand in a room, and where the pigeons sit | `spots` and `birds` in its file in `game/rooms` |
 | How many enemies there are, and how fast they get stronger | `foes` in `game/src/run.gd` |
@@ -53,7 +76,7 @@ Roll at the last moment and time slows down. Strike while the enemy is marked, a
 The art tools need [Blender 5.3](https://www.blender.org) or newer, [Krita 5](https://krita.org) for painting, and Python 3 with these packages:
 
 ```bash
-python3 -m pip install numpy opencv-python OpenEXR shapely mapbox-earcut scipy soundfile
+python3 -m pip install numpy opencv-python OpenEXR shapely mapbox-earcut scipy soundfile pillow
 ```
 
 The `.sh` scripts need a Unix shell; on Windows, use Git Bash. They look for Blender in the usual places on Linux, Mac and Windows, but have only been run on Linux so far.
@@ -65,6 +88,12 @@ godot --headless --path game --fixed-fps 60 res://tests/feel.tscn
 ```
 
 The feel test measures speed, jumps, dodges, swings and every enemy's timing, and fails if a change drifts away from the tuning. If you change the feel on purpose, change the target in `game/tests/feel.gd` as well.
+
+```bash
+godot --headless --path game --fixed-fps 60 res://tests/arms.tscn
+```
+
+The same for her weapons: how soon each one hits, how much a whole round does, and everything only that weapon can do.
 
 ```bash
 godot --headless --path game --fixed-fps 60 res://tests/stairs.tscn
@@ -88,7 +117,7 @@ This plans 300 runs and checks each of them: no room twice in a row, every door 
 godot --path game -- --bot
 ```
 
-A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round.
+A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--sword=whip --gun=laser` gives her these weapons, `--bot=arms` goes through every move of the sword and `--bot=guns` of the gun. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round.
 
 ## Build for the browser
 
@@ -96,7 +125,7 @@ A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answ
 web/build.sh
 ```
 
-The result is `game/export/page`, a folder any web host can serve. Windows and Linux builds are set up in Godot under Project, Export; the Windows build has never been started.
+The result is `game/export/page`, a folder any web host can serve. The script turns the pictures into WebP, which carries the same pixels in half the size, so it needs Python with `pillow`. Windows and Linux builds are set up in Godot under Project, Export; the Windows build has never been started.
 
 ## Folders
 
@@ -108,6 +137,7 @@ The result is `game/export/page`, a folder any web host can serve. Windows and L
 | `art/ink/` | Cuts the shadows and finds the lines of a place; packs the drawings of a character |
 | `art/redraw/` | Lays rough poses out for drawing, and puts the finished drawings back on the animation |
 | `art/paintover/` | Every finished drawing, one picture per pose |
+| `art/weapons/` | One clean picture of every weapon, and the scripts that lay it into the drawings of her |
 | `art/chunks/` | Where each enemy is cut into pieces |
 | `art/krita/` | Opens those drawings in Krita and brings them back |
 | `tools/` | The script that makes every sound and the music, and the one that walks through every room |

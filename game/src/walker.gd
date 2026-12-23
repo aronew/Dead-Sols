@@ -65,7 +65,7 @@ func think() -> void:
 	speed = lerpf(speed, want, 0.18)
 	vel.x += speed * dir * (1.0 - FRICTION)
 	physics()
-	var shy: bool = game.calm and absf(hero.pos.x - pos.x) < 8.0 and signf(hero.pos.x - pos.x) == dir      # it leaves a player alone who is still reading
+	var shy: bool = game.calm and not meek and absf(hero.pos.x - pos.x) < 8.0 and signf(hero.pos.x - pos.x) == dir      # it leaves a player alone who is still reading
 	if state == "patrol" and turn == 0 and (wall != 0 or edge_ahead() or shy):
 		turn_round()
 	elif want != 0.0 and edge_ahead(signf(want)):

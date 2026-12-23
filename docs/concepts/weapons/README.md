@@ -1,6 +1,6 @@
-# New weapons, on paper
+# Her weapons, on paper
 
-Eight ideas for what she could fight with besides the katana. **These are drawings to choose from. Nothing here is animated or in the game.** Only the ones that get a yes become moves.
+Eight ideas for what she could fight with besides the katana. **All eight got a yes and are in the game**, on the keys 2 to 9. This is what they were made from. How a drawing became a weapon that can be played is written down in [docs/path.md](../../path.md#a-new-weapon).
 
 ![Five swords: giant sword, twin blades, long katana, whip sword, motor sword](swords.jpg)
 
@@ -17,7 +17,7 @@ Eight ideas for what she could fight with besides the katana. **These are drawin
 | Red SMG | Knee slide, somersault, shoot behind, reload | Very fast | Far | The only gun that fires during every move |
 | Double-barrel | Point blank, blast jump, open it, on with the sword | Two shots, then reload | Very short | Throws enemies back and gives her one extra jump |
 
-She would carry one sword and one gun at a time. The one she isn't using hangs on her back.
+She carries one sword and one gun at a time. The one she isn't using hangs on her back.
 
 ## What is here
 
@@ -33,8 +33,8 @@ In the files, the whip sword is called `segment`, the laser cannon `beam` and th
 - **To change the rhythm or what happens on the stage,** edit `PLAN` in `page/index.html`. It lists every step of every weapon with its drawing, its length and its hits.
 - **To change a drawing,** replace its picture in `page/hero/`. If the new one has another size, correct its numbers in the table `T` at the top of the script: width, height, the point on the floor under her (two numbers), 1 if there is a second picture without the swing, then middle and half width of her shadow.
 - **The whip sword has no moves sheet.** The image service refused that one, so its four poses are put together from earlier drawings of her, with the blade drawn by a script.
-- **Her proportions in the game stay as they are.** These drawings make her a little taller and slimmer.
+- **Her proportions in the game stayed as they were.** These drawings make her a little taller and slimmer.
 
-## What a yes costs
+## What a yes cost
 
-A sword needs up to 18 sheets, because she also stands, runs and jumps differently with it. That is about 60 credits on Higgsfield. A gun needs two to four sheets, about 10 credits. How a drawing becomes a move is written down in [docs/path.md](../../path.md#a-new-move).
+136.5 credits on Higgsfield for all eight: between 13 and 19.5 each, four to six sheets of drawings per weapon. That is far less than planned, because she was drawn without the weapon. A script lays it into every drawing, and moves that look the same with every weapon, like a roll, were drawn only once.

@@ -3,6 +3,12 @@ extends Arm
 ## Round: she rips it out of the ground, lets the weight turn her once around, leaps after it, and brings it down.
 
 const LEAP_UP := 0.262
+const LEAP_TIME := 28            ## ticks until she is down again
+const LEAP_FAST := 0.158
+const EDGE := 1.9                ## where the sword comes down, in front of her
+
+var after: Mob = null            ## whom she leaps after
+var up_for := 0                  ## ticks since she left the floor
 
 
 func _init() -> void:
@@ -37,15 +43,51 @@ func swinging(s: Dictionary) -> void:
 	if hero.swing != "atk3":
 		return
 	if hero.st == 5:
-		hero.vel = Vector2(hero.dir * 0.10, -LEAP_UP)
+		hero.vel = Vector2(0.0, -LEAP_UP)
 		hero.grounded = false
 		hero.coyote = 0
-	elif hero.st > 7 and (hero.vel.y > -0.045 or hero.grounded or hero.ceiling):      # at the top it is already on its way down
+		up_for = 0
+		after = _whom()
+	if hero.st >= 5:
+		_fly()
+	if hero.st > 7 and (hero.vel.y > -0.045 or hero.grounded or hero.ceiling):      # at the top it is already on its way down
 		hero.fall_with_it()
+
+
+## Her second blow throws light ones far away. She leaps after them; if there is only somebody right behind her, she comes down where she stands.
+func _whom() -> Mob:
+	var best: Mob = null
+	var least := 99.0
+	for m: Mob in game.mobs:
+		var gap := (m.pos.x - hero.pos.x) * hero.dir
+		if not m.alive() or gap < -1.6 or gap > LEAP_FAST * LEAP_TIME + EDGE + 1.0 or absf(m.pos.y - hero.pos.y) > 3.2:
+			continue
+		var last := gap if gap > 0.0 else 9.0 - gap
+		if last < least:
+			least = last
+			best = m
+	return best
+
+
+## So fast that the sword comes down on him, but never out over an edge.
+func _fly() -> void:
+	up_for += 1
+	var d := hero.dir
+	var left := float(maxi(LEAP_TIME - up_for, 5))
+	var far := left * (0.110 if hero.pad.x == d else 0.050 if hero.pad.x == 0.0 else 0.0)
+	if is_instance_valid(after) and after.alive():
+		far = clampf((after.pos.x - hero.pos.x) * d - EDGE, 0.0, LEAP_FAST * left)
+	while far > 0.0 and hero.level.floor_below(hero.pos.x + d * far, hero.pos.y - 0.5) > hero.pos.y + 6.0:
+		far -= 0.25
+	hero.vel.x = d * maxf(far, 0.0) / left
 
 
 ## She drags it: the far corner scrapes along the floor.
 func carried() -> void:
+	if hero.state == Hero.S.SLAM and up_for > 0:
+		_fly()
+	elif hero.state != Hero.S.ATTACK:
+		up_for = 0
 	if hero.grounded and hero.sprite.who == art and hero.sprite.clip.name in ["run", "run_start", "land", "run_stop"] and absf(hero.pos.x - hero.last.x) > 0.06:
 		Sfx.hold("drag", -15.0, 0.9 + absf(hero.pos.x - hero.last.x) * 1.4)
 		if game.ticks % 4 == 0:

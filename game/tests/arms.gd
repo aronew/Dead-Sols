@@ -22,6 +22,12 @@ func _ready() -> void:
 		check("%s: from there until it is all over" % who[0], r.long, who[2], 0.1, "s")
 		check("%s: what a round does" % who[0], r.did, who[3], 12.0, "damage")
 
+	print("\n-- every hit of a round lands, however far the ones before it have thrown him")
+	for n: String in SIX:
+		for kind: String in ["wire", "press"]:
+			var missed := _misses(n, kind)
+			truth("%s against %s%s" % [n, kind, "" if missed.is_empty() else ", but not " + ", ".join(missed)], missed.is_empty())
+
 	print("\n-- the giant sword: through every shield, and nothing knocks it out of her")
 	for n: String in ["katana", "giant"]:
 		_with(n)
@@ -42,6 +48,13 @@ func _ready() -> void:
 	var life := h.hp
 	h.hurt(10.0, -1.0, h.pos)
 	truth("hurt in the middle of a swing: it costs life, but the swing goes on", h.hp < life and h.state == Hero.S.ATTACK and h.swing == "atk1")
+	for far: float in [1.0, 2.4, 3.2]:
+		_with("giant")
+		var w := foe("wire", 14.0 + far, 17.0)
+		w.hp = 10000.0
+		w.hp_max = 10000.0
+		_all_of_it(w, func() -> bool: return h.state == Hero.S.SLAM_LAND)
+		check("%.1f cells away at first: her leap comes down on the one she has thrown away, in front of her by" % far, (w.pos.x - h.pos.x) * h.dir, 1.9, 0.35, "cells")
 
 	print("\n-- the twin blades: what they cut goes on bleeding, and she ends up behind it")
 	_with("twin")
@@ -308,8 +321,8 @@ func _with(n: String, x := 14.0, y := 17.0) -> void:
 	step(2)
 
 
-## Presses strike until the last move of the round is over.
-func _all_of_it(d: Mob) -> void:
+## Presses strike until the last move of the round is over, or until something else is the case.
+func _all_of_it(d: Mob, enough := Callable()) -> void:
 	var over := false
 	for t in 400:
 		_asleep(d)
@@ -318,13 +331,30 @@ func _all_of_it(d: Mob) -> void:
 		step()
 		over = over or (h.state == Hero.S.ATTACK and h.swing == h.sword.chain[-1])
 		h.attack_buf = 0 if over else h.attack_buf
-		if over and h.state == Hero.S.MOVE:
+		if over and h.state == Hero.S.MOVE or enough.is_valid() and enough.call():
 			return
 
 
 ## Everything the hero and the effects have on the stage.
 func _nodes() -> int:
 	return h.find_children("*", "", true, false).size() + main.fx.get_child_count() + h.behind.get_child_count() + h.before.get_child_count()
+
+
+## The moves of a round that did not touch somebody who stood two cells away when it began. The leap of the giant sword is only the way to its last blow.
+func _misses(n: String, kind: String) -> Array:
+	_with(n)
+	var d := foe(kind, 16.0, 17.0)
+	d.hp = 10000.0
+	d.hp_max = 10000.0
+	var last := d.hp
+	var hits := {}
+	_all_of_it(d, func() -> bool:
+		var now := "slam" if h.state in [Hero.S.SLAM, Hero.S.SLAM_LAND] else h.swing if h.state == Hero.S.ATTACK else ""
+		if now != "" and now != "atk3" or now == "atk3" and n != "giant":
+			hits[now] = hits.get(now, false) or d.hp < last - 4.0           # what only bleeds loses less
+		last = d.hp
+		return false)
+	return hits.keys().filter(func(k: String) -> bool: return not hits[k])
 
 
 func _round(n: String) -> Dictionary:

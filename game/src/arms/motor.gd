@@ -11,11 +11,14 @@ const DEEP := 90.0               ## ticks of sawing until it bites as hard as it
 const EVERY := 5                 ## ticks between two bites of the first move
 const PRESS := 33                ## how long she stands on it if nobody holds the button
 const FINS := 0.17
+const NOSE := 0.14               ## that deep the point of it goes into a shield
 
 var on := 0.0                    ## how fast it runs, 0 to 1
 var biting := 0                  ## ticks for which it still sounds as if it were in something
 var at_it := 0                   ## ticks this move has been sawing
 var met := 0                     ## ticks since it last had somebody
+var wall: Mob = null             ## whose shield is in the way
+var tug := 0                     ## the shield has just given way: ticks for which it pulls her in
 
 
 func _init() -> void:
@@ -66,6 +69,8 @@ func swinging(s: Dictionary) -> void:
 	if hero.st == 1:
 		at_it = 0
 		met = 0
+		wall = null
+		tug = 0
 	met += 1
 	match hero.swing:
 		"atk1": _thrust()
@@ -74,6 +79,8 @@ func swinging(s: Dictionary) -> void:
 				_bite(s.reach, 5.0, 0.7)
 		"atk4": _press()
 		"rush": _tow()
+	if hero.st >= 5 and hero.swing in ["atk1", "atk4"]:
+		_kicks_back()
 
 
 ## It takes her along with both feet off the floor. Whoever is in the way rides on it, and there it stays as long as she wants.
@@ -176,6 +183,33 @@ func _carry(room: float) -> void:
 			hero.vel.x = goes
 			return
 	hero.vel.x = goes * 0.12
+
+
+## A shield: only the point of it bites, and the chain kicks her back until there is room for the blade. Then the shield gives way,
+## and it pulls her in.
+func _kicks_back() -> void:
+	var d := hero.dir
+	var tip: float = hero.pos.x + hero.sprite.anchor("tip").x
+	var was := wall
+	wall = null
+	for m: Mob in game.mobs:
+		if not m.alive() or m.past or not m.guards(d, false) or (m.pos.x - hero.pos.x) * d < 0.0 or absf(m.pos.y - hero.pos.y) > 1.6:
+			continue
+		var over: float = (tip - m.pos.x) * d + m.half + 0.31 - NOSE
+		if over < -0.6:
+			continue
+		wall = m
+		if over <= 0.0:
+			hero.vel.x = d * minf(hero.vel.x * d, -over)
+		elif not hero.grounded or hero.level.goes_on(hero.pos, hero.pos.x - d * (hero.half + 0.3)):
+			hero.vel.x = -d * minf(over * 0.5, 0.24)
+		return
+	if is_instance_valid(was) and was.alive():
+		tug = 10
+	if tug > 0:
+		tug -= 1
+		if game.gap_ahead(hero.pos, d) > 1.15:
+			hero.vel.x = d * 0.15
 
 
 ## Where the chain meets him.
