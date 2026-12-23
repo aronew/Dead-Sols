@@ -15,6 +15,7 @@ const AIR_JUMP := 0.34          # 4.4 cells in total
 const COYOTE := 8               # a jump still works for 7 ticks after the ground is gone
 const JUMP_BUFFER := 9          # a jump pressed up to 7 ticks before landing still counts
 const ATTACK_BUFFER := 13
+const SHOOT_BUFFER := 12
 const DODGE_BUFFER := 18
 const HEAL_BUFFER := 30
 const DODGE_TICKS := 24
@@ -58,6 +59,7 @@ var leap := 0.0                 ## speed carried out of a roll, on top of the ru
 var coyote := 0
 var jump_buf := 0
 var attack_buf := 0
+var shoot_buf := 0
 var dodge_buf := 0
 var heal_buf := 0
 var dodge_wait := 0
@@ -126,6 +128,7 @@ func spawn(at: Vector2) -> void:
 	dir = 1.0
 	jump_buf = 0                 # nothing pressed in the last life carries into this one
 	attack_buf = 0
+	shoot_buf = 0
 	dodge_buf = 0
 	heal_buf = 0
 	dodge_wait = 0
@@ -140,6 +143,9 @@ func spawn(at: Vector2) -> void:
 	rival = null
 	wet_blade = false
 	sprite.lean = 0.0
+	for a: Arm in [sword, gun]:
+		if a:
+			a.rested()
 	_go(S.MOVE)
 	sprite.play("idle", true)
 	sash.reset(pos + Vector2(-0.2, -1.05))
@@ -191,9 +197,10 @@ func _take() -> void:
 func draw_arm(a: Arm) -> void:
 	if arm == a and sprite.who == a.art:
 		return
+	var n := _doing()
 	arm = a
 	combo = 0
-	sprite.swap(a.art)
+	sprite.swap(a.art, n)
 
 
 ## On the way through somebody: bodies do not push each other apart.
@@ -249,6 +256,9 @@ func tick() -> void:
 	hp_shown = maxf(lerpf(hp_shown, hp, 0.06), rally)
 	_flow()
 	arm.carried()
+	var other := gun if arm == sword else sword
+	if other:
+		other.stowed()
 
 
 ## After a kill the ground flies by: faster legs, a pale echo behind them, air that tears.
@@ -268,7 +278,7 @@ func won(kill: bool, force: float) -> void:
 		hp = minf(hp + force * RALLY_HIT, rally)
 	if kill:
 		flow = minf(flow + FLOW_KILL, 1.0)
-		wet_blade = true
+		wet_blade = wet_blade or not arm.is_gun
 
 
 ## Where the sash is tied: the back of the waist, whichever way the body is bent.
@@ -292,6 +302,7 @@ func _lean() -> void:
 func _remember() -> void:
 	jump_buf = JUMP_BUFFER if pad.jump else maxi(jump_buf - 1, 0)
 	attack_buf = ATTACK_BUFFER if pad.attack else maxi(attack_buf - 1, 0)
+	shoot_buf = SHOOT_BUFFER if pad.shoot else maxi(shoot_buf - 1, 0)
 	dodge_buf = DODGE_BUFFER if pad.dodge else maxi(dodge_buf - 1, 0)
 	heal_buf = HEAL_BUFFER if pad.heal and hp < hp_max else maxi(heal_buf - 1, 0)
 	dodge_wait = maxi(dodge_wait - 1, 0)
@@ -310,6 +321,8 @@ func remember_only() -> void:
 		jump_buf = JUMP_BUFFER
 	if pad.attack:
 		attack_buf = ATTACK_BUFFER
+	if pad.shoot:
+		shoot_buf = SHOOT_BUFFER
 	if pad.dodge:
 		dodge_buf = DODGE_BUFFER
 	if pad.heal and hp < hp_max:
@@ -337,7 +350,7 @@ func _run(control := 1.0) -> void:
 
 
 func _move() -> void:
-	if _try_dodge() or _try_heal() or _try_attack():
+	if _try_dodge() or _try_heal() or _try_attack() or _try_shoot():
 		return
 	_try_jump()
 	if hold > 0:
@@ -371,7 +384,7 @@ func _landing() -> void:
 		return
 	if f > LONG_FALL and pad.x != 0.0:              # momentum is never lost: it goes into a roll
 		tumble = 18
-		sprite.play("roll", true)
+		_show("roll", true)
 		sprite.seek(5)
 		sprite.squash = Vector2.ONE
 		ramp = 1.0
@@ -416,7 +429,7 @@ func _try_jump() -> bool:
 		hold = 0
 		game.fx.ring(pos + Vector2(0, -0.1), 0.95, Fx.FOAM, 0.22, 13)
 		game.fx.fall_lines(pos + Vector2(0, 0.9), 3)
-		sprite.play("flip", true)
+		_show("flip", true)
 		Sfx.play("jump2", -8.0)
 	else:
 		return false
@@ -494,7 +507,7 @@ func _try_attack(out_of_dodge := false) -> bool:
 		return true
 	if pad.x != 0.0:
 		dir = signf(pad.x)
-	var running := grounded and sprite.clip.name == "run"
+	var running := grounded and _doing() == "run"
 	_swing(arm.choose(out_of_dodge))
 	if running and arm.swings[swing].has("from_run"):          # the run itself was the wind-up
 		st = arm.swings[swing].from_run
@@ -527,6 +540,8 @@ func _attack() -> void:
 		return
 	if st >= a.get("jump", a.hit + 3) and jump_buf > 0 and (grounded or air_jumps > 0) and _try_jump():
 		return
+	if st >= a.get("shoot", a.get("jump", a.hit + 3)) and _try_shoot():
+		return
 	_chase(a)
 	if st == a.hit - 2 and grounded:
 		_lunge(a.lunge)
@@ -537,6 +552,7 @@ func _attack() -> void:
 	arm.swinging(a)
 	if state != S.ATTACK:
 		return
+	a = arm.swings[swing]                                      # it may have gone over into another one
 	var i := 0
 	for b: Dictionary in arm.blows(a):
 		_blow(a, b, swing_hits[i])
@@ -631,6 +647,23 @@ func _lunge(power: float) -> void:
 	if not level.goes_on(pos, pos.x + dir * (half + 0.4)):
 		power = 0.0
 	vel.x += power * dir
+
+
+# ------------------------------------------------------------------ gun
+## The trigger. The gun comes into her hands by itself, and the next strike brings the sword back. Returns whether the shot is a move of
+## its own: some guns fire while she goes on with whatever she does.
+func _try_shoot() -> bool:
+	if gun == null or (shoot_buf <= 0 and not (gun.on_the_move and arm != gun and pad.shoot_held and state == S.MOVE)):
+		return false
+	shoot_buf = 0
+	draw_arm(gun)
+	if gun.shoot():
+		tumble = 0
+		return true
+	if state == S.MOVE or state == S.DODGE:
+		return false
+	_go(S.MOVE)                                                # but not with a swing: that belongs to the sword
+	return true
 
 
 # ------------------------------------------------------------------ the cut straight through
@@ -755,7 +788,7 @@ func _try_dodge() -> bool:
 	hold = 0
 	combo = 0
 	tumble = 0
-	sprite.play("roll", true)
+	_show("roll", true)
 	Sfx.play("dodge", -7.0)
 	game.fx.wind(pos, dir, 5, 1.5, 2.4)
 	if grounded:
@@ -764,6 +797,8 @@ func _try_dodge() -> bool:
 
 
 func _dodge() -> void:
+	if shoot_buf > 0 and gun and gun.on_the_move and (arm == gun or st < 12):
+		_try_shoot()
 	if st in [2, 7, 13]:                                # far enough apart that they never pile up
 		game.fx.ghost(sprite, pos, Fx.HOT if edge > 0 else Color("4f8f8a"), 11)
 	if st > 9 and jump_buf > 0 and (grounded or coyote > 0 or air_jumps > 0):
@@ -791,6 +826,10 @@ func _dodge() -> void:
 		dodge_wait = DODGE_WAIT
 		_go(S.MOVE)
 		_try_attack(true)
+	elif st >= 15 and shoot_buf > 0 and gun:
+		dodge_wait = DODGE_WAIT
+		_go(S.MOVE)
+		_try_shoot()
 
 
 ## Called when an enemy's hit passes through a dodge.
@@ -873,7 +912,7 @@ func _slam_land() -> void:
 		_crash()
 	if _try_dodge():
 		return
-	if st > arm.slam.jump and jump_buf > 0 and _try_jump():
+	if st > arm.slam.jump and ((jump_buf > 0 and _try_jump()) or _try_shoot()):
 		return
 	if st > arm.slam.next and (attack_buf > 0 or (slam_full and pad.attack_held)):
 		attack_buf = ATTACK_BUFFER
@@ -976,9 +1015,28 @@ func _animate() -> void:
 		flat = Color(Fx.HOT, 0.16 + 0.12 * sin(edge * 0.6))
 	sprite.set_flash(flat, flat.a)
 	sash.flat = flat
-	if state != S.MOVE or tumble > 0:
-		return
-	var n := sprite.clip.name
+	if state == S.MOVE and tumble <= 0:
+		_moves()
+	if state == S.MOVE or state == S.DODGE:                    # over to other drawings of the same move, at the same point of it
+		var n := _doing()
+		var own := arm.clip(n, false)
+		if own != sprite.clip.name:
+			var t := arm.goes_on_from(own, sprite.time % sprite.clip.total if sprite.clip.loop else sprite.time)
+			sprite.play(own, true)
+			sprite.seek(t)
+
+
+## Which of the moves that everybody has she is in: a weapon can show it with drawings of its own.
+func _doing() -> String:
+	return arm.stands_for.get(sprite.clip.name, sprite.clip.name)
+
+
+func _show(n: String, restart := false) -> void:
+	sprite.play(arm.clip(n, true), restart)
+
+
+func _moves() -> void:
+	var n := _doing()
 	if grounded:
 		var speed := absf(pos.x - last.x) * 60.0 / 9.86
 		if pad.x != 0.0 and wall == 0:
@@ -992,7 +1050,7 @@ func _animate() -> void:
 					_run_from(0)
 			elif n != "run":
 				sprite.play("run_start")
-			if sprite.clip.name == "run":
+			if _doing() == "run":
 				sprite.rate = clampf(speed * 1.32, 0.7, 1.75)
 				if sprite.index != step_index:
 					step_index = sprite.index
@@ -1007,9 +1065,9 @@ func _animate() -> void:
 				if n == "flick" and sprite.time == 9:
 					_flick()
 				if sprite.finished():
-					sprite.play("flick" if n == "rush" and wet_blade and arm.flick and not game.close_by(pos, 7.0) else "idle")
+					_show("flick" if n == "rush" and wet_blade and arm.flick and not game.close_by(pos, 7.0) else "idle")
 			elif n != "idle":
-				sprite.play("idle")
+				_show("idle")
 			elif arm.flick and sprite.time > (16 if wet_blade else 460) and (wet_blade or (level.wet(pos) and game.raining())) and not game.close_by(pos, 9.0):
 				sprite.play("flick")                        # and now and then when he just stands in the rain
 	else:
@@ -1033,6 +1091,6 @@ func _flick() -> void:
 
 
 func _run_from(i: int) -> void:
-	sprite.play("run", true)
+	_show("run", true)
 	sprite.seek(i * 2)
 	step_index = i

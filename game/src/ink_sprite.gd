@@ -54,12 +54,12 @@ func play(n: String, restart := false) -> void:
 	queue_redraw()
 
 
-## Other drawings of the same figure, such as with another weapon in her hands: she goes on where she was.
-func swap(set_name: String) -> void:
+## Other drawings of the same figure, such as with another weapon in her hands: she goes on where she was. what: the name of it in there.
+func swap(set_name: String, what: String) -> void:
 	who = set_name
 	clips = Art.sets[set_name]
 	var at := time
-	clip = clips.get(clip.name, clips["idle"])
+	clip = clips.get(what, clips["idle"])
 	if clip.loop:
 		at = at % clip.total
 	seek(at)

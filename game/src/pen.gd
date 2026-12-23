@@ -45,6 +45,20 @@ static func stroke(on: CanvasItem, pts: PackedVector2Array, width: float, col: C
 	_lay(on, a, b, away, col)
 
 
+## A filled shape with its ink line. Every point of its edge can be seen from the centre: a star, a flame.
+static func shape(on: CanvasItem, pts: PackedVector2Array, centre: Vector2, col: Color, line := 1.9) -> void:
+	var n := pts.size()
+	var all := PackedVector2Array([centre])
+	all.append_array(pts)
+	var idx := PackedInt32Array()
+	for i in n:
+		idx.append_array([0, i + 1, (i + 1) % n + 1])
+	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), idx, all, PackedColorArray([col]))
+	var edge := pts.duplicate()
+	edge.append(pts[0])
+	on.draw_polyline(edge, Color("12201d"), line, true)
+
+
 static func _lay(on: CanvasItem, a: PackedVector2Array, b: PackedVector2Array, away: PackedVector2Array, col: Color) -> void:
 	var n := a.size()
 	var pts := PackedVector2Array()

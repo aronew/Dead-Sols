@@ -166,9 +166,42 @@ def chain(d, rate, bite=0.0):
     return x
 
 
-LOOPS = ["drag", "ratchet", "motor", "motor_rev", "motor_cut"]                                       # these are cut to loop: no fade at their end
+LOOPS = ["drag", "ratchet", "motor", "motor_rev", "motor_cut", "charge"]                                       # these are cut to loop: no fade at their end
+
+def hum(d):
+    """Current in a coil: a deep tone, a whine far above it, and the two beating against each other."""
+    t = T(d)
+    n = lambda f: np.sin(2 * np.pi * np.round(f * d) / d * t)                       # whole waves, so the loop has no seam
+    x = n(98) * 0.9 + n(196.5) * 0.55 + n(294) * 0.22 + n(588) * 0.10
+    x *= 1.0 + 0.22 * n(12)
+    x += (n(1470) + 0.8 * n(1482)) * 0.075 * (1.0 + 0.6 * n(24)) + (n(2940) + n(2952)) * 0.020
+    return x + band(noise(d), 1500, 5200) * 0.035 * (1.0 + 0.8 * n(49))
+
 
 SOUNDS = dict(
+    # the laser cannon: a lamp that comes on, the coil filling up, and the beam
+    lamp=lambda: room(pad(band(noise(0.02), 1500, 6500) * env(int(.02 * SR), .0002, .003) * 0.8, bell(0.34, 1175, CHIME, 0.075) * 0.5, bell(0.2, 2350, CHIME, 0.03) * 0.2), 0.5, 0.12),
+    charge=lambda: loop(hum(1.5)),
+    laser=lambda: room(pad(high(noise(0.05), 1800) * env(int(.05 * SR), .0002, .006) * 1.6,
+                           sweep(0.62, 2900, 150, 0.32) * (0.55 + 0.45 * np.sin(2 * np.pi * 118 * T(0.62))) * env(int(.62 * SR), .001, .17) * 0.95,
+                           sweep(0.62, 1450, 96, 0.36) * env(int(.62 * SR), .001, .20) * 0.6,
+                           sweep(0.55, 120, 30, 0.4) * env(int(.55 * SR), .001, .15) * 1.5,
+                           moving_band(noise(0.70), 6200, 700, 1.8, 0.6) * env(int(.70 * SR), .002, .19) * 1.1), 1.2, 0.22),
+    # the red SMG: one shot of many, the magazine out and in, and nothing left in it
+    shot=lambda: room(pad(high(noise(0.03), 1200) * env(int(.03 * SR), .0002, .0040) * 1.5, band(noise(0.10), 350, 3000) * env(int(.10 * SR), .0004, .016) * 1.5,
+                          sweep(0.09, 260, 62, 0.4) * env(int(.09 * SR), .0004, .022) * 1.3, at(bell(0.06, 2900, STEEL, 0.008) * 0.16, 0.020)), 0.35, 0.12),
+    mag_out=lambda: room(pad(bell(0.10, 1650, STEEL, 0.010) * 0.5, band(noise(0.02), 1200, 6000) * env(int(.02 * SR), .0003, .003), at(moving_band(noise(0.10), 1400, 3200, 2.0) * env(int(.10 * SR), .02, .03) * 1.0, 0.02)), 0.4, 0.10),
+    mag_in=lambda: room(pad(moving_band(noise(0.07), 2800, 1100, 2.0) * env(int(.07 * SR), .02, .02) * 0.9, at(pad(low(noise(0.05), 700) * env(int(.05 * SR), .0004, .010) * 2.4, bell(0.14, 1180, STEEL, 0.016) * 0.55,
+                            band(noise(0.025), 900, 5600) * env(int(.025 * SR), .0003, .004) * 1.2), 0.05), at(pad(bell(0.10, 2050, STEEL, 0.010) * 0.42, band(noise(0.02), 1800, 7000) * env(int(.02 * SR), .0003, .003) * 0.8), 0.19)), 0.4, 0.10),
+    dry=lambda: room(pad(bell(0.08, 2400, STEEL, 0.008) * 0.5, band(noise(0.015), 1800, 7000) * env(int(.015 * SR), .0002, .002)), 0.3, 0.08),
+    # the double-barrel: the blast, broken open, brass on the floor, and shut again
+    boom=lambda: room(pad(high(noise(0.04), 900) * env(int(.04 * SR), .0002, .006) * 2.2, band(noise(0.42), 90, 2600) * env(int(.42 * SR), .0005, .070) * 2.6,
+                          sweep(0.6, 168, 27, 0.36) * env(int(.6 * SR), .0006, .14) * 2.0, low(noise(0.6), 240) * env(int(.6 * SR), .001, .12) * 2.0), 1.5, 0.30, 2600),
+    unlock=lambda: room(pad(bell(0.16, 820, STEEL, 0.020) * 0.6, band(noise(0.03), 700, 4800) * env(int(.03 * SR), .0003, .005) * 1.2,
+                            at(pad(bell(0.2, 560, STEEL, 0.03) * 0.5, low(noise(0.05), 600) * env(int(.05 * SR), .0004, .010) * 1.8), 0.075)), 0.5, 0.12),
+    brass=lambda: room(pad(*[at(bell(0.26, f, CHIME, 0.035) * v, t) for f, v, t in ((3350, .5, .0), (3720, .42, .06), (3290, .3, .13), (3800, .22, .19), (3400, .16, .25))]), 0.6, 0.16),
+    shut=lambda: room(pad(low(noise(0.06), 620) * env(int(.06 * SR), .0004, .012) * 2.6, bell(0.24, 690, STEEL, 0.030) * 0.6, bell(0.18, 1490, STEEL, 0.018) * 0.35,
+                          band(noise(0.03), 700, 5200) * env(int(.03 * SR), .0003, .005) * 1.4), 0.5, 0.13),
     # the motor sword: ticking over, running free, in something, and the pull that starts it
     motor=lambda: loop(pad(engine(1.7, 25, 142, 0.30, 0.8), band(noise(1.7), 700, 2600) * 0.05)),
     motor_rev=lambda: loop(pad(engine(1.5, 88, 205, 0.07, 0.8), chain(1.5, 176))),

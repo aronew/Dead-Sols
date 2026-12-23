@@ -1,0 +1,44 @@
+{
+ "about": "Her with the red SMG. The picture shows only her, one fist round a short plain rod; the gun and the full magazine of the reload are laid in afterwards (art/weapons).",
+ "like": "hero",
+ "stuck": [
+  "heal"
+ ],
+ "front": [],
+ "no_blade": [],
+ "grid": [
+  6,
+  3
+ ],
+ "sheets": "auto",
+ "shared": [
+  "roll",
+  "flip",
+  "mantle",
+  "heal",
+  "hurt",
+  "death",
+  "iai",
+  "flick"
+ ],
+ "words": {
+  "props": "The short brown stick in image 1 is a short plain brown wooden rod. The hand that holds it is a tightly closed fist: thumb over the fingers, knuckles visible, fingers wrapped all the way round the rod, the rod sticking out above and below the fist exactly as image 1 shows, as long as image 1 shows it. No open hand on a rod, no flat hand, no pointing finger. Her other hand is empty and relaxed, fingers slightly open. It is only a short bare stick that she holds upright: no gun, no blade, no sword, no torch, nothing longer. Where image 1 hides a hand or the rod behind her body, it stays hidden.",
+  "moves": {
+   "idle": "standing tall and relaxed, chest turned towards us, the far arm stretched straight out ahead at shoulder height, the near hand on her hip, a small confident smile",
+   "shoot": "the same stance, the stretched arm pushed back a little by a knock, the near hand on her hip",
+   "run": "one of fifteen moments of a fast run seen from behind her shoulder, the near arm stretched straight out ahead at shoulder height, the other arm bent behind her",
+   "run_back": "one of fifteen moments of a fast run, chest turned towards us, the near arm stretched straight out behind her at shoulder height, the other fist raised in front of her, a small smile",
+   "run_start": "the first strides of that run, one arm stretched out ahead",
+   "run_stop": "braking out of the run, leaning back, one arm still stretched out ahead",
+   "turn": "turning round while still sliding, the arm with the rod swinging from behind her over the top to the front",
+   "jump": "leaping up, seen from behind her shoulder, the near arm stretched straight out ahead, the other arm behind her",
+   "apex": "the top of a leap, one knee raised, the near arm stretched straight out ahead, the other arm raised behind her",
+   "fall": "falling, the near arm stretched straight out ahead, the other arm raised high behind her",
+   "land": "landing on one knee, one arm stretched out ahead, then rising",
+   "land_hard": "landing from high up, deep on one knee, one arm stretched out ahead, then rising",
+   "slide": "sliding forward on both knees, leaning far back, the far arm stretched straight out ahead, the near hand trailing behind her close to the ground",
+   "flip_fire": "one tight forward somersault in the air, seen from behind, knees drawn up, one arm stretched out",
+   "reload": "standing relaxed, the near fist raised in front of her at chest height, the other hand going down to her belt, then coming up to the first one, a small smile"
+  }
+ }
+}

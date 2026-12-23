@@ -141,6 +141,53 @@ def whip_plate(last=False):
     return [(BONE, body), (BONE2, shade), (INK, oval(28, 0, 7.2, 7.2, 20)), (MID, oval(28, 0, 4.2, 4.2, 20))]
 
 
+def whip_shut():
+    """All of it closed, as a sword: how it hangs on her back."""
+    k, x0, y0 = 398 / 417, 234.5, 73                          # its plates lie as game/src/chain.gd lays them
+    out = []
+    for i in range(14):
+        out += moved(ringed(whip_plate(i == 13), 4.4), k, (x0 + (0.115 + 0.092 * i) * 398 - 28 * k, y0))
+    return out + whip_grip()
+
+
+def ringed(shapes, wide):
+    """With its own line around it, for a shape that lies on another one of the same plate."""
+    body = shapes[0][1]
+    return [(INK, bar(a, b, wide)) for a, b in zip(body, body[1:] + body[:1]) if math.dist(a, b) > 0.01] + [(INK, oval(x, y, wide / 2, wide / 2, 10)) for x, y in body] + shapes
+
+
+HILT, HILT2, BRASS, BRASS2 = "#5c382e", "#3c241e", "#73603f", "#a28a5c"
+
+
+def katana_handle():
+    """The sword she starts with, 600 pixels to a cell; the origin is where her fist holds it."""
+    out = [(HILT, rounded(-129, -11, 43, 10, 1)), (HILT2, [(-129, 4), (43, 4), (43, 10), (-129, 10)])]
+    out += [(BRASS2, [(x - 5, -0.5), (x, -6.5), (x + 5, -0.5), (x, 5.5)]) for x in range(-112, 40, 19)]
+    out += [(INK, [(-127, -12), (-124.6, -12), (-124.6, 11), (-127, 11)]), (BRASS, rounded(-141, -12, -126.6, 11, 4))]
+    return out + [(BRASS, oval(48.5, 0, 7.0, 29)), (BRASS2, oval(46.6, 0, 3.4, 26))]
+
+
+def katana_curve(tip=744):
+    return lambda x: -33 * ((x - 54) / (tip - 54)) ** 2
+
+
+def katana():
+    bow = katana_curve()
+    top, low = (lambda x: bow(x) - 9.6), (lambda x: bow(x) + 21.6 - 31.2 * max(0.0, (x - 664) / 80) ** 1.8)
+    shade = lambda x: top(x) + (low(x) - top(x)) * 0.24
+    return [("#f0e9dd", strip(top, low, 54, 744, 90)), ("#cdc6bb", strip(top, shade, 54, 728, 90))] + katana_handle()
+
+
+def katana_shut():
+    bow = katana_curve()
+    top, low = (lambda x: bow(x) - 14), (lambda x: bow(x) + 25)
+    out = [(BLACK, strip(top, low, 54, 758, 60)), (SHINE, strip(lambda x: top(x) + 3, lambda x: top(x) + 13, 64, 742, 60))]
+    y = bow(752) + 5.5
+    out += [(INK, strip(top, low, 726, 729, 2)), (BRASS, strip(top, low, 729, 756, 8)), (BRASS, oval(756, y, 12, 19.5)), (BRASS2, strip(lambda x: top(x) + 3, lambda x: top(x) + 10, 731, 754, 4))]
+    out += [(INK, strip(top, low, 78, 81, 2)), (BRASS, strip(top, low, 56, 78, 4)), (BRASS2, strip(lambda x: top(x) + 3, lambda x: top(x) + 10, 58, 77, 3))]
+    return out + katana_handle()
+
+
 CHAIN, CHAIN2, PIN = "#353435", "#232224", "#8b8785"
 METAL, METAL2, METAL3, TOOTH = "#b9b1ad", "#948f8c", "#e3d9d2", "#efe6dd"
 
@@ -193,5 +240,5 @@ def motor_chain(phase=0.0, teeth=1.0, every=72.0):
 
 SHAPES = {"long": lambda: long_blade() + long_handle(), "long_sheath": long_scabbard, "long_closed": long_closed,
           "long_half": lambda: long_blade(0.44) + long_handle(), "long_last": lambda: long_blade(0.22) + long_handle(),
-          "whip": whip_grip, "whip_plate": whip_plate, "whip_tip": lambda: whip_plate(True),
+          "katana": katana, "katana_shut": katana_shut, "whip_shut": whip_shut, "whip": whip_grip, "whip_plate": whip_plate, "whip_tip": lambda: whip_plate(True),
           "chain": lambda: motor_chain(None), "chain_a": lambda: motor_chain(0.0, 1.3), "chain_b": lambda: motor_chain(1 / 3, 1.3), "chain_c": lambda: motor_chain(2 / 3, 1.3)}

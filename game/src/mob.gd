@@ -7,6 +7,7 @@ extends Body
 const BONES := [["waist", "chest", 0.0], ["chest", "neck", 0.12], ["hipN", "kneeN", 0.16], ["shoulderN", "elbowN", 0.22], ["kneeN", "ankleN", 0.40]]
 const WOUNDS := 3
 const BLEED := 1.4              ## what an open small cut costs, every twelve ticks
+const PRICKS := 42.0            ## so much from small shots together, and it flinches as it does at one blow
 
 var game: Node
 var hero: Hero
@@ -40,6 +41,7 @@ var sawed := 0                  ## something eats its way through it: it shakes 
 var meek := false               ## for captures and tests: it only stands there and never strikes
 var sure := false               ## the next blow goes past every guard, and brings it to its knees
 var past := false               ## it is hit by something no guard can stop
+var met_at := Vector2.INF       ## where a shot meets it. INF: it is a blade
 var spent := false              ## one cut straight through for every time it loses its balance
 var shake := 0.0                ## trembles while the world stands still
 var sway := 0.0                 ## how far the whole figure leans: a spring from the feet up
@@ -48,6 +50,8 @@ var sway_to := 0.0
 var low_blow := false           ## the last blow came down on it: it folds. One from below snaps its head back
 var strike_at := Rect2()        ## where the blow it is winding up for will land
 var over := Node2D.new()        ## drawn on top of it: a bowstring, a line of aim
+var pricks := 0.0               ## what small shots have done since it last flinched
+var holes := 0
 var bleed := 0                  ## small cuts that have not closed: how many,
 var bleed_left := 0             ## and for how many ticks still
 var marks: Array[float] = []    ## cuts it does not know about yet: the way each of them runs,
@@ -274,6 +278,8 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	bar = 150
 	var side := from if from != 0.0 else (signf(pos.x - hero.pos.x) if pos.x != hero.pos.x else 1.0)
 	var at := Vector2(clampf(hero.pos.x + from * 1.5, pos.x - half * 1.5, pos.x + half * 1.5) if from != 0.0 else pos.x, clampf(hero.pos.y - 1.15, pos.y - tall * 0.9, pos.y - 0.35))
+	if met_at != Vector2.INF:
+		at = Vector2(clampf(met_at.x, pos.x - half, pos.x + half), clampf(met_at.y, pos.y - tall * 0.95, pos.y - 0.15))
 	if sure:
 		at.x = pos.x
 	elif not past and guards(from, big):
@@ -400,6 +406,54 @@ func sawn(force: float, from: float, at: Vector2, mess: float) -> bool:
 	elif not armoured() and held == 0:
 		flinch()
 	return true
+
+
+## One small shot out of many: a hole, not a gash. Only a handful of them together make it flinch. at: where it goes in, way: where to.
+func pricked(force: float, side: float, at: Vector2, way: float, push: float, crit: bool) -> bool:
+	if not alive():
+		return false
+	bar = 150
+	at.y = clampf(at.y, pos.y - tall * 0.95, pos.y - 0.12)
+	if not past and guards(side, false):
+		dinged(force, side, Vector2(pos.x + dir * (half + 0.30), at.y))
+		return false
+	at.x = clampf(at.x, pos.x - half, pos.x + half)
+	hp -= force
+	threat += force
+	holes += 1
+	sprite.squash = Vector2(0.965, 1.025)                      # no flash: twelve of them a second would only flicker
+	game.fx.prick(at, way, 0.30, crit)
+	if hp <= 0.0:
+		die(side, at, way)
+		return true
+	game.gore.prick(at, way, machine)
+	if machine and holes % 2 == 0:
+		game.fx.shards(at, -side, 1, chips, 0.07)
+	if holes % 3 == 1:
+		_cut_open(at, way + randf_range(-0.5, 0.5), 0.34)
+	bump.x += side * push / heavy
+	sway_v += side * 0.016 / maxf(heavy, 0.8)
+	Sfx.play("hit%d" % randi_range(1, 2), -14.0, randf_range(1.35, 1.6))
+	if winding_up():
+		breach += force
+	pricks += force
+	if breach >= breach_at:
+		breach = 0.0
+		pricks = 0.0
+		broken()
+	elif pricks >= PRICKS and not armoured() and held == 0:
+		pricks = 0.0
+		if not grounded and not flies:
+			vel.y = minf(vel.y, -0.04)
+		flinch()
+	return true
+
+
+## A small shot that does not get through its guard.
+func dinged(_force: float, side: float, at: Vector2) -> void:
+	game.fx.prick(at, PI if side > 0.0 else 0.0, 0.34, false)
+	game.fx.sparks(at, -side, 2, 0.34)
+	Sfx.play("block", -15.0, randf_range(1.25, 1.5))
 
 
 ## A saw that does not get through: it stands in a fountain of sparks.

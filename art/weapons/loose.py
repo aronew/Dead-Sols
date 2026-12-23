@@ -1,5 +1,5 @@
-"""Single pictures of a weapon for the game: what it moves itself (the plates of the whip sword), what hangs on her back, what the
-cards in the corner show. They come from the same plates as the ones in her hands.
+"""Single pictures of a weapon for the game: what it moves itself (the plates of the whip sword), what falls out of a gun, what hangs on
+her back, what the cards in the corner show. They come from the same plates as the ones in her hands.
 
   python3 art/weapons/loose.py           writes game/art/arms/<name>.png and arms.json
 """
@@ -17,7 +17,7 @@ import lay  # noqa: E402
 
 OUT = f"{ROOT}/game/art/arms"
 SS = 4
-WHAT = {"whip_plate": 288, "whip_tip": 288}            # pixels per cell
+WHAT = {"whip_plate": 288, "whip_tip": 288, "magazine": 288, "casing": 288, "shell": 288}            # pixels per cell
 
 
 def picture(name, px):

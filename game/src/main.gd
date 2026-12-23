@@ -677,10 +677,69 @@ func _shadow(at: Vector2, p: Vector2, wide: float) -> void:
 # ------------------------------------------------------------------ fighting
 ## Hits every enemy touching the box once. angle: the way the blade travels, in degrees. Returns how many were hit this tick.
 func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary, angle := 0.0, crit := false, big := false, by: Arm = null) -> int:
+	return _hit(mobs.filter(func(m: Mob) -> bool: return area.intersects(m.box())), area, power, dir, push, done, angle, crit, big, by)
+
+
+## The same for everybody on a straight line from a to b. thick: how wide it is.
+func pierce(a: Vector2, b: Vector2, thick: float, power: float, push: float, done: Dictionary, crit := false, big := false, by: Arm = null) -> int:
+	var d := b - a
+	var on_it := in_line(a, b, thick)
+	for m: Mob in on_it:                                  # each of them is hit where the line crosses him
+		m.met_at = a + d * clampf((m.middle() - a).dot(d) / maxf(d.length_squared(), 0.01), 0.0, 1.0)
+	var n := _hit(on_it, Rect2(a, Vector2.ZERO).expand(b).grow(thick * 0.5), power, signf(d.x), push, done, rad_to_deg(atan2(d.y, absf(d.x))), crit, big, by)
+	for m: Mob in on_it:
+		m.met_at = Vector2.INF
+	return n
+
+
+## A single small shot on its way from a to b: it ends in the first one it meets. Returns how far it came, or INF if nobody was there.
+func shot(a: Vector2, b: Vector2, power: float, push: float, crit: bool, by: Arm) -> float:
+	var d := b - a
+	for m: Mob in in_line(a, b, 0.14):
+		var at := a + d * clampf((m.middle() - a).dot(d) / maxf(d.length_squared(), 0.01), 0.0, 1.0)
+		at -= d.normalized() * m.half * 0.4
+		var force := power * rng.randf_range(0.92, 1.08) * (2.0 if crit else 1.0)
+		if m.pricked(force, signf(d.x) if d.x != 0.0 else hero.dir, at, d.angle(), push, crit):
+			hero.won(false, force)
+			by.struck(m, force)
+		else:
+			by.stopped(m)
+		birds.scare(at, 5.5)
+		return maxf((at - a).dot(d.normalized()), 0.0)
+	return INF
+
+
+## Who stands on this line, the nearest first.
+func in_line(a: Vector2, b: Vector2, thick: float) -> Array[Mob]:
+	var out: Array[Mob] = []
+	for m in mobs:
+		if not m.dead and _crosses(m.box().grow(thick * 0.5), a, b):
+			out.append(m)
+	out.sort_custom(func(p: Mob, q: Mob) -> bool: return p.middle().distance_squared_to(a) < q.middle().distance_squared_to(a))
+	return out
+
+
+static func _crosses(r: Rect2, a: Vector2, b: Vector2) -> bool:
+	var d := b - a
+	var from := 0.0
+	var to := 1.0
+	for k in 2:
+		if absf(d[k]) < 0.0001:
+			if a[k] < r.position[k] or a[k] > r.end[k]:
+				return false
+			continue
+		var u := (r.position[k] - a[k]) / d[k]
+		var v := (r.end[k] - a[k]) / d[k]
+		from = maxf(from, minf(u, v))
+		to = minf(to, maxf(u, v))
+	return from <= to
+
+
+func _hit(them: Array[Mob], area: Rect2, power: float, dir: float, push: float, done: Dictionary, angle: float, crit: bool, big: bool, by: Arm) -> int:
 	var n := 0
 	gore.stir(area, dir)
-	for m in mobs:
-		if m.dead or done.has(m) or not area.intersects(m.box()):
+	for m in them:
+		if m.dead or done.has(m):
 			continue
 		done[m] = true
 		m.past = by != null and by.sure

@@ -12,6 +12,8 @@ const RED := Color("d9402f")         ## danger. Only enemies use it
 const ROSE := Color("ffcdb4")
 const GOLD := Color("f3b84f")        ## splinters of hot steel
 const SMOKE := Color("f1e8d6")
+## What falls out of a gun, how thick it is when it lies on the floor (half of it, in cells), and which way round its picture lies.
+const LOOSE := {"casing": [0.045, 0.0], "magazine": [0.09, PI * 0.5], "shell": [0.095, PI * 0.5]}
 
 ## The path a blade cuts through the air, taken from the drawings themselves, so the arc always meets the sword.
 class Sweep:
@@ -51,6 +53,7 @@ class Bit:
 	var pts: PackedVector2Array
 	var frame: Art.Frame
 	var flip := false
+	var what := ""                   ## a picture of game/art/arms
 
 var trail := Node2D.new()                ## afterimages and the far half of a spin; sits behind the characters
 var sweeps: Array[Sweep] = []
@@ -63,10 +66,12 @@ var mark_left := 0.0
 var mark_t := 0
 var dust_light := Color("d9dccb")
 var dust_shade := Color("9fada3")
+var loose := {}                          ## the pictures of what falls out of a gun: name -> [picture, its size in cells]
 
 
 func _init() -> void:
 	material = Pen.FLAT
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://src/ghost.gdshader")
 	trail.material = m
@@ -179,6 +184,16 @@ func star(pos: Vector2, size: float, hot := false) -> void:
 		b.pts.append(Vector2.from_angle(a) * (rng.randf_range(0.55, 1.2) if k % 2 == 0 else rng.randf_range(0.17, 0.26)))
 
 
+## Where a small shot goes in: a little star that is gone at once, and two sparks that come back out.
+func prick(pos: Vector2, way: float, size: float, hot := false) -> void:
+	var b := _bit("star", pos, 5, size, HOT if hot else FOAM)
+	b.rot = way
+	for k in 12:
+		var a := TAU * (k + rng.randf_range(-0.22, 0.22)) / 12.0
+		b.pts.append(Vector2.from_angle(a) * (rng.randf_range(0.6, 1.25) if k % 2 == 0 else rng.randf_range(0.24, 0.34)))
+	sparks(pos, -1.0 if cos(way) > 0.0 else 1.0, 2, 0.28, HOT if hot else FOAM)
+
+
 func sparks(pos: Vector2, dir: float, n := 6, speed := 0.36, col := FOAM) -> void:
 	for k in n:
 		var a := rng.randf_range(-1.0, 0.7)
@@ -203,6 +218,19 @@ func shards(pos: Vector2, dir: float, n: int, col: Color, size := 0.13) -> void:
 		for q in m:
 			var t := TAU * q / m + rng.randf_range(-0.35, 0.35)
 			b.pts.append(Vector2(cos(t) * 1.25, sin(t) * 0.8) * rng.randf_range(0.6, 1.1))
+
+
+## Something small falls out of a gun: it tumbles, bounces, and lies on the floor for a while.
+func drop(what: String, pos: Vector2, vel: Vector2, turn := 0.0, life := 150) -> void:
+	if not loose.has(what):
+		var spec: Dictionary = Art.read_json("res://art/arms/arms.json")[what]
+		loose[what] = [Art.picture("res://art/arms/%s.png" % what), Vector2(spec.size[0], spec.size[1]) / float(spec.px)]
+	var b := _bit("thing", pos, life, 1.0, Color.WHITE, vel)
+	b.what = what
+	b.rot = turn
+	b.grav = 0.0145
+	b.drag = 0.992
+	b.spin = rng.randf_range(0.16, 0.42) * (1.0 if vel.x > 0.0 else -1.0)
 
 
 ## What shoots out of the place a saw bites into: long drawn splinters, gold and cream, each with its ink. way: where to, in radians.
@@ -360,7 +388,9 @@ func crest(on: CanvasItem, pts: PackedVector2Array) -> void:
 func tick() -> void:
 	for b in bits:
 		b.t += 1
-		if b.kind in ["drop", "shard", "spark", "bead", "wind", "splinter", "puff"]:
+		if b.kind == "thing":
+			_tumble(b)
+		elif b.kind in ["drop", "shard", "spark", "bead", "wind", "splinter", "puff"]:
 			b.vel.y += b.grav
 			b.vel *= b.drag
 			b.pos += b.vel
@@ -381,6 +411,31 @@ func tick() -> void:
 	bits = bits.filter(func(b: Bit) -> bool: return b.t < b.life)
 	queue_redraw()
 	trail.queue_redraw()
+
+
+func _tumble(b: Bit) -> void:
+	if b.vel == Vector2.ZERO:
+		return
+	b.vel.y += b.grav
+	b.vel *= b.drag
+	b.pos += b.vel
+	b.rot += b.spin
+	var lies: Array = LOOSE[b.what]
+	b.ground = level.floor_below(b.pos.x, b.pos.y - 0.35) - lies[0]
+	if b.pos.y < b.ground:
+		return
+	b.pos.y = b.ground
+	var hard := b.vel.y
+	b.vel = Vector2(b.vel.x * 0.6, -hard * 0.38)
+	b.spin *= -0.6
+	if hard > 0.12:
+		if b.what == "magazine":
+			Sfx.play("clack", -20.0, 1.3)
+		elif rng.randf() < (0.30 if b.what == "casing" else 1.0):
+			Sfx.play("brass", -25.0 if b.what == "casing" else -17.0, rng.randf_range(0.95, 1.25))
+	if hard < 0.05:                                            # it has come to rest, flat
+		b.vel = Vector2.ZERO
+		b.rot = lies[1] + PI * roundf((b.rot - lies[1]) / PI) + atan(level.steep(Vector2(b.pos.x, b.ground + lies[0])))
 
 
 ## Blades belong to the bodies: they stand still when time does.
@@ -416,6 +471,7 @@ func _draw() -> void:
 			"drop": _drop(b)
 			"ring": _ring(b)
 			"shard": _shard(b)
+			"thing": _thing(b)
 			"rays": _rays(b)
 			"crown": _crown(b)
 			"sheet": _sheet(b)
@@ -823,6 +879,14 @@ func _shard(b: Bit) -> void:
 	fan(pts, b.pos * C, b.tone)
 	fan(low, b.pos * C, b.col)
 	outline(pts, LINE * 0.9)
+
+
+func _thing(b: Bit) -> void:
+	var p: Array = loose[b.what]
+	var s: Vector2 = p[1] * C * (1.0 - pow(float(b.t) / b.life, 9.0))
+	draw_set_transform(b.pos * C, b.rot)
+	draw_texture_rect(p[0], Rect2(-s * 0.5, s), false)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _rays(b: Bit) -> void:

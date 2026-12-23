@@ -132,6 +132,19 @@ func gnawed(force: float, side: float, at: Vector2) -> void:
 		go("block", "block")
 
 
+## Small shots ring off it, but they loosen his grip too: about a whole magazine, and the shield is gone.
+func dinged(force: float, side: float, at: Vector2) -> void:
+	calm_for = 0
+	guard -= force * 0.55
+	bump.x += side * 0.006
+	if guard <= 0.0:
+		_torn(at, side)
+		return
+	super(force, side, at)
+	if state != "bash" and (state != "block" or st > 8):
+		go("block", "block")
+
+
 func _torn(at: Vector2, side: float) -> void:
 	guard = 100.0
 	breach = 0.0

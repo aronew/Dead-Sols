@@ -1,11 +1,12 @@
-"""The laser cannon and its battery as exact shapes, traced from the approved drawing in its pixels. See traced.py for the rules.
+"""The laser cannon, its battery, and what comes out of the other two guns, as exact shapes traced from the approved drawings in
+their pixels. See traced.py for the rules.
 
 A part is filled, then shaded, then gets its line; the next part lies on top of it. The line around the whole weapon is taken off
 again by plates.py ("rim") and added by lay.py, so that it is equally thick however the weapon is turned.
 """
 import math
 
-from traced import INK, bar, oval, rounded
+from traced import INK, bar, bent, moved, oval, rounded
 
 CREAM, CREAM2 = "#eedfc5", "#cdb997"
 STEEL, STEEL2, EDGE, WHITE = "#5b606b", "#444955", "#a6a9ab", "#dfe0dc"
@@ -113,4 +114,33 @@ def battery():
     return out
 
 
-SHAPES = {**{"laser" + (f"_{n}" if n else ""): (lambda n=n: laser(n)) for n in range(6)}, "battery": battery}
+def magazine():
+    """Of the red SMG, 600 pixels to a cell: a cream stick, slightly bent, a dark plate under it. The origin is where a fist holds it."""
+    lean = lambda y: 0.0009 * (y + 62) ** 2 - 2 - 0.20 * y                          # its middle, from the mouth (-118) down to the plate (58)
+    ys = [-112 + 17 * i for i in range(11)]
+    side = lambda a, b: [(lean(y) + a, y) for y in ys] + [(lean(y) + b, y) for y in ys[::-1]]
+    out = part(DARK, [(lean(-124) - 14, -126), (lean(-124) + 12, -122), (lean(-112) + 20, -108), (lean(-112) - 20, -112)], ("#f3b84f", [(lean(-124) - 9, -124), (lean(-124) + 9, -120), (lean(-114) + 12, -112), (lean(-114) - 10, -114)]))
+    out += part("#f2e4cb", side(-23, 23), ("#c9b799", side(12, 23)), ("#fbf3e2", side(-23, -17)))
+    out += line([(lean(y) - 6, y) for y in ys[1:8]], 2.2)
+    return out + part(DARK, [(lean(58) - 29, 54), (lean(58) + 27, 62), (lean(74) + 26, 78), (lean(74) - 31, 70)], (DARK2, [(lean(70) - 30, 64), (lean(70) + 26, 72), (lean(74) + 26, 78), (lean(74) - 31, 70)]))
+
+
+def shell():
+    """Of the double-barrel, 600 pixels to a cell, standing on its brass."""
+    out = part("#c0463c", [(-27, -52), (27, -52), (27, 24), (-27, 24)], ("#7c302b", [(11, -52), (27, -52), (27, 24), (11, 24)]), ("#e2796c", [(-19, -46), (-11, -46), (-11, 20), (-19, 20)]))
+    out += line([(-27, -41), (27, -41)], 2.2)
+    return out + part("#d9a441", [(-30, 22), (30, 22), (30, 50), (-30, 50)], ("#8f6426", [(12, 22), (30, 22), (30, 50), (12, 50)]), ("#f7dd92", [(-22, 26), (-12, 26), (-12, 46), (-22, 46)]))
+
+
+def shells():
+    """Two of them between her fingers. The origin is where her fist closes round the brass."""
+    one = lambda x, turn: bent(moved(shell(), 1, (x, -44)), turn, (x, 0))
+    return one(32, 9) + one(-30, -3)
+
+
+def casing():
+    """Of the red SMG, 600 pixels to a cell, lying."""
+    return part("#d9a441", [(-34, -13), (22, -13), (27, -9), (34, -9), (34, 9), (27, 9), (22, 13), (-34, 13)], ("#8f6426", [(-34, 4), (34, 4), (34, 9), (27, 9), (22, 13), (-34, 13)]), ("#f7dd92", [(-28, -9), (14, -9), (14, -4), (-28, -4)])) + line([(-24, -13), (-24, 13)], 2.2)
+
+
+SHAPES = {"magazine": magazine, "shell": shell, "shells": shells, "round": shell, "casing": casing, **{"laser" + (f"_{n}" if n else ""): (lambda n=n: laser(n)) for n in range(6)}, "battery": battery}

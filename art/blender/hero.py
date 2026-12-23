@@ -20,7 +20,7 @@ C = dict(
     cream=("#E0D0B6", "#A2977F"), red=("#B2473F", "#7C312E"), cloth=("#3C3E41", "#1E2124"), clothF=("#34363A", "#1B1E21"),
     under=("#1F2226", "#15171A"), skin=("#ECC1A2", "#B5896D"), hair=("#2A324A", "#171B2B"), boot=("#3A3B3F", "#212327"),
     sock=("#33353A", "#1E2024"), steel=("#F0EBE2", "#A9A6A4"), hilt=("#5C342E", "#3C211E"), guard=("#7E6644", "#54432C"),
-    eye=("#14161B", "#14161B"), sole=("#26272B", "#17181B"),
+    eye=("#14161B", "#14161B"), sole=("#26272B", "#17181B"), strap=("#70503F", "#503629"),
 )
 
 
@@ -264,6 +264,36 @@ def sticks(arm, m, rest, places):
         rig.bind(im.mesh_object(f"stick{k}", v, f, m["hilt"]), arm, bone)
 
 
+def strap(arm, m, rest):
+    """A leather strap from her far shoulder down to her near hip, once round her, lying on whatever is under it."""
+    hz, chest = D["hip"], D["hip"] + D["spine0"] + D["spine"]
+    girth = ((-1, 0.130, 0.163), (0.05, 0.130, 0.163), (0.13, 0.128, 0.160), (0.265, 0.142, 0.182), (0.33, 0.150, 0.190), (0.43, 0.146, 0.190), (0.475, 0.126, 0.178), (0.53, 0.090, 0.120), (0.58, 0.06, 0.07))
+
+    def on(y, side):
+        z = 0.525 + 1.77 * (y - 0.09)
+        for (a, r0, s0), (b, r1, s1) in zip(girth, girth[1:]):
+            if z <= b:
+                t = (z - a) / (b - a)
+                rx, ry = r0 + (r1 - r0) * t, s0 + (s1 - s0) * t
+                break
+        return Vector((side * rx * math.sqrt(max(0.0, 1 - (y / ry) ** 2)), y, hz + z)), Vector((side * math.sqrt(max(0.0, 1 - (y / ry) ** 2)) / rx, y / ry / ry, 0)).normalized(), 1 - abs(y) / ry
+    ends = []
+    for lo, hi in ((0.0, -0.17), (0.0, 0.13)):               # where the loop turns round to her back
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if on(mid, 1)[2] > 0 else (lo, mid)
+        ends.append(lo)
+    c, a, n, vs, fs = (ends[0] + ends[1]) / 2, (ends[1] - ends[0]) / 2, 64, [], []
+    line = [on(c + a * math.cos(math.tau * i / n), 1 if i < n / 2 else -1) for i in range(n)]
+    for i, (p, out, _) in enumerate(line):
+        along = (line[(i + 1) % n][0] - line[i - 1][0]).normalized()
+        wide = out.cross(along).normalized() * 0.030
+        vs += [tuple(p + out * h + wide * k) for k, h in ((-1, 0.004), (-1, 0.013), (1, 0.013), (1, 0.004))]
+        fs += [(4 * i + j, 4 * i + (j + 1) % 4, 4 * ((i + 1) % n) + (j + 1) % 4, 4 * ((i + 1) % n) + j) for j in range(4)]
+    ob = im.mesh_object("strap", vs, fs, m["strap"])
+    rig.bind(ob, arm, rig.chain_weights(ob, [("chest", chest), ("spine", hz + D["spine0"]), ("hips", 0)], 0.05))
+
+
 def figure(arm, m):
     leg("F", 1, arm, m, True)
     leg("N", -1, arm, m, False)
@@ -281,10 +311,12 @@ def build():
     return arm, rest, parent, D
 
 
-def build_with(D, rods):
-    """Her with one of the other weapons: the same figure, fists round a rod."""
+def build_with(D, rods, wears=()):
+    """Her with one of the other weapons: the same figure, fists round a rod. wears: what else is on her, such as `strap`."""
     m = mats()
     arm, rest, parent = rig.build_armature("HeroRig", D)
     figure(arm, m)
+    for put_on in wears:
+        put_on(arm, m, rest)
     sticks(arm, m, rest, rods)
     return arm, rest, parent, D

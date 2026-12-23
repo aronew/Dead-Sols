@@ -92,6 +92,10 @@ func struck(m: Mob, _force: float) -> void:
 	m.bleeds(BLEEDS, MOST)
 
 
+func stowed() -> void:
+	cord.hide()
+
+
 func carried() -> void:
 	var at := hero.pos
 	var a := at + hero.sprite.anchor("ring", Vector2(-0.3, -1.1))

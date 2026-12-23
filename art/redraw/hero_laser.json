@@ -1,0 +1,50 @@
+{
+ "about": "Her with the laser cannon. The picture shows only her, both fists round two short plain rods; the cannon, its battery (art/weapons) and the strap across her chest (\"worn\") are laid in afterwards.",
+ "like": "hero",
+ "stuck": [
+  "heal"
+ ],
+ "front": [],
+ "no_blade": [],
+ "worn": {
+  "strap": [
+   "#70503f",
+   "#503629"
+  ]
+ },
+ "grid": [
+  6,
+  3
+ ],
+ "sheets": "auto",
+ "shared": [
+  "roll",
+  "flip",
+  "mantle",
+  "heal",
+  "hurt",
+  "death",
+  "iai",
+  "flick"
+ ],
+ "words": {
+  "props": "The two short thin brown sticks in image 1 are two short plain brown wooden rods. She holds one rod in each hand. In all eighteen drawings both hands are tightly closed fists: thumb over the fingers, knuckles visible, fingers wrapped all the way round the rod, the rod sticking out on both sides of the fist exactly as image 1 shows, as long as image 1 shows it. No open hand on a rod, no flat hand, no pointing fingers. They are only two short bare sticks that float free in her two fists: nothing connects them, no gun, no rifle, no machine, no sword, no belt, no strap, no bag, nothing longer. Where image 1 hides a hand or a rod behind her body, it stays hidden.",
+  "moves": {
+   "idle": "standing wide and planted, chest turned towards us, near fist at her hip, far fist held out in front of her",
+   "run": "one of fifteen moments of a fast run, bent forward, near fist at her waist, far fist held out low in front of her",
+   "run_start": "the first strides of that run",
+   "run_stop": "braking out of the run, both fists in front of her",
+   "turn": "turning round while still sliding, both fists swinging from behind her to the front",
+   "jump": "leaping up, both fists in front of her",
+   "apex": "the top of a leap, one knee raised, both fists in front",
+   "fall": "falling, both fists in front of her, the far one low",
+   "land": "landing on one knee, both fists in front",
+   "land_hard": "landing from high up, deep on one knee",
+   "charge": "going down on one knee, both arms held ahead at chest height, chin low, eyes fixed on something far ahead",
+   "fire": "pushed backwards by a great force: a very wide stance, leaning back, both arms held out ahead",
+   "air_charge": "in the air, knees drawn up, looking down ahead of her, both arms stretched down ahead",
+   "air_fire": "in the air, thrown back by a great force from below, knees drawn up, both arms stretched down ahead",
+   "cool": "standing at ease, near arm hanging down in front of her, the other hand hidden behind it, chin up, blowing at the hair on her forehead"
+  }
+ }
+}

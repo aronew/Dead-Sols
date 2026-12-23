@@ -32,7 +32,7 @@ def spec_of(who):
     c = json.load(open(f"{ROOT}/art/redraw/{who}.json"))
     if "like" in c:
         base = spec_of(c["like"])
-        c = {**base, **c, "words": {**base["words"], **c.get("words", {})}}
+        c = {**base, **c, **{k: {**base[k], **c.get(k, {})} for k in ("words", "colours") if k in base}}
     return c
 
 

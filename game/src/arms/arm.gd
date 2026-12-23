@@ -19,6 +19,8 @@ var name := "katana"
 var title := "KATANA"
 var art := "hero"                 ## the set of drawings
 var is_gun := false
+var on_the_move := false          ## a gun that fires whatever else she does: its trigger is no move of its own
+var stands_for := {}              ## drawings of its own that it sometimes shows for a move everybody has: their name -> the name of that move
 var run := 1.0                    ## how fast she runs with it
 var firm := false                 ## a swing that has begun cannot be knocked out of her
 var sure := false                 ## goes through every guard
@@ -87,6 +89,31 @@ func swinging(s: Dictionary) -> void:
 ## Every tick she has it in her hands, whatever else she does.
 func carried() -> void:
 	pass
+
+
+## Every tick the other one is in her hands, and this one hangs on her back.
+func stowed() -> void:
+	pass
+
+
+## A new run: nothing is missing, nothing is hot.
+func rested() -> void:
+	pass
+
+
+## Which of its drawings show this move right now. starts: she is only beginning it.
+func clip(n: String, _starts: bool) -> String:
+	return n
+
+
+## They change while she is in the middle of it: from which tick on. t: how far she was.
+func goes_on_from(_n: String, t: int) -> int:
+	return t
+
+
+## A gun: the trigger. Returns whether that is a move of its own. If not, she goes on with whatever she does.
+func shoot() -> bool:
+	return false
 
 
 ## Does holding the button lead on to the next swing by itself?

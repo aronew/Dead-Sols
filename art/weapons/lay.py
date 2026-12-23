@@ -105,16 +105,19 @@ def regions(marks, near, unsure):
 def held(anchor):
     """What art/blender/render_sprites.py wrote about one drawing -> [(plate, where, dz, [fists])]. A name such as motor|motor_b
     stands for pictures that take turns from drawing to drawing, like the teeth of a running chain, or that `pick` (for what hangs
-    on the bone "weapon") and `pick2` choose from: drawn or in its scabbard, and - for not there at all."""
+    on the bone "weapon") and `pick2` choose from: drawn or in its scabbard, and - for not there at all. Hands: N her near fist (the far
+    one with `other`), F the far one, F? only with `grip`, n the near one for something else than the weapon, such as the sword she
+    changes to."""
     out, h = [], anchor.get("held", {})
     for key, at in anchor.get("plates", {}).items():
         names, hands = key.split("#")[0].split("|"), anchor["hands"][key]           # twin#2: the same picture once more
-        far = h.get("other") and "N" in hands
-        fists = ["F"] if far else [t for t in "NF" if t in hands and (t + "?" not in hands or h.get("grip", 0) > 0.5)]
-        name = names[h.get("pick2" if "pick2" in h and hands == "F" else "pick", 0) % len(names)]
+        far, own = h.get("other") and "N" in hands, hands in ("F", "n")
+        fists = ["F"] if far else [t for t in "NF" if t in hands.upper() and (t + "?" not in hands or h.get("grip", 0) > 0.5)]
+        name = names[h.get("pick2" if "pick2" in h and own else "pick", 0) % len(names)]
         if name == "-":
             continue
-        out.append((name, at, h.get("second" if fists == ["F"] and not far else "weapon", 0.0), [anchor["fists"][t] for t in fists]))
+        dz = plate(name)[2].get("near", 0.0) if not hands else h.get("second" if (fists == ["F"] or own) and not far else "weapon", 0.0)       # what no hand holds hangs where it hangs
+        out.append((name, at, dz, [anchor["fists"][t] for t in fists]))
     return out
 
 

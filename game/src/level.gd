@@ -170,6 +170,18 @@ func sees(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
+## How far something straight gets from here before it meets the ground. way: its direction, length 1. INF: it does not, that far.
+func reaches(from: Vector2, way: Vector2, far: float) -> float:
+	var d := 0.0
+	while d < far:
+		if inside(from + way * d):
+			while d > 0.0 and inside(from + way * d):
+				d -= 0.04
+			return maxf(d, 0.0)
+		d += 0.2
+	return INF
+
+
 ## Is there water on the floor at this spot? It is wet everywhere but in the doors, and where a room says "dry": from x, to x, and if it
 ## matters, from row, to row.
 func wet(spot: Vector2) -> bool:

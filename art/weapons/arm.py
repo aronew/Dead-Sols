@@ -78,6 +78,34 @@ def without_rod(marks, rods, k):
     return out
 
 
+def wear(colour, marks, p, spec, model, k):
+    """What she wears and no drawing knows of, such as the strap of a battery: straight from the 3D pose, so that every move has it, the
+    ones she shares with the katana as well. "worn" in art/redraw/<who>.json: {part of the 3D model: [its colour, its shadow]}."""
+    if not spec.get("worn"):
+        return colour, marks
+    names, size = list(spec["colours"]), marks.shape[::-1]
+    flat = (ink.to_srgb(p["flat"]) * 255 + 0.5).astype(np.int32)
+    big = lambda m: cv2.resize(cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.6), size, interpolation=cv2.INTER_LINEAR)
+    half = lay.disc(1.5 * k / 144 * 0.5)
+    lit = big(cv2.medianBlur((p["meta"][..., 0] > 0.5).astype(np.uint8), 9)) > 0.5
+    before = np.isin(marks, [names.index(n) + 2 for n in ("skin", "skin_shade", "hair", "hair_shade", "hair_light", "white")])
+    before = cv2.dilate(before.astype(np.uint8), lay.disc(1.5 * k / 144)) > 0            # her hands, face and hair, with their outline, stay in front
+    colour, marks = colour.copy(), marks.copy()
+    for j, (part, look) in enumerate(spec["worn"].items()):
+        c = np.array([int(model[part][q:q + 2], 16) for q in (1, 3, 5)])
+        there = (big((p["A"] > 0.5) & (np.abs(flat - c).sum(-1) < 7)) > 0.5) & (marks > 0) & ~before
+        if there.sum() < (0.04 * k) ** 2:
+            continue
+        there = there.astype(np.uint8)
+        core, edge = cv2.erode(there, half) > 0, cv2.dilate(there, half) > 0
+        edge &= ~core & (marks > 0) & ~before
+        for m, look_ in ((core & lit, look[0]), (core & ~lit, look[1])):
+            colour[m] = np.array([int(look_[q:q + 2], 16) for q in (1, 3, 5)], np.float32) / 255
+        colour[edge] = lay.INK
+        marks[core], marks[edge] = 200 + j, 1
+    return colour, marks
+
+
 def slip(marks, own, solid, skins, fists, win, k):
     """How far the drawn hands are from the modelled ones: the weapon goes where they were drawn."""
     moves = []
@@ -137,13 +165,13 @@ def dress(job):
         d = slip(marks, skin, solid, [names.index(n) + 2 for n in ("skin", "skin_shade")], fists, win, k)
         go = lambda q: [q[0] + d[0], q[1] + d[1], q[2]]
         arms.append((plate, [go(where[0]), where[1], where[2]], dz, [go(f) for f in fists]))
-    colour = table_of(spec)[marks]
+    colour, marks = wear(table_of(spec)[marks], marks, p, spec, model, k)
     colour, marks, away = (lay.on_paper(v, win, paper, k, blank) for v, blank in ((colour, 0), (marks, 0), (away, 1e3)))
     low = 0.0 if clip in spec.get("stuck", []) else None
     turns = [next((r for r in [lay.plate(a[0])[2].get("turns")] if r), None) for a in arms]
     done = []
     for t in [None] + list(range(max([len(r) for r in turns if r] or [0]))):      # with nothing that runs, then with it in every position
-        worn = [(a[0] if t is None or not r else r[t], *a[1:]) for a, r in zip(arms, turns)]
+        worn = [(a[0] if t is None or not r else r[t % len(r)], *a[1:]) for a, r in zip(arms, turns)]
         c, figure = lay.lay(colour.copy(), marks, worn, paper, k, away, low=low)
         done.append(ink.down(c, figure.astype(np.float32), FINE))
     out = f"{ROOT}/art/paintover/{who}/{name}.png"

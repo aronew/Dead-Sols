@@ -4,6 +4,7 @@ extends RefCounted
 ## --bot=idle stands still, --bot=tour runs through the station and shows every move, --bot=blade shows every swing on the spot.
 ## --bot=arms goes through everything she can do with the weapon she carries: the whole round, out of a run, in the air, from above, after a roll.
 ## --bot=saw keeps the button down in front of whoever stands there, once at the start of the round and once at its end.
+## --bot=guns does the same with the gun. --bot=hail keeps its trigger down, first standing, then through everything else she can do.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
 ## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached.
 ## --bot=duel walks up to one enemy after the other, waits for the blow and answers it with the cut straight through.
@@ -224,9 +225,19 @@ const ARMS := [
 const SAW := [
 	[0, "t", 12, "grip", 125], [0, "t", 190, "strike"], [0, "t", 30, "strike"], [0, "t", 20, "strike"], [0, "t", 30, "grip", 110], [0, "t", 200, ""],
 ]
-const LISTS := {"tour": TOUR, "blade": BLADE, "arms": ARMS, "saw": SAW}
+## Standing: a short pull, a long one, and the moment after it. Out of a run, in the air, out of a roll, and the sword in between.
+const GUNS := [
+	[0, "t", 12, "shoot", 3], [0, "t", 70, "shoot", 84], [0, "t", 190, ""], [1, "t", 40, "shoot", 40], [0, "t", 100, ""], [-1, "t", 10, "jump+"], [-1, "t", 10, "jump"], [-1, "t", 14, "shoot", 40], [-1, "g", 0, ""], [0, "t", 60, ""],
+	[1, "t", 24, "jump+"], [1, "t", 12, "shoot", 70], [1, "g", 0, ""], [0, "t", 90, ""], [-1, "t", 30, "dodge"], [-1, "t", 17, "shoot", 6], [0, "t", 30, "strike"], [0, "t", 14, "strike"], [0, "t", 14, "shoot", 3], [0, "t", 60, ""],
+]
+const HAIL := [
+	[0, "t", 12, "shoot", 165], [0, "t", 260, ""], [1, "t", 16, "shoot", 560], [1, "t", 26, "dodge"], [1, "t", 56, "jump+"], [1, "t", 14, "jump"], [1, "g", 0, ""], [1, "t", 30, ""],
+	[-1, "t", 50, "dodge"], [-1, "t", 56, "jump+"], [-1, "t", 14, "jump"], [-1, "g", 0, ""], [0, "t", 60, "dodge"], [0, "t", 90, ""],
+]
+const LISTS := {"tour": TOUR, "blade": BLADE, "arms": ARMS, "saw": SAW, "guns": GUNS, "hail": HAIL}
 var hold_on := 0             ## ticks the strike button stays down
 var grips := false           ## and it does so although the weapon in her hands does something else then
+var pull := 0                ## ticks the trigger stays down
 var step := 0
 var step_t := 0
 var step_air := false
@@ -242,6 +253,9 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 			pad.attack_held = true
 		else:
 			pad.attack = hold_on % 8 == 0
+	if pull > 0:
+		pull -= 1
+		pad.shoot_held = true
 	if step >= list.size():
 		return
 	var s: Array = list[step]
@@ -274,6 +288,10 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 		"slam":
 			pad.y = 1.0
 			pad.attack = true
+		"shoot":
+			pad.shoot = true
+			pad.shoot_held = true
+			pull = s[4]
 
 
 ## One decision per attack, made the moment it starts to matter.
