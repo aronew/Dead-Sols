@@ -9,7 +9,8 @@ extends RefCounted
 ## also: further blows of the same swing, each with its own hit, reach and power. does: what happens at which tick (_do).
 ## Optional: big (heavy: it lifts the light ones off their feet), from_run (the tick a run goes straight into), glide (her own way:
 ## from tick, to tick, first and last speed), weight (how much of gravity counts in the air), through (from tick, to tick: nobody
-## stands in her way), low (from tick, to tick, how tall she is meanwhile: what flies higher misses her).
+## stands in her way), low (from tick, to tick, how tall she is meanwhile: what flies higher misses her), teeth (a saw: how long the
+## fins on the outside of its trail are, in cells).
 
 const SWORDS := ["katana", "giant", "twin", "long", "whip", "motor"]
 const GUNS := ["laser", "smg", "double"]
@@ -88,9 +89,24 @@ func carried() -> void:
 	pass
 
 
+## Does holding the button lead on to the next swing by itself?
+func goes_on() -> bool:
+	return true
+
+
 ## One of its blows went through.
 func struck(_m: Mob, _force: float) -> void:
 	pass
+
+
+## A guard stopped it.
+func stopped(_m: Mob) -> void:
+	pass
+
+
+## Where the blade meets him.
+func where(m: Mob) -> Vector2:
+	return Vector2(m.pos.x, hero.pos.y - 1.15)
 
 
 ## What a line of `does` says. The numbers are for a hero who faces right.
@@ -103,6 +119,7 @@ func _do(e: Array) -> void:
 		"shake": game.kick(Vector2(d * e[2], e[3]))
 		"wind": game.fx.wind(at, d, e[2], e[3], e[4])
 		"slash": game.fx.slash(at + Vector2(d * e[2], e[3]), at + Vector2(d * e[4], e[5]), d * e[6], e[7], e[8], 0, hero.edge > 0)      # from where, to where, how bent, how thick, how long
+		"shower": game.fx.shower(at + Vector2(d * e[2], e[3]), Vector2(cos(deg_to_rad(e[4])) * d, sin(deg_to_rad(e[4]))).angle(), e[5], e[6], e[7])      # where, which way in degrees, how wide, how many, how fast
 		"sparks": game.fx.sparks(at + Vector2(d * e[2], e[3]), d * e[4], e[5], e[6], Fx.HOT if e.size() > 7 else Fx.FOAM)      # where, which way, how many, how fast
 		"stones": game.fx.shards(at + Vector2(d * e[2], -0.1), d * e[3], e[4], game.fx.dust_light, e[5])      # where, which way, how many, how big
 		"quake": game.fx.quake(at + Vector2(d * e[2], 0), e[3])

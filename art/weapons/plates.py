@@ -15,11 +15,13 @@ import cv2
 import numpy as np
 from PIL import Image
 
+import guns
 import traced
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PX = 576
+EXACT = {**traced.SHAPES, **guns.SHAPES}
 
 
 def rgb(h):
@@ -57,23 +59,36 @@ def label(im, rows, small):
     return table[near]
 
 
+def bare(solid, ink, rim):
+    """Its own outline, which goes: lay.py draws a new one, always equally thick."""
+    pad = cv2.copyMakeBorder(solid.astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+    near = cv2.distanceTransform(pad, cv2.DIST_L2, 5)[1:-1, 1:-1] <= rim
+    n, comp = cv2.connectedComponents((ink & near).astype(np.uint8), connectivity=8)
+    beside = cv2.dilate((pad == 0).astype(np.uint8), np.ones((3, 3), np.uint8))[1:-1, 1:-1] > 0
+    edge = np.unique(comp[ink & beside])
+    return np.isin(comp, edge[edge > 0])
+
+
 def exact(name, spec):
     """A plate made of exact shapes (traced.py): nothing is read from the pixels of the drawing."""
-    shapes, k, m = traced.SHAPES[name](), PX / spec["cell"], 6
-    every = np.concatenate([np.array(p, float) for _, p in shapes])
+    shapes, k, m = EXACT[name](), PX / spec["cell"], 6
+    every = np.concatenate([np.array(p, float) for c, p in shapes if c])
     lo, hi = every.min(0), every.max(0)
     w, h = (np.ceil((hi - lo) * k).astype(int) + 2 * m).tolist()
     pic = np.zeros((h, w, 4), np.uint8)
-    for colour, p in shapes:
-        r, g, b = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
-        cv2.fillPoly(pic, [np.round(((np.array(p, float) - lo) * k + m) * 16).astype(np.int32)], (b, g, r, 255), shift=4)
+    for colour, p in shapes:                                   # None: a hole
+        r, g, b = (int(colour[i:i + 2], 16) for i in (1, 3, 5)) if colour else (0, 0, 0)
+        cv2.fillPoly(pic, [np.round(((np.array(p, float) - lo) * k + m) * 16).astype(np.int32)], (b, g, r, 255 if colour else 0), shift=4)
+    if "rim" in spec:
+        black = np.array([int(traced.INK[i:i + 2], 16) for i in (5, 3, 1)])
+        pic[bare(pic[..., 3] > 0, (pic[..., 3] > 0) & (np.abs(pic[..., :3].astype(int) - black).max(-1) < 3), spec["rim"])] = 0
     cv2.imwrite(f"{HERE}/{name}.png", pic, [cv2.IMWRITE_PNG_COMPRESSION, 9])
     at = lambda p: [round(float((p[i] - lo[i]) * k + m), 1) for i in (0, 1)]
     return dict(size=[w, h], grip=at(spec["grip"]), **{q: at(v) for q, v in spec.get("points", {}).items()})
 
 
 def make(name, spec):
-    if name in traced.SHAPES:
+    if name in EXACT:
         return exact(name, spec)
     im = np.array(Image.open(f"{ROOT}/{spec['from']}").convert("RGBA"))
     if "wider" in spec:                                        # room on the right and below for what lies under it
@@ -107,15 +122,10 @@ def make(name, spec):
     under = None
     if "below" in spec:                                        # exact shapes that lie under what was cut out: they run on where the cut-out ends
         under = np.zeros((h, w, 4), np.uint8)
-        for colour, p in traced.SHAPES[spec["below"]]():
+        for colour, p in EXACT[spec["below"]]():
             r, g, b = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
             cv2.fillPoly(under, [np.round((np.array(p, float) - (x0 - 4, y0 - 4)) * k * 16).astype(np.int32)], (r, g, b, 255), shift=4)
-    pad = cv2.copyMakeBorder(((out > 0) | (under is not None and under[..., 3] > 0)).astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
-    rim = cv2.distanceTransform(pad, cv2.DIST_L2, 5)[1:-1, 1:-1] <= spec.get("rim", 9) + spec.get("bolder", 0)
-    n, comp = cv2.connectedComponents(((out == 1) & rim).astype(np.uint8), connectivity=8)
-    free = pad[1:-1, 1:-1] == 0
-    edge = np.unique(comp[(out == 1) & (cv2.dilate(free.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) | ((out == 1) & (np.pad(np.zeros((h - 2, w - 2), bool), 1, constant_values=True)))])
-    out[np.isin(comp, edge[edge > 0])] = 0                     # its own outline goes: lay.py draws a new one, always equally thick
+    out[bare((out > 0) | (under is not None and under[..., 3] > 0), out == 1, spec.get("rim", 9) + spec.get("bolder", 0))] = 0
     table = np.vstack([[0, 0, 0]] + [rgb(r[1]) for r in rows])
     pic = np.dstack([table[out], out > 0])
     if under is not None:

@@ -21,7 +21,16 @@ var squash := Vector2.ONE
 var lean := 0.0         ## slant of the whole drawing, sideways per cell of height
 var breathing := false
 var breath := 0.0
-var shake := Vector2.ZERO
+var turn := 0:          ## which of the pictures that take turns lies on top of it now (Art.Frame.runs)
+	set(v):
+		if v != turn:
+			turn = v
+			queue_redraw()
+var jolt := Vector2.ZERO:                 ## something shakes her: how far off she is drawn, in pixels of the stage
+	set(v):
+		if v != jolt:
+			jolt = v
+			queue_redraw()
 var _drawn := Vector3.ZERO
 
 
@@ -129,5 +138,8 @@ func set_flash(c: Color, amount: float) -> void:
 func _draw() -> void:
 	var f := frame()
 	var high := squash.y * (1.0 + _drawn.y)
-	draw_set_transform_matrix(Transform2D(Vector2(-squash.x if flip else squash.x, 0.0), Vector2(-_drawn.x * high, high), Vector2.ZERO))
+	draw_set_transform_matrix(Transform2D(Vector2(-squash.x if flip else squash.x, 0.0), Vector2(-_drawn.x * high, high), jolt))
 	draw_texture_rect_region(f.tex, f.dst, f.src)
+	if not f.runs.is_empty():
+		var r: Array = f.runs[turn % f.runs.size()]
+		draw_texture_rect_region(r[0], r[2], r[1])

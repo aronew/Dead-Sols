@@ -3,6 +3,7 @@ extends RefCounted
 ## Plays the room by itself, for recording and for checking that the whole loop works. Run with:  godot --path game -- --bot
 ## --bot=idle stands still, --bot=tour runs through the station and shows every move, --bot=blade shows every swing on the spot.
 ## --bot=arms goes through everything she can do with the weapon she carries: the whole round, out of a run, in the air, from above, after a roll.
+## --bot=saw keeps the button down in front of whoever stands there, once at the start of the round and once at its end.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
 ## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached.
 ## --bot=duel walks up to one enemy after the other, waits for the blow and answers it with the cut straight through.
@@ -220,8 +221,12 @@ const ARMS := [
 	[0, "t", 12, "hold", 150], [0, "t", 215, ""], [1, "t", 46, "strike"], [0, "t", 80, ""], [-1, "t", 24, "jump+"], [-1, "t", 12, "air"], [-1, "g", 0, ""], [0, "t", 50, ""],
 	[1, "t", 6, "jump+"], [1, "t", 18, "jump"], [1, "t", 18, "slam"], [0, "g", 0, ""], [0, "t", 70, ""], [1, "t", 30, "dodge"], [1, "t", 17, "strike"], [0, "t", 80, ""], [-1, "t", 60, ""], [0, "t", 60, ""],
 ]
-const LISTS := {"tour": TOUR, "blade": BLADE, "arms": ARMS}
+const SAW := [
+	[0, "t", 12, "grip", 125], [0, "t", 190, "strike"], [0, "t", 30, "strike"], [0, "t", 20, "strike"], [0, "t", 30, "grip", 110], [0, "t", 200, ""],
+]
+const LISTS := {"tour": TOUR, "blade": BLADE, "arms": ARMS, "saw": SAW}
 var hold_on := 0             ## ticks the strike button stays down
+var grips := false           ## and it does so although the weapon in her hands does something else then
 var step := 0
 var step_t := 0
 var step_air := false
@@ -233,7 +238,10 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 		pad.jump_held = true
 	if hold_on > 0:
 		hold_on -= 1
-		pad.attack_held = true
+		if grips or h.arm.goes_on():
+			pad.attack_held = true
+		else:
+			pad.attack = hold_on % 8 == 0
 	if step >= list.size():
 		return
 	var s: Array = list[step]
@@ -259,9 +267,10 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 			jump_hold = 8
 		"dodge": pad.dodge = true
 		"strike", "air": pad.attack = true
-		"hold":
+		"hold", "grip":
 			pad.attack = true
 			hold_on = s[4]
+			grips = s[3] == "grip"
 		"slam":
 			pad.y = 1.0
 			pad.attack = true

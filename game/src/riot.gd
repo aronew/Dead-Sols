@@ -120,6 +120,18 @@ func blocked(force: float, side: float, at: Vector2) -> void:
 		go("block", "block")
 
 
+## A saw does not stop at it: it grinds on, and the grip loosens all the while.
+func gnawed(force: float, side: float, at: Vector2) -> void:
+	calm_for = 0
+	guard -= force * 1.25
+	if guard <= 0.0:
+		_torn(at, side)
+		return
+	super(force, side, at)
+	if state != "bash" and (state != "block" or st > 8):
+		go("block", "block")
+
+
 func _torn(at: Vector2, side: float) -> void:
 	guard = 100.0
 	breach = 0.0

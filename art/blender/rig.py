@@ -130,6 +130,16 @@ def solve(P, D):
         for _ in range(4):
             w, fd = arm(1, "F", far.lerp(held - fd * D["hand"] * 0.6, P["grip"]), P["fel"])
         T["miss"] = (w + fd * D["hand"] * 0.6 - goal).length * P["grip"]
+        if T["miss"] > 0.004 and D.get("long", 1.0) > 1.0:    # an arm that is mostly hidden may be a little longer than it is
+            sh = chest0 + Rc @ Vector((0, D["sh_w"], D["sh_up"]))
+            longer = min(((goal - sh).length - D["hand"] * 0.6) / (bone(D, "uarm", "F") + bone(D, "farm", "F")) * 1.004, D["long"])
+            real, D = D, dict(D, uarmF=bone(D, "uarm", "F") * longer, farmF=bone(D, "farm", "F") * longer)
+            for _ in range(4):
+                w, fd = arm(1, "F", far.lerp(held - fd * real["hand"] * 0.6, P["grip"]), P["fel"])
+            T["miss"] = (w + fd * real["hand"] * 0.6 - goal).length * P["grip"]
+            for b in ("uarmF", "farmF"):
+                T[b] = T[b] @ Matrix.Diagonal((1, longer, 1, 1))
+            D = real
     elif D.get("armed") != "F":
         held = grip_pos - wdir * 0.13 * s - fd * D["hand"] * 0.4 + Vector((0, 0.03, 0))
         arm(1, "F", far.lerp(held, P["grip"]), P["fel"])
@@ -232,6 +242,8 @@ LENGTH = dict(root=0.2, hips=0.12, spine=0.2, chest=0.26, neck=0.08, head=0.36, 
 def build_armature(name, D):
     rest = rest_frames(D)
     parent = dict(PARENT, weapon="hand" + D.get("armed", "N"), **{name: "root" for name in D.get("more", {})})
+    if "long" in D:                                       # an arm that can stretch hands its size to nothing that hangs on it
+        parent.update(uarmF="root", farmF="root", handF="root")
     for t in D.get("tails", TAILS):
         for i in range(3):
             parent[f"{t[0]}{i}"] = "hips" if i == 0 else f"{t[0]}{i - 1}"
@@ -440,11 +452,14 @@ def key_clip(ob, rest, parent, clip, D, start):
             else:
                 base = rest[b]
             m = base.inverted() @ T[b]
-            loc, rot, _ = m.decompose()
+            loc, rot, size = m.decompose()
             pb.location = loc
             pb.rotation_quaternion = rot
             pb.keyframe_insert("location", frame=f, group=b)
             pb.keyframe_insert("rotation_quaternion", frame=f, group=b)
+            if "long" in D and b in ("uarmF", "farmF"):
+                pb.scale = size
+                pb.keyframe_insert("scale", frame=f, group=b)
         ob.scale = (P["sqx"], 1, P["sqz"])
         ob.keyframe_insert("scale", frame=f)
 

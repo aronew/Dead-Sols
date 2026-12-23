@@ -193,6 +193,21 @@ func cut(at: Vector2, blade: float, power: float, oil: bool) -> void:
 	later.append([5, at + out * 0.55, blade, power * 0.62, oil])
 
 
+## A saw is in it: the chain throws it back over whoever holds the blade, a little comes out on the other side, and it adds up.
+## side: which way she faces. mess: 1 for the first bite, more the longer it goes on.
+func sawn(at: Vector2, side: float, mess: float, oil: bool) -> void:
+	var k := sqrt(mess)
+	for i in 1 + int(mess * 1.4):                            # a fan, up and back
+		var a := Vector2(-side * rng.randf_range(0.15, 1.1), -1.0).angle()
+		ribbon(at, a, rng.randf_range(0.26, 0.46) * k, 8, rng.randf_range(0.040, 0.075) * k, oil, side * rng.randf_range(-0.7, 0.3))
+	ribbon(at, Vector2(side, -rng.randf_range(0.0, 0.9)).angle(), rng.randf_range(0.20, 0.36) * k, 7, rng.randf_range(0.035, 0.060) * k, oil, side * rng.randf_range(0.2, 0.8))
+	spray(at, Vector2(-side * 0.55, -1.0).angle(), 0.48, 4 + int(5.0 * mess), 0.44 * k, 0.040, oil, 0.0)
+	if rng.randf() < 0.24 * mess:
+		later.append([5, at + Vector2(-side * rng.randf_range(0.0, 0.9), -rng.randf_range(0.2, 1.3)), Vector2(-side, -1.2).angle(), 0.34 * mess, oil])
+	if rng.randf() < 0.16 * mess:
+		pool(at.x + rng.randf_range(-0.7, 0.7), rng.randf_range(-1.2, 1.2), level.floor_below(at.x, at.y), rng.randf_range(0.20, 0.42) * k, oil, 90)
+
+
 ## Out of an open wound.
 func drip(at: Vector2, oil: bool) -> void:
 	_drop(at, Vector2(rng.randf_range(-0.02, 0.02), 0.0), rng.randf_range(0.022, 0.046), oil, rng.randf_range(0.0, 0.5))

@@ -2,7 +2,7 @@
 throttle at its end and, far ahead of it, the bar of the handle above the blade."""
 import hero
 
-D = dict(hero.D, blade=1.67, apart=(), exact=(), second=(0.72, 0.275),
+D = dict(hero.D, blade=1.67, apart=(), exact=(), second=(0.70, 0.284), long=1.42,
          points={"pipe": ["weapon", 0, 0.13, -0.29], "nose": ["weapon", 0, 1.55, 0.02]}, plates={"motor": ["weapon", "NF?"]})
 
 

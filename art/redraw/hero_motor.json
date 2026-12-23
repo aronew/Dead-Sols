@@ -1,0 +1,55 @@
+{
+ "about": "Her with the motor sword. The picture shows only her, both fists round two short plain rods; the saw is laid in afterwards (art/weapons), its chain in three positions so that it can run.",
+ "like": "hero",
+ "stuck": [
+  "heal",
+  "slam_land",
+  "atk4",
+  "press",
+  "rush",
+  "atk2"
+ ],
+ "front": [],
+ "no_blade": [],
+ "grid": [
+  6,
+  3
+ ],
+ "sheets": "auto",
+ "shared": [
+  "roll",
+  "flip",
+  "mantle",
+  "heal",
+  "hurt",
+  "death",
+  "iai",
+  "flick"
+ ],
+ "words": {
+  "props": "The two short thin brown sticks in image 1 are two short plain brown wooden rods. She holds one rod in each hand. In all eighteen drawings both hands are tightly closed fists: thumb over the fingers, knuckles visible, fingers wrapped all the way round the rod, the rod sticking out on both sides of the fist exactly as image 1 shows, as long as image 1 shows it. No open hand on a rod, no flat hand, no pointing fingers. They are only two short bare sticks that float free in her two fists: nothing connects them, no blade, no guard, no sword, no saw, no machine, no gun, nothing longer. Where image 1 hides a hand or a rod behind her body, it stays hidden.",
+  "moves": {
+   "idle": "standing wide and planted, chest turned towards us, one fist at her near hip, the other fist held out low in front of her",
+   "run": "one of fifteen moments of a fast upright run, near fist at her hip, far fist stretched out ahead at chest height",
+   "run_start": "the first strides of that run, pulled forward by her fists",
+   "run_stop": "braking out of the run, leaning back, both fists low",
+   "turn": "turning round while still sliding, both fists swinging from behind her to the front",
+   "jump": "leaping up, far fist high in front of her",
+   "apex": "the top of a leap, one knee raised, both fists in front",
+   "fall": "falling, both fists in front of her, sinking",
+   "land": "landing on one knee, both fists in front",
+   "land_hard": "landing from high up, deep on one knee",
+   "atk1": "crouching like a spring, then flying forward almost level with both arms stretched out ahead, then touching down in a lunge",
+   "saw": "pressing forward in a lunge, back leg stretched",
+   "atk2": "pressing both fists down ahead of her, then ripping them upwards while she leans far back in a very wide lunge, teeth clenched",
+   "atk3": "swinging once around herself like a hammer thrower, both arms stretched out: seen from the side, from behind, facing left, from the front, then facing right again leaning far back on one leg, the other foot kicked forward",
+   "atk4": "raising both fists above her head on one leg, then bringing them down and pressing with her whole weight, one boot put up high in front of her",
+   "press": "pressing down with her whole weight, one boot put up high in front of her",
+   "rush": "sliding on her heels, leaning back, both arms stretched ahead as if something pulled her",
+   "air1": "in the air, both fists swinging from above her head down in front of her",
+   "air2": "in the air, leaning back with both arms stretched forward, knees bent",
+   "slam_fall": "falling with knees drawn up, both fists low in front of her",
+   "slam_land": "standing wide, bent forward over both fists held low in front of her, then rising"
+  }
+ }
+}

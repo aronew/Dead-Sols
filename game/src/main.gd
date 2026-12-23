@@ -288,10 +288,17 @@ func make(kind: String, at: Vector2) -> Mob:
 # ------------------------------------------------------------------ time
 func freeze(n: int) -> void:
 	frozen = maxi(frozen, n)
-	if not bot and n > 1:
+	if n > 1:
 		var k := clampf(n / 9.0, 0.0, 1.0)
-		for j in Input.get_connected_joypads():
-			Input.start_joy_vibration(j, 0.55 * k, 0.9 * k, 0.05 + n * 0.012)
+		rumble(0.55 * k, 0.9 * k, 0.05 + n * 0.012)
+
+
+## The gamepad shakes: how much on the light side, on the heavy side, and for how many seconds.
+func rumble(light: float, hard: float, long: float) -> void:
+	if bot:
+		return
+	for j in Input.get_connected_joypads():
+		Input.start_joy_vibration(j, light, hard, long)
 
 
 func slow(n: int, rate: float) -> void:
@@ -686,6 +693,25 @@ func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary
 	if n > 0:
 		birds.scare(area.get_center(), 5.5)
 		kick(Vector2.from_angle(deg_to_rad(angle)) * Vector2(dir if dir != 0.0 else 1.0, 1.0) * (0.11 if big else 0.05))
+	return n
+
+
+## A saw goes through everybody in this area: no blow, only one more small bite. mess: how much of them flies.
+func saw(area: Rect2, power: float, dir: float, mess: float, by: Arm) -> int:
+	var n := 0
+	gore.stir(area, dir)
+	for m in mobs:
+		if m.dead or not area.intersects(m.box()):
+			continue
+		if m.sawn(power * rng.randf_range(0.92, 1.08), dir, by.where(m), mess):
+			n += 1
+			hero.won(false, power)
+			by.struck(m, power)
+		else:
+			by.stopped(m)
+	if n > 0:
+		birds.scare(area.get_center(), 5.5)
+		freeze(1)
 	return n
 
 

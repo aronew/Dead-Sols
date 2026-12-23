@@ -10,6 +10,8 @@ const PALE := Color("9fd0c4")        ## its second tone
 const HOT := Color("f5a63a")         ## a critical blow
 const RED := Color("d9402f")         ## danger. Only enemies use it
 const ROSE := Color("ffcdb4")
+const GOLD := Color("f3b84f")        ## splinters of hot steel
+const SMOKE := Color("f1e8d6")
 
 ## The path a blade cuts through the air, taken from the drawings themselves, so the arc always meets the sword.
 class Sweep:
@@ -30,6 +32,7 @@ class Sweep:
 	var over := 0                    ## ticks since the owner stopped swinging
 	var ground := 1e9
 	var seen := -1                   ## the tick of the clip it was on last
+	var teeth := 0.0                 ## a saw: how long the fins on its outer edge are, in cells
 
 class Bit:
 	var kind: String
@@ -89,8 +92,9 @@ func _bit(kind: String, pos: Vector2, life: int, size: float, col: Color, vel :=
 
 # ------------------------------------------------------------------ the vocabulary: blades
 ## who swings, which ticks of the drawing the arc covers.
-func sweep(who: Body, sprite: InkSprite, dir: float, from: float, to: float, reach := 1.2, thick := 0.62, lag := 5.0, enemy := false, hot := false, flat := false, end := "tip") -> void:
+func sweep(who: Body, sprite: InkSprite, dir: float, from: float, to: float, reach := 1.2, thick := 0.62, lag := 5.0, enemy := false, hot := false, flat := false, end := "tip", teeth := 0.0) -> void:
 	var s := Sweep.new()
+	s.teeth = teeth
 	s.owner = who
 	s.sprite = sprite
 	s.clip = sprite.clip
@@ -199,6 +203,26 @@ func shards(pos: Vector2, dir: float, n: int, col: Color, size := 0.13) -> void:
 		for q in m:
 			var t := TAU * q / m + rng.randf_range(-0.35, 0.35)
 			b.pts.append(Vector2(cos(t) * 1.25, sin(t) * 0.8) * rng.randf_range(0.6, 1.1))
+
+
+## What shoots out of the place a saw bites into: long drawn splinters, gold and cream, each with its ink. way: where to, in radians.
+func shower(pos: Vector2, way: float, spread: float, n: int, speed := 0.40, size := 1.0) -> void:
+	for k in n:
+		var v := Vector2.from_angle(way + rng.randfn(0.0, spread)) * speed * rng.randf_range(0.45, 1.35)
+		var b := _bit("splinter", pos + v * rng.randf_range(0.0, 1.2), rng.randi_range(8, 17), rng.randf_range(0.10, 0.27) * size, GOLD if rng.randf() < 0.66 else FOAM, v)
+		b.drag = 0.90
+		b.grav = 0.011
+
+
+## A little ball of smoke. It swells as it rises, and then it falls apart.
+func puff(pos: Vector2, size := 0.10, vel := Vector2.ZERO, life := 26) -> void:
+	var b := _bit("puff", pos, life, size, SMOKE, vel)
+	b.drag = 0.92
+	b.grav = -0.0012
+	var a := rng.randf_range(0.0, TAU)
+	for k in 3:
+		b.pts.append(Vector2.from_angle(a + k * TAU / 3.0 + rng.randf_range(-0.4, 0.4)) * rng.randf_range(0.45, 0.75))
+		b.pts.append(Vector2(rng.randf_range(0.55, 1.0), rng.randf_range(0.0, 0.25)))              # how big, how early it goes
 
 
 # ------------------------------------------------------------------ feet, dust and water
@@ -336,7 +360,7 @@ func crest(on: CanvasItem, pts: PackedVector2Array) -> void:
 func tick() -> void:
 	for b in bits:
 		b.t += 1
-		if b.kind in ["drop", "shard", "spark", "bead", "wind"]:
+		if b.kind in ["drop", "shard", "spark", "bead", "wind", "splinter", "puff"]:
 			b.vel.y += b.grav
 			b.vel *= b.drag
 			b.pos += b.vel
@@ -382,6 +406,7 @@ func _draw_trail() -> void:
 	for s in sweeps:
 		if s.blade.ring:
 			_sweep(trail, s, -1.0)
+	_puffs()
 
 
 func _draw() -> void:
@@ -405,6 +430,7 @@ func _draw() -> void:
 			"slash": _slash(b)
 			"star": _star(b)
 			"spark": _spark(b)
+			"splinter": _splinter(b)
 			"glint": _glint(b)
 	if mark_at != Vector2.INF:
 		_mark()
@@ -468,6 +494,9 @@ func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
 		mid.append(_flip(s, at, hand + v * (s.reach - th * 0.52)))
 	if outer.size() > 1:
 		runs.append([outer, inner, mid])
+	var fins := _fins(s, tail, head, w, side) if s.teeth > 0.0 else ([] as Array[PackedVector2Array])
+	for f in fins:
+		on.draw_polyline(PackedVector2Array([f[0], f[1], f[2]]), INK, LINE * 2.3, true)
 	for r: Array in runs:
 		var out := PackedVector2Array()                   # its ink, like a brush: as thin as the arc itself where that runs out
 		var in_ := PackedVector2Array()
@@ -479,6 +508,9 @@ func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
 		Pen.band(on, out, in_, INK)
 		Pen.band(on, r[0], r[1], s.fill)
 		Pen.band(on, r[2], r[1], s.tone)
+	for f in fins:
+		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), PackedInt32Array([0, 1, 2]), f, PackedColorArray([s.fill]))
+		on.draw_polyline(PackedVector2Array([f[0], f[1], f[2]]), s.fill, 1.0, true)
 	# a few dry strokes that run ahead of the edge
 	for k in 3:
 		var off: float = s.reach * [1.055, 1.12, 0.60][k]
@@ -493,6 +525,39 @@ func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
 			line.append(_flip(s, _spot(s, time), p[0] + (p[1] - p[0]) * off))
 		if line.size() > 3:
 			Pen.stroke(on, line, (4.4 if k < 2 else 3.0) * (1.0 - 0.6 * age), s.fill if k < 2 else INK, 0.75)
+
+
+## The teeth of a saw on the outside of its arc: fins that lean back to where it came from. Each stays where it was cut.
+func _fins(s: Sweep, tail: float, head: float, w: float, side: float) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var gap := s.teeth * 1.75
+	var along := 0.0                                  # how far the edge has come since it began, in cells
+	var next := gap * 0.5
+	var was := Vector2.INF
+	var time := s.from
+	while time < head:
+		var p := s.blade.sample(time)
+		var v := p[1] - p[0]
+		var q := p[0] + v * s.reach
+		along += q.distance_to(was) if was != Vector2.INF else 0.0
+		was = q
+		if along >= next:
+			next += gap
+			if time > tail and (side == 0.0 or p[2].x * side > 0.0):
+				var th := w * pow(sin(PI * pow((time - tail) / (head - tail), 1.75) * 0.93 + 0.02), 0.72)
+				var long := s.teeth * clampf(th / (s.thick * 0.55), 0.0, 1.0)
+				var after := s.blade.sample(minf(time + 0.35, head))
+				var before := s.blade.sample(maxf(time - 0.35, s.from))
+				var way := (after[0] + (after[1] - after[0]) * s.reach) - (before[0] + (before[1] - before[0]) * s.reach)
+				if long > 0.035 and way.length() > 0.01:
+					way = way.normalized()
+					var up := (q - (p[0] + v * (s.reach - 0.2))).normalized()
+					up = (up - way * up.dot(way)).normalized()
+					var at := _spot(s, time)
+					var foot := q - up * minf(th * 0.12, 0.04)
+					out.append(PackedVector2Array([_flip(s, at, foot), _flip(s, at, q + up * long - way * long * 0.55), _flip(s, at, foot + way * gap * 0.92 * long / s.teeth)]))
+		time += 0.12
+	return out
 
 
 func _spot(s: Sweep, time: float) -> Vector2:
@@ -621,6 +686,33 @@ func _spark(b: Bit) -> void:
 		return
 	Pen.stroke(self, PackedVector2Array([e, e.lerp(a, 0.7), a]), b.size * (1.0 - u * 0.6) + 2.2, INK, 0.7)
 	Pen.stroke(self, PackedVector2Array([e, e.lerp(a, 0.7), a]), b.size * (1.0 - u * 0.6) + 0.6, b.col, 0.7)
+
+
+func _splinter(b: Bit) -> void:
+	var u := float(b.t) / b.life
+	var v := b.vel.normalized() * C * b.size * (1.0 - pow(u, 3.0)) * 1.25
+	var n := Vector2(-v.y, v.x) * 0.17
+	var at := b.pos * C
+	var pts := PackedVector2Array([at + v, at + v * 0.12 + n, at - v, at + v * 0.12 - n])
+	outline(pts, LINE * 1.7)
+	fan(pts, at, b.col)
+
+
+## Smoke, behind everybody: first the ink of every ball, then the balls, so that those which touch become one drawn shape.
+func _puffs() -> void:
+	for pass_ in 2:
+		for b in bits:
+			if b.kind != "puff":
+				continue
+			var u := float(b.t) / b.life
+			var r := b.size * C * (0.55 + 0.75 * (1.0 - pow(1.0 - u, 2.4)))
+			for k in range(0, b.pts.size(), 2):
+				var own := b.pts[k + 1]
+				var q := r * own.x * (1.0 - smoothstep(0.42 - own.y, 1.0 - own.y * 0.5, u))
+				if q < 0.9:
+					continue
+				var p := b.pos * C + b.pts[k] * r * (0.8 + 0.5 * u)
+				trail.draw_circle(p, q + LINE * 0.85 if pass_ == 0 else q, INK if pass_ == 0 else b.col, true, -1.0, true)
 
 
 func _wind(b: Bit) -> void:

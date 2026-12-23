@@ -518,7 +518,7 @@ func _swing(n: String) -> void:
 	sprite.flip = dir < 0.0
 	var a: Dictionary = arm.swings[n]
 	for arc: Array in a.get("arcs", [a.arc] if a.has("arc") else []):
-		game.fx.sweep(self, sprite, dir, arc[0], arc[1], arc[2], arc[3], arc[4], false, edge > 0, a.get("flat", false), arc[5] if arc.size() > 5 else "tip")
+		game.fx.sweep(self, sprite, dir, arc[0], arc[1], arc[2], arc[3], arc[4], false, edge > 0, a.get("flat", false), arc[5] if arc.size() > 5 else "tip", a.get("teeth", 0.0))
 
 
 func _attack() -> void:
@@ -555,7 +555,7 @@ func _attack() -> void:
 	if st >= a.next and _try_heal():
 		combo = 0
 		return
-	if (attack_buf > 0 or pad.attack_held) and st >= a.next:       # holding the button keeps the combo going
+	if (attack_buf > 0 or (pad.attack_held and arm.goes_on())) and st >= a.next:       # holding the button keeps the combo going
 		attack_buf = ATTACK_BUFFER
 		_advance()
 		_try_attack()

@@ -36,6 +36,7 @@ var heavy := 1.0                ## divides knockback
 var chips := Color("e6dcc6")    ## what flies off it
 var home := Vector2.ZERO
 var held := 0                   ## cut, and does not know it yet: it stands as it stood
+var sawed := 0                  ## something eats its way through it: it shakes from head to foot for that many ticks
 var meek := false               ## for captures and tests: it only stands there and never strikes
 var sure := false               ## the next blow goes past every guard, and brings it to its knees
 var past := false               ## it is hit by something no guard can stop
@@ -133,6 +134,7 @@ func tick() -> void:
 	sprite.set_flash(Art.CREAM, 1.0 if flash > 0 else 0.0)      # held through the freeze, then gone. It never fades
 	hp_shown = lerpf(hp_shown, hp, 0.10)
 	shake = 0.0
+	sawed = maxi(sawed - 1, 0)
 	if held > 0:
 		held -= 1
 		st -= 1
@@ -364,6 +366,49 @@ func _bleed() -> bool:
 	return true
 
 
+## The teeth of a saw: not one blow but a hundred small ones, and it goes deeper with each. at: where it is in the body.
+## mess: how much of it flies, 1 for the first bite.
+func sawn(force: float, from: float, at: Vector2, mess: float) -> bool:
+	if not alive():
+		return false
+	bar = 150
+	if not past and guards(from, false):
+		gnawed(force, from, Vector2(pos.x + dir * (half + 0.35), clampf(at.y, pos.y - tall * 0.9, pos.y - 0.35)))
+		return false
+	at = Vector2(clampf(at.x, pos.x - half * 0.8, pos.x + half * 0.8), clampf(at.y, pos.y - tall * 0.92, pos.y - 0.18))
+	hp -= force
+	threat += force
+	shake = 1.0
+	sawed = 7
+	if winding_up():
+		breach += force
+	if hp <= 0.0:
+		die(from, at, Vector2(from, -0.35).angle())
+		return true
+	game.gore.sawn(at, from, mess, machine)
+	if machine:
+		game.fx.shower(at, Vector2(-from * 0.8, -1.0).angle(), 0.45, 3 + int(mess * 2.0), 0.46)
+	else:
+		game.fx.shower(at, Vector2(-from * 0.8, -1.0).angle(), 0.45, 1, 0.40)
+	if randf() < 0.30:
+		if machine:
+			game.fx.shards(at, -from, 1, chips, 0.09)
+		_cut_open(at, randf_range(-0.6, 0.6), 0.7 + 0.5 * mess)
+	if breach >= breach_at:
+		breach = 0.0
+		broken()
+	elif not armoured() and held == 0:
+		flinch()
+	return true
+
+
+## A saw that does not get through: it stands in a fountain of sparks.
+func gnawed(_force: float, side: float, at: Vector2) -> void:
+	sawed = 5
+	game.fx.shower(at, Vector2(-side, -0.8).angle(), 0.55, 8, 0.52)
+	game.freeze(1)
+
+
 func blocked(_force: float, side: float, at: Vector2) -> void:
 	game.fx.star(at, 0.62)
 	game.fx.sparks(at, -side, 7, 0.36)
@@ -399,7 +444,9 @@ func die(side: float, at: Vector2, way: float) -> void:
 ## Drawing position; while the world stands still the one who was hit trembles.
 func place(alpha: float) -> void:
 	super(alpha)
-	if shake > 0.0 and game.frozen > 0:
+	if sawed > 0 and alive():
+		position += Vector2(randf_range(-2.6, 2.6), randf_range(-1.2, 1.2))
+	elif shake > 0.0 and game.frozen > 0:
 		position.x += (3.5 if game.frozen % 2 == 0 else -3.5)
 
 

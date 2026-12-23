@@ -140,9 +140,41 @@ def scrape(d, grit=1.0):
     return x + ring * catch * 0.16
 
 
-LOOPS = ["drag", "ratchet"]                                       # these are cut to loop: no fade at their end
+def engine(d, rate, pipe, loose=0.1, rasp=1.0):
+    """A small two-stroke: one bang a turn into a short pipe. rate: turns a second, or two of them if it runs up from one to the other;
+    pipe: what the pipe rings at; loose: how unevenly it runs."""
+    x, t, a, b = np.zeros(int(d * SR) + SR // 10), 0.0, *(rate if isinstance(rate, tuple) else (rate, rate))
+    tt = T(0.045)
+    while t < d:
+        now = a + (b - a) * (t / d) ** 1.4
+        bang = np.sin(2 * np.pi * pipe * tt) * np.exp(-tt / 0.009) + 0.55 * np.sin(2 * np.pi * pipe * 2.31 * tt + 0.6) * np.exp(-tt / 0.005)
+        bang += low(noise(0.045), 1700) * env(len(tt), 0.0006, 0.004) * 1.5 * rasp
+        i = int(t * SR)
+        x[i:i + len(bang)] += bang * (1 + loose * rng.standard_normal())
+        t += (1 + loose * 0.12 * rng.standard_normal()) / now
+    return x[:int(d * SR)]
+
+
+def chain(d, rate, bite=0.0):
+    """The chain that runs round the bar: a hiss with a tooth in it `rate` times a second. bite: how much it has to work."""
+    t = T(d)
+    teeth = 0.55 + 0.45 * np.sin(2 * np.pi * rate * t) ** 3
+    x = band(noise(d), 2300, 7600) * teeth * 0.42 + bell(d, 2 * rate, [(1, 1, 99, 0), (2.02, .5, 99, 1), (5.1, .3, 99, 2)], 99) * 0.05
+    if bite:
+        catch = low(np.abs(noise(d)), 26) ** 1.3
+        x += band(noise(d), 380, 3300) * (0.35 + 0.9 * catch / catch.max()) * teeth * 1.5 * bite + low(noise(d), 200) * (0.4 + catch / catch.max()) * bite
+    return x
+
+
+LOOPS = ["drag", "ratchet", "motor", "motor_rev", "motor_cut"]                                       # these are cut to loop: no fade at their end
 
 SOUNDS = dict(
+    # the motor sword: ticking over, running free, in something, and the pull that starts it
+    motor=lambda: loop(pad(engine(1.7, 25, 142, 0.30, 0.8), band(noise(1.7), 700, 2600) * 0.05)),
+    motor_rev=lambda: loop(pad(engine(1.5, 88, 205, 0.07, 0.8), chain(1.5, 176))),
+    motor_cut=lambda: loop(pad(engine(1.5, 66, 168, 0.22, 1.2), chain(1.5, 132, 1.0))),
+    motor_on=lambda: room(pad(moving_band(noise(0.20), 500, 2600, 2.4) * env(int(.20 * SR), .05, .07) * 1.3, *[at(bell(0.05, 1900 + 50 * k, STEEL, 0.006) * 0.35, 0.016 * k) for k in range(9)],
+                              at(engine(0.62, (24, 96), 176, 0.12, 1.0) * np.linspace(0.6, 1.0, int(.62 * SR)) * np.minimum(np.linspace(9, 0, int(.62 * SR)), 1), 0.17)), 0.5, 0.10),
     # the whip sword: loose plates running out one after another, the point breaking the air, the plates falling shut, a hook that bites, the crank
     rattle=lambda: room(pad(*[at(pad(bell(0.10, 1500 + 210 * ((k * 5) % 7), STEEL, 0.010) * 0.42, band(noise(0.03), 1800, 7000) * env(int(.03 * SR), .0004, .004) * 0.8) * (0.95 - 0.045 * k), 0.017 * k + 0.004 * ((k * 3) % 4))
                               for k in range(13)], moving_band(noise(0.30), 900, 3400, 2.0) * env(int(.3 * SR), .03, .08) * 0.8), 0.5, 0.10),

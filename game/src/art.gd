@@ -16,6 +16,7 @@ class Frame:
 	var ticks: int
 	var at := {}            ## named points (hand, tip, neck ...) in cells from the feet
 	var joints := PackedVector2Array()      ## every joint, in the order of Art.joints
+	var runs: Array[Array] = []             ## pictures that take turns lying on top of it, such as a running chain: [page, which part, where]
 
 class Clip:
 	var name: String
@@ -237,8 +238,10 @@ func _read_set(who: String, j: Dictionary = {}, pages: Array[Texture2D] = []) ->
 			fr.dst = Rect2(f.o[0] * k, f.o[1] * k, f.r[2] * k, f.r[3] * k)
 			fr.ticks = int(f.d)
 			for key: String in f:
-				if f[key] is Array and not key in ["r", "o", "j"]:
+				if f[key] is Array and not key in ["r", "o", "j", "t"]:
 					fr.at[key] = Vector2(f[key][0], f[key][1])
+			for q: Array in f.get("t", []):
+				fr.runs.append([pages[int(q[0])], Rect2(q[1], q[2], q[3], q[4]), Rect2(q[5] * k, q[6] * k, q[3] * k, q[4] * k)])
 			var js: Array = f.get("j", [])
 			for i in js.size() / 2:
 				fr.joints.append(Vector2(js[i * 2], js[i * 2 + 1]))
