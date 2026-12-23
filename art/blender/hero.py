@@ -252,14 +252,39 @@ def sword(arm, m, rest):
     rig.bind(im.mesh_object("guard", v, f, m["guard"]), arm, "weapon")
 
 
-def build():
-    m = mats()
-    arm, rest, parent = rig.build_armature("HeroRig", D)
+def sticks(arm, m, rest, places):
+    """What the fists close round when the weapon itself is laid in later (art/weapons): plain rods, [bone, (from x, z), (to x, z)]."""
+    for k, (bone, p, q) in enumerate(places):
+        o = rest[bone].translation
+        p, q = Vector((p[0], 0, p[1])), Vector((q[0], 0, q[1]))
+        d = (q - p).normalized()
+        a, b = Vector((0, 1, 0)), d.cross(Vector((0, 1, 0)))
+        v, f = im.loft([[tuple(o + c + (a * math.cos(t) + b * math.sin(t)) * r) for t in (math.tau * j / 16 for j in range(16))]
+                        for c, r in ((p, 0.012), (p, 0.019), (q, 0.019), (q, 0.012))])
+        rig.bind(im.mesh_object(f"stick{k}", v, f, m["hilt"]), arm, bone)
+
+
+def figure(arm, m):
     leg("F", 1, arm, m, True)
     leg("N", -1, arm, m, False)
     torso(arm, m)
     arm_mesh("F", 1, arm, m, True)
     arm_mesh("N", -1, arm, m, False)
     head(arm, m)
+
+
+def build():
+    m = mats()
+    arm, rest, parent = rig.build_armature("HeroRig", D)
+    figure(arm, m)
     sword(arm, m, rest)
+    return arm, rest, parent, D
+
+
+def build_with(D, rods):
+    """Her with one of the other weapons: the same figure, fists round a rod."""
+    m = mats()
+    arm, rest, parent = rig.build_armature("HeroRig", D)
+    figure(arm, m)
+    sticks(arm, m, rest, rods)
     return arm, rest, parent, D

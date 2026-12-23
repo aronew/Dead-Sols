@@ -1,0 +1,4 @@
+{
+ "about": "One entry for every plate. from: the drawing. cell: pixels of that drawing per cell of the game. grip: where the middle of the fist holds it. colours: as drawn, as in the game.",
+ "giant": {"from": "docs/concepts/weapons/page/hero/giant_weapon.webp", "cell": 389, "grip": [150, 96], "bolder": 2.2, "colours": [["#3e404a", "#383e52"], ["#27272b", "#22283a"], ["#cdc9ca", "#e9e5de"], ["#dfc7ab", "#eedfc5"], ["#a14545", "#b9433a"], ["#b86462", "#b9433a"], ["#7f4441", "#7c302b"], ["#8a847f", "#918b84"], ["#59524e", "#5d5853"], ["#39383b", "#34353a"]], "points": {"tip": [950, 150], "guard": [192, 96], "pommel": [18, 96]}, "plate": {"size": [1424, 259], "grip": [228.0, 148.1], "tip": [1412.6, 228.0], "guard": [290.2, 148.1], "pommel": [32.6, 148.1]}}
+}

@@ -9,7 +9,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 . art/find_tools.sh
 who=${1:?who to render: hero, tech, drone, riot, wire, press or archer}
+paper=
 case $who in                         # the part of the world that is rendered, in cells: left, bottom, right, top
+  hero_*) win=-1.75,-0.55,1.75,2.95; paper=-3.5,-1.5,3.5,4.4 ;;      # her body, and room for the weapon that is laid in
   tech)   win=-2.6,-0.6,3.3,4.0 ;;
   drone)  win=-1.4,-1.3,1.4,1.1 ;;
   riot)   win=-2.3,-0.6,2.7,3.6 ;;
@@ -24,8 +26,8 @@ if [ -n "${REBUILD:-}" ] || [ ! -f "$file" ]; then
   grep "^saved" "$out/rebuild.log" || { tail -15 "$out/rebuild.log"; exit 1; }
 fi
 clips=${2:-$("$PYTHON" art/clips.py "$who")}; clips=${clips//,/ }
-export who win out file
+export who win out file paper
 printf '%s\n' $clips | xargs -P "$JOBS" -n 1 bash -c '
-  "$BLENDER" -b "$file" -P art/blender/render_sprites.py -- "$who" --use-open --out "$out" --clips "$1" --threads 1 --window="$win" > "$out/$1.log" 2>&1
+  "$BLENDER" -b "$file" -P art/blender/render_sprites.py -- "$who" --use-open --out "$out" --clips "$1" --threads 1 --window="$win" ${paper:+--paper="$paper"} > "$out/$1.log" 2>&1
   grep -q "^clip $1 " "$out/$1.log" || { echo "FAILED $1"; tail -5 "$out/$1.log"; exit 1; }' _
 echo "rendered $who:" $clips

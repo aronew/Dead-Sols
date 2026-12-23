@@ -26,7 +26,7 @@ DEFAULT = dict(
     ffx=0.20, ffz=0.10, ffa=0, ffy=0.11, fk=0,
     nhx=0.02, nhz=-0.46, nhy=-0.22, nel=-125,
     fhx=0.14, fhz=-0.42, fhy=0.20, fel=-125,
-    wa=-35, wy=0, wr=0, grip=0.0,
+    wa=-35, wy=0, wr=0, wz=0.0, grip=0.0, hold=0.0, va=0, vy=0, vr=0, vz=0.0, pick=0,
     brot=0, bpx=0.0, bpz=0.0, sqx=1.0, sqz=1.0, ox=0.0, oz=0.0, flare=0.0,
 )
 
@@ -121,7 +121,14 @@ def solve(P, D):
     side = Vector((0, 1, 0))
     side = Matrix.Rotation(math.radians(P["wr"]), 3, wdir) @ (side - wdir * side.dot(wdir)).normalized()
     T["weapon"] = frame(grip_pos, wdir, side)
-    if D.get("armed") != "F":
+    if "second" in D:                                     # the far fist closes exactly round its own place on the weapon
+        along, up = D["second"]
+        held = T["weapon"] @ Vector((0, along + P["hold"], -up))
+        goal = far.lerp(held, P["grip"])
+        for _ in range(4):
+            w, fd = arm(1, "F", far.lerp(held - fd * D["hand"] * 0.6, P["grip"]), P["fel"])
+        T["miss"] = (w + fd * D["hand"] * 0.6 - goal).length * P["grip"]
+    elif D.get("armed") != "F":
         held = grip_pos - wdir * 0.13 * s - fd * D["hand"] * 0.4 + Vector((0, 0.03, 0))
         arm(1, "F", far.lerp(held, P["grip"]), P["fel"])
 
@@ -137,6 +144,7 @@ def solve(P, D):
         fy = math.radians(P["hyaw"] * 0.7)
         fdir = Vector((math.cos(fa) * math.cos(fy), -math.sin(fy) * math.cos(fa), -math.sin(fa)))
         T["foot" + tag] = frame(an, fdir, lat)
+    miss = T.pop("miss", 0.0)
     for name, place in D.get("more", {}).items():             # a shield, a bowstring: whatever this character has besides a body
         T[name] = place(P, D, T)
 
@@ -146,7 +154,19 @@ def solve(P, D):
         for k in T:
             if k != "root":
                 T[k] = M @ T[k]
+    solve.miss = miss                                         # how far the second hand stays short of the weapon
     return T
+
+
+def held_by(tag, a="va", y="vy", r="vr"):
+    """A second weapon in a hand: its own three angles, like wa, wy and wr of the first."""
+    def place(P, D, T):
+        d = Vector((math.cos(math.radians(P[a])) * math.cos(math.radians(P[y])), -math.sin(math.radians(P[y])), math.sin(math.radians(P[a])) * math.cos(math.radians(P[y]))))
+        side = Vector((0, 1, 0))
+        side = Matrix.Rotation(math.radians(P[r]), 3, d) @ (side - d * side.dot(d)).normalized()
+        h = T["hand" + tag]
+        return frame(h @ Vector((0, D["hand"] * 0.6, 0)), d, side)
+    return place
 
 
 REST = dict(hz=0.98, hyaw=0, hpitch=0, spitch=0, syaw=0, kpitch=0, kyaw=0,
@@ -437,6 +457,7 @@ def key_clip(ob, rest, parent, clip, D, start):
             hand=pt(wm.translation),
             tip=pt(wm @ Vector((0, D.get("blade", 1.45), 0))),
             footN=pt(T["footN"].translation), footF=pt(T["footF"].translation),
+            miss=round(solve.miss, 3), held=dict(weapon=P["wz"], second=P["vz"], grip=P["grip"], pick=round(P["pick"]) if P["pick"] else i),
             pose=dict(turn=round(P["brot"] % 360, 3), pivot=[round(P["hx"] + P["bpx"] + P["ox"], 4), round(P["hz"] * D["scale"] + P["bpz"] + P["oz"], 4)],
                       key=pose_key(P))))
     return anchors
@@ -444,7 +465,7 @@ def key_clip(ob, rest, parent, clip, D, start):
 
 def pose_key(P):
     """Two drawings with the same key show the same pose, only turned or moved as a whole."""
-    text = ",".join(f"{k}{P[k]:.3f}" for k in sorted(P) if k not in ("brot", "ox", "oz"))
+    text = ",".join(f"{k}{P[k]:.3f}" for k in sorted(P) if k not in ("brot", "ox", "oz", "wz", "vz", "pick"))
     return hashlib.md5(text.encode()).hexdigest()[:10]
 
 

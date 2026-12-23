@@ -19,8 +19,10 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "weapons"))
 import godot  # noqa: E402
 import ink  # noqa: E402
+import lay  # noqa: E402
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -29,10 +31,11 @@ ROUGH = dict(ink_rgb=(0x0c, 0x0f, 0x11), w_out=1.0, w_form=0.8, w_crease=0.4, co
 
 def one(job):
     """One finished drawing, cropped. Kept in build/ink so a repack only inks what changed."""
-    path, ss, opts, over, keep, size = job
+    path, ss, opts, over, keep, size, clip, i = job
     painted = bool(over) and os.path.exists(over)
     src = over if painted else path
-    key = json.dumps([src, os.path.getmtime(src), os.path.getmtime(ink.__file__), os.path.getmtime(__file__), ss, opts], sort_keys=True)
+    seen = [clip["anchors"][i].get("plates"), clip["anchors"][i].get("held"), os.path.getmtime(lay.__file__)] if not painted and "plates" in clip["anchors"][i] else []
+    key = json.dumps([src, os.path.getmtime(src), os.path.getmtime(ink.__file__), os.path.getmtime(__file__), ss, opts, *seen], sort_keys=True)
     if os.path.exists(keep):
         z = np.load(keep)
         if str(z["key"]) == key:
@@ -44,6 +47,8 @@ def one(job):
             raise SystemExit(f"{over} is {im.shape[1]} x {im.shape[0]}, but this clip is now rendered at {size[1]} x {size[0]}. "
                              "Run art/krita/krita_step.py send for this clip again: it moves the painting to fit.")
         rgba = cv2.cvtColor(im, cv2.COLOR_BGRA2RGBA).astype(np.float32) / 255
+    elif seen:                                       # with one of the weapons that are laid in
+        rgba = lay.rough(path, clip, i)
     else:
         rgba = ink.ink(ink.read_passes(path), ss, **opts)
     a = rgba[..., 3] > 1 / 255
@@ -65,6 +70,9 @@ def one(job):
     return crop, int(x0), int(y0)
 
 
+whole = {}                                           # what the render said about each clip, with everything that only matters here
+
+
 def poses(who, raw=None):
     """Every clip of a character: what the last render said about it, or what poses.json remembers."""
     raw, kept = raw or f"{ROOT}/build/raw/{who}", f"{ROOT}/art/paintover/{who}/poses.json"
@@ -74,7 +82,10 @@ def poses(who, raw=None):
     for c in sorted(known):
         if os.path.exists(f"{raw}/{c}.json"):
             d = json.load(open(f"{raw}/{c}.json"))
+            whole[c] = json.loads(json.dumps(d))
             d["anchors"] = [{k: v for k, v in a.items() if k in ("dur", "joints") or (isinstance(v, list) and len(v) == 2)} for a in d["anchors"]]
+            if "paper" in d:                         # from here on only the finished drawing counts
+                d["window"] = d.pop("paper")
             out[c] = d
         elif c in old:
             out[c] = old[c]
@@ -104,7 +115,7 @@ def main():
         size = (round((z1 - z0) * c["px"]), round((x1 - x0) * c["px"]))
         for i in range(c["count"]):
             over = f"art/paintover/{a.name}/{c['name']}_{i:02d}.png"
-            jobs.append((f"{a.raw}/{c['name']}_{i:02d}.exr", c["ss"], opts, over, f"build/ink/{a.name}/{c['name']}_{i:02d}.npz", size))
+            jobs.append((f"{a.raw}/{c['name']}_{i:02d}.exr", c["ss"], opts, over, f"build/ink/{a.name}/{c['name']}_{i:02d}.npz", size, whole.get(c["name"], c), i))
             where.append((c, i))
     with ProcessPoolExecutor(a.workers) as ex:
         ims = list(ex.map(one, jobs, chunksize=2))

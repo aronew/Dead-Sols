@@ -29,7 +29,9 @@ ap.add_argument("--use-open", action="store_true")
 ap.add_argument("--threads", type=int, default=0)
 ap.add_argument("--quick", action="store_true", help="only a look at the poses: skip the second render for the redraw step")
 ap.add_argument("--data", action="store_true", help="no pictures at all, only write each clip's .json again")
+ap.add_argument("--share", default="0/1", help="k/n: renders only every n-th drawing, starting with number k, so that several Blenders can share the work")
 ap.add_argument("--window", default="-2.3,-0.45,2.5,3.1", help="x0,z0,x1,z1 in cells")
+ap.add_argument("--paper", help="the same for the finished drawing, if a weapon that is laid in later reaches further than the body")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 model = importlib.import_module(a.who)
@@ -70,6 +72,7 @@ else:
     bpy.context.scene["blade"] = D.get("blade", 1.45)
     bpy.context.scene["apart"] = ",".join(D.get("apart", ()))       # left out of the picture that gets painted over
     bpy.context.scene["exact"] = ",".join(D.get("exact", D.get("apart", ())))      # drawn on top again, exactly
+    bpy.context.scene["plates"] = json.dumps(D.get("plates", {}))     # weapons that are laid in afterwards: {plate: [bone, hands]}
     bpy.context.scene["points"] = json.dumps(D.get("points", {}))     # more places the game wants to know: {name: [bone, x, y, z]}
 
 
@@ -94,6 +97,12 @@ def anchors_now():
     if "shield" in bones:
         joints.update(shieldlow=at("shield", -0.6), shieldtop=at("shield", 0.6))
     out["joints"] = {k: [round(v.x, 3), round(v.z, 3)] for k, v in joints.items()}
+    plates = json.loads(bpy.context.scene.get("plates", "{}"))
+    if plates:                                             # where it is held, one cell along it, one cell towards its back: x, z and depth
+        three = lambda v: [round(v.x, 4), round(v.z, 4), round(v.y, 4)]
+        out["plates"] = {k: [three(at(b)), three(at(b, 1.0) - at(b)), three(at(b, 0.0, 0.0, -1.0) - at(b))] for k, (b, _) in plates.items()}
+        out["hands"] = {k: h for k, (_, h) in plates.items()}
+        out["fists"] = {t: three(at("hand" + t, 0.05)) for t in "NF"}
     return out
 
 
@@ -111,6 +120,7 @@ def exact_now(parts):
 x0, z0, x1, z1 = map(float, a.window.split(","))
 # Whole pixels only: then a wider window adds empty border and never moves the drawing, so paint-overs keep fitting.
 x0, z0, x1, z1 = math.floor(x0 * a.px) / a.px, math.floor(z0 * a.px) / a.px, math.ceil(x1 * a.px) / a.px, math.ceil(z1 * a.px) / a.px
+paper = [round(float(v) * a.px) / a.px for v in a.paper.split(",")] if a.paper else [x0, z0, x1, z1]
 scale = a.px * a.ss
 w, h = round((x1 - x0) * a.px) * a.ss, round((z1 - z0) * a.px) * a.ss
 im.setup_render(w, h, scale, ((x0 + x1) / 2, (z0 + z1) / 2), threads=a.threads)
@@ -139,6 +149,8 @@ if a.out:
         json.dump({m.name.partition("_")[2] or m.name: "#%02X%02X%02X" % tuple(tone(v) for v in m.diffuse_color[:3]) for m in bpy.data.materials if m.use_nodes}, f)
     os.replace(f"{a.out}/colours.{os.getpid()}", f"{a.out}/colours.txt")
     apart, exact = ([bpy.data.objects[k] for k in sc.get(key, "").split(",") if k in bpy.data.objects] for key in ("apart", "exact"))
+    mine, of = map(int, a.share.split("/"))
+    done = 0
     for n in names:
         m = meta[n]
         for i in range(m["count"]):
@@ -146,7 +158,8 @@ if a.out:
             m["anchors"][i].update(anchors_now())
             if exact:
                 m["anchors"][i]["exact"] = exact_now(exact)
-            if a.data:
+            done += 1
+            if a.data or done % of != mine:
                 continue
             sc.render.filepath = os.path.abspath(f"{a.out}/{n}_{i:02d}.exr")
             bpy.ops.render.render(write_still=True)
@@ -157,5 +170,7 @@ if a.out:
                 bpy.ops.render.render(write_still=True)
                 for o in apart:
                     o.hide_render = False
-        json.dump(dict(name=n, px=a.px, ss=a.ss, window=[x0, z0, x1, z1], **m), open(f"{a.out}/{n}.json", "w"))
+        with open(f"{a.out}/{n}.{os.getpid()}", "w") as f:
+            json.dump(dict(name=n, px=a.px, ss=a.ss, window=[x0, z0, x1, z1], paper=paper, **m), f)
+        os.replace(f"{a.out}/{n}.{os.getpid()}", f"{a.out}/{n}.json")
         print("clip", n, m["count"], flush=True)
