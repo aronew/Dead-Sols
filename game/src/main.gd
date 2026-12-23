@@ -43,6 +43,7 @@ var hurt_flash := 0.0
 var stark := 0                        ## ticks left of the picture as light, shade and ink only
 var stark_dark := 0                   ## more than this many left: it is still the negative
 var stark_wait := 0
+var smooth: Smooth
 var hush := 0.0                       ## how far the place has fallen back into the dark
 var hour := 1
 var ending := 0
@@ -70,7 +71,7 @@ func _ready() -> void:
 	Pad.register()
 	rng.seed = 12
 	fx.rng.seed = 5
-	get_viewport().msaa_3d = Viewport.MSAA_4X
+	smooth = Smooth.new(get_viewport())
 	add_child(place)
 	room.open("station_01", place)
 	place.open("res://art/%s/" % room.data.place)
@@ -118,6 +119,8 @@ func _ready() -> void:
 			Pad.holding = "touch"
 		if a == "--trace":
 			trace = true
+		if a.begins_with("--finish="):        # --finish=3    see what a weak machine would show, 0 to 3
+			smooth.settle(int(a.get_slice("=", 1)))
 		if a.begins_with("--turn="):
 			turn_at = int(a.get_slice("=", 1))
 		if a.begins_with("--at="):
@@ -134,6 +137,7 @@ func _ready() -> void:
 			film_dir = part[0]
 			film = Vector2i(int(part[1].get_slice("-", 0)), int(part[1].get_slice("-", 1)))
 			RenderingServer.render_loop_enabled = false
+	smooth.done = film.x >= 0 or not shots.is_empty() or OS.has_feature("movie")
 	clock_time = hours.time()
 	clock_goal = clock_time
 	start()
@@ -450,6 +454,7 @@ func _process(delta: float) -> void:
 	_save_shots()
 	_film()
 	_fit_stage()
+	smooth.frame()
 	var rate := slow_rate if slow_left > 0 else 1.0
 	var part := Engine.get_physics_interpolation_fraction()
 	var alpha := 1.0 if frozen > 0 else clampf(acc + part * rate, 0.0, 1.0)
@@ -540,6 +545,10 @@ func _open_cuts() -> void:
 		kick(Vector2(c[3] * 0.13, 0.03))
 		Sfx.play("sever", -1.0)
 	cuts = cuts.filter(func(c: Array) -> bool: return c[1] > 0)
+
+
+func raining() -> bool:
+	return place.mixed("rain", 0.0, hours.blend()) > 0.3
 
 
 ## Is there anybody near who means trouble?

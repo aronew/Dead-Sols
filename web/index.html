@@ -226,7 +226,7 @@ kbd + kbd { margin-left: -4px }
     setTimeout(() => $('cover').remove(), 900);
     if (touch) { $('touch').style.display = 'block'; } else if (document.fullscreenEnabled) { $('full').style.display = 'block'; }
     canvas.focus();
-    watchSpeed();
+    setTimeout(watchSpeed, 14000);            // the game itself gives up some finish first; this comes after
   }
   $('full').onclick = async () => {
     try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch (e) { $('full').style.display = 'none'; }

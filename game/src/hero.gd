@@ -873,8 +873,8 @@ func _animate() -> void:
 					sprite.play("flick" if n == "rush" and wet_blade and not game.close_by(pos, 7.0) else "idle")
 			elif n != "idle":
 				sprite.play("idle")
-			elif wet_blade and sprite.time > 16 and not game.close_by(pos, 9.0):
-				sprite.play("flick")
+			elif sprite.time > (16 if wet_blade else 460) and (wet_blade or (room.wet(pos) and game.raining())) and not game.close_by(pos, 9.0):
+				sprite.play("flick")                        # and now and then when he just stands in the rain
 	else:
 		if n == "flip" and (sprite.time < 24 or vel.y < 0.10):
 			return
