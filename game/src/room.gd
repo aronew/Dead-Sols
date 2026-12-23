@@ -17,7 +17,7 @@ var right := -1
 
 func _init(room_name: String) -> void:
 	name = room_name
-	data = Art.read_json("res://rooms/%s.json" % name.trim_suffix("~"))
+	data = Art.read_json("res://rooms/%s.json" % name.trim_suffix("~")).duplicate(true)      # its own copy: it may be turned round
 	if name.ends_with("~"):
 		_turn_round()
 	w = (data.grid[0] as String).length()
@@ -57,6 +57,23 @@ func wall(on_right: bool) -> void:
 			cells[y * w + x] = 0 if y >= foot - Level.DOOR and y < foot else 1
 
 
+## How many enemies it takes to fill it, from the number of its floors and how wide they are.
+func worth() -> float:
+	var floors := 0
+	var long := 0
+	for y in range(2, h):
+		var run := 0
+		for x in w + 1:
+			if x < w and cells[y * w + x] != 0 and cells[(y - 1) * w + x] != 1 and cells[(y - 2) * w + x] != 1:
+				run += 1
+				continue
+			if run >= 3:
+				floors += 1
+				long += run
+			run = 0
+	return 2.0 + 0.55 * floors + long / 30.0
+
+
 func _turn_round() -> void:
 	var wide := (data.grid[0] as String).length()
 	data.grid = data.grid.map(func(row: String) -> String: return row.reverse())
@@ -67,4 +84,6 @@ func _turn_round() -> void:
 	data.wet = data.get("wet", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	data.birds = data.get("birds", []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))
 	for e: Dictionary in data.get("spots", []):
-		e.x = wide - float(e.x)
+		e.x = wide - 1 - float(e.x)
+		if e.has("dir"):
+			e.dir = -float(e.dir)

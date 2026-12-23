@@ -369,7 +369,7 @@ func _try_jump() -> bool:
 	jump_buf = 0
 	coyote = 0
 	grounded = false
-	drop_y = -99.0
+	drop_y = NOWHERE
 	sprite.squash = Vector2(0.88, 1.14)
 	if state != S.MOVE:
 		_go(S.MOVE)
@@ -381,11 +381,13 @@ func _try_mantle() -> bool:
 	if pad.x == 0.0 or signf(pad.x) != float(wall) or vel.y < -0.16:
 		return false
 	var cx := int(floorf(pos.x + (half + 0.1) * wall))
-	var top := -1
+	var top := 0
+	var found := false
 	for cy in range(int(floorf(pos.y - 0.02)), int(floorf(pos.y - 1.75)) - 1, -1):
 		if level.solid(cx, cy):
 			top = cy
-	if top < 0:
+			found = true
+	if not found:
 		return false
 	var rise := pos.y - float(top)
 	var limit := 1.05 if grounded else 1.75
@@ -752,7 +754,7 @@ func _slam() -> void:
 		if st % 4 == 0:
 			game.fx.ghost(sprite, pos, Color("4f8f8a"), 9)
 	if grounded:
-		drop_y = -99.0
+		drop_y = NOWHERE
 		var fell := pos.y - slam_from
 		var big := fell >= 6.0
 		var r := 2.8 if big else 1.8

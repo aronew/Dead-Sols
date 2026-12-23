@@ -49,7 +49,11 @@ var stark_wait := 0
 var smooth: Smooth
 var steady := false                  ## no flash frames and hardly any shaking; key N
 var hush := 0.0                       ## how far the place has fallen back into the dark
-var hour := 1
+var hour := 1                         ## how often the light has changed, counted from 1
+var turns := 0                        ## how often the player has turned the clock: that wakes stronger enemies
+var farthest := 0                     ## the last room of this run she has been in
+var best := 0                         ## and of all runs since the game was opened
+var cleared := {}                     ## the rooms with nobody left in them
 var ending := 0
 var clear_time := 0
 var fought := false                   ## there was somebody here to beat
@@ -163,6 +167,9 @@ func start() -> void:
 	fx.clear()
 	birds.birds.clear()
 	level.clear()
+	turns = 0
+	farthest = 0
+	cleared.clear()
 	run.begin(seed_ if seed_ else randi())
 	while level.rooms.size() < 3 and _add_room():
 		pass
@@ -196,7 +203,7 @@ func _add_room() -> bool:
 	level.add(r)
 	var i := level.rooms.size() - 1
 	birds.settle(r)
-	for e: Dictionary in run.foes(r, i, hour):
+	for e: Dictionary in run.foes(r, i, turns):
 		due.append([i, e])
 	return true
 
@@ -310,6 +317,7 @@ func _physics_process(_d: float) -> void:
 			restart()
 	hours.tick()
 	if trace and ticks % 300 == 0:
+		note("is at %.2f, %.2f in room %d" % [hero.pos.x - level.rooms[here].at.x, hero.pos.y - level.rooms[here].at.y, here])
 		for m in mobs:
 			note("%s waits at %.1f, %.1f, %s, threat %.1f" % [m.kind, m.pos.x, m.pos.y, m.state, m.threat])
 	kick_v += -kick_at * 0.30 - kick_v * 0.30
@@ -400,6 +408,41 @@ func _enter(i: int) -> void:
 	note("enters room %d, %s" % [i, level.rooms[i].name])
 	while level.rooms.size() < i + 3 and _add_room():
 		pass
+	if i > farthest:
+		farthest = i
+		best = maxi(best, i)
+		if i % Run.PART == 0:
+			_next_part(level.rooms[i])
+	for m in mobs:                                        # nobody comes back from that far behind
+		if m.room < i - 2:
+			m.queue_free()
+	mobs = mobs.filter(func(m: Mob) -> bool: return m.room >= i - 2)
+	birds.forget(level.rooms[maxi(i - 2, 0)].at.x)
+
+
+## Every few rooms the light changes. The new one spreads from the gate she has just come through, and gives her strength back.
+func _next_part(r: Room) -> void:
+	hour += 1
+	_rest()
+	clock_face = r.out(0.0, r.left - 2.0)
+	fx.rays(hero.pos + Vector2(0, -1.0), 2.0)
+	kick(Vector2(0, 0.10))
+	Sfx.play("breach", -4.0, 0.7)
+	hours.turn_to(hour - 1, clock_face)
+	_set_clock_on()
+	hud.show_hour(false)
+
+
+func _rest() -> void:
+	hero.hp = hero.hp_max
+	hero.rally = hero.hp
+	hero.flasks = 2
+
+
+func _set_clock_on() -> void:
+	clock_goal = hours.time()
+	while clock_goal < clock_time + 1.0:
+		clock_goal += 12.0
 
 
 func awake(m: Mob) -> bool:
@@ -424,19 +467,17 @@ func turn_clock() -> void:
 	note("turns the clock")
 	clock_face = scenery.clock_middle()
 	hour += 1
-	hero.hp = hero.hp_max
-	hero.rally = hero.hp
-	hero.flasks = 2
+	turns += 1
+	_rest()
 	fx.rays(clock_face, 3.4)
 	kick(Vector2(0, 0.2))
 	Sfx.play("breach", -2.0, 0.7)
-	hours.turn_to(hour - 1, clock_face)
-	clock_goal = hours.time()
-	while clock_goal < clock_time + 1.0:
-		clock_goal += 12.0
-	hud.show_hour()
+	hours.turn_to(hour - 1, clock_face, true)
+	_set_clock_on()
+	hud.show_hour(true)
 	clear_time = 0
-	for e: Dictionary in run.foes(level.rooms[here], here, hour):
+	cleared.erase(here)
+	for e: Dictionary in run.foes(level.rooms[here], here, turns):
 		due.push_front([here, e])
 		_next_due(true)
 	birds.settle(level.rooms[here], hero.pos)
@@ -697,6 +738,9 @@ func mob_died(m: Mob) -> void:
 	if last:
 		impact(4)
 		slow(40, 0.22)
+		if not cleared.has(here):                         # whoever fights gets a drink back
+			cleared[here] = hero.flasks < 2
+			hero.flasks = mini(hero.flasks + 1, 2)
 
 
 func hero_died() -> void:

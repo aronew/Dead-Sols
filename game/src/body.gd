@@ -7,6 +7,7 @@ const BUMP_X := 0.905539        # 0.82 per step
 const BUMP_Y := 0.969536        # 0.94 per step
 const DRAG := 0.948683          # 0.9 per step
 const GRAVITY := 0.016678       # settles at 19.5 cells per second
+const NOWHERE := -1e9           # rows can be negative: a run climbs far above the room it began in
 
 var level: Level
 var pos := Vector2.ZERO
@@ -18,7 +19,7 @@ var tall := 1.8
 var grounded := false
 var wall := 0                   ## side blocked this tick
 var ceiling := false
-var drop_y := -99.0             ## one-way platforms above this row are ignored (dropping through)
+var drop_y := NOWHERE           ## one-way platforms above this row are ignored (dropping through)
 var fall_from := 0.0
 var landed := 0.0               ## height fallen, set for the one tick of landing
 
@@ -70,8 +71,8 @@ func step_y(d: float) -> void:
 					fall_from = pos.y
 					return
 		pos.y = from + d
-		if drop_y > -99.0 and pos.y > drop_y + 1.0:
-			drop_y = -99.0
+		if drop_y > NOWHERE and pos.y > drop_y + 1.0:
+			drop_y = NOWHERE
 	else:
 		var top := pos.y - tall
 		var cy := int(floorf(top + d))

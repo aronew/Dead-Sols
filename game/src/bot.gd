@@ -3,6 +3,7 @@ extends RefCounted
 ## Plays the room by itself, for recording and for checking that the whole loop works. Run with:  godot --path game -- --bot
 ## --bot=idle stands still, --bot=tour runs through the station and shows every move, --bot=blade shows every swing on the spot.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
+## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached.
 ## --bot=duel walks up to one enemy after the other, waits for the blow and answers it with the cut straight through.
 ## It only presses buttons a player could press, and it reads the same warnings.
 
@@ -17,6 +18,10 @@ var rng := RandomNumberGenerator.new()
 var below := 0               ## how long it has been hopping under somebody it cannot reach from there
 var detour := 0              ## and how long it still walks elsewhere: more than 0 to the right, less than 0 to the left
 var missed := {}             ## attacks the clumsy bot has decided not to see
+var ways := {}               ## of every room: the next step towards its door from every place in it. tools/ways.js finds them
+var leap: Array = []         ## the jump it is in the middle of
+var leap_t := 0
+var going := 1.0             ## the way it walked last
 
 
 func fill(pad: Pad) -> void:
@@ -30,6 +35,9 @@ func fill(pad: Pad) -> void:
 		return
 	if script_name == "tour" or script_name == "blade":
 		_play_list(pad, h, TOUR if script_name == "tour" else BLADE)
+		return
+	if script_name == "run":
+		_travel(pad, h)
 		return
 	var foe := _nearest(h)
 	if jump_hold > 0:
@@ -60,9 +68,8 @@ func fill(pad: Pad) -> void:
 	if h.hp < 45.0 and h.flasks > 0 and h.grounded and (foe == null or foe.pos.distance_to(h.pos) > 5.0):
 		pad.heal = true
 		return
-	if foe == null:
-		var r: Room = game.level.rooms[game.here]
-		_go_to(pad, h, r.at.x + r.w + 3.0)
+	if foe == null or not leap.is_empty() or (_far(foe, h) and h.state == Hero.S.MOVE):
+		_travel(pad, h)
 		return
 	var d := foe.pos - h.pos
 	var gap := absf(d.x)
@@ -134,6 +141,56 @@ func _nearest(h: Hero) -> Mob:
 			score = s
 			best = m
 	return best
+
+
+## Too far away to bother, or on another floor.
+func _far(m: Mob, h: Hero) -> bool:
+	return absf(m.pos.x - h.pos.x) > 11.0 or absf(m.pos.y - h.pos.y) > (4.5 if m.flies else 2.6)
+
+
+## On towards the next room.
+func _travel(pad: Pad, h: Hero) -> void:
+	if game.frozen > 0:
+		return
+	if not leap.is_empty():
+		leap_t += 1
+		if (h.state == Hero.S.MOVE and not (leap_t > 2 and h.grounded)) or h.state == Hero.S.MANTLE:
+			_leaping(pad)
+			return
+		leap = []
+	if h.state != Hero.S.MOVE or not h.grounded:
+		return
+	var r: Room = game.level.rooms[game.here]
+	if not ways.has(r.name):
+		var file := "res://tests/ways/%s.json" % r.name.replace("_01~", "_flip").replace("_01", "")
+		ways[r.name] = Art.read_json(file) if ResourceLoader.exists(file) else {}
+	var x := floori(h.pos.x) - r.at.x
+	var y := roundi(h.pos.y) - r.at.y
+	var off := h.pos.x - floorf(h.pos.x) - 0.5
+	var how: Array = ways[r.name].get("%d,%d" % [x, y], [])
+	if x >= r.w - 1:                                    # through the door
+		pad.x = 1.0
+	elif how.is_empty():                                # half over an edge: on, and down
+		pad.x = going
+	elif how.size() == 1:
+		pad.x = how[0]
+		going = pad.x
+	elif absf(off) > 0.07:                              # the jumps were tried from the middle of a place
+		pad.x = -signf(off) * 0.35
+	elif absf(h.pos.x - h.last.x) < 0.004:
+		leap = how
+		leap_t = 0
+		game.note("leaps from %d, %d: %s" % [x, y, how])
+		_leaping(pad)
+
+
+func _leaping(pad: Pad) -> void:
+	var again := int(leap[3])
+	var down := int(leap[4]) == 1
+	pad.x = 0.0 if down and leap_t < 8 else float(leap[0] if leap_t < int(leap[2]) else leap[1])
+	pad.y = 1.0 if down and leap_t == 0 else 0.0
+	pad.jump = leap_t == 0 or (again > 0 and leap_t == again)
+	pad.jump_held = leap_t < 8 or (again > 0 and leap_t >= again and leap_t < again + 8)
 
 
 func _go_to(pad: Pad, h: Hero, x: float) -> void:

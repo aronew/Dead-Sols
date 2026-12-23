@@ -110,7 +110,7 @@ func think() -> void:
 			if st >= daze:
 				go("hunt")
 	fly = fly.lerp(want.limit_length(FAST if state == "dash" else 0.115), 1.0 if state == "dash" else 0.10)
-	drop_y = 1000.0                                  # boards never stop it
+	drop_y = -NOWHERE                                # boards never stop it
 	step_x(fly.x + bump.x)
 	step_y(fly.y + bump.y)
 	bump *= 0.90

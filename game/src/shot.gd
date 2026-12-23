@@ -49,7 +49,7 @@ func box() -> Rect2:
 ## Where it is about to be, for a player who watches.
 func danger() -> Rect2:
 	if not foe or back or holds or stuck > 0:
-		return Rect2(-99, -99, 0, 0)
+		return Rect2(-1e6, 0, 0, 0)
 	return box().expand(pos + vel * 8.0)
 
 

@@ -104,6 +104,11 @@ func settle(room: Room, far_from := Vector2.INF) -> void:
 			birds.append(b)
 
 
+## Those left far behind are no longer looked after.
+func forget(x: float) -> void:
+	birds = birds.filter(func(b: Bird) -> bool: return b.pos.x > x)
+
+
 ## Everybody within reach takes off, the nearest first.
 func scare(at: Vector2, reach: float) -> void:
 	for b in birds:

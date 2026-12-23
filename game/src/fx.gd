@@ -28,7 +28,7 @@ class Sweep:
 	var spots := PackedVector2Array()   ## where the owner stood at every tick
 	var t := 0
 	var over := 0                    ## ticks since the owner stopped swinging
-	var ground := 1000.0
+	var ground := 1e9
 	var seen := -1                   ## the tick of the clip it was on last
 
 class Bit:
@@ -44,7 +44,7 @@ class Bit:
 	var drag := 1.0
 	var col: Color
 	var tone: Color
-	var ground := 1000.0
+	var ground := 1e9
 	var pts: PackedVector2Array
 	var frame: Art.Frame
 	var flip := false
@@ -64,7 +64,7 @@ class Half:
 	var wait := 0
 	var t := 0
 	var life := 78
-	var ground := 1000.0
+	var ground := 1e9
 	var low := 0.5                       ## how far the piece reaches below its middle, in cells
 
 var trail := Node2D.new()                ## afterimages and the far half of a spin; sits behind the characters

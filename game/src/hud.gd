@@ -14,7 +14,8 @@ var moved := false
 var veil := ColorRect.new()
 var clear_shown := 0.0
 var ask := 0.0                  ## the prompt at the clock
-var hour_shown := 0.0           ## the big time, for a moment, after the clock was turned
+var hour_shown := 0.0           ## the new time of day in big letters, for a moment
+var by_clock := false           ## it was the clock that changed it
 var pop := PackedFloat32Array([0, 0, 0, 0, 0])      ## a lamp jumps when it is hit
 var life_last := 100.0
 var said := ""                  ## a short answer to a key such as M
@@ -47,8 +48,9 @@ func say(what: String) -> void:
 	said_left = 1.6
 
 
-func show_hour() -> void:
+func show_hour(turned: bool) -> void:
 	hour_shown = 3.2
+	by_clock = turned
 
 
 func _process(delta: float) -> void:
@@ -59,7 +61,7 @@ func _process(delta: float) -> void:
 	intro = move_toward(intro, 0.0 if moved else 1.0, delta * 1.6)
 	hour_shown = maxf(hour_shown - delta, 0.0)
 	said_left = maxf(said_left - delta, 0.0)
-	var quiet: bool = game.fought and game.left_in(game.here) == 0 and game.clear_time > 50 and game.clear_time < 330 and not game.clock_near and game.ending == 0
+	var quiet: bool = game.fought and game.left_in(game.here) == 0 and game.clear_time > 45 and game.clear_time < 210 and not game.clock_near and game.ending == 0
 	clear_shown = move_toward(clear_shown, 1.0 if quiet else 0.0, delta * 2.4)
 	ask = move_toward(ask, 1.0 if game.clock_near else 0.0, delta * 6.0)
 	for i in LAMPS:
@@ -155,18 +157,27 @@ func _draw() -> void:
 		var p := Vector2(edge - tw - 26 - i * 21, 52)
 		draw_circle(p, 8.0, Art.INK, true, -1.0, true)
 		draw_circle(p, 5.2, RED, true, -1.0, true)
+	if game.here > 0:
+		var where := "ROOM %d" % (game.here + 1)
+		_text(Art.ui_bold, Vector2(edge - _wide(Art.ui_bold, where, 26), 102), where, 26, Art.CREAM, false, 6)
 	var half := size.x * 0.5
 	if intro > 0.0:
 		_title(half, ease(intro, 0.4))
 	if hour_shown > 0.0:
 		var e := clampf(hour_shown * 2.0, 0.0, 1.0) * clampf((3.2 - hour_shown) * 5.0, 0.0, 1.0)
-		var x := clampf(game.on_screen(game.clock_face).x - 460.0, 300.0, half)          # beside the clock, not on it
-		_text(Art.title_font, Vector2(x, 318), clock, 190, Color(Art.CREAM, e), true, 16)
-		_text(Art.ui_bold, Vector2(x, 372), (game.hours.title() as String).to_upper(), 40, Color(Art.CREAM, e), true, 8)
+		var title := (game.hours.title() as String).to_upper()
+		if by_clock:
+			var x := clampf(game.on_screen(game.clock_face).x - 460.0, 300.0, half)      # beside the clock, not on it
+			_text(Art.title_font, Vector2(x, 318), clock, 190, Color(Art.CREAM, e), true, 16)
+			_text(Art.ui_bold, Vector2(x, 372), title, 40, Color(Art.CREAM, e), true, 8)
+		else:
+			_text(Art.title_font, Vector2(half, 318), title, 170, Color(Art.CREAM, e), true, 16)
+			_text(Art.ui_bold, Vector2(half, 368), "life and flasks are full again", 34, Color(Art.CREAM, e), true, 8)
 	elif clear_shown > 0.0:
 		var e := ease(clear_shown, 0.4)
-		_text(Art.title_font, Vector2(half, 290), "ROOM CLEAR", 104, Color(Art.CREAM, e), true, 12)
-		_text(Art.ui_font, Vector2(half, 338), "the station clock is ticking again, to the east", 34, Color(Art.CREAM, e), true, 8)
+		_text(Art.title_font, Vector2(half, 250), "ROOM CLEAR", 84, Color(Art.CREAM, e), true, 12)
+		if game.cleared.get(game.here, false):
+			_text(Art.ui_bold, Vector2(half, 294), "one flask is full again", 30, Color(Art.CREAM, e), true, 8)
 	if said_left > 0.0:
 		_text(Art.ui_bold, Vector2(half, size.y - 40), said, 34, Color(Art.CREAM, clampf(said_left * 4.0, 0.0, 1.0)), true, 8)
 	if ask > 0.0:
@@ -182,7 +193,9 @@ func _draw() -> void:
 		var at: Vector2 = game.on_screen(h.target.middle())
 		_key(at - Vector2(maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0) * 0.5, 82.0), key, 1.0)
 	if h.state == Hero.S.DEAD and game.ending < 130:
-		_text(Art.title_font, Vector2(half, 330), "TIME'S UP", 170, Color(Art.CREAM, clampf((130 - game.ending) / 22.0, 0, 1)), true, 16)
+		var e := clampf((130 - game.ending) / 22.0, 0, 1)
+		_text(Art.title_font, Vector2(half, 330), "ROOM %d" % (game.farthest + 1), 170, Color(Art.CREAM, e), true, 16)
+		_text(Art.ui_bold, Vector2(half, 384), "your best run so far" if game.farthest >= game.best else "your best run: room %d" % (game.best + 1), 36, Color(Art.CREAM, e), true, 8)
 
 
 func _title(half: float, e: float) -> void:
