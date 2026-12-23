@@ -96,6 +96,17 @@ def slip(marks, own, solid, skins, fists, win, k):
     return d * min(1.0, 0.07 / max(np.hypot(*d), 1e-6))
 
 
+def same_pose(who, at, folder):
+    """Another drawing of the same pose, equally turned, whose body is finished."""
+    raw, want = f"{ROOT}/build/raw/{who}", at.get("pose")
+    for f in sorted(os.listdir(raw)):
+        if f.endswith(".json"):
+            for j, a in enumerate(json.load(open(f"{raw}/{f}")).get("anchors", [])):
+                if a.get("pose") == want and os.path.exists(f"{folder}/{f[:-5]}_{j:02d}.png"):
+                    return f"{f[:-5]}_{j:02d}"
+    return None
+
+
 def dress(job):
     who, clip, i = job
     spec = spec_of(who)
@@ -103,11 +114,13 @@ def dress(job):
     at, name = m["anchors"][i], f"{clip}_{i:02d}"
     win, paper, k = m["window"], m.get("paper", m["window"]), m["px"] * FINE
     mine, shared = (f"{ROOT}/art/paintover/{w}/body" for w in (who, spec.get("like", who)))
-    folder = mine if os.path.exists(f"{mine}/{name}.png") else shared
-    if not os.path.exists(f"{folder}/{name}.png"):
-        return f"{name}: no finished body yet"
+    folder, file = mine if os.path.exists(f"{mine}/{name}.png") else shared, name
+    if not os.path.exists(f"{folder}/{file}.png"):         # the same pose, drawn for another move
+        folder, file = mine, same_pose(who, at, mine)
+        if not file:
+            return f"{name}: no finished body yet"
     names = list(spec["colours"])
-    marks = without_rod(body(folder, name, win), [names.index(n) + 2 for n in ("hilt", "guard") if n in names], k)
+    marks = without_rod(body(folder, file, win), [names.index(n) + 2 for n in ("hilt", "guard") if n in names], k)
     p = ink.read_passes(f"{ROOT}/build/raw/{who}/{name}.exr")
     solid = p["A"] > 0.5
     size = marks.shape[::-1]

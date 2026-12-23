@@ -104,13 +104,17 @@ def regions(marks, near, unsure):
 
 def held(anchor):
     """What art/blender/render_sprites.py wrote about one drawing -> [(plate, where, dz, [fists])]. A name such as motor|motor_b
-    stands for pictures that take turns from drawing to drawing, like the teeth of a running chain."""
+    stands for pictures that take turns from drawing to drawing, like the teeth of a running chain, or that `pick` (for what hangs
+    on the bone "weapon") and `pick2` choose from: drawn or in its scabbard, and - for not there at all."""
     out, h = [], anchor.get("held", {})
     for key, at in anchor.get("plates", {}).items():
         names, hands = key.split("#")[0].split("|"), anchor["hands"][key]           # twin#2: the same picture once more
         far = h.get("other") and "N" in hands
         fists = ["F"] if far else [t for t in "NF" if t in hands and (t + "?" not in hands or h.get("grip", 0) > 0.5)]
-        out.append((names[h.get("pick", 0) % len(names)], at, h.get("second" if fists == ["F"] and not far else "weapon", 0.0), [anchor["fists"][t] for t in fists]))
+        name = names[h.get("pick2" if "pick2" in h and hands == "F" else "pick", 0) % len(names)]
+        if name == "-":
+            continue
+        out.append((name, at, h.get("second" if fists == ["F"] and not far else "weapon", 0.0), [anchor["fists"][t] for t in fists]))
     return out
 
 

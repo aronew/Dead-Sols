@@ -1,0 +1,48 @@
+{
+ "about": "Her with the long katana. The picture shows only her: a plain rod in a fist wherever she holds the hilt or the mouth of the scabbard. Sword and scabbard are laid in afterwards (art/weapons).",
+ "like": "hero",
+ "stuck": [
+  "heal"
+ ],
+ "front": [],
+ "no_blade": [],
+ "grid": [
+  6,
+  3
+ ],
+ "sheets": "auto",
+ "shared": [
+  "roll",
+  "flip",
+  "mantle",
+  "heal",
+  "hurt",
+  "death",
+  "iai",
+  "flick"
+ ],
+ "words": {
+  "props": "The thin brown sticks in image 1 are short plain brown wooden rods. Wherever image 1 shows a rod, that hand is a closed fist, fingers wrapped round the rod, the rod sticking out on both sides of the fist exactly as image 1 shows. Wherever image 1 shows no rod in a hand, that hand is empty and relaxed, fingers slightly open. They are only bare sticks: no blades, no guards, no swords, no scabbards, no sheath, nothing longer. Where image 1 hides a hand or a rod behind her body, it stays hidden.",
+  "moves": {
+   "idle": "a long, low waiting stance as in classical sword drawing, front knee deeply bent, back leg stretched far behind her, one open hand held out calmly in front of her, the other fist at her far hip",
+   "run": "one of fifteen moments of a run with long, light strides, her back nearly upright, the near arm swinging freely, the other fist held still at her far hip",
+   "run_start": "the first strides of that run",
+   "run_stop": "braking out of the run into the long low stance",
+   "turn": "turning round while still sliding",
+   "jump": "leaping up, body straight and calm, one fist at her far hip",
+   "apex": "the top of a leap, body straight and calm, one fist at her far hip",
+   "fall": "falling, body straight, the free arm raised a little, one fist at her far hip",
+   "land": "landing in a deep long stance, the free hand low in front of her",
+   "land_hard": "landing from high up in a very deep long stance, the free hand low in front of her",
+   "atk1": "drawing a sword out of a scabbard at her hip into a very long, deep lunge, arm stretched straight forward; then standing up again and putting it back calmly",
+   "atk2": "a rising cut: turning her back to the viewer and stretching up onto her toes, one arm high up to the right, the other low behind her",
+   "atk3": "a cut from above with both fists on one rod: arms raised over her head, then swung down into a wide deep stance",
+   "atk4": "standing up very calmly and putting a sword back at her hip; once she stands upright with feet together her eyes are closed and her head is lowered",
+   "rush": "a very low, very long lunge at full speed out of a run, arm stretched forward; then rising calmly",
+   "air1": "in the air, drawing a sword, arm stretched straight forward",
+   "air2": "in the air, both fists on one rod, swinging from behind her head all the way down in front of her",
+   "slam_fall": "falling with knees drawn up, both fists on one rod raised over her head",
+   "slam_land": "landing in a very deep long stance, both fists on one rod low in front of her; then rising"
+  }
+ }
+}

@@ -4,7 +4,8 @@
   python3 art/weapons/plates.py giant      one of them
 
 A plate shows the weapon from the side, flat colours and inner lines only. The line around it is added when it is laid in (lay.py),
-so it is equally thick however the weapon is turned. 576 pixels per cell: four times finer than the game's drawings.
+so it is equally thick however the weapon is turned. 576 pixels per cell: four times finer than the game's drawings. The plain long
+shapes of a sword or a scabbard are redrawn exactly (traced.py), everything else is cut out of the approved drawing.
 """
 import json
 import os
@@ -13,6 +14,8 @@ import sys
 import cv2
 import numpy as np
 from PIL import Image
+
+import traced
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -54,7 +57,24 @@ def label(im, rows, small):
     return table[near]
 
 
+def exact(name, spec):
+    """A plate made of exact shapes (traced.py): nothing is read from the pixels of the drawing."""
+    shapes, k, m = traced.SHAPES[name](), PX / spec["cell"], 6
+    every = np.concatenate([np.array(p, float) for _, p in shapes])
+    lo, hi = every.min(0), every.max(0)
+    w, h = (np.ceil((hi - lo) * k).astype(int) + 2 * m).tolist()
+    pic = np.zeros((h, w, 4), np.uint8)
+    for colour, p in shapes:
+        r, g, b = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
+        cv2.fillPoly(pic, [np.round(((np.array(p, float) - lo) * k + m) * 16).astype(np.int32)], (b, g, r, 255), shift=4)
+    cv2.imwrite(f"{HERE}/{name}.png", pic, [cv2.IMWRITE_PNG_COMPRESSION, 9])
+    at = lambda p: [round(float((p[i] - lo[i]) * k + m), 1) for i in (0, 1)]
+    return dict(size=[w, h], grip=at(spec["grip"]), **{q: at(v) for q, v in spec.get("points", {}).items()})
+
+
 def make(name, spec):
+    if name in traced.SHAPES:
+        return exact(name, spec)
     im = np.array(Image.open(f"{ROOT}/{spec['from']}").convert("RGBA"))
     for poly in spec.get("without", []):                       # something that belongs to another plate or is drawn by the game
         cv2.fillPoly(im, [np.array(poly, np.int32)], (0, 0, 0, 0))
