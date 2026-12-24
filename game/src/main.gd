@@ -549,12 +549,14 @@ func left_in(i: int) -> int:
 	return n
 
 
-## Bodies of the same kind shoulder each other apart so a pack never becomes one silhouette.
+## Bodies of the same kind shoulder each other apart so a pack never becomes one silhouette. Only those who are awake: on a sleeper the
+## pushes would pile up, and it would be shot away as soon as it wakes.
 func _spread() -> void:
-	for i in mobs.size():
-		for k in range(i + 1, mobs.size()):
-			var a := mobs[i]
-			var b := mobs[k]
+	var up := mobs.filter(awake)
+	for i in up.size():
+		for k in range(i + 1, up.size()):
+			var a: Mob = up[i]
+			var b: Mob = up[k]
 			if a.flies == b.flies and absf(a.pos.y - b.pos.y) < 1.0 and absf(a.pos.x - b.pos.x) < 1.1:
 				var s := 0.012 * (1.0 if a.pos.x >= b.pos.x else -1.0)
 				a.bump.x += s
@@ -594,7 +596,8 @@ func _fit_stage() -> void:
 
 func _cam_goal() -> Vector2:
 	lead = lerpf(lead, hero.dir * 1.9 + clampf((hero.pos.x - hero.last.x) * 9.0, -1.7, 1.7), 0.045)
-	var ends := level.limits(hero.pos)
+	var foot := Vector2(hero.pos.x, maxf(hero.pos.y, ground_y))      # a jump is not another floor
+	var ends := level.limits(foot)
 	var y := ground_y
 	falling = lerpf(falling, maxf(hero.vel.y, 0.0) if hero.pos.y > ground_y + 0.2 and not hero.grounded else 0.0, 0.20)
 	gaze = gaze + 1 if pad.y > 0.5 and hero.grounded and absf(hero.pos.x - hero.last.x) < 0.01 else 0
@@ -612,7 +615,7 @@ func _cam_goal() -> Vector2:
 		y += 4.5
 	if level.folds(hero.pos.x) and hero.pos.y > ground_y + 0.2 and hero.vel.y > 0.0 and not hero.grounded:      # a long way down: the picture is at the landing before she is
 		y = minf(maxf(_landing(6), hero.pos.y), hero.pos.y + (14.0 if hero.state == Hero.S.SLAM else falling * 31.0))
-	return Vector2(clampf(level.kept_in(hero.pos.x + lead - view.x * 0.5, view.x, hero.pos), 0.0, level.w - view.x),
+	return Vector2(clampf(level.kept_in(hero.pos.x + lead - view.x * 0.5, view.x, foot), 0.0, level.w - view.x),
 		clampf(y - FEET * view.y, ends.x, ends.y - view.y))
 
 
