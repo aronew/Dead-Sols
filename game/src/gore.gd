@@ -49,6 +49,7 @@ class Piece:
 	var last_deep := 0.0
 	var deep_v := 0.0
 	var low := Vector2.ZERO          ## the point it would stand on, seen from its middle
+	var span := Vector2.ZERO         ## how far it reaches to the left and to the right of its middle
 	var bleed := 0
 	var lain := 0                    ## ticks on the floor
 	var hops := 0                    ## how often it has bounced; a bow would never stop
@@ -416,18 +417,22 @@ func burst(m: Mob, side: float, through: Vector2, blade: float, power := 1.0) ->
 		pool(m.pos.x + side * 0.35, 0.25, floor_, 0.95 * big, oil, 130)
 
 
-## The lowest point of its outline, the way it is turned now.
+## The lowest point of its outline and how wide it is, the way it is turned now.
 func _foot(p: Piece) -> void:
 	if p.chunk.ball > 0.0:
 		p.low = Vector2(0, p.chunk.ball)
+		p.span = Vector2(-p.chunk.ball, p.chunk.ball)
 		return
 	var co := cos(p.rot)
 	var si := sin(p.rot)
 	var best := Vector2(0, -9)
+	p.span = Vector2(9, -9)
 	for h in p.chunk.hull:
+		var x := h.x * p.mirror * co - h.y * si
 		var y := h.x * p.mirror * si + h.y * co
 		if y > best.y:
-			best = Vector2(h.x * p.mirror * co - h.y * si, y)
+			best = Vector2(x, y)
+		p.span = Vector2(minf(p.span.x, x), maxf(p.span.y, x))
 	p.low = best
 
 
@@ -458,7 +463,7 @@ func _fly(p: Piece) -> void:
 	p.vel.y += WEIGHT
 	p.vel *= 0.991
 	p.deep = clampf(p.deep + p.deep_v, -1.0, FRONT - 0.35)
-	var reach := 0.16 * signf(p.vel.x)
+	var reach := p.span.y if p.vel.x > 0.0 else p.span.x
 	if level.blocks(floori(p.pos.x + p.vel.x + reach), floori(p.pos.y), signi(int(signf(p.vel.x)))):
 		p.vel.x *= -0.35
 		p.spin *= -0.5
@@ -469,6 +474,11 @@ func _fly(p: Piece) -> void:
 	p.pos.y += p.vel.y
 	p.rot += p.spin
 	_foot(p)
+	var row := floori(p.pos.y)
+	for side: int in [-1, 1]:                                 # one that turns beside a wall is pushed off it
+		var edge := p.pos.x + (p.span.x if side < 0 else p.span.y)
+		if level.blocks(floori(edge), row, side) and not level.blocks(floori(p.pos.x), row, side):
+			p.pos.x -= clampf(edge - floorf(edge) - (1.0 if side < 0 else 0.0), -0.08, 0.08)
 	var g := minf(_ground(p.pos.x, mid, foot), level.meets(p.last, p.pos + Vector2(0, p.low.y)))
 	var tilt := level.steep(Vector2(p.pos.x, g))
 	if p.pos.y + p.low.y < g - 0.001:
