@@ -1,0 +1,192 @@
+All colours: name, lit, shadow, underside (a rainy day), and what is special: lights = shines by itself; painted_on = a flat mark, no outline, no shadow of its own; wet = always mirrors; soaks = mirrors where rain falls on it. 8 digits: one can see through it.
+evening rows (eve_*, far_eve_*) are lit windows that switch on one by one at dusk.
+
+floor            #7a8a83    #69776f    #4c5a55    wet
+lip              #e9dfc8    #c8c1ab    #8d8877    
+coping           #d9d0b9    #b4ae9a    #8d8877    
+edge             #72756a    #61645a    #4b5049    
+edge_flake       #55584f    #4a4d45    #3f433c    
+edge_drip        #5f6259    #54574e    #484c44    painted_on
+hazard           #8b4638    #763b2f    #5d2f26    painted_on
+under            #2f3e3b    #24312f    #1c2725    
+under_drip       #293633    #202b29    #1a2321    painted_on
+wall             #8b8b7c    #626254    #504f43    
+wall_flake       #b3a68c    #80765f    #6a614f    
+wall_drip        #76766a    #565649    #48473c    painted_on
+stripe           #94483a    #7a3b2e    #5f2f25    painted_on
+stripe_flake     #8b8b7c    #626254    #504f43    painted_on
+frame            #35372f    #2a2c26    #20221d    
+fascia           #3a4a46    #2b3835    #1d2523    soaks
+roof             #2c3c3b    #243130    #191e1d    soaks
+roof_flake       #6d6f62    #4f5249    #3b3e37    
+roof_drip        #273534    #202b2a    #191e1d    painted_on
+ceil             #69533b    #5c4a37    #5a4835    
+lamp             #fcdc92    #fcdc92    #fcdc92    lights
+warm             #dba566    #dba566    #c08c55    lights
+warm_deep        #c08f57    #c08f57    #a97a49    lights
+warm_dark        #96724e    #96724e    #7d5e40    lights
+warm_shade       #c99659    #c99659    #a97a49    lights painted_on
+warm_glare       #f0c885    #f0c885    #f0c885    lights painted_on
+warm_line        #a87c4c    #a87c4c    #a87c4c    lights
+warm_floor       #f0bd74    #f0bd74    #d9a061    lights
+seat             #6d6a57    #5d5b4b    #4a4a3d    lights
+pipe             #829585    #5e7064    #4c5c53    
+flange           #7d7264    #5f574c    #4c463d    
+rail             #7b7364    #5c564b    #4a453c    
+train            #8a978c    #6f7d73    #58655d    
+train_roof       #9aa79b    #7a887d    #5f6d65    
+train_top        #56645e    #44514c    #37423e    
+train_low        #46565a    #38474a    #2d393b    
+train_drip       #7d897e    #646f66    #525d56    painted_on
+train_frame      #5f6f68    #4d5b55    #404c47    
+window           #cda66c    #cda66c    #cda66c    lights
+window_shade     #a98956    #a98956    #a98956    lights painted_on
+glass_glare      #e2bf85    #e2bf85    #e2bf85    painted_on
+far_a            #596f6c    #445a58    #3a4f4e    
+far_b            #4f6361    #3d5150    #354847    
+far_flake        #8d9384    #6d776c    #566259    
+far_drip         #4e6461    #3e5351    #36494a    painted_on
+far_rail         #3b4e4a    #334541    #2b3b38    
+tower_a          #9ac6b2    #91bda9    #8ab5a2    
+tower_b          #a3cdba    #9cc6b3    #95bfac    
+tower_c          #adD4c2    #a7cfbc    #a1c9b6    
+tower_win        #8ab7a4    #84b09d    #7faa98    
+sign             #c9cbb8    #9a9c8c    #7a7c6f    
+sign_ink         #3a4a46    #2f3c39    #283331    painted_on
+vend             #a34a3a    #7c392d    #5f2d24    
+vend_glow        #f6ead0    #f6ead0    #f6ead0    lights painted_on
+cable            #1f2a27    #1f2a27    #1f2a27    
+ink              #151a17    #151a17    #151a17    
+deck             #5c6e68    #465550    #36433f    soaks
+deck_low         #34433f    #2a3633    #212c29    
+deck_lip         #dfdac7    #bcb9a7    #7d7c70    
+deck_drip        #4f5f5a    #3d4a46    #303b38    painted_on
+seat_out         #8c5a43    #6d4534    #543528    
+vend_a           #d9b45e    #b08f49    #8c723b    painted_on
+vend_b           #4e8a7c    #3d6d62    #30564d    painted_on
+vend_low         #5a2a22    #47211b    #3a1b16    painted_on
+lab_wall         #dccab6    #97968a    #7a7c70    
+lab_side         #c9b8a5    #87877b    #6d7066    
+lab_flake        #c4b19c    #828275    #6d7066    
+lab_drip         #c8b6a2    #86867a    #6d7066    painted_on
+lab_stripe       #c67561    #8f5b4e    #6e463d    painted_on
+lab_floor        #e0cebd    #a5a193    #7e8075    
+lab_floor_worn   #cfbdab    #979385    #7e8075    painted_on
+lab_edge         #2f4549    #263a3d    #1c2b2d    
+lab_edge_flake   #506468    #40535a    #2c3d40    
+lab_edge_drip    #263a3d    #1f3033    #1a2729    painted_on
+lab_lip          #efe2d0    #ccc3b3    #8a8a7e    
+lab_frame        #2d4745    #243a39    #1b2926    
+lab_deep         #1d2c2a    #1b2926    #1b2926    
+lab_win          #8fb89f    #6f9682    #608572    
+lab_win_dark     #608572    #4c6a5b    #40594d    
+lab_win_light    #a9cdb4    #83aa93    #6f9682    painted_on
+ring             #8bb49c    #6a8f7b    #567564    
+ring_side        #6a8474    #54695d    #45574d    
+sill             #8b9a89    #6c786b    #586257    
+vent             #7f8c7e    #636e62    #50594f    
+bone             #e6d8c6    #a9a496    #86857a    
+bed_frame        #4d6664    #3b504e    #2f403e    
+bed_strap        #a94a3b    #7f392e    #612c24    
+crt              #b9b7a6    #8b8b7d    #6c6d61    
+crt_dark         #22302e    #1b2625    #161f1e    
+crt_glow         #a9e0bd    #a9e0bd    #a9e0bd    lights painted_on
+clock            #f7e7c3    #f7e7c3    #f7e7c3    lights
+clock_ink        #2b2f2b    #2b2f2b    #2b2f2b    lights painted_on
+leaf             #b8433b    #8b332f    #6d2a28    
+trunk            #4f3f37    #3b302a    #2f2621    
+cloud_far        #00000000  #00000000  #00000000  lights painted_on
+cloud            #00000000  #00000000  #00000000  lights painted_on
+cloud_shade      #00000000  #00000000  #00000000  lights painted_on
+streak           #00000000  #00000000  #00000000  lights painted_on
+moon             #00000000  #00000000  #00000000  lights painted_on
+moon_mark        #00000000  #00000000  #00000000  lights painted_on
+plaster          #c2b79c    #857f6e    #69665a    
+plaster_flake    #9d8a70    #6f6553    #5a5345    
+plaster_drip     #a99f87    #756f60    #5f5b4f    painted_on
+brick            #875c4a    #61483d    #4a3932    
+brick_flake      #a5886f    #74604f    #5a4b3f    
+brick_drip       #744e3f    #543e35    #42332d    painted_on
+stone            #aca891    #75766a    #5d5e54    soaks
+stone_flake      #8b8872    #62635a    #4f5048    
+stone_drip       #93907c    #686a5f    #54564d    painted_on
+navy             #31454e    #243338    #1a2529    
+navy_edge        #4c666c    #384c51    #2a3a3e    
+navy_drip        #293a42    #1f2c31    #1a2529    painted_on
+navy_flake       #5a7074    #41545a    #2f3f44    
+wood             #8d6549    #614839    #4a382d    soaks
+wood_lip         #d8b893    #ae8f6f    #6f5c4a    
+wood_top         #c5a37e    #957a60    #6f5c4a    
+wood_dark        #574032    #3e2f27    #2e231d    
+wood_drip        #7a563f    #554033    #42332a    painted_on
+wood_flake       #a5805f    #705645    #55433a    
+tile             #a64f3d    #70392f    #4f2b25    soaks
+tile_edge        #823d30    #5b2f28    #44241f    soaks
+tile_flake       #bb6a52    #7e463a    #5a332c    
+cloth            #e4dbc3    #a5a08e    #87836f    
+cloth_b          #5f9187    #456a64    #375650    
+cloth_c          #d0a862    #94784a    #755f3c    
+banner           #ad4234    #7b3029    #5d2621    
+banner_mark      #e8d8b6    #a99f87    #8a8270    painted_on
+unit             #b7b8a7    #838679    #676a60    
+unit_dark        #47544f    #36413d    #2b3431    
+shutter          #8f9384    #686c62    #52564e    
+blind            #cdc3a8    #8f8a79    #74705f    
+pane             #5b7b75    #46605b    #384e4a    
+pane_lit         #f2c981    #f2c981    #dcae68    lights
+pane_dim         #cf9558    #cf9558    #b27d48    lights
+neon_box         #28322f    #1f2725    #181e1c    
+neon_a           #a5f2d8    #a5f2d8    #a5f2d8    lights painted_on
+neon_b           #ff9a7c    #ff9a7c    #ff9a7c    lights painted_on
+neon_c           #ffdb8c    #ffdb8c    #ffdb8c    lights painted_on
+lantern          #e56b4d    #e56b4d    #c65239    lights
+lantern_b        #f8d592    #f8d592    #dcb571    lights
+pot              #9a5c43    #6c4335    #52342a    
+bush             #4d7a66    #38594d    #2a433a    
+bush_dark        #3b6152    #2c473d    #22372f    
+water            #93c4b5    #709f94    #5f8c82    wet
+fall             #dcf1e6    #b4d6ca    #9cc2b6    
+fall_shade       #b4d9cb    #93bfb2    #85b0a4    painted_on
+asphalt          #606e6a    #505c58    #404b48    wet
+street_line      #c6c0a9    #95938a    #7c7b72    painted_on
+hill_a           #5d8f80    #4f7d70    #477266    
+hill_b           #7eb09f    #72a493    #6b9b8b    
+hill_c           #9bc8b7    #92c0af    #8ab8a7    
+hill_tree        #4a7a6c    #3f6b5f    #375f54    
+mist_a           #c9e5d7    #c9e5d7    #c9e5d7    
+mist_b           #b3d9c8    #b3d9c8    #b3d9c8    
+mist_c           #a8d1bf    #a8d1bf    #a8d1bf    
+rock             #93ab9d    #7a978b    #68857a    
+rock_b           #728f84    #64837a    #587469    
+dam              #6f8b8a    #5b7678    #4e676a    
+leaf_b           #8f342f    #742c2a    #5c2524    
+eve_a            #f4cd86    #f4cd86    #f4cd86    painted_on
+eve_b            #efbd6c    #efbd6c    #efbd6c    painted_on
+eve_c            #f7ddab    #f7ddab    #f7ddab    painted_on
+eve_d            #e9a95c    #e9a95c    #e9a95c    painted_on
+eve_e            #d9e3b4    #d9e3b4    #d9e3b4    painted_on
+eve_f            #f2c981    #f2c981    #f2c981    painted_on
+far_eve_a        #f3c679    #f3c679    #f3c679    painted_on
+far_eve_b        #f0b765    #f0b765    #f0b765    painted_on
+far_eve_c        #f6d9a0    #f6d9a0    #f6d9a0    painted_on
+far_eve_d        #e7a558    #e7a558    #e7a558    painted_on
+far_eve_e        #d5e2b5    #d5e2b5    #d5e2b5    painted_on
+far_eve_f        #f1c272    #f1c272    #f1c272    painted_on
+hall_wall        #bfb69e    #918c7c    #6d695d    
+hall_post        #85887a    #62675b    #4b5046    
+hall_dark        #3a4a46    #28342f    #1e2824    
+hall_floor       #8d9a8e    #5e6c65    #48544e    soaks
+hall_line        #cfc9b2    #a19f92    #7c7b72    painted_on
+hall_red         #a34636    #853a2c    #612e24    painted_on
+hall_teal        #5f9187    #456a64    #375650    
+hall_gold        #d0a862    #94784a    #755f3c    
+hall_leaf        #bd473c    #943831    #70292a    
+hall_leaf_b      #91352f    #742c2a    #5b2323    
+hall_cream       #e4dbc3    #b0ab98    #87836f    
+hall_cab         #d9ab58    #a88745    #7d653a    
+hall_car         #a34a3a    #7f3c30    #5f2d24    
+hall_sun         #fbf3da52  #fbf3da52  #fbf3da52  lights painted_on
+hall_ray         #f2f7e81c  #f2f7e81c  #f2f7e81c  lights painted_on
+hall_pool        #ffe7b400  #ffe7b400  #ffe7b400  lights painted_on
+hall_cone        #ffe7b40a  #ffe7b40a  #ffe7b40a  lights painted_on
+hall_shade       #1019174a  #1019174a  #1019174a  lights painted_on

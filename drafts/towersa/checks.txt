@@ -1,0 +1,41 @@
+towersa   door reached, 165 of 165 places reached, stuck 0, no way back from 0
+towersa~  door reached, 165 of 165 places reached, stuck 0, no way back from 0
+NORMAL: hall at the foot, gallery right, gallery left, back left, back right, flight hall, ramp
+towersa: without a wall the door is reached (165 places)
+wall at x 32, rows 20 to 28: door not reached, so everybody comes past here (32 places)
+wall at x 26, rows 9 to 15: door not reached, so everybody comes past here (51 places)
+wall at x 12, rows 9 to 15: door not reached, so everybody comes past here (60 places)
+wall at x 12, rows 0 to 7: door not reached, so everybody comes past here (73 places)
+wall at x 31, rows 0 to 7: door not reached, so everybody comes past here (89 places)
+wall at x 43, rows 0 to 6: door not reached, so everybody comes past here (103 places)
+wall at x 56, rows 0 to 10: door not reached, so everybody comes past here (116 places)
+TURNED: hangar, ramp, flight hall, back up to the Eye, last deck
+towersa~: without a wall the door is reached (165 places)
+wall at x 20, rows 20 to 31: door not reached, so everybody comes past here (20 places)
+wall at x 34, rows 0 to 10: door not reached, so everybody comes past here (49 places)
+wall at x 46, rows 0 to 6: door not reached, so everybody comes past here (61 places)
+wall at x 58, rows 0 to 7: door not reached, so everybody comes past here (74 places)
+wall at x 84, rows 16 to 27: door not reached, so everybody comes past here (159 places)
+LEAPS (x and heights as drawn)
+normal ramp, runs off, keeps the key                down at x 79.6, height -3.0, after 1.33 s
+   66.4/17 67.4/16.7 68.4/15.9 69.4/14.8 70.4/13.5 71.4/12 72.4/10.4 73.3/8.7 74.3/6.9 75.3/5.1 76.3/3.3 77.3/1.4 78.3/-0.5 79.3/-2.4
+normal ramp, lets go at the edge                    down at x 66.8, height -4.0, after 1.38 s
+normal ramp, held jump                              down at x 78.4, height -3.0, after 1.70 s
+normal ramp, two jumps                              down at x 82.4, height -3.0, after 2.10 s
+turned back, runs off, keeps the key                down at x 11.6, height 0.0, after 1.33 s
+   24.6/20 23.6/19.7 22.6/18.9 21.7/17.8 20.7/16.5 19.7/15 18.7/13.4 17.7/11.7 16.7/9.9 15.8/8.1 14.9/6.3 13.9/4.4 12.9/2.5 11.9/0.6
+turned back, lets go at the edge                    down at x 24.3, height 12.0, after 0.68 s
+turned back, lets go after 0.13 s                   down at x 23.1, height 12.0, after 0.68 s
+turned back, lets go after 0.25 s                   down at x 22.0, height 12.0, after 0.68 s
+turned back, lets go after 0.4 s                    down at x 20.5, height 0.0, after 1.33 s
+turned back, held jump                              down at x 19.7, height 20.0, after 0.57 s
+turned back, two jumps                              down at x 15.3, height 20.0, after 1.02 s
+turned gallery, held jump                           down at x 15.7, height 12.0, after 0.57 s
+turned gallery, runs off, keeps the key             down at x 11.6, height 0.0, after 0.92 s
+normal back on the way right, runs off              down at x 27.1, height 12.0, after 0.68 s
+normal back on the way right, held jump             down at x 25.3, height 20.0, after 0.57 s
+normal back on the way right, two jumps             down at x 29.8, height 20.0, after 1.02 s
+normal ramp, lift not up yet, keeps the key         down at x 75.5, height -3.0, after 1.33 s
+normal ramp, lift not up yet, held jump             down at x 78.4, height -3.0, after 1.70 s
+normal ramp, lift not up yet, two jumps             down at x 82.4, height -3.0, after 2.10 s
+runs over the joint without a jump: 15.1/0.00 15.8/0.00 16.4/0.00 17.1/0.00 17.7/-0.05 18.4/-0.32 18.7/-0.53 18.7/-0.53 19.6/0.00 20.1/0.00 20.6/0.00 21.1/0.00 21.7/0.00

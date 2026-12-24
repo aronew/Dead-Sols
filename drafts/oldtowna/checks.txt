@@ -1,0 +1,81 @@
+oldtowna  door reached, 169 of 169 places reached, stuck 0, no way back from 0
+oldtowna~ door reached, 169 of 169 places reached, stuck 0, no way back from 0
+
+NORMAL, a wall over the whole height at: lane, yard, roof right, tin roof, bridge left, wagon, bridge end, slipway, quay
+oldtowna: without a wall the door is reached (169 places)
+wall at x 34, rows 19 to 26: door not reached, so everybody comes past here (35 places)
+wall at x 48, rows 19 to 25: door not reached, so everybody comes past here (52 places)
+wall at x 46, rows 11 to 18: door not reached, so everybody comes past here (63 places)
+wall at x 32, rows 11 to 16: door not reached, so everybody comes past here (81 places)
+wall at x 33, rows 2 to 10: door not reached, so everybody comes past here (96 places)
+wall at x 44, rows 0 to 9: door not reached, so everybody comes past here (108 places)
+wall at x 58, rows 0 to 10: door not reached, so everybody comes past here (124 places)
+wall at x 76, rows 6 to 29: door not reached, so everybody comes past here (142 places)
+wall at x 84, rows 0 to 28: door not reached, so everybody comes past here (162 places)
+
+TURNED, at: passage, loading arm, bridge right, wagon, bridge left, street under the leap, noodle stand
+oldtowna~: without a wall the door is reached (169 places)
+wall at x 6, rows 20 to 28: door not reached, so everybody comes past here (6 places)
+wall at x 20, rows 0 to 29: door not reached, so everybody comes past here (28 places)
+wall at x 33, rows 0 to 10: door not reached, so everybody comes past here (45 places)
+wall at x 46, rows 0 to 9: door not reached, so everybody comes past here (59 places)
+wall at x 58, rows 0 to 10: door not reached, so everybody comes past here (73 places)
+wall at x 76, rows 0 to 25: door not reached, so everybody comes past here (154 places)
+wall at x 84, rows 0 to 25: door not reached, so everybody comes past here (162 places)
+
+TURNED, the other way (roofs and lane instead of the leap); 'still reached' is right here
+oldtowna~: without a wall the door is reached (169 places)
+wall at x 68, rows 0 to 10: door still reached: there is a way past this spot (166 places)
+wall at x 45, rows 11 to 18: door still reached: there is a way past this spot (168 places)
+wall at x 56, rows 19 to 26: door still reached: there is a way past this spot (167 places)
+
+NORMAL long leap off the broken bridge, edge at x 60, height 15
+   runs off, key held               comes down at x  73.5 of the plan, height  -4.8, after 1.33 s
+   runs off, lets go at the edge    comes down at x  60.8 of the plan, height  -5.0, after 1.33 s
+   runs off, lets go 0.25 s later   comes down at x  63.1 of the plan, height  -5.0, after 1.33 s
+   one held jump                    comes down at x  76.0 of the plan, height  -4.0, after 1.65 s
+   two jumps                        comes down at x  67.4 of the plan, height  20.0, after 0.88 s
+NORMAL hole in the track beside the cat, to the right, edge at x 27, height 15
+   runs off, key held               comes down at x  32.5 of the plan, height   9.3, after 0.55 s
+   runs off, lets go at the edge    comes down at x  27.7 of the plan, height  12.0, after 0.37 s
+   runs off, lets go 0.25 s later   comes down at x  30.0 of the plan, height  10.0, after 0.52 s
+   one held jump                    comes down at x  32.2 of the plan, height  15.0, after 0.57 s
+   two jumps                        comes down at x  36.7 of the plan, height  15.0, after 1.02 s
+NORMAL left end beside the cat (back to the start), edge at x 20, height 15
+   runs off, key held               comes down at x   8.8 of the plan, height   0.0, after 1.13 s
+   runs off, lets go at the edge    comes down at x  19.3 of the plan, height   0.0, after 1.13 s
+   runs off, lets go 0.25 s later   comes down at x  17.2 of the plan, height   0.0, after 1.13 s
+   one held jump                    comes down at x   6.4 of the plan, height   0.0, after 1.50 s
+   two jumps                        comes down at x   2.4 of the plan, height   0.0, after 1.90 s
+NORMAL off the freight to the roof, edge at x 53, height 4
+   runs off, key held               comes down at x  49.7 of the plan, height   2.0, after 0.30 s
+   runs off, lets go at the edge    comes down at x  52.2 of the plan, height   2.0, after 0.30 s
+   runs off, lets go 0.25 s later   comes down at x  50.0 of the plan, height   2.0, after 0.30 s
+   one held jump                    comes down at x  48.6 of the plan, height   7.0, after 0.60 s
+   two jumps                        comes down at x  46.0 of the plan, height   7.0, after 0.77 s
+TURNED loading arm to the bridge, edge at x 24 (x 67 in the plan), height 20
+   runs off, key held               comes down at x  60.3 of the plan, height  -5.0, after 1.60 s
+   runs off, lets go at the edge    comes down at x  66.3 of the plan, height  -5.0, after 1.60 s
+   runs off, lets go 0.25 s later   comes down at x  64.0 of the plan, height  -5.0, after 1.60 s
+   one held jump                    comes down at x  58.4 of the plan, height  15.0, after 0.90 s
+   two jumps                        comes down at x  54.3 of the plan, height  15.0, after 1.32 s
+TURNED hole in the track, edge at x 60 (x 31 in the plan), height 15
+   runs off, key held               comes down at x  27.3 of the plan, height  12.0, after 0.37 s
+   runs off, lets go at the edge    comes down at x  30.2 of the plan, height  10.0, after 0.52 s
+   runs off, lets go 0.25 s later   comes down at x  27.9 of the plan, height  12.0, after 0.37 s
+   one held jump                    comes down at x  25.6 of the plan, height  15.0, after 0.57 s
+   two jumps                        comes down at x  20.6 of the plan, height  16.0, after 1.13 s
+TURNED long leap into the first picture, edge at x 71 (x 20 in the plan), height 15
+   runs off, key held               comes down at x   8.8 of the plan, height   0.0, after 1.13 s
+   runs off, lets go at the edge    comes down at x  19.3 of the plan, height   0.0, after 1.13 s
+   runs off, lets go 0.25 s later   comes down at x  17.2 of the plan, height   0.0, after 1.13 s
+   one held jump                    comes down at x   6.4 of the plan, height   0.0, after 1.50 s
+   two jumps                        comes down at x   2.4 of the plan, height   0.0, after 1.90 s
+TURNED roof to the freight, edge at x 42 (x 49 in the plan), height 7
+   runs off, key held               comes down at x  52.9 of the plan, height   4.0, after 0.37 s
+   runs off, lets go at the edge    comes down at x  49.7 of the plan, height   2.0, after 0.52 s
+   runs off, lets go 0.25 s later   comes down at x  52.0 of the plan, height   2.0, after 0.52 s
+   one held jump                    comes down at x  56.4 of the plan, height   4.0, after 0.78 s
+   two jumps                        comes down at x  56.7 of the plan, height   4.0, after 1.20 s
+
+gap 7, arm 5 higher: bridge to arm with two jumps 9 %; arm to bridge with one 100 %, with two 100 %

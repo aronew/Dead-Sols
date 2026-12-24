@@ -1,0 +1,16 @@
+{
+ "theatre_velvet":   {"rain": ["#84302f", "#571f25", "#3a1820", "#170d10"], "night": ["#8f3331", "#4f1c25", "#2c131b"]},
+ "theatre_gold":     {"rain": ["#c79a52", "#8f6b3a", "#6d5230", "#231a10"], "night": ["#d9a656", "#7d5c34", "#503b26"]},
+ "theatre_board":    {"rain": ["#a98563", "#80624a", "#5e4836", "#1c1510"], "night": ["#a87f55", "#5f4939", "#3d3029"]},
+ "theatre_sky":      {"rain": ["#54858a", "#3f676d", "#33565c", "#1b2c30"], "night": ["#3d7480", "#2c5560", "#234550"]},
+ "theatre_haze":     {"rain": ["#7fada6", "#5f8a86", "#4d736f", "#22302c"], "night": ["#64a0a3", "#43747a", "#355d64"]},
+ "theatre_hill":     {"rain": ["#416b73", "#31535a", "#28464c", "#152528"], "night": ["#2d5a68", "#214450", "#1a3743"]},
+ "theatre_sea_a":    {"rain": ["#5a9094", "#437075", "#365d61", "#16282b"], "night": ["#458590", "#2f626d", "#254f59"]},
+ "theatre_sea_b":    {"rain": ["#3b6b74", "#2c525a", "#24454c", "#112225"], "night": ["#2f6270", "#224a56", "#1b3b46"]},
+ "theatre_sea_c":    {"rain": ["#254a54", "#1b3841", "#162e36", "#0c191d"], "night": ["#1d4250", "#15323d", "#102731"]},
+ "theatre_moon":     {"rain": ["#f8e9c0"], "night": ["#ffeab4"], "kind": "light"},
+ "theatre_moon_mark":{"rain": ["#e6d09c", "#e6d09c", "#e6d09c", "#7a6740"], "night": ["#efd392", "#efd392", "#efd392"], "kind": "painted"},
+ "theatre_beam":     {"rain": ["#fff3cf2a"], "night": ["#ffe9b43c"], "kind": "clear"},
+ "theatre_spot":     {"rain": ["#fff3cf66"], "night": ["#ffe9b480"], "kind": "clear"},
+ "theatre_seat":     {"rain": ["#3f2329", "#2f1b21", "#24151a", "#0f090b"], "night": ["#3a1f27", "#28151c", "#1d1016"]}
+}

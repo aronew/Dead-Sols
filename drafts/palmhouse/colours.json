@@ -1,0 +1,15 @@
+{
+ "palmhouse_leaf": {"rain": ["#5c8a56", "#3d6448", "#2e4c3a", "#121a15"], "hours": {"Dusk": ["#a4914a", "#43404f", "#322f44", "#1a1420"], "Afterglow": ["#55766a", "#26354f", "#1c2944", "#101424"], "First light": ["#5f7f78", "#2c3b55", "#232f4b", "#121624"]}},
+ "palmhouse_leaf_deep": {"rain": ["#3c6950", "#2c4c3f", "#213a32", "#101714"], "hours": {"Dusk": ["#867642", "#383849", "#2a283d", "#181320"], "Afterglow": ["#405a52", "#1e2c47", "#16223d", "#0e1322"], "First light": ["#4b6a69", "#24324d", "#1c2843", "#101422"]}},
+ "palmhouse_leaf_light": {"rain": ["#a3bd70", "#6f9459", "#4f7048", "#18200f"], "hours": {"Dusk": ["#d3b45a", "#6b6055", "#4b414b", "#211822"], "Afterglow": ["#8aa07e", "#43576a", "#30405a", "#151624"], "First light": ["#8fa592", "#47596b", "#34445c", "#161a26"]}},
+ "palmhouse_bark": {"rain": ["#86735f", "#574a40", "#3f362f", "#15110e"]},
+ "palmhouse_bark_lip": {"rain": ["#e6d7b8", "#bfb094", "#85796a", "#15110e"]},
+ "palmhouse_rock": {"rain": ["#53675f", "#374842", "#273530", "#101715"]},
+ "palmhouse_rock_lip": {"rain": ["#dcdcc6", "#b0b3a0", "#7c7f70", "#101715"]},
+ "palmhouse_glass": {"rain": ["#5f9c8a30"], "night": ["#14302a30"], "kind": "clear"},
+ "palmhouse_glare": {"rain": ["#f4fff54a"], "night": ["#cfeee01c"], "kind": "clear"},
+ "palmhouse_glow": {"rain": ["#7fa58f01"], "night": ["#e0a55e30"], "kind": "clear"},
+ "palmhouse_halo": {"rain": ["#b4d9c609"], "night": ["#ffdc9a2e"], "kind": "clear"},
+ "palmhouse_ray": {"rain": ["#d8eedb38"], "night": ["#2c565a12"], "kind": "clear", "hours": {"Morning": ["#ffdca82f"], "Noon": ["#fff6dc30"], "First light": ["#cdb8d618"], "Golden": ["#ffd89830"], "Dusk": ["#ffa86a30"], "Sunrise": ["#ffb8962f"], "Forenoon": ["#fff4d42f"]}},
+ "palmhouse_red": {"rain": ["#b04334", "#7d3129", "#5e2721", "#170c0a"], "night": ["#b04a3c", "#743236", "#54282d"]}
+}

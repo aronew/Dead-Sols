@@ -1,0 +1,20 @@
+# name | n normal, t turned | from x | height | edge | how
+ramp, runs off, keeps the key|n|50|20|62|{"path":1}
+ramp, lets go at the edge|n|50|20|62|{"let":0}
+ramp, held jump|n|50|20|62|{"jumps":1}
+ramp, two jumps|n|50|20|62|{"jumps":2}
+back, runs off, keeps the key|t|34|20|25|{"path":1}
+back, lets go at the edge|t|34|20|25|{"let":0}
+back, lets go after 0.13 s|t|34|20|25|{"let":8}
+back, lets go after 0.25 s|t|34|20|25|{"let":15}
+back, lets go after 0.4 s|t|34|20|25|{"let":24}
+back, held jump|t|34|20|25|{"jumps":1}
+back, two jumps|t|34|20|25|{"jumps":2}
+gallery, held jump|t|28|12|21|{"jumps":1}
+gallery, runs off, keeps the key|t|28|12|21|{}
+back on the way right, runs off|n|12|20|20|{}
+back on the way right, held jump|n|12|20|20|{"jumps":1}
+back on the way right, two jumps|n|12|20|20|{"jumps":2}
+ramp, lift not up yet, keeps the key|n|50|20|62|{"low":1}
+ramp, lift not up yet, held jump|n|50|20|62|{"jumps":1,"low":1}
+ramp, lift not up yet, two jumps|n|50|20|62|{"jumps":2,"low":1}
