@@ -529,11 +529,17 @@ func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
 	var inner := PackedVector2Array()
 	var mid := PackedVector2Array()
 	var runs: Array = []
+	var way: Array[PackedVector2Array] = []
+	for i in N + 1:
+		way.append(s.blade.sample(lerpf(tail, head, float(i) / N)))
 	for i in N + 1:
 		var u := float(i) / N
 		var time := lerpf(tail, head, u)
-		var p := s.blade.sample(time)
+		var p := way[i]
 		var show := side == 0.0 or p[2].x * side > 0.0
+		if side < 0.0 and not show:                       # what is behind her runs on a little under what is in front, so the two halves meet
+			for k: int in [i - 2, i - 1, i + 1, i + 2]:
+				show = show or (k >= 0 and k <= N and way[k][2].x < 0.0)
 		if not show:
 			if outer.size() > 1:
 				runs.append([outer, inner, mid])

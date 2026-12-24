@@ -77,7 +77,7 @@ func fill(pad: Pad) -> void:
 		if foe and absf(foe.pos.x - h.pos.x) > 2.4 and h.state == Hero.S.MOVE:
 			_go_to(pad, h, foe.pos.x)
 		return
-	if script_name == "gunner" and foe and h.gun and h.state != Hero.S.CUT:
+	if script_name == "gunner" and foe and h.gun and h.state != Hero.S.CUT and leap.is_empty():
 		if _shoots(pad, h, foe):
 			pulling += 1
 			return
@@ -178,7 +178,7 @@ func _shoots(pad: Pad, h: Hero, foe: Mob) -> bool:
 				pad.x = way if way != h.dir else 0.0
 				press_wait = 22
 				return true
-			if press_wait == 0 and h.grounded and gap < 3.0 and h.pos.y - foe.pos.y > 2.6:
+			if press_wait == 0 and h.grounded and gap < 3.0 and h.pos.y - foe.pos.y > 2.6 and h.pos.y - foe.pos.y < 5.5 and game.level.sees(h.pos + Vector2(0, -1.0), foe.middle()):
 				pad.shoot = false
 				pad.shoot_held = false
 				pad.jump = true
@@ -222,7 +222,10 @@ func _travel(pad: Pad, h: Hero) -> void:
 			_leaping(pad)
 			return
 		leap = []
-	if h.state != Hero.S.MOVE or not h.grounded:
+	if h.state != Hero.S.MOVE:
+		return
+	if not h.grounded:                                  # over an edge: on, all the way down. That is how the ways were tried
+		pad.x = going
 		return
 	var r: Room = game.level.rooms[game.here]
 	if not ways.has(r.name):

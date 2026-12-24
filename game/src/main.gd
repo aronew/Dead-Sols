@@ -658,6 +658,7 @@ func _process(delta: float) -> void:
 	gore.show_at(alpha, part if frozen > 0 else alpha, at + seen * 0.5, actors.modulate, stage, world)
 	shade.queue_redraw()
 	fx.queue_redraw()
+	fx.trail.queue_redraw()
 
 
 ## Where a point of the level is on the screen, in the pixels the HUD is drawn in.

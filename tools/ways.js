@@ -163,7 +163,11 @@ function check(name) {
       else if (r.cells[y - 1][nx] === 1 && stands(nx, y - 1) && r.cells[y - 2][x] !== 1 && r.cells[y - 3]?.[x] !== 1) link(p, [nx, y - 1], [d]);
       else if (r.cells[y - 1][nx] !== 1) {           // over the edge
         const h = new Hero(r, x + 0.5, f);
-        for (let t = 0; t < 260; t++) { h.tick(d, false, false, false); if (t > 8 && h.grounded && !h.pull && h.y > y + 0.5) { const q = place(h.x, h.y); if (stands(...q)) link(p, q, [d]); break; } }
+        for (let t = 0, off = false; t < 260; t++) {  // to wherever she first comes down, or pulls herself up
+          h.tick(d, false, false, false);
+          if (!h.grounded) off = true;
+          else if (off) { const q = place(h.x, h.y); if (stands(...q) && key(...q) !== key(...p)) link(p, q, [d]); break; }
+        }
       }
     }
     for (const t of TRIES) {
