@@ -149,5 +149,5 @@ func wet(spot: Vector2) -> bool:
 	return false
 
 
-func limits(_x: float) -> Vector2:
+func limits(_p: Vector2) -> Vector2:
 	return Vector2(TOP, BOTTOM)

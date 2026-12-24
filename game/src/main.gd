@@ -7,6 +7,7 @@ const WIDEST := 2560.0 / 1080.0       ## a wide window shows more of the room, u
 const FEET := 0.76                    ## the floor sits this far down the picture
 const C := Art.CELL
 const AWAKE := 30.0                   ## enemies of other rooms do nothing while the hero is further away than this
+const NEAR_ROWS := 16.0               ## and those on another floor when that one is further away than this
 
 var rng := RandomNumberGenerator.new()
 var scenery := Scenery.new()
@@ -19,6 +20,7 @@ var shade := Node2D.new()
 var fx := Fx.new()
 var gore := Gore.new()
 var birds := Birds.new()
+var leaves := Leaves.new()
 var hud := Hud.new()
 var hero := Hero.new()
 var hours := Hours.new()
@@ -36,6 +38,7 @@ var ground_y := 0.0
 var slope := 0.0                     ## how far the picture goes ahead of her on stairs, up or down
 var lead := 0.0
 var climb := 0.0                      ## the speed of the camera, up and down
+var outside := 1.0                    ## how loud the rain is to her: under the roofs of a place with several floors it is softer
 var falling := 0.0                    ## how fast she drops below the last floor: the picture goes ahead of her, so the landing is seen
 var gaze := 0                         ## ticks she has stood still with down held: then the picture shows what lies below
 var kick_at := Vector2.ZERO
@@ -99,12 +102,13 @@ func _ready() -> void:
 	add_child(stage)
 	stage.add_child(world)
 	scenery.show_film(stage.get_texture())
-	for n: Node2D in [shade, fx.trail, birds, gore.behind, actors, fx, gore]:
+	for n: Node2D in [shade, fx.trail, birds, leaves, gore.behind, actors, fx, gore]:
 		world.add_child(n)
 	shade.draw.connect(_draw_shadows)
 	shade.material = Pen.FLAT
 	fx.level = level
 	birds.level = level
+	leaves.level = level
 	gore.level = level
 	gore.fx = fx
 	gore.rng.seed = 9
@@ -168,6 +172,7 @@ func _read_args() -> void:
 				film_dir = part[0]
 				film = Vector2i(int(part[1].get_slice("-", 0)), int(part[1].get_slice("-", 1)))
 				RenderingServer.render_loop_enabled = false
+	hours.settle()
 
 
 ## A program for the graphics card is built when something is first drawn with it, and the picture stands still for that moment.
@@ -202,6 +207,7 @@ func start() -> void:
 	fx.clear()
 	gore.clear()
 	birds.birds.clear()
+	leaves.leaves.clear()
 	level.clear()
 	farthest = 0
 	cleared.clear()
@@ -245,6 +251,7 @@ func _add_room() -> bool:
 	level.add(r)
 	var i := level.rooms.size() - 1
 	birds.settle(r)
+	leaves.settle(r)
 	for e: Dictionary in run.foes(r, i):
 		due.append([i, e])
 	return true
@@ -469,6 +476,7 @@ func _world_tick() -> void:
 	fx.body_tick()
 	gore.body_tick()
 	birds.tick(hero, Rect2(cam, view))
+	leaves.tick(hero)
 	_open_cuts()
 	_spread()
 	for m in mobs:
@@ -479,9 +487,12 @@ func _world_tick() -> void:
 	cam.x += (goal.x - cam.x) * 0.085
 	climb += (goal.y - cam.y) * 0.022 - climb * 0.297          # like a spring that never swings past: it starts and stops softly
 	cam.y += climb
+	_keep_her()
 	if left_in(here) == 0:
 		clear_time += 1
-	Sfx.rain(hours.rain)
+	outside = lerpf(outside, 0.4 if level.folds(hero.pos.x) and not level.wet(hero.pos + Vector2(0, -1)) else 1.0, 0.035)
+	Sfx.rain(hours.rain * outside)
+	gore.stains.storeys = level.folds(hero.pos.x)
 	gore.stains.rinse(hours.rain / 45.0)                       # in the rain a pool is washed away within two minutes
 	if hero.grounded:
 		ground_y = hero.pos.y
@@ -510,6 +521,7 @@ func _enter(i: int) -> void:
 			m.queue_free()
 	mobs = mobs.filter(func(m: Mob) -> bool: return m.room >= i - 2)
 	birds.forget(level.rooms[maxi(i - 2, 0)].at.x)
+	leaves.forget(level.rooms[maxi(i - 2, 0)].at.x)
 	gore.forget(level.rooms[maxi(i - 2, 0)].at.x)
 
 
@@ -524,6 +536,8 @@ func _rest() -> void:
 
 
 func awake(m: Mob) -> bool:
+	if level.folds(hero.pos.x):
+		return absf(m.pos.x - hero.pos.x) < AWAKE and absf(m.pos.y - hero.pos.y) < NEAR_ROWS
 	return m.room == here or absf(m.pos.x - hero.pos.x) < AWAKE
 
 
@@ -580,7 +594,7 @@ func _fit_stage() -> void:
 
 func _cam_goal() -> Vector2:
 	lead = lerpf(lead, hero.dir * 1.9 + clampf((hero.pos.x - hero.last.x) * 9.0, -1.7, 1.7), 0.045)
-	var ends := level.limits(hero.pos.x)
+	var ends := level.limits(hero.pos)
 	var y := ground_y
 	falling = lerpf(falling, maxf(hero.vel.y, 0.0) if hero.pos.y > ground_y + 0.2 and not hero.grounded else 0.0, 0.20)
 	gaze = gaze + 1 if pad.y > 0.5 and hero.grounded and absf(hero.pos.x - hero.last.x) < 0.01 else 0
@@ -590,18 +604,36 @@ func _cam_goal() -> Vector2:
 		y = hero.pos.y + 4.2
 	y += falling * 19.0
 	if hero.state == Hero.S.SLAM:                              # straight down, and too fast to follow: the picture goes to where she will land
-		var land := level.floor_below(hero.pos.x, hero.pos.y)
-		for i in 4:                                            # she breaks through boards
-			if level.one_way(floori(hero.pos.x), roundi(land)):
-				land = level.floor_below(hero.pos.x, land + 1.0)
-		y = maxf(ground_y, minf(land, hero.pos.y + 7.0))
+		y = maxf(ground_y, minf(_landing(4), hero.pos.y + 7.0))
 	# on stairs the picture goes ahead: what comes next is up there, or down there
 	slope = lerpf(slope, (hero.pos.y - hero.last.y) * 31.0 if hero.grounded else slope, 0.25 if hero.state == Hero.S.CUT else 0.05)
 	y += slope
 	if gaze > 16:
 		y += 4.5
-	return Vector2(clampf(hero.pos.x + lead - view.x * 0.5, 0.0, level.w - view.x),
+	if level.folds(hero.pos.x) and hero.pos.y > ground_y + 0.2 and hero.vel.y > 0.0 and not hero.grounded:      # a long way down: the picture is at the landing before she is
+		y = minf(maxf(_landing(6), hero.pos.y), hero.pos.y + (14.0 if hero.state == Hero.S.SLAM else falling * 31.0))
+	return Vector2(clampf(level.kept_in(hero.pos.x + lead - view.x * 0.5, view.x, hero.pos), 0.0, level.w - view.x),
 		clampf(y - FEET * view.y, ends.x, ends.y - view.y))
+
+
+## The floor she falls to. With the blow straight down she breaks through boards, up to so many of them.
+func _landing(boards: int) -> float:
+	var land := level.floor_below(hero.pos.x, hero.pos.y)
+	for i in boards if hero.state == Hero.S.SLAM else 0:
+		if level.one_way(floori(hero.pos.x), roundi(land)):
+			land = level.floor_below(hero.pos.x, land + 1.0)
+	return land
+
+
+## The picture runs ahead of her on the way down. Whatever stops her there, and however fast she is: from head to foot she stays in it.
+func _keep_her() -> void:
+	var was := hero.last.y - cam_last.y
+	var least := lerpf(was, 2.9, 0.22)                        # how far under the top of the picture her feet have to be now
+	var most := lerpf(was, view.y - 0.35, 0.22)
+	var now := hero.pos.y - cam.y
+	if level.folds(hero.pos.x) and hero.pos.y > level.limits(hero.pos).x + 3.0 and (now < least or now > most) and hero.pos.distance_squared_to(hero.last) < 1.0:
+		cam.y = hero.pos.y - clampf(now, least, most)
+		climb = cam.y - cam_last.y
 
 
 func _save_shots() -> void:
@@ -661,7 +693,12 @@ func _process(delta: float) -> void:
 	get_tree().set_group("shines", "self_modulate", Color(1.0 / tint.r, 1.0 / tint.g, 1.0 / tint.b))    # what is light itself is not darkened by the night
 	birds.modulate = actors.modulate
 	birds.show_at(alpha, Rect2(at, seen))
+	leaves.modulate = actors.modulate
+	leaves.show_at(alpha, Rect2(at, seen))
 	gore.show_at(alpha, part if frozen > 0 else alpha, at + seen * 0.5, actors.modulate, stage, world)
+	for m in mobs:                                    # those on the floors overhead
+		if awake(m) and level.folds(m.pos.x):
+			m.position.y = level.drawn_at(m.pos.x, m.position.y / C, gore.eye.y) * C
 	shade.queue_redraw()
 	fx.queue_redraw()
 	fx.trail.queue_redraw()
@@ -684,7 +721,7 @@ func _draw_shadows() -> void:
 func _shadow(at: Vector2, p: Vector2, wide: float) -> void:
 	var f := level.floor_below(p.x, p.y - 0.05)
 	var k := clampf(1.0 - (f - p.y) / 6.0, 0.0, 1.0)
-	if k <= 0.0 or level.drawn_at(f, gore.eye.y) < f - 0.02:      # nobody sees a floor from below
+	if k <= 0.0 or level.drawn_at(p.x, f, gore.eye.y) < f - 0.02:      # nobody sees a floor from below
 		return
 	shade.draw_set_transform(Vector2(at.x, f * C + 1.0), atan(level.steep(Vector2(p.x, f))), Vector2(1.0, 0.13))
 	shade.draw_circle(Vector2.ZERO, wide * (0.5 + 0.5 * k) * C, Color(0.055, 0.105, 0.095, 0.62 * k), true, -1.0, true)
@@ -844,9 +881,9 @@ func shudder(at: Vector2, amount: float) -> void:
 	kick(Vector2(0, amount * clampf(1.2 - hero.pos.distance_to(at) / 12.0, 0.0, 1.0)))
 
 
-## How much softer a sound from there is, in decibels.
-func muffled(_at: Vector2) -> float:
-	return 0.0
+## Steps on another floor are not heard as if they were next to her. In decibels.
+func muffled(at: Vector2) -> float:
+	return clampf((absf(at.y - hero.pos.y) - 4.0) * 4.0, 0.0, 40.0) if level.folds(hero.pos.x) else 0.0
 
 
 func gap_ahead(from: Vector2, dir: float) -> float:

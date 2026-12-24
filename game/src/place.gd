@@ -44,7 +44,11 @@ func open(what: String) -> void:
 	var all := _fill(part, "solid", solid)
 	if far and all:
 		all.layers = SEEN | DEEP
-	if part.has("sky_pos"):
+	if part.has("sky_pos") and not far:                 # light that lies on walls and hangs in the air, under the ink
+		var glow := _look("glow.gdshader")
+		glow.render_priority = -1
+		_fill(part, "sky", glow)
+	elif part.has("sky_pos"):
 		var up := _look("cloud.gdshader")
 		var moon: Array = head.get("moon", [0, 0, 0])
 		up.set_shader_parameter("moon", (head.rows as Array).find("moon"))
@@ -203,7 +207,7 @@ func _colours(file: String, rows: int) -> ImageTexture:
 	if not pals.has(file):
 		var b := FileAccess.get_file_as_bytes(file)
 		var size := Vector2i(b.decode_u32(0), b.decode_u32(4))
-		if size.y != rows:
+		if size.y < rows:                               # it may have grown at its end since the place was built
 			push_error("%s has %d colours and the place %d: run art/place.sh again" % [file, size.y, rows])
 		pals[file] = ImageTexture.create_from_image(Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGBA8, b.slice(8)))
 	return pals[file]

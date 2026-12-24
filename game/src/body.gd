@@ -45,7 +45,7 @@ func step_x(d: float) -> void:
 			ny = minf(level.path(pos, nx, absf(s) + 0.06, downward), 1e9)
 			if ny >= 1e9:
 				ny = pos.y
-		elif slanted and level.tall:
+		elif slanted and level.folds(nx):
 			ny = minf(ny, _lifted(Vector2(nx, ny)))
 		var hit := false
 		for cy in range(int(floorf(ny - tall + 0.02)), int(floorf(ny - 0.02)) + 1):
@@ -56,7 +56,7 @@ func step_x(d: float) -> void:
 			var close := (float(cx) - half - 0.0005) if side > 0 else (float(cx + 1) + half + 0.0005)
 			if not slanted:
 				pos.x = close
-			elif level.tall and (close - pos.x) * side > 0.0:       # on a slope too she stands right at the wall, or she could not pull herself up there
+			elif level.folds(nx) and (close - pos.x) * side > 0.0:       # on a slope too she stands right at the wall, or she could not pull herself up there
 				var foot := level.path(pos, close, absf(close - pos.x) + 0.06, downward) if grounded else INF
 				pos = Vector2(close, foot if foot < INF else pos.y)
 			wall = side
@@ -91,9 +91,9 @@ func _lifted(to: Vector2) -> float:
 	return y
 
 
-## In a tall level: do the stairs somebody is over end at the top in the boards of this cell?
+## Where floors lie over each other: do the stairs somebody is over end at the top in the boards of this cell?
 func _ends_at(cx: int, row: int) -> bool:
-	if not level.tall or not level.one_way(cx, row) or row <= drop_y:
+	if not level.one_way(cx, row) or row <= drop_y or not level.folds(cx):
 		return false
 	for s: Array in level.slants.get(int(floorf(pos.x)), []):
 		if minf(s[1], s[3]) == float(row) and pos.y <= Level._high(s, pos.x) + 0.02:

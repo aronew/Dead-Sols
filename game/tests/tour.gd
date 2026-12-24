@@ -1,0 +1,58 @@
+extends Node
+## Takes pictures of a room from inside the game, with her in it, as the player sees them one after the other:
+##   godot --path game --fixed-fps 60 res://tests/tour.tscn -- --rooms=decks,yard --only=none --still --hour=13 --weather=1 --out=folder "--spots=3,25,1;40,27,-1"
+## spots: x and row of the level, and which way she looks. Everything else is an option of the game itself.
+
+const SETTLE := 40                       ## ticks she stands there before the picture is taken
+var game: Node
+var spots: Array[Vector3] = []
+var out := "."
+var n := 0
+var t := -70                             ## the picture opens first
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out = a.get_slice("=", 1)
+		if a.begins_with("--spots="):
+			for q in a.get_slice("=", 1).split(";"):
+				spots.append(Vector3(float(q.get_slice(",", 0)), float(q.get_slice(",", 1)), float(q.get_slice(",", 2)) if q.count(",") > 1 else 1.0))
+	game = load("res://main.tscn").instantiate()
+	add_child(game)
+	game.smooth.done = true
+
+
+func _physics_process(_delta: float) -> void:
+	t += 1
+	if n >= spots.size():
+		return
+	var s := spots[n]
+	if t == 0:
+		var h: Hero = game.hero
+		h.pos = Vector2(s.x, s.y)
+		h.last = h.pos
+		h.vel = Vector2.ZERO
+		h.dir = s.z
+		game.ground_y = s.y
+		game.falling = 0.0
+		game.slope = 0.0
+	if t < 0 or t >= SETTLE - 4:
+		return
+	game.lead = s.z * 1.9
+	game.climb = 0.0
+	game.cam = game._cam_goal()
+	game.cam_last = game.cam
+
+
+func _process(_delta: float) -> void:
+	RenderingServer.render_loop_enabled = t >= SETTLE - 2 or t < -66      # nothing is drawn in between, so it is quick
+	if t < SETTLE or n >= spots.size():
+		return
+	t = -1
+	var i := n
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%02d.png" % [out, i])
+	n += 1
+	if n >= spots.size():
+		get_tree().quit()

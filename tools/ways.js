@@ -31,7 +31,7 @@ function read(name) {
   const wall = (foot, xs) => xs.forEach(x => { for (let y = 0; y < h; y++) cells[y][x] = y >= foot - DOOR && y < foot ? 0 : 1; });
   if (d.left >= 0 && !d.spawn) wall(d.left, [0, 1]);
   if (d.right >= 0) wall(d.right, [w - 1, w - 2]);
-  return { name, w, h, left: d.left, right: d.right, start: d.spawn, cells, slants, soft };
+  return { name, w, h, left: d.left, right: d.right, start: d.spawn, tall: !!d.folded, cells, slants, soft };
 }
 
 const high = (s, x) => s[1] + (s[3] - s[1]) * (x - s[0]) / (s[2] - s[0]);

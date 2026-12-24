@@ -81,11 +81,11 @@ def stroke(p, pts, w, y, mat):
     p.mark([tuple(q) for q in left + right[::-1]], y, mat)
 
 
-def runner(p, x, z, k, y, mat):
-    """The running figure of an emergency exit, k high."""
-    at = lambda *q: [(x + k * a, z + k * b) for a, b in q]
-    p.mark(circle(x + 0.66 * k, z + 0.90 * k, 0.105 * k, 20), y, mat)
-    p.mark(at((0.47, 0.76), (0.63, 0.74), (0.50, 0.40), (0.33, 0.43)), y, mat)
+def runner(p, x, z, k, y, mat, way=1):
+    """The running figure of an emergency exit, k high. way: -1 runs to the left."""
+    at = lambda *q: [(x + way * k * a, z + k * b) for a, b in q]
+    p.mark(circle(x + way * 0.66 * k, z + 0.90 * k, 0.105 * k, 20), y, mat)
+    p.mark(at((0.47, 0.76), (0.63, 0.74), (0.50, 0.40), (0.33, 0.43))[::way], y, mat)
     for q in (((0.58, 0.72), (0.79, 0.60), (0.93, 0.70)), ((0.50, 0.74), (0.27, 0.71), (0.17, 0.52)), ((0.44, 0.44), (0.66, 0.31), (0.63, 0.04)), ((0.40, 0.46), (0.28, 0.20), (0.0, 0.17))):
         stroke(p, at(*q), 0.10 * k, y, mat)
 
@@ -114,8 +114,60 @@ KANA = {
     "イ": (((.88, .96), (.52, .62), (.08, .40)), ((.56, .64), (.56, .02))),
     "ド": (((.30, .98), (.30, .02)), ((.30, .62), (.78, .40)), ((.64, .96), (.72, .80)), ((.82, .98), (.90, .82))),
     "リ": (((.24, .92), (.24, .40)), ((.76, .96), (.76, .42), (.66, .18), (.40, .00))),
+    "パ": (((.30, .78), (.22, .40), (.03, .04)), ((.52, .78), (.70, .40), (.90, .04)), ((.86, .99), (.96, .91), (.86, .82), (.76, .91), (.86, .99))),
+    "キ": (((.12, .72), (.88, .80)), ((.05, .40), (.95, .48)), ((.42, .98), (.60, .02))),
+    "グ": (((.36, .92), (.24, .62), (.06, .44)), ((.32, .74), (.80, .74), (.70, .36), (.34, .02)), ((.80, .98), (.86, .85)), ((.94, .98), (1.0, .85))),
     "ゆ": (((.16, .90), (.10, .56), (.17, .20), (.25, .46), (.46, .74), (.72, .74), (.88, .52), (.76, .28), (.48, .27)), ((.54, .98), (.59, .52), (.52, .20), (.32, .00))),
 }
+
+
+def _bow(cx, cz, rx, rz, a0, a1, n=18):
+    return tuple((cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cz + rz * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1))
+
+
+# Big letters and numbers for walls and signs, as wide as they stand here and 1 high
+LATIN = {
+    "1": (((.08, .74), (.34, .96), (.34, 0)),),
+    "2": (_bow(.36, .68, .29, .28, 165, -38) + ((.06, .06), (.70, .06)),),
+    "3": (_bow(.33, .71, .27, .24, 150, -70) + _bow(.34, .27, .31, .23, 78, -150),),
+    "R": (((.08, 0), (.08, 1.025)), ((.08, .95), (.38, .95)) + _bow(.38, .70, .28, .25, 80, -80) + ((.38, .45), (.08, .45)), ((.36, .45), (.68, 0))),
+    "P": (((.08, 0), (.08, 1.025)), ((.08, .95), (.38, .95)) + _bow(.38, .68, .30, .27, 80, -80) + ((.38, .41), (.08, .41))),
+    "A": (((0, 0), (.34, .95), (.68, 0)), ((.13, .32), (.55, .32))),
+    "B": (((.08, -.025), (.08, 1.025)), ((.08, .95), (.34, .95)) + _bow(.36, .73, .24, .22, 80, -80) + ((.08, .51),), ((.08, .51), (.36, .51)) + _bow(.38, .28, .29, .23, 80, -80) + ((.08, .05),)),
+    "C": (_bow(.38, .50, .31, .45, 48, 312),),
+    "E": (((.62, .95), (.08, .95), (.08, .05), (.62, .05)), ((.08, .51), (.54, .51))),
+    "F": (((.62, .95), (.08, .95), (.08, 0)), ((.08, .50), (.52, .50))),
+    "I": (((.08, .95), (.08, 0)),),
+    "O": (_bow(.38, .50, .31, .45, 90, 450, 32),),
+    "T": (((0, .95), (.64, .95)), ((.32, .95), (.32, 0))),
+    "U": (((.08, .95), (.08, .30)) + _bow(.36, .30, .28, .25, 180, 360) + ((.64, .95),),),
+    "X": (((.02, .95), (.62, 0)), ((.62, .95), (.02, 0))),
+}
+
+
+def smooth(pts, n=6, closed=False):
+    """A soft curve through all points."""
+    P, m, out = list(pts), len(pts), []
+    for i in range(m if closed else m - 1):
+        a = P[i - 1] if closed or i else P[0]
+        b, c = P[i], P[(i + 1) % m]
+        d = P[(i + 2) % m] if closed or i + 2 < m else P[-1]
+        for j in range(n):
+            t = j / n
+            out.append(tuple(0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3) for k in range(len(b))))
+    return out + [tuple(P[0] if closed else P[-1])]
+
+
+def letters(p, text, x, z, k, y, mat, w=0.15, gap=0.22):
+    """Upright letters in a row, k high. x: the left end, or with a list [x] the middle. z: their foot. Gives back how wide they are."""
+    wide = lambda c: max(u for s in LATIN[c] for u, _ in s) if c != " " else 0.3
+    long = sum(wide(c) for c in text) * k + gap * k * (len(text) - 1)
+    a = x[0] - long / 2 if isinstance(x, (list, tuple)) else x
+    for c in text:
+        for s in LATIN.get(c, ()):
+            stroke(p, [(a + u * k, z + v * k) for u, v in s], w * k, y, mat)
+        a += (wide(c) + gap) * k
+    return long
 
 
 def word(p, text, x, top, k, y, mat, w=0.105, gap=0.26):
@@ -304,6 +356,18 @@ def lantern(p, x, y, top, r=0.34, mat="lantern", cord=0.3, n=16):
         q = prof[i]
         p.wire([(x + q[0] * 1.01 * math.cos(math.radians(a)), y - q[0] * 1.01 * math.sin(math.radians(a)), q[1]) for a in range(10, 171, 20)], 0.4)
     p.lathe(x, y, [(r * 0.42, z - 0.18 - h), (r * 0.42, z - 0.09 - h)], "frame", min(n, 12))
+
+
+def drinks(p, x0, y0, y1, z, mat="cloth_b", side="vend_b", w=1.25, h=2.5):
+    """A machine that sells drinks. Its window shines at night."""
+    x1 = x0 + w
+    p.box(x0, x1, y0, y1, z + 0.08, z + h, side, front=mat); p.box(x0 + 0.05, x1 - 0.05, y0 + 0.05, y1, z, z + 0.08, "frame")
+    p.mark(rect(x0 + 0.1, x1 - 0.1, z + 1.15, z + h - 0.12), y0, "vend_glow")
+    for r in range(3):
+        for i in range(6):
+            q, u = x0 + 0.2 + 0.155 * i, z + 1.94 - 0.36 * r
+            p.mark(rounded(q, q + 0.10, u, u + 0.27, 0.03, 2, "cd"), y0, ("stripe", "vend_a", "vend_b", "sign_ink")[(i * 3 + r) % 4], 0.009)
+    p.mark(rect(x0 + 0.1, x0 + 0.72, z + 0.3, z + 0.62), y0, "unit_dark")
 
 
 def crate(p, x, y, z, w=0.9, h=0.7, d=0.8, mat="wood"):

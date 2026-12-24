@@ -213,10 +213,11 @@ def joined(cuts, n):
     return out
 
 
-def running_water(floors, slopes, corners, roofs, edges, wide, r):
+def running_water(floors, slopes, corners, roofs, edges, wide, r, spouts=()):
     """Where water runs off an edge, and where the rain hits the ground. Every one is a small upright sheet the game draws on
     (runs.gdshader): what it is (0 drops that fall one by one, 1 a thin string, 2 the rain on the floor, 3 where such a drop lands,
-    4 where a string lands), a point, how far it falls, when, and which. Down a slope the water stays on it."""
+    4 where a string lands), a point, how far it falls, when, and which. Down a slope the water stays on it. A place that has spouts
+    has its strings there, and from the edges of its floors only drops fall."""
     out = []
     high = lambda n, d, x, y: (d - x * n[0] - y * n[1]) / n[2]
 
@@ -265,7 +266,7 @@ def running_water(floors, slopes, corners, roofs, edges, wide, r):
                     c = c[(c[:, 0] > a[0] - 0.3) & (c[:, 0] < b[0] + 0.3) & (c[:, 2] > h - 1.3) & (c[:, 2] < h + 0.02)]
                     if len(c):
                         y = c[:, 1].min()
-                        edge((a[0], y - 0.03), (b[0], y - 0.03), h - 0.02, c[c[:, 1] < y + 0.06, 2].min(), 1.15 if ground(a[0] + 0.2, y + 0.16, h) is not None else 2.3, 0.13)
+                        edge((a[0], y - 0.03), (b[0], y - 0.03), h - 0.02, c[c[:, 1] < y + 0.06, 2].min(), 1.15 if ground(a[0] + 0.2, y + 0.16, h) is not None else 2.3, 0.0 if spouts else 0.13)
             # the rain on the floor: a third of it along the front edge, where it shows best
             x0, y0, x1, y1 = p.bounds
             y1 = min(y1, 3.2)
@@ -284,6 +285,9 @@ def running_water(floors, slopes, corners, roofs, edges, wide, r):
                     out.append((2, x, y, high(n, d, x, y), 0.0, r.random(), r.random()))
     for a, b in edges:
         edge(a[:2], b[:2], a[2], a[2], 0.72, 0.26)
+    for x, y, z in spouts:
+        for k in (-0.035, 0.03):                         # two strings side by side
+            fall(1, x + k, y + k, z)
     for x0, x1, top, y0, y1, leaks in roofs:
         for _ in range(leaks):
             fall(0, r.uniform(max(x0, -4), min(x1, wide + 4)), r.uniform(-1.1, 2.6), top - 0.8)
@@ -489,7 +493,7 @@ def main():
         corners = {o: np.concatenate([loops[i] for i in np.nonzero(owner == o)[0]]) for o in {f[2] for f in floors}}
         if pool:                                         # the rain falls into it as well
             floors.append((box(pool[0], -4.0, pool[1], 9.0), pool[2], -1, True)); corners[-1] = np.zeros((0, 3))
-        runs = running_water(floors, slopes, corners, says["roofs"], says["edges"], says.get("wide", 72), r_)
+        runs = running_water(floors, slopes, corners, says["roofs"], says["edges"], says.get("wide", 72), r_, says.get("spouts", ()))
         for layer, some in (("runs_back", [q for q in runs if q[2] >= 0]), ("runs_front", [q for q in runs if q[2] < 0])):
             if some:
                 q = np.float32(some)
@@ -531,6 +535,8 @@ def turn_round(V, owner, L, S, obs, says):
             ob["turn"] = [wide - t[0], *t[1:3], -t[3]] + ([-t[4], *t[5:]] if len(t) > 4 else [])
     says["roofs"] = [[wide - r[1], wide - r[0], *r[2:]] for r in says["roofs"]]
     says["edges"] = [[[wide - q[0], *q[1:]] for q in e] for e in says["edges"]]
+    if "spouts" in says:
+        says["spouts"] = [[wide - q[0], *q[1:]] for q in says["spouts"]]
     if "mirror" in says:
         m = says["mirror"]
         says["mirror"] = [wide - m[1], wide - m[0], *m[2:]]

@@ -115,6 +115,12 @@ godot --headless --path game res://tests/run.tscn
 This plans 300 runs and checks each of them: no room twice in a row, every door on one level, nobody waiting right behind a door.
 
 ```bash
+godot --headless --path game --fixed-fps 60 res://tests/wild.tscn -- --rooms=station,yard,yard~ --scenes=40 --foes
+```
+
+This presses keys at random from many places, with enemies around her, and fails if she gets stuck, sinks into the ground or falls out of the world.
+
+```bash
 godot --path game -- --bot
 ```
 

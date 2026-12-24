@@ -1,6 +1,7 @@
 extends Node
-## Presses everything at random, all over the market, and looks whether she ever gets into the ground, gets stuck or falls out of the world.
-##   godot --headless --path game --fixed-fps 60 res://tests/wild.tscn -- --plans=0,5,9 --seed=3 --scenes=60
+## Presses everything at random, all over the place, and looks whether she ever gets into the ground, gets stuck or falls out of the world.
+##   godot --headless --path game --fixed-fps 60 res://tests/wild.tscn -- --rooms=station,decks,roofs,decks~ --seed=3 --scenes=60
+##   godot --headless --path game --fixed-fps 60 res://tests/wild.tscn -- --plans=0,5,9 --seed=3 --scenes=60      the market in plain blocks
 ## A scene is twelve seconds from one place. For every find it prints the place, the move she was in, and the last ticks with their keys.
 ## With --foes everybody is there too and throws her about; she does not die of it.
 
@@ -10,6 +11,7 @@ const PER_FRAME := 24
 var game: Node
 var keys: Keys
 var plans: Array[int] = []
+var in_rooms := false                    ## the rooms of the game, not the market in plain blocks
 var n := 0
 var scenes := 40
 var scene := -1
@@ -61,8 +63,11 @@ func _ready() -> void:
 			scenes = int(a.get_slice("=", 1))
 		if a.begins_with("--seed="):
 			seed_ = int(a.get_slice("=", 1))
-	game = (load("res://district.tscn") as PackedScene).instantiate()
-	game.market.wants = plans[0]
+		if a.begins_with("--rooms="):
+			in_rooms = true
+	game = (load("res://main.tscn" if in_rooms else "res://district.tscn") as PackedScene).instantiate()
+	if not in_rooms:
+		game.market.wants = plans[0]
 	if not "--foes" in OS.get_cmdline_user_args():
 		game.only = PackedStringArray(["none"])
 	add_child(game)
@@ -81,7 +86,7 @@ func _begin() -> void:
 		scene = 0
 		n += 1
 		if n >= plans.size():
-			print("%d scenes in %d markets: %s" % [count, plans.size(), "all good" if finds.is_empty() else "%d places to look at" % finds.size()])
+			print("%d scenes in %d %s: %s" % [count, game.level.rooms.size() if in_rooms else plans.size(), "rooms" if in_rooms else "markets", "all good" if finds.is_empty() else "%d places to look at" % finds.size()])
 			get_tree().quit(0 if finds.is_empty() else 1)
 			return
 		game.market.wants = plans[n]
@@ -128,7 +133,8 @@ func _look() -> void:
 			"" if h.drop_y <= Body.NOWHERE else " drops %.2f" % h.drop_y, int(game.pad.x), int(game.pad.y), " jump" if game.pad.jump else "", " strike" if game.pad.attack else "", " roll" if game.pad.dodge else ""])
 	if last.size() > 14:
 		last.pop_front()
-	if t % STILL == 0 and not game.goes:
+	var goes: bool = not in_rooms and game.goes             # the train is on its way
+	if t % STILL == 0 and not goes:
 		if maxf(area.size.x, area.size.y) < 1.2:
 			_found("stuck")
 		area = Rect2(h.pos, Vector2.ZERO)
@@ -138,8 +144,8 @@ func _look() -> void:
 	elif h.pos.y > game.level.rooms[game.here].at.y + game.level.rooms[game.here].h + 0.2 or h.pos.x < 0.0 or h.pos.x > game.level.w:
 		_found("out of the world")
 		_begin()
-	elif t >= LONG or game.goes:
-		if game.goes:
+	elif t >= LONG or goes:
+		if goes:
 			game.start()
 		_begin()
 

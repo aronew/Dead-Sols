@@ -222,11 +222,12 @@ func _draw() -> void:
 		if not shown.has_point(b.pos):
 			continue
 		var at := b.last.lerp(b.pos, between)
-		at = Vector2(at.x, level.drawn_at(at.y, shown.get_center().y)) * C
+		draw_set_transform(Vector2(at.x, level.drawn_at(at.x, at.y, shown.get_center().y)) * C)      # drawn round zero: so far out in the level small shapes are too fine for the numbers
 		if b.mood == "fly":
-			_draw_flying(b, at)
+			_draw_flying(b, Vector2.ZERO)
 		else:
-			_draw_standing(b, at)
+			_draw_standing(b, Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO)
 	for f in feathers:
 		var a := sin(f.t * 0.075 + f.phase)
 		var p := f.pos * C

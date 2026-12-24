@@ -6,8 +6,6 @@ extends "res://src/main.gd"
 ##   --plan=12                                   always this plan
 ##   --bot=run --ways=folder --plan=12           a test player; tools/district/prove.js writes down the way for it
 
-const NEAR_ROWS := 16.0                  ## enemies on other heights do nothing while she is further away than this
-
 var plain: PlainScenery
 var tall: TallLevel
 var market: MarketRun
@@ -43,7 +41,6 @@ func _init() -> void:
 	level = tall
 	run = market
 	hud = MarketHud.new()
-	gore.stains.storeys = true
 
 
 func _ready() -> void:
@@ -133,15 +130,6 @@ func make(kind: String, at: Vector2) -> Mob:
 	return m
 
 
-## Steps on another floor are not heard as if they were next to her. In decibels.
-func muffled(at: Vector2) -> float:
-	return clampf((absf(at.y - hero.pos.y) - 4.0) * 4.0, 0.0, 40.0)
-
-
-func awake(m: Mob) -> bool:
-	return absf(m.pos.x - hero.pos.x) < AWAKE and absf(m.pos.y - hero.pos.y) < NEAR_ROWS
-
-
 # ------------------------------------------------------------------ what moves by itself
 func _things() -> void:
 	if goes:                                                  # the train has her: no key moves her, but one asks for another market
@@ -168,7 +156,6 @@ func _things() -> void:
 
 func _world_tick() -> void:
 	super()
-	_keep_her()
 	car_was = car_now
 	if done:
 		return
@@ -181,17 +168,6 @@ func _world_tick() -> void:
 	if not goes:                                              # the way over its roof ends where the carriage ends
 		hero.pos.x = minf(hero.pos.x, car_at.x + car_long - 0.4 - hero.half)
 	_leave()
-
-
-## The picture runs ahead of her on the way down. Whatever stops her there, and however fast she is: from head to foot she stays in it.
-func _keep_her() -> void:
-	var was := hero.last.y - cam_last.y
-	var least := lerpf(was, 2.9, 0.22)                        # how far under the top of the picture her feet have to be now
-	var most := lerpf(was, view.y - 0.35, 0.22)
-	var now := hero.pos.y - cam.y
-	if hero.pos.y > TallLevel.TOP + 3.0 and (now < least or now > most) and hero.pos.distance_squared_to(hero.last) < 1.0:
-		cam.y = hero.pos.y - clampf(now, least, most)
-		climb = cam.y - cam_last.y
 
 
 ## She stands in the train: it shuts its door and leaves, and takes her along.
@@ -345,14 +321,6 @@ func _cam_goal() -> Vector2:
 		lifted = absf(slope) > 0.1
 	var to := super()
 	to.x = edge - view.x if goes else minf(to.x, edge - view.x)
-	if hero.pos.y > ground_y + 0.2 and hero.vel.y > 0.0 and not hero.grounded:       # a long way down: the picture is at the landing before she is
-		var slam := hero.state == Hero.S.SLAM
-		var land := level.floor_below(hero.pos.x, hero.pos.y)
-		for i in 6 if slam else 0:                            # she breaks through boards
-			if level.one_way(floori(hero.pos.x), roundi(land)):
-				land = level.floor_below(hero.pos.x, land + 1.0)
-		var ends := level.limits(hero.pos.x)
-		to.y = clampf(minf(maxf(land, hero.pos.y), hero.pos.y + (14.0 if slam else falling * 31.0)) - FEET * view.y, ends.x, ends.y - view.y)
 	return to
 
 
@@ -364,6 +332,3 @@ func _process(delta: float) -> void:
 		car.position.x = car_at.x + lerpf(car_was, car_now, alpha)
 	loot.show_at(alpha)
 	super(delta)
-	for m in mobs:                                            # those on the floors overhead
-		if awake(m):
-			m.position.y = tall.drawn_at(m.position.y / Art.CELL, gore.eye.y) * Art.CELL

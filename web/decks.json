@@ -1,0 +1,34 @@
+[
+ [
+  "<title>Dead Sols</title>",
+  "<title>Dead Sols: the car park</title>"
+ ],
+ [
+  "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside and a canal that mirrors the city. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
+  "Dead Sols: the car park, a playable test of a new place for a 2D action roguevania that looks like a cel-animated anime film. From the rainy train station the way leads into a multi-storey car park, where the ramps turn back twice around a tall red tree on the way up to the roof. Then it goes over the wooden rooftops and down again through the car park, with a long drop past the tree. After that the run goes on through the other hand-built rooms. Six swords, three guns, six kinds of enemies, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
+ ],
+ [
+  "    <h1>Dead Sols</h1>\n",
+  "    <h1>Dead Sols</h1>\n    <p>A new place to try: the car park</p>\n"
+ ],
+ [
+  "    <p id=\"say\" role=\"status\"></p>\n",
+  "    <p id=\"say\" role=\"status\"></p>\n    <p>From the station into the car park, up its ramps to the roof, over the rooftops, and down again through the car park. After that the run goes on as you know it.</p>\n"
+ ],
+ [
+  "      <li><kbd>S</kbd><kbd>J</kbd>slam, in the air</li>\n",
+  "      <li><kbd>S</kbd><kbd>J</kbd>slam, in the air</li>\n      <li><kbd>S</kbd><kbd>Space</kbd>drop through boards and car roofs</li>\n"
+ ],
+ [
+  "touch && '--touch', ",
+  "'--rooms=station,decks,roofs,decks~,...', touch && '--touch', "
+ ],
+ [
+  "url(cover.jpg) 46% 42% / cover",
+  "url(cover.jpg) 46% 8% / cover"
+ ],
+ [
+  "#top { min-height: 190px; background-position: 42% 84% }",
+  "#top { min-height: 190px; background-position: 42% 23% }"
+ ]
+]

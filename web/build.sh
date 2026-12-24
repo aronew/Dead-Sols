@@ -6,12 +6,15 @@
 #                           Needs wasm-split (from Binaryen) on the PATH.
 #   SPLIT=record web/build.sh   records web/engine.profile again first. Only needed after changing Godot version.
 #   GAME=market web/build.sh    builds the market in plain blocks instead (game/district.tscn). Result: game/export/market
+#   GAME=decks web/build.sh     builds a page to try a new place on: the same game, with the rooms in web/decks.json first. Result: game/export/decks
+# What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg.
 # The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
 # and packs them in memory. Its pictures travel as lossless WebP: exactly the same pixels, less than half the size (needs Pillow).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 what=${GAME:-page}; raw=game/export/web
-case "$what" in page|market) out=game/export/$what;; *) echo "GAME is market, or nothing"; exit 1;; esac
+[ "$what" = page ] || [ -f "web/$what.json" ] || { echo "There is no web/$what.json"; exit 1; }
+out=game/export/$what
 rm -rf "$out"; mkdir -p "$out" "$raw"; touch game/export/.gdignore
 godot --headless --path game --export-release "Web" export/web/index.html > "$raw/export.log" 2>&1 || { tail -20 "$raw/export.log"; exit 1; }
 cp "$raw/index.js" "$out/engine.js"
@@ -19,7 +22,7 @@ cp "$raw/index.audio.worklet.js" "$out/engine.audio.worklet.js"
 cp "$raw/index.audio.position.worklet.js" "$out/engine.audio.position.worklet.js"
 cp "$raw/index.wasm" "$out/engine.wasm"
 cp game/fonts/*.woff "$out/"
-if [ "$what" = market ]; then cp web/market.jpg "$out/cover.jpg"; else cp web/cover.jpg "$out/"; fi
+cp "web/$([ "$what" = page ] && echo cover || echo "$what").jpg" "$out/cover.jpg"
 # the engine and the fonts ask for their licences to travel with them
 { echo "Dead Sols runs on Godot Engine and uses the font Saira Condensed. Their licences:"
   for l in web/GODOT-LICENSE.txt game/fonts/SairaCondensed-LICENSE.txt; do printf '\n\n----------\n\n'; cat "$l"; done; } > "$out/licences.txt"
@@ -31,11 +34,18 @@ out, g, market = sys.argv[1], "game", sys.argv[2] == "market"
 CLASSES = ".godot/global_script_class_cache.cfg"
 text = ["project.godot", "district.tscn" if market else "main.tscn", CLASSES]
 # the places of the rooms: the market has none of them, and they have nothing of the market
-PLACES = "gate station yard yard_flip roofs roofs_flip bridge bridge_flip market market_flip steps steps_flip canal canal_flip".split()
-art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"])]
+PLACES = "gate station yard yard_flip roofs roofs_flip bridge bridge_flip market market_flip steps steps_flip canal canal_flip decks decks_flip".split()
+# a room nobody comes into stays at home: neither run.gd nor the page's own list (web/NAME.json) knows it
+run = open(f"{g}/src/run.gd").read()
+known = re.search(r"const ROOMS := \[(.*?)\]", run)[1] + re.search(r'const FIRST := "([a-z]+)_', run)[1]
+if sys.argv[2] != "page":
+    known += "".join(re.findall(r"--rooms=[\w~,.]+", open(f"web/{sys.argv[2]}.json").read()))
+rooms = {os.path.basename(f).rsplit("_", 1)[0] for f in glob.glob(f"{g}/rooms/*.json")} - set(re.findall(r"[a-z]+", known))
+print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
+art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d.removesuffix("_flip") not in rooms]
 SKY = ["art/station/day.json", "art/station/palette.bin"] if market else []      # the colours of the day and of the far city, which every place shares
 for pat in ("src/*.gd", "src/arms/*.gd", "src/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("rooms/*.json",)), *(f"art/{d}/*.json" for d in art)):
-    text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}"))]
+    text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}")) if not (pat == "rooms/*.json" and os.path.basename(f).rsplit("_", 1)[0] in rooms)]
 files = {t: open(f"{g}/{t}").read() for t in text + [f for f in SKY if f.endswith(".json")]}
 if market:
     files["project.godot"] = files["project.godot"].replace("res://main.tscn", "res://district.tscn")
@@ -82,8 +92,8 @@ out = sys.argv[1]
 sizes = {os.path.relpath(f, out): os.path.getsize(f) for f in sorted(glob.glob(f"{out}/**/*", recursive=True)) if os.path.isfile(f)}
 need = {k: v for k, v in sizes.items() if k.startswith("game") or k.endswith(".wasm")}
 page = open("web/index.html").read()
-if sys.argv[2] == "market":                               # the same page with other words
-    for old, new in json.load(open("web/market.json")):
+if sys.argv[2] != "page":                                 # the same page with other words
+    for old, new in json.load(open(f"web/{sys.argv[2]}.json")):
         assert page.count(old) == 1, old
         page = page.replace(old, new)
 page = re.sub(r"/\*FILES\*/.*?/\*END\*/", lambda m: json.dumps(need, indent=1).replace("\n", ""), page, flags=re.S)

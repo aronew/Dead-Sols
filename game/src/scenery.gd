@@ -64,9 +64,10 @@ func _init() -> void:
 
 ## Draws once, unseen, with everything that only some rooms need: see Main._warm_up.
 func warm_up() -> void:
-	var n := Place.over_all(Place.painted("water.gdshader"), 0)
-	add_child(n)
-	get_tree().create_timer(1.0).timeout.connect(n.queue_free)
+	for q: String in ["water.gdshader", "glow.gdshader"]:
+		var n := Place.over_all(Place.painted(q), 0)
+		add_child(n)
+		get_tree().create_timer(1.0).timeout.connect(n.queue_free)
 
 
 ## The picture with the characters on it. Wet floors show it upside down.

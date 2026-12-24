@@ -14,7 +14,7 @@ var bag: PackedStringArray = []       ## the rooms that still come before any of
 var turned := {}                      ## which way round each of them was the last time
 var before := ["", ""]                ## the two that came last
 var made := 0                         ## how many rooms this run has so far
-var fixed: PackedStringArray = []     ## for captures: only these rooms
+var fixed: PackedStringArray = []     ## for captures and test pages: only these rooms, in this order. With "..." at the end the run goes on as always after them
 
 
 ## The scenery a run can need.
@@ -23,6 +23,8 @@ func places() -> PackedStringArray:
 	var names := Array(fixed)
 	if names.is_empty():
 		names = [FIRST]
+	if fixed.is_empty() or fixed[-1] == "...":
+		names.erase("...")
 		for n: String in ROOMS:
 			names.append_array([n, n + "~"])
 	for n: String in names:
@@ -43,10 +45,13 @@ func begin(seed_: int) -> void:
 ## The next room, or null when there are no more. There always are, except in captures.
 func next() -> Room:
 	var name := FIRST
-	if fixed.size() > 0:
-		if made >= fixed.size():
-			return null
+	if made < fixed.size() and fixed[made] != "...":
 		name = fixed[made]
+		var n := name.trim_suffix("~")
+		before = [before[1], n]
+		turned[n] = name.ends_with("~")
+	elif fixed.size() > 0 and fixed[-1] != "...":
+		return null
 	elif made > 0:
 		name = _draw()
 	made += 1

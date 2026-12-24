@@ -270,8 +270,9 @@ class Part:
                 self.drip(x + r.uniform(-0.9, 0.9), z, y, r.uniform(0.12, 0.62) * deep * 1.5, base + "_drip", r.uniform(0.012, 0.05))
             x += r.uniform(1.6, 3.4)
 
-    def slab(self, outline, z, h, top="floor", side="edge", lip="lip", bevel=None, foot=None):
-        """A concrete platform with a pale worn rim: outline in x and y, its walking surface at height z."""
+    def slab(self, outline, z, h, top="floor", side="edge", lip="lip", bevel=None, foot=None, rim=None):
+        """A concrete platform with a pale worn rim: outline in x and y, its walking surface at height z.
+        rim: another colour for the rim along the sides, so that only the front edge shines and one sees where it ends."""
         bevel = bevel or RIM
         L = list(outline)
         if area2(L) < 0:
@@ -289,16 +290,16 @@ class Part:
         for i in range(n):
             j = (i + 1) % n
             self.face((A[i], A[j], B[j], B[i]), side)
-            self.face((B[i], B[j], C[j], C[i]), lip)
+            self.face((B[i], B[j], C[j], C[i]), rim if rim and abs(L[i][1] - L[j][1]) > 1e-6 else lip)
         self.face(C, top)
         self.face(A[::-1], foot or side)
 
-    def ground(self, line, y0, y1, deep=0.82, low=None, top="floor", side="edge", lip="lip", step=None, ramp=None, riser=None, smooth=False, ends="", bevel=None):
+    def ground(self, line, y0, y1, deep=0.82, low=None, top="floor", side="edge", lip="lip", step=None, ramp=None, riser=None, smooth=False, ends="", bevel=None, rim=None):
         """The ground along a line, as place.floor() reads it from the room's grid: flat pieces, stairs, slopes and ledges, all in one,
         with the pale rim along the front and along every step. It reaches from the depth y0 to y1.
         deep: how thick it is; below stairs its lower edge is a straight line. low: it is solid down to this height instead.
         top, step, ramp: what flat pieces, stairs and slopes are made of. riser: the upright side of the steps.
-        smooth: no steps, however steep it is. ends: which ends are seen, a the left one, b the right one.
+        smooth: no steps, however steep it is. ends: which ends are seen, a the left one, b the right one. rim: another colour for the rim there.
         One step is a quarter of a cell high. The line she walks on runs through the middle of every step."""
         b = bevel or RIM
         step, ramp, riser = step or top, ramp or top, riser or side
@@ -347,12 +348,12 @@ class Part:
             flat([(c, y0 + b, zc), (e, y0 + b, ze), (e, y1, ze), (c, y1, zc)], mat)
             flat([(xa, y0, za - b), (xb, y0, zb - b), (e, y0 + b, ze), (c, y0 + b, zc)], lip)
             if left:
-                flat([(xa, y1, za - b), (xa, y0, za - b), (c, y0 + b, zc), (c, y1, zc)], lip)
+                flat([(xa, y1, za - b), (xa, y0, za - b), (c, y0 + b, zc), (c, y1, zc)], lip if n or not rim else rim)
                 q = [(xa, y0, before - b)] + ([(xa, y0 + b, before)] if n else [])
                 flat(q + [(xa, y0, za - b), (xa, y1, za - b), (xa, y1, before if n else before - b)], riser if za - before < 0.3 else side)
             if right:
                 last = n + 1 == len(whole)
-                flat([(xb, y0, zb - b), (xb, y1, zb - b), (e, y1, ze), (e, y0 + b, ze)], lip)
+                flat([(xb, y0, zb - b), (xb, y1, zb - b), (e, y1, ze), (e, y0 + b, ze)], rim if rim and last else lip)
                 q = [(xb, y0, zb - b), (xb, y0, after - b)] + ([] if last else [(xb, y0 + b, after)])
                 flat(q + [(xb, y1, after - b if last else after), (xb, y1, zb - b)], riser if zb - after < 0.3 else side)
             for p in ((xa, za - b), (xb, zb - b)):
@@ -520,6 +521,12 @@ class Place:
         self.says["roofs"].append([x0, x1, height, deep0, deep1, leaks])
         if edge:
             self.says["edges"].append([list(q) for q in edge])
+
+    def spout(self, p, x, y, z, way=1, mat="unit"):
+        """A short pipe out of the edge of a floor, to the right (way 1) or to the left: here the rain runs off in a string. A place that has
+        one gets no strings anywhere else, only drops, so that every string has a reason."""
+        p.cyl((x - way * 0.1, y, z), (x + way * 0.34, y, z - 0.05), 0.1, mat, 12)
+        self.says.setdefault("spouts", []).append([x + way * 0.27, y, z - 0.12])
 
     def mirror(self, x0, x1, z0, z1, deep=4.4, px=20):
         """What the wet floors reflect: this part of the wall behind them, which stands at the depth deep."""

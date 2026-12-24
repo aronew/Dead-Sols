@@ -17,6 +17,7 @@ var at := Vector2i.ZERO             ## where its top left cell lies in the level
 var ground := 17                    ## the row that is height 0 of its scenery
 var left := -1                      ## the row of the floor in its door on the left, and on the right. -1: there is no door
 var right := -1
+var folded := false                 ## floors lie over each other in it, and slopes lead from one to the next: "folded" in its file
 
 
 func _init(room_name := "") -> void:
@@ -36,6 +37,7 @@ func _fill() -> void:
 	ground = int(data.get("ground", 17))
 	left = int(data.get("left", -1))
 	right = int(data.get("right", -1))
+	folded = data.get("folded", false)
 	cells.resize(w * h)
 	for y in h:
 		var row: String = data.grid[y]
@@ -129,7 +131,8 @@ func _turn_round() -> void:
 	data.left = data.get("right", -1)
 	data.right = l
 	data.dry = data.get("dry", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
-	data.birds = data.get("birds", []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))
+	for what: String in ["birds", "leaves"]:
+		data[what] = data.get(what, []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))
 	for e: Dictionary in data.get("spots", []):
 		e.x = wide - 1 - float(e.x)
 		if e.has("dir"):

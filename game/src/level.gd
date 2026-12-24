@@ -13,7 +13,7 @@ var rooms: Array[Room] = []
 var owner := PackedInt32Array()     ## which room each column belongs to
 var slants := {}                    ## column -> the slanted floors over it: from x, y to x, y, boards or not
 var w := 0
-var tall := false                   ## several floors lie over each other (district/tall_level.gd): a slope only matters to those near it
+var tall := false                   ## several floors lie over each other everywhere (district/tall_level.gd), not only in the rooms that say so
 
 
 func clear() -> void:
@@ -40,10 +40,15 @@ func add(r: Room) -> void:
 			slants.get_or_add(cx + r.at.x, []).append([float(s[0] + r.at.x), float(s[1] + r.at.y), float(s[2] + r.at.x), float(s[3] + r.at.y), s[4]])
 
 
-## In a tall level one looks up at the floors over the middle of the picture: their front edge hides whatever is behind it. So all who are
-## up there are drawn at that edge. y: their row, eye: the row in the middle of the picture.
-func drawn_at(y: float, eye: float) -> float:
-	return minf(y, eye + (y - eye) * EDGE) if tall else y
+## Do several floors lie over each other here? Then a slope only matters to those near it.
+func folds(x: float) -> bool:
+	return tall or (w > 0 and rooms[owner[clampi(int(floorf(x)), 0, w - 1)]].folded)
+
+
+## Where floors lie over each other one looks up at those over the middle of the picture: their front edge hides whatever is behind it.
+## So all who are up there are drawn at that edge. x, y: where they are, eye: the row in the middle of the picture.
+func drawn_at(x: float, y: float, eye: float) -> float:
+	return minf(y, eye + (y - eye) * EDGE) if y < eye and folds(x) else y
 
 
 func room_at(x: float) -> int:
@@ -58,13 +63,13 @@ func one_way(cx: int, cy: int) -> bool:
 	return cx >= 0 and cx < w and rooms[owner[cx]].cell(cx, cy) == 2
 
 
-## Does this cell stop somebody who comes this way, 1 to the right and -1 to the left? Under a slanted floor it does not, but in a tall
-## level only for who is up there on that floor, with the feet at p: nobody slips into the end of a floor from below, or while dropping
-## through the stairs that lead to it. low: how far under that floor the stairs may still be there; the wider somebody is, the more.
+## Does this cell stop somebody who comes this way, 1 to the right and -1 to the left? Under a slanted floor it does not, but where floors
+## lie over each other only for who is up there on that floor, with the feet at p: nobody slips into the end of a floor from below, or
+## while dropping through the stairs that lead to it. low: how far under that floor the stairs may still be there; the wider somebody is, the more.
 func blocks(cx: int, cy: int, way: int, p := Vector2(0, -INF), drop := -INF, low := 0.3) -> bool:
 	if not solid(cx, cy):
 		return false
-	if cx < 0 or cx >= w or (tall and p.y > cy + 0.02 and not _carries(p, cy, drop, low)):
+	if cx < 0 or cx >= w or (p.y > cy + 0.02 and folds(cx) and not _carries(p, cy, drop, low)):
 		return true
 	var r := rooms[owner[cx]]
 	cy -= r.at.y
@@ -94,9 +99,9 @@ func floor_below(x: float, y: float) -> float:
 ## Is there a slanted floor in this column?
 func sloped(p: Vector2) -> bool:
 	var cx := int(floorf(p.x))
-	if not tall:
+	if not slants.has(cx) or not folds(p.x):
 		return slants.has(cx)
-	for s: Array in slants.get(cx, []):
+	for s: Array in slants[cx]:
 		if p.y > minf(s[1], s[3]) - 1.2 and p.y < maxf(s[1], s[3]) + 1.2:
 			return true
 	return false
@@ -230,16 +235,31 @@ func wet(spot: Vector2) -> bool:
 	return true
 
 
-## The first and the last row the picture may show near x. Between two rooms they pass from the one to the other.
-func limits(x: float) -> Vector2:
-	var i := room_at(x)
+## The first and the last row the picture may show at this spot. Between two rooms they pass from the one to the other.
+func limits(p: Vector2) -> Vector2:
+	var i := room_at(p.x)
 	var r := rooms[i]
 	var here := _limits(r)
-	if i > 0 and x - r.at.x < BLEND:
-		return _limits(rooms[i - 1]).lerp(here, 0.5 + 0.5 * smoothstep(0.0, BLEND, x - r.at.x))
-	if i < rooms.size() - 1 and r.at.x + r.w - x < BLEND:
-		return _limits(rooms[i + 1]).lerp(here, 0.5 + 0.5 * smoothstep(0.0, BLEND, r.at.x + r.w - x))
+	if i > 0 and p.x - r.at.x < BLEND:
+		return _limits(rooms[i - 1]).lerp(here, maxf(0.5 + 0.5 * smoothstep(0.0, BLEND, p.x - r.at.x), _away(r, r.left, p.y)))
+	if i < rooms.size() - 1 and r.at.x + r.w - p.x < BLEND:
+		return _limits(rooms[i + 1]).lerp(here, maxf(0.5 + 0.5 * smoothstep(0.0, BLEND, r.at.x + r.w - p.x), _away(r, r.right, p.y)))
 	return here
+
+
+## Where floors lie over each other one can stand at the end of a room without being at its door. Then the picture ends where the room
+## does, and nobody looks into the cellar of the next one. x: where the picture would begin, wide: how many cells it shows.
+func kept_in(x: float, wide: float, p: Vector2) -> float:
+	var r := rooms[room_at(p.x)]
+	if not r.folded:
+		return x
+	x = lerpf(x, maxf(x, r.at.x), _away(r, r.left, p.y))
+	return lerpf(x, minf(x, r.at.x + r.w - wide), _away(r, r.right, p.y))
+
+
+## How far from the height of a door is this row? 0: she could walk through it, 1: it is on another floor.
+func _away(r: Room, door: int, y: float) -> float:
+	return smoothstep(4.0, 7.5, absf(y - r.at.y - door)) if r.folded else 0.0
 
 
 func _limits(r: Room) -> Vector2:

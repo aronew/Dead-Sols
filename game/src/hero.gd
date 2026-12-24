@@ -243,7 +243,7 @@ func tick() -> void:
 		if state == S.ATTACK:
 			_go(S.MOVE)
 		_take(k)
-	downward = level.tall and pad.y > 0.5                # down is held: she takes the stairs that lead down, and goes past those that lead up
+	downward = pad.y > 0.5 and level.folds(pos.x)        # down is held: she takes the stairs that lead down, and goes past those that lead up
 	st += 1
 	match state:
 		S.MOVE: _move()
@@ -477,7 +477,7 @@ func _try_mantle() -> bool:
 		return false
 	var to_x := float(cx) + (half + 0.06 if wall > 0 else 1.0 - half - 0.06)
 	var foot := float(top)
-	if level.tall:                                  # where a slope begins right at the edge, its floor is higher than the last whole cell
+	if level.folds(cx):                             # where a slope begins right at the edge, its floor is higher than the last whole cell
 		for s: Array in level.slants.get(cx, []):
 			var y := Level._high(s, to_x)
 			if not s[4] and y < foot and y > float(top) - 1.0:
