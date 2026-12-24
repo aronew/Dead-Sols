@@ -54,6 +54,7 @@ func given_to(h: Hero) -> void:
 	super(h)
 	light.material = Pen.FLAT
 	light.draw.connect(_draw_light)
+	light.add_to_group("shines")
 	for n: Node2D in [cable, light, beam]:
 		h.before.add_child(n)
 	cable.thick = 0.068

@@ -67,6 +67,7 @@ func given_to(h: Hero) -> void:
 	super(h)
 	flare.material = Pen.FLAT
 	flare.draw.connect(_draw_flare)
+	flare.add_to_group("shines")
 	flare.hide()
 	h.before.add_child(flare)
 

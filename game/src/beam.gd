@@ -17,6 +17,7 @@ var meets := false               ## there is ground at its end
 
 func _init() -> void:
 	material = Pen.FLAT
+	add_to_group("shines")
 
 
 func open(width: float, ticks: int) -> void:

@@ -96,6 +96,27 @@ func _ready() -> void:
 		marks = d.marks.size()
 	check("the three cuts themselves", cuts, 103.0, 12.0, "damage")
 	check("and what opens when the sword is back in", opened, 84.0, 10.0, "damage")
+	_with("long", 8.0)
+	var archer := foe("archer", 17.4, 17.0)
+	var cut := 0
+	var fell := 0
+	var past := 0.0
+	for t in 140:
+		if is_instance_valid(archer) and archer.alive():
+			_asleep(archer)
+		h.safe = 5
+		pad.x = 1.0 if t < 41 else 0.0
+		pad.dodge = t == 24
+		pad.attack = t == 41
+		step()
+		if cut == 0 and archer.hp < archer.hp_max:
+			cut = t
+		if cut > 0 and not archer.alive():
+			fell = t
+			past = h.pos.x - archer.pos.x
+			break
+	truth("an archer she dashes through still stands when the cut is done, and falls apart at the click (%d ticks later)" % (fell - cut), cut > 0 and fell - cut > 15)
+	truth("and then she is past him (by %.1f cells)" % past, past > 0.5)
 
 	print("\n-- the whip sword: far, all round, and the light ones come to her")
 	_with("whip")

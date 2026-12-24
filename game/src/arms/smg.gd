@@ -60,6 +60,7 @@ func given_to(h: Hero) -> void:
 	game.fx.add_child(shots)
 	flare.material = Pen.FLAT
 	flare.draw.connect(_draw_flare)
+	flare.add_to_group("shines")
 	h.before.add_child(flare)
 
 

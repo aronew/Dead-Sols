@@ -4,7 +4,7 @@ extends Arm
 ## the scabbard, is the hardest. Round: the draw, a rising cut on her toes, a cut down with both hands, and then, in all peace, the
 ## sword goes back in. For whoever is marked the world stands still until it clicks.
 
-const OPENS := [0.0, 13.0, 32.0, 60.0]       ## what one, two and three cuts are worth when they open,
+const OPENS := [0.0, 20.0, 34.0, 60.0]       ## what one, two and three cuts are worth when they open (an archer she dashes through falls apart at the click),
 const GRAND := 1.40                          ## and how much more it is after the whole round
 const WAITS := 190                           ## ticks a cut waits for the click. Then it opens by itself
 const LEVEL := 0.0                           ## the way the hairlines run, in degrees, for a hero who faces right

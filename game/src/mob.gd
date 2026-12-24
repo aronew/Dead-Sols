@@ -50,7 +50,8 @@ var sway_v := 0.0
 var sway_to := 0.0
 var low_blow := false           ## the last blow came down on it: it folds. One from below snaps its head back
 var strike_at := Rect2()        ## where the blow it is winding up for will land
-var over := Node2D.new()        ## drawn on top of it: a bowstring, a line of aim
+var over := Node2D.new()        ## drawn on top of it: a bowstring, a line of aim,
+var shining := Node2D.new()     ## and the thin lines of light a very sharp blade leaves
 var pricks := 0.0               ## what small shots have done since it last flinched
 var holes := 0
 var bleed := 0                  ## small cuts that have not closed: how many,
@@ -66,10 +67,13 @@ var cloth_at: Array[String] = []
 func _ready() -> void:
 	add_child(sprite)
 	add_child(over)
+	add_child(shining)
 	over.draw.connect(_draw_over)
-	over.draw.connect(_draw_marks)
+	shining.draw.connect(_draw_marks)
 	material = Pen.FLAT
 	over.material = Pen.FLAT
+	shining.material = Pen.FLAT
+	shining.add_to_group("shines")
 	sprite.setup(kind)
 	if machine:
 		(sprite.material as ShaderMaterial).set_shader_parameter("wound_wet", Gore.OIL)
@@ -173,6 +177,7 @@ func tick() -> void:
 
 func _blow() -> void:
 	over.queue_redraw()
+	shining.queue_redraw()
 	if not wounds.is_empty():
 		_wear()
 	for i in cloth.size():
@@ -353,8 +358,8 @@ func _draw_marks() -> void:
 		if new < 0.1:
 			continue
 		pts = PackedVector2Array([pts[0], pts[0].lerp(pts[1], 0.25), pts[0].lerp(pts[1], 0.5), pts[0].lerp(pts[1], 0.75), pts[1]])
-		Pen.stroke(over, pts, 6.0, Art.INK, 0.5)
-		Pen.stroke(over, pts, 3.0, Fx.FOAM, 0.5)
+		Pen.stroke(shining, pts, 6.0, Art.INK, 0.5)
+		Pen.stroke(shining, pts, 3.0, Fx.FOAM, 0.5)
 
 
 ## One more small cut that stays open.

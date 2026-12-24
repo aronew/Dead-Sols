@@ -650,7 +650,9 @@ func _process(delta: float) -> void:
 	gore.stains.lake = scenery.water_row
 	scenery.stark(0 if stark <= 0 else (2 if stark > stark_dark else 1))
 	scenery.hush(hush)
-	actors.modulate = hours.tint
+	var tint: Color = hours.tint
+	actors.modulate = tint
+	get_tree().set_group("shines", "self_modulate", Color(1.0 / tint.r, 1.0 / tint.g, 1.0 / tint.b))    # what is light itself is not darkened by the night
 	birds.modulate = actors.modulate
 	birds.show_at(alpha, Rect2(at, seen))
 	gore.show_at(alpha, part if frozen > 0 else alpha, at + seen * 0.5, actors.modulate, stage, world)
