@@ -31,7 +31,7 @@ Two cells between two floors is an easy step. Three or four need the second jump
 
 ## Rooms that turn back
 
-In most rooms the way leads from one side to the other. In the car park (`game/rooms/decks_01.json`) it goes to the far end, turns, comes back one floor higher, turns again, and leaves over the roof: floors lie over each other. It is not in the runs yet. What was learned from it:
+In most rooms the way leads from one side to the other. In the car park (`game/rooms/decks_01.json`) it goes to the far end, turns, comes back one floor higher, turns again, and leaves over the roof: floors lie over each other. What was learned from it:
 
 - **The place itself turns the way round.** A ramp, a lift, a hole where the floor broke away. Everybody knows how a car park works, so nobody has to think about it. Floors that only hang in the air, one above the other, confuse.
 - **One clear way, always on solid ground.** Whatever else can be stood on is a real thing: a van, a ticket booth, a car lift. It is a nice extra, never the way.
@@ -86,7 +86,7 @@ Write `"folded": true` into the file of such a room. Then a slope only matters t
 
 ## What makes a good one
 
-- **One idea per room.** The yard goes up. The bridge is long and open. The market has a street and a way over its roofs. The street of stairs climbs a whole hillside. The canal goes down to the water and up again.
+- **One idea per room.** The yard goes up. The bridge is long and open. The market has a street and a way over its roofs. The street of stairs climbs a whole hillside. The canal goes down to the water and up again. The car park turns back twice, and the way down is a leap.
 - **Never level for long.** After about fifteen cells the ground goes up or down.
 - **Two ways through.** A fast one and one with more to fight.
 - **No dead stops.** A runner should always see where to go next: lamps, signs and red things point the way.

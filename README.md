@@ -4,7 +4,7 @@ A 2D action roguevania that should play like Dead Cells and look like a crisp an
 
 ![The hero cuts down an archer high above a canal at dusk](web/cover.jpg)
 
-You start in a rainy station and run on through the city: a tall yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge past a waterfall, a street of stairs up a hillside, a canal that mirrors the whole city. Every room is built by hand. Which rooms come, in which order, which way round and who waits in them is new in every run. There are no ladders and no loading screens between rooms.
+You start in a rainy station and run on through the city: a tall yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge past a waterfall, a street of stairs up a hillside, a canal that mirrors the whole city, a car park whose ramps turn back twice on the way up to its roof. Every room is built by hand. Which rooms come, in which order, which way round and who waits in them is new in every run. There are no ladders and no loading screens between rooms.
 
 One hero, six swords, three guns, six kinds of enemy, and they slowly get stronger. The day goes by while you play: the sun comes up behind the city, clouds draw together, it rains, the sun goes down and one window after another lights up. A whole day takes about ten minutes.
 
