@@ -29,6 +29,9 @@ var leap: Array = []         ## the jump it is in the middle of
 var leap_t := 0
 var going := 1.0             ## the way it walked last
 var pulling := 0             ## ticks it has held the trigger
+var off_at := 0.0            ## the row in which it steps off the lift in mid-ride
+var off_to := 0.0            ## and on which side. 0: it stays on until the lift stops
+var out_to := 0.0            ## and the side on which it goes on from there. 0: the way says it by itself
 
 
 func fill(pad: Pad) -> void:
@@ -227,6 +230,10 @@ func _travel(pad: Pad, h: Hero) -> void:
 	if not h.grounded:                                  # over an edge: on, all the way down. That is how the ways were tried
 		pad.x = going
 		return
+	var lift := _lift()
+	if lift and lift.vel != 0.0:
+		_carried(pad, h, lift)
+		return
 	var r: Room = game.level.rooms[game.here]
 	if not ways.has(r.name):
 		var file := "res://tests/ways/%s.json" % r.name.replace("_01~", "_flip").replace("_01", "")
@@ -238,8 +245,14 @@ func _travel(pad: Pad, h: Hero) -> void:
 	var how: Array = ways[r.name].get("%d,%d" % [x, y], [])
 	if x >= r.w - 1:                                    # through the door
 		pad.x = 1.0
+	elif how.is_empty() and lift:                       # it has brought her: out. Or it stood in the way of a fall: down with it
+		pad.x = (out_to if out_to != 0.0 else going) if lift.been else 0.0
+		going = pad.x if pad.x != 0.0 else going
 	elif how.is_empty():                                # half over an edge: on, and down
 		pad.x = going
+	elif str(how[0]) == "lift":                         # ["lift", from column, to column, the row she wants to get to, on which side of it]
+		_takes(pad, h, lift, r.at.x + int(how[1]), r.at.x + int(how[2]) - 1, r.at.y + float(how[3]), float(how[4]))
+		out_to = float(how[4])
 	elif how.size() == 1:
 		pad.x = how[0]
 		going = pad.x
@@ -250,6 +263,48 @@ func _travel(pad: Pad, h: Hero) -> void:
 		leap_t = 0
 		game.note("leaps from %d, %d: %s" % [x, y, how])
 		_leaping(pad)
+
+
+## The lift she stands on.
+func _lift() -> Lift:
+	for l: Lift in game.lifts:
+		if l.on:
+			return l
+	return null
+
+
+## It is on its way with her: she stays on it, or steps off where the way says so.
+func _carried(pad: Pad, h: Hero, lift: Lift) -> void:
+	if off_to == 0.0:
+		return
+	var rim := lift.x1 + 0.5 if off_to > 0.0 else lift.x0 + 0.5
+	if lift.y < off_at + 0.6 if lift.vel < 0.0 else lift.y > off_at - 1.0:
+		pad.x = off_to
+		going = off_to
+	elif absf(h.pos.x - rim) > 0.15:
+		pad.x = signf(rim - h.pos.x) * (1.0 if absf(h.pos.x - rim) > 0.8 else 0.35)
+
+
+## The next step is the lift between these two columns, to this row, and off it on this side.
+func _takes(pad: Pad, h: Hero, lift: Lift, x0: int, x1: int, to: float, side: float) -> void:
+	var mid := (x0 + x1 + 1.0) * 0.5
+	var that: Lift = null
+	for l: Lift in game.lifts:
+		if l.x0 == x0 and l.x1 == x1:
+			that = l
+	if lift == null and that and absf(that.y - h.pos.y) > 0.05:      # it is still on its way: wait beside it
+		return
+	if lift and lift.been:                              # it has just brought her: off it, and on again
+		pad.x = 1.0 if h.pos.x > mid else -1.0
+		if game.level.solid(x1 + 1 if pad.x > 0.0 else x0 - 1, roundi(h.pos.y) - 1):      # not into the wall beside it
+			pad.x = -pad.x
+		going = pad.x
+		return
+	off_at = to
+	off_to = side if that and to != that.top and to != that.foot else 0.0
+	if absf(h.pos.x - mid) > 0.4:
+		pad.x = signf(mid - h.pos.x)
+		going = pad.x
 
 
 func _leaping(pad: Pad) -> void:

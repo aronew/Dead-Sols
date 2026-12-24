@@ -12,6 +12,8 @@ const NEAR_ROWS := 16.0               ## and those on another floor when that on
 var rng := RandomNumberGenerator.new()
 var scenery := Scenery.new()
 var level := Level.new()
+var hers := Level.new()               ## the same ground with its lifts. Nobody but the hero takes them, so nobody else asks it
+var lifts: Array[Lift] = []           ## all of them, room after room
 var run := Run.new()
 var stage := SubViewport.new()
 var world := Node2D.new()
@@ -38,6 +40,7 @@ var ground_y := 0.0
 var slope := 0.0                     ## how far the picture goes ahead of her on stairs, up or down
 var lead := 0.0
 var climb := 0.0                      ## the speed of the camera, up and down
+var lifted := false                   ## a lift has taken her up, and the picture still looks ahead of her
 var outside := 1.0                    ## how loud the rain is to her: under the roofs of a place with several floors it is softer
 var falling := 0.0                    ## how fast she drops below the last floor: the picture goes ahead of her, so the landing is seen
 var gaze := 0                         ## ticks she has stood still with down held: then the picture shows what lies below
@@ -91,6 +94,8 @@ func _ready() -> void:
 	add_child(scenery)
 	scenery.level = level
 	_read_args()
+	Place.area = run.area()
+	hours.open(Place.area)
 	for n in run.places():
 		scenery.prepare(n)
 	scenery.prepare_common()
@@ -120,7 +125,7 @@ func _ready() -> void:
 	add_child(top)
 	hud.game = self
 	hero.game = self
-	hero.level = level
+	hero.level = hers
 	hero.pad = pad
 	actors.add_child(hero)
 	for n in arms:
@@ -145,10 +150,11 @@ func _read_args() -> void:
 				bot.game = self
 				bot.script_name = what if what else "play"
 				seed_ = 1
-			"--hour": hours.time = float(what)              # --hour=18.5   the time it begins at
-			"--weather": hours.set_weather(float(what))     # --weather=1   always rain, 0 never
+			"--hour": hours.told.x = float(what)            # --hour=18.5   the time it begins at
+			"--weather": hours.told.y = float(what)         # --weather=1   always rain, 0 never
 			"--still": hours.still = true                   # the time of day stands
 			"--rooms": run.fixed = what.split(",")          # --rooms=station,yard   only these rooms, in this order
+			"--area": run.asked = what                      # --area=harbour   everything in the colours of this area
 			"--seed": seed_ = int(what)                     # --seed=7   always the same run
 			"--sword", "--gun": arms.append(what)           # --sword=giant --gun=smg   what she carries from the start
 			"--near": near = float(what)                    # --near=1.3     a closer camera, for films
@@ -172,7 +178,6 @@ func _read_args() -> void:
 				film_dir = part[0]
 				film = Vector2i(int(part[1].get_slice("-", 0)), int(part[1].get_slice("-", 1)))
 				RenderingServer.render_loop_enabled = false
-	hours.settle()
 
 
 ## A program for the graphics card is built when something is first drawn with it, and the picture stands still for that moment.
@@ -209,6 +214,8 @@ func start() -> void:
 	birds.birds.clear()
 	leaves.leaves.clear()
 	level.clear()
+	hers.clear()
+	lifts.clear()
 	farthest = 0
 	cleared.clear()
 	run.begin(seed_ if seed_ else randi())
@@ -232,6 +239,7 @@ func start() -> void:
 	falling = 0.0
 	slope = 0.0
 	climb = 0.0
+	lifted = false
 	cam = _cam_goal()
 	cam_last = cam
 	zoom = 1.0
@@ -249,6 +257,10 @@ func _add_room() -> bool:
 	if r == null:
 		return false
 	level.add(r)
+	for q: Array in r.data.get("lifts", []):
+		r.lifts.append(Lift.new(r.at.x + int(q[0]), r.at.x + int(q[1]) - 1, r.at.y + float(q[2]), r.at.y + float(q[3])))
+	lifts.append_array(r.lifts)
+	hers.follow(level)
 	var i := level.rooms.size() - 1
 	birds.settle(r)
 	leaves.settle(r)
@@ -498,9 +510,12 @@ func _world_tick() -> void:
 		ground_y = hero.pos.y
 
 
-## Whatever moves by itself, before anybody takes a step. There is nothing like that in these rooms; tall levels have lifts (district/market.gd).
+## Whatever moves by itself, before anybody takes a step.
 func _things() -> void:
-	pass
+	for l in lifts:
+		l.tick(hero)
+		if l.vel != 0.0 and absf(hero.pos.x - l.x0) < 16.0 and absf(hero.pos.y - l.y) < 12.0:
+			Sfx.hold("rumble", -21.0 if l.on else -27.0, 1.0 + absf(l.vel) * 1.6)
 
 
 ## The hero comes into another room. Two more are always ready ahead.
@@ -595,6 +610,17 @@ func _fit_stage() -> void:
 
 
 func _cam_goal() -> Vector2:
+	var up := false
+	for l in lifts:                                           # going up on one, the picture may not run away from her
+		if l.on and l.vel < 0.0:
+			var v := hero.pos.y - hero.last.y
+			slope = (lerpf(slope, v * 17.0, 0.05) - 0.05 * v * 31.0) / 0.95
+			up = true
+	if up:
+		lifted = true
+	elif lifted:                                              # off it, or at the top: the picture comes back to her, also while she is in the air
+		slope *= 0.90
+		lifted = absf(slope) > 0.1
 	lead = lerpf(lead, hero.dir * 1.9 + clampf((hero.pos.x - hero.last.x) * 9.0, -1.7, 1.7), 0.045)
 	var foot := Vector2(hero.pos.x, maxf(hero.pos.y, ground_y))      # a jump is not another floor
 	var ends := level.limits(foot)
@@ -620,8 +646,13 @@ func _cam_goal() -> Vector2:
 
 
 ## The floor she falls to. With the blow straight down she breaks through boards, up to so many of them.
+## A lift only counts while it stands still: on its way it would drag the picture along.
 func _landing(boards: int) -> float:
 	var land := level.floor_below(hero.pos.x, hero.pos.y)
+	if hero.state != Hero.S.SLAM or hero.slam_full:
+		for l in lifts:
+			if l.y == l.goal and l.over(hero.pos.x) and l.y > maxf(hero.pos.y - 0.02, hero.drop_y):
+				land = minf(land, l.y)
 	for i in boards if hero.state == Hero.S.SLAM else 0:
 		if level.one_way(floori(hero.pos.x), roundi(land)):
 			land = level.floor_below(hero.pos.x, land + 1.0)
@@ -687,6 +718,8 @@ func _process(delta: float) -> void:
 	at = focus - (focus - at) / k                     # the focus of a punch stays where it is on screen
 	world.scale = Vector2.ONE * k
 	world.position = -at * C * k
+	for l in lifts:
+		l.shown = lerpf(l.last, l.y, alpha)
 	scenery.look(at, seen, delta * (0.0 if frozen > 0 else rate))
 	gore.stains.lake = scenery.water_row
 	scenery.stark(0 if stark <= 0 else (2 if stark > stark_dark else 1))
@@ -714,19 +747,23 @@ func on_screen(p: Vector2) -> Vector2:
 
 func _draw_shadows() -> void:
 	gore.shadows(shade)
-	_shadow(hero.position, hero.pos, 0.60)
+	var rides := 0.0
+	for l in lifts:                                   # it goes with the lift under her
+		if l.over(hero.pos.x) and l.y > hero.pos.y - 0.05:
+			rides = l.shown - l.y
+	_shadow(hero.position, hero.pos, 0.60, hers, rides)
 	for m in mobs:
 		if awake(m):
-			_shadow(m.position, m.pos, m.shadow)
+			_shadow(m.position, m.pos, m.shadow, level)
 
 
 ## A flat dark ellipse right under the feet; it shrinks as the body rises.
-func _shadow(at: Vector2, p: Vector2, wide: float) -> void:
-	var f := level.floor_below(p.x, p.y - 0.05)
+func _shadow(at: Vector2, p: Vector2, wide: float, on: Level, rides := 0.0) -> void:
+	var f := on.floor_below(p.x, p.y - 0.05)
 	var k := clampf(1.0 - (f - p.y) / 6.0, 0.0, 1.0)
-	if k <= 0.0 or level.drawn_at(p.x, f, gore.eye.y) < f - 0.02:      # nobody sees a floor from below
+	if k <= 0.0 or on.drawn_at(p.x, f, gore.eye.y) < f - 0.02:      # nobody sees a floor from below
 		return
-	shade.draw_set_transform(Vector2(at.x, f * C + 1.0), atan(level.steep(Vector2(p.x, f))), Vector2(1.0, 0.13))
+	shade.draw_set_transform(Vector2(at.x, (f + rides) * C + 1.0), atan(on.steep(Vector2(p.x, f))), Vector2(1.0, 0.13))
 	shade.draw_circle(Vector2.ZERO, wide * (0.5 + 0.5 * k) * C, Color(0.055, 0.105, 0.095, 0.62 * k), true, -1.0, true)
 	shade.draw_set_transform(Vector2.ZERO)
 

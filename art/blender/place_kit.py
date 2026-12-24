@@ -471,14 +471,14 @@ class Place:
         turn=(x, depth, height, speed): it goes round that point like a wheel seen from the front, speed in degrees a second.
         ride=(to the right, up, seconds): it goes that far and back again, and waits a while at both ends.
         lift=0: it belongs to the first lift in the room's file (1 to the second) and goes up and down with it. Build it where the lift
-        stands at its lower floor."""
+        stands at its lower floor, its plate as high as the floor there. It counts as floor=1 and never gets wet. Light one can see through goes along with it."""
         how = dict(fog=fog, line=line, sun=sun, cast=cast, floor=floor, draw=draw, reads=reads, when=when)
         if turn:
             how.update(turn=[float(q) for q in turn], cast=0, sun=0)
         if ride:
             how.update(turn=[0.0] * 4 + [float(q) for q in ride], cast=0, sun=0)
         if lift is not None:
-            how.update(turn=[0.0] * 6 + [-1.0 - lift], cast=0, sun=0)
+            how.update(turn=[0.0] * 6 + [-1.0 - lift], cast=0, sun=0, floor=floor or 1)
         return Part(self, name, **how)
 
     def floor(self, x0, x1, top=0):

@@ -17,6 +17,7 @@ var foot := 0.0
 var slab: Array = []                  ## itself, as the level knows it: from x, y to x, y, boards
 var y := 0.0
 var last := 0.0
+var shown := 0.0                      ## where it is drawn, between the two
 var vel := 0.0
 var goal := 0.0
 var wait := 0
@@ -34,8 +35,26 @@ func _init(first: int, last_: int, high: float, low: float) -> void:
 	foot = low
 	y = low
 	last = low
+	shown = low
 	goal = low
 	slab = [float(x0), y, float(x1 + 1), y, true]
+
+
+## It stands in this row, with her on it if she is there, and stays: for pictures and tests.
+func put(row: float) -> void:
+	y = row
+	last = row
+	shown = row
+	goal = row
+	vel = 0.0
+	wait = 0
+	been = true
+	on = false
+	hop = false
+	falls = false
+	throw = 0.0
+	slab[1] = row
+	slab[3] = row
 
 
 func over(x: float) -> bool:

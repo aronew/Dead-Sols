@@ -27,6 +27,7 @@ class Keys extends Bot:
 	var jump := false
 	var held := false
 	var strike := false
+	var roll := false
 	var random: Bot
 
 	func fill(pad: Pad) -> void:
@@ -39,8 +40,10 @@ class Keys extends Bot:
 		pad.jump = jump
 		pad.jump_held = jump or held
 		pad.attack = strike
+		pad.dodge = roll
 		jump = false
 		strike = false
+		roll = false
 
 
 func _ready() -> void:
@@ -75,6 +78,11 @@ func _ready() -> void:
 				print("%s, columns %d to %d, rows %d to %d: %d scenes, %d cuts straight through" % [id, q.x0 - room.at.x, q.x1 - room.at.x, q.top, q.foot, count - before, game.hero.cuts_done - cuts])
 	print("%d scenes with lifts in %d rooms, %d times off at a balcony: %s" % [count, ids.size(), balconies, "all good" if finds.is_empty() else "%d places to look at" % finds.size()])
 	get_tree().quit(0 if finds.is_empty() else 1)
+
+
+## The ground without its lifts.
+func ground() -> Level:
+	return game.tall.still
 
 
 func _plan(id: String) -> int:
@@ -142,7 +150,8 @@ func _rides(side: float, x: float, up: bool) -> void:
 	var from := lift.foot if up else lift.top
 	var to := lift.top if up else lift.foot
 	_set_up(from)
-	_put(Vector2(x, from))
+	if not _put(Vector2(x, from)):
+		return
 	game.hero.dir = side
 	_run(420, func(_t: int) -> bool: return lift.y == to)
 	_want(lift.y == to and lift.on, "rides %s and does not arrive with it" % ("up" if up else "down"))
@@ -165,9 +174,9 @@ func _jumps_in(side: float, late: int) -> void:
 func _steps_off(side: float, up: bool) -> void:
 	var rim := float(lift.x0) if side < 0.0 else float(lift.x1 + 1)
 	for row in range(int(lift.top) + 2, int(lift.foot) - 1):
-		if absf(game.tall.still.floor_below(rim + side * 0.5, row - 0.5) - row) > 0.01 or not game.hero._free(rim + side * 0.5, row - game.hero.tall - 0.02):
+		if absf(ground().floor_below(rim + side * 0.5, row - 0.5) - row) > 0.01 or not game.hero._free(rim + side * 0.5, row - game.hero.tall - 0.02):
 			continue
-		var boards: bool = not game.tall.still.solid(floori(rim + side * 0.5), row)
+		var boards: bool = not ground().solid(floori(rim + side * 0.5), row)
 		for early: float in ([1.8, 2.6] if boards and not up else [0.6, 1.2]):
 			_set_up(clampf(row + (early if up else -early), lift.top, lift.foot))
 			_put(Vector2(rim - side * 0.5, lift.y))
@@ -255,7 +264,8 @@ func _drops_through(x: float) -> void:
 ## Struck dead on the way: she stays on it.
 func _dies(x: float, up: bool) -> void:
 	_set_up(lift.foot if up else lift.top)
-	_put(Vector2(x, lift.y))
+	if not _put(Vector2(x, lift.y)):
+		return
 	_run(60, func(_t: int) -> bool: return false)
 	var h: Hero = game.hero
 	h.safe = 0
@@ -270,7 +280,7 @@ func _dies(x: float, up: bool) -> void:
 ## Somebody beside the shaft is off balance, on every floor it passes. She cuts straight through from it, at every moment on the way.
 func _cuts(side: float) -> void:
 	var x := lift.x0 - 2.0 if side < 0.0 else lift.x1 + 3.0
-	var row: float = game.tall.still.floor_below(x, lift.top - 1.0)
+	var row: float = ground().floor_below(x, lift.top - 1.0)
 	while row <= lift.foot + 0.1:
 		for up: bool in [true, false]:
 			for k in 9:
@@ -315,7 +325,7 @@ func _cuts(side: float) -> void:
 			m.dead = true
 			game._physics_process(1.0 / 60.0)
 		await get_tree().process_frame
-		var next: float = game.tall.still.floor_below(x, row + 2.0)
+		var next: float = ground().floor_below(x, row + 2.0)
 		row = maxf(next, row + 1.0)
 
 
@@ -325,7 +335,7 @@ func _at_random(k: int) -> void:
 	r.rng.seed = hash([room.name, lift.x0, k])
 	for i in 60:
 		var x := r.rng.randf_range(lift.x0 - 6.0, lift.x1 + 7.0)
-		if _put(Vector2(x, game.tall.still.floor_below(x, r.rng.randf_range(lift.top - 4.0, lift.foot - 0.5)))):
+		if _put(Vector2(x, ground().floor_below(x, r.rng.randf_range(lift.top - 4.0, lift.foot - 0.5)))):
 			break
 	keys.random = r
 	_run(500, func(_t: int) -> bool: return false)
@@ -334,18 +344,9 @@ func _at_random(k: int) -> void:
 
 # ------------------------------------------------------------------ what they are made of
 func _set_up(row: float) -> void:
-	lift.y = row
-	lift.last = row
-	lift.goal = row
-	lift.vel = 0.0
-	lift.wait = 0
+	lift.put(row)
 	lift.been = false
-	lift.on = false
-	lift.hop = false
-	lift.falls = false
-	lift.throw = 0.0
-	lift.slab[1] = row
-	lift.slab[3] = row
+	game.ending = 0                                        # whoever has died in the scene before does not start the game over in this one
 	keys.x = 0.0
 	keys.y = 0.0
 	keys.held = false
@@ -360,7 +361,7 @@ func _beside(row: float, side: float) -> Vector2:
 	var x := lift.x0 - 0.6 if side < 0.0 else lift.x1 + 1.6
 	for k in 10:
 		var on := x + side
-		if not game.hero._free(on, row - game.hero.tall - 0.02) or absf(game.tall.still.floor_below(on, row - 0.5) - row) > 0.01:
+		if not game.hero._free(on, row - game.hero.tall - 0.02) or absf(ground().floor_below(on, row - 0.5) - row) > 0.01:
 			break
 		x = on
 	return Vector2(x, row)
@@ -369,7 +370,7 @@ func _beside(row: float, side: float) -> Vector2:
 ## False: there is no room for her, or no floor.
 func _put(at: Vector2) -> bool:
 	var h: Hero = game.hero
-	if not lift.over(at.x) and (not h._free(at.x, at.y - h.tall - 0.02) or absf(game.tall.still.floor_below(at.x, at.y - 0.5) - at.y) > 0.01):
+	if not h._free(at.x, at.y - h.tall - 0.02) or (not lift.over(at.x) and absf(ground().floor_below(at.x, at.y - 0.5) - at.y) > 0.01):
 		count -= 1
 		return false
 	h.pos = at
@@ -399,7 +400,7 @@ func _run(ticks: int, enough: Callable, dead := false) -> void:
 		deepest = deepest + 1 if _in_ground(h) else 0
 		if deepest == 3:
 			_want(false, "in the ground")
-		if h.pos.y > lift.foot + 0.02 and lift.over(h.pos.x) and game.tall.still.solid(floori(h.pos.x), floori(lift.foot + 0.5)) and h.pos.y < lift.foot + 1.0:
+		if h.pos.y > lift.foot + 0.02 and lift.over(h.pos.x) and ground().solid(floori(h.pos.x), floori(lift.foot + 0.5)) and h.pos.y < lift.foot + 1.0:
 			_want(false, "pushed into the floor")
 
 

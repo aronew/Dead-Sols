@@ -3,6 +3,8 @@ extends RefCounted
 ## The time of day and the weather. Both go on by themselves, so slowly that nobody sees them move: a whole day takes about ten
 ## minutes. The colours of all hours are one picture (art/hours.py) with a column for every stop of the day. The shaders read it
 ## between two columns, so every colour of the city glides. Nothing in the game depends on it: it is only there to be looked at.
+## Every area has a day of its own (art/area.py). One may also stay at a certain time: then the light glides from one hour to another while
+## she is there, and rests.
 
 const DAWN := Vector2(6.5, 1.5)     ## the middle and how far it reaches, in hours
 const DUSK := Vector2(18.3, 1.7)
@@ -22,14 +24,33 @@ var starks: Array = []
 var at := Vector3.ZERO              ## the column under a clear sky, the one under clouds, and how much of that one there is
 var tint := Color.WHITE             ## the light the characters stand in
 var stark: Array[Color] = []        ## the four colours of a flash frame
+var stay := {}                      ## of an area that keeps its time: "from" one hour "to" another in so many "minutes", its "weather", and how bright its "sun" is
+var told := Vector2(-1, -1)         ## for pictures: the hour and the weather somebody asked for. They win over those of the area
 
 
 func _init() -> void:
-	lines = Art.read_json("res://art/station/day.json")
+	open("station")
+
+
+## The day of an area.
+func open(area: String) -> void:
+	lines = Art.read_json("res://art/%s/day.json" % area)
+	stay = lines.get("stay", {})
+	skies.clear()
+	starks.clear()
+	tints.clear()
 	for c: Dictionary in lines.columns:
 		skies.append((c.sky as Array).map(func(s: String) -> Color: return Color(s)))
 		starks.append((c.stark as Array).map(func(s: String) -> Color: return Color(s)))
 		tints.append(Color(c.tint as String))
+	if not stay.is_empty():
+		time = float(stay.from)
+		set_weather(float(stay.weather))
+	if told.x >= 0.0:
+		time = told.x
+		stay = {}
+	if told.y >= 0.0:
+		set_weather(told.y)
 	settle()
 
 
@@ -44,8 +65,12 @@ func set_weather(how: float) -> void:
 
 func tick() -> void:
 	var dt := 1.0 / 60.0
-	if not still:
+	if not still and stay.is_empty():
 		time = fposmod(time + dt * lerpf(1.0 / 20.0, 1.0 / 36.0, maxf(near(DAWN), near(DUSK))), 24.0)
+	elif not still:
+		var whole := fposmod(float(stay.to) - float(stay.from), 24.0)
+		var gone := fposmod(time - float(stay.from), 24.0)
+		time = fposmod(float(stay.from) + minf(gone + dt * whole / (60.0 * float(stay.minutes)), whole), 24.0)
 	left -= dt
 	if left <= 0.0:
 		falling = not falling
@@ -108,7 +133,7 @@ func show() -> void:
 	var dark := night()
 	var late := fposmod(time - 19.0, 24.0)
 	var moon := Vector2(-7.0 + 1.2 * late, -2.5 + 7.1 * sin(PI * clampf(late / 10.6, 0.0, 1.0)))
-	_tell("day_sun", Vector4(sun.x, sun.y, lerpf(2.3, 1.5, smoothstep(0.0, 7.0, sun.y)), (1.0 - at.z) * (1.0 if dark < 0.97 else -smoothstep(0.97, 1.0, dark))))
+	_tell("day_sun", Vector4(sun.x, sun.y, lerpf(2.3, 1.5, smoothstep(0.0, 7.0, sun.y)), (1.0 - at.z) * float(lines.get("sun", 1.0)) * (1.0 if dark < 0.97 else -smoothstep(0.97, 1.0, dark))))
 	_tell("day_air", Vector4(rain, wet, moon.x, moon.y))
 	var sky := _colours(skies)
 	for i in 4:

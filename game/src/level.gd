@@ -40,6 +40,21 @@ func add(r: Room) -> void:
 			slants.get_or_add(cx + r.at.x, []).append([float(s[0] + r.at.x), float(s[1] + r.at.y), float(s[2] + r.at.x), float(s[3] + r.at.y), s[4]])
 
 
+## This is the ground of another level as the hero knows it: the same rooms, and in the newest of them its lifts, as floors of boards that
+## move. Everybody else asks the other one and never hears of a lift.
+func follow(l: Level) -> void:
+	rooms = l.rooms
+	owner = l.owner
+	w = l.w
+	var r := rooms[-1]
+	for cx in range(r.at.x, w):
+		if l.slants.has(cx):
+			slants[cx] = l.slants[cx]
+	for q in r.lifts:
+		for cx in range(q.x0, q.x1 + 1):
+			slants[cx] = slants.get(cx, []) + [q.slab]
+
+
 ## Do several floors lie over each other here? Then a slope only matters to those near it.
 func folds(x: float) -> bool:
 	return tall or (w > 0 and rooms[owner[clampi(int(floorf(x)), 0, w - 1)]].folded)
@@ -147,10 +162,10 @@ func goes_on(p: Vector2, x: float) -> bool:
 	return path(p, x, maxf(absf(x - p.x), 0.5) + 0.02) < INF
 
 
-## Does somebody stand on stairs of boards here, with nothing solid under them?
+## Does somebody stand on stairs of boards here, with nothing solid under them? A lift is such a floor too, but not while it stands on the ground.
 func on_boards(p: Vector2) -> bool:
 	for s: Array in slants.get(int(floorf(p.x)), []):
-		if s[4] and absf(_high(s, p.x) - p.y) < 0.05:
+		if s[4] and absf(_high(s, p.x) - p.y) < 0.05 and not (s[1] == s[3] and solid(floori(p.x), roundi(p.y))):
 			return true
 	return false
 

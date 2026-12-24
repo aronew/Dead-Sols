@@ -1,7 +1,7 @@
 extends Node
 ## Takes pictures of a room from inside the game, with her in it, as the player sees them one after the other:
 ##   godot --path game --fixed-fps 60 res://tests/tour.tscn -- --rooms=decks,yard --only=none --still --hour=13 --weather=1 --out=folder "--spots=3,25,1;40,27,-1"
-## spots: x and row of the level, and which way she looks. Everything else is an option of the game itself.
+## spots: x and row of the level, and which way she looks. In the shaft of a lift the lift comes along, in any row of its way. Everything else is an option of the game itself.
 
 const SETTLE := 40                       ## ticks she stands there before the picture is taken
 var game: Node
@@ -35,6 +35,9 @@ func _physics_process(_delta: float) -> void:
 		h.vel = Vector2.ZERO
 		h.dir = s.z
 		game.ground_y = s.y
+		for l: Lift in game.lifts:                # over a shaft she stands on the lift, also half way up
+			if l.over(s.x) and s.y >= l.top and s.y <= l.foot:
+				l.put(s.y)
 		game.falling = 0.0
 		game.slope = 0.0
 	if t < 0 or t >= SETTLE - 4:

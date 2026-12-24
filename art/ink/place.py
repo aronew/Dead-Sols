@@ -355,7 +355,7 @@ def main():
         light = names[mat[i]] in unlit
         one = dict(n=n, d=d, B=B, poly=g, ob=dict(obs[owner[i]], sun=0 if light else obs[owner[i]]["sun"]), smooth=bool(smooth[i]), owner=int(owner[i]),
                    mat=rows.index(names[mat[i]]), light=light, soaked=False)
-        if n[2] > 0.85 and obs[owner[i]]["floor"] and names[mat[i]] in soaks:
+        if n[2] > 0.85 and obs[owner[i]]["floor"] and names[mat[i]] in soaks and not obs[owner[i]]["turn"]:
             level = lambda p: np.c_[p, (d - p @ n[:2]) / n[2]] @ B                    # from x and y onto the surface, level or slanted
             dry = shapely.transform(sheltered(float((n * d)[2] + shapely.get_coordinates(g).mean(0) @ B.T[:, 2]) if n[2] < 0.99 else d, says["roofs"], r_), level)
             for part, soaked in ((g.difference(dry), True), (g.intersection(dry), False)):
@@ -385,6 +385,8 @@ def main():
     hub = {o: np.array((obs[o]["turn"][0], obs[o]["turn"][1], obs[o]["turn"][2])) for o in turns}
     wheel = {o: f"wheel{i}" for i, o in enumerate(turns)}
     fills.update({k: ([], []) for k in wheel.values()})
+    lit = {o: wheel[o] + "_sky" for o in turns if obs[o]["turn"][6:] and obs[o]["turn"][6] < 0}      # the light in the cabin of a lift goes along with it
+    fills.update({k: ([], []) for k in lit.values()})
     pool, deep, shore = says.get("pool"), ([], []), []   # open water, what it shows (all but the small things and the floors), and where it ends
     for r, parts in zip(surfaces, res):
         wide = 0.0
@@ -405,7 +407,7 @@ def main():
                 shore += [(*q, r["ob"]["fog"]) for q in joined(cuts, r["n"]) if r["n"][2] < 0.9]
                 if wide > 0.05 and len(cut):
                     deep[0].append(pts[tri[:, ::-1].ravel()]); deep[1].append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"])), (tri.size, 1)))
-            P, A = fills[wheel[o] if o in hub else "sky" if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "solid"]
+            P, A = fills[lit[o] if o in lit and r["mat"] in sky else wheel[o] if o in hub else "sky" if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
             A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + 4 * r["soaked"])), (tri.size, 1)))
     # ---- lines. Those in front of the hero are kept apart, they are drawn after the characters.
@@ -488,8 +490,8 @@ def main():
             put(f"{layer}_c2", np.c_[np.repeat(n2, 4, 0), np.repeat(kind, 4)])
     # ---- running water, in front of the hero and behind
     if "mirror" in says and says.get("drops", 1) + sum(q[5] for q in says["roofs"]):
-        floors = [(*flat(r), r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and r["n"][2] > 0.99]
-        slopes = [(flat(r)[0], r["n"], r["d"], r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and 0.85 < r["n"][2] <= 0.99]
+        floors = [(*flat(r), r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and r["n"][2] > 0.99 and not r["ob"]["turn"]]
+        slopes = [(flat(r)[0], r["n"], r["d"], r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and 0.85 < r["n"][2] <= 0.99 and not r["ob"]["turn"]]
         corners = {o: np.concatenate([loops[i] for i in np.nonzero(owner == o)[0]]) for o in {f[2] for f in floors}}
         if pool:                                         # the rain falls into it as well
             floors.append((box(pool[0], -4.0, pool[1], 9.0), pool[2], -1, True)); corners[-1] = np.zeros((0, 3))
@@ -548,14 +550,17 @@ def turn_round(V, owner, L, S, obs, says):
 
 
 def far_city(area):
-    """The triangles of the finished city, if it has the same colours."""
-    f = "game/art/city/place.bin"
+    """The triangles of the finished city, if it has the same colours. An area may have a city of its own; if it has none, the station's
+    stands behind it: its colours are rows of every palette, in the same order."""
+    f = f"game/art/{area}_city/place.bin"
+    if not os.path.exists(f):
+        f = "game/art/city/place.bin"
     if not os.path.exists(f):
         return None
     b = open(f, "rb").read()
     n = int.from_bytes(b[4:8], "little")
     head = json.loads(b[12:12 + n])
-    if head["palette"] != area:
+    if head["palette"] not in (area, "station") or area == "plain":
         return None
     raw = zlib.decompress(b[12 + n:])
     part = {k: np.frombuffer(raw[a:a + m], "<f4") for k, a, m in head["parts"]}

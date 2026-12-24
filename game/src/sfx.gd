@@ -44,9 +44,12 @@ func play(n: String, db := -6.0, pitch := 1.0) -> void:
 ## A sound that goes on for as long as this is called every tick, and dies away by itself.
 func hold(n: String, db := -10.0, pitch := 1.0) -> void:
 	if not held.has(n):
+		var file := "res://sound/%s.wav" % n
+		if not ResourceLoader.exists(file) and not FileAccess.file_exists(file):      # a page can have been built without it
+			return
 		var p := AudioStreamPlayer.new()
 		p.bus = "Game"
-		var s: AudioStreamWAV = (Art.sound("res://sound/%s.wav" % n) as AudioStreamWAV).duplicate()
+		var s: AudioStreamWAV = (Art.sound(file) as AudioStreamWAV).duplicate()
 		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		s.loop_begin = 0
 		s.loop_end = int(s.get_length() * s.mix_rate)

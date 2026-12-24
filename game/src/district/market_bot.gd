@@ -10,8 +10,6 @@ var after := 0                            ## whom it is after, how long already,
 var after_t := 0
 var after_hp := 0.0
 var left_alone := {}                      ## whoever it could not get at: it goes on
-var off_at := 0.0                         ## the row in which it steps off the lift in mid-ride
-var off_to := 0.0                         ## and on which side. 0: it stays on until the lift stops
 var turned_at := 0.0                      ## where it last turned round, and how often there
 var turns := 0
 var on_t := 0                             ## ticks for which it just goes on
@@ -61,18 +59,9 @@ func _travel(pad: Pad, h: Hero) -> void:
 	if not h.grounded:
 		pad.x = going
 		return
-	var lift: Lift = null
-	for l: Lift in game.tall.lifts:
-		if l.on:
-			lift = l
-	if lift and lift.vel != 0.0:                       # it is being carried
-		if off_to != 0.0:
-			var rim := lift.x1 + 0.5 if off_to > 0.0 else lift.x0 + 0.5
-			if lift.y < off_at + 0.6 if lift.vel < 0.0 else lift.y > off_at - 1.0:
-				pad.x = off_to
-				going = off_to
-			elif absf(h.pos.x - rim) > 0.15:
-				pad.x = signf(rim - h.pos.x) * (1.0 if absf(h.pos.x - rim) > 0.8 else 0.35)
+	var lift := _lift()
+	if lift and lift.vel != 0.0:
+		_carried(pad, h, lift)
 		return
 	var x := floori(h.pos.x)
 	var there: float = game.level.path(h.pos, floorf(h.pos.x) + 0.5, 0.8)
@@ -86,22 +75,7 @@ func _travel(pad: Pad, h: Hero) -> void:
 		pad.x = going if lift == null or lift.been else 0.0
 		return
 	if str(how[0]) == "lift":                          # ["lift", x0, x1, to, side]
-		var mid := (float(how[1]) + float(how[2]) + 1.0) * 0.5
-		var standing: Lift = null
-		for l: Lift in game.tall.lifts:
-			if l.x0 == int(how[1]) and l.x1 == int(how[2]):
-				standing = l
-		if lift == null and standing and absf(standing.y - y) > 0.05:        # it is still on its way: wait beside it
-			return
-		if lift and lift.been:                         # it has just brought her: off it, and on again
-			pad.x = 1.0 if h.pos.x > mid else -1.0
-			going = pad.x
-			return
-		off_at = float(how[3])
-		off_to = float(how[4]) if how.size() > 4 and standing and off_at != standing.top and off_at != standing.foot else 0.0
-		if absf(h.pos.x - mid) > 0.4:
-			pad.x = signf(mid - h.pos.x)
-			going = pad.x
+		_takes(pad, h, lift, int(how[1]), int(how[2]), float(how[3]), float(how[4]) if how.size() > 4 else 0.0)
 		return
 	if str(how[0]) == "shutter":
 		pad.x = 1.0 if h.pos.x < float(how[1]) else -1.0

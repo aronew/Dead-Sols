@@ -118,6 +118,7 @@ func spawn(at: Vector2) -> void:
 	vel = Vector2.ZERO
 	bump = Vector2.ZERO
 	grounded = true
+	drop_y = NOWHERE             # in the middle of a blow straight down she was breaking through boards
 	fall_from = at.y
 	hp = hp_max
 	hp_shown = hp
@@ -507,6 +508,7 @@ func _mantle() -> void:
 	if st >= n:
 		pos = mantle_to
 		grounded = true
+		drop_y = NOWHERE                               # let go of boards and caught the edge beside them: they carry her again
 		fall_from = pos.y
 		game.fx.kick_up(pos, -dir, 0.35)
 		ramp = 0.6

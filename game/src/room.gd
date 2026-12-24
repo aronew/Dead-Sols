@@ -18,6 +18,7 @@ var ground := 17                    ## the row that is height 0 of its scenery
 var left := -1                      ## the row of the floor in its door on the left, and on the right. -1: there is no door
 var right := -1
 var folded := false                 ## floors lie over each other in it, and slopes lead from one to the next: "folded" in its file
+var lifts: Array[Lift] = []         ## the platforms that go by themselves, once it lies in a level: "lifts" in its file, [from column, to column, upper row, lower row]
 
 
 func _init(room_name := "") -> void:
@@ -28,6 +29,7 @@ func _init(room_name := "") -> void:
 	if name.ends_with("~"):
 		_turn_round()
 	_fill()
+	folded = folded or not data.get("lifts", []).is_empty()      # where a lift goes there are two floors
 
 
 ## Reads its data.
@@ -131,6 +133,7 @@ func _turn_round() -> void:
 	data.left = data.get("right", -1)
 	data.right = l
 	data.dry = data.get("dry", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
+	data.lifts = data.get("lifts", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	for what: String in ["birds", "leaves"]:
 		data[what] = data.get(what, []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))
 	for e: Dictionary in data.get("spots", []):

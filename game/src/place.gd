@@ -11,13 +11,16 @@ var roofs: Array = []                   ## where it stays dry: from x, to x, hei
 var hands: ShaderMaterial               ## of its clock, if it has one
 var steps := PackedVector4Array()       ## rings on the wet floor
 var step_next := 0
-var wheels: Array = []                  ## parts that turn: [node, radians a second], or ride: and how far to the right and up, and how long that takes
+var wheels: Array = []                  ## parts that turn: [node, radians a second], or ride: and how far to the right and up, and how long that takes. -1 - n: it belongs to lift n
+var room_lifts: Array[Lift] = []        ## of the room it is shown for (scenery.gd)
 var walls: ShaderMaterial               ## of everything that stands still
 var falls: ShaderMaterial               ## of its falling water, if it has any
 var runs: Array[ShaderMaterial] = []    ## of the water that runs off its edges, and of the rain where it lands
 var town := true                        ## whether the far city stands behind it
 var strip := Vector2(-9, 9)             ## the part of the picture that is its own, 0 left to 1 right
 var pool := INF                         ## how high its open water stands, if it has any
+
+static var area := "station"            ## the area this run is in: everything that was painted in the colours of the station wears its colours
 
 const SEEN := 1                         ## the layer of what the camera sees
 const DEEP := 2                         ## and of what open water sees
@@ -32,7 +35,8 @@ func open(what: String) -> void:
 	var part := {}
 	for p: Array in head.parts:
 		part[p[0]] = raw.slice(int(p[1]), int(p[1]) + int(p[2]))
-	var pal := _colours("res://art/%s/palette.bin" % (what if head.own else head.palette), (head.rows as Array).size() * 4)
+	var whose: String = what if head.own else (area if head.palette == "station" else head.palette)
+	var pal := _colours("res://art/%s/palette.bin" % whose, (head.rows as Array).size() * 4)
 	town = bool(head.get("city", true))
 	var solid := _look("place.gdshader")
 	walls = solid
@@ -40,7 +44,7 @@ func open(what: String) -> void:
 		falls = solid
 		falls.set_shader_parameter("fall", (head.rows as Array).find("fall"))
 		falls.set_shader_parameter("fall_stroke", (head.rows as Array).find("fall_shade"))
-	var far := what in ["city", "clouds"]               # open water shows these too
+	var far := is_far(what)                             # open water shows these too
 	var all := _fill(part, "solid", solid)
 	if far and all:
 		all.layers = SEEN | DEEP
@@ -73,6 +77,10 @@ func open(what: String) -> void:
 		hub.position = Vector3(t[0], t[2], -t[1])
 		add_child(hub)
 		_fill(part, "wheel%d" % wheels.size(), _look("place.gdshader"), hub)
+		if part.has("wheel%d_sky_pos" % wheels.size()):     # light in the cabin of a lift
+			var glow := _look("glow.gdshader")
+			glow.render_priority = -1
+			_fill(part, "wheel%d_sky" % wheels.size(), glow, hub)
 		_ink(part, "wheel%d_ink" % wheels.size(), 0, hub)
 		wheels.append([hub, -deg_to_rad(t[3])] + ([hub.position, Vector3(t[4], t[5], 0), float(t[6])] if t.size() > 4 else []))
 	if head.has("pool"):
@@ -95,6 +103,11 @@ func open(what: String) -> void:
 		steps.append(Vector4(0, 0, 0, 9))
 	for m in looks:
 		m.set_shader_parameter("pal", pal)
+
+
+## The city and the clouds, of the station or of another area ("harbour_city").
+static func is_far(what: String) -> bool:
+	return what.get_slice("_", what.get_slice_count("_") - 1) in ["city", "clouds"]
 
 
 static func painted(file: String) -> ShaderMaterial:
@@ -250,7 +263,11 @@ func look(delta: float, clock: float) -> void:
 		steps[i].w += delta
 	for w: Array in wheels:
 		w[0].rotation.z = fposmod(clock * w[1], TAU)
-		if w.size() > 2:                # there, a rest of eight seconds, back, and a rest again
+		if w.size() > 2 and w[4] < 0.0:
+			var n := int(-w[4]) - 1
+			if n < room_lifts.size():        # a hair over the floors and before their edge, so it shows there. For a still it stays where it was built
+				w[0].position = w[2] + Vector3(0, room_lifts[n].foot - room_lifts[n].shown + 0.02, 0.01)
+		elif w.size() > 2:              # there, a rest of eight seconds, back, and a rest again
 			var t := pingpong(clock, w[4] + 8.0) - 4.0
 			w[0].position = w[2] + w[3] * smoothstep(0.0, 1.0, clampf(t / w[4], 0.0, 1.0))
 	if falls:

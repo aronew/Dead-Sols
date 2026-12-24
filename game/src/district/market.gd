@@ -17,7 +17,6 @@ var trail := PackedVector2Array()        ## where she has been, for the map at t
 var beaten := 0
 var lately := 0                          ## how many fell since it was last quiet round her
 var opened := 0                          ## ticks since a shortcut opened
-var lifted := false                      ## a lift has taken her up, and the picture still looks ahead of her
 var goes := false                        ## the train is on its way
 var goes_t := 0
 var train_v := 0.0
@@ -39,6 +38,8 @@ func _init() -> void:
 	market = MarketRun.new()
 	scenery = plain
 	level = tall
+	hers = tall                                                # the others have a ground of their own here: tall.still, tall.folk
+	lifts = tall.lifts
 	run = market
 	hud = MarketHud.new()
 
@@ -70,7 +71,6 @@ func start() -> void:
 	beaten = 0
 	lately = 0
 	opened = 0
-	lifted = false
 	goes = false
 	goes_t = 0
 	train_v = 0.0
@@ -135,10 +135,7 @@ func _things() -> void:
 	if goes:                                                  # the train has her: no key moves her, but one asks for another market
 		asked = pad.attack or pad.jump
 		pad.clear()
-	for l in tall.lifts:
-		l.tick(hero)
-		if l.vel != 0.0 and absf(hero.pos.x - l.x0) < 16.0 and absf(hero.pos.y - l.y) < 12.0:
-			Sfx.hold("rumble", -21.0 if l.on else -27.0, 1.0 + absf(l.vel) * 1.6)
+	super()
 	for s in tall.shutters:
 		match s.tick(hero.pos):
 			1:
@@ -308,17 +305,6 @@ func chest_near() -> Chest:
 
 # ------------------------------------------------------------------ the picture
 func _cam_goal() -> Vector2:
-	var up := false
-	for l in tall.lifts:                                      # going up on one, the picture may not run away from her
-		if l.on and l.vel < 0.0:
-			var v := hero.pos.y - hero.last.y
-			slope = (lerpf(slope, v * 17.0, 0.05) - 0.05 * v * 31.0) / 0.95
-			up = true
-	if up:
-		lifted = true
-	elif lifted:                                              # off it, or at the top: the picture comes back to her, also while she is in the air
-		slope *= 0.90
-		lifted = absf(slope) > 0.1
 	var to := super()
 	to.x = edge - view.x if goes else minf(to.x, edge - view.x)
 	return to

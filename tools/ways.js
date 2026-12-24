@@ -31,7 +31,7 @@ function read(name) {
   const wall = (foot, xs) => xs.forEach(x => { for (let y = 0; y < h; y++) cells[y][x] = y >= foot - DOOR && y < foot ? 0 : 1; });
   if (d.left >= 0 && !d.spawn) wall(d.left, [0, 1]);
   if (d.right >= 0) wall(d.right, [w - 1, w - 2]);
-  return { name, w, h, left: d.left, right: d.right, start: d.spawn, tall: !!d.folded, lifts: d.lifts || [], cells, slants, soft };
+  return { name, w, h, left: d.left, right: d.right, start: d.spawn, tall: !!d.folded || (d.lifts || []).length > 0, lifts: d.lifts || [], shafts: d.lifts || [], cells, slants, soft };
 }
 
 const high = (s, x) => s[1] + (s[3] - s[1]) * (x - s[0]) / (s[2] - s[0]);
@@ -159,12 +159,16 @@ for (const a of [1, -1, 0]) for (const again of [0, 24]) TRIES.push([a, a, 0, ag
 function leap(room, x, y, [a, b, turn, again, through]) {
   const h = new Hero(room, x, y);
   for (let t = 0; t < 260; t++) {
-    const way = t < turn ? a : b;
+    const way = t < turn ? a : b, was = h.y;
     h.tick(through && t < 8 ? 0 : way, t === 0 || (again > 0 && t === again), t < 8 || (again > 0 && t >= again && t < again + 8), through && t === 0);
+    if (caught(room, h.x, was, h.y)) return null;
     if (t > 2 && h.grounded && !h.pull) { h.took = t; return h; }
   }
   return null;
 }
+
+/** Would she come down on a lift here? It is up as soon as she is near, so nobody falls past it into its shaft: it takes her down. */
+const caught = (r, x, from, to) => (r.shafts || []).some(([x0, x1, top]) => x >= x0 && x < x1 && from <= top + 0.001 && to > top + 0.001);
 
 /** Every place she can get to from these ones, and how. more(x, y): other ways on from a place, such as a lift: [[x, y], how, ticks] each. */
 function explore(r, begins, more = () => []) {
@@ -191,7 +195,9 @@ function explore(r, begins, more = () => []) {
       else if (r.cells[y - 1][nx] !== 1) {           // over the edge
         const h = new Hero(r, x + 0.5, f);
         for (let t = 0, off = false; t < 260; t++) {  // to wherever she first comes down, or pulls herself up
+          const was = h.y;
           h.tick(d, false, false, false);
+          if (caught(r, h.x, was, h.y)) break;
           if (!h.grounded) off = true;
           else if (off) { const q = place(h.x, h.y); if (stands(...q) && key(...q) !== key(...p)) link(p, q, [d], t); break; }
         }

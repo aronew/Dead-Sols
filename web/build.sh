@@ -34,7 +34,7 @@ from PIL import Image, ImageChops
 out, g, market = sys.argv[1], "game", sys.argv[2] == "market"
 CLASSES = ".godot/global_script_class_cache.cfg"
 text = ["project.godot", "district.tscn" if market else "main.tscn", CLASSES]
-# the places of the rooms: the market has none of them, and they have nothing of the market
+# the places of the rooms: the market has none of them, and they have nothing of the market but its lifts
 every = {os.path.basename(f).rsplit("_", 1)[0] for f in glob.glob(f"{g}/rooms/*.json")}
 PLACES = {"gate", *every, *(r + "_flip" for r in every)}
 # a room nobody comes into stays at home: neither run.gd nor the page's own list (web/NAME.json) knows it
@@ -45,9 +45,10 @@ if sys.argv[2] != "page":
 rooms = every - set(re.findall(r"[a-z]+", known))
 silent = {"coin.wav", "chest.wav"} | ({"rumble.wav"} if not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
 print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
-art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d.removesuffix("_flip") not in rooms]
+# "harbour_city" belongs to the area whose first room is called harbour, and stays at home with it
+art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in rooms]
 SKY = ["art/station/day.json", "art/station/palette.bin"] if market else []      # the colours of the day and of the far city, which every place shares
-for pat in ("src/*.gd", "src/arms/*.gd", "src/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("rooms/*.json",)), *(f"art/{d}/*.json" for d in art)):
+for pat in ("src/*.gd", "src/arms/*.gd", "src/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json")), *(f"art/{d}/*.json" for d in art)):
     text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}")) if not (pat == "rooms/*.json" and os.path.basename(f).rsplit("_", 1)[0] in rooms)]
 files = {t: open(f"{g}/{t}").read() for t in text + [f for f in SKY if f.endswith(".json")]}
 if market:

@@ -68,6 +68,7 @@ She carries one sword and one gun. The one she isn't using hangs on her back. Al
 | How an enemy fights | Its own small file in `game/src`, for example `riot.gd` |
 | How a room looks | Open its file in `art/source`, for example `market.blend`, add or change models, then `bash art/place.sh market` |
 | The colours of an hour, in all rooms | `game/art/station/palette.json`, then `python3 art/hours.py station` |
+| The light of another area | `art/areas/NAME.json`, then `python3 art/area.py NAME`. See [docs/look.md](docs/look.md#another-area) |
 | A drawing, by hand | `python3 art/krita/krita_step.py open hero idle`, paint in Krita, save, then the same with `send` |
 | A pose or a whole move | See [docs/path.md](docs/path.md#a-new-move) |
 | A sound | `python3 tools/make_sounds.py hit1` |

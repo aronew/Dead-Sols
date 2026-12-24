@@ -52,3 +52,18 @@ The result is one small picture with a column for every stop of the day. The gam
 - **Two neighbours should not be opposites.** Pink that turns into green passes through grey. Put a stop in between.
 - **Windows light up one by one.** The rows under `evening` say when.
 - **The sun and the moon** stay where open sky is seen most, some four cells above the middle of the picture.
+
+## Another area
+
+An area is a district with a light of its own: other colours, another sky, another city far away. It says how it differs from the station, in `art/areas/NAME.json`, and `python3 art/area.py NAME` paints the rest. The head of `art/area.py` explains every word of that file.
+
+- **Hours of its own.** The first one is the picture the area was made from. Each starts from an hour of the station and is moved from there: the tint of the light and of the shade, how pale the distance looks, how dark the ink is. Any row can be painted by hand on top.
+- **Colours of its own.** Signs, holograms, a pale plaster. Their names begin with the name of the area.
+- **Its own time.** An area can stay at the hour and in the weather it looks best in. The light still glides, slowly, between two hours that lie close together.
+- **Its own far city.** `NAME_city`, `NAME_clouds` and `NAME_gate` take the place of the station's as soon as they exist.
+
+A room says where it belongs with `"area": "NAME"`. Rooms that were painted in the station's colours can stand in any area, and wear its light there. To see that without changing a room:
+
+```bash
+godot --path game -- --rooms=decks --area=NAME
+```

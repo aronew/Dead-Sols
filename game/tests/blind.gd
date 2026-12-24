@@ -65,6 +65,9 @@ func _physics_process(_delta: float) -> void:
 		var at := {"x": r.at.x + 1.0, "y": r.at.y + r.left, "dir": 1.0}
 		if FileAccess.file_exists(file):
 			at = JSON.parse_string(FileAccess.get_file_as_string(file))
+			var rows: Array = at.get("lifts", [])
+			for i in mini(rows.size(), game.lifts.size()):      # they stand where she left them
+				game.lifts[i].put(rows[i])
 		h.pos = Vector2(at.x, at.y)
 		h.last = h.pos
 		h.vel = Vector2.ZERO
@@ -78,7 +81,7 @@ func _physics_process(_delta: float) -> void:
 		game.cam = game._cam_goal()
 		game.cam_last = game.cam
 	if t > total:
-		still = still + 1 if h.grounded and h.vel.length() < 0.01 else 0
+		still = still + 1 if h.grounded and h.vel.length() < 0.01 and game.lifts.all(func(l: Lift) -> bool: return l.y == l.goal) else 0
 		if over < 0 and (still > 40 or t > total + 200):
 			over = t + 3
 
@@ -98,6 +101,6 @@ func _process(_delta: float) -> void:
 		return
 	var h: Hero = game.hero
 	var i_room: int = game.level.room_at(h.pos.x)
-	FileAccess.open(file, FileAccess.WRITE).store_string(JSON.stringify({"x": h.pos.x, "y": h.pos.y, "dir": h.dir, "room": i_room, "at": h.pos.x - game.level.rooms[i_room].at.x}))
+	FileAccess.open(file, FileAccess.WRITE).store_string(JSON.stringify({"x": h.pos.x, "y": h.pos.y, "dir": h.dir, "room": i_room, "at": h.pos.x - game.level.rooms[i_room].at.x, "lifts": game.lifts.map(func(l: Lift) -> float: return l.y)}))
 	print("PLACE %s" % ("the next one" if i_room > from else ("the one before" if i_room < from else "this one")))
 	get_tree().quit()

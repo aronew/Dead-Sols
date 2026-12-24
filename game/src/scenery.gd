@@ -95,7 +95,7 @@ func prepare(what: String, called := "") -> void:
 	add_child(p)
 	p.open(what)
 	p.mirrors(film, deep.get_texture())
-	if p.walls and not what in ["city", "clouds"]:
+	if p.walls and not Place.is_far(what):
 		p.walls.set_shader_parameter("soiled", 1.0)
 	p.visible = false
 	stock[called] = p
@@ -175,6 +175,7 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 		var p: Place = stock[r.data.place]
 		p.position = Vector3(r.at.x, ZERO - r.at.y - r.ground, 0)
 		p.only(strip)
+		p.room_lifts = r.lifts
 		here.append(p)
 		for q: Array in p.roofs:
 			roofs.append([q[0] + p.position.x, q[1] + p.position.x, q[2] + p.position.y, q[3], q[4], strip])
@@ -218,10 +219,11 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 		_roofs(roofs, view)
 
 
-## Opens everything that no room has to ask for.
+## Opens everything that no room has to ask for. An area may have its own: harbour_city, harbour_clouds, harbour_gate.
 func prepare_common() -> void:
 	for n: Array in [["gate", "gate 0"], ["gate", "gate 1"], ["city", "city 0"], ["city", "city 1"], ["clouds", "clouds"]]:
-		prepare(n[0], n[1])
+		var own := "%s_%s" % [Place.area, n[0]]
+		prepare(own if FileAccess.file_exists("res://art/%s/place.bin" % own) else n[0] as String, n[1])
 
 
 ## The walls between the rooms: those that can be in the picture.
