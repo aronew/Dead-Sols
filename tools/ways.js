@@ -26,12 +26,12 @@ function slanted(grid) {
 function read(name) {
   const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/rooms', name.replace('~', '') + '_01.json')));
   const other = { '>': '<', '<': '>', ')': '(', '(': ')' };
-  if (name.endsWith('~')) { d.grid = d.grid.map(r => [...r].reverse().map(c => other[c] || c).join('')); [d.left, d.right] = [d.right, d.left]; }
+  if (name.endsWith('~')) { d.grid = d.grid.map(r => [...r].reverse().map(c => other[c] || c).join('')); [d.left, d.right] = [d.right, d.left]; d.lifts = (d.lifts || []).map(([a, b, ...c]) => [d.grid[0].length - b, d.grid[0].length - a, ...c]); }
   const { w, h, cells, slants, soft } = slanted(d.grid);
   const wall = (foot, xs) => xs.forEach(x => { for (let y = 0; y < h; y++) cells[y][x] = y >= foot - DOOR && y < foot ? 0 : 1; });
   if (d.left >= 0 && !d.spawn) wall(d.left, [0, 1]);
   if (d.right >= 0) wall(d.right, [w - 1, w - 2]);
-  return { name, w, h, left: d.left, right: d.right, start: d.spawn, tall: !!d.folded, cells, slants, soft };
+  return { name, w, h, left: d.left, right: d.right, start: d.spawn, tall: !!d.folded, lifts: d.lifts || [], cells, slants, soft };
 }
 
 const high = (s, x) => s[1] + (s[3] - s[1]) * (x - s[0]) / (s[2] - s[0]);
@@ -209,17 +209,42 @@ function explore(r, begins, more = () => []) {
   return { seen, into, key, foot, stands };
 }
 
+/** What the lifts of a room add for explore: from one of its floors to every other row, and off it to the side. A lift is [from x, to x, row of its upper floor, row of its lower one]. */
+const RIDE = far => Math.round(30 + 5 * far + 24);        // ticks it needs: it waits, goes, and slows down
+function riding(r) {
+  return (x, y) => {
+    const out = [];
+    for (const [x0, x1, top, foot] of r.lifts || []) {
+      if ((y !== top && y !== foot) || x < x0 - 1 || x > x1) continue;
+      for (let to = top; to <= foot; to++) if (to !== y) for (const nx of [x0 - 1, x1]) out.push([[nx, to], ['lift', x0, x1, to, nx < x0 ? -1 : 1], RIDE(Math.abs(to - y))]);
+    }
+    return out;
+  };
+}
+
+/** What is wrong with the lifts of a room: their shafts have to be free, with solid ground at the foot and a solid floor to step off at the top. */
+function badly(r) {
+  const out = [];
+  for (const [x0, x1, top, foot] of r.lifts || []) {
+    for (let y = top - 3; y < foot; y++) for (let x = x0; x < x1; x++) if (y >= 0 && r.cells[y][x]) { out.push(`the shaft of the lift at ${x0} is not free at ${x},${y}`); y = foot; break; }
+    for (let x = x0; x < x1; x++) if (r.cells[foot]?.[x] !== 1) { out.push(`under the lift at ${x0} the ground in row ${foot} has to be solid`); break; }
+    for (const y of [top, foot]) if (![x0 - 1, x1].some(x => r.cells[y]?.[x] === 1 && r.cells[y - 1][x] !== 1)) out.push(`beside the lift at ${x0} there is no solid floor to step off in row ${y}`);
+  }
+  return out;
+}
+
 function check(name) {
-  const r = read(name), begin = r.start ? [r.start[0], r.start[1]] : [2, r.left];
-  const { seen, into, key, stands } = explore(r, [begin]);
+  const r = read(name), begin = r.start ? [r.start[0], r.start[1]] : [2, r.left], bad = badly(r);
+  for (const b of bad) console.log(`${name.padEnd(9)} ${b}`);
+  const { seen, into, key, stands } = explore(r, [begin], riding(r));
   const back = (goal) => {                          // from the goal backwards: how to get closer to it from everywhere
     const plan = new Map([[key(...goal), null]]); let ring = [goal];
     const cost = new Map([[key(...goal), 0]]);
-    while (ring.length) {                           // cheap first: a step costs 1, a jump 6
+    while (ring.length) {                           // cheap first: a step costs 1, a jump 6, a lift 14
       ring.sort((a, b) => cost.get(key(...a)) - cost.get(key(...b)));
       const q = ring.shift(), c = cost.get(key(...q));
       for (const [from, how] of into.get(key(...q)) || []) {
-        const k = key(...from), n = c + (how.length === 1 ? 1 : 6);
+        const k = key(...from), n = c + (how.length === 1 ? 1 : how[0] === 'lift' ? 14 : 6);
         if (!cost.has(k) || n < cost.get(k)) { cost.set(k, n); plan.set(k, how); ring.push(from); }
       }
     }
@@ -242,10 +267,10 @@ function check(name) {
     fs.mkdirSync(path.join(ROOT, 'game/tests/ways'), { recursive: true });
     fs.writeFileSync(path.join(ROOT, 'game/tests/ways', name.replace('~', '_flip') + '.json'), JSON.stringify(out).replace(/\],/g, '],\n') + '\n');
   }
-  return ok && !stuck.length;
+  return ok && !stuck.length && !bad.length;
 }
 
-module.exports = { Hero, TRIES, explore, high, slanted, HALF, TALL, WALL, DOOR, STEP };
+module.exports = { Hero, TRIES, explore, riding, high, slanted, HALF, TALL, WALL, DOOR, STEP };
 if (require.main === module) {
   const rooms = process.argv.slice(2).length ? process.argv.slice(2) :
     fs.readdirSync(path.join(ROOT, 'game/rooms')).map(f => f.replace('_01.json', '')).flatMap(n => n === 'station' ? [n] : [n, n + '~']);

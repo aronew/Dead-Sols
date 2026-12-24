@@ -7,7 +7,7 @@
 #   SPLIT=record web/build.sh   records web/engine.profile again first. Only needed after changing Godot version.
 #   GAME=market web/build.sh    builds the market in plain blocks instead (game/district.tscn). Result: game/export/market
 #   GAME=decks web/build.sh     builds a page to try a new place on: the same game, with the rooms in web/decks.json first. Result: game/export/decks
-# What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg.
+# What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg, and more pictures for it in web/NAME/.
 # The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
 # and packs them in memory. Its pictures travel as lossless WebP: exactly the same pixels, less than half the size (needs Pillow).
 set -euo pipefail
@@ -23,6 +23,7 @@ cp "$raw/index.audio.position.worklet.js" "$out/engine.audio.position.worklet.js
 cp "$raw/index.wasm" "$out/engine.wasm"
 cp game/fonts/*.woff "$out/"
 cp "web/$([ "$what" = page ] && echo cover || echo "$what").jpg" "$out/cover.jpg"
+[ ! -d "web/$what" ] || cp "web/$what"/*.jpg "$out/"
 # the engine and the fonts ask for their licences to travel with them
 { echo "Dead Sols runs on Godot Engine and uses the font Saira Condensed. Their licences:"
   for l in web/GODOT-LICENSE.txt game/fonts/SairaCondensed-LICENSE.txt; do printf '\n\n----------\n\n'; cat "$l"; done; } > "$out/licences.txt"
@@ -34,13 +35,15 @@ out, g, market = sys.argv[1], "game", sys.argv[2] == "market"
 CLASSES = ".godot/global_script_class_cache.cfg"
 text = ["project.godot", "district.tscn" if market else "main.tscn", CLASSES]
 # the places of the rooms: the market has none of them, and they have nothing of the market
-PLACES = "gate station yard yard_flip roofs roofs_flip bridge bridge_flip market market_flip steps steps_flip canal canal_flip decks decks_flip".split()
+every = {os.path.basename(f).rsplit("_", 1)[0] for f in glob.glob(f"{g}/rooms/*.json")}
+PLACES = {"gate", *every, *(r + "_flip" for r in every)}
 # a room nobody comes into stays at home: neither run.gd nor the page's own list (web/NAME.json) knows it
 run = open(f"{g}/src/run.gd").read()
 known = re.search(r"const ROOMS := \[(.*?)\]", run)[1] + re.search(r'const FIRST := "([a-z]+)_', run)[1]
 if sys.argv[2] != "page":
     known += "".join(re.findall(r"--rooms=[\w~,.]+", open(f"web/{sys.argv[2]}.json").read()))
-rooms = {os.path.basename(f).rsplit("_", 1)[0] for f in glob.glob(f"{g}/rooms/*.json")} - set(re.findall(r"[a-z]+", known))
+rooms = every - set(re.findall(r"[a-z]+", known))
+silent = {"coin.wav", "chest.wav"} | ({"rumble.wav"} if not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
 print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
 art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d.removesuffix("_flip") not in rooms]
 SKY = ["art/station/day.json", "art/station/palette.bin"] if market else []      # the colours of the day and of the far city, which every place shares
@@ -56,7 +59,7 @@ for f in sorted([f for d in art for f in glob.glob(f"{g}/art/{d}/*.bin")] + [f"{
 json.dump(files, open(f"{out}/game.json", "w"), indent=0)
 for pat in ("icon.png", "sound/*.wav", "sound/*.ogg", "fonts/*.woff"):
     for f in sorted(glob.glob(f"{g}/{pat}")):
-        if not market and os.path.basename(f) in ("coin.wav", "chest.wav", "rumble.wav"):
+        if not market and os.path.basename(f) in silent:
             continue
         dst = f"{out}/game/{os.path.relpath(f, g)}"
         os.makedirs(os.path.dirname(dst), exist_ok=True)

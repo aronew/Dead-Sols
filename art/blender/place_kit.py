@@ -461,7 +461,7 @@ class Place:
         """How wide the room is. With it, art/place.sh also makes the same place the other way round: <name>_flip."""
         self.says["wide"] = cells
 
-    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None):
+    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None):
         """fog: 0 to 1, how far it sinks into the sky colour. line: weight of its outlines. sun=0: indoors, lit from above.
         cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it.
         floor=2: you can jump up through it, so all of it is drawn behind the hero.
@@ -469,12 +469,16 @@ class Place:
         reads=1: one sign with writing. It stays readable when the place is turned the other way round.
         when=1: not there when it is turned round. when=2: only there then.
         turn=(x, depth, height, speed): it goes round that point like a wheel seen from the front, speed in degrees a second.
-        ride=(to the right, up, seconds): it goes that far and back again, and waits a while at both ends."""
+        ride=(to the right, up, seconds): it goes that far and back again, and waits a while at both ends.
+        lift=0: it belongs to the first lift in the room's file (1 to the second) and goes up and down with it. Build it where the lift
+        stands at its lower floor."""
         how = dict(fog=fog, line=line, sun=sun, cast=cast, floor=floor, draw=draw, reads=reads, when=when)
         if turn:
             how.update(turn=[float(q) for q in turn], cast=0, sun=0)
         if ride:
             how.update(turn=[0.0] * 4 + [float(q) for q in ride], cast=0, sun=0)
+        if lift is not None:
+            how.update(turn=[0.0] * 6 + [-1.0 - lift], cast=0, sun=0)
         return Part(self, name, **how)
 
     def floor(self, x0, x1, top=0):
@@ -600,7 +604,7 @@ Custom properties of an object (Object Properties, Custom Properties). All are o
   reads  1: a sign with writing, which stays readable when the place is turned the other way round
   when   1: not there when the place is turned round. 2: only there then
   turn   four numbers, x, depth, height, speed: it goes round that point like a wheel, speed in degrees a second
-         three more, to the right, up, seconds: it rides that far and back again, over and over
+         three more, to the right, up, seconds: it rides that far and back again, over and over; -1, -2 for the seconds: it is lift 0, 1 of the room
 
 What the hero can stand on is not decided here but in the grid of game/rooms/{name}_01.json.
 
