@@ -4,6 +4,7 @@ extends "res://tests/feel.gd"
 
 const SIX := ["katana", "giant", "twin", "long", "whip", "motor"]
 const THREE := ["laser", "smg", "double"]
+const LOADS := 10000                                                 ## the longest wait, in ms, until another thread has read the drawings of a weapon
 
 
 func _ready() -> void:
@@ -301,19 +302,11 @@ func _ready() -> void:
 	var had_nodes := _nodes()
 	h.take_up("giant")
 	h.take_up("laser")
-	for i in 400:
-		step()
-		await get_tree().process_frame                           # another thread reads the drawings
-		if h.coming[0] == null and h.coming[1] == null:
-			break
+	await _loaded()
 	truth("a sword and a gun asked for at once: she has both", h.sword.name == "giant" and h.gun.name == "laser" and h.arm == h.gun)
 	for n: String in SIX + THREE + SIX + THREE:
 		h.take_up(n)
-		for i in 400:
-			if h.coming[0] == null and h.coming[1] == null:
-				break
-			step()
-			await get_tree().process_frame
+		await _loaded()
 		pad.x = 1.0 if h.pos.x < 20.0 else -1.0
 		for i in 60:
 			pad.jump = i == 10
@@ -368,11 +361,7 @@ func _gamepad() -> void:
 	press.button_index = JOY_BUTTON_RIGHT_STICK
 	press.pressed = true
 	await _sent(press, "x")
-	for i in 400:
-		step()
-		await get_tree().process_frame
-		if h.coming[0] == null and h.coming[1] == null:
-			break
+	await _loaded()
 	truth("left trigger: the next sword, %s" % h.sword.name, h.sword.name == "giant")
 	truth("right stick pressed: the next gun, %s" % h.gun.name, h.gun.name == "smg")
 	truth("and the hints name its buttons", Pad.holding == "pad")
@@ -459,3 +448,11 @@ func _round(n: String) -> Dictionary:
 	got.did = 10000.0 - d.hp
 	print("        ", n, " ", got)
 	return got
+
+
+## Waits until she has the weapons she asked for: another thread reads their drawings.
+func _loaded() -> void:
+	var last := Time.get_ticks_msec() + LOADS
+	while (h.coming[0] or h.coming[1]) and Time.get_ticks_msec() < last:
+		step()
+		await get_tree().process_frame

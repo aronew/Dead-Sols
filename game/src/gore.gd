@@ -566,9 +566,13 @@ func stir(area: Rect2, dir: float, power := 1.0) -> void:
 
 
 # ------------------------------------------------------------------ drawing
-## Something that is not exactly where the hero runs, seen from where the camera is.
+## Something that is not exactly where the hero runs, seen from where the camera is. In a tall level, what lies on a floor overhead is
+## drawn at the edge of that floor, or it would hang under it.
 func seen(p: Vector2, deep: float) -> Vector2:
-	return eye + (p - eye) * FAR / (FAR - deep)
+	var at := eye + (p - eye) * FAR / (FAR - deep)
+	if level.tall and p.y < eye.y:
+		at.y = minf(at.y, level.drawn_at(p.y, eye.y))
+	return at
 
 
 ## alpha: how far the bodies are between two ticks. part: the same for what never stands still.
@@ -646,7 +650,7 @@ func shadows(on: CanvasItem) -> void:
 			continue
 		var f := level.floor_below(at.x, at.y - 0.02)
 		var k := clampf(1.0 - (f - at.y - p.low.y) / 3.5, 0.0, 1.0)
-		if k <= 0.05:
+		if k <= 0.05 or level.drawn_at(f, eye.y) < f - 0.02:
 			continue
 		var spot := seen(Vector2(at.x, f), lerpf(p.last_deep, p.deep, _alpha)) * C
 		on.draw_set_transform(spot + Vector2(0, 1), 0.0, Vector2(1.0, 0.15))

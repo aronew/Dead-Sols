@@ -221,7 +221,8 @@ func _draw() -> void:
 	for b in birds:
 		if not shown.has_point(b.pos):
 			continue
-		var at := b.last.lerp(b.pos, between) * C
+		var at := b.last.lerp(b.pos, between)
+		at = Vector2(at.x, level.drawn_at(at.y, shown.get_center().y)) * C
 		if b.mood == "fly":
 			_draw_flying(b, at)
 		else:

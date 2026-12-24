@@ -5,35 +5,49 @@
 #                           holds the engine code this game never called while web/profile.js was recording it.
 #                           Needs wasm-split (from Binaryen) on the PATH.
 #   SPLIT=record web/build.sh   records web/engine.profile again first. Only needed after changing Godot version.
+#   GAME=market web/build.sh    builds the market in plain blocks instead (game/district.tscn). Result: game/export/market
 # The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
 # and packs them in memory. Its pictures travel as lossless WebP: exactly the same pixels, less than half the size (needs Pillow).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-out=game/export/page; raw=game/export/web
-rm -rf game/export/page; mkdir -p "$out" "$raw"; touch game/export/.gdignore
+what=${GAME:-page}; raw=game/export/web
+case "$what" in page|market) out=game/export/$what;; *) echo "GAME is market, or nothing"; exit 1;; esac
+rm -rf "$out"; mkdir -p "$out" "$raw"; touch game/export/.gdignore
 godot --headless --path game --export-release "Web" export/web/index.html > "$raw/export.log" 2>&1 || { tail -20 "$raw/export.log"; exit 1; }
 cp "$raw/index.js" "$out/engine.js"
 cp "$raw/index.audio.worklet.js" "$out/engine.audio.worklet.js"
 cp "$raw/index.audio.position.worklet.js" "$out/engine.audio.position.worklet.js"
 cp "$raw/index.wasm" "$out/engine.wasm"
-cp game/fonts/*.woff web/cover.jpg "$out/"
+cp game/fonts/*.woff "$out/"
+if [ "$what" = market ]; then cp web/market.jpg "$out/cover.jpg"; else cp web/cover.jpg "$out/"; fi
 # the engine and the fonts ask for their licences to travel with them
 { echo "Dead Sols runs on Godot Engine and uses the font Saira Condensed. Their licences:"
   for l in web/GODOT-LICENSE.txt game/fonts/SairaCondensed-LICENSE.txt; do printf '\n\n----------\n\n'; cat "$l"; done; } > "$out/licences.txt"
-python3 - "$out" <<'P'
+python3 - "$out" "$what" <<'P'
 import base64, glob, json, os, re, shutil, sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageChops
-out, g = sys.argv[1], "game"
-text = ["project.godot", "main.tscn", ".godot/global_script_class_cache.cfg"]
-for pat in ("src/*.gd", "src/arms/*.gd", "src/*.gdshader", "src/*.gdshaderinc", "rooms/*.json", "art/*/*.json"):
+out, g, market = sys.argv[1], "game", sys.argv[2] == "market"
+CLASSES = ".godot/global_script_class_cache.cfg"
+text = ["project.godot", "district.tscn" if market else "main.tscn", CLASSES]
+# the places of the rooms: the market has none of them, and they have nothing of the market
+PLACES = "gate station yard yard_flip roofs roofs_flip bridge bridge_flip market market_flip steps steps_flip canal canal_flip".split()
+art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"])]
+SKY = ["art/station/day.json", "art/station/palette.bin"] if market else []      # the colours of the day and of the far city, which every place shares
+for pat in ("src/*.gd", "src/arms/*.gd", "src/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("rooms/*.json",)), *(f"art/{d}/*.json" for d in art)):
     text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}"))]
-files = {t: open(f"{g}/{t}").read() for t in text}
-for f in sorted(glob.glob(f"{g}/art/*/*.bin")):          # many hosts refuse .bin files, so these travel as text
+files = {t: open(f"{g}/{t}").read() for t in text + [f for f in SKY if f.endswith(".json")]}
+if market:
+    files["project.godot"] = files["project.godot"].replace("res://main.tscn", "res://district.tscn")
+    assert "res://district.tscn" in files["project.godot"]
+files[CLASSES] = re.sub(r"\{[^{}]*\}(, )?", lambda m: m[0] if re.search(r'"path": "res://([^"]*)"', m[0])[1] in files else "", files[CLASSES]).replace(", ]", "]")
+for f in sorted([f for d in art for f in glob.glob(f"{g}/art/{d}/*.bin")] + [f"{g}/{f}" for f in SKY if f.endswith(".bin")]):          # many hosts refuse .bin files, so these travel as text
     files[os.path.relpath(f, g)] = [base64.b64encode(open(f, "rb").read()).decode()]
 json.dump(files, open(f"{out}/game.json", "w"), indent=0)
 for pat in ("icon.png", "sound/*.wav", "sound/*.ogg", "fonts/*.woff"):
     for f in sorted(glob.glob(f"{g}/{pat}")):
+        if not market and os.path.basename(f) in ("coin.wav", "chest.wav", "rumble.wav"):
+            continue
         dst = f"{out}/game/{os.path.relpath(f, g)}"
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copyfile(f, dst)
@@ -59,15 +73,19 @@ def squeeze(f):
 
 
 with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 1)) as ex:
-    list(ex.map(squeeze, sorted(glob.glob(f"{g}/art/*/*.png"))))
+    list(ex.map(squeeze, sorted(f for d in art for f in glob.glob(f"{g}/art/{d}/*.png"))))
 P
 # writes the file list with sizes into the page, for the loading bar
-index() { python3 - "$out" <<'P'
+index() { python3 - "$out" "$what" <<'P'
 import glob, json, os, re, sys
 out = sys.argv[1]
 sizes = {os.path.relpath(f, out): os.path.getsize(f) for f in sorted(glob.glob(f"{out}/**/*", recursive=True)) if os.path.isfile(f)}
 need = {k: v for k, v in sizes.items() if k.startswith("game") or k.endswith(".wasm")}
 page = open("web/index.html").read()
+if sys.argv[2] == "market":                               # the same page with other words
+    for old, new in json.load(open("web/market.json")):
+        assert page.count(old) == 1, old
+        page = page.replace(old, new)
 page = re.sub(r"/\*FILES\*/.*?/\*END\*/", lambda m: json.dumps(need, indent=1).replace("\n", ""), page, flags=re.S)
 open(f"{out}/index.html", "w").write(page)
 sizes["index.html"] = len(page)

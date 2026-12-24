@@ -7,11 +7,13 @@ extends RefCounted
 const WALL := 2                     ## half as wide as such a wall, in cells
 const DOOR := 4                     ## how high the way through it is
 const BLEND := 9.0                  ## so far from a joint the limits of the camera pass from one room to the other
+const EDGE := Scenery.FAR / (Scenery.FAR - 1.62)      ## how much further from the middle of the picture the front edge of a floor lies than its middle
 
 var rooms: Array[Room] = []
 var owner := PackedInt32Array()     ## which room each column belongs to
 var slants := {}                    ## column -> the slanted floors over it: from x, y to x, y, boards or not
 var w := 0
+var tall := false                   ## several floors lie over each other (district/tall_level.gd): a slope only matters to those near it
 
 
 func clear() -> void:
@@ -38,6 +40,12 @@ func add(r: Room) -> void:
 			slants.get_or_add(cx + r.at.x, []).append([float(s[0] + r.at.x), float(s[1] + r.at.y), float(s[2] + r.at.x), float(s[3] + r.at.y), s[4]])
 
 
+## In a tall level one looks up at the floors over the middle of the picture: their front edge hides whatever is behind it. So all who are
+## up there are drawn at that edge. y: their row, eye: the row in the middle of the picture.
+func drawn_at(y: float, eye: float) -> float:
+	return minf(y, eye + (y - eye) * EDGE) if tall else y
+
+
 func room_at(x: float) -> int:
 	return owner[clampi(int(floorf(x)), 0, w - 1)]
 
@@ -50,15 +58,26 @@ func one_way(cx: int, cy: int) -> bool:
 	return cx >= 0 and cx < w and rooms[owner[cx]].cell(cx, cy) == 2
 
 
-## Does this cell stop somebody who comes this way, 1 to the right and -1 to the left? Under a slanted floor it does not.
-func blocks(cx: int, cy: int, way: int) -> bool:
+## Does this cell stop somebody who comes this way, 1 to the right and -1 to the left? Under a slanted floor it does not, but in a tall
+## level only for who is up there on that floor, with the feet at p: nobody slips into the end of a floor from below, or while dropping
+## through the stairs that lead to it. low: how far under that floor the stairs may still be there; the wider somebody is, the more.
+func blocks(cx: int, cy: int, way: int, p := Vector2(0, -INF), drop := -INF, low := 0.3) -> bool:
 	if not solid(cx, cy):
 		return false
-	if cx < 0 or cx >= w:
+	if cx < 0 or cx >= w or (tall and p.y > cy + 0.02 and not _carries(p, cy, drop, low)):
 		return true
 	var r := rooms[owner[cx]]
 	cy -= r.at.y
 	return cy < 0 or cy >= r.h or (r.soft[cy * r.w + cx - r.at.x] & (1 if way > 0 else 2)) == 0
+
+
+## Is there a slanted floor under these feet that goes over into the floor of row cy?
+func _carries(p: Vector2, cy: int, drop: float, low: float) -> bool:
+	for s: Array in slants.get(int(floorf(p.x)), []):
+		var y := _high(s, p.x)
+		if y < cy + low and p.y < y + 0.05 and (not s[4] or y > drop):
+			return true
+	return false
 
 
 ## First floor at or below y, solid or boards.
@@ -72,6 +91,17 @@ func floor_below(x: float, y: float) -> float:
 
 
 # ------------------------------------------------------------------ stairs and slopes: straight lines, whatever steps are drawn on them
+## Is there a slanted floor in this column?
+func sloped(p: Vector2) -> bool:
+	var cx := int(floorf(p.x))
+	if not tall:
+		return slants.has(cx)
+	for s: Array in slants.get(cx, []):
+		if p.y > minf(s[1], s[3]) - 1.2 and p.y < maxf(s[1], s[3]) + 1.2:
+			return true
+	return false
+
+
 static func _high(s: Array, x: float) -> float:
 	return s[1] + (s[3] - s[1]) * (x - s[0]) / (s[2] - s[0])
 
@@ -87,20 +117,24 @@ func slant(x: float, from: float, to: float, drop := -INF) -> float:
 
 
 ## Where the floor goes on at x for somebody who stands at p, up or down by no more than reach. INF: nowhere.
-func path(p: Vector2, x: float, reach: float) -> float:
+## Where two floors part it is the upper one. With low set it is the lower one, and stairs of boards that lead up from a level floor stay unused.
+func path(p: Vector2, x: float, reach: float, low := false) -> float:
+	var cx := int(floorf(x))
+	var cy := roundi(p.y)
+	var flat := absf(cy - p.y) <= reach and (solid(cx, cy) or one_way(cx, cy))
 	var best := INF
-	for s: Array in slants.get(int(floorf(x)), []):
+	for s: Array in slants.get(cx, []):
 		var y := _high(s, x)
-		if absf(y - p.y) > reach or y > best:
+		if absf(y - p.y) > reach or (best < INF and (y < best if low else y > best)):
 			continue
 		if s[4] and p.x > s[0] and p.x < s[2] and _high(s, p.x) < p.y - 0.02:      # stairs that lead up overhead
+			continue
+		if low and flat and s[4] and y < p.y:
 			continue
 		best = y
 	if best < INF:
 		return best
-	var cx := int(floorf(x))
-	var cy := roundi(p.y)
-	return float(cy) if absf(cy - p.y) <= reach and (solid(cx, cy) or one_way(cx, cy)) else INF
+	return float(cy) if flat else INF
 
 
 ## Is there a floor to walk on at x, for somebody who stands at p?

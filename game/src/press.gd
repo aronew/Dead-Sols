@@ -111,7 +111,7 @@ func legs() -> void:
 	if sprite.clip.name == "walk" and sprite.index != was and sprite.index in [2, 10]:
 		game.shudder(pos, 0.035)
 		game.fx.kick_up(pos + Vector2(dir * 0.5, 0), 0.0, 0.5)
-		Sfx.play("stomp", -13.0)
+		Sfx.play("stomp", -13.0 - game.muffled(pos))
 
 
 func flinch() -> void:

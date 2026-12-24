@@ -166,7 +166,7 @@ def chain(d, rate, bite=0.0):
     return x
 
 
-LOOPS = ["drag", "ratchet", "motor", "motor_rev", "motor_cut", "charge"]                                       # these are cut to loop: no fade at their end
+LOOPS = ["rumble", "drag", "ratchet", "motor", "motor_rev", "motor_cut", "charge"]                                       # these are cut to loop: no fade at their end
 
 def hum(d):
     """Current in a coil: a deep tone, a whine far above it, and the two beating against each other."""
@@ -179,6 +179,11 @@ def hum(d):
 
 
 SOUNDS = dict(
+    # the market: gold that lands in her hand, a chest that bursts open, and what runs on rails
+    coin=lambda: room(pad(bell(0.34, 2090, CHIME, 0.055) * 0.55, bell(0.30, 3130, CHIME, 0.040) * 0.40, band(noise(0.012), 2500, 8000) * env(int(.012 * SR), .0002, .002) * 0.6), 0.5, 0.12),
+    chest=lambda: room(pad(low(noise(0.10), 420) * env(int(.10 * SR), .0005, .020) * 2.6, band(noise(0.06), 600, 4200) * env(int(.06 * SR), .0004, .010) * 1.6, bell(0.30, 520, STEEL, 0.040) * 0.5,
+                           *[at(bell(0.8, f, CHIME, 0.16) * v, t) for f, v, t in ((1046, .34, .05), (1318, .30, .11), (1568, .28, .17), (2093, .30, .23))]), 1.0, 0.2),
+    rumble=lambda: loop(pad(low(noise(1.6), 160) * 2.4, hum(1.6) * 0.18, *[at(low(noise(0.07), 420) * env(int(.07 * SR), .001, .014) * 2.2, t) for t in (0.10, 0.22, 0.90, 1.02)])),
     # the laser cannon: a lamp that comes on, the coil filling up, and the beam
     lamp=lambda: room(pad(band(noise(0.02), 1500, 6500) * env(int(.02 * SR), .0002, .003) * 0.8, bell(0.34, 1175, CHIME, 0.075) * 0.5, bell(0.2, 2350, CHIME, 0.03) * 0.2), 0.5, 0.12),
     charge=lambda: loop(hum(1.5)),

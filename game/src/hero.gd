@@ -243,6 +243,7 @@ func tick() -> void:
 		if state == S.ATTACK:
 			_go(S.MOVE)
 		_take(k)
+	downward = level.tall and pad.y > 0.5                # down is held: she takes the stairs that lead down, and goes past those that lead up
 	st += 1
 	match state:
 		S.MOVE: _move()
@@ -474,7 +475,14 @@ func _try_mantle() -> bool:
 			found = true
 	if not found:
 		return false
-	var rise := pos.y - float(top)
+	var to_x := float(cx) + (half + 0.06 if wall > 0 else 1.0 - half - 0.06)
+	var foot := float(top)
+	if level.tall:                                  # where a slope begins right at the edge, its floor is higher than the last whole cell
+		for s: Array in level.slants.get(cx, []):
+			var y := Level._high(s, to_x)
+			if not s[4] and y < foot and y > float(top) - 1.0:
+				foot = y
+	var rise := pos.y - foot
 	var limit := 1.05 if grounded else 1.75
 	if rise > limit or rise < 0.02:
 		return false
@@ -482,7 +490,7 @@ func _try_mantle() -> bool:
 		if level.solid(cx, top - k) or level.solid(int(floorf(pos.x)), top - k):
 			return false
 	mantle_from = pos
-	mantle_to = Vector2(float(cx) + (half + 0.06 if wall > 0 else 1.0 - half - 0.06), float(top))
+	mantle_to = Vector2(to_x, foot)
 	vel = Vector2.ZERO
 	bump = Vector2.ZERO
 	_go(S.MANTLE)
@@ -732,14 +740,14 @@ func _far_side(goal: float) -> float:
 	while (goal - at.x) * dir > 0.0:
 		var next := Vector2(at.x + dir * 0.2, at.y)
 		if grounded:
-			next.y = minf(level.path(at, next.x, 0.26), 1e9)
+			next.y = minf(level.path(at, next.x, 0.26, downward), 1e9)
 			if next.y >= 1e9 or not level.goes_on(next, next.x + dir * half):
 				return at.x
 		else:
 			next.y = minf(next.y, _lifted(next))
 		var cx := int(floorf(next.x + dir * half))
 		for cy in range(int(floorf(next.y - tall + 0.02)), int(floorf(next.y - 0.02)) + 1):       # in the air the feet can be anywhere between two rows
-			if level.blocks(cx, cy, int(dir)):
+			if level.blocks(cx, cy, int(dir), next, drop_y):
 				return at.x
 		at = next
 	return goal

@@ -444,6 +444,7 @@ func _world_tick() -> void:
 	hero.last = hero.pos
 	for m in mobs:
 		m.last = m.pos
+	_things()
 	hero.tick()
 	if not calm:
 		hours.tick()
@@ -484,6 +485,11 @@ func _world_tick() -> void:
 	gore.stains.rinse(hours.rain / 45.0)                       # in the rain a pool is washed away within two minutes
 	if hero.grounded:
 		ground_y = hero.pos.y
+
+
+## Whatever moves by itself, before anybody takes a step. There is nothing like that in these rooms; tall levels have lifts (district/market.gd).
+func _things() -> void:
+	pass
 
 
 ## The hero comes into another room. Two more are always ready ahead.
@@ -678,7 +684,7 @@ func _draw_shadows() -> void:
 func _shadow(at: Vector2, p: Vector2, wide: float) -> void:
 	var f := level.floor_below(p.x, p.y - 0.05)
 	var k := clampf(1.0 - (f - p.y) / 6.0, 0.0, 1.0)
-	if k <= 0.0:
+	if k <= 0.0 or level.drawn_at(f, gore.eye.y) < f - 0.02:      # nobody sees a floor from below
 		return
 	shade.draw_set_transform(Vector2(at.x, f * C + 1.0), atan(level.steep(Vector2(p.x, f))), Vector2(1.0, 0.13))
 	shade.draw_circle(Vector2.ZERO, wide * (0.5 + 0.5 * k) * C, Color(0.055, 0.105, 0.095, 0.62 * k), true, -1.0, true)
@@ -836,6 +842,11 @@ func swat(area: Rect2, dir: float) -> void:
 ## The floor shakes, less the further away it happens.
 func shudder(at: Vector2, amount: float) -> void:
 	kick(Vector2(0, amount * clampf(1.2 - hero.pos.distance_to(at) / 12.0, 0.0, 1.0)))
+
+
+## How much softer a sound from there is, in decibels.
+func muffled(_at: Vector2) -> float:
+	return 0.0
 
 
 func gap_ahead(from: Vector2, dir: float) -> float:

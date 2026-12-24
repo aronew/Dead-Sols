@@ -21,6 +21,7 @@ var grounded := false
 var wall := 0                   ## side blocked this tick
 var ceiling := false
 var drop_y := NOWHERE           ## one-way platforms above this row are ignored (dropping through)
+var downward := false           ## where two floors part, on along the lower one
 var fall_from := 0.0
 var landed := 0.0               ## height fallen, set for the one tick of landing
 
@@ -38,20 +39,26 @@ func step_x(d: float) -> void:
 		var side := signi(int(signf(s)))
 		var edge := nx + half * side
 		var cx := int(floorf(edge))
-		var slanted := level.slants.has(int(floorf(nx))) or level.slants.has(int(floorf(pos.x)))
+		var slanted := level.sloped(Vector2(nx, pos.y)) or level.sloped(pos)
 		var ny := pos.y
 		if slanted and grounded:
-			ny = minf(level.path(pos, nx, absf(s) + 0.06), 1e9)
+			ny = minf(level.path(pos, nx, absf(s) + 0.06, downward), 1e9)
 			if ny >= 1e9:
 				ny = pos.y
+		elif slanted and level.tall:
+			ny = minf(ny, _lifted(Vector2(nx, ny)))
 		var hit := false
 		for cy in range(int(floorf(ny - tall + 0.02)), int(floorf(ny - 0.02)) + 1):
-			if level.blocks(cx, cy, side):
+			if level.blocks(cx, cy, side, Vector2(nx, ny), drop_y, maxf(0.3, half * 0.5 + 0.06)):
 				hit = true
 				break
 		if hit:
+			var close := (float(cx) - half - 0.0005) if side > 0 else (float(cx + 1) + half + 0.0005)
 			if not slanted:
-				pos.x = (float(cx) - half - 0.0005) if side > 0 else (float(cx + 1) + half + 0.0005)
+				pos.x = close
+			elif level.tall and (close - pos.x) * side > 0.0:       # on a slope too she stands right at the wall, or she could not pull herself up there
+				var foot := level.path(pos, close, absf(close - pos.x) + 0.06, downward) if grounded else INF
+				pos = Vector2(close, foot if foot < INF else pos.y)
 			wall = side
 			return
 		if ny < pos.y and _bumps(nx, ny - tall):
@@ -78,9 +85,20 @@ func _lifted(to: Vector2) -> float:
 		if to.y > now and (to.y < now + 1.0 if not s[4] else (pos.y <= Level._high(s, pos.x) + 0.02 and now > drop_y)):
 			y = minf(y, now)
 	var row := floorf(to.y)
-	if y == INF and to.y - row < 0.26 and level.solid(int(floorf(to.x)), int(row)) and not level.solid(int(floorf(to.x)), int(row) - 1):
+	var cx := int(floorf(to.x))
+	if y == INF and to.y - row < 0.26 and not level.solid(cx, int(row) - 1) and (level.solid(cx, int(row)) or _ends_at(cx, int(row))):
 		y = row                                                # where a slope ends at the top, its last bit goes over into the floor there
 	return y
+
+
+## In a tall level: do the stairs somebody is over end at the top in the boards of this cell?
+func _ends_at(cx: int, row: int) -> bool:
+	if not level.tall or not level.one_way(cx, row) or row <= drop_y:
+		return false
+	for s: Array in level.slants.get(int(floorf(pos.x)), []):
+		if minf(s[1], s[3]) == float(row) and pos.y <= Level._high(s, pos.x) + 0.02:
+			return true
+	return false
 
 
 func step_y(d: float) -> void:
@@ -112,6 +130,8 @@ func step_y(d: float) -> void:
 			bump.y = 0.0
 			if not was:
 				landed = maxf(0.001, pos.y - fall_from)
+				if drop_y < -NOWHERE:
+					drop_y = NOWHERE                       # down again: from now on the boards overhead carry too
 			fall_from = pos.y
 			return
 		pos.y = from + d
@@ -153,7 +173,7 @@ func along(x: float, y := pos.y) -> float:
 	var at := Vector2(pos.x, y)
 	while absf(x - at.x) > 0.001:
 		var next := at.x + clampf(x - at.x, -0.2, 0.2)
-		var h := level.path(at, next, 0.26) if grounded else _lifted(Vector2(next, at.y))
+		var h := level.path(at, next, 0.26, downward) if grounded else _lifted(Vector2(next, at.y))
 		at = Vector2(next, h if h < INF else at.y)
 	return at.y
 

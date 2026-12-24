@@ -1,0 +1,34 @@
+[
+ [
+  "<title>Dead Sols</title>",
+  "<title>Dead Sols: the plain market</title>"
+ ],
+ [
+  "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside and a canal that mirrors the city. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
+  "Dead Sols: the plain market, a playable test level in the browser for a 2D action roguevania. A market district in plain blocks with three heights: roofs in the rain, streets and houses, cellars and canals below. Six tall hand-built rooms, stairs, lifts, long drops, shortcuts that open from one side, treasure chests and six kinds of enemies. A train brings the swordswoman in, and another one waits at the far end. The level is laid out anew at every start, and a map at the end shows the way she took. Also known as a greybox or blockout level of a side-scrolling hack and slash platformer."
+ ],
+ [
+  "    <h1>Dead Sols</h1>\n",
+  "    <h1>Dead Sols</h1>\n    <p>The market, in plain blocks</p>\n"
+ ],
+ [
+  "    <p id=\"say\" role=\"status\"></p>\n",
+  "    <p id=\"say\" role=\"status\"></p>\n    <p>A train brings you in. Find the one that leaves: through the street, over the roofs or down below. The market is laid out anew every time.</p>\n"
+ ],
+ [
+  "      <li><kbd>S</kbd><kbd>J</kbd>slam, in the air</li>\n",
+  "      <li><kbd>S</kbd><kbd>J</kbd>slam, in the air</li>\n      <li><kbd>S</kbd>hold: take the stairs down</li>\n      <li><kbd>S</kbd><kbd>Space</kbd>drop through boards</li>\n"
+ ],
+ [
+  "@media (max-aspect-ratio: 3/4) { #top { background-position: 44% 100% } }",
+  "@media (max-aspect-ratio: 3/4) { #top { background-position: 62% 40% } }"
+ ],
+ [
+  "#top { min-height: 190px; background-position: 42% 84% }",
+  "#top { min-height: 190px; background-position: 50% 37% }"
+ ],
+ [
+  "Tap the two weapon cards for another sword or gun.</p>",
+  "Tap the two weapon cards for another sword or gun. Pull the stick down to take the stairs that lead down, and press Jump with it to drop through boards.</p>"
+ ]
+]

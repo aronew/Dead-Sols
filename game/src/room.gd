@@ -19,11 +19,18 @@ var left := -1                      ## the row of the floor in its door on the l
 var right := -1
 
 
-func _init(room_name: String) -> void:
+func _init(room_name := "") -> void:
+	if room_name == "":                 # whoever makes it fills it (district/tall_room.gd)
+		return
 	name = room_name
 	data = Art.read_json("res://rooms/%s.json" % name.trim_suffix("~")).duplicate(true)      # its own copy: it may be turned round
 	if name.ends_with("~"):
 		_turn_round()
+	_fill()
+
+
+## Reads its data.
+func _fill() -> void:
 	w = (data.grid[0] as String).length()
 	h = data.grid.size()
 	ground = int(data.get("ground", 17))

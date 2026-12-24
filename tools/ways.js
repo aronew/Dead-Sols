@@ -8,20 +8,26 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const T = { FRICTION: 0.547723, GRAVITY: 0.016678, DRAG: 0.948683, RUN: 0.0743, RAMP: 0.078, RAMP_START: 0.35, JUMP: 0.274, JUMP_HOLD: 0.018, HOLD: 6, AIR_JUMP: 0.34 };
-const HALF = 0.34, TALL = 1.85, WALL = 2, DOOR = 4;
+const HALF = 0.34, TALL = 1.85, WALL = 2, DOOR = 4, STEP = 6;       // STEP: ticks she needs for one cell at a run
 
-function read(name) {
-  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/rooms', name.replace('~', '') + '_01.json')));
-  const other = { '>': '<', '<': '>', ')': '(', '(': ')' };
-  if (name.endsWith('~')) { d.grid = d.grid.map(r => [...r].reverse().map(c => other[c] || c).join('')); [d.left, d.right] = [d.right, d.left]; }
-  const w = d.grid[0].length, h = d.grid.length, cells = d.grid.map(r => [...r].map(c => c === '#' ? 1 : c === '=' ? 2 : 0));
-  const slants = Array.from({ length: w }, () => []), soft = cells.map(r => r.map(() => 0));       // stairs and slopes, as in game/src/room.gd
-  d.grid.forEach((row, y) => { for (let a = 0, x = 1; x <= w; x++) if (x === w || row[x] !== row[a]) {
+/** The cells of a grid, its stairs and slopes, and what they make soft: as in game/src/room.gd. */
+function slanted(grid) {
+  const w = grid[0].length, h = grid.length, cells = grid.map(r => [...r].map(c => c === '#' ? 1 : c === '=' ? 2 : 0));
+  const slants = Array.from({ length: w }, () => []), soft = cells.map(r => r.map(() => 0));
+  grid.forEach((row, y) => { for (let a = 0, x = 1; x <= w; x++) if (x === w || row[x] !== row[a]) {
     const c = row[a]; if ('><)('.includes(c)) {
       const up = c === '>' || c === ')', s = [a, up ? y + 1 : y, x, up ? y : y + 1, c === ')' || c === '('], top = up ? x : a - 1;
       for (let k = a; k < x; k++) { slants[k].push(s); if (y + 1 < h) soft[y + 1][k] |= up ? 1 : 2; }
       if (top >= 0 && top < w) soft[y][top] |= up ? 1 : 2;
     } a = x; } });
+  return { w, h, cells, slants, soft };
+}
+
+function read(name) {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/rooms', name.replace('~', '') + '_01.json')));
+  const other = { '>': '<', '<': '>', ')': '(', '(': ')' };
+  if (name.endsWith('~')) { d.grid = d.grid.map(r => [...r].reverse().map(c => other[c] || c).join('')); [d.left, d.right] = [d.right, d.left]; }
+  const { w, h, cells, slants, soft } = slanted(d.grid);
   const wall = (foot, xs) => xs.forEach(x => { for (let y = 0; y < h; y++) cells[y][x] = y >= foot - DOOR && y < foot ? 0 : 1; });
   if (d.left >= 0 && !d.spawn) wall(d.left, [0, 1]);
   if (d.right >= 0) wall(d.right, [w - 1, w - 2]);
@@ -31,36 +37,53 @@ function read(name) {
 const high = (s, x) => s[1] + (s[3] - s[1]) * (x - s[0]) / (s[2] - s[0]);
 
 class Hero {
-  constructor(room, x, y) { Object.assign(this, { r: room, x, y, vx: 0, vy: 0, grounded: true, wall: 0, drop: -99, ramp: 0, dir: 1, hold: 0, air: 1, pull: null }); }
+  constructor(room, x, y) { Object.assign(this, { r: room, x, y, vx: 0, vy: 0, grounded: true, wall: 0, drop: -99, ramp: 0, dir: 1, hold: 0, air: 1, pull: null, low: false }); }
   at(cx, cy) { const r = this.r; if (cx < 0 || cx >= r.w) return 1; if (cy >= r.h) return 1; if (cy < 0) return r.cells[0][cx] === 1 ? 1 : 0; return r.cells[cy][cx]; }
   over(x) { return this.r.slants[Math.floor(x)] || []; }
-  blocks(cx, cy, side) { return this.at(cx, cy) === 1 && !(cy >= 0 && cy < this.r.h && cx >= 0 && cx < this.r.w && this.r.soft[cy][cx] & (side > 0 ? 1 : 2)); }
-  /** Where the floor goes on at x for somebody who stands at px, py. Infinity: nowhere. */
+  blocks(cx, cy, side, x, foot) { return this.at(cx, cy) === 1 && !(cy >= 0 && cy < this.r.h && cx >= 0 && cx < this.r.w && !(this.r.tall && foot > cy + 0.02 && !this.carried(cy, x, foot)) && this.r.soft[cy][cx] & (side > 0 ? 1 : 2)); }
+  /** Is there a slanted floor under her feet that goes over into the floor of row cy? */
+  carried(cy, x, foot) { return this.over(x).some(s => high(s, x) < cy + 0.3 && foot < high(s, x) + 0.05 && (!s[4] || high(s, x) > this.drop)); }
+  /** In the air a slope that comes nearer lifts the feet. */
+  lifted(x, y) {
+    let best = Infinity;
+    for (const q of this.over(x)) { const now = high(q, x); if (y > now && (q[4] ? this.y <= high(q, this.x) + 0.02 && now > this.drop : y < now + 1)) best = Math.min(best, now); }
+    const row = Math.floor(y), cx = Math.floor(x);
+    if (this.r.tall && best === Infinity && y - row < 0.26 && this.at(cx, row - 1) !== 1 && (this.at(cx, row) === 1 || this.endsAt(cx, row))) best = row;
+    return best;
+  }
+  /** Do the stairs she is over end at the top in the boards of this cell? */
+  endsAt(cx, row) { return this.at(cx, row) === 2 && row > this.drop && this.over(this.x).some(s => Math.min(s[1], s[3]) === row && this.y <= high(s, this.x) + 0.02); }
+  /** Is there a slope in this column? In a tall level only one near her feet counts. */
+  sloped(x) { return this.over(x).some(s => !this.r.tall || (this.y > Math.min(s[1], s[3]) - 1.2 && this.y < Math.max(s[1], s[3]) + 1.2)); }
+  /** Where the floor goes on at x for somebody who stands at px, py. Infinity: nowhere. Where two floors part it is the upper one, and while down is held in a tall level the lower one. */
   path(px, py, x, reach) {
+    const cy = Math.round(py), flat = Math.abs(cy - py) <= reach && this.at(Math.floor(x), cy) !== 0;
     let best = Infinity;
     for (const s of this.over(x)) {
       const y = high(s, x);
-      if (Math.abs(y - py) > reach || y > best || (s[4] && px > s[0] && px < s[2] && high(s, px) < py - 0.02)) continue;
+      if (Math.abs(y - py) > reach || (best < Infinity && (this.low ? y < best : y > best)) || (s[4] && px > s[0] && px < s[2] && high(s, px) < py - 0.02)) continue;
+      if (this.low && flat && s[4] && y < py) continue;
       best = y;
     }
-    if (best < Infinity) return best;
-    const cy = Math.round(py);
-    return Math.abs(cy - py) <= reach && this.at(Math.floor(x), cy) !== 0 ? cy : Infinity;
+    return best < Infinity ? best : flat ? cy : Infinity;
   }
   stepX(d) {
     this.wall = 0;
     while (Math.abs(d) > 0.00001) {
       const s = Math.max(-0.4, Math.min(0.4, d)); d -= s;
-      const nx = this.x + s, side = Math.sign(s), cx = Math.floor(nx + HALF * side), slanted = this.over(nx).length + this.over(this.x).length > 0;
+      const nx = this.x + s, side = Math.sign(s), cx = Math.floor(nx + HALF * side), slanted = this.sloped(nx) || this.sloped(this.x);
       let hit = false, ny = this.y;
       if (slanted && this.grounded) { const p = this.path(this.x, this.y, nx, Math.abs(s) + 0.06); if (p < Infinity) ny = p; }
-      for (let cy = Math.floor(ny - TALL + 0.02); cy <= Math.floor(ny - 0.02); cy++) if (this.blocks(cx, cy, side)) { hit = true; break; }
-      if (hit) { if (!slanted) this.x = side > 0 ? cx - HALF - 0.0005 : cx + 1 + HALF + 0.0005; this.wall = side; return; }
-      if (ny < this.y) for (let k = Math.floor(nx - HALF + 0.01); k <= Math.floor(nx + HALF - 0.01); k++) if (this.at(k, Math.floor(ny - TALL + 0.02)) === 1) { this.wall = side; return; }
-      if (slanted && !this.grounded) for (const q of this.over(nx)) {
-        const now = high(q, nx);
-        if (this.y > now && (q[4] ? this.y <= high(q, this.x) + 0.02 && now > this.drop : this.y < now + 1)) ny = Math.min(ny, now);
+      else if (slanted && this.r.tall) ny = Math.min(ny, this.lifted(nx, ny));
+      for (let cy = Math.floor(ny - TALL + 0.02); cy <= Math.floor(ny - 0.02); cy++) if (this.blocks(cx, cy, side, nx, ny)) { hit = true; break; }
+      if (hit) {
+        const close = side > 0 ? cx - HALF - 0.0005 : cx + 1 + HALF + 0.0005;
+        if (!slanted) this.x = close;
+        else if (this.r.tall && (close - this.x) * side > 0) { const p = this.grounded ? this.path(this.x, this.y, close, Math.abs(close - this.x) + 0.06) : Infinity; if (p < Infinity) this.y = p; this.x = close; }
+        this.wall = side; return;
       }
+      if (ny < this.y) for (let k = Math.floor(nx - HALF + 0.01); k <= Math.floor(nx + HALF - 0.01); k++) if (this.at(k, Math.floor(ny - TALL + 0.02)) === 1) { this.wall = side; return; }
+      if (slanted && !this.grounded) ny = Math.min(ny, this.lifted(nx, ny));
       this.x = nx; this.y = ny;
     }
   }
@@ -81,7 +104,7 @@ class Hero {
       let under = Infinity;
       for (const s of this.over(this.x)) { const y = high(s, this.x); if (y >= from - 0.03 && y <= Math.max(to, foot + HALF) && y < under && (!s[4] || y > this.drop)) under = y; }
       if (under < foot || (under < Infinity && this.at(Math.floor(this.x), foot) !== 1)) foot = under <= to ? under : Infinity;
-      if (foot < Infinity) { this.y = foot; this.grounded = true; this.vy = 0; return; }
+      if (foot < Infinity) { this.y = foot; this.grounded = true; this.vy = 0; if (!was) this.drop = -99; return; }
       this.y = from + d;
       if (this.drop > -99 && this.y > this.drop + 1) this.drop = -99;
     } else {
@@ -95,6 +118,7 @@ class Hero {
   }
   /** One tick with these buttons: x -1..1, jump pressed now, jump held, down held. */
   tick(x, jump, held, down) {
+    this.low = !!(this.r.tall && down);
     if (this.pull) { if (++this.pull.t >= this.pull.n) { this.x = this.pull.x; this.y = this.pull.y; this.grounded = true; this.vx = this.dir * 0.05; this.vy = 0; this.ramp = 0.6; this.air = 1; this.pull = null; } return; }
     if (jump) {
       if (this.grounded && down) { this.drop = this.over(this.x).some(s => s[4] && Math.abs(high(s, this.x) - this.y) < 0.05) ? this.y + 1 : Math.round(this.y); this.grounded = false; this.vy = 0.06; }
@@ -117,10 +141,12 @@ class Hero {
     const cx = Math.floor(this.x + (HALF + 0.1) * this.wall); let top = -1;
     for (let cy = Math.floor(this.y - 0.02); cy > Math.floor(this.y - 1.75) - 1; cy--) if (this.at(cx, cy) === 1) top = cy;
     if (top < 0) return;
-    const rise = this.y - top;
+    const x = cx + (this.wall > 0 ? HALF + 0.06 : 1 - HALF - 0.06); let foot = top;
+    if (this.r.tall) for (const s of this.over(x)) if (!s[4] && high(s, x) < foot && high(s, x) > top - 1) foot = high(s, x);      // a slope that begins right at the edge
+    const rise = this.y - foot;
     if (rise > (this.grounded ? 1.05 : 1.75) || rise < 0.02) return;
     for (let k = 1; k < 3; k++) if (this.at(cx, top - k) === 1 || this.at(Math.floor(this.x), top - k) === 1) return;
-    this.pull = { t: 0, n: rise < 1.1 ? 7 : 10, x: cx + (this.wall > 0 ? HALF + 0.06 : 1 - HALF - 0.06), y: top };
+    this.pull = { t: 0, n: rise < 1.1 ? 7 : 10, x, y: foot };
     this.vx = this.vy = 0; this.grounded = false;
   }
 }
@@ -135,38 +161,39 @@ function leap(room, x, y, [a, b, turn, again, through]) {
   for (let t = 0; t < 260; t++) {
     const way = t < turn ? a : b;
     h.tick(through && t < 8 ? 0 : way, t === 0 || (again > 0 && t === again), t < 8 || (again > 0 && t >= again && t < again + 8), through && t === 0);
-    if (t > 2 && h.grounded && !h.pull) return h;
+    if (t > 2 && h.grounded && !h.pull) { h.took = t; return h; }
   }
   return null;
 }
 
-function check(name) {
-  const r = read(name), key = (x, y) => y * r.w + x;
+/** Every place she can get to from these ones, and how. more(x, y): other ways on from a place, such as a lift: [[x, y], how, ticks] each. */
+function explore(r, begins, more = () => []) {
+  const key = (x, y) => y * r.w + x;
   // a place: a column and the row of its floor, rounded where the floor is slanted. foot: the true height in the middle of it
   const foot = (x, y) => { for (const s of r.slants[x] || []) if (Math.round(high(s, x + 0.5)) === y) return high(s, x + 0.5); return y > 0 && y < r.h && r.cells[y][x] !== 0 ? y : null; };
   const stands = (x, y) => { const f = foot(x, y); return f !== null && new Hero(r, x + 0.5, f).free(x + 0.5, f - TALL); };
   const place = (x, y) => { const h = new Hero(r, x, y), f = h.path(x, y, Math.floor(x) + 0.5, 0.8); return [Math.floor(x), Math.round(f < Infinity ? f : y)]; };
-  const begin = r.start ? [r.start[0], r.start[1]] : [2, r.left];
-  const seen = new Map([[key(...begin), begin]]), into = new Map(), todo = [begin];
-  const link = (from, to, how) => { const k = key(...to); if (!into.has(k)) into.set(k, []); into.get(k).push([from, how]); if (!seen.has(k)) { seen.set(k, to); todo.push(to); } };
+  const seen = new Map(begins.map(p => [key(...p), p])), into = new Map(), todo = [...begins];
+  const link = (from, to, how, ticks) => { const k = key(...to); if (!into.has(k)) into.set(k, []); into.get(k).push([from, how, ticks]); if (!seen.has(k)) { seen.set(k, to); todo.push(to); } };
   while (todo.length) {
     const p = todo.shift(), [x, y] = p, f = foot(x, y);
+    for (const [to, how, ticks] of more(x, y)) if (stands(...to)) link(p, to, how, ticks);
     for (const d of [1, -1]) {                       // a step to the side, on the level, along a slope or up a single stair
       const nx = x + d;
       if (nx < 0 || nx >= r.w) continue;
       if (r.slants[x].length + r.slants[nx].length) {
         const h = new Hero(r, x + 0.5, f);
         for (let k = 1; k <= 10 && h.y < Infinity; k++) { const to = h.path(h.x, h.y, x + 0.5 + d * k / 10, 0.16); h.x = x + 0.5 + d * k / 10; h.y = to; }
-        if (h.y < Infinity && stands(nx, Math.round(h.y))) { link(p, [nx, Math.round(h.y)], [d]); continue; }
+        if (h.y < Infinity && stands(nx, Math.round(h.y))) { link(p, [nx, Math.round(h.y)], [d], STEP); continue; }
       }
-      if (stands(nx, y) && r.cells[y - 1][nx] !== 1) link(p, [nx, y], [d]);
-      else if (r.cells[y - 1][nx] === 1 && stands(nx, y - 1) && r.cells[y - 2][x] !== 1 && r.cells[y - 3]?.[x] !== 1) link(p, [nx, y - 1], [d]);
+      if (stands(nx, y) && r.cells[y - 1][nx] !== 1) link(p, [nx, y], [d], STEP);
+      else if (r.cells[y - 1][nx] === 1 && stands(nx, y - 1) && r.cells[y - 2][x] !== 1 && r.cells[y - 3]?.[x] !== 1) link(p, [nx, y - 1], [d], 2 * STEP);
       else if (r.cells[y - 1][nx] !== 1) {           // over the edge
         const h = new Hero(r, x + 0.5, f);
         for (let t = 0, off = false; t < 260; t++) {  // to wherever she first comes down, or pulls herself up
           h.tick(d, false, false, false);
           if (!h.grounded) off = true;
-          else if (off) { const q = place(h.x, h.y); if (stands(...q) && key(...q) !== key(...p)) link(p, q, [d]); break; }
+          else if (off) { const q = place(h.x, h.y); if (stands(...q) && key(...q) !== key(...p)) link(p, q, [d], t); break; }
         }
       }
     }
@@ -176,9 +203,15 @@ function check(name) {
       if (!h || h.y >= r.h) continue;
       const q = place(h.x, h.y);
       if (q[0] < 0 || q[0] >= r.w || !stands(...q) || key(...q) === key(...p)) continue;
-      link(p, q, t);
+      link(p, q, t, h.took);
     }
   }
+  return { seen, into, key, foot, stands };
+}
+
+function check(name) {
+  const r = read(name), begin = r.start ? [r.start[0], r.start[1]] : [2, r.left];
+  const { seen, into, key, stands } = explore(r, [begin]);
   const back = (goal) => {                          // from the goal backwards: how to get closer to it from everywhere
     const plan = new Map([[key(...goal), null]]); let ring = [goal];
     const cost = new Map([[key(...goal), 0]]);
@@ -212,6 +245,9 @@ function check(name) {
   return ok && !stuck.length;
 }
 
-const rooms = process.argv.slice(2).length ? process.argv.slice(2) :
-  fs.readdirSync(path.join(ROOT, 'game/rooms')).map(f => f.replace('_01.json', '')).flatMap(n => n === 'station' ? [n] : [n, n + '~']);
-process.exit(rooms.map(check).every(Boolean) ? 0 : 1);
+module.exports = { Hero, TRIES, explore, high, slanted, HALF, TALL, WALL, DOOR, STEP };
+if (require.main === module) {
+  const rooms = process.argv.slice(2).length ? process.argv.slice(2) :
+    fs.readdirSync(path.join(ROOT, 'game/rooms')).map(f => f.replace('_01.json', '')).flatMap(n => n === 'station' ? [n] : [n, n + '~']);
+  process.exit(rooms.map(check).every(Boolean) ? 0 : 1);
+}

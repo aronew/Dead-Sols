@@ -12,6 +12,8 @@ uniform float bold = 1.2;                   // width in pixels of a 1080p pictur
 uniform vec4 roofs[8];                      // from x, to x, height, 1 if it is there
 uniform vec2 roofs_deep[8];                 // from, to
 uniform vec2 roofs_part[8];                 // the strip of the picture that belongs to its room
+uniform sampler2D open : filter_nearest, repeat_disable, hint_default_white;     // of a tall level: where the rain gets to, a pixel for every cell
+uniform vec4 open_box = vec4(0.0);          // from x, from height, how wide, how high. Without it there is no such picture
 const float LEAN = 0.085;
 
 void vertex() {
@@ -47,6 +49,10 @@ void fragment() {
 				a = 0.0;
 			}
 		}
+	}
+	if (open_box.z > 0.5 && deep < 4.0) {                     // among the houses it only rains where nothing keeps it off
+		vec2 q = deep < 0.0 ? CAMERA_POSITION_WORLD.xy + (SCREEN_UV - 0.5) * vec2(view.x, -view.y) : at;
+		a *= textureLod(open, clamp((vec2(q.x, -q.y) - vec2(open_box.x, -open_box.y)) / open_box.zw, 0.0, 1.0), 0.0).r;
 	}
 	ALBEDO = mix(sky(vec2(0.0, 0.3)), stark > 0.5 ? stark_ink : vec3(1.0), 0.55);
 	ALPHA = a * amount;

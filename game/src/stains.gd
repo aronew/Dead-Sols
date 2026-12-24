@@ -30,6 +30,7 @@ var from := Vector2i(1 << 20, 0)    ## the first column and the first row of the
 var lane_from := 0
 var asked := false
 var blind := DisplayServer.get_name() == "headless"
+var storeys := false                ## several floors lie over each other (district/): what is spilled on one that is not on the map must not show on another
 
 
 func _init() -> void:
@@ -86,7 +87,8 @@ func on_floor(x: float, z: float, row: float, r: float, amount := 1.0, oil := fa
 	# between two lanes a spot goes into both
 	var lane := floori(row + 0.35)
 	for i in range(lane, floori(row + 0.63) + 1):
-		_on_lane(posmod(i, LANES), x, z, r, amount, oil, long)
+		if not storeys or (i >= lane_from and i < lane_from + LANES):
+			_on_lane(posmod(i, LANES), x, z, r, amount, oil, long)
 
 
 func _on_lane(lane: int, x: float, z: float, r: float, amount: float, oil: bool, long: float) -> void:
@@ -105,7 +107,7 @@ func _on_lane(lane: int, x: float, z: float, r: float, amount: float, oil: bool,
 
 ## A spot on whatever wall is behind this point. long: how much it is drawn out, turn: which way.
 func on_wall(p: Vector2, r: float, amount := 1.0, oil := false, long := 1.0, turn := 0.0) -> void:
-	if blind:
+	if blind or (storeys and from.x != 1 << 20 and (p.y < from.y or p.y >= from.y + HIGH)):
 		return
 	var half := Vector2(r * long, r) * FINE / EDGE
 	var at := Vector2(fposmod(p.x, WIDE) * FINE, fposmod(p.y, HIGH) * FINE)
@@ -156,8 +158,11 @@ func follow(eye: Vector2) -> void:
 	var lane := floori(eye.y) - LANES / 2
 	if blind or (to == from and lane == lane_from):
 		return
+	var fresh := from.x == 1 << 20                           # nothing has left the map yet: the first spots stay
+	var had := wipes.size()
 	if absi(to.x - from.x) >= WIDE or absi(to.y - from.y) >= HIGH or absi(lane - lane_from) >= LANES:
 		wipes = [Rect2(Vector2.ZERO, SIZE)]
+		had = 0
 	else:
 		for c in _coming(from.x, to.x, WIDE):
 			wipes.append(Rect2(posmod(c, WIDE) * FINE, 0, FINE, SIZE.y))
@@ -167,6 +172,13 @@ func follow(eye: Vector2) -> void:
 			wipes.append(Rect2(0, LANES_AT + posmod(r, LANES) * LANE, SIZE.x, LANE))
 	from = to
 	lane_from = lane
+	if storeys and not fresh and not dabs.is_empty() and wipes.size() > had:      # what still waits to be painted there belongs to the place that has left the map
+		var gone := wipes.slice(had)
+		dabs = dabs.filter(func(d: Array) -> bool:
+			var t: Transform2D = d[0]
+			var box: Rect2 = d[1]
+			var at := t * box.get_center()
+			return not gone.any(func(r: Rect2) -> bool: return r.has_point(at)))
 
 
 ## The columns that are new on the map when its first one moves from a to b.
