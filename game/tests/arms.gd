@@ -332,8 +332,64 @@ func _ready() -> void:
 	await get_tree().process_frame
 	truth("no weapon leaves anything behind (%d things on the stage before, %d now)" % [had_nodes, _nodes()], _nodes() == had_nodes)
 
+	print("\n-- a gamepad")
+	await _gamepad()
+
 	print("\n%s" % ("all good" if fails == 0 else "%d FAILED" % fails))
 	get_tree().quit(1 if fails > 0 else 0)
+
+
+## Every button of a gamepad, sent the way a real one sends them.
+func _gamepad() -> void:
+	for w: Array in [["A", JOY_BUTTON_A, "jump"], ["X", JOY_BUTTON_X, "attack"], ["B", JOY_BUTTON_B, "dodge"], ["RB", JOY_BUTTON_RIGHT_SHOULDER, "dodge"], ["LB", JOY_BUTTON_LEFT_SHOULDER, "heal"], ["Y", JOY_BUTTON_Y, "shoot"]]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = w[1]
+		e.pressed = true
+		var came: bool = await _sent(e, w[2])
+		e = e.duplicate()
+		e.pressed = false
+		truth("%s: %s" % [w[0], w[2]], came and not await _sent(e, w[2]))
+	for w: Array in [["left stick to the right: run", JOY_AXIS_LEFT_X, 1.0, "x", 1.0], ["to the left", JOY_AXIS_LEFT_X, -1.0, "x", -1.0], ["right trigger: shoot, and hold it", JOY_AXIS_TRIGGER_RIGHT, 1.0, "shoot_held", true]]:
+		var e := InputEventJoypadMotion.new()
+		e.axis = w[1]
+		e.axis_value = w[2]
+		var got: Variant = await _sent(e, w[3])
+		e = e.duplicate()
+		e.axis_value = 0.0
+		truth(w[0], got == w[4] and await _sent(e, w[3]) != w[4])
+	_with("katana")
+	h.take_up("laser", true)
+	step(2)
+	var left := InputEventJoypadMotion.new()
+	left.axis = JOY_AXIS_TRIGGER_LEFT
+	left.axis_value = 1.0
+	await _sent(left, "x")
+	var press := InputEventJoypadButton.new()
+	press.button_index = JOY_BUTTON_RIGHT_STICK
+	press.pressed = true
+	await _sent(press, "x")
+	for i in 400:
+		step()
+		await get_tree().process_frame
+		if h.coming[0] == null and h.coming[1] == null:
+			break
+	truth("left trigger: the next sword, %s" % h.sword.name, h.sword.name == "giant")
+	truth("right stick pressed: the next gun, %s" % h.gun.name, h.gun.name == "smg")
+	truth("and the hints name its buttons", Pad.holding == "pad")
+	left = left.duplicate()
+	left.axis_value = 0.0
+	await _sent(left, "x")
+	Pad.holding = "keys"
+
+
+func _sent(e: InputEvent, what: String) -> Variant:
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+	pad.read()
+	var got: Variant = pad.get(what)
+	await get_tree().process_frame
+	pad.clear()
+	return got
 
 
 func _with(n: String, x := 14.0, y := 17.0) -> void:

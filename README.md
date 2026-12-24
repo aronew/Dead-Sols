@@ -27,7 +27,7 @@ Install [Godot 4.7](https://godotengine.org), open `game/project.godot` and pres
 | Long leap | Roll, then jump | B, then A |
 | Cut straight through | Roll at the last moment, then strike | B, then X |
 | Slam, in the air | S + J | Down + X |
-| Shoot, or hold it | L, V or E | Y |
+| Shoot, or hold it | L, V or E | Right trigger or Y |
 | Another sword | 1 to 6 | Left trigger |
 | Another gun | 7 to 9 | Press the right stick |
 | Drink | F or Q | LB |

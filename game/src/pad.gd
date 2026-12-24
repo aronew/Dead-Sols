@@ -28,7 +28,8 @@ const BUTTONS := {
 	"jump": [JOY_BUTTON_A], "attack": [JOY_BUTTON_X], "dodge": [JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER], "heal": [JOY_BUTTON_LEFT_SHOULDER],
 	"restart": [JOY_BUTTON_BACK], "shoot": [JOY_BUTTON_Y],
 }
-const STICK := {"left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0], "up": [JOY_AXIS_LEFT_Y, -1.0], "down": [JOY_AXIS_LEFT_Y, 1.0]}
+const STICK := {"left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0], "up": [JOY_AXIS_LEFT_Y, -1.0], "down": [JOY_AXIS_LEFT_Y, 1.0],
+	"shoot": [JOY_AXIS_TRIGGER_RIGHT, 1.0]}       # a finger of its own: guns are held while the thumb jumps and rolls
 
 
 static func register() -> void:

@@ -197,7 +197,7 @@ func _card(i: int, a: Arm) -> void:
 		draw_rect(bar, DIM)
 		if loads[j] > 0.0:
 			draw_rect(Rect2(bar.position, Vector2(bar.size.x * loads[j], bar.size.y)), Art.HOT if loads[j] >= 0.999 or loads.size() == 1 else Color("a8752f"))
-	var key: String = {"keys": ["J", "L"], "pad": ["X", "Y"], "touch": ["", ""]}[Pad.holding][i]
+	var key: String = {"keys": ["J", "L"], "pad": ["X", "RT"], "touch": ["", ""]}[Pad.holding][i]
 	if key != "":
 		_key(box.position + Vector2(-9, CARD.y + 9), key, 1.0, 19)
 
@@ -261,7 +261,7 @@ func _title(half: float, e: float) -> void:
 		"keys": [[["A", "D", "run"], ["SPACE", "jump, twice"], ["K", "dodge through"], ["F", "drink"]],
 			[["J", "strike"], ["S", "J", "slam, in the air"], ["L", "shoot"], ["1 – 9", "another weapon"]]],
 		"pad": [[["STICK", "run"], ["A", "jump, twice"], ["B", "dodge through"], ["LB", "drink"]],
-			[["X", "strike"], ["DOWN", "X", "slam, in the air"], ["Y", "shoot"], ["LT", "another sword"], ["R3", "another gun"]]],
+			[["X", "strike"], ["DOWN", "X", "slam, in the air"], ["RT", "shoot"], ["LT", "another sword"], ["R3", "another gun"]]],
 		"touch": [],
 	}[Pad.holding]
 	for i in rows.size():
