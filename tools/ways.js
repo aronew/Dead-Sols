@@ -220,8 +220,8 @@ const RIDE = far => Math.round(30 + 5 * far + 24);        // ticks it needs: it 
 function riding(r) {
   return (x, y) => {
     const out = [];
-    for (const [x0, x1, top, foot] of r.lifts || []) {
-      if ((y !== top && y !== foot) || x < x0 - 1 || x > x1) continue;
+    for (const [x0, x1, top, foot, ...between] of r.lifts || []) {                 // it comes to every row it stops at
+      if (![top, foot, ...between].includes(y) || x < x0 - 1 || x > x1) continue;
       for (let to = top; to <= foot; to++) if (to !== y) for (const nx of [x0 - 1, x1]) out.push([[nx, to], ['lift', x0, x1, to, nx < x0 ? -1 : 1], RIDE(Math.abs(to - y))]);
     }
     return out;

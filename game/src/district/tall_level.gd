@@ -41,6 +41,7 @@ func finish() -> void:
 	for l: Level in [still, folk]:
 		l.rooms = rooms
 		l.owner = owner
+		l.columns = columns
 		l.w = w
 		l.slants = still.slants
 	ground.resize(w * h)

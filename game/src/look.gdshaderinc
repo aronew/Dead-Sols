@@ -27,8 +27,10 @@ uniform vec3 oil_light : source_color = vec3(0.4, 0.5, 0.52);
 uniform vec3 stark_red : source_color = vec3(0.7, 0.15, 0.11);
 uniform vec2 part = vec2(-9.0, 9.0);        // a room is drawn from here to here, 0 left to 1 right in the picture. Its neighbour takes over there
 
+uniform vec2 rows = vec2(-9.0, 9.0);        // and from here to here, 0 above to 1 below
+
 bool elsewhere(vec2 uv) {
-	return uv.x < part.x || uv.x > part.y;
+	return uv.x < part.x || uv.x > part.y || uv.y < rows.x || uv.y > rows.y;
 }
 
 vec3 quiet(vec3 c) {

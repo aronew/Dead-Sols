@@ -7,6 +7,7 @@
 #   SPLIT=record web/build.sh   records web/engine.profile again first. Only needed after changing Godot version.
 #   GAME=market web/build.sh    builds the market in plain blocks instead (game/district.tscn). Result: game/export/market
 #   GAME=decks web/build.sh     builds a page to try a new place on: the same game, with the rooms in web/decks.json first. Result: game/export/decks
+#   GAME=district web/build.sh  builds the test page of a district that is laid out anew every run (--map=new, docs/district.md). Result: game/export/district
 #   PACK=1                     goes with any of these: the pictures, sounds and fonts travel in a few big files instead of some 250 small ones
 # What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg, and more pictures for it in web/NAME/.
 # The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
@@ -44,15 +45,27 @@ known = re.search(r"const ROOMS := \[(.*?)\]", run)[1] + re.search(r'const FIRST
 if sys.argv[2] != "page":
     asked = "".join(re.findall(r"--rooms=[\w~,.]+", open(f"web/{sys.argv[2]}.json").read()))
     known = asked if asked and "..." not in asked else known + asked      # a list without "..." never comes to the usual rooms
+# a district (--map=): the places its maps name, each the way round it stands there, and what they are joined with. Other pages have none of that
+maps = json.load(open(f"{g}/district/maps.json")) if os.path.exists(f"{g}/district/maps.json") else {"maps": [], "crossings": {}}
+laid = {r["name"] for m in maps["maps"] for r in m["rooms"] if "name" in r} if sys.argv[2] not in ("page", "market") and "--map=" in open(f"web/{sys.argv[2]}.json").read() else set()
+if laid:
+    known = " ".join(laid)
 rooms = every - set(re.findall(r"[a-z]+", known))
-silent = {"coin.wav", "chest.wav"} | ({"rumble.wav"} if not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
+bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for q in json.load(open(f)).get("pieces", [])}
+of_maps = {q[0] for c in maps["crossings"].values() for q in c["pieces"]} | {"case", "case_open", "gate_on", "gate_on_flip", "gate_side", "gate_wall"}
+pieces = of_maps | bits(every)
+stays = pieces - of_maps - bits(every - rooms) if laid else pieces | {r + "_flip" for r in rooms}
+if laid:
+    stays |= {r for r in every if r not in laid} | {r + "_flip" for r in every if r + "~" not in laid}
+PLACES |= pieces
+silent = {"coin.wav", "chest.wav"} | ({"rumble.wav"} if not laid and not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
 print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
 # the colours and the far city of an area stay at home when none of its rooms is on the page
 here = {json.load(open(f)).get("area", "station") for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")}
 away = {os.path.basename(f)[:-5] for f in glob.glob("art/areas/*.json")} - here
-art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in away]
+art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d not in stays and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in away]
 SKY = ["art/station/day.json", "art/station/palette.bin"] if market else []      # the colours of the day and of the far city, which every place shares
-for pat in ("src/*.gd", "src/arms/*.gd", "src/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json")), *(f"art/{d}/*.json" for d in art)):
+for pat in ("src/*.gd", "src/arms/*.gd", "src/road/*.gd", "src/*.gdshader", "src/road/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json", *(["district/maps.json"] if laid else []))), *(f"art/{d}/*.json" for d in art)):
     text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}")) if not (pat == "rooms/*.json" and os.path.basename(f).rsplit("_", 1)[0] in rooms)]
 files = {t: open(f"{g}/{t}").read() for t in text + [f for f in SKY if f.endswith(".json")]}
 if market:
@@ -93,9 +106,12 @@ def squeeze(f):
 with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 1)) as ex:
     list(ex.map(squeeze, sorted(f for d in art for f in glob.glob(f"{g}/art/{d}/*.png"))))
 
-# PACK=1: what every page shares goes first, so that those files are the same on all of them; the pictures of the places have a file of their own
+# PACK=1: what every page shares goes first, so that those files are the same on all of them; the places have files of their own. None of them gets
+# larger than a host takes: only the scripts and the rooms stay in game.json
 if os.environ.get("PACK"):
-    small = sorted(os.path.relpath(f, f"{out}/game") for f in glob.glob(f"{out}/game/**/*", recursive=True) if os.path.isfile(f))
+    models = {f: v for f, v in files.items() if isinstance(v, list)}
+    json.dump({f: v for f, v in files.items() if f not in models}, open(f"{out}/game.json", "w"), indent=0)
+    small = sorted([os.path.relpath(f, f"{out}/game") for f in glob.glob(f"{out}/game/**/*", recursive=True) if os.path.isfile(f)] + list(models))
     place = lambda f: f.startswith("art/") and f.split("/")[1] in PLACES
     part, size, n = {}, 0, 0
     for f in [*(f for f in small if not place(f)), None, *(f for f in small if place(f)), None]:
@@ -104,7 +120,7 @@ if os.environ.get("PACK"):
             json.dump(part, open(f"{out}/game.{n}.json", "w"), indent=0)
             part, size = {}, 0
         if f:
-            part[f] = [base64.b64encode(open(f"{out}/game/{f}", "rb").read()).decode()]
+            part[f] = models.get(f) or [base64.b64encode(open(f"{out}/game/{f}", "rb").read()).decode()]
             size += len(part[f][0])
     shutil.rmtree(f"{out}/game")
 P

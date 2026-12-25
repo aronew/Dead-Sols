@@ -538,7 +538,7 @@ def main():
         solid = fills["solid"]
         if dry:                                          # posters and signs show in it like every wall
             solid = solid[0] + [p for p, _ in dry], solid[1] + [q for _, q in dry]
-        mirror(f"game/art/{into}/mirror.png", solid, says["mirror"], far_city(says["palette"]), lights)
+        mirror(f"game/art/{into}/mirror.png", solid, says["mirror"], far_city(says["palette"]), lights, alike(pal))
     print(f"{out}: {nt} triangles, {nl} lines, {os.path.getsize(out) / 1e6:.2f} MB")
 
 
@@ -596,7 +596,14 @@ def far_city(area):
     return np.stack([pos[..., 0], -pos[..., 2], pos[..., 1]], -1), part["solid_uv"].reshape(-1, 2)[::3]
 
 
-def mirror(path, fill, box_, behind, lights=()):
+def alike(pal, room=255):
+    """A picture has room for so many rows of the palette. For each row after them: the one among them that looks most like it."""
+    see = np.float32([[int(c[i:i + 2], 16) for c in q[:3] for i in (1, 3, 5)] for q in pal["colours"].values()])
+    clear = np.array([len(q[0]) > 7 for q in pal["colours"].values()])[:room]
+    return [i if i < room else int(np.argmin(((see[:room] - see[i]) ** 2).sum(1) + clear * 1e9)) for i in range(len(see))]
+
+
+def mirror(path, fill, box_, behind, lights=(), rows=()):
     """The view straight at the wall behind the platform. Red is the row of the palette, green the tone, blue the fog.
     lights: how deep light in the air stands. Green then also says which of them are hidden there: 4 for the first, 8 for the second …"""
     x0, x1, z0, z1, k, _ = box_
@@ -609,6 +616,7 @@ def mirror(path, fill, box_, behind, lights=()):
     xy = np.round(np.stack([(pos[:, :, 0] - x0) * k, (z1 - pos[:, :, 2]) * k], 2) * 16).astype(np.int32)
     for i in np.argsort(-pos[:, :, 1].mean(1), kind="stable"):
         r, t = divmod(int(uv[i, 0]), 4)
+        r = rows[r] if r < len(rows) else r
         t += sum(4 << k for k, d in enumerate(lights) if pos[i, :, 1].mean() < d)
         cv2.fillConvexPoly(img, xy[i], (round(uv[i, 1] % 2 * 100), t, r), cv2.LINE_8, 4)     # written blue, green, red
     cv2.imwrite(path, big_shapes(big_shapes(img)))

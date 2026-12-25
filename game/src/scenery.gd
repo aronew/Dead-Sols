@@ -11,6 +11,9 @@ const ZERO := 17.0                  ## the row of the level that is height 0 in 
 const RAIN := [[34.0, 1, 1.9, 2.5, 1.0, 0.46], [11.0, 2, 1.5, 2.1, 1.2, 0.60], [-0.9, 14, 1.9, 1.8, 1.4, 0.76], [-6.5, 24, 2.1, 1.7, 1.9, 0.82]]
 const ROOFS := 8
 const CITY := 350.0                 ## the far city repeats after so many cells
+const TOWN_WITH := 0.55             ## in a district it goes up and down with her that far, so that high up there are still towers and one feels how high one is
+const TOWN_EYE := 4.4               ## the height of the eye at which it stands as it was drawn
+const SIGHT := 9.6                  ## so far over and under the middle of the picture one sees what lies a few cells behind the hero
 
 var camera := Camera3D.new()
 var level: Level
@@ -30,6 +33,8 @@ var water_row := INF                ## the row of the level at which open water 
 var deep := SubViewport.new()       ## the picture of the world as open water sees it: from as far below it as the eye is above it
 var deep_eye: Camera3D
 var stark_now := 0
+var theirs := {}                    ## the scenery of every room that is in the picture, by the number of the room
+var in_use := {}                    ## how many of each kind of thing that can be there several times are in this picture
 var hush_now := 0.0
 
 
@@ -83,6 +88,21 @@ func show_stains(t: Texture2D) -> void:
 	_tell("stains", t)
 	for n: Array in [["blood", Gore.BLOOD], ["blood_dark", Gore.BLOOD_DARK], ["blood_light", Gore.BLOOD_LIGHT], ["oil", Gore.OIL], ["oil_dark", Gore.OIL_DARK], ["oil_light", Gore.OIL_LIGHT]]:
 		_tell(n[0], n[1])
+
+
+## Opens all of these, [name, what the game calls it], and closes every place, crossing and wall that is not among them.
+func only_these(list: Array) -> void:
+	var named := {}
+	for q: Array in list:
+		named[q[1]] = true
+	for n: String in stock.keys():
+		if not named.has(n) and not (n.begins_with("city ") or n == "clouds" or n.begins_with("gate ")):
+			seen.erase(stock[n])
+			(stock[n] as Place).queue_free()
+			stock.erase(n)
+	theirs.clear()
+	for q: Array in list:
+		prepare(q[0], q[1])
 
 
 ## Opens a place now, so nobody waits for it later.
@@ -149,9 +169,7 @@ func hush(k: float) -> void:
 
 ## A ring on the wet floor, at a point of the level.
 func ring(at: Vector2, deep := 0.0) -> void:
-	var r := level.rooms[level.room_at(at.x)]
-	var p: Place = stock.get(r.data.place)
-	if p and p.visible:
+	for p: Place in theirs.get(level.room_at(at), []):
 		p.ring(at.x - p.position.x, deep, ZERO - at.y - p.position.y)
 
 
@@ -165,20 +183,38 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 	_tell("view", view)
 	var here: Array[Place] = []
 	var roofs: Array = []
-	var mid := level.room_at(camera.position.x)
-	var last := level.rooms.size() - 1
-	for i in range(maxi(mid - 1, 0), mini(mid + 1, last) + 1):
-		var r := level.rooms[i]
-		var strip := Vector2(-9.0 if i == 0 else _strip(r.at.x, view.x), 9.0 if i == last else _strip(r.at.x + r.w, view.x))
-		if strip.x >= 1.0 or strip.y <= 0.0 or not stock.has(r.data.place):
+	in_use.clear()
+	theirs.clear()
+	for r in level.rooms:
+		var strip := Vector2(_strip(r.at.x, view.x) if _ends(r, 0) else -9.0, _strip(r.at.x + r.w, view.x) if _ends(r, 1) else 9.0)
+		if strip.x >= 1.0 or strip.y <= 0.0:
 			continue
-		var p: Place = stock[r.data.place]
-		p.position = Vector3(r.at.x, ZERO - r.at.y - r.ground, 0)
-		p.only(strip)
-		p.room_lifts = r.lifts
-		here.append(p)
-		for q: Array in p.roofs:
-			roofs.append([q[0] + p.position.x, q[1] + p.position.x, q[2] + p.position.y, q[3], q[4], strip])
+		if level.tall:
+			var rows := level._limits(r)
+			if rows.y < at.y + 0.5 or rows.x > at.y + view.y - 0.5:      # over or under the picture
+				continue
+		var own: Array[Place] = []
+		if stock.has(r.data.place):
+			own.append(stock[r.data.place])
+			own[0].position = Vector3(r.at.x, ZERO - r.at.y - r.ground, 0)
+			own[0].room_lifts = r.lifts
+		for q: Array in r.pieces:                                 # [name, row, column, lift], and some also how much larger than they were built
+			var row: float = r.lifts[q[3]].shown if q[3] >= 0 and q[3] < r.lifts.size() else r.at.y + q[1]
+			var p := _spare(q[0])
+			if p and (row - p.highest > at.y + view.y * 0.5 + SIGHT or row - p.lowest < at.y + view.y * 0.5 - SIGHT):
+				in_use[q[0]] -= 1                                  # over or under the picture: another one of its kind may have it
+			elif p:
+				p.position = Vector3(r.at.x + q[2] + r.shift, ZERO - row + (0.02 if q[3] >= 0 else 0.0), 0.01 if q[3] >= 0 else 0.0)
+				p.scale = q[4] if q.size() > 4 else Vector3.ONE
+				own.append(p)
+		theirs[r.index] = own
+		for p in own:
+			p.only(strip)
+			here.append(p)
+			for q: Array in p.roofs:
+				roofs.append([q[0] + p.position.x, q[1] + p.position.x, q[2] + p.position.y, q[3], q[4], strip])
+		for q: Array in r.data.get("roofs", []):                  # of a crossing: [from column, to column, row, from how deep, to how deep]
+			roofs.append([r.at.x + float(q[0]), r.at.x + float(q[1]), ZERO - r.at.y - float(q[2]), float(q[3]), float(q[4]), strip])
 	var town := Vector2(9, -9)          # the city only stands behind the rooms that do not hide it behind hills
 	for p in here:
 		if p.town:
@@ -222,6 +258,21 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 		_roofs(roofs, view)
 
 
+## Has this room a wall at its end? Otherwise its picture goes on there.
+func _ends(r: Room, side: int) -> bool:
+	return (r.walled & (2 if side == 1 else 1)) != 0
+
+
+## One of the things that can stand in the picture several times. The second of a kind is opened when it is needed for the first time.
+func _spare(what: String) -> Place:
+	var n: int = in_use.get(what, 0)
+	in_use[what] = n + 1
+	var called := "%s %d" % [what, n]
+	if not stock.has(called):
+		prepare(what, called)
+	return stock.get(called)
+
+
 ## Opens everything that no room has to ask for. An area may have its own: harbour_city, harbour_clouds, harbour_gate.
 func prepare_common() -> void:
 	for n: Array in [["gate", "gate 0"], ["gate", "gate 1"], ["city", "city 0"], ["city", "city 1"], ["clouds", "clouds"]]:
@@ -232,13 +283,21 @@ func prepare_common() -> void:
 ## The walls between the rooms: those that can be in the picture.
 func _walls(roofs: Array) -> Array[Place]:
 	var out: Array[Place] = []
-	for i in range(1, level.rooms.size()):
-		var r := level.rooms[i]
-		if absf(r.at.x - camera.position.x) < 24.0 and stock.has("gate 0"):
-			var p: Place = stock["gate %d" % (i % 2)]
-			p.position = Vector3(r.at.x, ZERO - r.at.y - r.left, 0)
-			roofs.push_front([r.at.x - 2.3, r.at.x + 2.3, p.position.y + 4.0, -1.55, 1.6, Vector2(-9, 9)])
-			out.append(p)
+	for g in level.gates:
+		if absf(g.x - camera.position.x) >= 24.0:
+			continue
+		var rows := Vector2(_down(g.from) if g.from > -INF else -9.0, _down(g.to) if g.to < INF else 9.0)
+		if rows.x >= 1.0 or rows.y <= 0.0:
+			continue
+		var p := _spare(g.art)
+		if p == null:
+			continue
+		p.position = Vector3(g.x, ZERO - g.row, 0)
+		if g.from > -INF or p.has_meta("cut"):
+			p.set_meta("cut", true)
+			p.tell("rows", rows)
+		roofs.push_front([g.x - 2.3, g.x + 2.3, p.position.y + 4.0, -1.55, 1.6, Vector2(-9, 9)])
+		out.append(p)
 	return out
 
 
@@ -248,9 +307,12 @@ func _far_away(town: Vector2) -> Array[Place]:
 	if not stock.has("city 0"):
 		return out
 	var x := camera.position.x
-	var i := level.room_at(x)
-	var r := level.rooms[i]
-	var lift := lerpf(_foot(i - 1), _foot(i), smoothstep(0.0, 1.0, (x - r.at.x) / r.w))
+	var home := ZERO - level.rooms[0].at.y - level.rooms[0].ground if level.rooms.size() > 0 else 0.0
+	var lift := home + (camera.position.y - home - TOWN_EYE) * TOWN_WITH
+	if not level.tall:
+		var i := level.room_at(Vector2(x, 0))
+		var r := level.rooms[i]
+		lift = lerpf(_foot(i - 1), _foot(i), smoothstep(0.0, 1.0, (x - r.at.x) / r.w))
 	var first := floori((x - 40.0) / CITY)
 	for n in range(first, floori((x + 280.0) / CITY) + 1 if town.x < town.y else first):
 		var p: Place = stock["city %d" % posmod(n, 2)]
@@ -272,6 +334,11 @@ func _foot(i: int) -> float:
 ## Where in the picture a joint is, 0 left to 1 right.
 func _strip(x: float, wide: float) -> float:
 	return 0.5 + (x - camera.position.x) * FAR / (FAR - FACE) / wide
+
+
+## Where in the picture a row of the level is on the front of the walls, 0 above to 1 below.
+func _down(row: float) -> float:
+	return 0.5 + (camera.position.y - (ZERO - row)) * FAR / (FAR - FACE) / (2.0 * FAR * tan(deg_to_rad(camera.fov) * 0.5))
 
 
 ## Tells the rain which roofs are in the picture.

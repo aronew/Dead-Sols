@@ -19,6 +19,8 @@ var room_lifts: Array[Lift] = []        ## of the room it is shown for (scenery.
 var walls: ShaderMaterial               ## of everything that stands still
 var falls: ShaderMaterial               ## of its falling water, if it has any
 var runs: Array[ShaderMaterial] = []    ## of the water that runs off its edges, and of the rain where it lands
+var highest := INF                      ## from here, over its height 0,
+var lowest := -INF                      ## to there it reaches
 var town := true                        ## whether the far city stands behind it
 var strip := Vector2(-9, 9)             ## the part of the picture that is its own, 0 left to 1 right
 var pool := INF                         ## how high its open water stands, if it has any
@@ -50,6 +52,10 @@ func open(what: String) -> void:
 		falls.set_shader_parameter("fall_stroke", (head.rows as Array).find("fall_shade"))
 	var far := is_far(what)                             # open water shows these too
 	var all := _fill(part, "solid", solid)
+	if all:
+		var box := all.mesh.get_aabb()
+		lowest = box.position.y
+		highest = box.end.y
 	if far and all:
 		all.layers = SEEN | DEEP
 	if part.has("sky_pos") and not far:                 # light that lies on walls and hangs in the air, under the ink

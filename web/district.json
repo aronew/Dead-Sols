@@ -1,0 +1,50 @@
+[
+ [
+  "<title>Dead Sols</title>",
+  "<title>Dead Sols: one district</title>"
+ ],
+ [
+  "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside, a canal that mirrors the city and a multi-storey car park whose ramps turn back twice. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
+  "Dead Sols: one district, a playable test of how the levels of a 2D action roguevania are laid out. It looks like a cel-animated anime film. Hand-built places in a rainy city lie beside, above and below each other: one road winds up, down and back through them to a train, and splits in lift towers and hollowed-out houses between them, where side ways lead to a weapon to find. Every run, and every ride on the train, lays the district out anew. Six swords, three guns, six kinds of enemies, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
+ ],
+ [
+  "    <h1>Dead Sols</h1>\n",
+  "    <h1>Dead Sols</h1>\n    <p>One district to try, laid out anew every time</p>\n"
+ ],
+ [
+  "    <p id=\"say\" role=\"status\"></p>\n",
+  "    <p id=\"say\" role=\"status\"></p>\n    <p>Find the train at the far end. A sign with a train and an arrow shows the way on. A door without a sign leads to something you can take. Board the train, and the next district comes, laid out differently.</p>\n"
+ ],
+ [
+  "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",
+  "      <li><kbd>E</kbd>take the weapon in a case</li>\n"
+ ],
+ [
+  "Tap the two weapon cards for another sword or gun.",
+  "Take is for the weapon in an open case."
+ ],
+ [
+  "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n",
+  "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n  <button class=\"small\" data-key=\"KeyE\" style=\"right:112px;bottom:170px;--c:#f0b357\">Take</button>\n"
+ ],
+ [
+  "KeyF: 'f' }",
+  "KeyF: 'f', KeyE: 'e' }"
+ ],
+ [
+  "touch && '--touch', ",
+  "'--map=new', touch && '--touch', "
+ ],
+ [
+  "url(cover.jpg) 46% 42% / cover",
+  "url(cover.jpg) 47% 38% / cover"
+ ],
+ [
+  "#top { background-position: 44% 100% }",
+  "#top { background-position: 47% 50% }"
+ ],
+ [
+  "#top { min-height: 190px; background-position: 42% 84% }",
+  "#top { min-height: 190px; background-position: 47% 40% }"
+ ]
+]

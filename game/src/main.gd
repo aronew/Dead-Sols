@@ -31,6 +31,7 @@ var shots_in_air: Array[Shot] = []    ## arrows, hooks, waves
 var cuts: Array = []                  ## cuts that have been made and have not opened yet: [who, ticks left, force, way]
 var pad := Pad.new()
 var bot: Bot
+var road: Road                        ## in a district: what there is to find, and the train
 
 var view := Vector2(HIGH * 16.0 / 9.0, HIGH)
 var near := 1.0                      ## films may stand closer (--near)
@@ -83,6 +84,7 @@ var only: PackedStringArray = []      ## for captures: only these kinds of enemi
 var stand: PackedStringArray = []     ## for captures: enemies next to her who only stand there
 var seed_ := 0                        ## for captures: always the same run
 var arms: PackedStringArray = []
+var thrown := 0                       ## the number the next run begins with, if it has been asked for already
 
 
 func _ready() -> void:
@@ -96,8 +98,9 @@ func _ready() -> void:
 	_read_args()
 	Place.area = run.area()
 	hours.open(Place.area)
-	for n in run.places():
-		scenery.prepare(n)
+	if not (run.layout or run.which):                               # a district opens what its map needs when it is laid out
+		for n in run.places():
+			scenery.prepare(n)
 	scenery.prepare_common()
 	stage.transparent_bg = true
 	stage.disable_3d = true
@@ -124,6 +127,11 @@ func _ready() -> void:
 	top.add_child(hud)
 	add_child(top)
 	hud.game = self
+	if run.layout or run.which:
+		road = Road.new()
+		road.game = self
+		world.add_child(road)
+		world.move_child(road, actors.get_index())
 	hero.game = self
 	hero.level = hers
 	hero.pad = pad
@@ -154,6 +162,8 @@ func _read_args() -> void:
 			"--weather": hours.told.y = float(what)         # --weather=1   always rain, 0 never
 			"--still": hours.still = true                   # the time of day stands
 			"--rooms": run.fixed = what.split(",")          # --rooms=station,yard   only these rooms, in this order
+			"--plan": run.layout = Art.read_json(what)
+			"--map": run.which = what                       # --map=new   a district with another map every time, or the number of one
 			"--area": run.asked = what                      # --area=harbour   everything in the colours of this area
 			"--seed": seed_ = int(what)                     # --seed=7   always the same run
 			"--sword", "--gun": arms.append(what)           # --sword=giant --gun=smg   what she carries from the start
@@ -197,9 +207,12 @@ func _warm_up() -> void:
 		get_tree().create_timer(1.0).timeout.connect(n.queue_free)
 	gore.warm_up(hero.pos + Vector2(0, -3))
 	scenery.warm_up()
+	if road:
+		road.warm_up()
 
 
-func start() -> void:
+## on: she comes by train into the next district and keeps what she carries.
+func start(on := false) -> void:
 	for m in mobs:
 		m.queue_free()
 	mobs.clear()
@@ -218,15 +231,23 @@ func start() -> void:
 	lifts.clear()
 	farthest = 0
 	cleared.clear()
-	run.begin(seed_ if seed_ else randi())
+	if not on:
+		run.legs = 0
+	var dice := next_dice(false)
+	thrown = 0
+	run.begin(dice)
 	if seed_:
 		hours.rng.seed = seed_
-	while level.rooms.size() < 3 and _add_room():
+	if run.layout:
+		_build(dice, on)
+	while run.layout.is_empty() and level.rooms.size() < 3 and _add_room():
 		pass
-	while not due.is_empty():
+	while not due.is_empty() and level.rooms[due[0][0]].step < 1.0:      # in a district the others come while she is on her way
 		_next_due()
-	hero.spawn(level.rooms[0].begin() if start_at == Vector2.ZERO else start_at)
-	here = level.room_at(hero.pos.x)
+	hero.spawn(level.rooms[0].begin() if start_at == Vector2.ZERO or on else start_at)
+	here = level.room_at(hero.pos)
+	if road:
+		road.enters(level.rooms[here])
 	for s in stand:
 		var at := hero.pos + Vector2(float(s.get_slice(":", 1)), 0)
 		var m := make(s.get_slice(":", 0), Vector2(at.x, level.floor_below(at.x, at.y - 1.0)))
@@ -249,6 +270,35 @@ func start() -> void:
 	ending = 0
 	stark = 0
 	hud.open_iris()
+	if on:
+		hud.show_arrival(run.legs + 1)
+
+
+## The number the next run begins with. Asked for beforehand it stays the same. on: she will have taken another train by then.
+func next_dice(on: bool) -> int:
+	if thrown == 0:
+		thrown = seed_ + (run.legs + int(on)) * 7919 if seed_ else randi()
+	return thrown
+
+
+## Builds a whole district at once.
+func _build(dice: int, on: bool) -> void:
+	if not on and ticks > 0:                                   # a new run: she has what she began with
+		for k in 2:
+			var all: Array = Arm.GUNS if k == 1 else Arm.SWORDS
+			var given := Array(arms).filter(func(n: String) -> bool: return n in all)
+			hero.take_up(given[-1] if given else ("smg" if k == 1 else "katana"), true, k == 0)
+	lifts = run.lay(level)
+	road.begin(dice, on)
+	hers.follow(level)
+	scenery.only_these(run.scenes(level))
+	var order := level.rooms.duplicate()
+	order.sort_custom(func(a: Room, b: Room) -> bool: return a.step < b.step)
+	for r: Room in order:
+		birds.settle(r)
+		leaves.settle(r)
+		for e: Dictionary in run.foes(r, run.far(r)):
+			due.append([r.index, e])
 
 
 ## Builds the next room of the run behind the last one. Returns whether there was one.
@@ -257,9 +307,7 @@ func _add_room() -> bool:
 	if r == null:
 		return false
 	level.add(r)
-	for q: Array in r.data.get("lifts", []):
-		r.lifts.append(Lift.new(r.at.x + int(q[0]), r.at.x + int(q[1]) - 1, r.at.y + float(q[2]), r.at.y + float(q[3])))
-	lifts.append_array(r.lifts)
+	lifts.append_array(r.set_lifts())
 	hers.follow(level)
 	var i := level.rooms.size() - 1
 	birds.settle(r)
@@ -380,6 +428,8 @@ func _input(e: InputEvent) -> void:
 		var at := (e as InputEventScreenTouch).position
 		if hud.card(0).merge(hud.card(1)).grow(40.0).has_point(at):
 			next_arm(Arm.SWORDS if at.x < hud.card(1).position.x - 6.0 else Arm.GUNS)
+		elif road:
+			road.tapped(at)
 	elif e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_RIGHT_STICK:
 		next_arm(Arm.GUNS)
 	elif e is InputEventJoypadMotion and (e as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_LEFT:
@@ -391,6 +441,8 @@ func _input(e: InputEvent) -> void:
 
 ## While there is nothing to find yet, every weapon can be had with a key: 1 to 6 the swords, 7 to 9 the guns.
 func choose(i: int) -> void:
+	if road:                                                        # there it has to be found
+		return
 	var n: String = (Arm.SWORDS + Arm.GUNS)[i]
 	if ResourceLoader.exists("res://src/arms/%s.gd" % n) or n == "katana":
 		hero.take_up(n)
@@ -417,6 +469,8 @@ func _physics_process(_d: float) -> void:
 		pad.read()
 		if Input.is_action_just_pressed("restart"):
 			restart()
+	if road:
+		road.hands(pad)
 	if trace and ticks % 300 == 0:
 		note("is at %.2f, %.2f in room %d" % [hero.pos.x - level.rooms[here].at.x, hero.pos.y - level.rooms[here].at.y, here])
 		for m in mobs:
@@ -433,6 +487,8 @@ func _physics_process(_d: float) -> void:
 		zoom += (1.0 - zoom) * 0.085
 	if ending > 0:
 		ending -= 1
+		if road:
+			road.look_ahead(false)
 		if ending == 34:
 			hud.close_iris()
 		if ending == 0:
@@ -464,13 +520,19 @@ func _world_tick() -> void:
 	for m in mobs:
 		m.last = m.pos
 	_things()
-	hero.tick()
+	if road:
+		road.tick()
+	var rides := road != null and road.rides()
+	if rides:
+		road.carry()
+	else:
+		hero.tick()
 	if not calm:
 		hours.tick()
 	if calm and (pad.attack or absf(hero.pos.x - level.rooms[0].begin().x) > 1.5):
 		calm = false
-	if level.room_at(hero.pos.x) != here:
-		_enter(level.room_at(hero.pos.x))
+	if not rides and level.room_at(hero.pos) != here:
+		_enter(level.room_at(hero.pos))
 	if not due.is_empty() and ticks % 4 == 0:
 		_next_due()
 	for m in mobs:
@@ -479,7 +541,7 @@ func _world_tick() -> void:
 	for s in shots_in_air.duplicate():
 		s.tick()
 	shots_in_air = shots_in_air.filter(func(s: Shot) -> bool: return not s.is_queued_for_deletion())
-	if trace:
+	if trace and not rides:
 		for b: Body in [hero] + mobs:
 			if b == hero and (hero.pos.y - cam.y < 2.5 or hero.pos.y - cam.y > view.y - 0.6):
 				note("OUT OF THE PICTURE: hero at %.1f of %.0f, in room %d" % [hero.pos.y - cam.y, view.y, here])
@@ -495,7 +557,7 @@ func _world_tick() -> void:
 		if m.dead:
 			m.queue_free()
 	mobs = mobs.filter(func(m: Mob) -> bool: return not m.dead)
-	var goal := _cam_goal()
+	var goal := cam if rides else _cam_goal()
 	cam.x += (goal.x - cam.x) * 0.085
 	climb += (goal.y - cam.y) * 0.022 - climb * 0.297          # like a spring that never swings past: it starts and stops softly
 	cam.y += climb
@@ -524,6 +586,9 @@ func _enter(i: int) -> void:
 	clear_time = 0
 	fought = left_in(i) > 0
 	note("enters room %d, %s" % [i, level.rooms[i].name])
+	if road:
+		road.enters(level.rooms[i])
+		return
 	while level.rooms.size() < i + 3 and _add_room():
 		pass
 	if i > farthest:
@@ -639,8 +704,15 @@ func _cam_goal() -> Vector2:
 	y += slope
 	if gaze > 16:
 		y += 4.5
+	if hero.grounded:                                          # at the edge of a deep hole the picture shows more of what lies below
+		var r := level.rooms[here]
+		for q: Array in r.data.get("peek", []):                # [from column, to column, row, so many rows]
+			if hero.pos.x > r.at.x + q[0] and hero.pos.x < r.at.x + q[1] and absf(hero.pos.y - r.at.y - q[2]) < 0.3:
+				y += q[3]
 	if level.folds(hero.pos.x) and hero.pos.y > ground_y + 0.2 and hero.vel.y > 0.0 and not hero.grounded:      # a long way down: the picture is at the landing before she is
 		y = minf(maxf(_landing(6), hero.pos.y), hero.pos.y + (14.0 if hero.state == Hero.S.SLAM else falling * 31.0))
+	if hero.vel.y > 0.1 and not hero.grounded:                 # on a long way down the door at the landing counts, not the height she is passing
+		foot.y = maxf(foot.y, _landing(6))
 	return Vector2(clampf(level.kept_in(hero.pos.x + lead - view.x * 0.5, view.x, foot), 0.0, level.w - view.x),
 		clampf(y - FEET * view.y, ends.x, ends.y - view.y))
 
@@ -731,6 +803,8 @@ func _process(delta: float) -> void:
 	birds.show_at(alpha, Rect2(at, seen))
 	leaves.modulate = actors.modulate
 	leaves.show_at(alpha, Rect2(at, seen))
+	if road:
+		road.show_at(alpha, tint)
 	gore.show_at(alpha, part if frozen > 0 else alpha, at + seen * 0.5, actors.modulate, stage, world)
 	for m in mobs:                                    # those on the floors overhead
 		if awake(m) and level.folds(m.pos.x):

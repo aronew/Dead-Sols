@@ -203,6 +203,23 @@ func _take(k: int, in_hand := true) -> void:
 	game.hud.show_arms(a.is_gun)
 
 
+## A train takes her along: she only stands in it.
+func carried_by(d: float) -> void:
+	pad.clear()
+	if state != S.MOVE:
+		_go(S.MOVE)
+	vel = Vector2.ZERO
+	_animate()
+	sprite.tick()
+	pos.x += d
+	_lean()
+	sash.tick(pos, pos + _knot(), dir, Vector2(d, 0))
+	arm.carried()
+	if arm.on_her_back():
+		arm.on_her_back().stowed()
+	worn.tick()
+
+
 ## Is she done with what she had in her hands?
 func _hands_free() -> bool:
 	return state == S.MOVE or state == S.ATTACK and st >= int(arm.swings[swing].free)

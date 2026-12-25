@@ -11,6 +11,7 @@ One hero, six swords, three guns, six kinds of enemy, and they slowly get strong
 - **[docs/path.md](docs/path.md)**: how the game gets made, and in what order
 - **[docs/rooms.md](docs/rooms.md)**: how rooms become a level, and how to add one
 - **[docs/run.md](docs/run.md)**: the plan for one whole run, with districts, bosses, the train, gold and sols. Nothing in it is built yet
+- **[docs/district.md](docs/district.md)**: a test page beside the game, where the places lie above and beside each other. One road winds through them to a train, and side ways lead to a weapon to take
 - **[docs/market.md](docs/market.md)**: a test level in plain blocks, with rooms three storeys tall. It stands beside the game
 - **[docs/look.md](docs/look.md)**: the rules that keep the art looking like one hand drew it
 - **[docs/concepts/weapons](docs/concepts/weapons/README.md)**: the drawings her weapons began as
@@ -68,6 +69,7 @@ She carries one sword and one gun. The one she isn't using hangs on her back. Al
 | How many enemies there are, and how fast they get stronger | `foes` in `game/src/run.gd` |
 | How an enemy fights | Its own small file in `game/src`, for example `riot.gd` |
 | How a room looks | Open its file in `art/source`, for example `market.blend`, add or change models, then `bash art/place.sh market` |
+| How the test page lays out a district | The lists and rules at the top of `tools/plan/maps.js`. See [docs/district.md](docs/district.md) |
 | The colours of an hour, in all rooms | `game/art/station/palette.json`, then `python3 art/hours.py station` |
 | The light of another area | `art/areas/NAME.json`, then `python3 art/area.py NAME`. See [docs/look.md](docs/look.md#another-area) |
 | A drawing, by hand | `python3 art/krita/krita_step.py open hero idle`, paint in Krita, save, then the same with `send` |
@@ -126,7 +128,7 @@ This presses keys at random from many places, with enemies around her, and fails
 godot --path game -- --bot
 ```
 
-A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--sword=whip --gun=laser` gives her these weapons, `--bot=arms` goes through every move of the sword and `--bot=guns` of the gun. `--bot=gunner` plays whole runs with the gun, `--bot=my/steps.json` plays the steps in a file, and `--near=1.3 --bare` films it from closer, without words. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round.
+A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--sword=whip --gun=laser` gives her these weapons, `--bot=arms` goes through every move of the sword and `--bot=guns` of the gun. `--bot=gunner` plays whole runs with the gun, `--bot=my/steps.json` plays the steps in a file, and `--near=1.3 --bare` films it from closer, without words. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round. `--map=new` plays a district, a new one every run, and `--map=17` always this one. There `--bot=run` goes straight to the train and `--bot=seek` takes every find on the way.
 
 ## Build for the browser
 
@@ -134,7 +136,7 @@ A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answ
 web/build.sh
 ```
 
-The result is `game/export/page`, a folder any web host can serve. The script turns the pictures into WebP, which carries the same pixels in half the size, so it needs Python with `pillow`. Windows and Linux builds are set up in Godot under Project, Export; the Windows build has never been started.
+The result is `game/export/page`, a folder any web host can serve. `GAME=district web/build.sh` builds the test page of a district instead. The script turns the pictures into WebP, which carries the same pixels in half the size, so it needs Python with `pillow`. Windows and Linux builds are set up in Godot under Project, Export; the Windows build has never been started.
 
 ## Folders
 

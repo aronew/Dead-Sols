@@ -9,7 +9,8 @@ extends RefCounted
 ## --bot=folder/steps.json plays the steps in that file, written like TOUR below, to film something particular.
 ## --bot=gunner plays like --bot=play, but shoots first and takes the sword when that is quicker.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
-## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached.
+## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached. In a district: straight to the train.
+## --bot=seek does the same in a district, but goes to every find first and takes what is there. So do play, gunner and clumsy.
 ## --bot=duel walks up to one enemy after the other, waits for the blow and answers it with the cut straight through.
 ## It only presses buttons a player could press, and it reads the same warnings.
 
@@ -32,6 +33,8 @@ var pulling := 0             ## ticks it has held the trigger
 var off_at := 0.0            ## the row in which it steps off the lift in mid-ride
 var off_to := 0.0            ## and on which side. 0: it stays on until the lift stops
 var out_to := 0.0            ## and the side on which it goes on from there. 0: the way says it by itself
+var goal := 0                ## in a district: which of its finds it is on its way to. After the last one it goes to the train
+var tour: Road.Find = null ## the district it is in, by its first case
 
 
 func fill(pad: Pad) -> void:
@@ -51,7 +54,7 @@ func fill(pad: Pad) -> void:
 	if script_name in LISTS:
 		_play_list(pad, h, LISTS[script_name])
 		return
-	if script_name == "run":
+	if script_name in ["run", "seek"]:
 		_travel(pad, h)
 		return
 	var foe := _nearest(h)
@@ -234,7 +237,15 @@ func _travel(pad: Pad, h: Hero) -> void:
 	if lift and lift.vel != 0.0:
 		_carried(pad, h, lift)
 		return
+	if lift and lift.been and lift.y != lift.top and lift.y != lift.foot and absf(lift.y - off_at) > 0.6:
+		return                                          # it only stops for a moment at a floor she does not want: she stays on it
 	var r: Room = game.level.rooms[game.here]
+	if game.run.layout:                                   # one way for the whole district, in its own columns and rows
+		if _collects(pad, h):
+			return
+		r = Room.new()
+		r.name = _leg()
+		r.w = 100000
 	if not ways.has(r.name):
 		var file := "res://tests/ways/%s.json" % r.name.replace("_01~", "_flip").replace("_01", "")
 		ways[r.name] = Art.read_json(file) if ResourceLoader.exists(file) else {}
@@ -263,6 +274,49 @@ func _travel(pad: Pad, h: Hero) -> void:
 		leap_t = 0
 		game.note("leaps from %d, %d: %s" % [x, y, how])
 		_leaping(pad)
+
+
+## The way it follows in a district: to the find it wants next, or to the train. tools/plan/way.js finds them.
+func _leg() -> String:
+	var first: Road.Find = game.road.finds[0] if not game.road.finds.is_empty() else null
+	if tour != first:                                   # another district, or the same one from the start
+		tour = first
+		goal = 0
+	var to_train := script_name == "run" or goal >= _wanted().size()
+	return "map_%d" % int(game.run.layout.get("id", 0)) + ("" if to_train else "_%d" % (goal + 1))
+
+
+## The rooms with something to find, in the order in which it goes to them: as they lie along the road.
+func _wanted() -> Array:
+	var out: Array = game.level.rooms.filter(func(r: Room) -> bool: return r.data.has("find"))
+	out.sort_custom(func(a: Room, b: Room) -> bool: return a.step < b.step)
+	return out
+
+
+## It stands before a case: takes what is in it, waits until that is hers, and has the next goal when it has been to all cases of this room.
+func _collects(pad: Pad, h: Hero) -> bool:
+	_leg()
+	if script_name == "run" or goal >= _wanted().size():
+		return false
+	var r: Room = _wanted()[goal]
+	if game.here != r.index or h.state != Hero.S.MOVE or not h.grounded:
+		return false
+	var left: Array = game.road.finds.filter(func(f: Road.Find) -> bool: return f.room == r and not f.taken)
+	if left.is_empty():
+		goal += 1
+		game.note("has been to find %d of %d" % [goal, _wanted().size()])
+		return false
+	left.sort_custom(func(a: Road.Find, b: Road.Find) -> bool: return absf(a.at.x - h.pos.x) < absf(b.at.x - h.pos.x))
+	var f: Road.Find = left[0]
+	if absf(f.at.x - h.pos.x) > 5.5:
+		return false
+	if game.road.at_hand == f:
+		pad.take = press_wait == 0
+		press_wait = 12 if pad.take else press_wait
+	elif absf(f.at.x - h.pos.x) > 0.8:
+		pad.x = signf(f.at.x - h.pos.x)
+		going = pad.x
+	return true
 
 
 ## The lift she stands on.
@@ -405,6 +459,7 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 			pad.jump_held = true
 			jump_hold = 8
 		"dodge": pad.dodge = true
+		"take": pad.take = true
 		"strike", "air": pad.attack = true
 		"hold", "grip":
 			pad.attack = true

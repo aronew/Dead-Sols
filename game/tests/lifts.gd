@@ -382,7 +382,7 @@ func _put(at: Vector2) -> bool:
 	h.drop_y = Body.NOWHERE
 	h.hp = h.hp_max
 	h._go(Hero.S.MOVE)
-	game.here = game.level.room_at(at.x)
+	game.here = game.level.room_at(at)
 	return true
 
 

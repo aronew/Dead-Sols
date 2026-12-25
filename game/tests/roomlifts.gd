@@ -132,7 +132,7 @@ func _on_the_page() -> void:
 func _same_ground() -> void:
 	var l: Level = game.level
 	var hers: Level = game.hero.level
-	_want(l != hers and l.w == hers.w and l.rooms == hers.rooms and l.owner == hers.owner, "stands on other rooms than everybody else")
+	_want(l != hers and l.w == hers.w and l.rooms == hers.rooms and l.columns == hers.columns, "stands on other rooms than everybody else")
 	for cx in l.w:
 		var here: Array = l.slants.get(cx, [])
 		var more: Array = (hers.slants.get(cx, []) as Array).slice(here.size())

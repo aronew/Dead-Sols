@@ -15,6 +15,11 @@ var turned := {}                      ## which way round each of them was the la
 var before := ["", ""]                ## the two that came last
 var made := 0                         ## how many rooms this run has so far
 var fixed: PackedStringArray = []     ## for captures and test pages: only these rooms, in this order. With "..." at the end the run goes on as always after them, with "again" they start over
+var maps := {}                        ## all the maps of a district there are, made and proven beforehand: game/district/maps.json, docs/district.md
+var which := ""                       ## the map asked for: its number, or "new" for another one every time
+var layout := {}                      ## the map of this run, if it is a district: its rooms and where they lie, and which doors lead to which
+var drawn: Array = []                 ## the maps that came last
+var legs := 0                         ## how many trains she has taken since the run began
 var asked := ""                       ## for captures: the colours of this area, whatever the rooms say
 
 
@@ -22,6 +27,8 @@ var asked := ""                       ## for captures: the colours of this area,
 func area() -> String:
 	if asked:
 		return asked
+	if layout or which:
+		return "station"
 	return Room.new(full(fixed[0] if fixed.size() > 0 and fixed[0] != "..." else FIRST)).data.get("area", "station")
 
 
@@ -45,10 +52,106 @@ func places() -> PackedStringArray:
 
 func begin(seed_: int) -> void:
 	rng.seed = seed_
+	if which:
+		layout = map_for(seed_)
+		drawn.append(layout)
 	bag.clear()
 	turned.clear()
 	before = ["", ""]
 	made = 0
+
+
+# ------------------------------------------------------------------ districts
+## Which map a run that begins with this number has: of a handful the one that has the least in common with the last two.
+func map_for(seed_: int) -> Dictionary:
+	if maps.is_empty():
+		maps = Art.read_json("res://district/maps.json")
+	if which != "new":
+		return maps.maps[maps.maps.find_custom(func(m: Dictionary) -> bool: return int(m.id) == int(which))]
+	var dice := RandomNumberGenerator.new()
+	dice.seed = seed_
+	var out := {}
+	var best := INF
+	for k in 6:
+		var m: Dictionary = maps.maps[dice.randi_range(0, maps.maps.size() - 1)]
+		var same := 0.0
+		for j in mini(2, drawn.size()):
+			same += (100.0 if drawn[-1 - j].id == m.id else _in_common(drawn[-1 - j], m)) / (j + 1.0)
+		if same < best:
+			best = same
+			out = m
+	return out
+
+
+## Most of the scenery the run that begins with this number needs, so that it can be opened beforehand: [name, what the game calls it].
+func needs(seed_: int) -> Array:
+	var out := []
+	for e: Dictionary in map_for(seed_).rooms if which else []:
+		if e.has("name"):
+			var place: String = Room.new(full(e.name)).data.place
+			out.append([place, place])
+			continue
+		for q: Array in maps.crossings[e.cross].pieces:
+			var one := [q[0], "%s 0" % q[0]]
+			if not out.has(one):
+				out.append(one)
+	return out
+
+
+## How many places two maps share.
+func _in_common(a: Dictionary, b: Dictionary) -> float:
+	var had := {}
+	for e: Dictionary in a.rooms:
+		had[str(e.get("name", "")).trim_suffix("~")] = true
+	return b.rooms.filter(func(e: Dictionary) -> bool: return e.has("name") and had.has((e.name as String).trim_suffix("~"))).size()
+
+
+## Puts all rooms of the map into the level, joins them and builds their walls. On the road every wall has a sign with a train and an arrow.
+func lay(level: Level) -> Array[Lift]:
+	var lifts: Array[Lift] = []
+	for e: Dictionary in layout.rooms:
+		var r: Room
+		if e.has("cross"):
+			r = Room.new(e.cross, (layout if layout.has("crossings") else maps).crossings[e.cross])
+		else:
+			r = Room.new(full(e.name))
+		r.at = Vector2i(int(e.x), int(e.y))
+		r.role = e.get("role", "road")
+		r.step = float(e.get("step", 0))
+		r.data.merge({"big": e.get("big", false)})
+		level.put(r)
+	for l: Array in layout.links:
+		var art := "gate_side"
+		if l.size() < 5 or l[4] == "road":
+			art = "gate_on" if l.size() < 6 or int(l[5]) > 0 else "gate_on_flip"
+		level.rooms[int(l[0])].join(int(l[1]), int(l[2]), art)
+		level.rooms[int(l[2])].join(int(l[3]), int(l[0]), art)
+	for r in level.rooms:
+		for side in 2:
+			if r.crossing or r.doors.any(func(d: Array) -> bool: return d[0] == side and d[1] >= 0):
+				r.wall(side == 1)
+		lifts.append_array(r.set_lifts())
+	level.bake()
+	return lifts
+
+
+## The scenery this map needs: [name, what the game calls it].
+func scenes(level: Level) -> Array:
+	var out := []
+	var count := {}
+	for r in level.rooms:
+		if r.data.place:
+			out.append([r.data.place, r.data.place])
+		var here := {}
+		for q: Array in r.pieces:
+			here[q[0]] = here.get(q[0], 0) + 1
+			count[q[0]] = mini(2, maxi(count.get(q[0], 0), here[q[0]]))      # a piece that comes again further up may be in the picture together with the first one
+	for g in level.gates:
+		count[g.art] = maxi(count.get(g.art, 0), 2 if g.art != "gate" else 0)
+	for n: String in count:
+		for k: int in count[n]:
+			out.append([n, "%s %d" % [n, k]])
+	return out
 
 
 ## The next room, or null when there are no more. There always are, except in captures.
@@ -100,7 +203,12 @@ static func full(n: String) -> String:
 	return n.trim_suffix("~") + "_01" + ("~" if n.ends_with("~") else "")
 
 
-## Who waits in a room. i: its place in the run. more: how much stronger than that alone they are.
+## How far on in the run a room of a district is, in rooms.
+func far(r: Room) -> int:
+	return roundi(r.step) + legs * 5
+
+
+## Who waits in a room. i: its place in the run.
 ## The room says where somebody may stand and who suits the spot. How many of the spots are taken grows a little on the way;
 ## what really grows is how strong they are.
 func foes(r: Room, i: int) -> Array:
@@ -130,4 +238,4 @@ func foes(r: Room, i: int) -> Array:
 
 ## Nobody waits right behind the door she comes through.
 func _at_the_door(r: Room, e: Dictionary) -> bool:
-	return float(e.x) < 8.0 and absf(float(e.y) - r.left) < 4.0
+	return r.doors.any(func(d: Array) -> bool: return (d[2] >= 0 if layout else d[0] == 0) and (float(e.x) if d[0] == 0 else r.w - 1 - float(e.x)) < 8.0 and absf(float(e.y) - d[1]) < 4.0)

@@ -7,20 +7,46 @@ extends RefCounted
 const WALL := 2                     ## half as wide as such a wall, in cells
 const DOOR := 4                     ## how high the way through it is
 const BLEND := 9.0                  ## so far from a joint the limits of the camera pass from one room to the other
+const SILL := 0.86                  ## how deep the sill of a door reaches under its floor (art/blender/pier.py)
+const REACH := 42.0                 ## so far over its floor the wall of a door goes up as one piece
 const EDGE := Scenery.FAR / (Scenery.FAR - 1.62)      ## how much further from the middle of the picture the front edge of a floor lies than its middle
 
 var rooms: Array[Room] = []
-var owner := PackedInt32Array()     ## which room each column belongs to
+var columns := {}                   ## column -> the rooms over each other in it, from the top down
+var owner := PackedInt32Array()     ## which room each column belongs to, as long as they stand in a row (district/tall_level.gd asks)
 var slants := {}                    ## column -> the slanted floors over it: from x, y to x, y, boards or not
 var w := 0
-var tall := false                   ## several floors lie over each other everywhere (district/tall_level.gd), not only in the rooms that say so
+var rows := 0
+var grid := PackedByteArray()       ## the ground of a whole district as one piece, w wide and that many rows high: see bake
+var gates: Array[Gate] = []         ## the walls between the rooms
+var tall := false                   ## several floors lie over each other everywhere, not only in the rooms that say so
+
+
+## A piece of the thick wall on a joint: which one (art/gate..), its column, the row of the floor that goes through it, and from which row to which it is seen.
+class Gate:
+	var art := "gate"
+	var x := 0
+	var row := 0
+	var from := -INF
+	var to := INF
+	func _init(art_: String, x_: int, row_: int, from_ := -INF, to_ := INF) -> void:
+		art = art_
+		x = x_
+		row = row_
+		from = from_
+		to = to_
 
 
 func clear() -> void:
-	rooms.clear()
 	owner.clear()
+	rooms.clear()
+	columns.clear()
 	slants.clear()
+	gates.clear()
+	grid = PackedByteArray()
 	w = 0
+	rows = 0
+	tall = false
 
 
 ## Puts a room at the end, its door on the left against the last door on the right.
@@ -29,35 +55,110 @@ func add(r: Room) -> void:
 	if not rooms.is_empty():
 		var b: Room = rooms[-1]
 		r.at = Vector2i(w, b.at.y + b.right - r.left)
+		b.join(b.door(1), rooms.size())
+		r.join(r.door(0), rooms.size() - 1)
 		b.wall(true)
 		r.wall(false)
-	for x in r.w:
-		owner.append(rooms.size())
+		gates.append(Gate.new("gate", w, r.at.y + r.left))
+	put(r)
+	for cx in r.w:
+		owner.append(rooms.size() - 1)
+
+
+## Puts a room where it says it lies.
+func put(r: Room) -> void:
+	var i := rooms.size()
+	r.index = i
 	rooms.append(r)
-	w = owner.size()
+	w = maxi(w, r.at.x + r.w)
+	for cx in range(r.at.x, r.at.x + r.w):
+		var l: Array = columns.get_or_add(cx, [])
+		l.append(r)
+		if l.size() > 1:
+			l.sort_custom(func(a: Room, b: Room) -> bool: return a.at.y < b.at.y)
 	for s: Array in r.slants:
 		for cx in range(s[0], s[2]):
 			slants.get_or_add(cx + r.at.x, []).append([float(s[0] + r.at.x), float(s[1] + r.at.y), float(s[2] + r.at.x), float(s[3] + r.at.y), s[4]])
 
 
-## This is the ground of another level as the hero knows it: the same rooms, and in the newest of them its lifts, as floors of boards that
+## A district is complete: its rooms are joined and have their walls. From now on nobody has to ask a room what lies in one of its cells.
+func bake() -> void:
+	tall = true
+	rows = 0
+	for r in rooms:
+		rows = maxi(rows, r.at.y + r.h)
+	grid.resize(w * rows)
+	grid.fill(1)
+	for r in rooms:
+		for x in r.w:
+			for y in r.h:
+				grid[(y + r.at.y) * w + x + r.at.x] = r.cells[y * r.w + x] | r.soft[y * r.w + x] << 2
+			if r.cells[x] != 1:                                # over its top row there is air, as far as the room above it
+				var y := r.at.y - 1
+				while y >= 0 and of(x + r.at.x, y) == r:
+					grid[y * w + x + r.at.x] = 0
+					y -= 1
+	_gates()
+
+
+## The walls on the joints of a district. Where doors lie over each other the wall of the lower one goes up to the sill of the upper one.
+func _gates() -> void:
+	for r in rooms:
+		for side in 2:
+			var x := r.at.x + (r.w if side == 1 else 0)
+			var l: Array = []
+			var ends := _limits(r)
+			for d: Array in r.doors:
+				if d[0] != side or d[2] < 0:
+					continue
+				var to := rooms[d[2]]
+				if not r.crossing and (to.crossing or side == 0):      # the crossing has the walls, or of two places the left one
+					continue
+				var other := _limits(to)
+				ends = Vector2(minf(ends.x, other.x), maxf(ends.y, other.y))
+				l.append([r.at.y + int(d[1]), d[3] if d.size() > 3 else "gate_side"])
+			if l.is_empty() and not r.crossing and not r.doors.any(func(d: Array) -> bool: return d[0] == side and d[1] >= 0 and d[2] < 0):
+				continue                                       # an end without a door: the place closes itself off
+			ends += Vector2(-3.0, 3.0)
+			l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+			if l.is_empty():
+				gates.append(Gate.new("gate_wall", x, r.at.y + r.ground, ends.x, ends.y))
+			for k in l.size():
+				var up: float = ends.x if k == 0 else l[k - 1][0] + SILL
+				if l[k][0] - up > REACH:                         # so high up that piece does not go: the rest is plain wall
+					gates.append(Gate.new("gate_wall", x, l[k][0] - int(REACH) - 60, up, l[k][0] - REACH))
+					up = l[k][0] - REACH
+				gates.append(Gate.new(l[k][1], x, l[k][0], up, ends.y if k == l.size() - 1 else l[k][0] + SILL))
+
+
+## The room a cell belongs to. Above a room its top row goes on, up to the ground of the one that lies over it.
+func of(cx: int, cy: int) -> Room:
+	var l: Array = columns.get(cx, [])
+	for r: Room in l:
+		if cy < r.at.y + r.h:
+			return r
+	return l[-1] if l.size() > 0 else null
+
+
+## This is the ground of another level as the hero knows it: the same rooms, and in them their lifts, as floors of boards that
 ## move. Everybody else asks the other one and never hears of a lift.
 func follow(l: Level) -> void:
 	rooms = l.rooms
-	owner = l.owner
+	columns = l.columns
 	w = l.w
-	var r := rooms[-1]
-	for cx in range(r.at.x, w):
-		if l.slants.has(cx):
-			slants[cx] = l.slants[cx]
-	for q in r.lifts:
-		for cx in range(q.x0, q.x1 + 1):
-			slants[cx] = slants.get(cx, []) + [q.slab]
+	rows = l.rows
+	grid = l.grid
+	tall = l.tall
+	slants = l.slants.duplicate()
+	for r in rooms:
+		for q in r.lifts:
+			for cx in range(q.x0, q.x1 + 1):
+				slants[cx] = slants.get(cx, []) + [q.slab]
 
 
 ## Do several floors lie over each other here? Then a slope only matters to those near it.
 func folds(x: float) -> bool:
-	return tall or (w > 0 and rooms[owner[clampi(int(floorf(x)), 0, w - 1)]].folded)
+	return tall or (columns.has(int(floorf(x))) and columns[int(floorf(x))][0].folded)
 
 
 ## Where floors lie over each other one looks up at those over the middle of the picture: their front edge hides whatever is behind it.
@@ -66,16 +167,23 @@ func drawn_at(x: float, y: float, eye: float) -> float:
 	return minf(y, eye + (y - eye) * EDGE) if y < eye and folds(x) else y
 
 
-func room_at(x: float) -> int:
-	return owner[clampi(int(floorf(x)), 0, w - 1)]
+func room_at(p: Vector2) -> int:
+	var r := of(clampi(int(floorf(p.x)), 0, w - 1), int(floorf(p.y - 0.1)))
+	return r.index if r else 0
 
 
 func solid(cx: int, cy: int) -> bool:
-	return cx < 0 or cx >= w or rooms[owner[cx]].cell(cx, cy) == 1
+	if not grid.is_empty():
+		return cx < 0 or cx >= w or cy >= rows or grid[maxi(cy, 0) * w + cx] & 3 == 1
+	var r := of(cx, cy)
+	return r == null or r.cell(cx, cy) == 1
 
 
 func one_way(cx: int, cy: int) -> bool:
-	return cx >= 0 and cx < w and rooms[owner[cx]].cell(cx, cy) == 2
+	if not grid.is_empty():
+		return cx >= 0 and cx < w and cy >= 0 and cy < rows and grid[cy * w + cx] & 3 == 2
+	var r := of(cx, cy)
+	return r != null and r.cell(cx, cy) == 2
 
 
 ## Does this cell stop somebody who comes this way, 1 to the right and -1 to the left? Under a slanted floor it does not, but where floors
@@ -84,9 +192,11 @@ func one_way(cx: int, cy: int) -> bool:
 func blocks(cx: int, cy: int, way: int, p := Vector2(0, -INF), drop := -INF, low := 0.3) -> bool:
 	if not solid(cx, cy):
 		return false
-	if cx < 0 or cx >= w or (p.y > cy + 0.02 and folds(cx) and not _carries(p, cy, drop, low)):
+	if not grid.is_empty():
+		return cx < 0 or cx >= w or cy < 0 or cy >= rows or (grid[cy * w + cx] >> 2) & (1 if way > 0 else 2) == 0 or (p.y > cy + 0.02 and not _carries(p, cy, drop, low))
+	var r := of(cx, cy)
+	if r == null or (p.y > cy + 0.02 and folds(cx) and not _carries(p, cy, drop, low)):
 		return true
-	var r := rooms[owner[cx]]
 	cy -= r.at.y
 	return cy < 0 or cy >= r.h or (r.soft[cy * r.w + cx - r.at.x] & (1 if way > 0 else 2)) == 0
 
@@ -103,8 +213,15 @@ func _carries(p: Vector2, cy: int, drop: float, low: float) -> bool:
 ## First floor at or below y, solid or boards.
 func floor_below(x: float, y: float) -> float:
 	var cx := clampi(int(floorf(x)), 0, w - 1)
-	var r := rooms[owner[cx]]
 	var cy := int(ceilf(y - 0.02))
+	if not grid.is_empty():
+		cy = maxi(cy, 0)
+		while cy < rows and grid[cy * w + cx] & 3 == 0:
+			cy += 1
+		return minf(cy, slant(x, y - 0.02, cy)) if slants.has(cx) else float(cy)
+	var r := of(cx, cy)
+	if r == null:
+		return float(cy)
 	while cy < r.at.y + r.h and r.cell(cx, cy) == 0:
 		cy += 1
 	return minf(cy, slant(x, y - 0.02, cy)) if slants.has(cx) else float(cy)
@@ -239,37 +356,41 @@ func reaches(from: Vector2, way: Vector2, far: float) -> float:
 ## Is there water on the floor at this spot? It is wet everywhere but in the doors, and where a room says "dry": from x, to x, and if it
 ## matters, from row, to row.
 func wet(spot: Vector2) -> bool:
-	var i := room_at(spot.x)
-	var r := rooms[i]
+	var r := rooms[room_at(spot)]
 	var p := spot - Vector2(r.at)
-	if (i > 0 and p.x < WALL + 0.25) or (i < rooms.size() - 1 and p.x > r.w - WALL - 0.25):
+	if (r.walled & 1 and p.x < WALL + 0.25) or (r.walled & 2 and p.x > r.w - WALL - 0.25):
 		return false
 	for q: Array in r.data.get("dry", []):
 		if p.x >= q[0] and p.x < q[1] and (q.size() < 4 or (p.y >= q[2] - 0.1 and p.y <= q[3] + 0.1)):
 			return false
-	return true
+	return not r.crossing
 
 
 ## The first and the last row the picture may show at this spot. Between two rooms they pass from the one to the other.
 func limits(p: Vector2) -> Vector2:
-	var i := room_at(p.x)
-	var r := rooms[i]
+	var r := rooms[room_at(p)]
 	var here := _limits(r)
-	if i > 0 and p.x - r.at.x < BLEND:
-		return _limits(rooms[i - 1]).lerp(here, maxf(0.5 + 0.5 * smoothstep(0.0, BLEND, p.x - r.at.x), _away(r, r.left, p.y)))
-	if i < rooms.size() - 1 and r.at.x + r.w - p.x < BLEND:
-		return _limits(rooms[i + 1]).lerp(here, maxf(0.5 + 0.5 * smoothstep(0.0, BLEND, r.at.x + r.w - p.x), _away(r, r.right, p.y)))
+	for d: Array in r.doors:                                   # [side, row, the room behind it or -1]
+		var off := p.x - r.at.x if d[0] == 0 else r.at.x + r.w - p.x
+		if d[2] >= 0 and off < BLEND and absf(p.y - r.at.y - d[1]) < 7.5:
+			return _limits(rooms[d[2]]).lerp(here, maxf(0.5 + 0.5 * smoothstep(0.0, BLEND, off), _away(r, d[1], p.y)))
 	return here
 
 
 ## Where floors lie over each other one can stand at the end of a room without being at its door. Then the picture ends where the room
 ## does, and nobody looks into the cellar of the next one. x: where the picture would begin, wide: how many cells it shows.
 func kept_in(x: float, wide: float, p: Vector2) -> float:
-	var r := rooms[room_at(p.x)]
-	if not r.folded:
-		return x
-	x = lerpf(x, maxf(x, r.at.x), _away(r, r.left, p.y))
-	return lerpf(x, minf(x, r.at.x + r.w - wide), _away(r, r.right, p.y))
+	var r := rooms[room_at(p)]
+	var out := [1.0, 1.0]                                      # how far she is from the height of any open door on this side
+	for d: Array in r.doors:
+		if d[2] >= 0:
+			out[d[0]] = minf(out[d[0]], _away(r, d[1], p.y))
+	if r.w < wide + 1.0:                                       # a crossing: between its doors the picture stands still in its middle
+		var mid := r.at.x + (r.w - wide) * 0.5
+		var to := clampf(x, mid if out[0] > 0.0 else -INF, mid if out[1] > 0.0 else INF)
+		return lerpf(x, to, maxf(out[0], out[1])) if out[0] < 1.0 or out[1] < 1.0 else mid
+	x = lerpf(x, maxf(x, r.at.x), out[0])
+	return lerpf(x, minf(x, r.at.x + r.w - wide), out[1])
 
 
 ## How far from the height of a door is this row? 0: she could walk through it, 1: it is on another floor.

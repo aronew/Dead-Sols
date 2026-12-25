@@ -12,6 +12,8 @@ var dodge := false
 var heal := false
 var shoot := false
 var shoot_held := false
+var take := false       ## what lies in a case (road/road.gd)
+var take_held := false
 
 var newest := 0.0       ## the direction that was pressed last
 
@@ -21,12 +23,12 @@ static var holding := "keys"
 const KEYS := {
 	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],
 	"jump": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP], "attack": [KEY_J, KEY_X], "dodge": [KEY_K, KEY_SHIFT, KEY_C], "heal": [KEY_F, KEY_Q], "restart": [KEY_R],
-	"shoot": [KEY_L, KEY_V, KEY_E],
+	"shoot": [KEY_L, KEY_V, KEY_E], "take": [KEY_E],
 }
 const BUTTONS := {
 	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "up": [JOY_BUTTON_DPAD_UP], "down": [JOY_BUTTON_DPAD_DOWN],
 	"jump": [JOY_BUTTON_A], "attack": [JOY_BUTTON_X], "dodge": [JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER], "heal": [JOY_BUTTON_LEFT_SHOULDER],
-	"restart": [JOY_BUTTON_BACK], "shoot": [JOY_BUTTON_Y],
+	"restart": [JOY_BUTTON_BACK], "shoot": [JOY_BUTTON_Y], "take": [JOY_BUTTON_Y],
 }
 const STICK := {"left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0], "up": [JOY_AXIS_LEFT_Y, -1.0], "down": [JOY_AXIS_LEFT_Y, 1.0],
 	"shoot": [JOY_AXIS_TRIGGER_RIGHT, 1.0]}       # a finger of its own: guns are held while the thumb jumps and rolls
@@ -83,6 +85,8 @@ func read() -> void:
 	heal = Input.is_action_just_pressed("heal")
 	shoot = Input.is_action_just_pressed("shoot")
 	shoot_held = Input.is_action_pressed("shoot")
+	take = Input.is_action_just_pressed("take")
+	take_held = Input.is_action_pressed("take")
 
 
 func clear() -> void:
@@ -96,3 +100,5 @@ func clear() -> void:
 	heal = false
 	shoot = false
 	shoot_held = false
+	take = false
+	take_held = false

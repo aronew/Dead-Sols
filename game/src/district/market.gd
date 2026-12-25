@@ -64,7 +64,7 @@ func _read_args() -> void:
 		bot = b
 
 
-func start() -> void:
+func start(_on := false) -> void:
 	gold = 0
 	chests_found = 0
 	clock_ticks = 0

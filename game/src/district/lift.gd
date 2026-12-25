@@ -1,6 +1,7 @@
 class_name Lift
 extends RefCounted
 ## A platform that goes by itself between two floors. It comes when she is near one of them, waits until she stands on it, and leaves.
+## On its way it stops for a moment at every floor between them that it has been told of. Who gets on there is taken the way the road goes.
 ## Does she get on while it is still coming, it turns round with her at once.
 ## For the ground it is a floor of boards: she can jump through it, and drop through it. tools/district/check.js knows how long it takes.
 
@@ -8,12 +9,16 @@ const SPEED := 0.2                    ## cells a tick when it takes her along: 1
 const EMPTY := 0.34                   ## and when it only comes to fetch her
 const PULL := 0.0084                  ## how softly it starts and stops
 const WAIT := 26                      ## ticks from her step onto it until it leaves
+const PAUSE := 42                     ## and so long it stands at a floor between the two
 const HEARS := 9.0                    ## so far away it notices her
 
 var x0 := 0                           ## its first and its last column
 var x1 := 0
 var top := 0.0                        ## the rows of its two floors
 var foot := 0.0
+var stops: Array[float] = []          ## all its floors, from the top down
+var road := -1.0                      ## where the road goes from here: -1 up, 1 down
+var dir := -1.0                       ## which way it went last
 var slab: Array = []                  ## itself, as the level knows it: from x, y to x, y, boards
 var y := 0.0
 var last := 0.0
@@ -28,11 +33,15 @@ var been := false                     ## it has taken her along: it leaves again
 var throw := 0.0                      ## the speed she keeps when she jumps off while it rises
 
 
-func _init(first: int, last_: int, high: float, low: float) -> void:
+func _init(first: int, last_: int, high: float, low: float, between: Array = []) -> void:
 	x0 = first
 	x1 = last_
 	top = high
 	foot = low
+	stops = [high, low]
+	for q: float in between:
+		stops.append(q)
+	stops.sort()
 	y = low
 	last = low
 	shown = low
@@ -76,7 +85,7 @@ func tick(her: Hero) -> void:
 	if y == goal:
 		_stand(her)
 	elif on and not been and absf(goal - y) > 0.25 and her.state != Hero.S.DEAD:
-		_leave(foot if goal == top else top)
+		_leave(_after(y, -signf(goal - y)))
 	if y != goal:
 		_go()
 	var d := y - last
@@ -108,22 +117,38 @@ func tick(her: Hero) -> void:
 func _stand(her: Hero) -> void:
 	if her.state == Hero.S.DEAD:
 		return
-	var other := foot if y == top else top
 	if on:
 		wait += 1
-		if wait > WAIT and not been:
-			_leave(other)
+		var ends := y == top or y == foot
+		if (not been and wait > WAIT) or (been and not ends and wait > PAUSE):
+			_leave(_after(y, dir if been else road))
 		return
 	wait = 0
 	if hop:
 		return
 	been = false
-	if absf(her.pos.x - (x0 + x1 + 1) * 0.5) < (x1 + 1 - x0) * 0.5 + HEARS and absf(her.pos.y - other) < 3.0:
-		goal = other
+	if absf(her.pos.x - (x0 + x1 + 1) * 0.5) < (x1 + 1 - x0) * 0.5 + HEARS:
+		for s in stops:
+			if s != y and absf(her.pos.y - s) < 3.0:
+				goal = s
+
+
+## Its next floor from this row on, up (-1) or down (1). From an end there is only one way.
+func _after(row: float, way: float) -> float:
+	if way > 0.0:
+		for s in stops:
+			if s > row + 0.01:
+				return s
+	else:
+		for i in range(stops.size() - 1, -1, -1):
+			if stops[i] < row - 0.01:
+				return stops[i]
+	return _after(row, -way)
 
 
 func _leave(to: float) -> void:
 	goal = to
+	dir = signf(to - y)
 	been = true
 	Sfx.play("unlock", -12.0, 0.7)
 

@@ -18,14 +18,24 @@ var ground := 17                    ## the row that is height 0 of its scenery
 var left := -1                      ## the row of the floor in its door on the left, and on the right. -1: there is no door
 var right := -1
 var folded := false                 ## floors lie over each other in it, and slopes lead from one to the next: "folded" in its file
+var doors: Array = []               ## every way out: [0 left or 1 right, the row of its floor, the room behind it or -1: shut]
+var crossing := false               ## a shaft between places, put together from pieces: tools/plan/crossing.js
+var role := ""                      ## in a district: road, side, find, train, cross
+var step := 0.0                     ## in a district: how many places of the road lie before it
+var pieces: Array = []              ## scenery that is put into it: [name, the row of its floor, the column where it begins, the lift it goes with or -1]. Such a room is never turned round
+var shift := 0.0                    ## so far its pieces have gone to the right: the train leaves
+var walled := 0                     ## which of its ends has a wall: 1 left, 2 right
+var index := 0
 var lifts: Array[Lift] = []         ## the platforms that go by themselves, once it lies in a level: "lifts" in its file, [from column, to column, upper row, lower row]
 
 
-func _init(room_name := "") -> void:
+## given: what it is like, for a room that has no file of its own.
+func _init(room_name := "", given := {}) -> void:
 	if room_name == "":                 # whoever makes it fills it (district/tall_room.gd)
 		return
 	name = room_name
-	data = Art.read_json("res://rooms/%s.json" % name.trim_suffix("~")).duplicate(true)      # its own copy: it may be turned round
+	data = (given if given else Art.read_json("res://rooms/%s.json" % name.trim_suffix("~"))).duplicate(true)      # its own copy: it may be turned round
+	data.get_or_add("place", "")
 	if name.ends_with("~"):
 		_turn_round()
 	_fill()
@@ -40,6 +50,11 @@ func _fill() -> void:
 	left = int(data.get("left", -1))
 	right = int(data.get("right", -1))
 	folded = data.get("folded", false)
+	crossing = data.get("crossing", false)
+	doors = data.get("doors", []).map(func(d: Array) -> Array: return [int(d[0]), int(d[1]), -1])
+	if doors.is_empty():
+		doors = [[0, left, -1], [1, right, -1]]
+	pieces = data.get("pieces", []).map(func(q: Array) -> Array: return [q[0], float(q[1]), float(q[2]) if q.size() > 2 else 0.0, int(q[3]) if q.size() > 3 else -1])
 	cells.resize(w * h)
 	for y in h:
 		var row: String = data.grid[y]
@@ -92,13 +107,42 @@ func begin() -> Vector2:
 	return out(s[0], s[1])
 
 
-## Builds its half of the wall between two rooms, with the way through.
+## The number of its first door on this side.
+func door(side: int) -> int:
+	for i in doors.size():
+		if doors[i][0] == side:
+			return i
+	return -1
+
+
+## art: the wall with this door in it (art/gate..), where the rooms do not simply stand in a row.
+func join(d: int, to: int, art := "") -> void:
+	doors[d][2] = to
+	if art:
+		doors[d].append(art)
+
+
+## It lies in the level now, and so do its lifts.
+func set_lifts() -> Array[Lift]:
+	lifts.clear()
+	for q: Array in data.get("lifts", []):
+		var l := Lift.new(at.x + int(q[0]), at.x + int(q[1]) - 1, at.y + float(q[2]), at.y + float(q[3]), q.slice(4).map(func(row: float) -> float: return row + at.y))
+		l.road = -1.0 if data.get("up", true) else 1.0
+		lifts.append(l)
+	return lifts
+
+
+## Builds its half of the wall at one end, with a way through at every door that leads on.
 func wall(on_right: bool) -> void:
-	var foot := right if on_right else left
+	walled |= 2 if on_right else 1
 	for k in Level.WALL:
 		var x := w - 1 - k if on_right else k
 		for y in h:
-			cells[y * w + x] = 0 if y >= foot - Level.DOOR and y < foot else 1
+			cells[y * w + x] = 1
+		for d: Array in doors:
+			if d[0] == int(on_right) and d[2] >= 0:
+				for y in range(d[1] - Level.DOOR, d[1]):
+					cells[y * w + x] = 0
 
 
 ## How many enemies it takes to fill it, from the number of its floors and how wide they are.
@@ -134,6 +178,10 @@ func _turn_round() -> void:
 	data.right = l
 	data.dry = data.get("dry", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	data.lifts = data.get("lifts", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
+	for what: String in ["find", "train"]:
+		if data.has(what):
+			var q: Array = data[what]
+			data[what] = [wide - q[0], q[1]] if what == "find" else [wide - q[1], wide - q[0]]
 	for what: String in ["birds", "leaves"]:
 		data[what] = data.get(what, []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))
 	for e: Dictionary in data.get("spots", []):

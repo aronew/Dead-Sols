@@ -1,6 +1,7 @@
 extends Node
 ## Presses everything at random, all over the place, and looks whether she ever gets into the ground, gets stuck or falls out of the world.
 ##   godot --headless --path game --fixed-fps 60 res://tests/wild.tscn -- --rooms=station,decks,roofs,decks~ --seed=3 --scenes=60
+##   godot --headless --path game --fixed-fps 60 res://tests/wild.tscn -- --map=7 --seed=3 --scenes=60            a whole district (docs/district.md)
 ##   godot --headless --path game --fixed-fps 60 res://tests/wild.tscn -- --plans=0,5,9 --seed=3 --scenes=60      the market in plain blocks
 ## A scene is twelve seconds from one place. For every find it prints the place, the move she was in, and the last ticks with their keys.
 ## With --foes everybody is there too and throws her about; she does not die of it.
@@ -48,6 +49,8 @@ class Keys extends Bot:
 		pad.attack = p > 0.02 and p < 0.05
 		pad.dodge = p > 0.05 and p < 0.075
 		pad.shoot = p > 0.075 and p < 0.08
+		pad.take = p > 0.08 and p < 0.11
+		pad.take_held = pad.take
 
 
 func _ready() -> void:
@@ -63,7 +66,7 @@ func _ready() -> void:
 			scenes = int(a.get_slice("=", 1))
 		if a.begins_with("--seed="):
 			seed_ = int(a.get_slice("=", 1))
-		if a.begins_with("--rooms="):
+		if a.begins_with("--rooms=") or a.begins_with("--plan=") or a.begins_with("--map="):
 			in_rooms = true
 	game = (load("res://main.tscn" if in_rooms else "res://district.tscn") as PackedScene).instantiate()
 	if not in_rooms:
@@ -133,7 +136,7 @@ func _look() -> void:
 			"" if h.drop_y <= Body.NOWHERE else " drops %.2f" % h.drop_y, int(game.pad.x), int(game.pad.y), " jump" if game.pad.jump else "", " strike" if game.pad.attack else "", " roll" if game.pad.dodge else ""])
 	if last.size() > 14:
 		last.pop_front()
-	var goes: bool = not in_rooms and game.goes             # the train is on its way
+	var goes: bool = game.road != null and game.road.gone >= 0 if in_rooms else game.goes      # the train is on its way
 	if t % STILL == 0 and not goes:
 		if maxf(area.size.x, area.size.y) < 1.2:
 			_found("stuck")
@@ -165,7 +168,7 @@ func _in_ground(h: Hero) -> bool:
 
 func _found(what: String) -> void:
 	var h: Hero = game.hero
-	var i: int = game.level.room_at(h.pos.x)
+	var i: int = game.level.room_at(h.pos)
 	var r: Room = game.level.rooms[i]
 	var key := "%s in %s at %d,%d" % [what, r.name, floori(h.pos.x) - r.at.x, floori(h.pos.y)]
 	if finds.has(key):

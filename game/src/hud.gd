@@ -14,6 +14,7 @@ var moved := false
 var veil := ColorRect.new()
 var clear_shown := 0.0
 var rest_shown := 0.0           ## that life and flasks are full again
+var arrived := ""                     ## and the district she has come to, if that is why
 var arms_shown := [0.0, 0.0]    ## the cards of her sword and her gun jump when she takes up another one
 var pictures := {}              ## of the weapons on them: name -> [the picture, half its size]
 var said_more := ""             ## and a smaller line under it
@@ -60,6 +61,13 @@ func tell(a: Arm) -> void:
 
 func show_rest() -> void:
 	rest_shown = 3.2
+	arrived = ""
+
+
+## The train has brought her on: every district begins in the same station, so the picture says which one it is.
+func show_arrival(n: int) -> void:
+	show_rest()
+	arrived = "DISTRICT %d" % n
 
 
 ## She carries something else now.
@@ -73,7 +81,7 @@ func _process(delta: float) -> void:
 	if h.pos.x > 9.0:
 		moved = true
 	intro = move_toward(intro, 0.0 if moved else 1.0, delta * 1.6)
-	rest_shown = maxf(rest_shown - delta, 0.0)
+	rest_shown = maxf(rest_shown - delta * (clampf(iris, 0.3, 1.0) if arrived else 1.0), 0.0)
 	for i in 2:
 		arms_shown[i] = move_toward(arms_shown[i], 0.0, delta * 2.6)
 	said_left = maxf(said_left - delta, 0.0)
@@ -218,9 +226,14 @@ func _draw() -> void:
 	var edge := size.x - 48.0
 	var where := "ROOM %d" % (game.here + 1)
 	var tw := _wide(Art.ui_bold, where, 30)
-	_text(Art.ui_bold, Vector2(edge - tw, 62), where, 30, Art.CREAM, false, 6)
+	var low := 52.0
+	if game.road:                                                   # in a district the map says where she is
+		tw = -20.0
+		low += game.road.plan.draw(self) - 12.0
+	else:
+		_text(Art.ui_bold, Vector2(edge - tw, 62), where, 30, Art.CREAM, false, 6)
 	for i in game.left_in(game.here):
-		var p := Vector2(edge - tw - 24 - i * 21, 52)
+		var p := Vector2(edge - tw - 24 - i * 21, low)
 		draw_circle(p, 8.0, Art.INK, true, -1.0, true)
 		draw_circle(p, 5.2, RED, true, -1.0, true)
 	var half := size.x * 0.5
@@ -228,12 +241,16 @@ func _draw() -> void:
 		_title(half, ease(intro, 0.4))
 	if rest_shown > 0.0:
 		var e := clampf(rest_shown * 2.0, 0.0, 1.0) * clampf((3.2 - rest_shown) * 5.0, 0.0, 1.0)
-		_text(Art.ui_bold, Vector2(half, 250), "life and flasks are full again", 38, Color(Art.CREAM, e), true, 8)
+		if arrived:
+			_text(Art.title_font, Vector2(half, 250), arrived, 120, Color(Art.CREAM, e), true, 14)
+		_text(Art.ui_bold, Vector2(half, 296 if arrived else 250), "life and flasks are full again", 38, Color(Art.CREAM, e), true, 8)
 	elif clear_shown > 0.0:
 		var e := ease(clear_shown, 0.4)
 		_text(Art.title_font, Vector2(half, 250), "ROOM CLEAR", 84, Color(Art.CREAM, e), true, 12)
 		if game.cleared.get(game.here, false):
 			_text(Art.ui_bold, Vector2(half, 294), "one flask is full again", 30, Color(Art.CREAM, e), true, 8)
+	if game.road and game.road.at_hand and h.state != Hero.S.DEAD:
+		_find(game.road.at_hand)
 	if said_left > 0.0 and said_more != "":
 		var e := clampf(said_left * 4.0, 0.0, 1.0)
 		_text(Art.title_font, Vector2(half, 866), said, 66, Color(Art.CREAM, e), true, 12)
@@ -246,8 +263,26 @@ func _draw() -> void:
 		_key(at - Vector2(maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0) * 0.5, 82.0), key, 1.0)
 	if h.state == Hero.S.DEAD and game.ending < 130:
 		var e := clampf((130 - game.ending) / 22.0, 0, 1)
-		_text(Art.title_font, Vector2(half, 330), "ROOM %d" % (game.farthest + 1), 170, Color(Art.CREAM, e), true, 16)
-		_text(Art.ui_bold, Vector2(half, 384), "your best run so far" if game.farthest >= game.best else "your best run: room %d" % (game.best + 1), 36, Color(Art.CREAM, e), true, 8)
+		var n: int = game.farthest + 1
+		var what := ("%d PLACE" if n == 1 else "%d PLACES") if game.road else "ROOM %d"
+		_text(Art.title_font, Vector2(half, 330), what % n, 170, Color(Art.CREAM, e), true, 16)
+		_text(Art.ui_bold, Vector2(half, 384), "your best run so far" if game.farthest >= game.best else ("your best run: %d places" if game.road else "your best run: room %d") % (game.best + 1), 36, Color(Art.CREAM, e), true, 8)
+
+
+## What lies in the case before her, and the key that takes it.
+func _find(f: Road.Find) -> void:
+	var at: Vector2 = game.on_screen(f.at)
+	var e := clampf((f.up - 14) / 9.0, 0.0, 1.0)
+	at.x = clampf(at.x, 250.0, size.x - 250.0)
+	_text(Art.title_font, at + Vector2(0, -372), f.what.title, 58, Color(Art.CREAM, e), true, 11)
+	_text(Art.ui_bold, at + Vector2(0, -338), f.what.tells, 27, Color(Art.CREAM, e), true, 7)
+	var key: String = {"keys": "E", "pad": "Y", "touch": "TAKE"}[Pad.holding]
+	var more := "" if Pad.holding == "touch" else "take"
+	var kw := maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0)
+	var x := at.x - (kw + (9.0 + _wide(Art.ui_bold, more, 29) if more else 0.0)) * 0.5
+	_key(Vector2(x, at.y - 290), key, e)
+	if more:
+		_text(Art.ui_bold, Vector2(x + kw + 9.0, at.y - 289), more, 29, Color(Art.CREAM, e), false, 7)
 
 
 func _title(half: float, e: float) -> void:
@@ -264,6 +299,8 @@ func _title(half: float, e: float) -> void:
 			[["X", "strike"], ["DOWN", "X", "slam, in the air"], ["RT", "shoot"], ["LT", "another sword"], ["R3", "another gun"]]],
 		"touch": [],
 	}[Pad.holding]
+	if game.road and rows.size() > 1:                               # there other weapons have to be found
+		rows[1] = rows[1].slice(0, 3) + [["E" if Pad.holding == "keys" else "Y", "take what you find"]]
 	for i in rows.size():
 		_row(rows[i], half, 970.0 + i * 62.0, e)
 
