@@ -39,6 +39,11 @@ In most rooms the way leads from one side to the other. In the car park (`game/r
 - **A landmark that is seen from every floor.** There the red tree in the shaft tells how high up you are.
 - **The place shows the way in its own words:** arrows on the floor, big floor numbers, hanging signs, lamps where it goes on.
 - **Up on foot, down in one leap.** The other way round, the shaft is a drop of sixteen cells past the tree.
+- **A gap shows how wide it is.** The drawn floor ends where the floor that carries her ends, on both sides. No broken slab reaches further, and nothing behind the gap looks like floor. Both edges carry the same mark, the far one a lamp or a sign, and four cells are enough for one jump. Whoever tried a new place and fell, fell where a gap lied.
+- **What looks open is open.** A lit hole that holds her like a floor is the worst surprise a place can have.
+- **Light and signs tell one story.** Of two ways the brighter one is taken. Look at every sign together with the next one, in the room and in the turned room: two arrows that are right by themselves can lead round in a circle.
+- **Shallow water looks shallow:** birds stand in it, steps go under and stay in sight.
+- **Try it on somebody who has never seen it,** both ways round, and watch where they stop. They are right.
 
 Write `"folded": true` into the file of such a room. Then a slope only matters to those who are near it, the picture stays inside the room at both ends, and on a long fall it is at the landing before she is.
 
@@ -47,7 +52,7 @@ Write `"folded": true` into the file of such a room. Then a slope only matters t
 A lift goes by itself between two floors. It comes when she is near, waits until she stands on it, and takes her along, twelve cells a second. She can step off on the way, drop through it, or jump into the shaft while it is still coming. Only she uses it: for everybody else the shaft is an edge like any other.
 
 - **In the room's file:** `"lifts": [[25, 29, 8, 16]]` is a shaft from column 25 up to but not including 29, between the floors in row 8 and row 16. In the grid the shaft is `.` all the way, with solid ground at its foot and a solid floor beside it at the top. Such a room counts as `folded`.
-- **In Blender:** `S.part("lift", lift=0)` is the cabin of the first lift in the list, `lift=1` of the second. Build it at the lower floor, in one part: a plate with a pale rim and a wall behind it, no walls at its sides. Shaft, rails and the ground below stand still, so they belong into other parts.
+- **In Blender:** `S.part("lift", lift=0)` is the cabin of the first lift in the list, `lift=1` of the second. Build it at the lower floor, in one part: a plate with a pale rim and a wall behind it, no walls at its sides. Shaft, rails and the ground below stand still, so they belong into other parts. The stripes at its edge are on the plate only and the floor beside it has none, or people stop one step short and wait for nothing.
 - **Turned round** it works the same way. But nobody falls down its shaft: the lift is up before she gets there and takes her down. Whoever wants a long drop needs a hole of its own for it.
 - **Test it:** `art/blender/lifttest.py` is a plain room with one, in no run. This does everything one can do with the lifts of a room, both ways round if you name both:
 

@@ -191,9 +191,10 @@ def neon(S, name, text, x, y, top, k=0.9, mat="neon_a", arm=None, deep=0.34):
             p.mark([q[i], q[j], inner[j], inner[i]], y, mat)
         word(p, text, x, top - 0.30 * k, k, y, mat)
     if arm is not None:
+        side = x + math.copysign(w / 2, arm - x)                               # they end at the side of the sign, or their lines would show through its front
         with S.part(name + " arms") as p:
             for z in (top - 0.5, top - h + 0.5):
-                p.box(min(arm, x), max(arm, x), y + deep * 0.3, y + deep * 0.3 + 0.12, z - 0.06, z + 0.06, "frame")
+                p.box(min(arm, side), max(arm, side), y + deep * 0.3, y + deep * 0.3 + 0.12, z - 0.06, z + 0.06, "frame")
 
 
 def evening(x, z, share=0.55):
