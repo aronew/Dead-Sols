@@ -192,7 +192,7 @@ func _climbs_back(side: float) -> void:
 	_set_up(lift.top)
 	lift.been = true
 	var rim := float(lift.x0) if side < 0.0 else float(lift.x1 + 1)
-	if not ground().solid(floori(rim + side * 0.5), int(lift.top)) or not _put(Vector2(rim - side * 0.4, lift.top)):
+	if not ground().solid(floori(rim + side * 0.5), int(lift.top)) or not _put(Vector2(rim + side * 0.6, lift.top)) or not _put(Vector2(rim - side * 0.4, lift.top)):
 		return
 	_run(3, func(_t: int) -> bool: return false)
 	keys.y = 1.0
@@ -217,7 +217,7 @@ func _falls_onto(side: float) -> void:
 	var ways: Array = []
 	for x: float in [beside, (lift.x0 + lift.x1 + 1) * 0.5]:
 		_set_up(lift.top)
-		if not _put(Vector2(x, lift.top)):
+		if not game.hero._free(x, lift.top - 6.0 - game.hero.tall - 0.02) or not _put(Vector2(x, lift.top)):
 			return
 		game.hero.pos.y = lift.top - 6.0
 		game.hero.last = game.hero.pos
@@ -278,6 +278,6 @@ func _all_the_way() -> void:
 	player.game = game
 	player.script_name = "run"
 	keys.random = player
-	_run(60 * 60 * 2, func(_t: int) -> bool: return game.hero.pos.x > game.level.w - 2.5)
+	_run(maxi(60 * 60 * 2, int(game.level.w * 24.0)), func(_t: int) -> bool: return game.hero.pos.x > game.level.w - 2.5)
 	keys.random = null
 	_want(game.hero.pos.x > game.level.w - 2.5, "does not get to the last door by herself")

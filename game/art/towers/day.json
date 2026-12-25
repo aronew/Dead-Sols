@@ -1,0 +1,151 @@
+{
+ "columns": [
+  {
+   "name": "Haze",
+   "sky": [
+    "#bfbfdd",
+    "#c6c5e0",
+    "#d3d1e7",
+    "#e3dfeb"
+   ],
+   "tint": "#ffffff",
+   "stark": [
+    "#f7f2f4",
+    "#8a90b8",
+    "#1d2130",
+    "#e3e3f4"
+   ]
+  },
+  {
+   "name": "Late haze",
+   "sky": [
+    "#b3aed6",
+    "#cdb9d6",
+    "#e6c8d0",
+    "#f7dcd0"
+   ],
+   "tint": "#fff3ea",
+   "stark": [
+    "#fdeee4",
+    "#9a8cb4",
+    "#1f1d30",
+    "#f7e2dc"
+   ]
+  },
+  {
+   "name": "Haze",
+   "sky": [
+    "#bfbfdd",
+    "#c6c5e0",
+    "#d3d1e7",
+    "#e3dfeb"
+   ],
+   "tint": "#ffffff",
+   "stark": [
+    "#f7f2f4",
+    "#8a90b8",
+    "#1d2130",
+    "#e3e3f4"
+   ]
+  },
+  {
+   "name": "Haze",
+   "sky": [
+    "#bfbfdd",
+    "#c6c5e0",
+    "#d3d1e7",
+    "#e3dfeb"
+   ],
+   "tint": "#ffffff",
+   "stark": [
+    "#f7f2f4",
+    "#8a90b8",
+    "#1d2130",
+    "#e3e3f4"
+   ]
+  },
+  {
+   "name": "Late haze",
+   "sky": [
+    "#b3aed6",
+    "#cdb9d6",
+    "#e6c8d0",
+    "#f7dcd0"
+   ],
+   "tint": "#fff3ea",
+   "stark": [
+    "#fdeee4",
+    "#9a8cb4",
+    "#1f1d30",
+    "#f7e2dc"
+   ]
+  },
+  {
+   "name": "Haze",
+   "sky": [
+    "#bfbfdd",
+    "#c6c5e0",
+    "#d3d1e7",
+    "#e3dfeb"
+   ],
+   "tint": "#ffffff",
+   "stark": [
+    "#f7f2f4",
+    "#8a90b8",
+    "#1d2130",
+    "#e3e3f4"
+   ]
+  }
+ ],
+ "clear": [
+  [
+   0,
+   0
+  ],
+  [
+   13,
+   0
+  ],
+  [
+   17,
+   1
+  ],
+  [
+   20,
+   1
+  ],
+  [
+   24,
+   2
+  ]
+ ],
+ "cloudy": [
+  [
+   0,
+   3
+  ],
+  [
+   13,
+   3
+  ],
+  [
+   17,
+   4
+  ],
+  [
+   20,
+   4
+  ],
+  [
+   24,
+   5
+  ]
+ ],
+ "stay": {
+  "from": 12.5,
+  "to": 17.0,
+  "minutes": 14,
+  "weather": 0
+ },
+ "sun": 0
+}

@@ -25,6 +25,7 @@ from shapely.geometry import Polygon, box
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, f"{ROOT}/art")
 from hours import bake  # noqa: E402
+import figures  # noqa: E402
 SUN = np.array((-0.80, 0.95, -0.92))                # the way the light travels: left, into the picture, down
 SUN /= np.linalg.norm(SUN)
 LAMP = np.array((0.15, 0.55, -1.0))                 # indoors: from the ceiling
@@ -315,6 +316,7 @@ def main():
     pal = json.load(open(f"game/art/{says['palette']}/palette.json"))
     rows = list(pal["colours"]) + list(info["extra"])
     r_ = random.Random(into)
+    order = figures.Order(info.get("figures", []))       # light in the air is drawn between the lines behind it and those before it
     # boards, stone and steel are wet where somebody walks on them, but not on tables or window sills, and not under a roof
     soaks = set(pal.get("soaks", [])) if "mirror" in says else set()
     painted = set(pal.get("painted_on", []))           # stains, stripes: patches without an outline
@@ -407,7 +409,11 @@ def main():
                 shore += [(*q, r["ob"]["fog"]) for q in joined(cuts, r["n"]) if r["n"][2] < 0.9]
                 if wide > 0.05 and len(cut):
                     deep[0].append(pts[tri[:, ::-1].ravel()]); deep[1].append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"])), (tri.size, 1)))
-            P, A = fills[lit[o] if o in lit and r["mat"] in sky else wheel[o] if o in hub else "sky" if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "solid"]
+            patch = "sky"
+            if order.at and r["mat"] in sky and len(pts):
+                patch = order.name("sky", pts[:, 1].mean(), 2)
+                fills.setdefault(patch, ([], []))
+            P, A = fills[lit[o] if o in lit and r["mat"] in sky else wheel[o] if o in hub else patch if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
             A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + 4 * r["soaked"])), (tri.size, 1)))
     # ---- lines. Those in front of the hero are kept apart, they are drawn after the characters.
@@ -455,20 +461,30 @@ def main():
         for a0, b0 in bits:
             side = "front" if not ob["floor"] and a0[1] + b0[1] < -1e-6 else "back"
             near = 2 if ob["floor"] == 2 and a0[1] + b0[1] < -1e-6 else 0
-            lines[side].append((*a0, *b0, *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"] + near))
+            if order.at and side == "back":
+                side = order.name(side, (a0[1] + b0[1]) / 2, 1)
+            lines.setdefault(side, []).append((*a0, *b0, *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"] + near))
     for p, q, fog in shore:                              # a thin pale line runs round everything that stands in open water
         if np.linalg.norm(p - q) > 0.02:
             lines["back"].append((*p, *q, 0, 0, 0, 0, 0, 0, 2, 0.9, rows.index("mist_a") * 4, fog + 2 * (p[1] + q[1] < -1e-6)))
+    for o, k in wheel.items() if order.at else ():       # what turns or travels far behind a light is drawn before it, lines and all
+        order.note(k + "_ink", np.mean([p[:, 1].mean() for p, q in zip(loops, owner) if q == o] or [0.0]), 1)
     # materials that are not in the palette: this place gets a picture of its colours of its own
     if info["extra"]:
         bake(pal, f"game/art/{into}/palette.bin", info["extra"])
     head, body = dict(rows=rows, own=info["extra"], parts=[], turns=[obs[o]["turn"] for o in turns], **says), []
 
     def put(name, arr):
-        b = arr.astype("<f4").tobytes()
+        b = arr.astype("<i4" if name.endswith("_idx") else "<f4").tobytes()
         head["parts"].append([name, sum(map(len, body)), len(b)])
         body.append(b)
     nt = nl = 0
+    glow, dry, lights = None, [], []
+    if info.get("figures"):
+        drawn, more, glow, dry, lights = figures.build(info["figures"], says, rows, order, a.flip, sky)
+        head.update(more, order=order.given)
+        if glow is not None:
+            cv2.imwrite(f"game/art/{into}/glow.png", glow)
     if pool:
         fills["pool"] = deep
     for kind, (P, A) in fills.items():
@@ -488,6 +504,10 @@ def main():
             put(f"{layer}_c0", np.c_[other, side])
             put(f"{layer}_c1", np.c_[np.repeat(n1, 4, 0), np.repeat(weight, 4)])
             put(f"{layer}_c2", np.c_[np.repeat(n2, 4, 0), np.repeat(kind, 4)])
+    if info.get("figures"):
+        for name, arr in drawn:
+            put(name, arr)
+        print(f"{len(info['figures'])} figures, {sum(len(x) for n, x in drawn if n.endswith('_idx')) // 3} triangles")
     # ---- running water, in front of the hero and behind
     if "mirror" in says and says.get("drops", 1) + sum(q[5] for q in says["roofs"]):
         floors = [(*flat(r), r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and r["n"][2] > 0.99 and not r["ob"]["turn"]]
@@ -512,7 +532,10 @@ def main():
         f.write(b"PLC1" + np.uint32([len(h), len(raw)]).tobytes() + h + packed)
     os.replace(out + ".new", out)
     if fills["wet"][0]:
-        mirror(f"game/art/{into}/mirror.png", fills["solid"], says["mirror"], far_city(says["palette"]))
+        solid = fills["solid"]
+        if dry:                                          # posters and signs show in it like every wall
+            solid = solid[0] + [p for p, _ in dry], solid[1] + [q for _, q in dry]
+        mirror(f"game/art/{into}/mirror.png", solid, says["mirror"], far_city(says["palette"]), lights)
     print(f"{out}: {nt} triangles, {nl} lines, {os.path.getsize(out) / 1e6:.2f} MB")
 
 
@@ -568,8 +591,9 @@ def far_city(area):
     return np.stack([pos[..., 0], -pos[..., 2], pos[..., 1]], -1), part["solid_uv"].reshape(-1, 2)[::3]
 
 
-def mirror(path, fill, box_, behind):
-    """The view straight at the wall behind the platform. Red is the row of the palette, green the tone, blue the fog."""
+def mirror(path, fill, box_, behind, lights=()):
+    """The view straight at the wall behind the platform. Red is the row of the palette, green the tone, blue the fog.
+    lights: how deep light in the air stands. Green then also says which of them are hidden there: 4 for the first, 8 for the second …"""
     x0, x1, z0, z1, k, _ = box_
     pos, uv = np.concatenate(fill[0]).reshape(-1, 3, 3), np.concatenate(fill[1])[::3]
     if behind:                                           # the far city stands behind every room
@@ -580,6 +604,7 @@ def mirror(path, fill, box_, behind):
     xy = np.round(np.stack([(pos[:, :, 0] - x0) * k, (z1 - pos[:, :, 2]) * k], 2) * 16).astype(np.int32)
     for i in np.argsort(-pos[:, :, 1].mean(1), kind="stable"):
         r, t = divmod(int(uv[i, 0]), 4)
+        t += sum(4 << k for k, d in enumerate(lights) if pos[i, :, 1].mean() < d)
         cv2.fillConvexPoly(img, xy[i], (round(uv[i, 1] % 2 * 100), t, r), cv2.LINE_8, 4)     # written blue, green, red
     cv2.imwrite(path, big_shapes(big_shapes(img)))
 

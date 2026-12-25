@@ -11,6 +11,12 @@ uniform float clock = 0.0;
 uniform float drops = 1.0;                  // 0 under a roof: no rain falls on it
 uniform int river = -1;                     // the row of the palette that is water at every hour
 uniform vec4 steps[8];                      // rings where something stepped or fell: x, depth, height, age in seconds
+uniform int lights = 0;                     // light that stands in the air behind it (figure.gd): how many,
+uniform vec4 light_at[6];                   // x, the height of its foot, how far towards the viewer, how high it is
+uniform vec4 light_box[6];                  // what its picture shows, in shares of its height: from x, to x, from and to a height
+uniform vec4 light_pic[6];                  // and where that is on the sheet
+uniform vec4 light_ids[6];                  // its rows of the palette, times four: deep, mid, light. How much of it is there
+uniform sampler2D glow : filter_nearest, repeat_disable;     // green: which of the three it has at a spot
 varying flat vec2 k;                        // row of the palette. 1: boards, stone or steel. Puddles lie on them, the rest only shines
 varying vec3 at;
 varying flat vec3 eye;                      // the camera, seen from this place
@@ -28,15 +34,48 @@ void vertex() {
 	}
 }
 
-// the colour seen at a point of the wall behind
-vec4 behind(vec2 q) {
+// The colour seen at a point of the wall behind. hidden: which of the lights in the air that wall stands before
+vec4 behind(vec2 q, out int hidden) {
 	vec2 uv = vec2((q.x - mirror_box.x) / (mirror_box.y - mirror_box.x), (mirror_box.w - q.y) / (mirror_box.w - mirror_box.z));
 	vec3 m = textureLod(mirror, uv, 0.0).rgb * 255.0;
+	hidden = 0;
 	if (m.r > 254.5) {
 		return vec4(sky(vec2(0.0, 0.7)), 0.0);
 	}
-	vec3 c = mix(tone(lit(int(m.r + 0.5) * 4 + int(m.g + 0.5))), sky(vec2(0.0, 0.7)), m.b / 100.0);
+	hidden = int(m.g + 0.5) >> 2;
+	vec3 c = mix(tone(lit(int(m.r + 0.5) * 4 + (int(m.g + 0.5) & 3))), sky(vec2(0.0, 0.7)), m.b / 100.0);
 	return vec4(c, 1.0);
+}
+
+// One of the lights in the air, laid over the colour of the floor. The strokes are finer than those of the wall and end where they like
+vec3 shone(vec3 c, int i, float much) {
+	float lie = at.z * 11.0 + 0.6 * soft(vec2(at.x * 0.3, at.z * 4.0));
+	float n = floor(lie);
+	float z = at.z - (fract(lie) - 0.5) / 11.0;                  // all of a stroke shows one height
+	vec4 l = light_at[i], b = light_box[i];
+	float go = (z - l.z) / (eye.z - z);
+	float r = hash(vec2(n, 31.0));
+	float jag = (r - 0.5) * 0.26 + (hash(vec2(n, 37.0)) > 0.72 ? (r - 0.5) * 0.9 : 0.0) + 0.05 * sin(floor(clock * 5.0) * 1.7 + n * 2.3);
+	vec2 p = vec2(at.x + (at.x - eye.x) * go + jag * (1.0 + go), at.y + (eye.y - at.y) * go) - l.xy;
+	p /= l.w;
+	float over = max(max(p.y - 0.95, 0.05 - p.y), 0.0);          // above and below it the light is drawn out, and fades
+	p.y = clamp(p.y, 0.05, 0.95);
+	if (p.x <= b.x || p.x >= b.y) {
+		return c;
+	}
+	vec2 at_ = mix(light_pic[i].xy, light_pic[i].zw, vec2((p.x - b.x) / (b.y - b.x), (b.w - p.y) / (b.w - b.z)));
+	int t = int(textureLod(glow, at_, 0.0).g * 3.1875 + 0.5);
+	if (t == 0) {
+		return c;
+	}
+	// the water lies in patches: the light breaks up into a few bundles of strokes, and the stone shows between them
+	float lies = 0.80 * soft(vec2((at.x + jag * 0.7) * 0.75, 19.0 + 7.0 * float(i))) + 0.36 * soft(vec2((at.x + jag * 0.5) * 2.3, n * 0.83));
+	if (lies < 0.54) {
+		return c;
+	}
+	int id = int((t == 1 ? light_ids[i].x : t == 2 ? light_ids[i].y : light_ids[i].z) + 0.5);
+	float a = now(id).a * light_ids[i].w * much * exp(-over * l.w / 5.0) * (hash(vec2(n, 41.0)) < 0.14 ? 0.25 : 0.92);
+	return mix(c, tone(id), a * (1.0 - stark));
 }
 
 // Where water gathers on boards and stone: 0 to 1
@@ -75,7 +114,8 @@ void fragment() {
 	float shift = (r1 - 0.5) * 0.16 + (r2 > 0.78 ? (r1 - 0.5) * 0.9 : 0.0);
 	shift += (flows ? 0.11 : 0.05) * sin(floor(clock * 5.0) * 1.7 + row * 2.3);
 	vec2 q = vec2(at.x + (at.x - eye.x) * reach + shift, at.y + (eye.y - at.y) * reach);
-	vec4 m = behind(q);
+	int hidden;
+	vec4 m = behind(q, hidden);
 	float bright = dot(m.rgb, vec3(0.3, 0.6, 0.1));
 	float under = dot(base, vec3(0.3, 0.6, 0.1));
 	float fade = smoothstep(-0.2, 2.6, at.z - back) * 0.25;
@@ -85,6 +125,11 @@ void fragment() {
 	vec3 c = mix(base, m.rgb, amount * (flows ? 0.8 : wet));
 	if (falls) {                                                 // a slope mirrors no wall, it only shines a little
 		c = mix(base, sky(vec2(0.0, 0.3)), 0.14 * wet);
+	}
+	for (int i = 0; i < lights && !falls; i++) {                 // light in the air stands far behind that wall: it lies below itself, in strokes of its colours
+		if ((hidden >> i & 1) == 0) {
+			c = shone(c, i, damp * mix(0.35, 1.0, pool));
+		}
 	}
 	// the characters, seen upside down in the strip in front of them
 	if (at.z > 0.0 && !falls) {

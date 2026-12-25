@@ -47,8 +47,10 @@ if sys.argv[2] != "page":
 rooms = every - set(re.findall(r"[a-z]+", known))
 silent = {"coin.wav", "chest.wav"} | ({"rumble.wav"} if not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
 print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
-# "harbour_city" belongs to the area whose first room is called harbour, and stays at home with it
-art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in rooms]
+# the colours and the far city of an area stay at home when none of its rooms is on the page
+here = {json.load(open(f)).get("area", "station") for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")}
+away = {os.path.basename(f)[:-5] for f in glob.glob("art/areas/*.json")} - here
+art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in away]
 SKY = ["art/station/day.json", "art/station/palette.bin"] if market else []      # the colours of the day and of the far city, which every place shares
 for pat in ("src/*.gd", "src/arms/*.gd", "src/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json")), *(f"art/{d}/*.json" for d in art)):
     text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}")) if not (pat == "rooms/*.json" and os.path.basename(f).rsplit("_", 1)[0] in rooms)]

@@ -461,7 +461,7 @@ class Place:
         """How wide the room is. With it, art/place.sh also makes the same place the other way round: <name>_flip."""
         self.says["wide"] = cells
 
-    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None):
+    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None):
         """fog: 0 to 1, how far it sinks into the sky colour. line: weight of its outlines. sun=0: indoors, lit from above.
         cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it.
         floor=2: you can jump up through it, so all of it is drawn behind the hero.
@@ -470,6 +470,8 @@ class Place:
         when=1: not there when it is turned round. when=2: only there then.
         turn=(x, depth, height, speed): it goes round that point like a wheel seen from the front, speed in degrees a second.
         ride=(to the right, up, seconds): it goes that far and back again, and waits a while at both ends.
+        goes=(to the right, up, seconds, rest, start): it goes that far, one way only. Then it is gone for rest seconds and comes again from
+        where you built it. start: so many seconds of that are over when the game begins. Let it begin and end where nobody sees it.
         lift=0: it belongs to the first lift in the room's file (1 to the second) and goes up and down with it. Build it where the lift
         stands at its lower floor, its plate as high as the floor there. It counts as floor=1 and never gets wet. Light one can see through goes along with it."""
         how = dict(fog=fog, line=line, sun=sun, cast=cast, floor=floor, draw=draw, reads=reads, when=when)
@@ -477,9 +479,84 @@ class Place:
             how.update(turn=[float(q) for q in turn], cast=0, sun=0)
         if ride:
             how.update(turn=[0.0] * 4 + [float(q) for q in ride], cast=0, sun=0)
+        if goes:
+            how.update(turn=[0.0] * 4 + self._way(goes), cast=0, sun=0)
         if lift is not None:
             how.update(turn=[0.0] * 6 + [-1.0 - lift], cast=0, sun=0, floor=floor or 1)
         return Part(self, name, **how)
+
+    @staticmethod
+    def _way(goes):
+        """To the right, up, seconds, rest, start. The last two can be left out."""
+        q = [float(v) for v in goes]
+        if not 3 <= len(q) <= 5 or q[2] <= 0:
+            raise SystemExit(f"goes={list(goes)}: it takes [to the right, up, seconds, rest, start]")
+        return q + [0.0] * (5 - len(q))
+
+    def hologram(self, name, figure, x, y, z, high, colours, front=False, fog=0.0, reads=0, goes=None, rings=True, column=None, spin=None, angle=0, seen_from=None):
+        """Light one can see through, standing in the air: the drawing art/source/holo/<figure>.json (docs/rooms.md says what is in it).
+        x: its middle. y: how deep in the picture. z: its foot. high: how many cells it is high where it stands; at the depth y it is drawn
+        16 / (16 + y) as large. colours: a word such as "coral". The palette then has the rows coral_deep, coral_mid, coral_light, coral_line,
+        coral_ring and coral_halo, each with an alpha for every hour, and coral_dark if a drawing has hair or the like that is darker than its
+        folds. front: it passes in front of the hero, faintly; y is below 0 then.
+        rings=False: without the rings of its file. column=[how wide, from which height, to which], in shares of its height: the faint column
+        of light it stands in, from the roof or the lamp under it to over its head; False: none; left out: the one of its file, if it has one.
+        spin: seconds in which a solid turns once round, 0: it stands still, below 0: the other way round; left out: as its file says. angle:
+        how far it is turned to begin with, in degrees, seen from above against the clock. seen_from: the x of the picture's middle from which
+        a solid shows the outline it was drawn with; from elsewhere one sees it a little from the side.
+        fog, reads, goes: as for a part. Wet floors and open water show it. It throws no shadow, and nobody can stand on it."""
+        if front and y >= 0:
+            raise SystemExit(f"{name}: front=True is for light in front of the hero, so its y has to be below 0")
+        if seen_from is not None:
+            angle += math.degrees(math.atan2(seen_from - x, 16 + y))
+        tones = [t for t in ("dark", "deep", "mid", "light", "line", "ring", "halo") if t != "dark" or f"{colours}_dark" in self.palette["colours"]]
+        self._stand(name, figure, x, y, z, high, {t: f"{colours}_{t}" for t in tones},
+                    dict(fog=fog, reads=reads, goes=goes, colours=colours, front=int(front), rings=int(rings), column=[0.0] * 3 if column is False else column and [float(q) for q in column],
+                         spin=spin if spin is None else float(spin), angle=float(angle)))
+
+    def figure(self, name, figure, x, y, z, high, rows, fog=0.0, reads=0, goes=None):
+        """The same kind of drawing as solid flat paint: signs, posters, people. rows: the row of the palette for each of its tones,
+        {"deep": …, "mid": …, "light": …, "line": …}, and "dark" if it has that; those it does not use can be left out. It has no sun and no shadow of its own, so give it
+        rows that suit the place it hangs in. A row one can see through (steam, smoke) stays so. Everything else as for S.hologram, but it has
+        no glow, no rings, no column and no foot that dissolves."""
+        self._stand(name, figure, x, y, z, high, dict(rows), dict(fog=fog, reads=reads, goes=goes, **{t: rows[t] for t in rows}))
+
+    def _stand(self, name, figure, x, y, z, high, rows, how):
+        """Puts a drawing into the .blend, to be seen and moved there. The game gets it from its file (art/ink/figures.py), not from these faces."""
+        file = f"{ROOT}/art/source/holo/{figure}.json"
+        if not os.path.exists(file):
+            raise SystemExit(f"{name}: there is no figure art/source/holo/{figure}.json")
+        f = json.load(open(file))
+        v, faces, mat = [], [], []
+        if f.get("kind", "flat") == "solid":
+            v = [(p[0] * high, p[1] * high, p[2] * high) for p in f["points"]]
+            faces, mat = [q["at"] if isinstance(q, dict) else q for q in f["faces"]], ["mid"] * len(f["faces"])
+        else:
+            for t, shapes in (f["poses"][0] if "poses" in f else f)["tones"].items():
+                for s in shapes:
+                    i = len(v)
+                    v += [(p[0] * high, 0.0, p[1] * high) for ring in s for p in ring]
+                    for q in tessellate_polygon([[Vector((p[0], p[1], 0)) for p in ring] for ring in s]):
+                        faces.append([i + k for k in q]); mat.append(t)
+        mat = ["deep" if t == "dark" and t not in rows else t for t in mat]
+        used = [t for t in ("dark", "deep", "mid", "light", "line", "ring", "halo") if t in mat or "colours" in how and t in rows or f.get("kind") == "solid" and t in rows]
+        for t in used:
+            if t not in rows:
+                raise SystemExit(f"{name}: {figure} has the tone '{t}', but rows= says no colour for it")
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(v, [], faces)
+        for t in used:
+            me.materials.append(self.material(rows[t]))
+        me.polygons.foreach_set("material_index", [used.index(t) for t in mat])
+        ob = bpy.data.objects.new(name, me)
+        ob.location = (x, y, z)
+        how = dict(how, figure=figure, high=float(high))
+        if how["goes"]:
+            how["goes"] = self._way(how["goes"])
+        for k, q in how.items():
+            if q is not None:
+                ob[k] = q
+        self.built.objects.link(ob)
 
     def floor(self, x0, x1, top=0):
         """The ground of the room's grid from column x0 to x1, as a line for Part.ground: (x, height) from left to right, two points
@@ -605,6 +682,14 @@ Custom properties of an object (Object Properties, Custom Properties). All are o
   when   1: not there when the place is turned round. 2: only there then
   turn   four numbers, x, depth, height, speed: it goes round that point like a wheel, speed in degrees a second
          three more, to the right, up, seconds: it rides that far and back again, over and over; -1, -2 for the seconds: it is lift 0, 1 of the room
+         and two more, rest, start: it goes that way only once, is gone for so many seconds and comes again
+
+An object with the property "figure" is a drawing from art/source/holo. Its faces are only here to be seen: move it and scale it as you like.
+  high     its height in cells, before you scaled it
+  colours  a word such as coral: it is light one can see through, in the rows coral_deep, coral_mid, coral_light, coral_line, coral_ring, coral_halo
+  front    1: it passes in front of the hero, faintly
+  deep mid light line   instead of colours: the rows of a drawing in flat paint
+  goes     to the right, up, seconds, rest, start. fog and reads as above
 
 What the hero can stand on is not decided here but in the grid of game/rooms/{name}_01.json.
 

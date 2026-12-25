@@ -468,10 +468,10 @@
     ]
    },
    "sky": [
-    "#1f4c74",
-    "#285b85",
-    "#38709a",
-    "#5590b8"
+    "#2c6a9d",
+    "#4089b8",
+    "#66abce",
+    "#74b4d2"
    ],
    "tint": "#dbe4f1",
    "stark": [
@@ -518,10 +518,10 @@
    },
    "own": {},
    "sky": [
-    "#3b4f86",
-    "#4f6b9c",
-    "#7690b4",
-    "#a9b3c4"
+    "#4a659c",
+    "#6382b0",
+    "#8aa4c5",
+    "#b2bccc"
    ],
    "tint": "#e2e6f2",
    "stark": [
@@ -593,5 +593,541 @@
   "weather": 1
  },
  "sun": 0,
- "rows": {}
+ "rows": {
+  "harbour_city_a": {
+   "Rain night": [
+    "#0c2a4a",
+    "#061e3b",
+    "#041931",
+    "#00122a"
+   ],
+   "Blue hour": [
+    "#284472",
+    "#1d3763",
+    "#172f56",
+    "#0f244b"
+   ]
+  },
+  "harbour_city_a_dark": {
+   "Rain night": [
+    "#061f3c",
+    "#01142b",
+    "#01142b",
+    "#00122a"
+   ],
+   "Blue hour": [
+    "#1d3763",
+    "#152c55",
+    "#152c55",
+    "#0f244b"
+   ]
+  },
+  "harbour_city_a_roof": {
+   "Rain night": [
+    "#1c446c",
+    "#0c2a4a",
+    "#0c2a4a",
+    "#00122a"
+   ],
+   "Blue hour": [
+    "#3c5b88",
+    "#284472",
+    "#284472",
+    "#0f244b"
+   ]
+  },
+  "harbour_city_b_roof": {
+   "Rain night": [
+    "#29608d",
+    "#19446f",
+    "#19446f",
+    "#0a2b4d"
+   ],
+   "Blue hour": [
+    "#506f9e",
+    "#3a588a",
+    "#3a588a",
+    "#1f3a68"
+   ]
+  },
+  "harbour_city_c_roof": {
+   "Rain night": [
+    "#306b99",
+    "#235684",
+    "#235684",
+    "#163f69"
+   ],
+   "Blue hour": [
+    "#5979a9",
+    "#476799",
+    "#476799",
+    "#324b7c"
+   ]
+  },
+  "harbour_city_low_roof": {
+   "Rain night": [
+    "#306793",
+    "#23517b",
+    "#23517b",
+    "#103252"
+   ],
+   "Blue hour": [
+    "#5a78a4",
+    "#476796",
+    "#476796",
+    "#2b4570"
+   ]
+  },
+  "harbour_city_b": {
+   "Rain night": [
+    "#163e69",
+    "#0f3257",
+    "#0c2c4d",
+    "#072647"
+   ],
+   "Blue hour": [
+    "#3a588a",
+    "#2f4b7b",
+    "#284370",
+    "#1f3a68"
+   ]
+  },
+  "harbour_city_b_dark": {
+   "Rain night": [
+    "#12385f",
+    "#0c2c4d",
+    "#0c2c4d",
+    "#0a2b4d"
+   ],
+   "Blue hour": [
+    "#2f4b7b",
+    "#25406e",
+    "#25406e",
+    "#1f3a68"
+   ]
+  },
+  "harbour_city_c": {
+   "Rain night": [
+    "#235684",
+    "#1d4b76",
+    "#19446b",
+    "#163f69"
+   ],
+   "Blue hour": [
+    "#476799",
+    "#3f5d8e",
+    "#395586",
+    "#324b7c"
+   ]
+  },
+  "harbour_city_c_dark": {
+   "Rain night": [
+    "#1d4b77",
+    "#184267",
+    "#184267",
+    "#163f69"
+   ],
+   "Blue hour": [
+    "#3f5d8e",
+    "#395586",
+    "#395586",
+    "#324b7c"
+   ]
+  },
+  "harbour_city_d": {
+   "Rain night": [
+    "#2c6799",
+    "#285d8c",
+    "#285d8c",
+    "#225582"
+   ],
+   "Blue hour": [
+    "#5373a5",
+    "#4d6a9d",
+    "#4d6a9d",
+    "#456295"
+   ]
+  },
+  "harbour_city_low": {
+   "Rain night": [
+    "#23517b",
+    "#1b4267",
+    "#153759",
+    "#103252"
+   ],
+   "Blue hour": [
+    "#476796",
+    "#3c5988",
+    "#344f7c",
+    "#2b4570"
+   ]
+  },
+  "harbour_city_water": {
+   "Rain night": [
+    "#10375d",
+    "#10375d",
+    "#10375d",
+    "#0a2848"
+   ],
+   "Blue hour": [
+    "#365384",
+    "#365384",
+    "#365384",
+    "#2b4570"
+   ]
+  },
+  "harbour_city_low_dark": {
+   "Rain night": [
+    "#183d66",
+    "#123155",
+    "#123155",
+    "#103252"
+   ],
+   "Blue hour": [
+    "#395585",
+    "#304a78",
+    "#304a78",
+    "#2b4570"
+   ]
+  },
+  "harbour_city_a_pane": {
+   "Rain night": [
+    "#113053",
+    "#0a2544",
+    "#0a2544",
+    "#00122a"
+   ],
+   "Blue hour": [
+    "#2f4b7a",
+    "#233e6c",
+    "#233e6c",
+    "#0f244b"
+   ]
+  },
+  "harbour_city_b_pane": {
+   "Rain night": [
+    "#1c4973",
+    "#153d63",
+    "#174167",
+    "#0a2b4d"
+   ],
+   "Blue hour": [
+    "#426192",
+    "#355285",
+    "#355285",
+    "#1f3a68"
+   ]
+  },
+  "harbour_city_c_pane": {
+   "Rain night": [
+    "#295f8d",
+    "#225480",
+    "#225480",
+    "#163f69"
+   ],
+   "Blue hour": [
+    "#506fa2",
+    "#456396",
+    "#456396",
+    "#324b7c"
+   ]
+  },
+  "harbour_city_win": {
+   "kind": "light",
+   "Rain night": [
+    "#c9e1e7"
+   ],
+   "Blue hour": [
+    "#f2e6c6"
+   ]
+  },
+  "harbour_city_win_b": {
+   "kind": "light",
+   "Rain night": [
+    "#97bfd0"
+   ],
+   "Blue hour": [
+    "#c8c7bf"
+   ]
+  },
+  "harbour_city_win_c": {
+   "kind": "light",
+   "Rain night": [
+    "#6391b2"
+   ],
+   "Blue hour": [
+    "#8e9fb3"
+   ]
+  },
+  "harbour_city_warm": {
+   "kind": "light",
+   "Rain night": [
+    "#ffcc89"
+   ],
+   "Blue hour": [
+    "#ffde93"
+   ]
+  },
+  "harbour_city_warm_b": {
+   "kind": "light",
+   "Rain night": [
+    "#dd9f72"
+   ],
+   "Blue hour": [
+    "#e3b07b"
+   ]
+  },
+  "harbour_city_line": {
+   "kind": "light",
+   "Rain night": [
+    "#5da5c4"
+   ],
+   "Blue hour": [
+    "#93afcc"
+   ]
+  },
+  "harbour_city_cyan": {
+   "kind": "light",
+   "Rain night": [
+    "#aaf7ff"
+   ],
+   "Blue hour": [
+    "#ceffff"
+   ]
+  },
+  "harbour_city_coral": {
+   "kind": "light",
+   "Rain night": [
+    "#ffc6ac"
+   ],
+   "Blue hour": [
+    "#ffcdb0"
+   ]
+  },
+  "harbour_city_halo_warm": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffcf960a"
+   ],
+   "Blue hour": [
+    "#ffd9a808"
+   ]
+  },
+  "harbour_city_halo_soft": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffcf9605"
+   ],
+   "Blue hour": [
+    "#ffd9a804"
+   ]
+  },
+  "harbour_city_wet": {
+   "kind": "clear",
+   "Rain night": [
+    "#a9d3e23a"
+   ],
+   "Blue hour": [
+    "#d6dde230"
+   ]
+  },
+  "harbour_city_wet_warm": {
+   "kind": "clear",
+   "Rain night": [
+    "#f0c08a42"
+   ],
+   "Blue hour": [
+    "#ffd9a838"
+   ]
+  },
+  "harbour_city_halo_cyan": {
+   "kind": "clear",
+   "Rain night": [
+    "#7fdcf00d"
+   ],
+   "Blue hour": [
+    "#a5e4f20b"
+   ]
+  },
+  "harbour_city_halo_coral": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffa08c0c"
+   ],
+   "Blue hour": [
+    "#ffb29c0a"
+   ]
+  },
+  "harbour_city_mist_a": {
+   "kind": "clear",
+   "Rain night": [
+    "#6fb3d452"
+   ],
+   "Blue hour": [
+    "#a7b4cb52"
+   ]
+  },
+  "harbour_city_mist_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#6fb3d444"
+   ],
+   "Blue hour": [
+    "#a7b4cb44"
+   ]
+  },
+  "harbour_city_mist_c": {
+   "kind": "clear",
+   "Rain night": [
+    "#6fb3d435"
+   ],
+   "Blue hour": [
+    "#a7b4cb35"
+   ]
+  },
+  "harbour_city_mist_d": {
+   "kind": "clear",
+   "Rain night": [
+    "#6fb3d426"
+   ],
+   "Blue hour": [
+    "#a7b4cb26"
+   ]
+  },
+  "harbour_city_mist_e": {
+   "kind": "clear",
+   "Rain night": [
+    "#6fb3d417"
+   ],
+   "Blue hour": [
+    "#a7b4cb17"
+   ]
+  },
+  "harbour_city_mist_f": {
+   "kind": "clear",
+   "Rain night": [
+    "#6fb3d40b"
+   ],
+   "Blue hour": [
+    "#a7b4cb0b"
+   ]
+  },
+  "coral_dark": {
+   "kind": "clear",
+   "Rain night": [
+    "#7d5058c8"
+   ],
+   "Blue hour": [
+    "#7d5058bc"
+   ]
+  },
+  "coral_deep": {
+   "kind": "clear",
+   "Rain night": [
+    "#aa5c6785"
+   ],
+   "Blue hour": [
+    "#aa5c677d"
+   ]
+  },
+  "coral_mid": {
+   "kind": "clear",
+   "Rain night": [
+    "#ef7a69d8"
+   ],
+   "Blue hour": [
+    "#ef7a69cb"
+   ]
+  },
+  "coral_light": {
+   "kind": "clear",
+   "Rain night": [
+    "#ff9172f0"
+   ],
+   "Blue hour": [
+    "#ff9172e2"
+   ]
+  },
+  "coral_line": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffcda2f8"
+   ],
+   "Blue hour": [
+    "#ffcda2e9"
+   ]
+  },
+  "coral_ring": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffd3a2d8"
+   ],
+   "Blue hour": [
+    "#ffd3a2cb"
+   ]
+  },
+  "coral_halo": {
+   "kind": "clear",
+   "Rain night": [
+    "#dd746366"
+   ],
+   "Blue hour": [
+    "#dd746352"
+   ]
+  },
+  "cyan_deep": {
+   "kind": "clear",
+   "Rain night": [
+    "#3fa9bfb8"
+   ],
+   "Blue hour": [
+    "#3fa9bfad"
+   ]
+  },
+  "cyan_mid": {
+   "kind": "clear",
+   "Rain night": [
+    "#52c4d6cc"
+   ],
+   "Blue hour": [
+    "#52c4d6c0"
+   ]
+  },
+  "cyan_light": {
+   "kind": "clear",
+   "Rain night": [
+    "#78e0edde"
+   ],
+   "Blue hour": [
+    "#78e0edd1"
+   ]
+  },
+  "cyan_line": {
+   "kind": "clear",
+   "Rain night": [
+    "#b9f8fcf5"
+   ],
+   "Blue hour": [
+    "#b9f8fce6"
+   ]
+  },
+  "cyan_ring": {
+   "kind": "clear",
+   "Rain night": [
+    "#7fe0eca0"
+   ],
+   "Blue hour": [
+    "#7fe0ec96"
+   ]
+  },
+  "cyan_halo": {
+   "kind": "clear",
+   "Rain night": [
+    "#2690b466"
+   ],
+   "Blue hour": [
+    "#2690b452"
+   ]
+  }
+ }
 }

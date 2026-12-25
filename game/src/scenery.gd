@@ -64,7 +64,7 @@ func _init() -> void:
 
 ## Draws once, unseen, with everything that only some rooms need: see Main._warm_up.
 func warm_up() -> void:
-	for q: String in ["water.gdshader", "glow.gdshader"]:
+	for q: String in ["water.gdshader", "glow.gdshader", "holo.gdshader", "holo_depth.gdshader", "paint.gdshader"]:
 		var n := Place.over_all(Place.painted(q), 0)
 		add_child(n)
 		get_tree().create_timer(1.0).timeout.connect(n.queue_free)
@@ -189,6 +189,9 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 			lake = p
 	here.append_array(_walls(roofs))
 	var far := _far_away(town)
+	var glowing := here.any(func(p: Place) -> bool: return p.glowing)
+	for p in far:                       # light in the air stands before the lines, the mist and the clouds of the far city
+		p.behind(glowing or Place.area != "station")
 	here.append_array(far)
 	for p in seen:
 		p.visible = here.has(p)

@@ -31,8 +31,15 @@ def write(name, path, says, known):
     dg = bpy.context.evaluated_depsgraph_get()
     V, L, start, mat, smooth, owner = [], [], [0], [], [], []
     E, EF, EW, EO = [], [], [], []
-    objects, names, extra = [], [], {}
+    objects, names, extra, figures = [], [], {}, []
     for ob in bpy.context.scene.objects:
+        if "figure" in ob and not ob.hide_render:         # a drawing (Place.hologram, Place.figure): art/ink/figures.py makes its shapes from its file
+            at, _, size = ob.matrix_world.decompose()
+            figures.append(dict(name=ob.name, figure=ob["figure"], at=at[:], high=float(ob.get("high", 1.0)) * size.z, fog=float(ob.get("fog", 0.0)),
+                                reads=int(ob.get("reads", 0)), front=int(ob.get("front", 0)), colours=ob.get("colours", ""), goes=[float(q) for q in ob.get("goes", [])],
+                                spin=float(ob["spin"]) if "spin" in ob else None, angle=float(ob.get("angle", 0.0)), rings=int(ob.get("rings", 1)), column=[float(q) for q in ob["column"]] if "column" in ob else None,
+                                rows={t: ob[t] for t in ("dark", "deep", "mid", "light", "line") if t in ob}))
+            continue
         if ob.type not in ("MESH", "CURVE", "SURFACE", "FONT", "META") or ob.hide_render:
             continue
         ev = ob.evaluated_get(dg)
@@ -80,8 +87,8 @@ def write(name, path, says, known):
     np.savez_compressed(path, V=np.array(V, np.float32), L=np.array(L, np.int32), start=np.array(start, np.int32), mat=np.array(mat, np.int32),
                         smooth=np.array(smooth, bool), owner=np.array(owner, np.int32), E=np.array(E, np.int32).reshape(-1, 2),
                         EF=np.array(EF, np.int32).reshape(-1, 2), EW=np.array(EW, np.float32), EO=np.array(EO, np.int32),
-                        info=json.dumps(dict(name=name, says=says, objects=objects, materials=names, extra=extra)))
-    print(f"{len(objects)} parts, {len(mat)} faces, {len(E)} edges")
+                        info=json.dumps(dict(name=name, says=says, objects=objects, materials=names, extra=extra, figures=figures)))
+    print(f"{len(objects)} parts, {len(mat)} faces, {len(E)} edges" + (f", {len(figures)} figures" if figures else ""))
 
 
 if __name__ == "__main__":

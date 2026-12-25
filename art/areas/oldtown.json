@@ -516,10 +516,10 @@
     ]
    },
    "sky": [
-    "#6e6190",
-    "#8a71a0",
-    "#a588b0",
-    "#c7a5bd"
+    "#8f749f",
+    "#a585ad",
+    "#a794b9",
+    "#9299bb"
    ],
    "tint": "#f8e8da",
    "stark": [
@@ -633,5 +633,504 @@
   "weather": 0
  },
  "sun": 0,
- "rows": {}
+ "rows": {
+  "oldtown_city_a": {
+   "Lamps": [
+    "#3b4b60",
+    "#2d3d50",
+    "#223243",
+    "#13202b"
+   ],
+   "Last light": [
+    "#5c5379",
+    "#494165",
+    "#3e3759",
+    "#262341"
+   ]
+  },
+  "oldtown_city_a_dark": {
+   "Lamps": [
+    "#2e3f51",
+    "#233343",
+    "#233343",
+    "#13202b"
+   ],
+   "Last light": [
+    "#4b4468",
+    "#3b3556",
+    "#3b3556",
+    "#262341"
+   ]
+  },
+  "oldtown_city_a_rib": {
+   "Lamps": [
+    "#334356",
+    "#263748",
+    "#263748",
+    "#13202b"
+   ],
+   "Last light": [
+    "#524b6f",
+    "#413b5e",
+    "#413b5e",
+    "#262341"
+   ]
+  },
+  "oldtown_city_a_roof": {
+   "Lamps": [
+    "#4c5c71",
+    "#3b4b60",
+    "#3b4b60",
+    "#13202b"
+   ],
+   "Last light": [
+    "#856c87",
+    "#5c5379",
+    "#5c5379",
+    "#262341"
+   ]
+  },
+  "oldtown_city_t": {
+   "Lamps": [
+    "#343f54",
+    "#26364a",
+    "#212f42",
+    "#172536"
+   ],
+   "Last light": [
+    "#58517b",
+    "#464069",
+    "#3c375e",
+    "#2c284d"
+   ]
+  },
+  "oldtown_city_t_dark": {
+   "Lamps": [
+    "#253245",
+    "#1d2b3c",
+    "#1d2b3c",
+    "#172536"
+   ],
+   "Last light": [
+    "#49446b",
+    "#39355c",
+    "#39355c",
+    "#2c284d"
+   ]
+  },
+  "oldtown_city_t_rib": {
+   "Lamps": [
+    "#2b394e",
+    "#213144",
+    "#213144",
+    "#172536"
+   ],
+   "Last light": [
+    "#4f4873",
+    "#3e3962",
+    "#3e3962",
+    "#2c284d"
+   ]
+  },
+  "oldtown_city_t_roof": {
+   "Lamps": [
+    "#465368",
+    "#343f54",
+    "#343f54",
+    "#172536"
+   ],
+   "Last light": [
+    "#7f6989",
+    "#58517b",
+    "#58517b",
+    "#2c284d"
+   ]
+  },
+  "oldtown_city_road": {
+   "Lamps": [
+    "#2e3f53",
+    "#223345",
+    "#192938",
+    "#0f1d26"
+   ],
+   "Last light": [
+    "#534c70",
+    "#413b5e",
+    "#353051",
+    "#262341"
+   ]
+  },
+  "oldtown_city_road_dark": {
+   "Lamps": [
+    "#233546",
+    "#1a2a3a",
+    "#142330",
+    "#0f1d26"
+   ],
+   "Last light": [
+    "#443d5f",
+    "#353054",
+    "#2d2948",
+    "#262341"
+   ]
+  },
+  "oldtown_city_road_roof": {
+   "Lamps": [
+    "#425267",
+    "#2e3f53",
+    "#2e3f53",
+    "#0f1d26"
+   ],
+   "Last light": [
+    "#7c6682",
+    "#534c70",
+    "#534c70",
+    "#262341"
+   ]
+  },
+  "oldtown_city_c": {
+   "Lamps": [
+    "#464d65",
+    "#3b425a",
+    "#373d54",
+    "#2e354c"
+   ],
+   "Last light": [
+    "#6b5982",
+    "#5d4d75",
+    "#57476e",
+    "#493c61"
+   ]
+  },
+  "oldtown_city_c_dark": {
+   "Lamps": [
+    "#3d435b",
+    "#343b51",
+    "#343b51",
+    "#2e354c"
+   ],
+   "Last light": [
+    "#5e4e76",
+    "#52446a",
+    "#52446a",
+    "#493c61"
+   ]
+  },
+  "oldtown_city_d": {
+   "Lamps": [
+    "#6a5c80",
+    "#615477",
+    "#615477",
+    "#5a4e6f"
+   ],
+   "Last light": [
+    "#85698d",
+    "#7a5f83",
+    "#7a5f83",
+    "#6f5779"
+   ]
+  },
+  "oldtown_city_d_dark": {
+   "Lamps": [
+    "#615477",
+    "#5a4e6f",
+    "#5a4e6f",
+    "#5a4e6f"
+   ],
+   "Last light": [
+    "#7a5f83",
+    "#6f5779",
+    "#6f5779",
+    "#6f5779"
+   ]
+  },
+  "oldtown_city_peach": {
+   "kind": "light",
+   "Lamps": [
+    "#ffbe8f"
+   ],
+   "Last light": [
+    "#ffd2a2"
+   ]
+  },
+  "oldtown_city_peach_b": {
+   "kind": "light",
+   "Lamps": [
+    "#cb9373"
+   ],
+   "Last light": [
+    "#dfaa8c"
+   ]
+  },
+  "oldtown_city_amber": {
+   "kind": "light",
+   "Lamps": [
+    "#ffe09d"
+   ],
+   "Last light": [
+    "#ffeda9"
+   ]
+  },
+  "oldtown_city_amber_b": {
+   "kind": "light",
+   "Lamps": [
+    "#ddb785"
+   ],
+   "Last light": [
+    "#efce97"
+   ]
+  },
+  "oldtown_city_cream": {
+   "kind": "light",
+   "Lamps": [
+    "#fbefb9"
+   ],
+   "Last light": [
+    "#fffbcd"
+   ]
+  },
+  "oldtown_city_cream_b": {
+   "kind": "light",
+   "Lamps": [
+    "#c4be9a"
+   ],
+   "Last light": [
+    "#dcd2b2"
+   ]
+  },
+  "oldtown_city_green": {
+   "kind": "light",
+   "Lamps": [
+    "#a3e6a9"
+   ],
+   "Last light": [
+    "#b1eaba"
+   ]
+  },
+  "oldtown_city_green_b": {
+   "kind": "light",
+   "Lamps": [
+    "#78b390"
+   ],
+   "Last light": [
+    "#92c0a0"
+   ]
+  },
+  "oldtown_city_violet": {
+   "kind": "light",
+   "Lamps": [
+    "#c5a6e3"
+   ],
+   "Last light": [
+    "#cfb5ea"
+   ]
+  },
+  "oldtown_city_violet_b": {
+   "kind": "light",
+   "Lamps": [
+    "#9281b3"
+   ],
+   "Last light": [
+    "#a993be"
+   ]
+  },
+  "oldtown_city_screen": {
+   "kind": "light",
+   "Lamps": [
+    "#96739a"
+   ],
+   "Last light": [
+    "#b087a6"
+   ]
+  },
+  "oldtown_city_screen_b": {
+   "kind": "light",
+   "Lamps": [
+    "#cca2c6"
+   ],
+   "Last light": [
+    "#dcb2c8"
+   ]
+  },
+  "oldtown_city_pink": {
+   "kind": "light",
+   "Lamps": [
+    "#bf84a6"
+   ],
+   "Last light": [
+    "#cc92a9"
+   ]
+  },
+  "oldtown_city_pink_b": {
+   "kind": "light",
+   "Lamps": [
+    "#eab4c9"
+   ],
+   "Last light": [
+    "#f1c2cd"
+   ]
+  },
+  "oldtown_city_mist_a": {
+   "kind": "clear",
+   "Lamps": [
+    "#8f95ba58"
+   ],
+   "Last light": [
+    "#ebae9158"
+   ]
+  },
+  "oldtown_city_mist_b": {
+   "kind": "clear",
+   "Lamps": [
+    "#8f95ba49"
+   ],
+   "Last light": [
+    "#ebae9149"
+   ]
+  },
+  "oldtown_city_mist_c": {
+   "kind": "clear",
+   "Lamps": [
+    "#9196bb39"
+   ],
+   "Last light": [
+    "#e8ac9839"
+   ]
+  },
+  "oldtown_city_mist_d": {
+   "kind": "clear",
+   "Lamps": [
+    "#9196bb29"
+   ],
+   "Last light": [
+    "#e3a9a429"
+   ]
+  },
+  "oldtown_city_mist_e": {
+   "kind": "clear",
+   "Lamps": [
+    "#9196bb19"
+   ],
+   "Last light": [
+    "#e3a9a419"
+   ]
+  },
+  "oldtown_city_mist_f": {
+   "kind": "clear",
+   "Lamps": [
+    "#9196bb0c"
+   ],
+   "Last light": [
+    "#e3a9a40c"
+   ]
+  },
+  "green_deep": {
+   "kind": "clear",
+   "Lamps": [
+    "#4e94788c"
+   ],
+   "Last light": [
+    "#4e947884"
+   ]
+  },
+  "green_mid": {
+   "kind": "clear",
+   "Lamps": [
+    "#79c597c4"
+   ],
+   "Last light": [
+    "#79c597b8"
+   ]
+  },
+  "green_light": {
+   "kind": "clear",
+   "Lamps": [
+    "#8fe2a8d8"
+   ],
+   "Last light": [
+    "#8fe2a8cb"
+   ]
+  },
+  "green_line": {
+   "kind": "clear",
+   "Lamps": [
+    "#b4fbc4f0"
+   ],
+   "Last light": [
+    "#b4fbc4e2"
+   ]
+  },
+  "green_ring": {
+   "kind": "clear",
+   "Lamps": [
+    "#8fe6b0a0"
+   ],
+   "Last light": [
+    "#8fe6b096"
+   ]
+  },
+  "green_halo": {
+   "kind": "clear",
+   "Lamps": [
+    "#62b3a26c"
+   ],
+   "Last light": [
+    "#62b3a256"
+   ]
+  },
+  "amber_deep": {
+   "kind": "clear",
+   "Lamps": [
+    "#cc8d5ec7"
+   ],
+   "Last light": [
+    "#cc8d5ebb"
+   ]
+  },
+  "amber_mid": {
+   "kind": "clear",
+   "Lamps": [
+    "#f4c079d9"
+   ],
+   "Last light": [
+    "#f4c079cc"
+   ]
+  },
+  "amber_light": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffe1a7eb"
+   ],
+   "Last light": [
+    "#ffe1a7dd"
+   ]
+  },
+  "amber_line": {
+   "kind": "clear",
+   "Lamps": [
+    "#fff0ccf2"
+   ],
+   "Last light": [
+    "#fff0cce3"
+   ]
+  },
+  "amber_ring": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffdc9cc0"
+   ],
+   "Last light": [
+    "#ffdc9cb4"
+   ]
+  },
+  "amber_halo": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffb66a48"
+   ],
+   "Last light": [
+    "#ffb66a3a"
+   ]
+  }
+ }
 }

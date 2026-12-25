@@ -96,11 +96,47 @@ A lift goes by itself between two floors. It comes when she is near, waits until
 - **The pale rim is a promise.** `slab` and `ground` give every floor one, and `boards` paints one on wood. Nothing else in front may have a pale edge. With `rim=` a floor keeps it only along its front, and its sides get that other colour: a pale line that runs into the picture looks like a ramp.
 - **The rain falls everywhere.** Say `S.dry(x0, x1, height, deep0, deep1)` for every roof. Below it the floor stays dry, and with `edge=` the water runs off its edge. Leave out what can be stood on: water runs off that by itself. `S.spout(p, x, y, z)` puts a short pipe into the edge of a floor, and the water runs off in a string there, and only drops fall from the other edges.
 - **Open water** is one line, `S.pool(x0, x1, height, deep)`. The game draws the surface and everything mirrored in it. Build the banks a little deeper than the water, and end it before 75 cells: the far city begins at 82.
-- **Things that move:** `turn=` makes a part go round like a wheel, `ride=` sends it there and back like a cable car. `lift=` makes it follow a lift of the room.
+- **Things that move:** `turn=` makes a part go round like a wheel, `ride=` sends it there and back like a cable car, `goes=` one way only, like a ferry. `lift=` makes it follow a lift of the room.
 - **Writing** goes into a part of its own with `reads=1`. Then it stays readable when the room is turned the other way round. `when=1` shows a part only in the normal room and `when=2` only in the turned one, for signs that have to say something else there.
 - **Light one can see through**, such as the pool under a lamp, is a row in the palette with eight digits in its colour, `#ffcf6a40`. It lies over what is there, and it can be clear by day and glow at night.
 - **Cars** come from `art/blender/cars.py`: from the side to stand on, from the front for the rows behind.
 - **Nothing flat right under a floor.** The top of a hidden block shines through as a thin line. Leave it out with `skip="t"`.
+
+## Light that stands in the air
+
+A woman of light as tall as the towers, a tiger on the roofs, a paper crane over a round house: drawings one can see the town through. The same kind of drawing in flat paint makes signs, posters and people.
+
+```python
+S.hologram("woman", "woman", 30.6, 46, -2.8, 30, "coral")
+S.figure("sign", "rain_moon", 2.4, 43, 14, 12.5, {"deep": "frame", "mid": "wall", "light": "lamp", "line": "ink"}, reads=1)
+```
+
+That is: a name, the drawing (`art/source/holo/woman.json`), the x of its middle, how deep it stands in the picture, the height of its foot, how many cells high it is, and its colours. At the depth y everything is drawn 16 / (16 + y) as large, so this woman looks about 8 cells high. Everything else a drawing can do is in the heads of these two functions in `art/blender/place_kit.py`.
+
+- **Its colours are rows of the palette.** "coral" stands for `coral_deep`, `coral_mid`, `coral_light`, `coral_line`, `coral_ring` and `coral_halo`, the glow around it, and `coral_dark` if something in it is darker than its folds, such as hair. Each has eight digits. The last two say how much of it one sees at that hour, and with `00` it is not there. In an area they go under `"rows"` in `art/areas/AREA.json`, with `"kind": "clear"`, **behind all the rows that are there**: places that are already built count their colours from the top.
+- **By day it is tinted glass, at night it is a lamp.** Before a bright sky give it deeper colours and hardly any halo, before dark towers pale ones and more halo. A wall behind it that is darker than the light does more for it than any glow.
+- **It lives by itself, and slowly.** Its rings glide, it breathes a little in brightness, and what its file calls `bends` sways. Two drawings from one file sway together, however large they are. `spin=0` lets a solid stand still, `angle=` turns it, and `seen_from=` turns it so that from that x one sees it as it was drawn.
+- **Wet floors and open water show it**, a floor the six largest lights of the place, in broken strokes. Whatever solid stands before it hides it there too.
+- **`front=True`** lets it pass in front of the hero, with y below 0 and so faint that one can still fight behind it.
+- **When the room is turned round** all of it is mirrored. With `reads=1` it only changes its place: use it for everything with writing on it.
+- **It throws no light.** For its colour on a wall or a railing, paint a mark in a clear row there.
+- Up to sixteen lights fit into one place. A place without any comes out exactly as before.
+
+`goes=[dx, dz, seconds, rest, start]` sends a drawing one way, and after a rest it sets out again: people who walk by, a crane that flies past. It works for `S.part` too, for a ferry or a train. Light comes and goes softly. Paint and parts are simply there and gone, so let them begin and end behind something.
+
+A drawing is a JSON file. All its sizes are shares of its height, x from its middle and z from its foot:
+
+| | |
+|---|---|
+| `kind` | `flat`, or `solid` for a body of flat faces: `points`, `faces`, `lines`, and `spin`, the seconds for one turn |
+| `tones` | `deep`, `mid`, `light`, `line` and `dark`, each a list of shapes. A shape is its outline and its holes. Lines are narrow shapes; the game never lets them get thinner than a pixel |
+| `bends` | up to four. From the point `at` on, all that lies in the direction `way` sways by `degrees` in `seconds`. Over the stretch `long` it goes from nothing to all of it, and `late` shifts the beat |
+| `rings` | rings of light round it: `z`, `wide`, `flat` (how high the ring looks; below 0 one looks up at it), `tilt`, and `thick` for a broad band |
+| `column` | the faint column of light it stands in: how wide, from which height, to which height |
+| `foot`, `mist` | the lowest part, where it runs out in streaks, and how thick the glow hangs there |
+| `net` | how wide the meshes of the fine net over it are. 0: none |
+| `rim` | how much paler a round body gets towards its edge |
+| `poses`, `beat` | several drawings instead of one, and how many of them a second: somebody who walks |
 
 ## What makes a good one
 
