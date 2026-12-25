@@ -5,7 +5,8 @@ Its grid is game/rooms/cistern_01.json. x and height are the cells of the room, 
 The way: through the gatehouse to the rim of the shaft. There the roof has fallen in and has broken the gallery: the light falls through that
 hole into the water sixteen cells below, and she can leap after it. Or she hops over it, goes down the ramp, climbs over a pipe to the
 gallery below, and rides a hoist down. Then under the arch, through the hall, past the pumps and out on the river.
-The ramp was made for lorries: it goes on round the whole wall of the shaft and comes back to the lower gallery, whose left half is gone.
+The ramp was made for lorries, and once went on round the whole wall of the shaft down to the lower gallery, whose left half is gone too. Its
+first bend has broken off: it now ends in a clean cut over the pipe, and what is left of the rest hangs on the wall far behind.
 Open water mirrors light one can see through as if it were solid. So what lies on walls near the water is paint (cistern_sun, cistern_lit),
 or it is cut into strips so thin that the water leaves them out (clear).
 """
@@ -15,7 +16,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from parts import boards, crate, door, drinks, letters, neon, poster, runner, sag, shutter, smooth, stroke, tank, window, windows, word
+from parts import LATIN, _bow, boards, crate, door, drinks, letters, neon, poster, runner, sag, shutter, smooth, stroke, tank, window, windows, word
 from place_kit import RIM, Part, Place, bend, circle, rect, rounded
 
 S = Place("cistern", seed=47, palette="station")
@@ -107,47 +108,75 @@ def shine(p, x, y, z, foot, w=1.9, wide=5.0):
     p.mark([(x - wide / 2, foot), (x + wide / 2, foot), (x + w / 2, z), (x - w / 2, z)], y, "hall_cone")
 
 
-def arrow_on(p, way, y, w, mat):
-    """An arrow along a path, on a wall."""
-    stroke(p, way, w, y, mat)
-    e, f = way[-1], way[-2]
-    d, k = ((e[0] - f[0]) / math.dist(e, f), (e[1] - f[1]) / math.dist(e, f)), 2.0 * w
-    p.mark([(e[0] - d[1] * k, e[1] + d[0] * k), (e[0] + d[0] * 1.6 * k, e[1] + d[1] * 1.6 * k), (e[0] + d[1] * k, e[1] - d[0] * k)], y, mat)
+WAY = {"right": (1, 0), "left": (-1, 0), "up": (0, 1), "down": (0, -1), "left, up": (-0.7071, 0.7071)}
+LATIN["3"] = (_bow(.33, .71, .27, .24, 150, -90), _bow(.34, .27, .31, .23, 90, -150))    # the kit's 3 is folded in the middle
 
 
-WAYS = {"right": [(-0.36, 0), (0.24, 0)], "left": [(0.36, 0), (-0.24, 0)], "down": [(0, 0.34), (0, -0.16)], "up": [(0, -0.34), (0, 0.16)], "over": [(0.34, -0.30), (0.34, 0.12), (-0.10, 0.12)]}
+def arrow_in(p, way, x, z, long, y, mat):
+    """An arrow with its middle at x, z, so long from its end to its tip."""
+    c, s = WAY[way]
+    put = lambda u, v: (x + long * (c * u - s * v), z + long * (s * u + c * v))
+    stroke(p, [put(-0.5, 0), put(0.10, 0)], 0.15 * long, y, mat); p.mark([put(0.08, 0.29), put(0.5, 0), put(0.08, -0.29)][::-1], y, mat)
+
+
+def plate(p, x, y, z, w, h, top, glow):
+    """The board of a sign. top: where it hangs from. glow: a frame of light on a dark box."""
+    p.box(x - w / 2, x + w / 2, y, y + 0.16, z, z + h, "neon_box" if glow else "hall_teal"); p.box(x - w / 2 - 0.05, x + w / 2 + 0.05, y - 0.03, y + 0.19, z + h, z + h + 0.07, "frame")
+    if glow:
+        for a, b, c, d in ((x - w / 2 + 0.06, x + w / 2 - 0.06, z + 0.06, z + 0.11), (x - w / 2 + 0.06, x + w / 2 - 0.06, z + h - 0.11, z + h - 0.06), (x - w / 2 + 0.06, x - w / 2 + 0.11, z + 0.06, z + h - 0.06), (x + w / 2 - 0.11, x + w / 2 - 0.06, z + 0.06, z + h - 0.06)):
+            p.mark(rect(a, b, c, d), y, "neon_a")
+    if top is not None:
+        for s in (-1, 1):
+            p.box(x + s * w * 0.38 - 0.03, x + s * w * 0.38 + 0.03, y + 0.05, y + 0.11, z + h + 0.07, top, "frame")
 
 
 def sign(name, x, y, z, here, there, w=2.9, h=1.05, top=None, glow=False, when=0):
     """One says: what is written there, and an arrow. here: for the normal room, there: for the turned one, both as (text, way) or (None, way) for
     the running man. top: where it hangs from. glow: it shines by itself."""
-    back, ink = ("neon_box", "neon_a") if glow else ("hall_teal", "hall_line")
+    ink = "neon_a" if glow else "hall_line"
     m = z + h / 2
     with S.part(name, when=when, sun=0) as p:
-        p.box(x - w / 2, x + w / 2, y, y + 0.16, z, z + h, back); p.box(x - w / 2 - 0.05, x + w / 2 + 0.05, y - 0.03, y + 0.19, z + h, z + h + 0.07, "frame")
-        if glow:
-            for a, b, c, d in ((x - w / 2 + 0.06, x + w / 2 - 0.06, z + 0.06, z + 0.11), (x - w / 2 + 0.06, x + w / 2 - 0.06, z + h - 0.11, z + h - 0.06), (x - w / 2 + 0.06, x - w / 2 + 0.11, z + 0.06, z + h - 0.06), (x + w / 2 - 0.11, x + w / 2 - 0.06, z + 0.06, z + h - 0.06)):
-                p.mark(rect(a, b, c, d), y, "neon_a")
-        if top is not None:
-            for s in (-1, 1):
-                p.box(x + s * w * 0.38 - 0.03, x + s * w * 0.38 + 0.03, y + 0.05, y + 0.11, z + h + 0.07, top, "frame")
+        plate(p, x, y, z, w, h, top, glow)
     for when, what in ((1, here), (2, there)):
         if not what:
             continue
         text, way = what
-        s = -1 if way in ("left",) else 1                                  # the arrow stands on the side it points to
-        q = WAYS[way]
-        u = x + s * w * (0.25 if text != "OUT" else 0.32)
+        s = -1 if way.startswith("left") else 1                                  # the arrow stands on the side it points to
+        flat = way in ("left", "right")
+        long = (0.62 if text == "OUT" and w < 2.5 else 0.34 * w) if flat else (0.86 if "," in way else 0.70) * h
+        u = x + s * (w / 2 - 0.22 - long / 2 if flat else 0.25 * w)
         with S.part(f"{name}, arrow {when}", when=when, sun=0) as p:
-            arrow_on(p, [(u + a * h / 1.05, m + b * h / 1.05) for a, b in q], y, 0.135 * h / 1.05, ink)
+            arrow_in(p, way, u, m, long, y, ink)
         v = x - s * w * (0.22 if text != "OUT" else 0.17)
         if text:
             with S.part(f"{name}, what {when}", when=when, reads=1, sun=0) as p:
-                k = h * (0.66 if text != "OUT" else 0.52)
+                k = h * (0.66 if text != "OUT" else 0.49)
                 letters(p, text, [v], m - k / 2, k, y, ink, 0.17)
         else:
             with S.part(f"{name}, runner {when}", when=when, sun=0) as p:
                 runner(p, v - s * 0.40 * h, z + 0.13 * h, 0.74 * h, y - 0.012, ink, s)
+
+
+def faller(p, x, z, k, y, mat):
+    """The running man of the other signs, in the air, k high. x: his middle."""
+    at_ = lambda *q: [(x + k * (u - 0.45), z + k * v) for u, v in q]
+    p.mark(circle(*at_((0.46, 0.83))[0], 0.105 * k, 20), y, mat); p.mark(at_((0.33, 0.66), (0.59, 0.69), (0.60, 0.36), (0.43, 0.34)), y, mat)
+    for q in (((0.37, 0.65), (0.15, 0.73), (0.05, 0.95)), ((0.55, 0.67), (0.77, 0.77), (0.84, 0.99)), ((0.48, 0.39), (0.28, 0.24), (0.34, 0.00)), ((0.55, 0.39), (0.75, 0.27), (0.70, 0.05))):
+        stroke(p, at_(*q), 0.10 * k, y, mat)
+
+
+def leap_sign(name, x, y, z, k=0.86, top=None):
+    """It says what one can do here: step off the edge and drop into the water. Only in the normal room, where she comes to the hole first. k: how big."""
+    w, h = 3.0 * k, 1.6 * k
+    with S.part(name, when=1, sun=0) as p:
+        plate(p, x, y, z, w, h, top, True)
+    with S.part(name + ", figure", when=1, sun=0) as p:
+        a, b = x - w / 2 + 0.24 * k, x + w / 2 - 0.24 * k
+        for u in (0.28 * k, 0.46 * k):
+            n = round((b - a) / (0.62 * k) * 4)
+            stroke(p, smooth([(a + (b - a) * i / n, z + u + 0.055 * k * math.sin(math.tau * i / 4)) for i in range(n + 1)], 4), 0.065, y, "neon_a")
+        p.mark(rect(x - w / 2 + 0.11, x - 0.74 * k, z + 0.88 * k, z + 1.00 * k), y, "neon_a")          # the edge she steps off
+        faller(p, x - 0.18 * k, z + 0.61 * k, 0.84 * k, y, "neon_a"); arrow_in(p, "down", x + 0.94 * k, z + 1.01 * k, 0.80 * k, y, "neon_a")
 
 
 def mind_the_gap(p, a, b, z, y1=LANE - 0.3):
@@ -322,7 +351,8 @@ def shaft():
 
 
 def gauge():
-    """How high the water stands: a bar for every cell, a red one for every fourth. The three floors have their numbers beside it."""
+    """How high the water stands: a bar for every cell, a red one for every fourth. The three floors have their numbers beside it,
+    so big and dark that one reads them from the hole: the 1 stands on the ring that is as high as the floor there."""
     with S.part("gauge", sun=0, line=0.8) as p:
         k = PLAIN
         for z0, z1 in ((LOW, -7.9), (-7.35, 0.4)):
@@ -332,10 +362,10 @@ def gauge():
             if h == -8:
                 continue
             on_wall(p, k, lambda: p.mark(rect(0.07, 0.31 if wide else 0.20, h - 0.02, h + (0.36 if wide else 0.24)), 0, "banner" if wide else "ink", 0.11))
-    for text, z in (("1", 3.4), ("2", -4.1), ("3", -12.4)):
-        x, y = CX + 0.55, node(PLAIN)[1] - 0.05
+    for text, z in (("1", 1.36), ("2", -4.1), ("3", -12.4)):
+        x, y = CX + 0.85, node(PLAIN)[1] - 0.2                             # a little before the wall, which comes nearer on both sides of this piece
         with S.part(f"floor {text}", reads=1, sun=0) as p:
-            letters(p, text, [x], z, 3.0, y, "hall_teal", 0.17)
+            letters(p, text, [x], z, 3.4, y, "under_drip", 0.24)
 
 
 def roof():
@@ -371,7 +401,7 @@ def roof():
         for x in (15.4, 31.4, 36.6):
             lamp(p, x, 2.8, 5.95, 7.0, 1.8)
     with S.part("lamps under the roof, light", sun=0, floor=1) as p:
-        lit_floor(p, 16.4, 1.0, 1, 2.3, 1.8); lit_floor(p, 31.4, 1.0, 1, 2.3, 1.8, UPPER); lit_floor(p, 35.4, 1.0, 1, 2.4, 1.8, UPPER)
+        lit_floor(p, 16.4, 1.0, 1, 2.3, 1.8); lit_floor(p, 31.4, 1.0, 1, 2.3, 1.8, UPPER); lit_floor(p, 35.65, 1.0, 1, 1.85, 1.8, UPPER)
     with S.part("lamps under the roof, light in the air", sun=0) as p:
         for x in (15.4, 31.4, 36.6):
             shine(p, x, 2.8, 5.84, max(at(UPPER, x), -9) if x > 25 else 1)
@@ -396,45 +426,92 @@ def bend_of_the_ramp():
     return [(a, b, -2 - 5 * u / s) for (a, b), u in zip(out, long)]
 
 
+STANDS = 12                                                                # of the pieces of the lorry ramp the first that still stands. The bend before it is gone
+
+
+def broken_end(p, end, before, h, r, long=1.0):
+    """Where the lorry ramp has broken: a ragged edge and bent steel. end, before: the last corner that stands and the one before it."""
+    (a, b, u), (c, d, _) = end, before
+    e = ((a[0] + b[0] - c[0] - d[0]) / 2, (a[1] + b[1] - c[1] - d[1]) / 2)
+    e = (e[0] / math.hypot(*e), e[1] / math.hypot(*e))                     # the way it once went on
+    q = lambda t, o: (a[0] + (b[0] - a[0]) * t + e[0] * o, a[1] + (b[1] - a[1]) * t + e[1] * o)
+    p.extrude([a] + [q(t, o) for t, o in ((0.22, 0.55), (0.38, 0.25), (0.66, 0.7), (0.84, 0.2))] + [b], "xy", u - h, u - 0.02, "hall_dark", front="hall_floor", side="edge")
+    for t in (0.2, 0.62, 0.85):
+        x, y = q(t, 1.3 * long)
+        p.tube([(*q(t, 0), u - 0.35), (*q(t, 0.8 * long), u - 0.4), (x + r.uniform(-0.2, 0.2), y, u - r.uniform(0.5, 0.9))], 0.035, "flange", 5)
+
+
 def ramp_round_the_wall():
-    way, h = bend_of_the_ramp(), 0.7
+    whole, h = bend_of_the_ramp(), 0.7
+    way = whole[STANDS:]
     with S.part("ramp round the wall", sun=0, line=0.9) as p:
-        q = [(30.2, LANE - 0.02), (33.4, 6.7), (38, 6.7), (38, LANE - 0.02)]
-        z = lambda x: at(UPPER, x) - 0.02
-        p.poly([(x, y, z(x)) for x, y in [q[0], q[3], q[2], q[1]]], "hall_floor")
-        p.poly([(x, y, z(x) - h) for x, y in q], "hall_dark")
-        p.poly([(38, LANE, z(38) - h), (38, 3.3, z(38) - h), (38, 3.3, z(38)), (38, LANE, z(38))], "edge")
         for (a, b, u), (c, d, v) in zip(way, way[1:]):
             u, v = u - 0.02, v - 0.02
             p.poly([(*a, u), (*b, u), (*d, v), (*c, v)], "hall_floor"); p.poly([(*a, u - h), (*c, v - h), (*d, v - h), (*b, u - h)], "hall_dark")
             p.poly([(*c, v), (*c, v - h), (*a, u - h), (*a, u)], "edge"); p.poly([(*b, u), (*b, u - h), (*d, v - h), (*d, v)], "edge")
         weld(p)
-    with S.part("broken end of the ramp", sun=0) as p:
-        a, b, u = way[-1]
-        c = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - d) for t, d in ((0, 0.0), (0.22, 0.55), (0.38, 0.25), (0.66, 0.7), (0.84, 0.2), (1.0, 0.0))]
-        p.extrude([a] + c[1:-1] + [b], "xy", u - h, u - 0.02, "hall_dark", front="hall_floor", side="edge")
-        for t in (0.2, 0.62, 0.85):
-            x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 0.3
-            p.tube([(x, y + 0.3, u - 0.35), (x + 0.05, y - 0.5, u - 0.4), (x + R.uniform(-0.2, 0.2), y - 1.0, u - R.uniform(0.5, 0.9))], 0.035, "flange", 5)
+    with S.part("broken ends of the ramp", sun=0) as p:
+        broken_end(p, way[-1], way[-2], h, R); broken_end(p, way[0], way[1], h, random.Random(5), 0.7)
     with S.part("brackets of the ramp", sun=0, line=0.7) as p:
-        for k in range(1, N):
-            a, b, u = way[7 + N - k][0], node(k, 0.05), way[7 + N - k][2]
+        for k in range(1, N + 8 - STANDS):
+            a, b, u = whole[7 + N - k][0], node(k, 0.05), whole[7 + N - k][2]
             c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); d = (0.12 * math.sin(math.pi * k / N), 0.12 * abs(math.cos(math.pi * k / N)))
             for s in (-1, 1):
                 q = [(c[0] + s * d[0], c[1] + s * d[1], u - h), (b[0] + s * d[0], b[1] + s * d[1], u - h), (b[0] + s * d[0], b[1] + s * d[1], u - h - 1.0)]
                 p.poly(q if s < 0 else q[::-1], "hall_post")
             p.poly([(c[0] - d[0], c[1] - d[1], u - h), (b[0] - d[0], b[1] - d[1], u - h - 1.0), (b[0] + d[0], b[1] + d[1], u - h - 1.0), (c[0] + d[0], c[1] + d[1], u - h)], "hall_post")
     with S.part("rail of the ramp", sun=0, line=0.7) as p:
-        inner = [(25.7, 2.8, at(UPPER, 25.7)), (30.2, 2.8, at(UPPER, 30.2)), (33.4, 6.5, at(UPPER, 33.4)), (37.8, 6.5, at(UPPER, 37.8))] + [(*a, u) for a, _, u in way[1:]]
-        outer = [(38.15, 2.85, -2.0), (38.15, 3.35, -2.0)] + [(*b, u) for _, b, u in way[1:7]]
-        a, b, c = inner[0]
-        p.tube(bend([(a, b, c + 1.1), (a - 0.35, b, c + 1.0), (a - 0.75, b - 0.15, c + 0.25)], 0.3), 0.055, "banner", 6)      # bent where the roof has hit it
-        for path in (inner, outer):
-            for k, r in ((1.1, 0.055), (0.58, 0.032)):
-                p.tube([(x, y, z + k) for x, y, z in path], r, "banner", 5)
-            for i, (x, y, z) in enumerate(path):
-                p.box(x - 0.04, x + 0.04, y - 0.03, y + 0.03, z - 0.1, z + 1.1, "banner", skip="b")
-            for (x, y, z), (a, b, c) in zip(path, path[1:]):
-                if math.dist((x, y), (a, b)) > 2.4:
-                    q = ((x + a) / 2, (y + b) / 2, (z + c) / 2)
-                    p.box(q[0] - 0.04, q[0] + 0.04, q[1] - 0.03, q[1] + 0.03, q[2] - 0.1, q[2] + 1.1, "banner", skip="b")
+        path = [(*a, u) for a, _, u in way]
+        for k, r in ((1.1, 0.055), (0.58, 0.032)):
+            p.tube([(x, y, z + k) for x, y, z in path], r, "banner", 5)
+        for x, y, z in path:
+            p.box(x - 0.04, x + 0.04, y - 0.03, y + 0.03, z - 0.1, z + 1.1, "banner", skip="b")
+        for (x, y, z), (a, b, c) in zip(path, path[1:]):
+            if math.dist((x, y), (a, b)) > 2.4:
+                q = ((x + a) / 2, (y + b) / 2, (z + c) / 2)
+                p.box(q[0] - 0.04, q[0] + 0.04, q[1] - 0.03, q[1] + 0.03, q[2] - 0.1, q[2] + 1.1, "banner", skip="b")
+
+
+ARM = 1.60                                                                 # how high the arm of the lamp post at the cut end of the ramp is
+
+
+def cut_end():
+    """Where the ramp ends now: cut off clean, three cells over the roof of the pipe and two beside it. The workers have put a lamp post there, behind the
+    rail. Its arm reaches out over the edge: the light falls past the cut on to the roof of the pipe, which is the way in both directions."""
+    x, z = 38, at(UPPER, 38)
+    with S.part("light on the cut end of the ramp", sun=0) as p:
+        p.poly([(x + 0.012, u, v) for u, v in ((-1.46, z - 0.94), (2.97, z - 0.94), (2.97, z - 0.14), (-1.46, z - 0.14))], "cistern_lit")
+    with S.part("lamp post at the cut end of the ramp", sun=0) as p:
+        u = at(UPPER, x - 0.1)
+        p.box(x - 0.17, x - 0.04, 2.74, 2.87, u - 0.02, ARM + 0.08, "frame"); p.box(x - 0.30, x - 0.005, 2.62, 2.98, u - 0.06, u + 0.07, "frame")
+        p.box(x - 0.17, x + 2.78, 2.76, 2.85, ARM, ARM + 0.08, "frame")
+        lamp(p, x + 2.42, 2.8, ARM - 0.30, ARM, 0.72)
+    with S.part("lamp at the cut end of the ramp, light in the air", sun=0) as p:
+        p.mark([(x + 0.45, MID + 2.05), (x + 4.95, MID + 2.05), (x + 2.74, ARM - 0.42), (x + 2.10, ARM - 0.42)], 2.95, "hall_cone")
+    with S.part("lamp at the cut end of the ramp, light", sun=0, floor=1) as p:
+        lit_floor(p, 41.5, 0.55, MID + 2, 1.36, 1.5); lit_floor(p, 37.25, 0.9, MID, 1.3, 1.6)
+
+
+def front_in_the_water(p, line, x0, x1, tiles=None):
+    """The front of a floor that stands in the water: stained as high as the water has stood, and a course of tiles over it, from tiles[0] to tiles[1]."""
+    r = random.Random(11)
+    edge = lambda x: at(line, x) - RIM
+    for top, mat, lift in ((WATER + 0.66, "cistern_stain", 0.006), (WATER + 0.26, "cistern_algae", 0.010)):
+        xs = [x0 + (x1 - x0) * i / 120 for i in range(121)]
+        xs = [x for x in xs if edge(x) > WATER - 0.02]
+        up = [(x, min(top + 0.03 * math.sin(1.7 * x) + 0.02 * math.sin(4.3 * x + 1), edge(x))) for x in xs]
+        p.mark([(xs[-1], WATER - 0.2), *up[::-1], (xs[0], WATER - 0.2)][::-1], F, mat, lift)
+    if tiles:
+        a, b, z, h, n = *tiles, PUMPS - 1.02, 0.45, round((tiles[1] - tiles[0]) / 0.5)
+        gone = set(r.sample(range(2, n - 2), 2)); gone |= {min(gone) + 1}  # a few have fallen off
+        w = (b - a) / n
+        i = 0
+        while i < n:
+            j = i
+            while j < n and (j in gone) == (i in gone):
+                j += 1
+            if i not in gone:
+                p.mark(rect(a + w * i, a + w * j, z, z + h), F, "cistern_pillar", 0.012)
+                for k in range(i + 1, j):
+                    p.wire([(a + w * k, F - 0.014, z), (a + w * k, F - 0.014, z + h)], 0.4)
+            i = j

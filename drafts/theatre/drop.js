@@ -5,7 +5,7 @@ for(const flip of [1,0]){const d=JSON.parse(fs.readFileSync('game/rooms/theatre_
  const r={...W.slanted(d.grid),tall:true,lifts:[]};
  const run=(name,x,y,dir,f)=>{const h=new W.Hero(r,x,y);h.dir=dir;let t=0,off=-1,mx=0;for(;t<400;t++){const k=f(h,t,off);h.tick(k.x,k.j,k.h,false);if(off<0&&!h.grounded)off=t;if(off>=0&&t>off+3&&h.grounded)break;}console.log((flip?'turned ':'normal ')+name+': down at x '+h.x.toFixed(1)+', row '+h.y.toFixed(1)+' (height '+(30-h.y).toFixed(1)+') after '+((t-off)/60).toFixed(2)+' s');};
  const roof=flip?[23,12,1]:[54,12,-1], br=flip?[25,19,1]:[53,19,-1],edge=flip?29:49,e2=flip?33:45;
- for(const [n,s,e] of [['roof',roof,edge],['roof the way up',flip?[38,12,-1]:[38,12,1],flip?34:44],['bridge',br,e2]]){
+ for(const [n,s,e] of [['roof',roof,edge],['roof the way up',flip?[38,12,-1]:[38,12,1],flip?33:45],['bridge',br,e2]]){
   const past=(h,q)=>s[2]>0?h.x>q:h.x<q;
   run(n+', runs off and keeps the key',s[0],s[1],s[2],(h,t,off)=>({x:s[2]}));
   run(n+', runs off, lets go at the edge',s[0],s[1],s[2],(h,t,off)=>({x:past(h,e)?0:s[2]}));

@@ -31,7 +31,7 @@ Files: `plan.py` (makes the room file: `REPO=<this copy> python3 plan.py`), `art
 | 19 | 58-63 | 14 | Bridge between house and hill, in the rain |
 | 20 | 63-72 | 14 | The street on the hill, right door |
 
-Turned round (x' = 72 - x): from the street through the pane, and at x' 21-26 the hole with a red sign: arrow down, water. **Run on over its edge and she falls 15 cells, past the waterfall, and lands in the pond** (x' 31.9, on a stepping stone; tried in the real game). Let go of the keys and she lands on the walk (x' 21.8-25.4, height 7). Jump over it (one jump is enough, two are easy) and she takes the gallery, the fork, the bough and the deck down. All ways join again at the pond.
+Turned round (x' = 72 - x) there is one way that is told, and it goes **down**: from the street through the pane to the broken edge (x' 21, sign "down to the water"), down onto the walk (x' 18-26, height 7), at its end the same sign again and a lamp over the water, down into the pond (x' 26-31), OUT at the quay, past the kiosk, out of the west door. Run on over the first edge and she falls 15 cells in one go and lands in the pond (x' 31.9, on a stepping stone). The gallery, the fork, the bough and the tree deck can still be walked (they are solid and lead round), but nothing points there: their lamps are out and a chain with a round red plate hangs before the bough and before the far gallery. Before 25 Dec two OUT signs, on the rocks and in the fork, sent a new player round in a circle.
 
 The two holes are not on top of each other (46-51 above, 41-46 below).
 
@@ -57,7 +57,6 @@ Not like the car park: only one of the climbs is a floor made by man. Rocks are 
 | 58-63 | 14 | Bridge | East wall and hill wall |
 | 63-72 | 14 | Street on the hill | The hill, with blind arches |
 | 14-18 | 4 (board) | Top of the glass plant case, lit inside | Its iron frame |
-| 33-38 | 19 (board) | The glazier's cradle | Two chains from the dome |
 
 Solid as well: the west wall x 11 from height 5 up, the upright limb x 15 from height 8 up, the east wall x 58 from height 18 up. Nobody gets past them.
 Lines for `p.ground`: ground `S.floor(-9, 63, top=19)`, walk `S.floor(46, 54, top=12)`, deck `S.floor(31, 41, top=12)`, bough `S.floor(19, 31, top=12)`, gallery `S.floor(22, 46, top=1)` and `S.floor(51, 80, top=7)`.
@@ -78,21 +77,24 @@ Lines for `p.ground`: ground `S.floor(-9, 63, top=19)`, walk `S.floor(46, 54, to
 2. **x 9, door.** Two leaves stand open. Through the door: the lit plant case, palms.
 3. **x 17.6, hall.** Red orchids behind glass, over it the underside of the bough, open air up to the dome with a shaft of light.
 4. **x 27, roots.** The bough overhead, the trunk begins at the right.
-5. **x 42, pond.** The foot of the trunk, the waterfall, light through the hole, the fallen piece of the gallery in the water.
+5. **x 42, pond.** Before it from the quay: its steps go on under the water, thin rings round the stones, a white heron and pigeons stand in it. The foot of the trunk, the waterfall, light through the hole, the fallen piece of the gallery in the water.
 6. **x 54, x 59.5, rocks, turn 1.** Dark rock, pale edges, the red cloth from above, the post TOP with its arrow to the left.
-7. **x 50, walk.** The tree with its lit deck across the gap.
-8. **x 36, deck.** She stands before the trunk; red orchids on it, lamps, the bough goes off to the left with red marks and lanterns on a rope.
+7. **x 50, walk.** The tree with its lit deck across the gap; red bars at both edges, dark bushes behind it.
+8. **x 36, deck.** She stands before the trunk; red orchids on it, lamps, the bough goes off to the left with its pale edge, iron straps, moss and lanterns on a rope.
 9. **x 25, bough.** Air below, gallery above, the fork with its lantern and the post TOP ahead.
-10. **x 17.5, fork, turn 2.** The upright limb behind her, the arrow points right to the gallery.
+10. **x 17.5, fork, turn 2.** The upright limb behind her, the arrow points right to the gallery. On the west wall behind it: palm leaves cast in the iron, a climber in three masses, a basket of ferns.
 11. **x 30.5, gallery.** In the crown, lamps, the post OUT.
-12. **x 44, the hole.** Torn end, bent rail, red cloth on the other side, rain and light, water far below.
+12. **x 44, the hole.** Red bars at both edges, a lamp and the red cloth on the other side, rain and light, water far below. What sticks out of the torn ends is thin and at most .3 long.
 13. **x 53, x 61, east wall.** The empty pane, over it the lit running figure. Bridge, rain.
 14. **x 66, street on the hill.** Flower shop, lit windows, tram wire, street lamp.
 
 ## 5. Light
 
 - **Day:** sun from the right. Light falls through the hole down to the pond (`palmhouse_ray`) and through the open hall.
-- **Night:** round globes on iron posts: x 1.2, 8.4, 12.9, 20, 29.4 on the ground, 31.9 and 39.9 on the deck, 49.4 on the walk, 24.2, 31.4, 39.6, 45.5, 56 on the gallery, 64.6 on the hill; lanterns on the rope of the bough, in the fork and at turn 1. Two floodlights shine up the trunk, fans of light stand on every second rib of the west half.
+- **Night:** round globes on iron posts: x 1.2, 8.4, 12.9, 20, 29.4 on the ground, 31.9 and 39.9 on the deck, 49.4 on the walk, 24.2, 31.4, 39.6, 45.5, 56 on the gallery, 64.6 on the hill; lanterns on the rope of the bough and in the fork. Turn 1 has a chain of light, one shape on every step of the climb: a pool on the step at 3 (cut off straight by the shadow of the walk), a lantern on an arm at x 60.6, height 10.6 with its cone over the step at 5 and on the hill wall, a lantern on a hook at the end of the walk (x 54.35) with a pool on its last boards. A lamp on the west wall (x 12.8, height 9.1) shines up behind the climber. Two floodlights shine up the trunk, fans of light stand on every second rib of the west half.
+- **New on the quay (both rooms):** a globe at x 33.05. In the normal room the lamp beyond the hole stands at the edge (x 51.75), in the turned one at x 56.
+- **Turned room, out:** both globes on the deck, the globes at 39.6 and 45.5 on the gallery, the lanterns of the bough, the fork and the end of the walk, the two floodlights on the trunk. **Lit instead:** a lamp on a long chain in the gap between walk and tree (x 43.5, height 10.7) with its cone and a pool on the water.
+- High behind the gallery (x 35.6, y 3.9, height 21) hangs a basket of ferns with a lamp. It is where the glazier's cradle was: that looked like a platform.
 - Dusk: the greens have dusk colours of their own, or the crown turns grey.
 
 ## 6. Signs and arrows
@@ -100,14 +102,19 @@ Lines for `p.ground`: ground `S.floor(-9, 63, top=19)`, walk `S.floor(46, 54, to
 | Where | Normal (`when=1`) | Turned (`when=2`) |
 |---|---|---|
 | Board over the door, x 8.75, height 6-7.7 | パーム | the same |
-| Post on the rocks (turn 1), x 61.1, height 7.4 | arrow left, TOP | arrow left (down to the pond), OUT |
-| Post in the fork (turn 2), x 18.45, height 13.5 | arrow right, TOP | arrow to the bough, OUT |
+| Post on the rocks (turn 1), x 61.1, height 7.4 | arrow left, TOP | none |
+| Post in the fork (turn 2), x 18.45, height 13.5 | arrow right, TOP | none |
 | Post on the gallery, x 29, height 18.35 | arrow right, OUT | none |
-| Hole, x 53, height 17.1 | none | arrow down over waves: the leap |
+| Hole, x 53, height 17 | none | lit box, green on cream: running figure, arrow down, waves |
+| End of the walk at the gap, x 47, height 8.8 | none | the same box again |
+| Quay, x 35.35, height 1.15 | none | lit box: running figure, OUT, arrow right |
+| Foot of the bough (x 31.45 to 29.45) and far end of the gallery (x 45.65 to 43.3) | none | chain with a round red plate: closed. Not solid |
 | East pane, x 58.5, height 17 | lit running figure and arrow: the way out | none |
 | West door, x 11.5, height 4 | none | the same lit sign: the way out |
 
-**The red mark:** a red band under the pale rim of quay, walk, deck and gallery, red patches on the bough. Other red only: orchids, the cloth in the hole.
+**Colours of the signs in the turned room:** green on cream shows the way, red only says closed; the cloth at the hole is green there, red in the normal room.
+
+**The edge of the floors:** in the house no town stripe. Under the pale rim of walk, deck and gallery runs a band of cast iron with rosettes, moss hangs over it in places (only on the front, never on top); on the bough iron straps under the posts of the rope, and moss. The red stripe is left only on the street on the hill (x 63-80). In the normal room three slanted red bars (`bars()`) mark both edges of both gaps. Red inside: signs, bars, orchids, the cloth in the hole, and what stands behind glass.
 
 ## 7. Dry roofs (5)
 

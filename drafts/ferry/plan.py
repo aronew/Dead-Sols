@@ -20,10 +20,11 @@ g.fill(55, 64, CAR, 2)                                # and level over its cab
 g.fill(64, 68, CAR, 5)                                # the housing of the bow door's machinery
 
 # ---- the passenger deck: after deck, vending hall, lounge
-g.fill(14, 37, LOUNGE - 1, LOUNGE)                    # its hatch is one cell longer than the one above and lies further
-                                                      # aft: who runs into the upper one falls through both, down to the car deck
-g.fill(43, 61, LOUNGE - 1, LOUNGE)
-g.fill(43, 45, LOUNGE, LOUNGE + 1)                    # the folded cover of that hatch: from here one jump is enough
+g.fill(14, 37, LOUNGE - 1, LOUNGE)                    # its hatch, x 37-42, is one cell longer than the one above and lies
+                                                      # further aft: who runs into the upper one falls through both, down to the car deck
+g.fill(42, 61, LOUNGE - 1, LOUNGE)
+g.fill(42, 43, LOUNGE, LOUNGE + 1)                    # the cover of that hatch lies at its rim as a ramp: one runs up it,
+g.ramp(43, 46, LOUNGE + 1, LOUNGE, LOUNGE)            # and from its upper half one jump is enough
 g.fill(30, 31, LOUNGE + 4, BOAT)                      # over the door to the after deck
 
 # ---- up the after deck
@@ -50,7 +51,7 @@ g.fill(74, W, LOW, 14)
 R = lambda h: UP - h
 S = lambda x, h, *who: {'x': x, 'y': R(h), 'who': list(who)}
 save('ferry', g, ground=UP, left=R(0), right=R(14), folded=True, cam_top=-4, cam_bottom=R(CAR) + 3.62,
-     dry=[[14, 38, R(6), R(-2)], [43, 70, R(6), R(-2)], [22, 30, R(13), R(7)], [30, 41, R(14), R(7)], [45, 70, R(14), R(5)]],
+     dry=[[14, 38, R(6), R(-2)], [42, 70, R(6), R(-2)], [22, 30, R(13), R(7)], [30, 41, R(14), R(7)], [45, 70, R(14), R(5)]],
      spots=[S(22, 0, 'tech', 'riot'), S(25.5, 0, 'press', 'riot'), S(33.5, -1, 'riot', 'tech', 'press'),
             S(58, 2, 'tech', 'riot'), S(66.2, 5, 'tech', 'archer'),
             S(48.5, 7, 'archer', 'wire', 'tech'), S(52.5, 7, 'riot', 'press', 'tech'),

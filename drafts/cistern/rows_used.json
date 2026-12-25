@@ -70,40 +70,40 @@
  },
  "cistern_beam": {
   "day": [
-   "#f8faea58",
-   "#f8faea58",
-   "#f8faea58",
-   "#f8faea58"
+   "#f8faea42",
+   "#f8faea42",
+   "#f8faea42",
+   "#f8faea42"
   ],
   "Night": [
    "#ffd99a3a"
   ],
   "Morning": [
-   "#f8faea58"
+   "#f8faea42"
   ],
   "Noon": [
-   "#f8faea58"
+   "#f8faea42"
   ],
   "First light": [
-   "#fedca23d"
+   "#fedca23b"
   ],
   "Golden": [
-   "#f8f8e656"
+   "#f8f8e642"
   ],
   "Dusk": [
-   "#fce6ba46"
+   "#fce6ba3d"
   ],
   "Afterglow": [
-   "#ffdb9e3c"
+   "#ffdb9e3a"
   ],
   "Rain night": [
    "#ffd99a3a"
   ],
   "Sunrise": [
-   "#fbedca4c"
+   "#fbedca3f"
   ],
   "Forenoon": [
-   "#f8faea58"
+   "#f8faea42"
   ],
   "lists": [
    "painted_on",

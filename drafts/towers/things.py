@@ -35,7 +35,9 @@ def airfield(v):                                                        # the ap
     v.poly([(88, APRON), (116, APRON), (109, 54), (99, 54)], 30, PALE)
     face = lambda t, z: (88 - 7 * t + 11 * (z + 2) / 56, 30 + 12 * t, z)                                             # its left side is dark mirror glass, turned so that it really shows the globe
     v.poly3([face(0, -2), face(0, 54), face(1, 54), face(1, -2)], '#3a5468')
-    for i in range(6): v.poly3([face(.5 + (.34 * math.cos(a * .25)) * math.sin(math.pi * (i + .5) / 6) ** .6 + (.03 if i % 2 else -.03), 6.4 + 1.45 * i + .62 * math.sin(a * .25)) for a in range(26)], '#f0b86e', None)
+    w = lambda z: math.sqrt(max(0, 3.7 ** 2 - (z - 10.3) ** 2))
+    for i in range(9):                                                                                               # the globe's picture in it, turned round: a circle, r 3.7, cut by the panes into nine strips
+        lo, hi = 6.6 + 7.4 * i / 9, 6.6 + 7.4 * (i + 1) / 9; m = face(.5, (lo + hi) / 2)[0] - .1 + (.16 if i % 2 else -.16); v.poly([(m - w(lo), lo), (m - w(hi), hi), (m + w(hi), hi), (m + w(lo), lo)], 36, '#f0b86e', None)
     for x, y, s in ((90, 13, 1.0), (96, 20, 1.0), (66.5, 24, 1.0)): v.poly([(x - 2.6 * s, APRON + .7), (x - .8, APRON + 1.5), (x + .4, APRON + 2.4), (x + 1, APRON + 1.5), (x + 2.8, APRON + 1), (x + 1, APRON + .6)], y, '#eceaf2')
 CX, CY, CR, CZ0, CZ1 = -8.33, 14.0, 15.5, 10.63, 12.0                     # the round canopy; the glass lobby under it
 def beam(v):
@@ -73,7 +75,7 @@ def foot(v):                                                             # the t
     v.box(31, 36, 0, 1.1, 6.5, 7.5, '#8a7a6c'); v.poly([(30.5, 7.6), (33, 8.6), (36.5, 9.1), (37.2, 8.6), (35, 7.9), (32, 7.4)], 5, '#efe3cd'); v.line3([(33.5, 5, 8.6), (33.5, 5, 12)], '#4b4550', 2)
     v.poly([(29, 0), (30, 0), (30, 12), (28.4, 12)], 3.5, WHITE)
     for x in (34, 38): v.line3([(x, 2.4, 0), (x, 2.4, 17)], '#3a4a60', 4)
-    v.box(28, 30, 5, 12, -1.5, 3.5, WHITE); v.line3([(28.2, -1.5, 5.3), (29.8, -1.5, 5.3)], CYAN, 4); v.poly([(28.3, 7), (29.7, 7), (29.7, 9.6), (28.3, 9.6)], -1.52, '#22344e')
+    v.box(29.6, 30, 5, 12, 3.5, 9, WHITE); v.box(28, 30, 5, 12, -1.5, 3.5, WHITE); v.line3([(28.2, -1.5, 5.3), (29.8, -1.5, 5.3)], CYAN, 4); v.poly([(28.25, 6.3), (29.75, 6.3), (29.75, 9), (28.25, 9)], -1.52, '#22344e')
 def bridge(v):
     v.poly([(8, GAL), (16, GAL), (18, 19.5), (8, 19.5)], 4, (150, 215, 225, 50), None); v.poly([(21, GAL), (38, GAL), (38, 19.5), (23, 19.5)], 4, (150, 215, 225, 50), None)
     for x in (9, 13, 24, 28, 32, 36): v.line3([(x, 4, GAL), (x, 3.9, GAL + 4), (x, 3.2, GAL + 5.4), (x, 1, GAL + 6)], '#465672', 4)
@@ -96,8 +98,9 @@ def bridge(v):
     v.poly3(v.ring(34.6, 10.5, BACK - .1, 3.7, ry=3.2), '#d8d2dc') if v.cz > BACK else None; v.poly([(32, BACK + .5), (33.6, BACK + 1.3), (35.2, BACK + 2.2), (36, BACK + 1.4), (37.6, BACK + 1), (36, BACK + .4)], 10, '#f1eef4')
 def lamp(v):
     if v.cz > 6:
-        v.box(2.6, 8, GAL, 42, 5, 7.5, '#2a3a52', side='#1d2838')                                                  # dark back wall of the lamp
-        for i in range(5): v.line3([(3.2 + i, 5, GAL), (3.2 + i, 5, 42)], '#4b6584', 2)
+        v.box(2.6, 8, GAL, 27.2, 5, 7.5, '#2a3a52', side='#1d2838')                                                # dark back wall of the lamp, ends under the mirror: the beam goes out over its white cap
+        for i in range(5): v.line3([(3.2 + i, 5, GAL), (3.2 + i, 5, 27.2)], '#4b6584', 2)
+        v.box(2.3, 8.25, 27.2, 27.75, 4.8, 7.7, WHITE); v.line3([(3.6, 5, 27.7), (4.4, 4.5, 30.9)], '#4d5870', 4); v.line3([(7.9, 5, 27.7), (8.4, 4.5, 31.9)], '#4d5870', 4)
     v.box(-2, 4, GAL, 42, -1.5, 5, '#b7b2c6', side='#2a3a52'); v.poly([(4.2, GAL), (7.8, GAL), (7.8, 29.5), (4.2, 28.5)], 1.5, (255, 196, 96, 110), None)
     v.poly3([(4, .5, 27.6), (8, .5, 28.6), (8.4, 4.4, 32), (4.4, 4.4, 31)], '#f3e6cf', INK, 3)
     sx, sy, sz, sr = 6, 2.2, 23.9, .65                                   # the small original: a child's paper globe on a thread, in the light under the mirror
@@ -105,10 +108,20 @@ def lamp(v):
     for q in ([(-.42, .18), (-.12, .22), (-.12, .42), (-.4, .38)], [(.02, 0), (.02, .16), (.2, .24), (.34, .42), (.34, 0)], [(-.08, -.2), (.42, -.24), (.22, -.38), (-.08, -.36)]): v.poly([(sx + a, sz + b) for a, b in q], sy - .01, '#ffe9b0', None)
     v.line3([(sx + 1.27 * sr * math.cos(a * .1), sy - .02, sz + (-.03 + .47 * math.cos(a * .1) + .14 * math.sin(a * .1)) * sr) for a in range(64)], 'white', 2)
     for z in range(14, 28, 3): v.poly3([(6 + 2.3 * math.cos(a * .2), 1.2 + 1.6 * math.sin(a * .2), z) for a in range(32)], (255, 220, 140, 20), '#ffe3a3', 2)
+BOARD = (((.85, .50), .55, 1.25), ((.55, .75), .75, .80), ((1.10, .40), .50, 1.45), ((.45, .45, .60), .70, .95), ((.70, .80), .60, 1.10))     # the bars of the five rows: cyan, cyan, amber
+def board(v, x0=40.2, x1=47.8, z0=24.5, z1=28.5, y=7.2):                 # flight hall: the departures board, on two rods from the ceiling. No digits, no hands, no ring of ticks: nothing here may look like a clock
+    for x in (x0 + 1.4, x1 - 1.4): v.line3([(x, y + .1, z1), (x, y + .1, HALL + 8)], INK, 2)
+    v.box(x0, x1, z0, z1, y, y + .25, '#f3e9e4'); v.poly([(x0 + .13, z0 + .13), (x1 - .13, z0 + .13), (x1 - .13, z1 - .13), (x0 + .13, z1 - .13)], y - .01, '#14233a', None); v.line3([(x0 + .13, y - .02, z1 - .16), (x1 - .13, y - .02, z1 - .16)], CYAN, 2)
+    bar = lambda u, w, z, c: v.poly([(u, z - .12), (u + w, z - .12), (u + w, z + .12), (u, z + .12)], y - .03, c, None)
+    for i, (words, gate, state) in enumerate(BOARD):
+        z = z1 - .30 - .708 * (i + .5); v.poly([(x0 + .26, z - .30), (x1 - .26, z - .30), (x1 - .26, z + .30), (x0 + .26, z + .30)], y - .02, '#21374f', None); u = x0 + 1.75
+        v.poly([(x0 + a, z + b) for a, b in ((.42, .22), (.55, .22), (.68, .04), (1.12, .05), (1.42, -.05), (1.10, -.13), (.90, -.13), (.72, -.24), (.78, -.10), (.52, -.05))], y - .03, CYAN, None)      # small aircraft
+        for w in words: bar(u, w, z, CYAN); u += w + .16
+        bar(x0 + 4.15, gate, z, CYAN); bar(x0 + 5.55, state, z, AMBER)
 def tower(v):
     v.poly([(39.5, 29), (58, 29), (60, 62), (47, 62)], 5, '#cbc6da')
     v.poly([(39, HALL), (49, HALL), (49, HALL + 8), (39, HALL + 8)], 8, '#ecd8b8'); v.poly3([(39, -1.5, HALL), (49, -1.5, HALL), (49, 8, HALL), (39, 8, HALL)], '#c9b9a8'); v.poly3([(39, -1.5, HALL + 8), (49, -1.5, HALL + 8), (49, 8, HALL + 8), (39, 8, HALL + 8)], DARK)
-    v.poly([(44 + 2.9 * math.cos(a * .1), HALL + 4 + 2.9 * math.sin(a * .1)) for a in range(63)], 7.9, '#22384e', '#f4ede0', 5); v.line3([(44, 7.8, HALL + 4), (45.6, 7.8, HALL + 5.4)], CYAN, 3); v.line3([(42, 7.8, HALL + 3), (44, 7.8, HALL + 4)], CYAN, 3)
+    board(v)
     v.poly([(38, -20), (38, HALL), (50, HALL), (52, HALL - .7), (52, -20)], -1.4, '#ddd7e2')
     v.poly([(39.4, .8), (44.6, .8), (49, HALL - 1.6), (43.8, HALL - 1.6)], -1.42, GLASS)
     for z in (1.6, 7.6, 14.4): x = 39.4 + (z - .8) * 4.4 / 19.6; v.poly([(x + .5, z), (x + 4.7, z), (x + 5.3, z + 2.6), (x + 1.1, z + 2.6)], -1.43, '#f0d6a4'); v.line3([(x + 2.4, -1.44, z), (x + 2.4, -1.44, z + 1.7)], '#26324a', 5)

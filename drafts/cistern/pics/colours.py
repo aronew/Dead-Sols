@@ -9,7 +9,7 @@ NIGHT = ["#737f70", "#43514b", "#2d3935"]
 PIL = ["#5f7d76", "#3a514b", "#2b3c38", "#151d1a"]
 rows = {
  "cistern_wall": {"rain": WALL, "night": NIGHT},
- "cistern_beam": {"rain": ["#f8faea58"], "night": ["#ffd99a3a"], "kind": "clear"},
+ "cistern_beam": {"rain": ["#f8faea42"], "night": ["#ffd99a3a"], "kind": "clear"},
  "cistern_pillar": {"rain": PIL, "night": ["#4a6660", "#263a37", "#192826"]},
  "cistern_cap": {"rain": ["#38504a", "#38504a", "#2b3c38", "#151d1a"], "night": ["#243834", "#243834", "#192826"]},
  "cistern_dim": {"rain": ["#8c9180", "#5c665b", "#424c43", "#171a16"], "night": ["#62716a", "#3a4844", "#28332f"], "kind": "painted"},

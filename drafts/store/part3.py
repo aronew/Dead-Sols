@@ -8,7 +8,8 @@ def row(p, text, x0, z, k, y, mat, w=0.13, gap=0.30):
 
 
 def hanging_sign(name, x, y, z, top, up, down, way=1, bent=False):
-    """A sign over the lane. It says one thing to somebody who goes up, and another to somebody who comes down. way: -1 where up is to the left."""
+    """A sign over the lane. It says one thing to somebody who goes up, and another to somebody who comes down. way: -1 where up is to the left.
+    bent: down is through the gap that lies ahead, on the same side as up: an arrow there and down."""
     w, h = 3.6, 1.10
     m = z + h / 2
     with S.part(name, sun=0) as p:
@@ -20,9 +21,9 @@ def hanging_sign(name, x, y, z, top, up, down, way=1, bent=False):
     with S.part(name + ", up, what", when=1, reads=1, sun=0) as p:
         letters(p, up, [x - way * 0.98], z + 0.19, 0.72, y, "store_line", 0.17)
     with S.part(name + ", down", when=2, sun=0) as p:
-        turn_back(p, [(x - way * 0.10, m + 0.22), (x - way * 0.98, m + 0.22), (x - way * 0.98, m - 0.14)] if bent else [(x - way * 0.05, m), (x - way * 0.98, m)], y, 0.17, "store_line")
+        turn_back(p, [(x + way * 0.10, m + 0.33), (x + way * 0.95, m + 0.33), (x + way * 0.95, m + 0.03)] if bent else [(x - way * 0.05, m), (x - way * 0.98, m)], y, 0.15 if bent else 0.17, "store_line")
     with S.part(name + ", down, what", when=2, reads=1, sun=0) as p:
-        letters(p, down, [x + way * 0.85], z + 0.23, 0.62, y, "store_line", 0.17)
+        letters(p, down, [x - way * 0.85 if bent else x + way * 0.85], z + 0.23, 0.62, y, "store_line", 0.17)
 
 
 def dummy(p, x, y, z, coat, look=1, long=True, arm=False):
@@ -177,7 +178,7 @@ def hall_things():
             lit_floor(p, x, 3.2, z, 2.6, 2.2)
     hanging_sign("sign in the hall", 10.95, 2.6, 4.9, 6.95, "2F", "OUT")
     with S.part("name of the house", reads=1, sun=0) as p:                 # brass letters across the front
-        row(p, "デパート", 12.55, 8.30, 1.62, F - 0.02, "hall_gold", 0.14, 0.45)
+        row(p, "デパート", 12.55, 8.30, 1.62, F - 0.02, "store_brass", 0.14, 0.45)
     with S.part("name of the house, its lamps", sun=0) as p:               # small lamps over the letters
         for x in (13.35, 15.7, 18.05, 20.4):
             p.tube([(x, F, 10.45), (x, F - 0.42, 10.5), (x, F - 0.5, 10.36)], 0.03, "frame", 6); p.lathe(x, F - 0.5, [(0.17, 10.2), (0.05, 10.38)], "hall_gold", 10)
@@ -322,8 +323,8 @@ def right_things():
     with S.part("lamps of the right wing", sun=0) as p:
         for x in (67.15, 71.3):
             globe(p, x, 3.0, 4.55, 5.95, 0.34)
-        for x in (57.3, 62.9):
-            globe(p, x, 3.0, 11.0, 12.95, 0.42)
+        globe(p, 62.9, 3.0, 11.0, 12.95, 0.42); globe(p, 57.82, 4.2, 11.0, 12.1, 0.34)      # the second one on an arm of the column: over it the platform is broken off
+        p.tube([(58.4, 4.2, 12.1), (57.79, 4.2, 12.1)], 0.035, "frame", 6); p.tube([(58.4, 4.2, 11.75), (58.05, 4.2, 12.1)], 0.028, "frame", 6)
     a, b, c, d = TOYS
     with S.part("toy shop, inside", sun=0, line=0.8) as p:
         y = SHOP + 1.9
@@ -447,13 +448,17 @@ def terrace_things():
             for u in (x + 0.2, x + 1.9):
                 p.box(u, u + 0.1, 10.25, 10.75, z, z + 0.44, "frame")
     with S.part("bulbs over the roofs", sun=0, line=0.8) as p:
-        bulbs(p, (16.62, 5.95, 20.02), (26.6, 2.3, 20.3), 1.0, 13); bulbs(p, (26.6, 2.3, 20.3), (41.6, 2.1, 17.0), 0.9, 18); bulbs(p, (41.6, 2.1, 17.0), (51.8, 2.1, 16.9), 0.8, 12); bulbs(p, (51.8, 2.1, 16.9), (57.4, 2.4, 17.2), 0.7, 7)
+        bulbs(p, (16.62, 5.95, 20.02), (26.6, 2.3, 20.3), 1.0, 13); bulbs(p, (26.6, 2.3, 20.3), (41.6, 2.1, 17.0), 0.9, 18)
+    with S.part("bulbs at the hole", when=1, sun=0, line=0.8) as p:        # in the turned room the way does not go across, so nothing shines there
+        bulbs(p, (41.6, 2.1, 17.0), (51.15, 2.1, 16.9), 0.8, 12); bulbs(p, (51.15, 2.1, 16.9), (57.8, 1.45, 17.2), 0.7, 7)
     with S.part("poles of the bulbs") as p:
         p.move = CAR
         u, v = LOCAL(26.6, 20.4)
         p.box(u - 0.05, u + 0.05, 1.66, 1.76, 4.7, v, "frame")
         p.move = Matrix.Identity(4)
-        p.box(41.55, 41.65, 1.78, 1.88, ROOF, 17.1, "frame"); p.box(51.7, 51.8, 1.78, 1.88, ROOF, 17.0, "frame"); p.box(57.35, 57.47, 2.4, 2.52, ROOF, 17.3, "frame")
+        p.box(41.55, 41.65, 1.78, 1.88, ROOF, 17.1, "frame")
+    with S.part("poles of the bulbs at the hole", when=1) as p:
+        p.box(51.05, 51.15, 1.78, 1.88, ROOF, 17.0, "frame"); p.box(57.75, 57.87, 1.30, 1.42, ROOF, 17.3, "frame")
     with S.part("neon on the parapet, back of it") as p:
         for x in (8.3, 9.7):
             p.box(x - 0.05, x + 0.05, 2.0, 2.1, 18, 20.6, "frame"); p.tube([(x, 2.05, 20.2), (x, 3.1, 18.1)], 0.035, "frame", 6)
@@ -469,7 +474,7 @@ def terrace_things():
 def crew_things():
     """What the rescue crew left on its plates, and on the platform."""
     z = ROOF
-    with S.part("small signs on the plates", sun=0) as p:
+    with S.part("small sign on the plates", when=1, sun=0) as p:
         p.box(46.0, 48.6, 1.64, 1.72, 15.25, 16.15, "store_sign"); p.box(45.95, 48.65, 1.62, 1.74, 16.15, 16.22, "hall_gold")
         for x in (46.3, 48.2):
             p.box(x, x + 0.1, 1.80, 1.88, z, 15.24, "frame"); p.box(x, x + 0.1, 1.725, 1.88, 15.10, 15.24, "frame")
@@ -478,21 +483,23 @@ def crew_things():
     with S.part("way to the platform, what", when=1, reads=1) as p:
         for i, c in enumerate("ホーム"):
             row(p, c, 46.18 + 0.48 * i, 15.51, 0.38, 1.64, "store_line", 0.14)
-    with S.part("way to the roof garden", when=2) as p:
-        along(p, (46.95, 15.70), (46.45, 15.70), 0.11, 1.64, "store_line")
-    with S.part("way to the roof garden, what", when=2, reads=1) as p:
-        letters(p, "RF", [47.85], 15.48, 0.44, 1.64, "store_line", 0.16)
+    with S.part("lamp at the hole", when=1) as p:
+        flood(p, 50.4, 1.45, z, 1.9, 0.9)
+    with S.part("light at the hole", when=1, sun=0) as p:                  # it ends where the plates end
+        q = [(50.4 + 2.2 * math.cos(math.tau * i / 28), 0.3 + 1.3 * math.sin(math.tau * i / 28)) for i in range(28)]
+        p.poly([(min(x, 51.97 if y < 0.301 else 51.42), y, z + 0.012) for x, y in q[:1] + [(52.6, 0.302)] + q[1:]], "hall_pool")
     with S.part("lamps on the plates") as p:
-        for x in (43.6, 50.4):
-            flood(p, x, 1.45, z, 1.9, 0.9)
+        flood(p, 43.6, 1.45, z, 1.9, 0.9)
         crate(p, 44.6, 1.05, z, 0.8, 0.45, 0.7, "vend_a"); crate(p, 45.6, 1.15, z, 0.6, 0.35, 0.6, "banner")
     with S.part("light on the plates", sun=0) as p:
-        for x in (43.6, 50.4):
-            lit_floor(p, x, 0.3, z, 2.2, 1.3)
+        lit_floor(p, 43.6, 0.3, z, 2.2, 1.3)
     with S.part("sign at the hole, post", when=2) as p:                    # turned round: down here
-        p.box(60.72, 60.88, 2.5, 2.66, z, 17.0, "frame"); p.cyl((60.8, 2.36, 17.2), (60.8, 2.54, 17.2), 0.95, "navy", 36, cap="lamp")
+        p.box(60.72, 60.88, 2.5, 2.66, z, 18.4, "frame"); p.cyl((60.8, 2.36, 17.2), (60.8, 2.54, 17.2), 0.95, "navy", 36, cap="lamp")
+        p.box(59.78, 61.82, 2.36, 2.54, 18.24, 19.02, "navy", front="lamp")
     with S.part("sign at the hole", when=2) as p:
         along(p, (60.8, 17.78), (60.8, 17.12), 0.24, 2.36, "navy")
+    with S.part("sign at the hole, what", when=2, reads=1) as p:
+        letters(p, "OUT", [60.8], 18.37, 0.52, 2.36, "navy", 0.15)
     boards_canopy()
 
 

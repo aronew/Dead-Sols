@@ -25,8 +25,8 @@ g.fill(8, 10, ROOF, ROOF + 4)                         # the parapet of the terra
 g.boards(14, 19, 4)                                   # roof of the umbrella stand
 
 # ---- the gallery, and the end of the house
-g.fill(47, 49, GAL - 1, GAL)                          # the stub on which the tail of the carriage lies
-g.fill(54, 72, GAL - 1, GAL)                          # the gallery
+g.fill(47, 49, GAL - 1, GAL)                          # the stub on which the tail of the carriage lies: the landing of the jump
+g.fill(53, 72, GAL - 1, GAL)                          # the gallery, 4 cells from the stub
 g.fill(76, W, LOW, STATION)                           # the end of the house: it carries the platform
 
 # ---- the carriage: its floor climbs from the gallery to the roof, its own roof lies five cells higher
@@ -50,7 +50,7 @@ g.boards(66, 72, STATION + 4)                         # its canopy
 S = lambda x, h, *who: {"x": x, "y": R(h), "who": list(who)}
 save('store', g, ground=R(0), left=R(0), right=R(STATION), folded=True, cam_top=-1, cam_bottom=R(-4.2),
      lifts=[[72, 76, R(GAL), R(0)]],
-     dry=[[8, 45, R(5.5), R(-1)], [57, 80, R(12), R(-1)], [26, 32, R(14.5), R(11.8)], [32, 41, R(13), R(8.8)], [41, 49, R(9.5), R(6.8)], [66, 72, R(18), R(14.8)]],
+     dry=[[8, 45, R(5.5), R(-1)], [57, 80, R(12), R(0)], [26, 32, R(14.5), R(11.8)], [32, 41, R(13), R(8.8)], [41, 49, R(9.5), R(6.8)], [66, 72, R(18), R(14.8)]],
      spots=[
          S(16.5, 1, 'tech', 'riot'), S(16.5, 4, 'archer', 'wire'), S(20, 1, 'riot', 'tech'),
          S(30.5, 0, 'press', 'riot'), S(34, 0, 'tech', 'riot'),

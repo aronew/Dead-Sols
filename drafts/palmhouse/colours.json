@@ -11,5 +11,6 @@
  "palmhouse_glow": {"rain": ["#7fa58f01"], "night": ["#e0a55e30"], "kind": "clear"},
  "palmhouse_halo": {"rain": ["#b4d9c609"], "night": ["#ffdc9a2e"], "kind": "clear"},
  "palmhouse_ray": {"rain": ["#d8eedb38"], "night": ["#2c565a12"], "kind": "clear", "hours": {"Morning": ["#ffdca82f"], "Noon": ["#fff6dc30"], "First light": ["#cdb8d618"], "Golden": ["#ffd89830"], "Dusk": ["#ffa86a30"], "Sunrise": ["#ffb8962f"], "Forenoon": ["#fff4d42f"]}},
- "palmhouse_red": {"rain": ["#b04334", "#7d3129", "#5e2721", "#170c0a"], "night": ["#b04a3c", "#743236", "#54282d"]}
+ "palmhouse_red": {"rain": ["#b04334", "#7d3129", "#5e2721", "#170c0a"], "night": ["#b04a3c", "#743236", "#54282d"]},
+ "palmhouse_drowned": {"rain": ["#efe9d25c"], "night": ["#a3c4b040"], "kind": "clear", "hours": {"Dusk": ["#ffe3bd50"], "Sunrise": ["#ffeed650"]}}
 }

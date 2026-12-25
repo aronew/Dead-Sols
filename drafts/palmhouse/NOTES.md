@@ -43,11 +43,32 @@
 - wild.sh 24 3: all good. film.sh with enemies: normal 37 s, turned 26 s.
 - show.sh: night 16 of 16, day 10 of 16, dusk 13 of 16, noon 13 of 16 (tours were cut at 150 s on the busy machine; tour.sh now has 480 s), whole, map. All looked at.
 
-## Open: second pass (do not build before the coordinator says so, a first-time player walks through the copy)
-1. **The pale rim of the bough is hidden** at x 19-29 (out day/09, night/09): the round back of the great bough lies in front of the path's edge. Same cause as at the
-   rocks: what is no floor and lies at y < 0 is drawn over the front strip of a floor. In `bough()`, let the back of "great bough" and "roots round the bough" stay
-   0.5 below the path for y < 0.3, then the rim `palmhouse_bark_lip` shows along the whole way. Check with `tools/near.py`.
-2. **Night, rock corner with the sign TOP** (night/05, 06) is dark and empty (coordinator): the lantern at x 62, h 10.6 gets a cone on the wall of the hill and the
-   rock behind her, a pool on the terrace at 5, and its light on the edge of the step at 3 and of the walk.
-3. At the fork a third of the picture is the bare inside of the west wall (dusk/08, night/10).
-4. What the first-time player stumbles over.
+## Second pass (25 Dec, two builds)
+- Bough: everything of limb and roots that lay over the path is pushed under it (`under()`), the pale rim shows from x 19 to 31. No red patches any more, iron straps and moss.
+- Rock corner at night: a light on every step of the climb (3, 5, end of the walk at 7), cone of the lantern on rock and hill wall. By day only the lanterns are seen, not the shapes of light.
+- West wall: cast palm leaves in its panels, climber, basket of ferns, a lamp behind them at night. All behind her (y .7 and more); from the plant case she can jump past the lowest leaves, they never cover her.
+- Edge of the floors: cast iron and moss instead of the red stripe (`edge()`, `moss()`), also on the piece in the pond; the band on the warm wall is green now. The street keeps the red.
+- Letter U: line copied from the kit (`area/art/blender/parts.py`), own override gone. Nothing else in parts.py was touched.
+- Build: normal 78 169 triangles, 41 823 lines, 2.15 MB; turned 78 450, 41 736, 2.15 MB. **Only about 1 500 triangles are left.**
+- ways.sh: both rooms door reached, 150 of 150 places, stuck 0, no way back from 0. The ground was not changed. Not run again: skips, wild, film.
+- Pictures: `out/palmhouse/second_day`, `second_night`, `second_dusk` and `second_turned` (the last two are the turned room). The sets day, night, dusk, noon, whole there still show the first draft.
+- Learned: ink is drawn .75 % of the distance nearer (about .13 cells). Flat things that overlap need .17 or more between them, else the lines of the one behind show through.
+- `tools/dry.py` runs the scenery without saving and says what stands where. The first draft is in `pics/palmhouse_first_draft.py`.
+
+## Third pass (25 Dec 06:45, one build)
+- Turned room: the way is told downwards only. No OUT on the rocks and in the fork; lamps of tree deck, bough, fork and far gallery are out (`lit=1` in `globe()`, list `lanterns`); chain and round red plate before the bough and the far gallery (`shut()`, not solid); lit green box "down to the water" at the first edge and at the end of the walk (`down()`); lamp with cone over the water (`lamp_over_the_water()`); OUT at the quay (`way_out_at_the_quay()`). The cloth at the hole is green there.
+- Both rooms: `shallow()` (steps of the quay under water, rings, white heron), pigeons in the pond, lamp on the quay, `thicket()` before the pale wall behind the lower gap.
+- Normal room: `bars()` at both edges of both gaps, a lamp at the far edge of the upper one, nothing reaches more than .3 into a gap.
+- The cradle is gone **with its board in the room file** (x 33-38, row 19), else there would be a floor nobody sees. Its pigeons are in the pond now, its enemy spot (archer, wire) is a drone at x 37.5, row 20.5. `fern_basket()` hangs higher and behind.
+- New palette row `palmhouse_drowned` (the 14th, none left).
+- `line=0, lift=0` on a part (this room has no lift): light one can see through that stands still and is mirrored as light, used for the cone over the water.
+- `tools/draft.py` + `tools/see.py`: picture from the game's camera in seconds, without a build. `tools/budget.py` guesses the triangles, but came out up to 1 200 too low.
+- Build: normal 79 799 triangles, 42 567 lines, 2.18 MB; turned **80 712**, 43 332, 2.22 MB.
+- ways.sh: both rooms door reached, 145 of 145 places, stuck 0, no way back from 0. skips.sh: normal x 20, 44, 48, 50, 56, 60 and turned x 22, 26, 28 (wall from row 1), 31, 44: everybody comes past; turned x 30 rows 10-17 can be passed (the leap).
+- Pictures from the game: `out/palmhouse/third_turned_night`, `third_turned_day`, six spots each. Not done: played run, wild, film, pictures of the normal room, dusk, noon (normal room and dusk only seen in `see.py`).
+
+## Open
+1. **Turned room is 712 triangles over the 80 000.** Proposal, not built: `when=1` on the four parts of `fern_basket()` (about 660 to 900 less; in the turned room it is only seen at the edge of one picture).
+2. The red plates of `shut()` hang about .1 too low, the floor cuts their lower edge: `z = c.z - .54` to `- .40`.
+3. At both torn ends of the gallery a small dark dash shows on the pale rim when one looks along the floor: a stub at y -.35 is drawn over it. `floor=1` on the part "torn ends of the gallery", or leave that stub out.
+4. In the fork the left half of the pale edge of the boards lies in the shadow of the upright limb.

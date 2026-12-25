@@ -1,4 +1,5 @@
 # theatre: what stands (ground and scenery, brought up to date by the builder)
+(25 Dec: some numbers here changed in the second pass, see "Numbers in PLAN.md" in NOTES.md.)
 
 A big old playhouse, cut open, seen from where the audience sits: she runs over the stage in front of a painted night sea, with a huge paper moon above it.
 A hoist takes her up to the lighting bridge that passes right in front of that moon, she leaves through the loft door under the eaves, turns round over it, and runs back over the roof in the rain, where the skylight is broken and the moon shines up through the hole.

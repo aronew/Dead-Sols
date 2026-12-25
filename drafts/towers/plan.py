@@ -31,6 +31,7 @@ g.fill(d + 3, 35, BACK - 2, BACK)
 g.ramp(35, 38, BACK, HALL, BACK - 2)
 
 # ---- the leaning tower with the flight hall
+# behind it, over the desk: the departures board, x 40.2 to 47.8, height 24.5 to 28.5, y 7.2 (plan.md 3.11, things.py `board`). Nothing in this place may look like a clock
 g.fill(38, 52, LOW, LIP - 1)
 g.fill(38, 50, LIP - 1, HALL)
 g.fill(38, 39, HALL + 5, UP); g.fill(49, 50, HALL + 5, UP); g.fill(39, 49, HALL + 8, UP)

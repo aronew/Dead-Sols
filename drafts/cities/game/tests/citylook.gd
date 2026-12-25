@@ -13,6 +13,7 @@ func _ready() -> void:
 	scenery.day = Hours.new()
 	var r := Room.new(Run.full("station"))
 	scenery.level.add(r)
+	scenery.prepare(r.data.place)      # the city only stands behind a room that is there
 	scenery.prepare_common()
 	scenery.show_film(ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8)))
 	get_viewport().msaa_3d = Viewport.MSAA_4X

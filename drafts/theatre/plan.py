@@ -26,17 +26,17 @@ g.fill(29, 31, 6, BRIDGE - 1)
 # ---- roof of the dressing rooms, fly gallery, lighting bridge
 g.fill(15, 27, LEADS - 1, LEADS)                    # the flat roof of the dressing rooms, one lower than the bridge
 g.ramp(24, 27, LEADS, BRIDGE, None)
-g.fill(27, 37, BRIDGE - 1, BRIDGE)
+g.fill(27, 41, BRIDGE - 1, BRIDGE)                  # level right up to the gap: both ends look alike and lie at the same height
 g.fill(15, 17, LEADS, BRIDGE + 2)                   # the shoulder of the chimney
-g.ramp(37, 41, BRIDGE, BRIDGE - 1, None, True)              # the broken half hangs down by one cell: only boards, no edge to catch her on the long leap
 g.fill(45, 62, BRIDGE - 1, BRIDGE)                  # the gap in front of the moon: four cells, a held running jump is enough
 
 # ---- the roof
 g.fill(21, 24, EAVE - 1, EAVE)
 g.ramp(24, 30, EAVE, RIDGE, None)
 g.fill(24, 27, EAVE - 1, EAVE); g.fill(27, 30, EAVE, EAVE + 1)
-g.fill(30, 44, RIDGE - 1, RIDGE)
-g.fill(49, 60, RIDGE - 1, RIDGE)
+g.fill(30, 45, RIDGE - 1, RIDGE)
+g.fill(49, 60, RIDGE - 1, RIDGE)                    # the hole of the skylight: four cells, 45 to 49. Whoever misses the jump lands on the bridge below it, not on the stage;
+                                                    # turned round, running off at 49 leads past both edges of the bridge down to the stage (at 48 its far edge would catch her)
 g.ramp(60, 66, RIDGE, FOYER, None)
 g.fill(60, 63, RIDGE - 2, RIDGE - 1); g.fill(63, 66, RIDGE - 3, RIDGE - 2)
 g.boards(52, 59, RIDGE + 3)                         # the gangway of the big sign
@@ -62,5 +62,5 @@ spots = [
 birds = [[3.6, R(0), 5], [7.5, R(3), 4], [11.6, R(0), 3], [16, R(13), 3], [19.4, R(10), 5], [45.2, R(2), 6], [22.6, R(16), 4], [38.5, R(18), 6], [50.4, R(18), 4],
          [54, R(21), 4], [59, R(18), 5], [73, R(16), 7]]
 save('theatre', g, ground=R(0), left=R(ALLEY), right=R(FOYER), folded=True, cam_top=-2, cam_bottom=36,
-     dry=[[13, 21, R(9), R(-3)], [21, 44, R(15), R(-3)], [49, 78, R(15), R(-3)]],
+     dry=[[13, 21, R(9), R(-3)], [21, 45, R(15), R(-3)], [49, 78, R(15), R(-3)]],
      lifts=[[62, 66, R(BRIDGE), R(STAGE)]], spots=spots, birds=birds)

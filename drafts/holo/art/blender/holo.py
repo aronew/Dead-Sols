@@ -29,7 +29,7 @@ with S.part("rail behind") as p:
     p.railing(60.2, 81, BACK - 0.25, 0, "rail", h=1.1)
 with S.part("house on the deck") as p:                                     # hides a piece of the light behind it, in the wet floor too
     p.box(23, 27, 2.4, BACK - 0.6, 0, 5.4, "wall", top="roof")
-    p.mark(rect(23.6, 24.9, 0, 2.3), 2.4, "door")
+    p.mark(rect(23.6, 24.9, 0, 2.3), 2.4, "shutter")
     p.mark(rect(25.3, 26.5, 1.1, 2.2), 2.4, "warm")
 with S.part("dark tower", fog=0.10) as p:
     p.box(30, 47, 52, 62, -1, 44, "tower_a")

@@ -14,7 +14,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from parts import KANA, LATIN, bench, crowns, letters, poster, runner, sag, smooth, stroke, window, windows
+from parts import KANA, bench, crowns, letters, poster, runner, sag, smooth, stroke, window, windows
 from place_kit import RIM, Place, bend, circle, rect, rounded
 
 S = Place("palmhouse", seed=7, palette="station")
@@ -24,6 +24,7 @@ S.doors(0, 72, 14)
 F, LANE, GLASS = -1.5, 2.4, 12.0                                           # the front of all floors, the end of the lane, the glass wall
 WEST, EAST, HILL = 11.5, 58.5, 63.0                                        # the two ends of the house, and the hill it leans against
 WATER = -0.8
+HERON = (41.55, 3.1)                                                         # where the white heron stands in the pond
 S.pool(-9, 49, WATER, 40)
 for a_, b_ in ((WEST, 46), (51, EAST)):                                    # between them the dome is open. Twice, for the floors far below it
     S.dry(a_, b_, 27, -8, 12); S.dry(a_, b_, 13, -8, 12)
@@ -38,7 +39,6 @@ RIBS = [WEST + BAY * i for i in range(11)]
 SLANT = 0.55                                                               # how far to the right the light in the hole comes from, for every cell of height
 LEAF, DEEP, LIGHT, BARK, ROCK = "palmhouse_leaf", "palmhouse_leaf_deep", "palmhouse_leaf_light", "palmhouse_bark", "palmhouse_rock"
 IRON, IRON_LIT, RED = "navy", "navy_edge", "palmhouse_red"
-LATIN["U"] = (((.08, .95),) + tuple((.36 - .28 * math.cos(math.pi * i / 12), .30 - .25 * math.sin(math.pi * i / 12)) for i in range(13)) + ((.64, .95),),)   # no point twice, that made a spike
 R = random.Random(5)
 
 
@@ -321,19 +321,21 @@ def lit_floor(p, x, y, z, a=2.6, b=1.9, line=None, lim=(-99, 99, F, 9)):
             p.poly(q, "hall_pool")
 
 
-def globe(name, x, y, z, h=3.2, line=None, pool=(2.7, 1.7), arm=0, halo=True, lim=(-99, 99, F, 9)):
-    """A round glass lamp on an iron post, as old parks have them."""
+def globe(name, x, y, z, h=3.2, line=None, pool=(2.7, 1.7), arm=0, halo=True, lim=(-99, 99, F, 9), lit=0, there=0):
+    """A round glass lamp on an iron post, as old parks have them. lit=1: it shines only in the normal room, in the turned one its glass is dark:
+    there the way does not lead past it. there: the only room it stands in."""
     c = x + arm
-    with S.part(name) as p:
+    with S.part(name, when=there) as p:
         p.lathe(x, y, [(0.24, z), (0.22, z + 0.14), (0.08, z + 0.42), (0.06, z + h - 0.35)], IRON, 7)
         if arm:
             p.tube(bend([(x, y, z + h - 0.5), (x, y, z + h + 0.55), (c, y, z + h + 0.55), (c, y, z + h + 0.28)], 0.4, 4), 0.05, IRON, 7)
         else:
             p.lathe(x, y, [(0.07, z + h - 0.38), (0.19, z + h - 0.24)], IRON, 7)
         p.lathe(c, y, [(0.12, z + h + 0.25), (0.05, z + h + 0.38)], IRON, 6)
-    with S.part(name + ", glass", sun=0, line=0.9) as p:
-        p.mark(circle(c, z + h + .02, .31, 18), y - .02, "lamp"); p.wire([(c + .31 * math.cos(math.tau * i / 12 * .5 + math.pi), y - .03, z + h + .02 + .10 * math.sin(math.tau * i / 12 * .5 + math.pi)) for i in range(13)], .5)
-    with S.part(name + ", shine", sun=0, line=0, floor=1) as p:
+    for when, mat in ((lit or there, "lamp"),) + (((3 - lit, "pane"),) if lit else ()):
+        with S.part(name + (", glass" if mat == "lamp" else ", dark glass"), sun=0, line=0.9, when=when) as p:
+            p.mark(circle(c, z + h + .02, .31, 18), y - .02, mat); p.wire([(c + .31 * math.cos(math.tau * i / 12 * .5 + math.pi), y - .03, z + h + .02 + .10 * math.sin(math.tau * i / 12 * .5 + math.pi)) for i in range(13)], .5)
+    with S.part(name + ", shine", sun=0, line=0, floor=1, when=lit or there) as p:
         if halo:
             for k in (.72, 1.25):
                 p.mark(circle(c, z + h, k, 24), y + 0.32, "palmhouse_halo")
@@ -341,7 +343,51 @@ def globe(name, x, y, z, h=3.2, line=None, pool=(2.7, 1.7), arm=0, halo=True, li
 
 # ================================================================== the ground, and what it stands on
 def red_line(p, line, drop=0.36, thick=0.15, y=F):
+    """The town's red stripe: only on the street outside."""
     p.mark([(x, z - drop) for x, z in line] + [(x, z - drop - thick) for x, z in line[::-1]], y, "stripe", 0.01)
+
+
+MOSS = []                                                                  # what hangs from the edges of the floors: x, how wide, the height of the edge at x, how far down, y
+
+
+def tuft(p, x, w, top, hang, y, r):
+    """Moss that hangs from an edge: soft lobes, one beside the other, and a lighter patch on it."""
+    for x, w, hang, mat, lift in ((x, w, hang, DEEP, 0.022),) + (((x + w * r.uniform(.12, .30), w * .5, hang * .5, LEAF, 0.030),) if w > 1.0 else ()):
+        c, low = x, []
+        while c < x + w - .03:
+            d = r.uniform(.17, .31)
+            d = x + w - c if x + w - c - d < .13 else d
+            k = hang * (.34 + .66 * math.sin(math.pi * (c + d / 2 - x) / w) ** .8) * r.uniform(.62, 1.1)
+            low += [(c + d * u, top(c + d * u) - k * v) for u, v in ((.03, .42), (.22, .88), (.52, 1.0), (.82, .80))]
+            c += d
+        p.mark([(x + w * i / 3, top(x + w * i / 3)) for i in range(4)] + [(x + w, top(x + w) - .04)] + low[::-1], y, mat, lift)
+
+
+def edge(p, line, seed, drop=0.135, thick=0.19, y=F, hang=0.36, bare=(0, 0)):
+    """The edge of a floor in this house: right under the pale rim a band of cast iron with rosettes. In places moss hangs over it, see moss().
+    bare: from here to there nothing of that, it is the end of a floor at a gap, see bars()."""
+    r = random.Random(seed)
+    a, b = line[0][0], line[-1][0]
+    p.mark([(x, z - drop) for x, z in line] + [(x, z - drop - thick) for x, z in line[::-1]], y, IRON, 0.01)
+    x, own = a + r.uniform(.3, 1.8), []
+    while x < b - .8:
+        w = min(r.uniform(.6, 1.9), b - x - .1)
+        own.append((x, w, lambda u: at(line, u) - RIM - .012, hang, y)); x += w + r.uniform(1.6, 4.2)
+    own = [q for q in own if q[0] > bare[1] or q[0] + q[1] < bare[0]]
+    MOSS.extend(own)
+    x = a + .5
+    while x < b - .3:
+        if not (bare[0] < x < bare[1] or any(q[0] - .1 < x < q[0] + q[1] + .1 for q in own)):         # its ink would show through the moss
+            p.mark(circle(x, at(line, x) - drop - thick / 2, .052, 7), y, IRON_LIT, 0.014)
+        x += 1.0
+
+
+def moss():
+    """All of it is one part that is not stored a second time for the pond."""
+    r = random.Random(9)
+    with S.part("moss on the edges", line=.8, cast=0, **STILL) as p:
+        for q in MOSS:
+            tuft(p, *q, r)
 
 
 def quay(name, line, x0, x1, low=WATER - 0.4, step=4.65, first=0.0):
@@ -433,18 +479,31 @@ def twigs():
             limb(p, way, n=6, steps=2)
 
 
+def under(p):
+    """The bough keeps below the path on it: what is no floor and comes nearer than the hero is drawn over the path's pale rim."""
+    low = set()
+    for i, (x, y, z) in enumerate(p.v):
+        if x > 18.85:
+            top = min(at(BOUGH, min(max(x, 19), 31)) - (.66 if y < 1.0 else .05), 6.45 if x > 30.9 else 99)
+            if z > top:
+                p.v[i] = (x, y, top); low |= {i} if y < 1.0 else set()
+    keep = [i for i, f in enumerate(p.f) if not low.issuperset(f)]
+    p.f, p.mat, p.smooth = ([q[i] for i in keep] for q in (p.f, p.mat, p.smooth))
+
+
 def bough():
     """The way goes up on it. At its end it forks: one limb stands upright and turns the way round."""
     with S.part("great bough") as p:
         z = lambda x, r: at(BOUGH, x) - 0.96 * r
         way = [(35.2, 4.8, 4.4, 1.5), (33.4, 3.2, 5.1, 1.35), (31.6, 1.2, 5.75, 1.22), (29.6, .35, z(29.6, 1.16), 1.16), (26.6, .3, z(26.6, 1.1), 1.1), (23.4, .3, z(23.4, 1.06), 1.06), (20.4, .3, z(20.4, 1.04), 1.04), (18.3, .3, 9.25, 1.18), (16.7, .3, 10.2, 1.12),
                (15.6, .35, 12.0, .84), (15.42, .5, 15.0, .68), (15.5, .9, 18.4, .60), (15.9, 1.6, 21.6, .46), (17.0, 2.6, 25.4, .16)]
-        limb(p, way, n=18, lobes=5, deep=.13, phase=.35, twist=.8, steps=3)
+        limb(p, way, n=18, lobes=5, deep=.13, phase=.35, twist=.8, steps=3); under(p)
         limb(p, [(18.4, .8, 9.2, .85), (19.0, 2.4, 11.4, .6), (20.0, 4.4, 14.6, .46), (19.4, 6.0, 18.4, .30), (20.2, 6.4, 23.0, .07)], n=8, steps=3)
         limb(p, [(24.6, .8, 7.8, .5), (24.0, 2.8, 8.6, .36), (22.3, 4.6, 10.2, .07)], n=7, steps=3)
     with S.part("roots round the bough") as p:                             # thinner ones have grown round it, as figs do
         for a0, a1, r, t0, t1 in ((-70, 18, .20, .10, .62), (10, -62, .24, .16, .70), (-35, -20, .15, .34, .80), (38, 60, .20, .54, .98), (-40, 40, .17, .60, .94), (75, -45, .15, .66, 1.0)):
             strand(p, way, a0, a1, r, t0, t1)
+        under(p)
         for q in ([(15.5, .5, 16.4, .30), (16.6, .7, 17.6, .20), (18.3, .9, 18.3, .06)], [(15.7, 1.1, 19.6, .26), (14.6, 1.4, 21.0, .17), (13.6, 1.5, 22.6, .05)], [(15.4, .4, 13.4, .24), (14.3, .7, 14.4, .15), (13.3, .8, 14.9, .05)]):
             limb(p, q, n=6, steps=2)
     with S.part("leaves of the bough", line=.7, **STILL) as p:
@@ -454,12 +513,16 @@ def bough():
     with S.part("path on the bough", floor=1) as p:                        # worn pale by feet
         n = 24
         xs = [19 + 12.02 * i / n for i in range(n + 1)]
-        ys = [-0.86 + 0.10 * math.sin(1.7 * q) + 0.05 * math.sin(4.1 * q) for q in xs]
-        rows = [p.pts([(x, y + dy, at(BOUGH, x) + dz) for x, y in zip(xs, ys)]) for dy, dz in ((0.08, -0.55), (0.0, -RIM), (RIM, 0.0))] + [p.pts([(x, 1.05, at(BOUGH, x)) for x in xs])]
+        front = lambda q: -0.86 + 0.10 * math.sin(1.7 * q) + 0.05 * math.sin(4.1 * q)
+        rows = [p.pts([(x, front(x) + dy, at(BOUGH, x) + dz) for x in xs]) for dy, dz in ((0.08, -0.62), (0.0, -RIM), (RIM, 0.0))] + [p.pts([(x, 1.05, at(BOUGH, x)) for x in xs])]
         for i in range(n):
-            red = any(abs((xs[i] + xs[i + 1]) / 2 - q) < 0.26 for q in (29.4, 25.4, 21.4))
-            for j, mat in enumerate(("stripe" if red else BARK, "palmhouse_bark_lip", BARK)):
+            for j, mat in enumerate((BARK, "palmhouse_bark_lip", BARK)):
                 p.face((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]), mat)
+        for x in (29.9, 27.2, 24.5, 21.8, 19.3):                           # iron straps hold the posts of the rope
+            y = min(front(x - .09), front(x + .09)) - .01
+            p.mark([(x + u, at(BOUGH, x + u) + v) for u, v in ((-.09, -RIM - .015), (.09, -RIM - .015), (.09, -.54), (-.09, -.54))], y, IRON); p.mark(circle(x, at(BOUGH, x) - .33, .05, 8), y, IRON_LIT, .012)
+        for x, w in ((28.0, 1.5), (25.3, 1.1), (22.6, 1.6), (20.1, .9)):
+            MOSS.append((x, w, lambda u: at(BOUGH, u) - RIM - .012, .55, min(front(x + w * k / 4) for k in range(5))))
     with S.part("boards in the fork", floor=1) as p:
         p.slab([(16.12, F + 0.1), (19, F + 0.1), (19, 1.9), (16.12, 1.9)], 11, 0.32, top="wood", side="wood", lip="wood_lip", foot="wood_dark", rim="wood")
         for x in (16.7, 17.3, 17.9, 18.45):
@@ -484,7 +547,7 @@ def crown():
         for u, d, z, w, h in ((-10.6, .3, 23.2, 3.4, 1.3), (-4.2, .9, 25.9, 3.6, 1.4), (6.8, .9, 25.7, 3.2, 1.3), (11.4, .1, 22.9, 2.6, 1.1), (-7.0, -.9, 13.1, 2.4, 1.0), (8.6, -1.7, 13.1, 2.0, .9)):
             clump(p, x + u, y + d, z, w, h, LIGHT)
     with S.part("air roots", line=0.8, cast=0) as p:                       # thin ones that hang from the boughs
-        for a, d, z0, z1 in ((29.2, 5.4, 16.6, 9.4), (30.0, 5.5, 16.0, 7.9), (32.6, 5.0, 13.8, 8.6), (40.4, 4.0, 10.2, 2.4), (41.3, 4.0, 10.4, 0.6), (42.0, 3.9, 10.6, -1.0), (42.5, 3.95, 10.7, 3.6), (43.6, 4.0, 11.2, 5.0), (22.8, 1.9, 7.6, 3.2), (23.3, 2.1, 7.6, 4.4), (26.2, .7, 6.9, 3.6), (18.7, 1.7, 8.4, 5.2)):
+        for a, d, z0, z1 in ((29.2, 5.4, 16.6, 9.4), (30.0, 5.5, 16.0, 7.9), (32.6, 5.0, 13.8, 8.6), (40.4, 4.0, 10.2, 2.4), (41.3, 4.0, 10.4, 2.9), (42.0, 3.9, 10.6, 2.2), (42.5, 3.95, 10.7, 3.6), (43.6, 4.0, 11.2, 5.0), (22.8, 1.9, 7.6, 3.2), (23.3, 2.1, 7.6, 4.4), (26.2, .7, 6.9, 3.6), (18.7, 1.7, 8.4, 5.2)):
             q = [(a + 0.10 * math.sin(2.2 * t * 6 + a), d, z0 + (z1 - z0) * t) for t in (i / 5 for i in range(6))]
             p.tube(q, 0.055, BARK, 4, r2=0.03)
 
@@ -498,7 +561,7 @@ def deck():
         for i in range(1, 17):
             x = 31 + 10 * i / 17
             p.wire([(x, F + 0.12, z + 0.004), (x, 3.4, z + 0.004)], 0.4)
-        red_line(p, [(31.05, z), (40.95, z)], 0.18, 0.13)
+        edge(p, [(31.03, z), (40.97, z)], 2, bare=(39.8, 41.1))
     with S.part("ring under the deck") as p:
         p.box(31.1, 40.9, F + 0.12, F + 0.42, z - 0.92, z - 0.46, IRON, skip="t"); p.box(31.1, 40.9, 2.4, 2.7, z - 0.92, z - 0.46, IRON, skip="t")
         for x in (31.1, 33.4, 38.2, 40.6):
@@ -533,7 +596,7 @@ def walk():
         for i in range(1, 9):
             x = 46 + 8 * i / 9
             p.wire([(x, F + 0.12, z + 0.004), (x, LANE, z + 0.004)], 0.35)
-        red_line(p, [(46.05, z), (53.95, z)], 0.17, 0.13)
+        edge(p, [(46.03, z), (53.97, z)], 5, bare=(45.9, 47.2))
     with S.part("beams of the walk") as p:
         for y in (F + 0.15, LANE - 0.4):
             p.box(46.1, 53.9, y, y + 0.16, z - 1.0, z - 0.88, IRON); p.box(46.1, 53.9, y, y + 0.16, z - 0.54, z - 0.42, IRON, skip="t")
@@ -549,7 +612,7 @@ def gallery():
         L = piece(line, x0, x1)
         with S.part(name, floor=1) as p:
             p.ground(L, F, LANE, deep=0.5, top="deck", ramp="deck", side="deck", lip="deck_lip", smooth=True, ends="ab" if not k else "a", rim="deck")
-            red_line(p, piece(L, x0 + 0.05, x1 if k else x1 - 0.05), 0.19, 0.14)
+            edge(p, piece(L, x0 + 0.03, x1 if k else x1 - 0.03), 7 + k, bare=(50.9, 52.2) if k else (44.8, 46.1))
             x = x0 + 1.5
             while x < x1 - 0.5:
                 p.wire([(x, F + 0.12, at(L, x) + 0.004), (x, LANE, at(L, x) + 0.004)], 0.35); x += 1.5
@@ -569,13 +632,13 @@ def gallery():
         for x, z0 in ((25.45, 1.1), (45.3, WATER - 0.4), (52.2, 3.0)):
             top = at(LEFT if x < 50 else RIGHT, x) - 0.96
             column(p, x, LANE + 0.55, z0, top)
-            bracket(p, x - 0.16, LANE + 0.55, top, -1.9, 1.7); bracket(p, x + 0.16, LANE + 0.55, top, 1.9 if x > 50 or x < 40 else 0.8, 1.7)
-            p.box(x - 1.9, x + (0.7 if 40 < x < 50 else 1.9), LANE + 0.45, LANE + 0.65, top, top + 0.16, IRON)
+            bracket(p, x - 0.16, LANE + 0.55, top, -1.9 if x < 50 else -.95, 1.7 if x < 50 else 1.2); bracket(p, x + 0.16, LANE + 0.55, top, 1.9 if x > 50 or x < 40 else 0.8, 1.7)
+            p.box(x - (1.9 if x < 50 else 1.15), x + (0.7 if 40 < x < 50 else 1.9), LANE + 0.45, LANE + 0.65, top, top + 0.16, IRON)
             for y in (F + 0.3,):
                 p.box(x - 0.09, x + 0.09, y, LANE + 0.6, top, top + 0.2, IRON)
             if x > 40:                                                     # they carry the walk as well
                 p.lathe(x, LANE + 0.55, [(0.17, 5.5), (0.30, 5.7), (0.30, 6.0), (0.17, 6.02)], IRON, 12)
-                p.box(x - 0.1, x + (1.0 if x < 50 else 0.1), F + 0.5, LANE + 0.6, 5.8, 6.0, IRON)
+                p.box(x - 0.1, x + (1.0 if x < 50 else 0.1), F + 0.5 if x > 50 else LANE - .1, LANE + 0.6, 5.8, 6.0, IRON)      # behind the lane: nothing reaches into the gap
                 bracket(p, x + 0.16, LANE + 0.55, 5.9, 1.4 if x < 50 else 1.2, 1.2)
                 if x > 50:
                     bracket(p, x - 0.16, LANE + 0.55, 5.9, -1.2, 1.2)
@@ -666,7 +729,7 @@ def base_wall():
         p.box(WEST, 46.5, y, y + 0.6, -1.6, 3.5, "hall_wall"); p.box(WEST, 46.5, y - 0.12, y + 0.7, 3.5, 3.8, "hall_post", skip="k"); p.box(WEST, 46.5, y - 0.08, y, 0.8, 1.35, "hall_post", skip="k")
         for x in RIBS[:8]:
             p.box(x - 0.36, x + 0.36, y - 0.16, y, 0.8, 3.5, "hall_wall", skip="k")
-        p.mark(rect(WEST, 46.5, 2.62, 2.86), y, "hall_red")
+        p.mark(rect(WEST, 46.5, 2.62, 2.86), y, DEEP)
         for x, h in ((13.4, .8), (17.7, 1.2), (22.8, .6), (27.9, 1.1), (31.0, .7)):
             p.drip(x, 3.5, y, h, "wall_drip")
     with S.part("light on the base wall", sun=0) as p:
@@ -680,6 +743,16 @@ def base_wall():
                 p.cyl((x, y - 0.4, z), (x + 0.24, y - 0.4, z), 0.20, "flange", 9)
 
 
+def cast_leaf(p, x, z0, z1):
+    """A palm leaf cast in the iron of the end walls."""
+    y, n = F - .012, round((z1 - z0) / .42)
+    p.wire([(x, y, z0), (x, y, z1)], .5)
+    for i in range(n):
+        z = z0 + .05 + (z1 - z0 - .3) * i / n; k = .21 * (1 - .45 * i / n)
+        for s in (-1, 1):
+            p.wire([(x, y, z), (x + s * k * .55, y, z + .24), (x + s * k, y, z + .27)], .45)
+
+
 def ends():
     """The two end walls, cut open: one looks along them."""
     with S.part("west wall") as p:
@@ -688,7 +761,7 @@ def ends():
             p.box(10.9, 12.1, F - 0.06, 3.26, z, z + .25, IRON)
         for z0, z1 in ((5.7, 8.5), (9.4, 12.6), (13.5, 16.6), (17.5, 20.5), (21.4, 23.7)):
             q = rounded(11.22, 11.78, z0, z1, 0.27, 4, "cd")
-            p.wire([(a, F - 0.01, b) for a, b in q + q[:1]], 0.6)
+            p.wire([(a, F - 0.01, b) for a, b in q + q[:1]], 0.6); cast_leaf(p, 11.5, z0 + .35, z1 - .3)
             for y in (F + .7 + 3.3 * q / 3 for q in (1, 2)):
                 p.box(11.06, 11.94, y - .05, y + .05, z0 - .5, z1 + .4, IRON, skip="tbk")
         p.box(11.05, 11.95, 2.42, 3.2, 1.0, 5.0, IRON); p.box(10.95, 12.05, 2.36, 3.26, 1.0, 1.5, IRON)      # the post of the door
@@ -719,7 +792,7 @@ def ends():
         for z0, z1 in ((18.0, 18.32), (21.1, 21.4)):
             p.box(57.9, 59.1, F - 0.06, 3.06, z0, z1, IRON)
         for z0, z1 in ((18.65, 20.8), (21.75, 24.2)):
-            q = rounded(58.22, 58.78, z0, z1, 0.27, 4, "cd"); p.wire([(a, F - 0.01, b) for a, b in q + q[:1]], 0.6)
+            q = rounded(58.22, 58.78, z0, z1, 0.27, 4, "cd"); p.wire([(a, F - 0.01, b) for a, b in q + q[:1]], 0.6); cast_leaf(p, 58.5, z0 + .35, z1 - .3)
         p.box(58.1, 58.9, 2.5, 3.0, 13.2, 18, IRON); p.box(58.0, 59.0, 2.42, 3.06, 14.0, 14.5, IRON)
         for s in (-1, 1):                                                  # what carries it
             q = [(58.5 + s * (.40 + 1.25 * (1 - math.cos(math.pi / 2 * i / 6))), 2.75, 18.0 - 1.9 * (1 - math.sin(math.pi / 2 * i / 6))) for i in range(7)]
@@ -817,6 +890,45 @@ def waterfall():
                 p.poly([(u, v, WATER + .012) for u, v in q] + [(u, v + .07, WATER + .012) for u, v in q[::-1]], "fall")
 
 
+def shallow():
+    """One sees that the pond is only ankle-deep before one steps into it: the steps of the quay go on under the water, thin rings lie round the stones, and a white heron stands in it."""
+    h = WATER + .012
+    with S.part("steps of the quay under the water", sun=0, line=0, floor=1) as p:      # one over the other: the nearer to the surface the paler
+        for k, x in enumerate((36.85, 37.42, 37.95)):
+            p.poly([(36.18, F + .04, h + .004 * k), (x, F + .10, h + .004 * k), (x, LANE, h + .004 * k), (36.18, LANE, h + .004 * k)], "palmhouse_drowned")
+    with S.part("rings on the water", sun=0, line=0, cast=0, floor=1) as p:
+        def ring(x, y, a, b, w, bits):
+            for g0, g1 in bits:
+                n = max(3, round((g1 - g0) / 14))
+                g = [math.radians(g0 + (g1 - g0) * i / n) for i in range(n + 1)]
+                e = [w * min(1.0, .25 + 3.0 * min(i, n - i) / n) for i in range(n + 1)]
+                q = [[(x + (a + u * k) * math.cos(c), y + (b + u * 2.2 * k) * math.sin(c), h) for c, k in zip(g, e)] for u in (0, 1)]
+                for i in range(n):
+                    p.poly([q[0][i], q[1][i], q[1][i + 1], q[0][i + 1]], "fall")
+        ring(39, .43, 1.20, 1.72, .075, [(-88, -20), (-8, 78)]); ring(39, .43, 1.62, 2.25, .06, [(-42, 34)])          # none on the side of the quay, there one sees the steps
+        ring(47, .43, 1.20, 1.72, .075, [(83, 171), (187, 280), (-63, 60)]); ring(47, .43, 1.62, 2.25, .06, [(45, 127), (180, 262)])
+        for x in (36.85, 37.42, 37.95):                                    # the edges of the steps
+            p.poly([(x - .05, F + .10, h + .012), (x, F + .10, h + .012), (x, LANE, h + .012), (x - .05, LANE, h + .012)], "fall")
+        ring(HERON[0], HERON[1], .24, .34, .05, [(10, 170), (195, 330)]); ring(HERON[0], HERON[1], .50, .72, .05, [(-50, 60), (120, 215)])
+    x, y = HERON
+    up = lambda *q: [(x + a, WATER + b) for a, b in q]
+    with S.part("heron", line=.8) as p:
+        for a, b in ((-.05, .56), (.09, .58)):
+            p.box(x + a - .018, x + a + .018, y - .012, y + .012, WATER - .2, WATER + b, "wood_dark")
+        p.mark(up((-.62, .52), (-.34, .74), (-.08, .87), (.14, .91), (.28, .86), (.31, .74), (.22, .63), (.04, .55), (-.18, .53), (-.42, .53)), y - .03, "lip")
+        stroke(p, up((.20, .82), (.34, .97), (.33, 1.09), (.20, 1.19), (.17, 1.31), (.25, 1.42)), .095, y - .05, "lip")
+        p.mark(up((.17, 1.46), (.27, 1.51), (.38, 1.47), (.42, 1.42), (.32, 1.36), (.19, 1.37)), y - .06, "lip"); p.mark(up((.39, 1.475), (.76, 1.39), (.40, 1.405)), y - .06, "hall_gold")
+        for q in (((.17, .84), (-.08, .72), (-.32, .61), (-.60, .53)), ((.05, .60), (-.16, .585), (-.40, .565)), ((.19, 1.46), (.05, 1.40), (-.06, 1.31))):
+            p.wire([(a, y - .07, b) for a, b in up(*q)], .9)
+
+
+def thicket():
+    """Dark bushes before the pale wall behind the lower gap: seen from the walk its upper edge lies at the height of the floor and looked like a ledge."""
+    with S.part("thicket behind the gap", line=.6, cast=0) as p:
+        for x, y, z, w, h, m in ((39.3, 10.6, 1.2, 3.6, 6.9, DEEP), (42.1, 10.4, 1.0, 3.6, 7.6, DEEP), (45.0, 10.6, 1.3, 3.8, 7.0, DEEP), (43.5, 9.9, .2, 3.0, 4.2, LEAF), (40.6, 9.9, .1, 2.8, 3.8, LEAF)):
+            clump(p, x, y, z, w, h, m)
+
+
 def pads():
     """Leaves of the giant water lily."""
     with S.part("water lilies", line=0.8) as p:
@@ -832,7 +944,7 @@ def wreck():
     from mathutils import Matrix
     with S.part("fallen piece of the gallery") as p:
         p.move = Matrix.Translation((43.6, 5.6, -0.35)) @ Matrix.Rotation(math.radians(-17), 4, "Y") @ Matrix.Rotation(math.radians(24), 4, "Z") @ Matrix.Rotation(math.radians(12), 4, "X")
-        p.box(-2.1, 2.1, -1.3, 1.3, -.2, 0, "deck", top="deck", bottom="deck_low"); p.mark(rect(-2.1, 2.1, -.17, -.04), -1.3, "stripe")
+        p.box(-2.1, 2.1, -1.3, 1.3, -.2, 0, "deck", top="deck", bottom="deck_low"); p.mark(rect(-2.1, 2.1, -.17, -.04), -1.3, IRON); r = random.Random(4); tuft(p, -1.75, 1.3, lambda u: -.03, .45, -1.3, r); tuft(p, .35, 1.5, lambda u: -.03, .5, -1.3, r)
         p.box(-2.1, 2.1, -1.2, -1.08, -.62, -.52, IRON)
         for i in range(6):
             c = -1.75 + 0.7 * i
@@ -841,23 +953,23 @@ def wreck():
             p.box(x - .05, x + .05, 1.15, 1.25, 0, 1.1, IRON_LIT)
         p.tube([(-1.9, 1.2, 1.1), (0, 1.2, 1.1), (1.4, 1.2, 1.0), (2.3, 1.2, .3)], 0.05, IRON_LIT, 5)
     with S.part("planks that hang", floor=0) as p:
-        for z, x, a, t in ((6.42, 45.80, 14, 0), (5.92, 45.70, -8, .1), (5.0, 45.74, 38, .3)):
+        for z, x, a, t in ((6.42, 45.90, 14, 0), (5.92, 45.84, -8, .1), (5.0, 45.86, 38, .3)):
             c, s_ = math.cos(math.radians(a)) * .30, math.sin(math.radians(a)) * .30
             p.extrude([(x - .05, z - .13), (x + .05, z - .13), (x + .05, z + .13), (x - .05, z + .13)], "xz", .8 + t, 2.2, "wood")
-        p.wire([(46.05, .95, 6.8), (45.8, .95, 6.42), (45.7, .95, 5.9), (45.66, .95, 4.4), (45.72, .95, 3.3)], 1.5); p.wire([(46.05, 2.05, 6.8), (45.8, 2.05, 6.42), (45.7, 2.05, 5.9), (45.74, 2.05, 5.0), (45.64, 2.05, 4.3)], 1.5)
+        p.wire([(46.05, .95, 6.8), (45.9, .95, 6.42), (45.84, .95, 5.9), (45.80, .95, 4.4), (45.86, .95, 3.3)], 1.5); p.wire([(46.05, 2.05, 6.8), (45.9, 2.05, 6.42), (45.84, 2.05, 5.9), (45.86, 2.05, 5.0), (45.78, 2.05, 4.3)], 1.5)
         for y, k in ((1.0, 2.6), (2.1, 1.7)):                              # and the other ends of the ropes at the deck
-            p.wire([(41.0, y, 6.8), (41.16, y, 6.5), (41.2 + .06 * k, y, 6.8 - k), (41.1, y, 6.5 - k)], 1.5)
+            p.wire([(41.0, y, 6.8), (41.14, y, 6.5), (41.12 + .05 * k, y, 6.8 - k), (41.08, y, 6.5 - k)], 1.5)
         p.extrude(rect(41.05, 41.15, 5.05, 5.32), "xz", 0.85, 2.25, "wood")
-    with S.part("torn end of the gallery") as p:                           # it hangs down where the piece broke off
-        z = 15
-        p.tube(bend([(52.4, LANE - .1, z + 1.12), (51.2, LANE - .1, z + 1.1), (50.5, LANE - .1, z + .3), (50.3, LANE - .1, z - .9)], .5, 4), 0.05, IRON_LIT, 5)
-        p.extrude([(51.05, z - .52), (51.05, z - .1), (50.5, z - .55), (50.0, z - 1.35), (50.25, z - 1.5), (50.7, z - .9)], "xz", 2.5, 2.62, "deck")
-        p.extrude([(45.95, 15.9), (45.95, 15.4), (46.5, 15.1), (47.0, 14.2), (47.15, 14.3), (46.75, 15.4)], "xz", 2.5, 2.62, "deck")
-        p.tube(bend([(45.3, LANE - .1, 17.12), (46.3, LANE - .1, 17.05), (47.0, LANE - .1, 16.2)], .4, 4), 0.05, IRON_LIT, 5)
-    with S.part("red cloth in the hole", line=0.8) as p:                   # one sees it from afar
-        x, y = 50.9, 2.56
-        p.mark([(x, 14.9), (x + .75, 14.95), (x + .70, 13.0), (x + .92, 11.2), (x + .72, 9.4), (x + .50, 9.75), (x + .30, 9.1), (x + .02, 9.6), (x + .16, 11.3), (x - .06, 13.1)], y, RED)
-        p.wire([(x + .4, y - .01, 14.6), (x + .32, y - .01, 12.8), (x + .52, y - .01, 11.0), (x + .4, y - .01, 10.0)], 0.5)
+    with S.part("torn ends of the gallery", floor=1) as p:                          # what still sticks out is thin and no longer than a hand, so that the gap is as wide as it looks
+        for x, d, z in ((45.95, 1, 16), (51.05, -1, 15)):
+            p.tube(bend([(x - .15 * d, LANE - .1, z + 1.13), (x + .16 * d, LANE - .1, z + 1.10), (x + .22 * d, LANE - .1, z + .80)], .1, 3), 0.05, IRON_LIT, 5)
+            for y, low, k in ((F + .25, .32, .24), (-.35, .26, .13), (.7, .36, .27), (1.8, .28, .18)):
+                p.box(min(x, x + k * d), max(x, x + k * d), y - .03, y + .03, z - low - .03, z - low + .03, IRON)
+    for when, name, mat in ((1, "red cloth in the hole", RED), (2, "green cloth in the hole", "hall_teal")):      # one sees it from afar. In the turned room it hangs beside the way down, and red means closed there
+        with S.part(name, line=0.8, when=when) as p:
+            x, y = 50.9, 2.56
+            p.mark([(x, 14.9), (x + .75, 14.95), (x + .70, 13.0), (x + .92, 11.2), (x + .72, 9.4), (x + .50, 9.75), (x + .30, 9.1), (x + .02, 9.6), (x + .16, 11.3), (x - .06, 13.1)], y, mat)
+            p.wire([(x + .4, y - .01, 14.6), (x + .32, y - .01, 12.8), (x + .52, y - .01, 11.0), (x + .4, y - .01, 10.0)], 0.5)
 
 
 # ================================================================== what grows and stands in the house
@@ -959,30 +1071,67 @@ def plant_case():
         lit_floor(p, 16, .2, 1.0, 2.9, 1.25)
 
 
-def cradle():
-    """The glazier's cradle: it hangs on two chains from the dome."""
-    z = 19
-    with S.part("cradle", floor=2) as p:
-        p.box(33, 38, -.74, 1.5, z - RIM, z, "wood_lip", top="wood", bottom="wood_dark"); p.box(33.03, 37.97, -.68, -.56, z - .36, z - RIM, "wood_dark"); p.box(33.03, 37.97, 1.3, 1.42, z - .36, z - RIM, "wood_dark")
-        for x in (34.2, 35.5, 36.8):
-            p.wire([(x, -.62, z + .004), (x, 1.5, z + .004)], .4)
-    with S.part("chains of the cradle") as p:
-        for x in (33.25, 37.75):
-            p.box(x - .05, x + .05, 1.36, 1.46, z - .3, z + 1.2, IRON)
-            p.wire([(x, 1.4, z + 1.2), (x, NEAR, SPRING + high(x))], 1.6)
-        p.tube([(33.25, 1.4, z + 1.15), (37.75, 1.4, z + 1.15)], .045, IRON, 5)
-        p.lathe(37.1, .95, [(.17, z), (.20, z + .4), (.17, z + .4)], "banner", 10)      # a bucket
-        for i in range(3):                                                 # panes that wait
-            p.extrude([(34.0 + .12 * i, z), (35.1 + .12 * i, z), (35.1 + .12 * i, z + 1.0), (34.0 + .12 * i, z + 1.0)], "xz", 1.18 - .08 * i, 1.21 - .08 * i, "pane")
+def bars():
+    """Where a floor has broken off and the way goes on beyond the gap: the same red bars at both edges, as in the other places. In the turned room
+    both gaps lead down and not across, there are none there."""
+    with S.part("bars at the gaps", when=1) as p:
+        for x0, x1, z in ((44.90, 45.97, 16), (51.03, 52.10, 15), (46.03, 47.10, 7), (39.90, 40.97, 7)):
+            p.stripes(x0, x1, z - .44, z - RIM - .02, F, RED, 3, .5)
+
+
+def fern_basket():
+    """High under the dome behind the gallery: ferns in an iron basket, and a lamp under it."""
+    r = random.Random(31); x, y, z = 35.6, 3.9, 21.1
+    with S.part("fern basket under the dome", when=1) as p:
+        p.wire([(x, y, z + 1.35), (x, y, SPRING + high(x))], 1.8)
+        for u, v in ((-.70, 0), (.70, 0), (0, -.70)):
+            p.wire([(x, y, z + 1.35), (x + u, y + v, z + .56)], 1.0)
+        p.lathe(x, y, [(.10, z - .06), (.30, z), (.60, z + .28), (.70, z + .56)], DEEP, 12); p.lathe(x, y, [(.72, z + .48), (.72, z + .60)], IRON, 12)
+        p.lathe(x, y, [(.05, z - .22), (.17, z - .10), (.17, z - .04)], IRON, 8)
+    with S.part("fern basket under the dome, glass", when=1, sun=0, line=.9) as p:
+        p.mark(circle(x, z - .42, .25, 16), y - .05, "lamp")
+    with S.part("fern basket under the dome, shine", when=1, sun=0, line=0) as p:
+        for k in (.60, 1.05):
+            p.mark(circle(x, z - .42, k, 24), y + .75, "palmhouse_halo")
+    with S.part("ferns under the dome", when=1, line=.7, cast=0, **STILL) as p:
+        for i in range(11):
+            a = -36 + 25.2 * i
+            frond(p, x + .42 * math.cos(math.radians(a)), z + .56, y - .74 - .02 * (i % 4), a, (1.20 if 0 < i < 10 else 1.0) * r.uniform(.9, 1.1), .20, .62, (LEAF, DEEP) if i % 2 else (DEEP, DEEP), 5)
+
+
+def climber():
+    """The west wall has not stayed bare: a climber goes up its inner side, a basket of ferns hangs before the glass. All of it behind her."""
+    r = random.Random(23)
+    with S.part("climber on the west wall") as p:
+        p.tube(smooth([(12.30, 2.1, 5.3), (12.46, 1.95, 8.0), (12.28, 2.2, 11.0), (12.50, 1.95, 14.2), (12.28, 2.1, 17.6), (12.46, 2.0, 20.8), (12.32, 2.1, 23.6)], 3), .11, BARK, 6, r2=.05)
+        p.tube(smooth([(12.55, 2.2, 5.3), (12.24, 1.9, 7.4), (12.52, 2.0, 10.0), (12.26, 1.85, 12.8), (12.45, 2.0, 15.4)], 3), .06, BARK, 5, r2=.03)
+    with S.part("leaves of the climber", line=.7, cast=0, **STILL) as p:
+        for top, n, k in ((10.5, 5, 0), (14.2, 4, 1), (22.9, 5, 0)):       # few masses, calm between them
+            for i in range(n)[::-1]:                                       # they hang over each other like tiles, a hand apart: ink shows through what is nearer than .13
+                heart(p, (12.78, 13.04)[(i + k) % 2] + r.uniform(-.06, .08), top - .60 * i + r.uniform(-.08, .08), .72 + .20 * i, (-103, -54)[(i + k) % 2] + r.uniform(-9, 9), 1.20 + r.uniform(-.16, .18),
+                      (DEEP, DEEP) if i == n - 1 else (LIGHT, LEAF) if i == 1 else (LEAF, DEEP))
+    x, y, z, arm = 13.25, 3.2, 17.5, 19.7
+    with S.part("basket of ferns") as p:
+        p.tube(bend([(12.0, y, arm), (x, y, arm), (x, y, arm - .3)], .2, 4), .05, IRON, 6); bracket(p, 12.02, y, arm - .03, .8, .9, .045)
+        p.lathe(x, y, [(.20, z), (.44, z + .20), (.54, z + .50)], DEEP, 10); p.lathe(x, y, [(.56, z + .44), (.56, z + .54)], IRON, 10)
+        for u, v in ((-.54, 0), (.54, 0), (0, -.54)):
+            p.wire([(x, y, arm - .3), (x + u, y + v, z + .54)], 1.0)
+    with S.part("ferns in the basket", line=.7, cast=0, **STILL) as p:
+        for i in range(11):
+            a = -34 + 24.8 * i
+            frond(p, x + .34 * math.cos(math.radians(a)), z + .5, y - .56 - .02 * (i % 4), a, (1.02 if 1 < i < 7 or i < 2 else .86) * r.uniform(.9, 1.1), .18, .62, (LEAF, DEEP) if i % 2 else (DEEP, DEEP), 5)
+    with S.part("lamp of the climber") as p, S.part("light of the climber", sun=0, line=0) as q:     # by night a fan of light stands behind it
+        p.box(12.0, 13.15, 2.72, 3.08, 9.0, 9.1, IRON); flood(p, q, 12.8, 2.9, 9.1, 9.6, 1.25, .5)
 
 
 # ================================================================== lamps and signs
 def lamps():
     globe("lamp at the ramp", 8.4, 2.3, .35, 3.1, GROUND, halo=False); globe("lamp on the path", 1.2, 2.3, 0, 3.4, halo=False)
-    globe("lamp behind the door", 12.9, 3.1, 1.1, 4.0, halo=False); globe("lamp at the root", 20.0, 3.3, 1.1, 2.9, halo=False); globe("lamp at the roots", 29.4, 3.1, 1.1, 2.9, halo=False)
-    globe("lamp on the deck", 31.9, 2.9, 7, 2.7, lim=(31, 41, F, 9)); globe("lamp on the deck, right", 39.9, 2.9, 7, 2.7, lim=(31, 41, F, 9)); globe("lamp on the walk", 49.4, 2.2, 7, 2.7, lim=(46, 54, F, LANE))
-    globe("lamp on the gallery", 24.2, 2.2, 14.55, 2.6, LEFT, lim=(22, 46, F, LANE)); globe("lamp on the gallery, 2", 31.4, 2.2, 16, 2.7, lim=(22, 46, F, LANE)); globe("lamp on the gallery, 3", 39.6, 2.2, 16, 2.7, lim=(22, 46, F, LANE)); globe("lamp at the hole", 45.5, 2.2, 16, 2.7, lim=(22, 46, F, LANE))
-    globe("lamp beyond the hole", 56.0, 2.2, 14.5, 2.7, RIGHT, lim=(51, 63, F, LANE)); globe("lamp on the hill", 64.6, 5.6, 14, 4.2, pool=(3.2, 2.0))
+    globe("lamp behind the door", 12.9, 3.1, 1.1, 4.0, halo=False); globe("lamp at the root", 20.0, 3.3, 1.1, 2.9, halo=False); globe("lamp at the roots", 29.4, 3.1, 1.1, 2.9, halo=False); globe("lamp on the quay", 33.05, 2.0, at(GROUND, 33.05), 2.9, GROUND, pool=(2.6, 1.8), halo=False, lim=(29.5, 36.2, F, LANE))
+    globe("lamp on the deck", 31.9, 2.9, 7, 2.7, lim=(31, 41, F, 9), lit=1); globe("lamp on the deck, right", 39.9, 2.9, 7, 2.7, lim=(31, 41, F, 9), lit=1); globe("lamp on the walk", 49.4, 2.2, 7, 2.7, lim=(46, 54, F, LANE))
+    globe("lamp on the gallery", 24.2, 2.2, 14.55, 2.6, LEFT, lim=(22, 46, F, LANE)); globe("lamp on the gallery, 2", 31.4, 2.2, 16, 2.7, lim=(22, 46, F, LANE)); globe("lamp on the gallery, 3", 39.6, 2.2, 16, 2.7, lim=(22, 46, F, LANE), lit=1); globe("lamp at the hole", 45.5, 2.2, 16, 2.7, lim=(22, 46, F, LANE), lit=1)
+    globe("lamp beyond the hole", 51.75, 2.2, 15, 2.7, RIGHT, lim=(51, 63, F, LANE), there=1); globe("lamp before the hole", 56.0, 2.2, 14.5, 2.7, RIGHT, lim=(51, 63, F, LANE), there=2)      # she runs towards the first one, past the other
+    globe("lamp on the hill", 64.6, 5.6, 14, 4.2, pool=(3.2, 2.0))
     with S.part("rope along the bough") as p:                              # it shows the way
         xs = (29.9, 27.2, 24.5, 21.8, 19.3)
         for x in xs:
@@ -990,20 +1139,55 @@ def lamps():
             p.box(x - .04, x + .04, .92, 1.0, z - .3, z + 1.05, IRON); p.lathe(x, .96, [(.07, z + 1.05), (.07, z + 1.16)], IRON, 7)
         for a, b in zip(xs, xs[1:]):
             sag(p, (a, .96, at(BOUGH, a) + 1.0), (b, .96, at(BOUGH, b) + 1.0), .22, 1.5, 8)
-    lanterns = [(28.55, at(BOUGH, 28.55) + .78, .96), (23.15, at(BOUGH, 23.15) + .78, .96), (16.75, 13.7, 1.0), (62.0, 10.6, 6.6)]
+    # x, height, depth, and the room in which it shines: in the turned room the bough is closed and its lanterns are out
+    lanterns = [(28.55, at(BOUGH, 28.55) + .78, .96, 1), (23.15, at(BOUGH, 23.15) + .78, .96, 1), (16.75, 13.7, 1.0, 1), (60.6, 10.6, 2.6, 0), (54.35, 9.15, 2.32, 1)]
     with S.part("lanterns") as p:
-        for i, (x, z, y) in enumerate(lanterns):
+        for x, z, y, _ in lanterns:
             p.lathe(x, y, [(.16, z - .02), (.05, z + .12)], IRON, 8); p.lathe(x, y, [(.10, z - .5), (.13, z - .44)], IRON, 8)
         p.tube(bend([(15.7, 1.0, 14.6), (16.75, 1.0, 14.6), (16.75, 1.0, 13.8)], .3, 4), .05, IRON, 6)
-        p.tube(bend([(62.95, 6.6, 11.4), (62.0, 6.6, 11.4), (62.0, 6.6, 10.7)], .3, 4), .05, IRON, 6)
-    with S.part("lanterns, glass", sun=0, line=.8) as p:
-        for x, z, y in lanterns:
-            p.lathe(x, y, [(.12, z - .44), (.17, z - .3), (.17, z - .12), (.13, z - .02)], "lamp", 7)
-    with S.part("lanterns, shine", sun=0, line=0, floor=1) as p:
-        for x, z, y in lanterns:
-            for k in (.55, .95):
-                p.mark(circle(x, z - .22, k, 24), y + .24, "palmhouse_halo")
-        lit_floor(p, 28.5, .1, 0, 2.2, .95, BOUGH, (19, 31, -.86, 1.05)); lit_floor(p, 23.2, .1, 0, 2.2, .95, BOUGH, (19, 31, -.86, 1.05)); lit_floor(p, 17.4, .2, 11, 1.4, 1.5, lim=(16.2, 19, F, 1.9)); lit_floor(p, 61.0, 3.0, 5.0, 2.0, 2.0, lim=(57, 62.9, F, 7))
+        p.tube(bend([(62.95, 2.6, 11.5), (60.6, 2.6, 11.5), (60.6, 2.6, 10.7)], .3, 4), .05, IRON, 6); bracket(p, 62.97, 2.6, 11.46, -1.6, 1.3, .045)
+        p.tube(bend([(53.8, 2.32, 8.1), (53.8, 2.32, 9.6), (54.35, 2.32, 9.6), (54.35, 2.32, 9.25)], .22, 4), .04, IRON, 6)      # at the end of the walk: there it goes on
+    for name, when, some, mat in (("lanterns, glass", 0, 0, "lamp"), ("lanterns, glass in one room", 1, 1, "lamp"), ("lanterns, dark glass", 2, 1, "pane")):
+        with S.part(name, sun=0, line=.8, when=when) as p:
+            for x, z, y, lit in lanterns:
+                if lit == some:
+                    p.lathe(x, y, [(.12, z - .44), (.17, z - .3), (.17, z - .12), (.13, z - .02)], mat, 7)
+    for when in (0, 1):
+        with S.part("lanterns, shine" + (" in one room" if when else ""), sun=0, line=0, floor=1, when=when) as p:
+            for x, z, y, lit in lanterns:
+                for k in (.55, .95) if lit == when else ():
+                    p.mark(circle(x, z - .22, k, 24), y + .24, "palmhouse_halo")
+            if when:
+                lit_floor(p, 28.5, .1, 0, 2.2, .95, BOUGH, (19, 31, -.86, 1.05)); lit_floor(p, 23.2, .1, 0, 2.2, .95, BOUGH, (19, 31, -.86, 1.05)); lit_floor(p, 17.4, .2, 11, 1.4, 1.5, lim=(16.2, 19, F, 1.9))
+                lit_floor(p, 53.9, .4, 7, 1.7, 2.2, lim=(46, 54, F, LANE)); lit_floor(p, 54.6, .5, 3, 2.3, 1.7, lim=(54.15, 57, F, 7))      # the walk throws its shadow into the last one
+                lit_floor(p, 60.6, 2.7, 5, 3.2, 3.9, lim=(57, 62.96, F, 7.3))
+            else:
+                lit_floor(p, 60.6, 2.7, 5, 1.75, 2.1, lim=(57, 62.96, F, 7.3))
+    with S.part("cone of the lantern on the rocks", sun=0, line=0, when=1) as p:   # by night: it stands on the step she has to go to, and meets the wall of the hill
+        x, y, z, end = 60.6, 2.7, 10.3, 62.96
+        for w in (3.2, 1.75):
+            k = (end - x - .12) / (w - .12)
+            p.mark([(x - .12, z), (x + .12, z)] + ([(end, z - (z - 5.01) * k), (end, 5.01)] if k < 1 else [(x + w, 5.01)]) + [(x - w, 5.01)], y, "palmhouse_glow")
+        reach = 3.9 * math.sqrt(1 - ((end - x) / 3.2) ** 2)
+        q = [y - reach + 2 * reach * i / 14 for i in range(15)]
+        p.poly([(end, q[-1], 5.01)] + [(end, u, max(5.01, z - 5.3 / 3.2 * math.hypot(end - x, (u - y) * 3.2 / 3.9))) for u in q[:-1]], "hall_pool")
+    lamp_over_the_water()
+
+
+def lamp_over_the_water():
+    """In the turned room the way goes down through the gap between the walk and the tree. A lamp hangs in it from the gallery above and lights the water."""
+    x, y, z = 43.5, 1.0, 10.7
+    with S.part("lamp over the water", when=2) as p:
+        p.lathe(x, y, [(.56, z), (.50, z + .12), (.17, z + .40), (.08, z + .62)], IRON, 12); p.wire([(x, y, z + .62), (x, y, 15.5)], 2.0)
+    with S.part("lamp over the water, glass", when=2, sun=0, line=.9) as p:
+        p.mark([(x + .31 * math.cos(math.pi * (1 + i / 9)), z + .02 + .31 * math.sin(math.pi * (1 + i / 9))) for i in range(10)], y - .30, "lamp")
+    with S.part("lamp over the water, shine", when=2, sun=0, line=0, floor=1) as p:
+        for k in (.72, 1.25):
+            p.mark(circle(x, z - .1, k, 24), y + .62, "palmhouse_halo")
+        lit_floor(p, x, .25, WATER + .01, 2.45, 1.65)
+    with S.part("cone of the lamp over the water", when=2, line=0, lift=0) as p:      # as light in a lift, and this place has none: so it stands still, and the pond mirrors it as light and not as a solid thing
+        for w in (2.35, 1.3):
+            p.mark([(x - .34, z - .06), (x + .34, z - .06), (x + w, WATER + .02), (x - w, WATER + .02)], y, "palmhouse_glow")
 
 
 def finger(name, x, y, z, way, up="TOP", down="OUT", post=None):
@@ -1025,18 +1209,49 @@ def finger(name, x, y, z, way, up="TOP", down="OUT", post=None):
             letters(p, text, [x], z + .15, .36, y - .06, "lantern_b", .17, .3)
 
 
-def leap(name, x, y, z):
-    """Down there is water: jump."""
+def down(name, x, y, foot, z):
+    """On through the water below: a lit box like the other signs of the way out, on a post. Only in the turned room."""
+    w, h = 1.02, 2.0
     with S.part(name, when=2) as p:
-        p.box(x - .85, x + .85, y, y + .16, z, z + 1.9, "neon_box"); p.box(x - .06, x + .06, y + .16, y + .28, 15, z + .4, IRON)
-        q = rounded(x - .78, x + .78, z + .07, z + 1.83, .14, 3)
-        k = rounded(x - .71, x + .71, z + .14, z + 1.76, .10, 3)
-        for i in range(len(q)):
-            j = (i + 1) % len(q)
-            p.mark([q[i], q[j], k[j], k[i]], y, "neon_b")
-        stroke(p, [(x, z + 1.6), (x, z + .86)], .16, y, "neon_b"); p.mark([(x - .34, z + .98), (x, z + .58), (x + .34, z + .98)], y, "neon_b")
-        for d in (0, .17):
-            stroke(p, [(x - .5 + i / 12, z + .40 - d + .05 * math.sin(i * math.pi / 3)) for i in range(13)], .07, y, "neon_a")
+        p.box(x - w, x + w, y, y + .20, z, z + h, "deck"); p.box(x - .06, x + .06, y + .20, y + .32, foot + .1, z + .5, IRON); p.lathe(x, y + .26, [(.20, foot), (.20, foot + .1), (.08, foot + .22)], IRON, 8)
+    with S.part(name + ", light", when=2, sun=0) as p:
+        p.mark(rounded(x - w + .10, x + w - .10, z + .10, z + h - .10, .08, 3), y, "vend_glow")
+        runner(p, x + .80, z + .98, .74, y - .01, "hall_teal", -1)
+        c = x - .40
+        stroke(p, [(c, z + 1.76), (c, z + 1.12)], .19, y - .01, "hall_teal"); p.mark([(c - .38, z + 1.20), (c, z + .74), (c + .38, z + 1.20)], y - .01, "hall_teal")
+        for d in (0, .20):
+            stroke(p, [(x - .76 + 1.52 * i / 14, z + .50 - d + .055 * math.sin(i * math.pi / 3.5)) for i in range(15)], .09, y - .01, "hall_teal")
+
+
+def shut(name, a, b, t=.5):
+    """A chain across the way with a round plate on it: closed. She can walk through, it only tells. a, b: its two ends, x, y, the floor there and how high; the posts stand below them.
+    Only in the turned room: there the bough and the far gallery lead back to where she came from."""
+    ends = []
+    with S.part(name, when=2) as p:
+        for x, y, z, h in (a, b):
+            p.lathe(x, y, [(.17, z), (.17, z + .07), (.05, z + .14), (.05, z + h), (.10, z + h + .02), (.10, z + h + .10), (.03, z + h + .16)], IRON, 7); ends.append((x, y, z + h - .05))
+        sag(p, *ends, .30, 2.4, 10)
+        c = Vector(ends[0]).lerp(Vector(ends[1]), t) - Vector((0, 0, .30 * 4 * t * (1 - t)))
+        for u in (-.16, .16):
+            p.wire([(c.x + u * 1.3, c.y, c.z + .03), (c.x + u, c.y, c.z - .06)], 1.2)
+    with S.part(name + ", plate", when=2) as p:
+        z = c.z - .40
+        p.mark(circle(c.x, z, .44, 24), c.y - .02, "hall_cream"); p.mark(circle(c.x, z, .37, 24), c.y - .04, RED); p.mark(rect(c.x - .25, c.x + .25, z - .075, z + .075), c.y - .06, "hall_cream")
+
+
+def way_out_at_the_quay():
+    """Down at the water, in the picture as soon as she lands. Only in the turned room."""
+    x, y, z, w = 35.35, 1.9, 1.15, 1.66
+    with S.part("way out at the quay", when=2) as p:
+        p.box(x - w, x + w, y, y + .22, z, z + 1.06, "deck")
+        for u in (x - 1.25, x + 1.25):
+            p.box(u - .06, u + .06, y + .05, y + .17, min(at(GROUND, u - .06), at(GROUND, u + .06)) - .05, z, "deck")
+    with S.part("way out at the quay, light", when=2, sun=0) as p:
+        p.mark(rounded(x - w + .09, x + w - .09, z + .09, z + .97, .06, 3), y, "vend_glow")
+        runner(p, x + 1.48, z + .18, .72, y - .01, "hall_teal", -1); stroke(p, [(x - .66, z + .53), (x - 1.14, z + .53)], .13, y - .01, "hall_teal")
+        p.mark([(x - 1.08, z + .80), (x - 1.50, z + .53), (x - 1.08, z + .26)], y - .01, "hall_teal")
+    with S.part("way out at the quay, what", when=2, reads=1, line=.8, sun=0, cast=0) as p:
+        letters(p, "OUT", [x + .07], z + .30, .46, y - .01, "hall_teal", .18, .24)
 
 
 def way_out(name, x, y, z, up, s, when):
@@ -1053,9 +1268,12 @@ def way_out(name, x, y, z, up, s, when):
 
 def signs():
     way_out("way out", 58.5, .6, 16.75, 18.0, 1, 1); way_out("way out to the park", 11.5, .6, 3.95, 5.0, -1, 2)
-    finger("sign on the rocks", 61.1, 3.0, 7.4, -1, post=5); finger("sign in the fork", 18.45, 1.5, 13.5, 1, post=11)      # only where the way turns
+    # In the turned room nothing red points anywhere: green leads down to the water and out, red says closed
+    finger("sign on the rocks", 61.1, 1.9, 7.4, (-1, None), post=5); finger("sign in the fork", 18.45, 1.5, 13.5, (1, None), post=11)      # only where the way turns
     finger("sign on the gallery", 29.0, 2.7, 18.35, (1, None), "OUT", post=15.75)
-    leap("the leap", 53.0, 2.75, 17.1)
+    down("down at the hole", 53.0, 2.75, 15, 17.0); down("down at the gap", 47.0, 1.95, 7, 8.8); way_out_at_the_quay()
+    shut("the bough is closed", (31.45, -1.15, 7, 1.2), (29.45, 1.0, at(BOUGH, 29.45), 1.2), .62)
+    shut("the far gallery is closed", (45.65, -1.15, 16, 1.2), (43.3, 2.1, 16, 1.2), .5)
 
 
 # ================================================================== light
@@ -1067,8 +1285,8 @@ def flood(p, q, x, y, z, up, w, lean=0.0):
 
 
 def light():
-    with S.part("floodlights") as p, S.part("light of the floodlights", sun=0, line=0) as q:
-        flood(p, q, 34.6, 3.0, 7, 9.5, 2.6, -1.0); flood(p, q, 37.0, 3.0, 7, 9.0, 2.6, 1.3); flood(p, q, 32.6, 3.1, 1.12, 5.4, 1.7, 1.6)
+    with S.part("floodlights") as p, S.part("light of the floodlights", sun=0, line=0, when=1) as q, S.part("light of the floodlight on the quay", sun=0, line=0) as low:
+        flood(p, q, 34.6, 3.0, 7, 9.5, 2.6, -1.0); flood(p, q, 37.0, 3.0, 7, 9.0, 2.6, 1.3); flood(p, low, 32.6, 3.1, 1.12, 5.4, 1.7, 1.6)
     with S.part("light on the ribs", sun=0, line=0) as p:                  # by night: from the foot of every second rib a fan of light goes up the glass
         for x in RIBS[0:8:2]:
             for w, h in ((1.25, 6.2), (.70, 4.4)):
@@ -1128,6 +1346,11 @@ def name_board():
         for i, c in enumerate("パーム"):
             for t in KANA[c]:
                 k = 1.08
+                if t[0] == t[-1]:                                            # the ring of the letter "pa": a true ring, a stroke would fill it
+                    ro, ri = (circle(x - 1.28 + .36 * k, z + .31 + .91 * k, r, 16) for r in (.19, .10))
+                    for j in range(16):
+                        p.mark([ro[j - 1], ro[j], ri[j], ri[j - 1]], y, "neon_c")
+                    continue
                 q = [(x + (i - 1) * 1.28 + (u - .5) * k, z + .31 + v * k) for u, v in t] if c != "ー" else [(x - .46, z + .84), (x + .46, z + .84)]
                 stroke(p, q, .14, y, "neon_c")
 
@@ -1195,8 +1418,8 @@ def hill():
 
 
 ground(); roots(); fig(); twigs(); bough(); crown(); deck(); walk(); gallery()
-glasshouse(); shards(); base_wall(); ends(); rocks(); waterfall(); pads(); wreck(); beds(); plants(); orchids_on_the_fig(); plant_case(); cradle()
-lamps(); signs(); light(); park(); name_board(); hill()
+glasshouse(); shards(); base_wall(); ends(); rocks(); waterfall(); pads(); wreck(); beds(); plants(); orchids_on_the_fig(); plant_case()
+lamps(); signs(); light(); park(); name_board(); hill(); climber(); bars(); fern_basket(); shallow(); moss(); thicket()
 
 if __name__ == "__main__":
     S.save()

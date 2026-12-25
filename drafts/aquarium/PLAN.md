@@ -23,12 +23,12 @@ Pictures of the ground: `pics/map.png`, `pics/map_turned.png`. No stairs. The tu
 | 11 | 15-43 | 16, 17, 16 | Landing 15-19, bridge 23-39 at 17 over the open water |
 | 12 | 43-52 | 16 | Pump deck: shark cage, crane with net, two filters. The glass roof has broken off at 52 |
 | 13 | 52-65 | 16, 17, 16 | Arched open footbridge, high over the cove. Rain, city |
-| 14 | 65-70 | 16 | Steel grating over the open top of the empty tank. One walks over it |
+| 14 | 65-70 | 16 | The lid of the empty tank. Its hatch stands open: a real hole, x 66 to 69, 11 cells down to the sand. One cell of old grating on each side, with a pale front edge, the same gold and black stripes and a small lamp. She hops over it |
 | 15 | 70-80 | 16 | Roof terrace, right door at 16 |
 
-**Turned room (down).** She starts on the terrace. A round sign (somebody who dives, arrow down) stands before the grating. On the grating she can let herself drop (down): 11 cells
+**Turned room (down).** She starts on the terrace. At the very edge of the hole stands a large lit sign (somebody who dives, arrow down). Light comes up through the hole, and the lamp on the footbridge is almost out. If she just runs on, she falls: 11 cells
 into the empty tank, onto its sand (height 5), out through the broken pane, over the rocks into the cove, along the foot of the tank, out over the plaza.
-If she just runs on: footbridge, bridge, lift down, tunnel, balcony, cove. Both ways meet at the cove. The long way is the normal one, the drop is a short cut for those who look.
+If she jumps over the hole: footbridge, bridge, lift down, tunnel, balcony, cove. Both ways meet at the cove. The drop is the normal way now, the long one is for those who jump.
 
 ## 2. Everything she can stand on besides the floors
 
@@ -37,7 +37,7 @@ If she just runs on: footbridge, bridge, lift down, tunnel, balcony, cove. Both 
 | 5-8, boards | 3 | Lid of the old iron **diving bell** (ticket booth) | three feet on the plaza |
 | 43-48, boards | 2 | Deck of the yellow **research submarine** | two steel cradles on the podium |
 | 43-48, boards | 18 | Lid of the **shark cage** | the cage stands on the pump deck |
-| 65-70, boards | 16 | **Grating** over the empty tank | upper steel ring of that tank |
+| 65-66, boards; 69-70, solid | 16 | What is left of the **grating** over the empty tank | upper steel ring of that tank |
 | 55-61, 61-64, solid | 2, 5 | **Penguin rocks**: pale moulded crust with a broken lower edge, dark foundation below | ground |
 | 64-70, solid | 5 | **Sand** in the empty tank | its steel rim and plinth |
 | 64-65, solid, heights 9 to 16 | - | What is left of the thick glass of the empty tank. It ends over the way out | hangs from the end of the footbridge |
@@ -62,22 +62,23 @@ Bridge: water with a fin in it. Pump deck: broken roof. Footbridge: the city. Gr
 ## 5. Light
 
 - Day: one slanting patch in the entrance hall, one in the lift hall on each floor, slanting shafts in the tank, sun and hard shadows on the cove wall and rocks.
-- Night: the tank is the lamp (blue light on floor and ceiling at the foot, on the tunnel floor, ripples on the wall over the water). Warm lamps: street 2, doors, entrance hall 2, bell, submarine, under the tunnel end, cove 1, lift cabin, lift hall, three enamel lamps in a row over the bridge (x 22.6, 28.6, 34.6), footbridge 1, terrace 2. In the turned room also a lamp in the empty tank, so that nobody drops into a black hole.
+- Night: the tank is the lamp (blue light on floor and ceiling at the foot, on the tunnel floor, ripples on the wall over the water). Warm lamps: street 2, doors, entrance hall 2, bell, submarine, under the tunnel end, cove 1 and its second arm over the top rock, lift cabin, lift hall, three enamel lamps in a row over the bridge (x 22.6, 28.6, 34.6), footbridge 1 (only the way up), terrace 2. In the sand of the empty tank two floodlights that shine up at the lid: one sees what is left of its bars lit from below, and the light goes out through the open hatch, both ways round. In the turned room the whole empty tank is filled with that light.
 
 ## 6. Signs (texts `reads=1`; arrows in parts of their own `when=1` / `when=2`, never `reads`, or they point the wrong way in the turned room)
 
 | where | way up | way down |
 |---|---|---|
-| wall of the entrance hall, x 19 | 2F, right | EXIT, left |
+| wall of the entrance hall, x 19 | 2F, on and then up | EXIT, left |
 | foot of the tank, x 39, under the ceiling | 2F, right | EXIT, left |
 | end wall over the round window, x 50.5 | 2F, up to the right | EXIT, left |
 | rail of the tunnel end, x 55.4 | 2F, left | EXIT, right and back |
 | lift hall below, x 17 | 3F, left and up | 1F, right |
 | landing above, x 17.3 | right | 1F, left and down |
-| terrace, x 72 | - | diver, down |
-| entrance hall, inside by the doors, x 12.5 | - | running figure, left |
+| **top rock, x 62, lit, under the second arm of the cove lamp** | 2F, left: here the way turns round | EXIT, right |
+| terrace, x 70.8, lit | - | diver, down |
+| on the pier over the doors, x 10.1, lit | - | running figure, left |
 
-(Directions as in the normal drawing; the turned room mirrors them.) Every board has a thin pale line inside its edge, so that teal boards stand out from the blue. **Red line** along the front of every floor of the way. Other red: the bell, one poster, one lifebelt.
+(Directions as in the normal drawing; the turned room mirrors them.) Every board has a thin pale line inside its edge, so that teal boards stand out from the blue. **A strip of painted water** (blue, small waves on top) along the front of every floor of the way, inside the house, on the rocks and on the footbridge. The red line of the city is only on the plaza and on the terrace. Other red: the bell, one poster, one lifebelt.
 
 ## 7. Rain
 

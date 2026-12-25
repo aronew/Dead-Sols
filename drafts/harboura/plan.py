@@ -64,7 +64,7 @@ spots = [                                                    # nobody left of x 
     S(39.5, 7, 'archer', 'tech'), S(35.5, 7, 'riot', 'tech'),                                         # skybridge
     S(39, 16, 'riot', 'press', 'tech'), S(50.5, 17, 'tech', 'riot', 'archer'), S(44, 21.5, 'drone'),  # roof
     S(72, -5, 'archer', 'wire'), S(71, -1.5, 'drone'), S(84, -7, 'riot', 'tech', 'press'), S(84, -4, 'archer', 'wire')]   # quay
-birds = [[x, R(h), n] for x, h, n in ((22.4, 0, 4), (30.6, 2, 3), (23.0, 16, 6), (20.5, 17, 2), (31.6, 17, 4), (36.6, 16, 5), (47.0, 17, 4),
-                                      (67.0, 10, 4), (72.0, -5, 3), (78.0, -7, 8), (84.6, -4, 3), (86.8, -7, 3))]
+birds = [[x, R(h), n] for x, h, n in ((22.4, 0, 4), (30.6, 2, 3), (23.0, 16, 6), (20.5, 17, 2), (36.6, 16, 5), (47.0, 17, 4),
+                                      (67.0, 10, 4), (72.0, -5, 3), (78.0, -7, 8), (86.8, -7, 3))]
 dry = [[26, 60, R(13), R(7)], [35, 60, R(6), R(0)]]
-save('harboura', g, ground=UP, left=R(0), right=R(-7), folded=True, cam_top=-4, cam_bottom=R(-7) + 3.12, dry=dry, lifts=lifts, spots=spots, birds=birds)
+save('harboura', g, area='harbour', ground=UP, left=R(0), right=R(-7), folded=True, cam_top=-4, cam_bottom=R(-7) + 3.12, dry=dry, lifts=lifts, spots=spots, birds=birds)

@@ -16,8 +16,8 @@ Files: `plan.py` (ground, from heights), `way.txt` (spots for pictures), `pics/m
 6. x 45-48 a slope down into the round basin of the fountain, x 48-58 at -1, ankle-deep. Light and strings of water from the hole at x 50-56.
 7. x 58-72, 0: hall of perfumes under the gallery, ceiling +6. Second fight.
 8. x 72-76: lift in a brass cage, 0 to +7. First turn.
-9. x 72-54, +7: gallery back to the left. Third fight. Headroom 6.
-10. x 54-49: jump over the broken-out piece, 5 cells.
+9. x 72-53, +7: gallery back to the left. Third fight. Headroom 6.
+10. x 53-49: jump over the broken-out piece, 4 cells (5 until 25 Dec: a first-time player took it for 3, because the drawn edges stuck out, and fell). Both drawn edges end where she can stand, red take-off stripes on both.
 11. x 49-47, +7, then x 47-26, +7 to +14: in at the open tail of the carriage and up through its inside. No fight in it, headroom 3 to 4.
 12. x 26-10, +14: out of its front onto the roof terrace. Second turn: a parapet up to +18 on the left, the carriage itself closes the way right.
 13. x 20-24, +17, boards: up on the stage of the Ferris wheel (from below through the boards), then 2 across and 2 up onto the carriage.
@@ -35,7 +35,7 @@ Tested with her real movement (`pics/leap.js`): running off and holding the way 
 - The right door leads onto the railway platform (+15), not onto a mere roof. The way out is a thing that goes on: rails, the rest of the train.
 - Gallery +7 instead of +8, so that from the ground floor (she sees 9.4 up) the open lit tail is in the picture. Roof +14.
 - The wheel can NOT be seen over the facade from the street: the picture there reaches +9 and the camera stands right of the wall. The neon sign on the street carries a drawn wheel instead; the real one is first seen from the upper half of the carriage, over the terrace.
-- Hole in the roof x 52-57, hole in the gallery x 49-54.
+- Hole in the roof x 52-57, hole in the gallery x 49-53.
 - To get from the terrace onto the carriage one needs a step: the boarding stage of the wheel.
 
 ## 3. Everything she can stand on
@@ -49,7 +49,7 @@ Tested with her real movement (`pics/leap.js`): running off and holding the way 
 | 45-58 | 0 to -1 (slope 45-48), -1 | floor of the fountain basin, thin water | ground |
 | 58-72 | 0 | cosmetics hall | ground |
 | 72-76 | 0 to +7 | glass lift | two rails, cable, wheel at +11.8 |
-| 54-72 | +7, slab 1 thick | gallery | iron columns at x 58.5 and 69.5, y 4.2; brackets to the back wall |
+| 53-72 | +7, slab 1 thick | gallery | iron columns at x 58.5 and 69.5, y 4.2; brackets to the back wall |
 | 47-49 | +7, slab 1 thick | stub of the gallery, crushed under the tail | iron column at x 46, y 4 |
 | 47-26 | +7 to +14 | floor of the carriage | tail on the stub, front on the terrace |
 | 10-26 | +14 | roof terrace, tiles | front building |
@@ -75,7 +75,7 @@ She sees 9.4 up and 3.6 down; the picture stops at -4.2.
 5. **x 52, fountain.** The poster picture. ONE thing: the column of rain, 4 wide, falling in front of the round top of the great window into the basin; left the open tail with warm light, right the broken gallery edge. Fountain figure (a stone crane, neck up, original) at x 51.5, y 4.6, 3.2 high. By day the light comes down the column as a pale shaft (new row `store_shaft`), at night a lamp under water and the lit tail do it.
 6. **x 67, cosmetics.** ONE thing: the glass lift, a cage of light. Near-black gallery above at +6. Behind: a calm wall and one long glass counter with lit bottles, y 5. End wall x 76 onwards: dark, with a big pale 2F and an arrow up.
 7. **x 70, +7, gallery.** ONE thing: the big half-round dial over the lift, y 3.4, +10.4 to +12. Behind her the toy shop: one wide lit window, y 8, with tin robots and a paper kite. Above: near-black underside of the roof at +13.
-8. **x 57, +7, at the gap.** ONE thing: the open tail of the carriage at eye height, warm and bright, the rain between her and it. Behind: the arch of the great window. A 2 m bite of broken edge with rods at x 55, y 0-4.
+8. **x 57, +7, at the gap.** ONE thing: the open tail of the carriage at eye height, warm and bright, the rain between her and it. Behind: the arch of the great window. The broken edges lean back along the line of sight from the take-off, so no floor shows past x 53 and x 49; thin bars at most 0.3.
 9. **x 42 and 10. x 32, inside.** ONE thing: the lit tunnel climbing left: benches, poles and straps. Straps and hanging signs hang straight down, so they stand askew to the carriage. Red seats. Through the back windows: first the well, from x 34 on the wet glass roof, and over the terrace the wheel. City, not wall, behind the windows from +11 up.
 11. **x 21, +16, stage.** ONE thing: the wheel, hub x 16.5, y 7, +19.8, radius 4.4, ten round cabins, turning slowly. Left: tower with the back of the neon frame. Sweets stand x 11-15. A string of bulbs runs from the wheel's axle over the front of the carriage to the gangway and on: that is the arrow. Behind: all sky and city, and in the mist the boom of the crane of the rescue crew (foot x 30.5 hidden behind the wall, tip x 51.5, +28, y 14). It leans the way she goes, and the next plate hangs from it over the hole.
 12. **x 32, roof of the carriage.** ONE thing: the view, the pale slope going down to the right to the hole. Glass roof left and right behind it (y 2.5 to 11, ridge +17 at y 7), lit from below at night. Old pantograph folded at x 28.5, y 0.6 to 1.4, low.
@@ -99,7 +99,7 @@ Near-black: `hall_dark`, `roof`, `under`, `navy` for ceilings, foundations, iron
 
 ## 7. Light
 - Day: through the great window one broad slanted band (`hall_sun`, cut to the wall) on floor and left wall of the well, falling to the left; one in the hall from the door. `hall_ray` in the air of the hole.
-- Night: carriage windows and inside always lit (`warm` rows), laying slanted light patches on gallery stub, terrace and well floor; lift cage; shop windows; `hall_pool` + `hall_cone` under hall lamps x 13, 21, gallery lamps x 60, 67, platform lamps x 65, 73; bulbs of the wheel; lamp under water. Headlamps of the carriage throw one clear beam to the left over the terrace.
+- Night: carriage windows and inside always lit (`warm` rows), laying slanted light patches on gallery stub, terrace and well floor; lift cage; shop windows; `hall_pool` + `hall_cone` under hall lamps x 13.45, 20.6, lamps under the gallery x 67.15, 71.3, gallery lamps x 57.3, 62.9, platform lamps x 65, 73; bulbs of the wheel; lamp under water. Headlamps of the carriage throw one clear beam to the left over the terrace.
 - Darkest spots to check at night: x 30-36 on the ground, terrace x 10-14, gangway x 44-50.
 
 ## 8. Signs (kit letters only: カ サ パ ト ー ホ ム ゲ コ リ ボ ン バ イ ス; Latin 1 2 3 R P A B C E F I O T U X)
@@ -112,10 +112,11 @@ Copy `hanging_sign` from decks.py (when=1 / when=2, writing with reads=1). way 1
 | hanging, hall x 11.3, bottom +4.9 | 2F, right | OUT, to the street |
 | hanging, x 62.2, ground, bottom +3.5 | 2F, right | OUT, to the street |
 | end wall x 76.2-77.6, ground | 2F, arrow up | 1F, no arrow |
-| hanging, gallery x 59.9, bottom +10.6 | RF, left | 1F, left then bent down (to the hole) |
+| hanging, gallery x 59.9, bottom +10.6 | RF, left | 1F, right then bent down (to the hole beside her) |
 | stage x 23.7, round sign on a post, +19.4 | arrow right (onto the roof of the carriage) | arrow that turns back (down and into the carriage) |
-| plates x 46-48.6, board | ホーム, right | RF, left |
-| buffer x 60.8, y 2.4, round | none | big round lamp sign, arrow DOWN over the hole |
+| plates x 46-48.6, board | ホーム, right | none (the way goes down here) |
+| buffer x 60.8, y 2.4, round | none | big round lamp sign, arrow DOWN over the hole, plate OUT above it |
+| red stripes (both edges of the lower gap, the plates at the upper one), bulbs over the hole, flood lamp on the plates x 50.4 | there | none |
 | platform x 67.6-70.4, station board | ホーム | ホーム |
 The way out at the right door is the lit sign of the gate itself (running figure, arrow right). It comes with the next room, so none was built here.
 Shop names, small: コート, リボン (shops in the well), トイ (toys, gallery).
@@ -135,8 +136,8 @@ S.dry(66, 72, 18.9, -1.0, 4.4)      # platform canopy
 Rain falls inside at x 52-57, and behind the carriage (y > 1.7) from x 38 on. The floors in the room's `dry` agree with this. If rain shows in front of the slanted carriage roof at x 26-32, that is the first thing to look at: the rain only knows level roofs.
 
 ## 10. Surfaces
-Street `asphalt`, `street_line`. Hall and well floor `hall_floor`, hall inlay `lab_floor`; basin `water` (it mirrors), rim `lab_lip`. Rims `lip`, wood rims `wood_lip`. Iron `navy`, `navy_edge`. Brass `hall_gold`. Walls `lab_wall`, `lab_side`, `lab_flake`, `lab_drip`. Fronts below floors `under`, `under_drip`. Slab fronts `edge` with `hall_red`. Carriage `train*`, `stripe`, inside `warm*`, `window_shade`, benches `store_seat`. Goods `cloth`, `cloth_b`, `cloth_c`, `bone` (mannequins). Wheel `hall_cream` rim and spokes, cabins `hall_teal`, `hall_gold`, two `banner`. Terrace `deck`. Platform `floor`, edge line `hall_gold`.
-New rows, 12: `store_glass`, `store_shaft`, `store_halo`, `store_beam`, `store_shade` (all see-through), `store_tail` and `store_deep` (lights), `store_tile` (soaks), `store_inlay` (painted), and three with their own colours for every hour, so that they stay readable: `store_sign` (teal boards), `store_line` (letters and arrows on them), `store_seat` (red benches). They are in `colours.json`. `store_deep` is the lamp under the water.
+Street `asphalt`, `street_line`. Hall and well floor `hall_floor`, hall inlay `lab_floor`; basin `water` (it mirrors), rim `lab_lip`. Rims `lip`, wood rims `wood_lip`. Iron `navy`, `navy_edge`. Brass `hall_gold`. Walls `lab_wall`, `lab_side`, `lab_flake`, `lab_drip`. Fronts below floors `under`, `under_drip`. Slab fronts `edge` or `lab_edge`. Every floor of the store has an edge of its own (`house_edge` in part1.py): pale rim, thin brass line, row of small mint tiles on a dark band, a few tiles missing. The red stripe (`hall_red`) is only on the platform, the carriage keeps `stripe`, the plates of the crew have one yellow line and no tiles. Carriage `train*`, `stripe`, inside `warm*`, `window_shade`, benches `store_seat`. Goods `cloth`, `cloth_b`, `cloth_c`, `bone` (mannequins). Wheel `hall_cream` rim and spokes, cabins `hall_teal`, `hall_gold`, two `banner`. Terrace `deck`. Platform `floor`, edge line `hall_gold`.
+New rows, 14 (that is all we may have): `store_glass`, `store_shaft`, `store_halo`, `store_beam`, `store_shade` (all see-through), `store_tail` and `store_deep` (lights), `store_tile` (soaks), `store_inlay` (painted), and three with their own colours for every hour, so that they stay readable: `store_sign` (teal boards), `store_line` (letters and arrows on them), `store_seat` (red benches), and `store_mint` and `store_brass` for the edge of the floors (`store_brass` also for the big letters デパート). They are in `colours.json`. `store_deep` is the lamp under the water.
 
 ## 11. Parts to build, in this order
 1. All floors with rims, dark fronts, back walls, great window. Then look: does the way read with nothing else?

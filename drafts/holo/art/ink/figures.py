@@ -35,7 +35,7 @@ class Order:
 
     def rank(self, y):
         """How many lights stand behind the depth y."""
-        return sum(d > y + 1e-4 for d in self.at)
+        return sum(bool(d > y + 1e-4) for d in self.at)
 
     def far(self, y):
         return self.rank(y) < len(self.at)

@@ -8,6 +8,7 @@ wheel, back over the carriage's own roof, over the hole and out along the platfo
 """
 import math
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,7 +17,8 @@ from mathutils import Matrix, Vector
 from parts import KANA, canopy, crate, drinks, gantry, letters, neon, plant, runner, sag, shutter, smooth, stroke, word
 from place_kit import RIM, Place, arc, bend, circle, rect, rounded
 
-KANA["デ"] = (((.16, .92), (.68, .92)), ((.04, .60), (.82, .60)), ((.46, .60), (.40, .24), (.16, .00)), ((.78, .98), (.84, .84)), ((.94, .98), (1.0, .84)))
+KANA["デ"] = (((.14, .92), (.63, .92)), ((.04, .60), (.82, .60)), ((.46, .60), (.40, .24), (.16, .00)), ((.77, .99), (.83, .85)), ((.97, .99), (1.03, .85)))
+KANA["パ"] = KANA["パ"][:2] + tuple(tuple((.88 + .115 * math.cos(math.pi * (i / 9 + h)), .93 + .115 * math.sin(math.pi * (i / 9 + h))) for i in range(10)) for h in (0, 1))      # its ring is round
 
 S = Place("store", seed=47, palette="station")
 S.wide(80)
@@ -34,6 +36,12 @@ HALL, POOL, GAL, ROOF, STATION = 1, -1, 7, 14, 15
 SUN = 0.80 / 0.92                                                          # how far to the right a ray of light comes from, for every cell of height
 GROUND = [(-9, 0), (8, 0), (11, HALL), (24, HALL), (26, 0), (35, 0), (38, 1), (40, 1), (43, 0), (45, 0), (48, POOL), (58, POOL), (58, 0), (76, 0)]
 FOOT = [(-9, 0), (8, 0), (11, HALL), (24, HALL), (26, 0), (45, 0), (48, POOL), (58, POOL), (58, 0), (76, 0)]          # the same without the fallen slab
+# The ragged ends of the floors at the two gaps, from the front edge into the depth (x, y). Every one leans back along the line of sight of
+# somebody who stands on the other side: so in the picture the floor ends where she can stand, and nothing behind it seems to reach further.
+STUB_END = [(49, F), (49, 0.0), (48.55, 1.0), (48.45, 1.7), (48.0, 2.5), (47.9, 3.4), (47.45, LANE)]
+GAL_END = [(53, F), (53, 0.1), (53.4, 1.0), (53.42, 1.8), (53.85, 2.6), (53.85, 3.5), (54.2, LANE)]
+LINE_END = [(57, F), (57, 0.0), (57.35, 0.8), (57.45, 1.7), (57.85, 2.5), (57.9, 3.5), (58.05, 4.4)]
+BED_END = [(58.05, 4.4), (58.6, 5.3), (58.65, 6.3), (59.2, 7.2), (59.3, 8.3), (59.9, 9.8)]
 TILT = math.atan2(7, 21)
 CAR = Matrix.Translation((26, 0, ROOF)) @ Matrix.Rotation(TILT, 4, "Y")    # the carriage is built level: u along its floor from the front, v up from it
 C, N = math.cos(TILT), math.sin(TILT)
@@ -118,8 +126,30 @@ def globe(p, x, y, z, hang, r=0.42):
 
 # ================================================================== the pieces every floor is made of
 def red_line(p, line, drop=0.40, thick=0.17, mat="hall_red"):
-    """Marks the way."""
+    """The stripe of the railway, on its platform only."""
     p.mark([(x, z - drop) for x, z in line] + [(x, z - drop - thick) for x, z in line[::-1]], F, mat, 0.01)
+
+
+def house_edge(p, line, bed=False, gone=(), y=F, seed=0):
+    """The edge every floor of this house has: under the pale rim a thin brass line and a row of small mint tiles, on a dark band. Only the
+    railway and the carriage have a red stripe. bed: the front is not dark itself. gone: (from, to), where the tiles have fallen off."""
+    dice = random.Random(round(100 * line[0][0]) + seed)
+    band = lambda a, b, mat, lift: p.mark([(x, z - a) for x, z in line] + [(x, z - b) for x, z in line[::-1]], y, mat, lift)
+    if bed:
+        band(RIM, 0.64, "lab_edge", 0.006)
+    band(0.205, 0.265, "store_brass", 0.012)
+    for (a, za), (b, zb) in zip(line, line[1:]):
+        n = max(1, round((b - a) / 0.30))
+        for i in range(n):
+            u, v = a + (b - a) * i / n + 0.02, a + (b - a) * (i + 1) / n - 0.02
+            if dice.random() < 0.04 or any(c < (u + v) / 2 < d for c, d in gone):
+                continue
+            p.mark([(q, za + (zb - za) * (q - a) / (b - a) - h) for q, h in ((u, 0.34), (v, 0.34), (v, 0.56), (u, 0.56))], y, "store_mint", 0.012)
+
+
+def dice_as_before(*how):
+    """Draws nothing. Broken bits used to be here, before the tiles: this throws their dice, so that all other wear stays where it is."""
+    S.part("never built").chips(*how)
 
 
 def foundation(name, line, x0, x1, low, first, step=6.0, w=1.05):
@@ -141,8 +171,9 @@ def ceiling(name, x0, x1, z, y1, beams=(), deep=0.6):
     """What a floor looks like from below: almost black, so the bright wall and the lamps stand out."""
     with S.part(name) as p:
         p.box(x0 - 0.03, x1 + 0.03, F + 0.04, y1, z - 0.10, z + 0.25, "hall_dark", skip="t")
-        for x in beams:
-            p.box(x - 0.35, x + 0.35, F + 0.40, y1, z - deep, z - 0.10, "hall_dark", skip="t")
+        for x in beams:                                                    # a beam, or (beam, where its front end is)
+            x, y0 = x if isinstance(x, tuple) else (x, F + 0.40)
+            p.box(x - 0.35, x + 0.35, y0, y1, z - deep, z - 0.10, "hall_dark", skip="t")
 
 
 def turn_back(p, way, y, w=0.42, mat="hall_red"):
@@ -212,8 +243,8 @@ def hall():
     z = HALL
     with S.part("hall floor", floor=1) as p:
         p.ground(piece(GROUND, 8, 26), F, SIDE, top="lab_floor", ramp="lab_floor", step="lab_floor", side="lab_edge", lip="lab_lip", riser="lab_side")
-        p.chips(11.5, 23.4, z - RIM, F, "lab_edge", 0.7, 0.5)
-        red_line(p, piece(GROUND, 8.05, 24))
+        dice_as_before(11.5, 23.4, z - RIM, F, "lab_edge", 0.7, 0.5)
+        house_edge(p, piece(GROUND, 8.05, 24))
         for x in range(12, 24, 2):                                         # big tiles, every second one laid on its corner
             p.wire([(x, F + 0.12, z + 0.004), (x, SIDE, z + 0.004)], 0.35)
         for y in (0.4, 2.3, 4.2, 6.1, 8.0):
@@ -283,8 +314,8 @@ def well():
         right = [q for q in edge if q[0] >= 48]
         flat(p, [(48, 0.6), (edge[-1][0], 0.6)] + right[::-1][1:] + [(48, k)], POOL, "store_tile")
         for x0, x1 in ((27, 34.6), (43.4, 45)):
-            p.chips(x0, x1, -RIM, F, "edge", 0.8)
-        red_line(p, [(26.1, 0), (34.9, 0)]); red_line(p, [(43.1, 0), (45, 0), (48, POOL), (57.95, POOL)]); red_line(p, [(58.05, 0), (60, 0)])
+            dice_as_before(x0, x1, -RIM, F, "edge", 0.8)
+        house_edge(p, [(26.05, 0), (34.95, 0)], True, [(33.6, 34.3)]); house_edge(p, [(43.05, 0), (45, 0), (48, POOL), (57.95, POOL)], True, [(43.0, 43.6)]); house_edge(p, [(58.05, 0), (60, 0)], True)
         for i in range(17):                                                # the floor: a big chequered board
             for j in range(6):
                 a, b, c, d = 26 + 2 * i, 28 + 2 * i, -0.55 + 1.9 * j, 1.35 + 1.9 * j
@@ -375,17 +406,17 @@ def back_of_the_well():
 
 def fallen_slab():
     """The piece that broke out of the gallery. It lies here in two halves, bent over its own rubble."""
-    line = [(34.9, -0.02), (35, 0), (38, 1), (40, 1), (43, 0), (43.1, -0.02)]
     line = [(35, 0), (38, 1), (40, 1), (43, 0)]
+    Y = F - 0.14                                                           # it sticks out a little over the edge of the floor, or the lines of that edge show through it
     with S.part("fallen slab", floor=1) as p:
-        p.ground(line, F, 3.3, top="lab_floor", ramp="lab_floor", side="lab_edge", lip="lab_lip", low=-0.4, smooth=True)
-        red_line(p, [(36.4, at(line, 36.4)), (38, 1), (38.7, 1)], 0.40, 0.17)
+        p.ground(line, Y, 3.3, top="lab_floor", ramp="lab_floor", side="lab_edge", lip="lab_lip", low=-0.4, smooth=True, ends="ab")
+        house_edge(p, [(36.1, at(line, 36.1)), (38, 1), (39.12, 1)], gone=[(38.5, 39.2)], y=Y); house_edge(p, [(39.5, 1), (40, 1), (41.9, at(line, 41.9))], gone=[(39.4, 39.8), (41.2, 41.5)], y=Y)
         for x in (36, 37, 38, 39, 41, 42):
-            p.wire([(x, F + 0.12, at(line, x) + 0.004), (x + 0.2, 3.2, at(line, x + 0.2) + 0.004)], 0.35)
+            p.wire([(x, Y + 0.12, at(line, x) + 0.004), (x + 0.2, 3.2, at(line, x + 0.2) + 0.004)], 0.35)
         for y in (0.2, 1.7):
             p.wire([(x, y, at(line, x) + 0.004) for x in (35.2, 38, 40, 42.8)], 0.35)
-        p.wire([(39.4, F + 0.12, 1.006), (39.0, 0.1, 1.006), (39.5, 1.2, 1.006), (39.1, 2.2, 1.006), (39.3, 3.2, 1.006)], 0.9)       # here it broke
-        p.wire([(39.4, F - 0.01, 1.0), (39.2, F - 0.01, 0.7), (39.45, F - 0.01, 0.45), (39.2, F - 0.01, 0.1)], 0.9)
+        p.wire([(39.4, Y + 0.12, 1.006), (39.0, 0.1, 1.006), (39.5, 1.2, 1.006), (39.1, 2.2, 1.006), (39.3, 3.2, 1.006)], 0.9)       # here it broke
+        p.wire([(39.4, Y - 0.016, 1.0), (39.2, Y - 0.016, 0.7), (39.45, Y - 0.016, 0.45), (39.2, Y - 0.016, 0.1)], 0.9)
     with S.part("rubble") as p:
         r = S.rng
         for x, y, k in ((34.6, 3.9, 0.5), (36.0, 4.2, 0.7), (37.4, 4.4, 0.45), (41.6, 4.1, 0.65), (43.2, 3.8, 0.4), (42.6, 4.9, 0.5), (35.2, 5.3, 0.35)):
@@ -418,9 +449,11 @@ def rain_column():
     with S.part("light in the rain", sun=0, cast=0, line=0) as p:
         for x, w, top in ((50.2, 4.6, 14.0), (50.2, 4.6, 15.2), (51.6, 1.1, 14.6), (53.2, 0.5, 13.6)):
             k = 0.13 * (top + 1)
-            p.mark([(x, POOL + 0.1), (x + w, POOL + 0.1), (x + w + k, top), (x + k, top)], 3.2, "store_shaft", 0.02 * w)
+            on, g = k * (GAL - POOL - 0.1) / (top - POOL - 0.1), GAL_END[4][0]                      # how far it has moved to the right where it meets the gallery
+            foot = [(x, POOL + 0.1), (x + w, POOL + 0.1)] if x + w + on < g else [(x, POOL + 0.1), (g - on, POOL + 0.1), (g, GAL), (x + w + on, GAL)] if x + on < g else [(x + on, GAL), (x + w + on, GAL)]
+            p.mark(foot + [(x + w + k, top), (x + k, top)], 3.2, "store_shaft", 0.02 * w)
     with S.part("spouts over the hole", sun=0) as p:
-        for x, y, z, s in ((52, 0.9, 13.35, 1), (52, 2.4, 13.5, 1), (57, 3.1, 13.3, -1), (57, 0.6, 13.35, -1)):
+        for x, y, z, s in ((51.45, 0.9, 13.35, 1), (51.15, 1.95, 13.5, 1), (58.2, 3.9, 13.35, -1)):
             S.spout(p, x, y, z, s)
 
 
@@ -431,7 +464,7 @@ NICHES, TOYS = ((65.0, 66.6), (67.7, 69.3)), (64.0, 70.6, GAL + 0.8, GAL + 3.9)
 def right_wing():
     with S.part("hall of perfumes, floor", floor=1) as p:
         p.ground([(60, 0), (76, 0)], F, SHOP, top="lab_floor", side="edge")
-        red_line(p, [(60, 0), (76, 0)]); p.chips(60.5, 71.5, -RIM, F, "edge", 0.8)
+        house_edge(p, [(60, 0), (76, 0)], True); dice_as_before(60.5, 71.5, -RIM, F, "edge", 0.8)
         for x in range(62, 72, 2):
             p.wire([(x, F + 0.12, 0.004), (x, SHOP, 0.004)], 0.35)
         for y in (0.4, 2.3, 4.2, 6.1):
@@ -445,36 +478,76 @@ def right_wing():
         for z in (0, GAL):
             p.box(60.6, 76, SHOP - 0.08, SHOP, z, z + 0.7, "ring", skip="kb"); p.box(60.6, 76, SHOP - 0.13, SHOP, z + 0.7, z + 0.80, "hall_gold", skip="k")
     with S.part("gallery", floor=1) as p:
-        p.slab([(54, F), (72, F), (72, 3.95), (76, 3.95), (76, SHOP), (60, SHOP), (60, LANE), (54.5, LANE), (54.15, 3.2), (54.5, 2.1), (54.05, 0.9)], GAL, 1.0, top="lab_floor", side="lab_edge", lip="lab_lip", rim="lab_side", foot="hall_dark")
-        red_line(p, [(54.05, GAL), (71.95, GAL)])
-        p.chips(55, 71.5, GAL - RIM, F, "lab_edge", 0.8, 0.6)
+        p.slab([(72, F), (72, 3.95), (76, 3.95), (76, SHOP), (60, SHOP), (60, LANE)] + GAL_END[::-1], GAL, 1.0, top="lab_floor", side="lab_edge", lip="lab_lip", rim="lab_side", foot="hall_dark")
+        house_edge(p, [(53.3, GAL), (54.3, GAL)], gone=[(53.2, 53.65)]); house_edge(p, [(54.3, GAL), (71.95, GAL)], gone=[(55.4, 55.8)])
+        dice_as_before(55, 71.5, GAL - RIM, F, "lab_edge", 0.8, 0.6)
         for x in range(56, 72, 2):
             p.wire([(x, F + 0.12, GAL + 0.004), (x, LANE - 0.1 if x < 60 else SHOP, GAL + 0.004)], 0.35)
-        for y in (0.4, 2.3):
-            p.wire([(55.0, y, GAL + 0.004), (72, y, GAL + 0.004)], 0.35)
+        for x, y in ((53.3, 0.4), (53.85, 2.3)):
+            p.wire([(x, y, GAL + 0.004), (72, y, GAL + 0.004)], 0.35)
+        p.wire([(54, F + 0.12, GAL + 0.004), (54, 3.7, GAL + 0.004)], 0.35)
         for x in range(57, 72, 2):
             p.poly([(x - 0.46, 1.35, GAL + 0.006), (x, 0.91, GAL + 0.006), (x + 0.46, 1.35, GAL + 0.006), (x, 1.79, GAL + 0.006)], "store_inlay")
     with S.part("under the gallery") as p:
         for x in (58.5, 64.0, 69.5):
             p.box(x - 0.3, x + 0.3, F + 0.4, LANE if x < 60 else SHOP, 5.55, 6.0, "hall_dark", skip="t")
         p.box(60, 76, 4.2, 4.7, 5.6, 6.0, "hall_dark", skip="t")
-        for x in (54.15, 54.3, 54.2):
-            pass
-        for y, a, b in ((-1.1, -0.9, -0.25), (-0.2, -0.7, 0.1), (0.8, -1.1, -0.5), (2.6, -0.8, 0.0), (3.7, -0.6, -0.5)):      # bent rods in the broken edge
-            p.tube(bend([(54.3, y, 6.5), (54.3 + a * 0.6, y, 6.5), (54.3 + a, y, 6.5 + b)], 0.2), 0.04, "navy_edge", 6)
+        for x, y, a, b in ((53.0, -1.1, -0.12, -0.40), (53.0, -0.2, -0.28, 0.10), (53.31, 0.8, -0.30, -0.45), (53.63, 2.2, -0.30, -0.30), (53.97, 3.9, -0.30, -0.50)):
+            rod(p, x, y, a, b)
     with S.part("columns of the gallery") as p:
         for x in (58.5, 69.5):
             iron_column(p, x, 4.2, 0, 6.0)
             iron_column(p, x, 4.2, GAL, 13.0)
         iron_column(p, 46.0, 4.0, 0, 6.0)
     with S.part("stub of the gallery", floor=1) as p:
-        p.slab([(45.2, F), (49, F), (48.8, 0.4), (49.0, 1.5), (48.6, 2.7), (48.9, LANE), (45.2, LANE)], GAL, 1.0, top="lab_floor", side="lab_edge", lip="lab_lip", rim="lab_side", foot="hall_dark")
-        red_line(p, [(47.0, GAL), (48.95, GAL)])
+        p.slab([(45.2, F)] + STUB_END + [(45.2, LANE)], GAL, 1.0, top="lab_floor", side="lab_edge", lip="lab_lip", rim="lab_side", foot="hall_dark")
+        house_edge(p, [(47.0, GAL), (48.8, GAL)], gone=[(48.4, 48.9)])
     with S.part("rods of the stub") as p:
-        for y, a, b in ((-1.0, 0.9, -0.5), (0.1, 0.7, 0.15), (1.0, 1.0, -0.2), (3.4, 0.8, -0.6)):
-            p.tube(bend([(48.7, y, 6.5), (48.7 + a * 0.6, y, 6.5), (48.7 + a, y, 6.5 + b)], 0.2), 0.04, "navy_edge", 6)
-    ceiling("under the platform", 57, 75.96, 13.0, 9.4, (58.5, 64.0, 69.5), 0.55)
+        for x, y, a, b in ((49.0, -1.0, 0.28, -0.45), (48.87, 0.3, 0.25, 0.12), (48.5, 1.3, 0.30, -0.35), (47.95, 3.0, 0.26, -0.50)):
+            rod(p, x, y, a, b)
+    stripes()
+    with S.part("under the platform") as p:                                # as ceiling() does it, but it ends along the break
+        out = [(x - 0.03, y) for x, y in [(57, F + 0.04)] + LINE_END[1:] + BED_END[1:-1]] + [(59.71, 9.4)]
+        p.extrude([(75.99, F + 0.04), (75.99, 9.4)] + out[::-1], "xy", 12.9, 13.25, "hall_dark")
+        for x0, x1, y0, y1 in ((58.15, 58.85, 3.0, 4.55), (63.65, 64.35, F + 0.4, 9.4), (69.15, 69.85, F + 0.4, 9.4)):      # the first one is only the head of the column, behind the sign, or it hides it from above
+            p.box(x0, x1, y0, y1, 12.45, 12.9, "hall_dark", skip="t")
     end_wall()
+
+
+def rod(p, x, y, a, b):
+    """A bent bar out of the broken side of the gallery at x: it sticks out by a, no more than 0.3, and hangs down by b."""
+    p.tube(bend([(x - a, y, 6.5), (x + a * 0.7, y, 6.5), (x + a, y, 6.5 + b)], 0.12), 0.04, "navy_edge", 6)
+
+
+def stripes():
+    """Red paint where she has to jump. Not in the turned room: there both ways lead down through the gap, not across it."""
+    with S.part("stripes at the gaps", floor=1, when=1) as p:
+        for z, some in ((ROOF, ((50.0, 1.86, 1.86), (50.5, 1.86, 1.86), (51.0, 1.86, 1.86), (51.5, 0.16, 0.16))),
+                        (GAL, ((53.26, 0.37, 0.91), (53.76, 1.86, 1.86), (54.26, 1.86, 1.86), (54.76, 1.86, 1.86), (47.5, 1.86, 1.86), (48.0, 1.86, 1.7), (48.5, 0.8, 0.27)))):
+            for u, a, b in some:
+                p.poly([(u, F + 0.14, z + 0.007), (u + 0.24, F + 0.14, z + 0.007), (u + 0.24, b, z + 0.007), (u, a, z + 0.007)], "hazard")
+
+
+def break_off(p, x, y1, z, low, line, side, rim):
+    """The left end of a floor that p.ground() has just made at x is broken off along a line, which goes from its front edge to its back."""
+    b = RIM
+    find = lambda *q: next(i for i, v in enumerate(p.v) if max(abs(m - n) for m, n in zip(v, q)) < 1e-4)
+    foot, out, inn, back = find(x, F, low), find(x, F, z - b), find(x + b, F + b, z), find(x + b, y1, z)
+    for k in reversed(range(len(p.f))):                                    # the straight end goes
+        if all(p.v[i][0] < x + b + 1e-4 for i in p.f[k]):
+            del p.f[k], p.mat[k], p.smooth[k]
+    n = [((d - b_) / math.hypot(c - a, d - b_), -(c - a) / math.hypot(c - a, d - b_)) for (a, b_), (c, d) in zip(line, line[1:])]      # into the floor
+    inner = []
+    for k, (u, v) in enumerate(line[1:-1], 1):
+        m = (n[k - 1][0] + n[k][0], n[k - 1][1] + n[k][1]); q = b / max(0.3, m[0] * n[k][0] + m[1] * n[k][1])
+        inner.append((u + m[0] * q, v + m[1] * q, z))
+    inner.append((line[-1][0] + b / n[-1][0], line[-1][1], z))
+    foot = [foot] + p.pts([(u, v, low) for u, v in line[1:]]); out = [out] + p.pts([(u, v, z - b) for u, v in line[1:]]); inn = [inn] + p.pts(inner)
+    for k in range(len(line) - 1):
+        p.face((out[k + 1], out[k], inn[k], inn[k + 1]), rim); p.face((foot[k], out[k], out[k + 1], foot[k + 1]), side)
+    k = next(k for k, f in enumerate(p.f) if inn[0] in f and back in f)
+    j = p.f[k].index(back)
+    p.f[k] = p.f[k][:j] + tuple(inn[:0:-1]) + p.f[k][j + 1:]
 
 
 def iron_column(p, x, y, foot, top, r=0.24):
@@ -502,16 +575,38 @@ TEAR = (37.36, 40.2)                                                       # her
 SEATS = ((0.7, 2.75), (4.65, 10.15), (12.05, 17.15), (19.05, 20.9))
 
 
+def flush_end(p, line, y1, deep):
+    """The lower end of the carriage's floor lies flush on the stub of the gallery: a flat strip of steel instead of a bevel, and nothing upright
+    below it. The game lets everything that is under a floor, but in front of her, show through that floor, lines too."""
+    x, z = line[-1]
+    find = lambda *q: next(i for i, v in enumerate(p.v) if max(abs(m - n) for m, n in zip(v, q)) < 1e-4)
+    a, c, d, e = find(x, F, z - RIM), find(x, y1, z - RIM), find(x, F, z - deep), find(x, y1, z - deep)
+    u, w = p.pts([(x, F + RIM, z), (x, y1, z)])
+    g, h = p.pts([(x - 1.7, y, at(line, x - 1.7) - deep) for y in (F, y1)])
+    for k in reversed(range(len(p.f))):
+        q = p.f[k]
+        if set(q) == {a, c, d, e}:                                         # the upright end goes
+            del p.f[k], p.mat[k], p.smooth[k]
+        elif a in q and c in q:                                            # the bevel becomes the strip
+            p.f[k] = tuple({a: u, c: w}.get(i, i) for i in q)
+        elif d in q and e in q:                                            # the last bit of the underside, inside the stub, in a colour that has no outlines
+            p.f[k] = tuple({d: g, e: h}.get(i, i) for i in q); p.face((h, e, d, g), "hall_red")
+        elif d in q:
+            j = q.index(d); p.f[k] = q[:j + 1] + (g,) + q[j + 1:] if q[j - 1] == a else q[:j] + (g,) + q[j:]
+        elif a in q and p.mat[k] == "lip":
+            j = q.index(a); p.f[k] = q[:j + 1] + (u,) + q[j + 1:]
+
+
 def carriage():
     y0, y1 = 1.60, 1.78                                                    # its far side
     with S.part("carriage, floor", floor=1) as p:
         whole = [(26, ROOF), (47, GAL)]
         z = lambda x, d: at(whole, x) - d
         p.ground(whole, F, y0, deep=0.34, top="seat", ramp="wood", side="train", smooth=True, ends="b", rim="train_low")
+        flush_end(p, whole, y0, 0.34)
         for a, b in ((26, TEAR[0]), (TEAR[1], 47)):                        # the skirt and the belly below it: whole on both sides of the tear
             p.poly([(a, F - 0.004, z(a, 1.0)), (b, F - 0.004, z(b, 1.0)), (b, F - 0.004, z(b, RIM)), (a, F - 0.004, z(a, RIM))], "train")
             p.poly([(a, y0, z(a, 1.0)), (b, y0, z(b, 1.0)), (b, F - 0.004, z(b, 1.0)), (a, F - 0.004, z(a, 1.0))], "train")
-        p.poly([(47, F - 0.004, z(47, 1.0)), (47, y0, z(47, 1.0)), (47, y0, z(47, 0.3)), (47, F - 0.004, z(47, 0.3))], "train")
         a, k = TEAR[0], (TEAR[1] - TEAR[0]) / 3.0                          # in the tear the lower edge of the skirt is gone
         low = [(0.00, 1.0), (0.16, 1.0), (0.30, 0.80), (0.50, 0.90), (0.64, 0.72), (1.00, 0.77), (1.14, 0.96), (1.34, 0.93), (1.52, 0.70), (2.02, 0.75), (2.16, 0.88), (2.34, 0.72), (2.68, 0.81), (2.84, 1.0), (3.00, 1.0)]
         p.poly([(a + u * k, F - 0.004, z(a + u * k, d)) for u, d in low] + [(TEAR[1], F - 0.004, z(TEAR[1], RIM)), (a, F - 0.004, z(a, RIM))], "train")
@@ -703,7 +798,7 @@ def bogie(p, u, y):
 
 def torn_end():
     """The end wall of the carriage broke off and hangs over the fountain: lamps, sign, and a door that swings."""
-    x, y, z = 47.7, 1.95, 6.0
+    x, y, z = 46.55, 1.95, 6.0                                             # so far in that nothing of it shows beyond the edge of the stub
     with S.part("torn end of the carriage") as p:
         p.move = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(8), 4, "Y")
         out = rounded(-1.75, 1.75, -3.85, 0.1, 0.55, 6, "ab")
@@ -753,7 +848,7 @@ def glass_roof():
         q = [(x + bow * i / 6 * i / 6, a + (b - a) * i / 6, rise(a + (b - a) * i / 6) - abs(bow) * 0.5 * (i / 6) ** 3) for i in range(7)]
         p.tube(q if bow else [q[0], q[-1]], r, "navy", 6)
     with S.part("glass roof, iron", line=0.9) as p:
-        p.box(26, 38.2, y0 - 0.2, y0 + 0.1, ROOF - 0.35, ROOF + 0.22, "navy"); p.box(26, 57, y1 - 0.1, y1 + 0.4, ROOF - 0.05, ROOF + 0.3, "navy")
+        p.box(26, 38.2, y0 - 0.2, y0 + 0.1, ROOF - 0.35, ROOF + 0.22, "navy"); p.box(26, 60.4, y1 - 0.1, y1 + 0.4, ROOF - 0.05, ROOF + 0.3, "navy")
         p.box(26, 38.6, ym - 0.12, ym + 0.12, top - 0.1, top + 0.14, "navy")
         for i in range(7):
             x = 26.2 + 2 * i
@@ -775,33 +870,31 @@ def glass_roof():
         p.poly([(38.28, 4.35, rise(4.35)), (39.4, 4.85, rise(4.85)), (39.7, ym, rise(ym)), (38.28, ym, rise(ym))], "store_glass")
         for a, b in ((38.2, 0.9), (40.2, 0.6), (44.2, 1.0), (48.2, 0.7), (50.2, 0.9), (54.6, 1.0)):       # shards in the far half
             p.poly([(a + 0.08, y1, rise(y1)), (a + 1.92, y1, rise(y1)), (a + 1.3, y1 - 0.9, rise(y1 - 0.9)), (a + 0.9, y1 - 2.6 * b, rise(y1 - 2.6 * b)), (a + 0.3, y1 - 1.2, rise(y1 - 1.2))], "store_glass")
-    with S.part("broken ribs over the hole") as p:                         # what hangs from the two broken ends
-        p.tube(smooth([(57.2, 2.2, ROOF - 0.35), (56.4, 2.2, ROOF - 0.45), (55.9, 2.2, ROOF - 1.2), (56.1, 2.2, ROOF - 2.4), (55.8, 2.2, ROOF - 3.5)], 4), 0.09, "navy", 6)
-        p.tube(smooth([(51.8, 1.72, ROOF - 0.4), (52.4, 1.72, ROOF - 0.6), (52.75, 1.72, ROOF - 1.6), (52.6, 1.72, ROOF - 2.9), (52.9, 1.72, ROOF - 3.9)], 4), 0.08, "navy", 6)
+    with S.part("broken rib over the hole") as p:                          # it hangs from the end of the plates. On the other side the torn rails hang down
+        p.tube(smooth([(50.7, 1.72, ROOF - 0.4), (51.25, 1.72, ROOF - 0.6), (51.55, 1.72, ROOF - 1.6), (51.4, 1.72, ROOF - 2.9), (51.7, 1.72, ROOF - 3.9)], 4), 0.08, "navy", 6)
 
 
 def plates():
     """What the rescue crew laid over the wreck: steel plates on beams. It is the way from the carriage to the hole."""
     z = ROOF
     with S.part("steel plates", floor=1) as p:
-        p.box(41, 52, F, 1.9, z - RIM, z, "deck_lip", top="deck", bottom="deck_low", right="deck", left="deck")
-        p.box(41.0, 52, F + 0.06, F + 0.18, z - 0.62, z - RIM, "deck"); p.box(47.2, 52, 1.6, 1.8, z - 0.62, z - RIM, "deck", bottom="deck_low")
+        # two rows of plates. The far one ends sooner: seen from the platform it would seem to reach further than one can stand
+        p.extrude([(41, F), (52, F), (52, 0.3), (51.45, 0.3), (51.45, 1.9), (41, 1.9)], "xy", z - RIM, z, "deck_low", front="deck", sides=["deck_lip", "deck", "deck", "deck", "deck_lip", "deck"])
+        p.box(41.0, 52, F + 0.06, F + 0.18, z - 0.62, z - RIM, "deck"); p.box(47.2, 51.45, 1.6, 1.8, z - 0.62, z - RIM, "deck", bottom="deck_low")
         for x in (43.2, 45.4, 47.6, 49.8):
             p.wire([(x, F + 0.02, z + 0.005), (x, 1.88, z + 0.005)], 0.6)
         for x in (43.35, 45.55, 47.75, 49.95):
             for d in (0, 1.75):
                 for y in (F + 0.3, 1.6):
-                    c = circle(x + d, y, 0.05, 8)
+                    c = circle(min(x + d, 51.3) if y > 0.3 else x + d, y, 0.05, 8)
                     p.wire([(a, b, z + 0.006) for a, b in c + c[:1]], 0.4)
-        red_line(p, [(41.2, z), (51.95, z)], 0.24, 0.14)
-        for i in range(4):
-            u = 50.0 + 0.5 * i
-            p.poly([(u, F + 0.14, z + 0.007), (u + 0.24, F + 0.14, z + 0.007), (u + 0.24, 1.86, z + 0.007), (u, 1.86, z + 0.007)], "hazard")
+        p.mark(rect(41.2, 51.95, z - 0.35, z - 0.27), F + 0.06, "store_brass", 0.012)      # not a floor of the house, so no tiles: the crew painted one yellow line
     with S.part("beams under the plates") as p:
         p.extrude([(41.0, 13.38), (47.4, 13.38), (47.4, 12.2), (47.0, 12.0), (44.0, 13.0), (41.0, 13.9)], "xz", F + 0.5, 1.6, "roof")       # what is left between the carriage and the plates
-        for x in (47.6, 49.8, 51.8):
-            p.box(x - 0.08, x + 0.08, F + 0.18, 1.6, z - 0.55, z - RIM, "deck_low", skip="t")
-        for a, b in ((45.9, 49.7), (46.6, 51.6)):                          # struts that stand on the roof of the carriage
+        # Cross beams. In front of her they are only a flat bar at the foot of the girder: what lies close under a wet floor there shows through it, lines up to 0.1 behind her too
+        for x in (47.6, 49.8, 51.3):
+            p.extrude([(F + 0.18, z - 0.66), (1.6, z - 0.66), (1.6, z - RIM), (0.46, z - RIM), (0.40, z - 0.60), (F + 0.18, z - 0.60)], "yz", x - 0.08, x + 0.08, "deck_low", sides=["deck_low", "deck_low", "", "deck_low", "deck_low", "deck_low"])
+        for a, b in ((45.9, 49.7), (46.6, 51.2)):                          # struts that stand on the roof of the carriage
             for y in (F + 0.34, 1.5):
                 q = 14 - (a - 41) / 3
                 p.tube([(a, y, q + 0.05), (b, y, z - 0.6)], 0.075, "deck", 6); p.box(a - 0.22, a + 0.16, y - 0.13, y + 0.13, q - 0.10, q + 0.10, "deck", skip="b")
@@ -814,7 +907,7 @@ def terrace():
     z = ROOF
     with S.part("terrace floor", floor=1) as p:
         p.ground([(8, z), (26, z)], F, 12.0, top="floor", deep=0.92, side="edge")
-        red_line(p, [(10.1, z), (25.9, z)]); p.chips(11, 25, z - RIM, F, "edge", 0.8)
+        house_edge(p, [(10.05, z), (25.95, z)], True); dice_as_before(11, 25, z - RIM, F, "edge", 0.8)
         for x in range(12, 26, 2):
             p.wire([(x, F + 0.12, z + 0.004), (x, 12, z + 0.004)], 0.35)
         for y in (0.4, 2.3, 4.2, 6.1, 8.0, 10.0):
@@ -834,7 +927,8 @@ def right_roof():
     line = [(57, z), (61, z), (64, STATION), (90, STATION)]
     with S.part("end of the line", floor=1) as p:
         p.ground(line, F, 4.4, low=13.0, top="floor", side="edge", smooth=True, ends="a", rim="stone")
-        red_line(p, piece(line, 57.1, 90)); p.chips(58, 60.8, z - RIM, F, "edge", 0.7, 0.3); p.chips(65, 79, STATION - RIM, F, "edge", 0.8)
+        break_off(p, 57, 4.4, z, 13.0, LINE_END, "edge", "stone")
+        red_line(p, piece(line, 57.4, 90)); p.chips(58, 60.8, z - RIM, F, "edge", 0.7, 0.3); p.chips(65, 79, STATION - RIM, F, "edge", 0.8)
         for x in range(66, 90, 4):
             p.wire([(x, F + 0.12, STATION + 0.004), (x, 4.4, STATION + 0.004)], 0.35)
         p.poly([(64.1, 3.66, STATION + 0.006), (90, 3.66, STATION + 0.006), (90, 3.92, STATION + 0.006), (64.1, 3.92, STATION + 0.006)], "hall_gold")
@@ -846,16 +940,16 @@ def right_roof():
             p.box(x - 0.05, x + 0.05, F - 0.10, F - 0.03, 13.06, 13.62, "deck", skip="ktb")
         p.bolts([(57.75 + 0.5 * i, 13.52) for i in range(36) if i % 3 != 2], F - 0.03, 0.035, 0.35)
     with S.part("track bed", floor=1) as p:
-        p.box(57, 90, 4.4, 9.8, 13.0, z, "edge", top="asphalt", left="edge", skip="f"); p.box(57, 90, 9.6, 10.0, z, z + 0.7, "wall"); p.box(56.95, 90, 9.5, 10.1, z + 0.7, z + 0.85, "stone")
+        p.extrude([BED_END[0], (90, 4.4), (90, 9.8)] + BED_END[:0:-1], "xy", 13.0, z, "edge", front="asphalt", sides=[""] + ["edge"] * 7); p.box(60, 90, 9.6, 10.0, z, z + 0.7, "wall"); p.box(59.95, 90, 9.5, 10.1, z + 0.7, z + 0.85, "stone")
     with S.part("track") as p:
         for i in range(24):
             x = 61.6 + 1.2 * i
             p.box(x, x + 0.42, 5.5, 8.1, z, z + 0.12, "wood_dark", skip="b")
         for y in (6.0, 7.6):
             p.box(61.2, 90, y - 0.06, y + 0.06, z + 0.12, z + 0.30, "navy_edge")
-        for k in (0.0, 1.45):                                              # torn off, they point at where the carriage went
-            q = smooth([(61.2, 6.0 + k * 1.1, z + 0.2), (60.0, 5.3 + k, z + 0.12), (58.6, 4.0 + k * 0.9, z + 0.06), (57.4, 2.6 + k * 0.8, z + 0.05), (56.5, 1.9 + k * 0.8, z - 0.15), (55.7, 1.75 + k * 0.8, z - 0.75)], 4)
-            p.tube(q, 0.085, "navy_edge", 6)
+        for q in ([(61.2, 6.0, 0.2), (60.2, 5.35, 0.12), (59.1, 4.1, 0.06), (58.3, 2.95, 0.05), (57.75, 2.25, 0.04), (57.45, 1.95, -0.2), (57.32, 1.85, -0.8), (57.3, 1.85, -1.25)],
+                  [(61.2, 7.6, 0.2), (60.4, 6.8, 0.12), (59.5, 5.55, 0.06), (58.75, 4.3, 0.05), (58.15, 3.55, 0.04), (57.72, 3.15, -0.2), (57.6, 3.05, -0.85), (57.58, 3.05, -1.3)]):
+            p.tube(smooth([(x, y, z + h) for x, y, h in q], 4), 0.085, "navy_edge", 6)      # torn off, they point at where the carriage went, and hang down over the break
     with S.part("buffer") as p:
         buffer(p)
 
@@ -863,7 +957,7 @@ def right_roof():
 def buffer(p):
     """What the carriage ran through: a heavy striped beam on two frames of rail, broken in the middle."""
     z = ROOF
-    for x, y, h, a, b, l in ((59.9, 7.9, 1.05, -12, -13, 1.7), (58.6, 5.6, 0.62, 24, 21, 1.5)):
+    for x, y, h, a, b, l in ((60.85, 7.9, 1.05, -12, -13, 1.7), (59.55, 5.6, 0.62, 24, 21, 1.5)):
         p.move = Matrix.Translation((x, y, z + h)) @ Matrix.Rotation(math.radians(a), 4, "Z") @ Matrix.Rotation(math.radians(b), 4, "Y")
         p.box(-l / 2, l / 2, -0.22, 0.22, -0.34, 0.34, "hall_cream")
         for i in range(3):
@@ -872,7 +966,7 @@ def buffer(p):
         p.cyl((0.1, -0.22, 0), (0.1, -0.62, 0), 0.12, "navy_edge", 12); p.cyl((0.1, -0.60, 0), (0.1, -0.74, 0), 0.36, "navy_edge", 24)
     p.move = Matrix.Identity(4)
     for a, b in (((60.5, 8.1, z), (60.2, 8.1, z + 1.3)), ((59.4, 8.1, z), (60.2, 8.1, z + 1.1)), ((61.4, 8.2, z), (60.2, 8.1, z + 1.1)), ((58.1, 5.9, z), (58.4, 5.8, z + 0.7)), ((59.3, 6.0, z), (58.5, 5.8, z + 0.6))):
-        p.tube([a, b], 0.075, "navy_edge", 6)
+        p.tube([(x + 0.95, y, h) for x, y, h in (a, b)], 0.075, "navy_edge", 6)
 
 
 def resting_train():

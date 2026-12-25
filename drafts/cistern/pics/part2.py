@@ -9,8 +9,8 @@ def galleries():
             if line is not UPPER:
                 p.chips(a + 0.8, b - 0.8, line[0][1] - RIM, F, "edge", 0.5, 0.3)
     with S.part("stripes at the broken edges", floor=1) as p:
-        for a, b, z in ((20.0, 20.85, TOP), (25.15, 26.0, TOP), (30.15, 30.85, MID)):
-            mind_the_gap(p, a, b, z)
+        for a, b in ((20.0, 20.85), (25.15, 26.0)):                         # none at the hoist: there the strip is on the plate that moves
+            mind_the_gap(p, a, b, TOP)
     with S.part("under the galleries", sun=0) as p:
         for line, a, b in (([(14, 1), (21, 1)], 14, 21), (UPPER, 25, 38), ([(30, MID), (43, MID)], 30, 43)):
             for y in (-0.9, 2.2):
@@ -26,6 +26,8 @@ def galleries():
     with S.part("rails of the galleries") as p:
         p.rail([(14, 1), (21, 1)], 14.1, 20.2, 2.8, "banner", 1.1, 2.0)
         p.tube(bend([(20.15, 2.8, 2.1), (20.6, 2.8, 2.05), (21.1, 2.65, 1.2), (21.35, 2.6, 0.7)], 0.3), 0.055, "banner", 6)
+        p.tube(bend([(25.7, 2.8, 2.1), (25.35, 2.8, 2.0), (24.95, 2.65, 1.25)], 0.3), 0.055, "banner", 6)      # bent where the roof has hit it
+        p.rail(UPPER, 25.7, 37.8, 2.8, "banner", 1.1, 2.0)
         p.rail([(30, MID), (43, MID)], 31.0, 39.7, 2.8, "banner", 1.1, 2.1)
         p.tube(bend([(31.0, 2.8, MID + 1.1), (30.25, 2.95, MID + 1.1), (30.25, 2.95, -13.3), (30.9, 3.05, -13.9), (31.6, 3.05, at(LOWER, 31.6) + 1.1)], 0.35), 0.055, "banner", 6)
     with S.part("trestles") as p:                                          # the workers have shut the broken edge, long ago
@@ -40,10 +42,9 @@ def galleries():
 
 def gallery_lamps():
     with S.part("lamps under the ramp", sun=0) as p:
-        for x in (32.2, 38.6):
-            lamp(p, x, 2.7, -3.2 if x < 35 else -4.0, at(UPPER, min(x, 38)) - 0.93, 1.7)
+        lamp(p, 32.2, 2.7, -3.2, at(UPPER, 32.2) - 0.93, 1.7)
     with S.part("lamps under the ramp, light", sun=0, floor=1) as p:
-        lit_floor(p, 32.6, 0.9, MID, 2.0, 1.8); lit_floor(p, 38.0, 0.9, MID, 1.9, 1.8)
+        lit_floor(p, 32.6, 0.9, MID, 2.0, 1.8)
 
 
 def rain_pipe():
@@ -107,9 +108,23 @@ def hoist():
     with S.part("ropes of the hoist") as p:
         for x in (m - 0.42, m + 0.42):
             p.wire([(x, HY + 0.05, -2.8), (x, HY + 0.05, LOW)], 0.7)
+    with S.part("joint between gallery and lift", floor=1) as p:           # dark, so that one sees where the floor ends and the plate begins
+        q = [(F - 0.006, MID - 0.95), (F - 0.006, MID - RIM), (F + RIM, MID + 0.007), (LANE, MID + 0.007)]
+        for (u, v), (s, t) in zip(q, q[1:]):
+            p.poly([(x1 - 0.004, u, v), (x1 + 0.17, u, v), (x1 + 0.17, s, t), (x1 - 0.004, s, t)], "ink")
+        p.poly([(x1 - 0.008, LANE, MID - 0.95), (x1 - 0.008, F, MID - 0.95), (x1 - 0.008, F, MID - RIM), (x1 - 0.008, F + RIM, MID), (x1 - 0.008, LANE, MID)], "hall_dark")
     with S.part("lift", lift=0) as p:
-        p.slab([(x0 + 0.06, F), (x1 - 0.06, F), (x1 - 0.06, 2.6), (x0 + 0.06, 2.6)], WATER, 0.4, top="deck", side="hall_cab", rim="deck")
-        p.stripes(x0 + 0.1, x1 - 0.3, WATER - 0.36, WATER - 0.16, F, "ink", 6, 0.6)
+        a, b = x0 + 0.06, x1 - 0.13
+        p.slab([(a, F), (b, F), (b, 2.6), (a, 2.6)], WATER, 0.4, top="wood", side="hall_cab", rim="hall_cab")           # planks: another floor than the gallery's, day and night
+        for i in range(1, 6):
+            u = a + 0.48 + (b - a - 0.96) * i / 6
+            p.wire([(u, F + RIM, WATER + 0.006), (u, 2.6 - RIM, WATER + 0.006)], 0.35)
+        p.stripes(a + 0.04, b - 0.22, WATER - 0.36, WATER - 0.16, F, "ink", 6, 0.6)
+        for u, v in ((a + RIM, a + 0.48), (b - 0.48, b - RIM)):            # the strip on both its ends, where one gets on and off
+            p.poly([(u, F + RIM, WATER + 0.006), (v, F + RIM, WATER + 0.006), (v, 2.6 - RIM, WATER + 0.006), (u, 2.6 - RIM, WATER + 0.006)], "hall_cab")
+            for i in range(5):
+                y = F + 0.26 + 0.74 * i
+                p.poly([(u, y, WATER + 0.012), (v, y + 0.16, WATER + 0.012), (v, y + 0.53, WATER + 0.012), (u, y + 0.37, WATER + 0.012)], "ink")
         for x in (x0 + 0.08, x1 - 0.24):
             p.box(x, x + 0.16, 2.42, 2.6, WATER, WATER + 3.4, "hall_cab")
         p.box(x0 + 0.08, x1 - 0.08, 2.40, 2.62, WATER + 3.4, WATER + 3.62, "hall_cab")
@@ -117,7 +132,7 @@ def hoist():
             p.box(x0 + 0.24, x1 - 0.24, 2.46, 2.54, WATER + z - 0.04, WATER + z + 0.04, "hall_cab")
         p.box(m - 0.3, m + 0.3, 2.3, 2.42, WATER + 3.28, WATER + 3.42, "frame", bottom="lamp", front="lamp")
     with S.part("lift, light", lift=0) as p:
-        lit_floor(p, m, 0.6, WATER, 1.36, 1.8)
+        lit_floor(p, m - 0.03, 0.6, WATER, 0.92, 1.6)
     with S.part("lift, light in the air", lift=0) as p:
         clear(p, [(x0 + 0.24, WATER + 0.02), (x1 - 0.24, WATER + 0.02), (m + 0.34, WATER + 3.27), (m - 0.34, WATER + 3.27)], 2.3, "hall_cone")
     with S.part("lamps of the hoist, light in the air", sun=0) as p:
@@ -226,7 +241,7 @@ def side_walls():
         q = [(y + 0.55, LOW), (y - 0.5, LOW), (y - 0.36, z - 1.0), (y + 0.36, z - 1.0)]
         p.poly([(x0 + 0.05, a, b) for a, b in q[::-1]], "cistern_moss_b")
     with S.part("lamps on the side walls", sun=0) as p:
-        for x, s, u, top, foot, w in ((x0, 1, 6.4, -9.6, -14.9, 3.0), (x1, -1, 5.7, -3.6, -7.35, 2.3)):
+        for x, s, u, top, foot, w in ((x0, 1, 6.4, -9.6, -14.9, 3.0), (x1, -1, 5.7, -2.75, -7.35, 2.4)):
             q = [(x + s * 0.034, a, b) for a, b in lamp_arch(u, foot, top, w)]
             p.poly(q if s > 0 else q[::-1], "cistern_lit")
             p.box(min(x, x + s * 0.4), max(x, x + s * 0.4), u - 0.5, u + 0.5, top + 0.02, top + 0.2, "frame", bottom="lamp", **({"right": "lamp"} if s > 0 else {"left": "lamp"}))
@@ -284,7 +299,7 @@ def hall():
             on_pillar(p, x, y, 1.565, -205, 25, flat(-8.35), flat(-8.0), "hall_line", 18)
         on_pillar(p, 49, 4.5, 1.545, -210, -118, flat(-13.55), lambda t: -6.9 - 4.6 * t, "cistern_sun", 16)
         glow = lambda t, h: -13.55 + h * math.sqrt(max(0.0, 1 - t * t))
-        on_pillar(p, 58, 4.5, 1.55, -192, -84, flat(-13.55), lambda t: glow(t, 4.9), "cistern_glow", 16)
+        on_pillar(p, 58, 4.5, 1.55, -192, -84, flat(-13.55), lambda t: glow(t, 2.3), "cistern_glow", 16)
         on_pillar(p, 49, 4.5, 1.55, -96, 12, flat(-13.55), lambda t: glow(1 - t, 4.4), "cistern_glow", 16)
     edges = [F, 9, 18, 27, 36, 45, 54, END]
     for i, (a, b) in enumerate(zip(edges, edges[1:])):                     # the ceiling, which is the street above
@@ -310,9 +325,22 @@ def hall():
 
 
 def scaffold():
-    """The workers' boards round the second pillar, with everything they need."""
+    """The workers' boards round the second pillar. Nobody has to climb up there: they are boards of the kit, but without the pale edge that the way
+    has, their rail is not red, and the lamps light the pillar only below them."""
     z = WATER + 4
-    boards(S, "scaffold", 55, 61, z, front=-0.95, back=2.3)
+    with S.part("scaffold", floor=2) as p:
+        x0, x1, front, back = 55, 61, -0.95, 2.3
+        p.box(x0, x1, front, back, z - RIM, z, "wood_dark", top="wood")
+        for y in (front + 0.08, back - 0.3):
+            p.box(x0 + 0.08, x1 - 0.08, y, y + 0.2, z - 0.42, z - RIM, "wood_dark")
+        for i in range(4):
+            x = x0 + 0.24 + (x1 - x0 - 0.48) * i / 3
+            p.box(x - 0.13, x + 0.13, front - 0.10, back - 0.05, z - 0.34, z - RIM, "wood_dark")
+        for i in range(1, 7):
+            x = x0 + (x1 - x0) * i / 7 + S.rng.uniform(-0.06, 0.06)
+            p.wire([(x, front, z + 0.004), (x, back, z + 0.004)], 0.35); p.wire([(x, front - 0.004, z), (x, front - 0.004, z - RIM)], 0.4)
+        for x, h in ((x0 + 0.7, 0.16), (x1 - 0.9, 0.2)):
+            p.drip(x, z - RIM - 0.01, front + 0.08, h, "wood_drip", 0.03)
     with S.part("scaffold tubes", sun=0) as p:
         for x in (55.35, 58.0, 60.65):                                     # the boards rest on brackets, so nothing stands before her
             p.box(x - 0.24, x + 0.24, 1.81, 2.29, LOW, WATER + 0.06, "frame"); p.tube([(x, 2.05, LOW), (x, 2.05, z + 1.25)], 0.055, "unit", 8)
@@ -320,10 +348,9 @@ def scaffold():
         p.tube([(55.1, 2.05, -13.0), (60.9, 2.05, -13.0)], 0.045, "unit", 6)
         p.tube([(55.35, 2.05, -14.7), (58.0, 2.05, z - 0.4)], 0.04, "unit", 6); p.tube([(60.65, 2.05, -14.7), (58.0, 2.05, z - 0.4)], 0.04, "unit", 6)
     with S.part("rail of the scaffold") as p:
-        p.tube([(55.1, 2.05, z + 1.1), (60.9, 2.05, z + 1.1)], 0.055, "banner", 8); p.tube([(55.1, 2.05, z + 0.58), (60.9, 2.05, z + 0.58)], 0.035, "banner", 6)
+        p.tube([(55.1, 2.05, z + 1.1), (60.9, 2.05, z + 1.1)], 0.055, "flange", 8); p.tube([(55.1, 2.05, z + 0.58), (60.9, 2.05, z + 0.58)], 0.035, "flange", 6)
     with S.part("things on the scaffold") as p:
         crate(p, 59.2, 1.0, z, 0.95, 0.7, 0.8); crate(p, 59.35, 1.1, z + 0.7, 0.7, 0.5, 0.6, "hall_teal")
-        p.lathe(56.2, 1.5, [(0.2, z), (0.17, z + 0.42)], "hall_cab", 14); p.tube(bend([(56.02, 1.5, z + 0.4), (56.2, 1.42, z + 0.72), (56.38, 1.5, z + 0.4)], 0.15), 0.014, "frame", 5)
     with S.part("generator") as p:                                         # on a raft of planks, a step behind the way
         x, y, g = 52.45, 3.3, -14.55
         p.box(x - 0.2, x + 2.1, y - 0.2, y + 1.5, LOW, g, "wood", top="wood_top")
@@ -351,6 +378,7 @@ def threshold():
     with S.part("threshold", floor=1) as p:
         p.ground(LOWER, F, 8.0, low=LOW, top="hall_floor", ramp="stone", smooth=True)
         p.chips(38, 44.5, SILL - RIM, F, "edge", 0.5, 0.4)
+        front_in_the_water(p, LOWER, 31, 51, (36, 46))
     with S.part("grate in the threshold", floor=1) as p:
         for i in range(12):
             x = 43.2 + 0.13 * i
@@ -360,14 +388,14 @@ def threshold():
         p.rail(line, 31.6, 46.7, 3.05, "banner", 1.1, 2.52)
         z = at(LOWER, 46.7)
         p.tube(bend([(46.65, 3.05, z + 1.1), (46.98, 3.05, z + 0.98), (46.98, 3.05, z - 0.1)], 0.25), 0.055, "banner", 6)
-    with S.part("lamps over the threshold", sun=0) as p:
-        for x in (34.2, 39.2):
+    with S.part("lamps over the threshold", sun=0) as p:                   # the third hangs in the arch and leads through it, both ways
+        for x in (34.2, 39.2, 44.0):
             lamp(p, x, 1.6, -9.3, -8.0, 1.8)
     with S.part("lamps over the threshold, light", sun=0, floor=1) as p:
-        lit_floor(p, 34.0, 0.7, 0, 2.2, 1.7, LOWER); lit_floor(p, 39.4, 0.7, SILL, 2.2, 1.9)
+        lit_floor(p, 34.0, 0.7, 0, 2.2, 1.7, LOWER); lit_floor(p, 39.4, 0.7, SILL, 2.2, 1.9); lit_floor(p, 43.3, 0.7, SILL, 1.62, 1.7)
     with S.part("lamps over the threshold, light in the air", sun=0) as p:
-        for x in (34.2, 39.2):
-            clear(p, [(x - 2.3, at(LOWER, x) - 0.1), (x + 2.3, at(LOWER, x) - 0.1), (x + 0.8, -9.42), (x - 0.8, -9.42)], 1.6, "hall_cone")
+        for x, w in ((34.2, 2.3), (39.2, 2.3), (44.0, 1.5)):
+            clear(p, [(x - w, at(LOWER, x) - 0.1), (x + w, at(LOWER, x) - 0.1), (x + 0.8, -9.42), (x - 0.8, -9.42)], 1.6, "hall_cone")
 
 
 def section():
@@ -428,6 +456,7 @@ def pump_room():
     with S.part("floor of the pump room", floor=1) as p:
         p.ground(piece(OUT, 61, 75), F, MY, low=LOW, top="hall_floor", ramp="stone", smooth=True)
         p.chips(67.5, 73.5, PUMPS - RIM, F, "edge", 0.5, 0.4)
+        front_in_the_water(p, OUT, 61, 75, (66, 75))
     with S.part("back wall of the pump room", sun=0) as p:
         p.extrude([rect(65, 75, LOW, -6), circle(MX, MZ, MR, 44)], "xz", MY, MY + 0.9, "cistern_wall", side="hall_post")
         for x in (66.3,):
@@ -493,6 +522,7 @@ def quay():
     with S.part("quay", floor=1) as p:
         p.ground(piece(OUT, 75, 92), F, 4.6, low=LOW, top="floor", ramp="stone", smooth=True)
         p.chips(80.5, 91, QUAY - RIM, F, "edge", 0.5, 0.4)
+        front_in_the_water(p, OUT, 75, 92)
     with S.part("things on the quay") as p:
         line = piece(OUT, 75, 92)
         p.rail(line, 75.4, 91.5, 4.35, "banner", 1.1, 2.4)
@@ -622,17 +652,21 @@ def gatehouse():
 
 
 def signs():
-    sign("sign at the hole", 18.1, 2.2, 4.2, ("3", "down"), ("OUT", "left"), top=7.0)
-    sign("sign on the other side", 27.7, 2.2, 4.2, ("2", "right"), ("OUT", "left"), top=7.0)
-    sign("sign under the ramp", 34.0, 2.35, -4.75, ("3", "left"), ("1", "right"), top=at(UPPER, 34) - 0.95, w=2.6, h=0.95)
-    sign("sign at the hoist, above", 28.5, HY - 0.3, -5.3, ("3", "down"), ("1", "right"), w=2.3, h=0.9, glow=True)
+    """Few, and every one of them lit. Where the way is plain lamps and pigeons lead: at the pumps, through the arch, along the lower gallery."""
+    leap_sign("sign at the hole", 18.6, 2.2, 4.04, top=7.0)
+    sign("sign on the other side", 27.35, 2.2, 4.2, ("2", "right"), ("OUT", "left"), top=7.0, glow=True)
+    sign("sign at the cut end of the ramp", 39.02, 2.70, ARM - 1.05, ("3", "down"), None, top=ARM, w=1.75, h=0.86, glow=True, when=1)
+    sign("sign over the pipe", 41.6, 2.4, -1.80, None, ("1", "left, up"), w=2.2, h=0.95, glow=True, when=2)      # up on the pipe, and from there on to the ramp
+    with S.part("arms of the sign over the pipe", when=2, sun=0) as p:
+        for z in (-1.60, -1.10):
+            p.box(42.7, 43.0, 2.44, 2.50, z - 0.03, z + 0.03, "frame")
+    sign("sign at the hoist, above", 28.5, HY - 0.3, -5.3, ("3", "down"), None, w=2.3, h=0.9, glow=True, when=1)
+    sign("sign at the hoist, top", 28.5, HY - 0.3, -1.50, None, ("1", "right"), w=2.3, h=0.9, glow=True, when=2)    # over the wheel: from the water one does not see it yet
     sign("sign at the hoist, below", 28.5, HY - 0.3, -11.35, ("OUT", "right"), ("1", "up"), w=2.3, h=0.95, glow=True)
-    sign("sign in the arch", 44.0, 0.2, -9.4, (None, "right"), ("1", "left"), top=-8.0, w=2.5, h=0.95, glow=True)
     sign("sign on the sluice", 63.5, F - 0.18, -8.35, (None, "right"), ("1", "left"), w=2.5, h=0.95, glow=True)
-    sign("sign at the pumps", 73.3, 0.6, -7.75, None, ("1", "left"), top=-6.0, w=2.5, h=0.95, glow=True, when=2)
 
 
-shaft(); roof(); ramp_round_the_wall(); galleries(); gallery_lamps(); rain_pipe(); pipe_end(); hoist(); island(); beam(); side_walls()
+shaft(); roof(); ramp_round_the_wall(); cut_end(); galleries(); gallery_lamps(); rain_pipe(); pipe_end(); hoist(); island(); beam(); side_walls()
 hall(); scaffold(); threshold(); section(); upper_street(); pump_room(); quay(); street(); gatehouse(); signs()
 
 if __name__ == "__main__":

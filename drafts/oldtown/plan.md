@@ -2,8 +2,10 @@
 
 This is the plan the builder works from. It replaces `SW/oldtowna/plan.md`; what was changed there and why stands in chapter 11.
 Numbers: x from the left, z heights over the street, y depth into the picture, all in cells. Grid row = 25 - height. 91 wide, 35 rows. In the turned room x' = 91 - x.
-Files here: `plan.py` (makes the ground), `check.sh` (all checks, answer in `checks.txt`), `opening.py` (the table of chapter 2, from the owner's picture through `where.py`), `views.py` (rough box views with the numbers of this plan), `way.txt`.
-Pictures: `SW/out/oldtown/map.png` (ground with the way), `pics/map_turned.png`, `pics/opening.png` (the owner's picture and ours as boxes, side by side), `pics/views.png` (16 spots), `pics/views_turned.png` (10 spots, drawn NOT mirrored). Look at these before building: they show where everything lies in the picture.
+**What it looks like: `SW/out/oldtown/story.png`**, the picture sheet the owner of the game approves the place by: 15 pictures in the order of the way and the whole place (each one for itself in `SW/out/oldtown/story/`). Chapter 13 says what in these pictures has to be kept.
+Files here: `plan.py` (makes the ground), `check.sh` (all checks, answer in `checks.txt`), `opening.py` (the table of chapter 2, from the owner's picture), `story/` (the painter; `place.py` holds the whole scene as numbers: every outline, depth and colour of the pictures), `way.txt`.
+For the builder only: `pics/whole_both_ways.png` (yellow: the way, blue: the way of the turned room), `pics/turned.png` (six spots of the turned room, mirrored as the game shows them), `SW/out/oldtown/map.png` (ground with the way), `pics/map_turned.png`.
+**The camera, measured:** in the game her feet stand at 76 % of the picture's height (`FEET` in main.gd, checked on a picture of the game), not at 72 % as BRIEF.md and `bin/where.py` say. So the eye is 3.38 over her feet, she sees 9.9 cells up and only **3.1 cells down**. All numbers here are made with 76 %.
 
 ## 1. The idea
 A street of old houses stands on a stone dam in the water, under a branch of the elevated railway that is dead because it broke at both ends.
@@ -11,64 +13,64 @@ The street ends at the locked gate in the steel leg of the bridge; a gangway lea
 What one tells a friend: the piece of track that hangs in the air like an island belongs to a stray cat, and the giant tiger over the city IS that cat, because it stands on the warm glass of an old projector.
 
 ## 2. The opening: the owner's picture, thing by thing
-The camera stands still here until she is at x 9 or so and shows x 0 to 23.1. Measured on enlarged parts of the picture, then sent through `where.py` (what is over the floor is 0.83 as large there). y is the front of a thing. "Size" is wide x high in cells where it stands.
+The camera stands still here until she is at x 9 or so and shows x 0 to 23.1. Measured on enlarged parts of the picture, then computed by `opening.py`: what is over the floor is 0.87 as large as in the owner's picture, each house made smaller round one point of its own, so that its parts keep together. y is the front of a thing. "Size" is wide x high in cells where it stands. Picture 1 of the sheet is painted with these numbers.
 
 | thing | x | z | depth y | size here | note |
 |---|---|---|---|---|---|
-| **Noodle stand**: opening | -0.8 to 3.2 | 0.0 to 3.9 | 2 | 3.9 x 3.9 | lit room, y 2 to 4, back wall `pane_lit`-like, two shelves, paper strips under the lintel (y share .65) |
-| counter, front of dark planks | -0.4 to 3.4 | 0.0 to 1.1 | 1.5 | 3.8 x 1.1 | pale top edge, no rim along the front (nobody stands on it) |
-| pot with steam | -0.2 to 0.6 | 1.0 to 1.4 | 1.7 | 0.9 x 0.4 | steam: three `goes` puffs |
-| chopsticks, bowls, chopsticks | -0.2 to 3.1 | 1.0 to 1.4 | 1.7 | 3.3 x 0.3 | at x shares .029, .150, .176 |
-| cook | 0.4 to 1.4 | 0.9 to 2.0 | 2.8 | 1.0 x 1.1 | figure `cook`, white band round his head |
-| three stools | 0.3 to 2.9 | 0.0 to 0.6 | 1.1 | 2.7 x 0.6 | each 0.6 wide, 0.6 high, at x shares .046, .098, .148; contact shadow |
-| red cloth with the bowl | -0.3 to 3.2 | 2.3 to 3.3 | 1.8 | 3.6 x 1.0 | four strips, figure `bowl` on the second, `reads=1` |
-| lantern left | -0.6 to 0.1 | 2.4 to 3.4 | 1.3 | 0.7 x 1.0 | with tassel to .667 |
-| lantern right | 3.2 to 3.9 | 2.4 to 3.4 | 1.3 | 0.7 x 1.0 | same |
-| tube lamp over the cloth | 0.6 to 2.3 | 3.6 to 3.7 | 2 | 1.7 x 0.2 | warm pool on the street under it |
-| awning of the stand | -0.8 to 3.7 | 3.9 to 4.5 | 1 | 4.4 x 0.5 | rusty sheet, y 1.0 to 2.6, comes forward and down; no rim |
-| **Green shutter** | 4.0 to 8.0 | 0.0 to 3.3 | 2.5 | 4.0 x 3.3 | 15 slats, rust at x shares .31 to .37 near the ground |
-| box over the shutter | 4.2 to 8.2 | 3.4 to 3.9 | 2.4 | 4.0 x 0.5 | dark green sheet |
-| roof over the shutter | 4.6 to 9.4 | 3.8 to 4.3 | 1.5 | 4.8 x 0.4 | ends in a point to the right at .435 |
-| parapet over it | 5.5 to 8.7 | 4.4 to 4.9 | 3 | 3.1 x 0.5 |  |
-| end of the left house, pipes | 8.7 to 9.4 | 0.0 to 3.9 | 2.5 | 0.8 x 3.9 | **house only y 2.5 to 5 deep here**, so that the gap stays as wide as in the picture; plaster off at .39 to .40, green foot |
-| wall of the upper floor | -2.8 to 3.7 | 4.7 to 6.1 | 4 | 6.5 x 1.4 | stains; pipe with two bends from the left to x share .15 |
-| dark window | 1.2 to 2.9 | 5.2 to 6.0 | 3.9 | 1.7 x 0.9 | four panes, not lit |
-| air conditioner | 4.0 to 5.1 | 4.5 to 5.5 | 3 | 1.1 x 1.0 | on two brackets, pipe to the wall |
-| upper tin roof | -2.4 to 4.2 | 6.0 to 6.4 | 3.5 | 6.6 x 0.3 |  |
-| roof block | -4.5 to 0.2 | 6.8 to 7.6 | 6 | 4.7 x 0.8 | thin pipe rail to the right of it, to share .23, and one aerial at .222 |
-| **Limb shop**: front wall | 17.2 to 25.2 | 0.0 to 4.9 | 2.6 | 8.0 x 4.9 | y 2.6 to 10. Its left side wall runs into the picture: that is the slanted wall at .64 to .68 |
-| meter box, low dark boxes | 15.5 to 16.2 | 0.0 to 1.9 | 3.2 | 0.7 x 1.9 | at the corner, moss at the foot |
-| three pipes | 16.0 to 16.8 | 0.0 to 4.7 | 2.5 | 0.8 x 4.7 | down the corner, one bends off to the sign |
-| tin roof | 15.7 to 24.3 | 4.7 to 5.2 | 1.5 | 8.6 x 0.5 | y 1.5 to 9, corner runs back to the left |
-| attic box on the roof | 20.5 to 22.8 | 5.6 to 6.1 | 4 | 2.3 x 0.6 | with a vent |
-| upper storey | 23.2 to 27.5 | 5.7 to 7.5 | 5 | 4.3 x 1.8 | dark window .945 to 1, own small roof |
-| dark block on it | 27.4 to 30.0 | 8.0 to 8.8 | 7 | 2.6 x 0.9 | thin rail on top to share .185. Moved a little to the right, so that the tail of the tiger stays free |
-| sign with the arm | 18.4 to 22.9 | 3.4 to 4.6 | 2.3 | 4.5 x 1.2 | figure `arm`, dark red on cream, three slanted bars, rusty frame |
-| shop front, frame | 18.1 to 23.0 | 0.0 to 3.2 | 2.5 | 4.9 x 3.2 | dark green steel |
-| window with the hand | 18.5 to 20.5 | 0.7 to 2.8 | 2.5 | 2.0 x 2.1 | lit box, y 2.5 to 3.6, tube lamp at the top |
-| the glowing hand | 19.6 to 20.1 | 0.9 to 2.2 | 3.1 | 0.5 x 1.3 | figure `hand`, on a dark plinth |
-| window with the computer | 21.1 to 23.0 | 0.7 to 3.4 | 2.5 | 1.9 x 2.7 | shelves, second tube lamp at .873 to .925 |
-| old computer | 22.2 to 23.4 | 0.7 to 1.9 | 2.9 | 1.3 x 1.3 | green screen `oldtown_glow` |
-| wall under the hand | 18.1 to 20.4 | 0.0 to 0.6 | 2.45 | 2.4 x 0.6 | plaster off, stains |
-| telephone box on a post | 23.6 to 23.9 | 0.0 to 1.8 | 2.4 | 0.3 x 1.8 |  |
-| right shutter | 24.4 to 26.3 | 0.0 to 3.2 | 2.5 | 1.9 x 3.2 |  |
-| **Gap**: road bridge | 0.8 to 25.6 | -3.1 to -1.7 | 30 | 24.7 x 1.4 | runs through the whole room, x -60 to 150; piers under it at shares .455 and .565; lit tram |
-| tower under the front paws | 5.5 to 17.6 | -11.9 to 11.2 | 68 | 12.0 x 23.1 | top exactly under the paw |
-| screen with the android | 10.3 to 15.7 | -11.9 to 10.6 | 67.8 | 5.4 x 22.5 | figure `android` in front of violet |
-| the android | 10.1 to 16.3 | -11.9 to 8.9 | 67.6 | 6.2 x 20.8 | head to the right, pale green body down behind the bridge |
-| lit green bridge between towers | 19.9 to 28.1 | 9.0 to 11.4 | 70 | 8.2 x 2.4 | bands of pale green windows |
-| small pink screen | 23.3 to 25.5 | -4.6 to 3.2 | 60 | 2.2 x 7.8 | the same figure in one pale tone |
-| tower right of the gap | 28.0 to 39.6 | 3.1 to 19.6 | 62 | 11.6 x 16.5 | two pairs of upright warm windows |
-| tower behind the hind legs | 41.9 to 52.1 | 3.1 to 18.8 | 62 | 10.3 x 15.7 | one row of green windows at the top |
-| tower left of the gap | -13.2 to -3.0 | 3.1 to 19.4 | 60 | 10.2 x 16.4 | warm and green windows, thin masts |
-| **Ring with 改** | -8.9 to -3.1 | 10.8 to 17.3 | 30 | 5.8 x 6.5 | hologram `kai`, amber, `reads=1` |
-| pillar of the railway | -12.1 to -9.4 | -1.0 to 12.6 | 24.5 | 2.7 x 13.6 | thick, square; stands behind the roofs |
-| its head | -11.7 to -8.0 | 12.6 to 13.8 | 24 | 3.8 x 1.2 | slanted arms to both sides |
-| drain left, drain right | 4.1 to 5.0 | -0.7 to -0.4 | -1.5 | 0.9 x 0.4 | the right one at share .929 to .984 |
-| rusty pipe on the dam | 15.3 to 22.3 | -0.9 to -0.7 | -1.6 | 6.9 x 0.2 | bends down at both its left ends, .648 and .70 |
+| **Noodle stand**: opening | -0.5 to 3.6 | 0.0 to 4.1 | 2 | 4.2 x 4.1 | lit room, y 2 to 4, back wall `pane_lit`-like, two shelves, paper strips under the lintel (y share .65) |
+| counter, front of dark planks | -0.2 to 3.8 | 0.0 to 1.3 | 1.5 | 4.0 x 1.3 | pale top edge, no rim along the front (nobody stands on it) |
+| pot with steam | 0.2 to 1.2 | 1.3 to 1.6 | 1.7 | 0.9 x 0.4 | steam: three `goes` puffs |
+| chopsticks, bowls, chopsticks | 0.0 to 3.5 | 1.3 to 1.6 | 1.7 | 3.5 x 0.3 | at x shares .029, .150, .176 |
+| cook | 0.8 to 1.8 | 1.3 to 2.3 | 2.8 | 1.0 x 1.0 | figure `cook`, white band round his head |
+| three stools | 0.5 to 3.4 | 0.0 to 0.8 | 1.1 | 2.8 x 0.8 | each 0.6 wide, 0.8 high, at x shares .046, .098, .148; contact shadow |
+| red cloth with the bowl | -0.1 to 3.7 | 2.5 to 3.5 | 1.8 | 3.7 x 1.0 | four strips, figure `bowl` on the second, `reads=1` |
+| lantern left | 0.0 to 0.7 | 2.6 to 3.6 | 1.3 | 0.7 x 1.0 | with tassel to .667 |
+| lantern right | 3.3 to 4.0 | 2.6 to 3.6 | 1.3 | 0.7 x 1.0 | same |
+| tube lamp over the cloth | 0.9 to 2.7 | 3.7 to 3.9 | 2 | 1.7 x 0.2 | warm pool on the street under it |
+| awning of the stand | -0.5 to 4.2 | 4.1 to 4.7 | 1 | 4.7 x 0.6 | rusty sheet, y 1.0 to 2.6, comes forward and down; no rim |
+| **Green shutter** | 3.6 to 7.9 | 0.0 to 3.5 | 2.5 | 4.2 x 3.5 | 15 slats, rust at x shares .31 to .37 near the ground |
+| box over the shutter | 3.8 to 8.0 | 3.6 to 4.0 | 2.4 | 4.2 x 0.5 | dark green sheet |
+| roof over the shutter | 4.2 to 9.2 | 4.0 to 4.5 | 1.5 | 5.1 x 0.4 | ends in a point to the right at .435 |
+| parapet over it | 5.0 to 8.3 | 4.5 to 5.1 | 3 | 3.3 x 0.5 |  |
+| end of the left house, pipes | 8.0 to 8.8 | 0.0 to 4.1 | 2.5 | 0.8 x 4.1 | **house only y 2.5 to 5 deep here**, so that the gap stays as wide as in the picture; plaster off at .39 to .40, green foot |
+| wall of the upper floor | -2.6 to 4.3 | 4.9 to 6.4 | 4 | 6.9 x 1.5 | stains; pipe with two bends from the left to x share .15 |
+| dark window | 1.3 to 3.1 | 5.3 to 6.3 | 3.9 | 1.8 x 0.9 | four panes, not lit |
+| air conditioner | 3.8 to 5.0 | 4.7 to 5.7 | 3 | 1.2 x 1.1 | on two brackets, pipe to the wall |
+| upper tin roof | -2.3 to 4.8 | 6.3 to 6.6 | 3.5 | 7.0 x 0.3 |  |
+| roof block | -4.0 to 0.9 | 7.0 to 7.9 | 6 | 4.9 x 0.9 | thin pipe rail to the right of it, to share .23, and one aerial at .222 |
+| **Limb shop**: front wall | 16.8 to 25.3 | 0.0 to 5.2 | 2.6 | 8.4 x 5.2 | y 2.6 to 10. Its left side wall runs into the picture: that is the slanted wall at .64 to .68 |
+| meter box, low dark boxes | 16.0 to 16.8 | 0.0 to 2.3 | 3.2 | 0.7 x 2.3 | at the corner, moss at the foot |
+| three pipes | 16.4 to 17.3 | 0.0 to 4.9 | 2.5 | 0.8 x 4.9 | down the corner, one bends off to the sign |
+| tin roof | 15.4 to 24.5 | 5.0 to 5.5 | 1.5 | 9.1 x 0.5 | y 1.5 to 9, corner runs back to the left |
+| attic box on the roof | 20.2 to 22.7 | 5.8 to 6.4 | 4 | 2.4 x 0.6 | with a vent |
+| upper storey | 22.5 to 27.0 | 5.9 to 7.8 | 5 | 4.5 x 1.9 | dark window .945 to 1, own small roof |
+| dark block on it | 28.0 to 31.0 | 8.3 to 9.2 | 7 | 3.0 x 0.9 | thin rail on top to share .185. Moved a little to the right, so that the tail of the tiger stays free |
+| sign with the arm | 18.1 to 22.9 | 3.6 to 4.8 | 2.3 | 4.8 x 1.2 | figure `arm`, dark red on cream, three slanted bars, rusty frame |
+| shop front, frame | 17.8 to 23.0 | 0.0 to 3.4 | 2.5 | 5.2 x 3.4 | dark green steel |
+| window with the hand | 18.5 to 20.6 | 1.0 to 3.0 | 2.5 | 2.1 x 2.0 | lit box, y 2.5 to 3.6, tube lamp at the top |
+| the glowing hand | 19.6 to 20.1 | 1.3 to 2.5 | 3.1 | 0.5 x 1.2 | figure `hand`, on a dark plinth |
+| window with the computer | 20.8 to 22.8 | 1.0 to 3.6 | 2.5 | 2.0 x 2.6 | shelves, second tube lamp at .873 to .925 |
+| old computer | 21.8 to 23.1 | 1.1 to 2.2 | 2.9 | 1.3 x 1.2 | green screen `oldtown_glow` |
+| wall under the hand | 18.1 to 20.6 | 0.0 to 1.0 | 2.45 | 2.5 x 1.0 | plaster off, stains |
+| telephone box on a post | 23.1 to 23.4 | 0.0 to 2.1 | 2.4 | 0.3 x 2.1 |  |
+| right shutter | 23.6 to 25.7 | 0.0 to 3.4 | 2.5 | 2.0 x 3.4 |  |
+| **Gap**: road bridge | 0.2 to 26.3 | -3.0 to -1.6 | 30 | 26.1 x 1.4 | runs through the whole room, x -60 to 150; piers under it at shares .455 and .565; lit tram |
+| tower under the front paws | 4.3 to 18.8 | -21.6 to 10.5 | 68 | 14.6 x 32.1 | top exactly under the paw |
+| screen with the android | 9.6 to 15.9 | -14.1 to 7.6 | 67.8 | 6.3 x 21.7 | figure `android` in front of violet |
+| the android | 10.0 to 16.5 | -14.0 to 5.6 | 67.6 | 6.5 x 19.6 | head to the right, pale green body down behind the bridge |
+| lit green bridge between towers | 19.0 to 28.9 | 9.0 to 11.2 | 70 | 9.9 x 2.2 | bands of pale green windows |
+| small pink screen | 23.2 to 25.5 | -6.2 to 2.1 | 60 | 2.3 x 8.3 | the same figure in one pale tone |
+| tower right of the gap | 26.8 to 40.8 | -3.0 to 17.0 | 62 | 14.1 x 20.0 | two pairs of upright warm windows |
+| tower behind the hind legs | 40.8 to 53.2 | -3.0 to 16.1 | 62 | 12.4 x 19.0 | one row of green windows at the top |
+| tower left of the gap | -14.2 to -1.9 | -2.8 to 17.0 | 60 | 12.3 x 19.8 | warm and green windows, thin masts |
+| **Ring with 改** | -9.1 to -3.0 | 10.9 to 17.8 | 30 | 6.1 x 6.9 | hologram `kai`, amber, `reads=1` |
+| pillar of the railway | -8.9 to -6.4 | -1.0 to 12.6 | 18.9 | 2.4 x 13.6 | thick, square; stands behind the roofs |
+| its head | -8.6 to -5.1 | 12.6 to 13.8 | 18.4 | 3.4 x 1.2 | slanted arms to both sides |
+| drain left, drain right | 4.0 to 5.0 | -0.7 to -0.4 | -1.5 | 1.0 x 0.3 | the right one at share .929 to .984 |
+| rusty pipe on the dam | 15.2 to 22.5 | -0.8 to -0.6 | -1.6 | 7.3 x 0.2 | bends down at both its left ends, .648 and .70 |
 
-**The tiger**: chapter 5. It is the one thing that is NOT made smaller by 0.83: it covers the shares x 0.44 to 0.94, y 0.05 to 0.38, the very spot it has in the owner's picture (0.43 to 0.95, 0.05 to 0.395). So the tower under its paws, the green bridge beside it and the screen are lower than `where.py` says.
-**The railway** is a long thing and does not come from a box: front edge at y = 1.4 + (16.7 - x) * 0.65 for every x up to 13, 4.3 deep, underside z 13.8, top z 15, on it a parapet 0.9 high with one amber slit per cell in every second panel. Three thin masts on it. Lamps in the underside every 5 cells, 1.2 long, all lit. That gives the picture's line from the top edge (shares 0.19 and 0.42) down to the left edge.
+**The tiger**: chapter 5. It is NOT made smaller by 0.87, nor are the three towers round it: they cover the very spots they have in the owner's picture (the tiger shares x 0.43 to 0.95, y 0.05 to 0.395).
+**The railway** is a long thing and does not come from a box: front edge at y = 2.3 + (13 - x) * 0.74 for every x up to 13, 4.1 deep, underside z 13.6 to 13.8, top z 15, on it a parapet 0.8 high with one amber slit per cell in every second panel. Three thin masts on it. Lamps in the underside every 5 cells, 1.2 long, all lit. That gives the picture's line from the top edge (shares 0.19 and 0.42) down to the left edge.
 **Order in depth** at the left: stand y 1 to 2.4, its upper floor from y 4, pillar and railway from y 10 on. At the right: shop y 1.5 to 10.
 **The gap must stay a gap.** In the picture the street is a narrow strip and right behind it there is air. So between x 9.4 and 15.9 the street ends at y 3, with a kerb only 0.12 high. Behind it nothing before the road bridge at y 30. Only behind the houses does the ground go on to y 10. (The architect's floor ran on to y 10 and covered the foot of the bridge.)
 **The left house** is only 2.5 deep beside the gap (y 2.5 to 5), or its side wall eats the gap.
@@ -90,7 +92,7 @@ Some 135 cells of running, by the numbers about 20 s for somebody who never stop
 - Calm behind both fights (x 32, x 40.5): wall and shutters, no shelves.
 
 **C. The goods yard, x 47 to 55, height 0 to 4. Outside. No enemy.** FIRST TURN. Crates 2 high (x 49-52), a worn container on pallets 4 high (x 52-55), behind them the steel leg of the bridge with the locked gate. From the container a **gangway** of planks with cleats goes back up to the left, onto the roof of the lane (x 52 to 46, height 4 to 7).
-- *Near:* freight, the gangway with a rope rail and three red cloth strips on it. *Middle:* plaster wall y 8 (x 47.5-55, top z 6.2) with one big red arrow: up, then bent to the left, along the line of the gangway. *Far:* on the ground only sky and the tail of the tiger; from the container on the WHOLE tiger stands over the roof, and the gangway leads straight towards it.
+- *Near:* freight, the gangway with a rope rail and three red cloth strips on it. *Middle:* plaster wall y 8 (x 47.5-55, top z 6.2) with one big red arrow: up, then bent to the left, along the line of the gangway. *Far:* on the ground the tiger's back and tail, the pigeon loft hides its face; from the container on the WHOLE tiger stands over the roof, and the gangway leads straight towards it.
 - *Look at:* the arrow from the ground, the tiger from the gangway.
 - *Light:* one lamp over the gate, its cone on the container top and the foot of the gangway. This has to be the brightest spot of the yard.
 
@@ -103,7 +105,7 @@ Some 135 cells of running, by the numbers about 20 s for somebody who never stop
 - *Look at:* the light that falls through the hole: one slanted sheet of green (from x 24.5-27 at z 15.6 to x 30.4-33 at z 9, y -1.0, see-through, IN FRONT of her), a bright patch where it lands on the tin roof and the attic. She turns green when she climbs. This is the moment "through its light".
 
 **F. The cat's island, x 21 to 27, height 15. No enemy, quiet.** The piece of track that hangs between two breaks.
-- *Near:* rim, rails, weeds, five pigeons. *Middle:* the projector and the cat (chapter 5), a rug, a food bowl with the noodle sign on it (the cook feeds it), a torn poster "lost cat". At the left end a buffer stop of old sleepers, 2 high, with a red stop disc. *Far:* behind the break (x 13 to 21 is empty air) the railway goes on, bends away, small lamps along it, the amber ring over it.
+- *Near:* rim, rails, weeds, five pigeons. *Middle:* the projector and the cat (chapter 5), a rug, a food bowl with the noodle sign on it (the cook feeds it), a torn poster "lost cat". At the left end a buffer stop of old sleepers, 2 high, a red stop disc on its front. *Far:* behind the break (x 13 to 21 is empty air) the railway goes on, bends away, small lamps along it, the amber ring over it.
 - *Look at:* the cat, and right over it the tiger with the same step.
 - *Light:* green from below, one warm slit in the projector. Nothing else.
 - Then back over the hole (4 wide, one held jump). Who falls lands on chimney or attic and hops up again.
@@ -113,7 +115,7 @@ Some 135 cells of running, by the numbers about 20 s for somebody who never stop
 - *Look at:* the tiger. Both fights on the ground (x 37.4, x 49.6) stand before open sky. *Light:* the tiger from behind, one warm lamp at the right end of the wagon.
 
 **H. The broken end, x 54 to 59. No enemy.** The track juts out 2 cells over the steel leg.
-- *Near:* rails that bend down over the edge, a broken barrier with a dead red lamp, seven pigeons that fly out over the canal. *Middle:* 9 cells of air, then the loading arm of the goods tower, 3 higher; from its end a **red hoist chain** hangs all the way down to the water. Under the arm the red upright sign ボート with an arrow down. *Far:* the water with its light.
+- *Near:* rails that bend down over the edge, a barrier (x 57.6-58.7, y 1.2, z 15-16.6) with a dead red lamp, seven pigeons that fly out over the canal. *Middle:* 9 cells of air, then the loading arm of the goods tower, 3 higher; from its end a **red hoist chain** hangs all the way down to the water. Under the arm the red upright sign ボート with an arrow down. *Far:* the water with its light.
 - *Look at:* sign and chain. Both say: down.
 
 **I. THE GREAT LEAP, x 59, from 15 to -5.** 20 cells, 1.33 s (1.7 s with a jump). First the edge and the steel leg slide up, then the tiger stands free beside her (from about height 5 down; its nose leaves the picture on the way, because the picture runs ahead of her), then the water with its image comes up. The chain runs past her all the way as a measure.
@@ -140,7 +142,7 @@ Some 135 cells of running, by the numbers about 20 s for somebody who never stop
 | 31-37 | 7 to 10 | steep tin roof, y -1.5 to 2 | attic |
 | 27-31 | 10 | flat top of the attic, y -1.5 to 2 | gable house |
 | 27-29 | 12 | brick chimney with a plate, y -1.4 to 1.8 | attic |
-| 26-27 | 5 to 14 | gable wall, y -1.5 to 1.6 (no deeper, or it shows in the first picture) | the house below |
+| 26-27 | 5 to 14 | gable wall, y -1.5 to 1.6 (no deeper, or it shows in the first picture) | a real post on a stone foot, x 26.2-26.8, y -1.4 to -0.8, z 0 to 5: a thin one looks as if the house fell down |
 | 21-27, 1 thick | 15 | the island of track, y -1.5 to 2.6 | gable wall and a slanted steel brace from (26, z 10.6) to (21.6, z 13.8) |
 | 21-22 | 17 | buffer stop of old sleepers | track |
 | 31-59, 1 thick | 15 | the long track, a steel girder, y -1.5 to 1.6 (narrow, so that the tiger's face stays free from the roofs) | pillar x 31.4-32.8, y 4.2 to 5.4 with a head z 13 to 13.8; steel leg x 55-57; slanted braces at both |
@@ -158,16 +160,16 @@ Some 135 cells of running, by the numbers about 20 s for somebody who never stop
 Nothing else gets a pale rim. Put no further thing to stand on: on the track x 48 to 59 (from a box there one could reach the arm), on the arm, on the quay, on the street.
 
 ## 5. The hologram, the projector, the cat
-**Tiger**: `S.hologram("tiger", "tiger", x=35.1, y=70, z=11.0, high=23, "green")`. About 60 wide (x 5 to 65), 0.19 as large in the picture: 4.3 cells high there. Walks to the left. Its near forepaw stands on the tower with the android (y 68, top z 11.2), the other one on the lit green bridge (y 70, top 11.4), the hind legs behind the towers x 28 to 52 (y 62, tops z 18 to 20). In the turned room it walks to the right, the same way as she.
+**Tiger**: `S.hologram("tiger", "tiger", x=34.5, y=70, z=9.3, high=25.3, "green")`. About 66 wide (x 1.5 to 67.5), 0.19 as large in the picture: 4.7 cells high there. Walks to the left. Its near forepaw stands on the tower with the android (y 68, top z 10.4), the other one on the lit green bridge (y 70, top 10.6), the hind legs behind the towers x 27 to 54 (y 63, tops from left to right z 11.5, 17.6, 15.5, 13.0). In the turned room it walks to the right, the same way as she.
 It fades at noon and in the morning to a third of its strength, never quite out.
 
 | from | what she sees |
 |---|---|
 | street x 0-20 | whole, over the gap and the shop roof |
 | lane | hidden. Only a green shimmer at the left end, and the one green lantern. A rest for the eyes |
-| yard, on the ground | its tail |
+| yard, on the ground | back and tail; the pigeon loft hides its face |
 | container and gangway, height 4 to 7 | **whole**, she walks towards it |
-| roofs, height 7 | from the paws to just over the eyes; the back is behind the railway |
+| roofs, height 7 | paws, belly, face up to the ears; its back is behind the railway, and for a moment the dead pillar stands before the face |
 | tin roof, x 33 | head and chest in the hole |
 | chimney, x 28, height 12 | whole, and the cat exactly under its head |
 | track, height 15 | **whole, eye to eye**, all the way from x 22 to 59 |
@@ -178,9 +180,9 @@ It fades at noon and in the morning to a third of its strength, never quite out.
 | turned: buffer stop | whole, a little below her eyes, the cat behind her |
 
 **How near she comes**: never nearer than 60 cells to the tiger itself. The near thing is its source: she climbs through its green light at x 27 to 33 and stands one step before the cat.
-**Projector**: a dead film projector of the old open-air cinema, x 25.5-26.7, y 1.4 to 2.6, z 15 to 17.2, grey-green, warm lamp slits; its side is broken open, there the green light spills out to the right and down through the hole.
-**Plate**: low box x 22.4-25.2, y 1.5 to 2.6, z 15 to 15.7, frosted glass lit from below. It is warm: that is why the cat stands there. Over it a soft green cone, 3 cells high (x 22 to 25.6, y 2.2, very faint). **No big rays up into the sky**: in my box views they looked like dirt on the picture and would show in the opening.
-**Cat**: `S.figure("cat", "tiger", x=23.8, y=1.9, z=15.7, high=0.75, rows={fur ...})`, about 2 long, an old orange tomcat. The same drawing as the tiger, so head and tail move in the same moment. No rings on it. It looks at the pigeons at x 22 to 23.
+**Projector**: a film projector of the old open-air cinema on its stand, x 25.85-27, y 1.5 to 2.5, z 15 to 16.75, grey-green, warm lamp slits, **on top two film reels** (that is what one knows it by), its lens at x 25.4, z 16.3 points to the left at the cat. Its right side is broken open, there the green light spills out and down through the hole.
+**Plate**: low box x 22.95-25.55, y 1.5 to 2.7, z 15 to 15.6, frosted glass lit from below. It is warm: that is why the cat stands there. From the cat a short soft fan of green light goes into the picture towards the tiger, y 2.7 to 14, alpha .08 falling to nothing. It ends at y 14, so that the first picture is free of it. **No big rays up into the sky**: in my box views they looked like dirt on the picture and would show in the opening.
+**Cat**: `S.figure("cat", "tiger", x=24.2, y=1.95, z=15.6, high=0.78, rows={fur ...})`, about 2 long, an old orange tomcat with green light on his paws and a thin dark outline. The same drawing as the tiger, so head and tail move in the same moment. No rings on him. He looks to the left, at her or at the pigeons.
 **Trail**: three posters "lost cat" (cream paper, the cat's head, no words): beside the right shutter x 26.6, y 2.55, z 1.2; on the pillar in the lane x 32.1, y 4.15, z 0.6; on the gable x 26.5, y -1.52, z 9. And the torn one on the rug.
 
 ## 6. People, birds, trains, aircraft, water
@@ -188,7 +190,7 @@ It fades at noon and in the morning to a third of its strength, never quite out.
 - **Birds** (12 flocks, in the room file): street x 9.5 and 14; lane 29; stall roof 36.4; roof 44.4; loft 40; island 23; track 33; load 43.6; **broken end 57.2, seven birds that show the leap**; arm 74; canal 69.
 - **Tram** on the road bridge (y 30.5, z -1.7 to 0.2, 14 long, 9 lit windows): `goes=(214, 0, 36, 10, 9)` from x -62. In the first picture it comes into the gap after some three seconds.
 - **Aircraft**: one small one with two lamps, y 78, from x 130, z 44, `goes=(-190, 5, 55, 25, 10)`. Seen only from the track and the arm.
-- **Water**: `S.pool(57, 80, -4.8, 75)`. She stands in it 0.2 deep at x 57 to 76. Behind the dam (x -20 to 57, y 12 to 75) there must be water or haze too, at z -4.8: she looks down on it from the roofs, the track and in the turned leap. Try the pool from x -20 on, with the dam standing in it. If the game does not like that: a flat strip in the colour of the haze.
+- **Water**: `S.pool(57, 80, -4.8, 43)`; at y 43 a low dark quay with small houses behind it, or the water looks like fog. The bridge piers end at the water. She stands in it 0.2 deep at x 57 to 76. Behind the dam (x -20 to 57, from the kerb at y 3 in the gap to y 43) there must be water too, at z -4.8: she looks down on it from the roofs, the track and in the turned leap. Try the pool from x -20 on, with the dam standing in it. If the game does not like that: a flat strip in the colour of the haze.
 - **Dry**: `S.dry(27, 46, 6.9, -8, 8.5)`, `S.dry(31, 46, 13.8, -1.5, 1.6)`, `S.dry(86, 91, 2.0, -8, 9)`. Drops fall from the roof edge at x 46 and through the hole. Weather 0: it has just stopped raining, all floors outside are wet.
 
 ## 7. Signs, arrows, writing
@@ -196,11 +198,12 @@ Red marks are things people hung up or painted, one every 8 to 10 cells, and onl
 | where | normal (`when=1`) | turned (`when=2`) |
 |---|---|---|
 | lane, hanging plate from the front beam, x 41, y 0.6, z 3.6-4.8 | arrow right | arrow to the street |
-| yard wall, y 7.9, x 48.8-53, z 0.8-6 | big red arrow: up, bent to the roof | the same line, other way: down from the roof, to the lane |
+| yard wall, y 7.95, 0.6 wide: (x 51.7, z 1.45), up to (51.7, 2.75), then to (48.75, 4.55) | big red arrow: up, bent to the roof. Here ALL of it shows from the ground, between crates and gangway | the same line, other way: down from the roof, to the lane |
 | chimney front, x 27.2-28.8, z 10.2-11.8 | pale arrow up | pale arrow up (whoever fell into the hole must get out) |
 | wagon's side, x 40-42.5, y -1.32, z 15.4-15.9 | red arrow to the broken end | red arrow to the cat |
-| buffer stop, post at x 21.5, y 1.0 | round red stop disc, z 17.2-18.6 | **red cloth with the bowl and an arrow down** (x 19.5-21.3, z 16.2-18.4) and the **string of 15 lanterns** down to the street |
-| under the arm, x 72-73.6, y 1, z 9.6-16.4 | ボート upright, arrow down under it | ボート, no arrow |
+| buffer stop | round red stop disc on the front of the sleepers, x 21.5, z 15.6-16.5 (on a post it stood before the tiger's paw) | **red cloth with the bowl and an arrow down** (x 19.5-21.3, z 16.2-18.4) and the **string of 15 lanterns** down to the street |
+| broken end of the track, x 57.6-58.7, y 1.2, z 15-16.6 | red and white barrier, lamp dead | the same, **lamp lit**: from the arm it is the first thing one sees of the track |
+| under the arm, x 70.5-71.9, y 1, z 11.3-16.9 | ボート upright, arrow down under it; from the broken end all of it is in the picture | ボート, no arrow |
 | end of the arm, x 69.4, y 0.9 | red hoist chain with block and hook, z 17.7 down to -3.2 | the same |
 | goods tower, front, x 84.6-85.8, y 1.5, z -0.6 to 1.4 | nothing, lift dark | green lamp and arrow up, lift lit |
 | over the passage, x 86.8-89.8, z 2.5-3.8 | B 2 | B 2 |
@@ -215,7 +218,7 @@ She comes out of the warehouse; everything is mirrored. Six enemies on the way, 
 |---|---|---|---|---|
 | 1 | 0-5 | 91-86 | -3 | passage. Ahead: quay, water, sunken wagon, hind half of the tiger |
 | 2 | 7-10 | 84-81 | -3 to 18 | **lift**, 21 cells, 2 s, lit, arrow up. The tiger comes level |
-| 3 | 10-23 | 81-68 | 18 | loading arm. The other end of the bridge shows at the lower edge of the picture, 9 cells across and 3 down |
+| 3 | 10-23 | 81-68 | 18 | loading arm. Of the broken bridge only a thin strip shows at the lower edge (9 cells across, 3 down, and she sees just 3.1 down), with the barrier and its lit lamp on it: `pics/turned.png`, second picture |
 | 4 | 23-32 | 68-59 | | **leap over the broken bridge**: two jumps, 97 to 99 % of all tries land on the track. With one jump or none she falls into the canal: nothing lost, slipway, lift, again |
 | 5 | 32-60 | 59-31 | 15 | the track, wagon, the tiger walks beside her |
 | 6 | 60-64 | 31-27 | | hole, one held jump. Who falls: chimney and up again, or down over roofs, gangway, yard, lane (the side loop) |
@@ -223,7 +226,7 @@ She comes out of the warehouse; everything is mirrored. Six enemies on the way, 
 | 8 | 70 to 82 | 21 to 9.4 | 17 to 0 | **the long leap**, 1.2 s, along the string of lanterns down into the owner's picture. Running x 9.4 (before the green shutter), one jump x 7.1, two jumps x 3.2, straight down x 20.3. All of it level street, no enemy |
 | 9 | 82-91 | 9.4-0 | 0 | past the noodle stand, door |
 
-She cannot see the street from the edge (the picture shows 3.5 cells below her). The cloth, the lanterns going down, the steam and the warm light on the lowest lanterns tell her. The canal is a dead end there, 23 cells long, with the locked gate at its end: no lamp, no arrow, nothing red in it, so that it does not call her.
+She cannot see the street from the edge (the picture shows 3.1 cells below her). The cloth, the lanterns going down, the steam and the warm light on the lowest lanterns tell her. The canal is a dead end there, 23 cells long, with the locked gate at its end: no lamp, no arrow, nothing red in it, so that it does not call her.
 
 ## 9. Enemies
 13 spots, none in the first picture, in the yard, by the cat, on the broken end, in the canal, on the quay, or on the arm (it cannot be reached in the normal room): street 24; lane 32, 40.5; stall roof 36; roof 40.6; loft 41.5; drones 38 (z 11), 35 and 50 (z 20); track 37.4, 49.6; wagon 45.9; load 43.5.
@@ -236,7 +239,7 @@ She cannot see the street from the edge (the picture shows 3.5 cells below her).
 5. **The gangway** is the turn. It must be the best lit thing of the yard, pale planks, and nothing may stand in front of it.
 6. **Arm 3 higher and 9 away, its last 3 cells boards.** Do not change one of the three alone: nearer or solid, and players in the normal room get onto it and miss the leap; farther, and the turned room does not work. After any change run `check.sh`.
 7. **The tiger in the water** has not been seen in the game with a hologram. If it does not show: a second, upside-down copy under the water, z' = -9.6 - z, a third as strong.
-8. **Towers at y 60 to 68** must not hide the tiger's face from any height. Highest tops: 11.2 (x 5-18), 20 (x 28-52).
+8. **Towers at y 60 to 68** must not hide the tiger's face from any height. Highest tops: 10.4 (x 6-19), 17.6 (x 27-54).
 9. **The door on the left**: if another room comes before this one, the game's thick wall covers x 0 to 2.3 and hides part of the noodle stand. As the first place of the district it should be the first room of the run.
 10. **The light sheet through the hole** passes in front of her: faint (alpha 0.12 at most), or one cannot see the jump.
 11. No red, no lamp and no arrow on what is not the way: dark lift in the normal room, dark canal in the turned one.
@@ -259,6 +262,20 @@ Kept: the dead railway, the locked gate, the hole, the cat that is the tiger, th
 | The street ran on to y 10 in the gap; tiger 2 cells too low or roofs too high; gable at the picture's edge | chapter 2 |
 | Wide rays from the cat to the tiger | gone, only plate, cone and the sheet through the hole |
 | Plain canal | the fallen wagon, the red chain |
+| 72 % for her feet was wrong (it is 76 %) | table of chapter 2, tiger, far railway and its pillar computed again |
+| Seen only when it was painted: arrow half hidden, boat sign cut off, disc before the tiger's paw, a house on a thin stick, pipes across the ramp | moved, chapters 4 and 7; the two pipes on the dam now run at z -2.05 and -2.4, under the floor of the lane |
 
 ## 12. Not checked
-How it looks painted; the real camera (it runs up to 3.6 cells ahead of her, the box views do not); water and hologram together; the light sheet in front of her. Her dodge and the moves of single weapons at the broken bridge (`gap.js` knows only running and jumping). The ground was played in the real game with borrowed scenery and without pictures (end of `checks.txt`).
+Built scenery, light and wet floors in the real game: the sheet is painted flat, with the true eye height and with the camera's lead by its rule, not recorded. Water and hologram together; the light sheet in front of her. Her dodge and the moves of single weapons at the broken bridge (`gap.js` knows only running and jumping). The ground was played in the real game with borrowed scenery and without pictures (end of `checks.txt`).
+
+## 13. What the owner sees on the sheet, and what of it has to be kept
+1. Picture 1: every thing in the owner's spot; the gap open down to the water; no enemy; tiger, ring, sign and noodle stand free of anything before them.
+2. The first look into the lane at its end: dark mouth, red lanterns, one green one with a tiger.
+3. Picture 4: gate with disc and chain shut, the WHOLE red arrow between crates and gangway, the gangway pale and the brightest thing there.
+4. Picture 5: on the gangway the whole tiger stands free under the railway, she walks towards it.
+5. Pictures 7 and 8: green light falls through the hole onto the tin roof, she turns green in it; the cat shows up there already.
+6. Picture 9: cat and tiger in ONE picture, same step, same direction, the cat right under it, reels on the projector, nothing before the tiger's face or paws. The quietest spot of the place.
+7. Pictures 10 to 12: the whole tiger at eye level all along the track, nothing before it but the wagon; then barrier, bent rails, red chain and the whole boat sign in one picture.
+8. Pictures 13 and 14: one sees that it is water (bridge upside down in it, light strokes, the sunken wagon), the tiger once more in it.
+9. Picture 15: warm passage, and behind it the next lane with its lanterns, so that one wants to go on.
+10. **One way.** The owner once turned a place down because it had too many ways. In the normal room the lift is dark and has no arrow, there is no blue line, no lantern string, no lit barrier.

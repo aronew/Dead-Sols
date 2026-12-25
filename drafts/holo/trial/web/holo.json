@@ -1,0 +1,6 @@
+[
+ [
+  "touch && '--touch', ",
+  "'--rooms=holo,yard,...', '--area=harbour', '--hour=23', '--weather=1', '--still', '--only=none', '--at=9,17', touch && '--touch', "
+ ]
+]

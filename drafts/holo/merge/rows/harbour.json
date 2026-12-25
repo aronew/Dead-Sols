@@ -1,0 +1,119 @@
+{
+ "coral_dark": {
+  "kind": "clear",
+  "Rain night": [
+   "#7d5058c8"
+  ],
+  "Blue hour": [
+   "#7d5058bc"
+  ]
+ },
+ "coral_deep": {
+  "kind": "clear",
+  "Rain night": [
+   "#aa5c6785"
+  ],
+  "Blue hour": [
+   "#aa5c677d"
+  ]
+ },
+ "coral_mid": {
+  "kind": "clear",
+  "Rain night": [
+   "#ef7a69d8"
+  ],
+  "Blue hour": [
+   "#ef7a69cb"
+  ]
+ },
+ "coral_light": {
+  "kind": "clear",
+  "Rain night": [
+   "#ff9172f0"
+  ],
+  "Blue hour": [
+   "#ff9172e2"
+  ]
+ },
+ "coral_line": {
+  "kind": "clear",
+  "Rain night": [
+   "#ffcda2f8"
+  ],
+  "Blue hour": [
+   "#ffcda2e9"
+  ]
+ },
+ "coral_ring": {
+  "kind": "clear",
+  "Rain night": [
+   "#ffd3a2d8"
+  ],
+  "Blue hour": [
+   "#ffd3a2cb"
+  ]
+ },
+ "coral_halo": {
+  "kind": "clear",
+  "Rain night": [
+   "#dd746366"
+  ],
+  "Blue hour": [
+   "#dd746352"
+  ]
+ },
+ "cyan_deep": {
+  "kind": "clear",
+  "Rain night": [
+   "#3fa9bfb8"
+  ],
+  "Blue hour": [
+   "#3fa9bfad"
+  ]
+ },
+ "cyan_mid": {
+  "kind": "clear",
+  "Rain night": [
+   "#52c4d6cc"
+  ],
+  "Blue hour": [
+   "#52c4d6c0"
+  ]
+ },
+ "cyan_light": {
+  "kind": "clear",
+  "Rain night": [
+   "#78e0edde"
+  ],
+  "Blue hour": [
+   "#78e0edd1"
+  ]
+ },
+ "cyan_line": {
+  "kind": "clear",
+  "Rain night": [
+   "#b9f8fcf5"
+  ],
+  "Blue hour": [
+   "#b9f8fce6"
+  ]
+ },
+ "cyan_ring": {
+  "kind": "clear",
+  "Rain night": [
+   "#7fe0eca0"
+  ],
+  "Blue hour": [
+   "#7fe0ec96"
+  ]
+ },
+ "cyan_halo": {
+  "kind": "clear",
+  "Rain night": [
+   "#2690b466"
+  ],
+  "Blue hour": [
+   "#2690b452"
+  ]
+ }
+}

@@ -1,0 +1,989 @@
+{
+ "about": "The white towers: a clean hazy day high above the city. Lavender air, white stone, dark glass, cyan lines, small amber lamps.",
+ "hours": [
+  {
+   "name": "Haze",
+   "take": "Rain",
+   "like": {
+    "light": [
+     "#e8dcec",
+     0.22,
+     0.2,
+     0.62
+    ],
+    "shade": [
+     "#6f7ba8",
+     0.36,
+     0.08,
+     0.45
+    ],
+    "far": [
+     "#aeb2d2",
+     0.85,
+     0.03,
+     0.5
+    ],
+    "lamps": [
+     "#ffe6b8",
+     0.25,
+     0.05,
+     0.9
+    ],
+    "ink": [
+     "#262a36",
+     0.8,
+     0.05,
+     0.6
+    ]
+   },
+   "own": {
+    "floor": [
+     "#ddd0cb",
+     "#aaa7b5",
+     "#7f8296",
+     "#2b2f3a"
+    ],
+    "asphalt": [
+     "#a9a4ac",
+     "#7f8296",
+     "#5f647a",
+     "#2b2f3a"
+    ],
+    "lip": [
+     "#fcf4ed",
+     "#cfcbd8",
+     "#8d90a6",
+     "#2b2f3a"
+    ],
+    "deck_lip": [
+     "#fcf4ed",
+     "#cfcbd8",
+     "#8d90a6",
+     "#2b2f3a"
+    ],
+    "lab_lip": [
+     "#fcf4ed",
+     "#cfcbd8",
+     "#8d90a6",
+     "#2b2f3a"
+    ],
+    "coping": [
+     "#f3eae5",
+     "#bebdce",
+     "#8d90a6",
+     "#2b2f3a"
+    ],
+    "edge": [
+     "#a1989d",
+     "#7b7e93",
+     "#575c73",
+     "#23262f"
+    ],
+    "edge_flake": [
+     "#8a838b",
+     "#6a6d82",
+     "#4e5369",
+     "#23262f"
+    ],
+    "edge_drip": [
+     "#948c92",
+     "#717489",
+     "#52576d",
+     "#23262f"
+    ],
+    "under": [
+     "#454a59",
+     "#2e3341",
+     "#232733",
+     "#171a22"
+    ],
+    "under_drip": [
+     "#3d4250",
+     "#292e3b",
+     "#20242f",
+     "#171a22"
+    ],
+    "wall": [
+     "#dcd5d7",
+     "#a5aac2",
+     "#7a819d",
+     "#2f333f"
+    ],
+    "wall_flake": [
+     "#c9c0c3",
+     "#969bb4",
+     "#6f7692",
+     "#2f333f"
+    ],
+    "wall_drip": [
+     "#cbc4c8",
+     "#989db6",
+     "#727994",
+     "#2f333f"
+    ],
+    "plaster": [
+     "#efe7e4",
+     "#b4b9ce",
+     "#8a91ac",
+     "#333743"
+    ],
+    "plaster_flake": [
+     "#ddd3d2",
+     "#a5aac1",
+     "#8087a2",
+     "#333743"
+    ],
+    "plaster_drip": [
+     "#e0d8d7",
+     "#a8adc4",
+     "#828aa5",
+     "#333743"
+    ],
+    "stone": [
+     "#d8d1d4",
+     "#a1a6be",
+     "#777e9a",
+     "#2f333f"
+    ],
+    "frame": [
+     "#3e4352",
+     "#2c313e",
+     "#22262f",
+     "#14171e"
+    ],
+    "fascia": [
+     "#4b5364",
+     "#353c4c",
+     "#282e3a",
+     "#171a22"
+    ],
+    "roof": [
+     "#4e5667",
+     "#373e4e",
+     "#2a303c",
+     "#171a22"
+    ],
+    "ceil": [
+     "#8d8281",
+     "#726d75",
+     "#5e5c68",
+     "#24262e"
+    ],
+    "deck": [
+     "#8f91a1",
+     "#676d83",
+     "#4d5369",
+     "#20242d"
+    ],
+    "deck_low": [
+     "#4b505f",
+     "#353a49",
+     "#292d39",
+     "#171a22"
+    ],
+    "navy": [
+     "#46506a",
+     "#333b52",
+     "#262d40",
+     "#161a24"
+    ],
+    "rail": [
+     "#8d94a9",
+     "#60677e",
+     "#464c5f",
+     "#20242d"
+    ],
+    "pipe": [
+     "#aab1c3",
+     "#747c94",
+     "#565d74",
+     "#20242d"
+    ],
+    "flange": [
+     "#97909a",
+     "#6b6b7c",
+     "#50525f",
+     "#20242d"
+    ],
+    "far_a": [
+     "#9aa0c0",
+     "#868db0",
+     "#787fa3",
+     "#6a7196"
+    ],
+    "far_b": [
+     "#8d94b5",
+     "#7b82a6",
+     "#6e759a",
+     "#5f668b"
+    ],
+    "far_flake": [
+     "#b3b7d1",
+     "#9aa0bf",
+     "#888eb0",
+     "#6a7196"
+    ],
+    "far_drip": [
+     "#9097b8",
+     "#7e85a9",
+     "#71789c",
+     "#6a7196"
+    ],
+    "far_rail": [
+     "#7f86a9",
+     "#6d749a",
+     "#61688d",
+     "#555c81"
+    ],
+    "tower_a": [
+     "#a9adcb",
+     "#9ba0c0",
+     "#9097b8",
+     "#828aac"
+    ],
+    "tower_b": [
+     "#bcbfdb",
+     "#afb2d0",
+     "#a6aaca",
+     "#999ec0"
+    ],
+    "tower_c": [
+     "#cccce2",
+     "#c2c3dc",
+     "#bbbdd8",
+     "#afb2d0"
+    ],
+    "tower_win": [
+     "#9198bb",
+     "#878eb2",
+     "#a3a8c8",
+     "#8389ae"
+    ],
+    "hill_a": [
+     "#8f95b6",
+     "#8188ab",
+     "#787fa3",
+     "#6b7297"
+    ],
+    "hill_b": [
+     "#a5aac8",
+     "#999ebf",
+     "#9196b8",
+     "#8489ad"
+    ],
+    "hill_c": [
+     "#b9bcd7",
+     "#afb3cf",
+     "#a8acca",
+     "#9ca1c1"
+    ],
+    "mist_a": [
+     "#dddceb",
+     "#dddceb",
+     "#dddceb",
+     "#dddceb"
+    ],
+    "mist_b": [
+     "#cfcfe4",
+     "#cfcfe4",
+     "#cfcfe4",
+     "#cfcfe4"
+    ],
+    "mist_c": [
+     "#c5c6de",
+     "#c5c6de",
+     "#c5c6de",
+     "#c5c6de"
+    ],
+    "rock": [
+     "#a9acc0",
+     "#8a8ea6",
+     "#757a94",
+     "#4d5269"
+    ],
+    "rock_b": [
+     "#8c90a8",
+     "#747992",
+     "#646982",
+     "#4d5269"
+    ],
+    "dam": [
+     "#8990aa",
+     "#6f7693",
+     "#5d6480",
+     "#2f3546"
+    ],
+    "water": [
+     "#7fb3bd",
+     "#5c8898",
+     "#466d7f",
+     "#2a4353"
+    ],
+    "lamp": [
+     "#ffe3a4",
+     "#ffe3a4",
+     "#ffe3a4",
+     "#4a3c22"
+    ],
+    "pane": [
+     "#6d8799",
+     "#45596e",
+     "#33445a",
+     "#1c2430"
+    ],
+    "pane_lit": [
+     "#f6e2b8",
+     "#f6e2b8",
+     "#dfc394",
+     "#5a4a30"
+    ],
+    "pane_dim": [
+     "#cdb48f",
+     "#cdb48f",
+     "#ab9474",
+     "#4a3c2a"
+    ],
+    "window": [
+     "#cfe6e8",
+     "#cfe6e8",
+     "#cfe6e8",
+     "#3a4a56"
+    ],
+    "neon_a": [
+     "#78f0e2"
+    ],
+    "neon_b": [
+     "#ff9a86"
+    ],
+    "neon_c": [
+     "#ffc873"
+    ],
+    "sign": [
+     "#e9e3e4",
+     "#aeb3c8",
+     "#7d849f",
+     "#2b2f3a"
+    ],
+    "unit": [
+     "#d5cfd3",
+     "#9ea3ba",
+     "#757c97",
+     "#2b2f3a"
+    ],
+    "cloth": [
+     "#f4ece8",
+     "#bcc1d4",
+     "#9298b0",
+     "#333743"
+    ],
+    "bush": [
+     "#86aea2",
+     "#5f8389",
+     "#476874",
+     "#22323c"
+    ],
+    "bush_dark": [
+     "#6c948b",
+     "#4d6f78",
+     "#3b5865",
+     "#22323c"
+    ],
+    "leaf": [
+     "#c4524a",
+     "#94404a",
+     "#743545",
+     "#331a22"
+    ],
+    "brick": [
+     "#ad8f8c",
+     "#7f7282",
+     "#615a6c",
+     "#2b2831"
+    ],
+    "wood": [
+     "#b2968c",
+     "#83747f",
+     "#655c6b",
+     "#2b2831"
+    ],
+    "tile": [
+     "#b3827c",
+     "#82687a",
+     "#645566",
+     "#2b2831"
+    ]
+   },
+   "sky": [
+    "#bfbfdd",
+    "#c6c5e0",
+    "#d3d1e7",
+    "#e3dfeb"
+   ],
+   "tint": "#ffffff",
+   "stark": [
+    "#f7f2f4",
+    "#8a90b8",
+    "#1d2130",
+    "#e3e3f4"
+   ]
+  },
+  {
+   "name": "Late haze",
+   "take": "Rain",
+   "like": {
+    "light": [
+     "#ffdcc8",
+     0.3,
+     0.18,
+     0.85
+    ],
+    "shade": [
+     "#76729f",
+     0.4,
+     0.04,
+     0.6
+    ],
+    "far": [
+     "#c3aecb",
+     0.85,
+     0.04,
+     0.7
+    ],
+    "lamps": [
+     "#ffdca4",
+     0.3,
+     0.05,
+     1.0
+    ],
+    "ink": [
+     "#28263a",
+     0.8,
+     0.05,
+     0.7
+    ]
+   },
+   "own": {},
+   "sky": [
+    "#b3aed6",
+    "#cdb9d6",
+    "#e6c8d0",
+    "#f7dcd0"
+   ],
+   "tint": "#fff3ea",
+   "stark": [
+    "#fdeee4",
+    "#9a8cb4",
+    "#1f1d30",
+    "#f7e2dc"
+   ]
+  }
+ ],
+ "day": {
+  "clear": [
+   [
+    0,
+    "Haze"
+   ],
+   [
+    13,
+    "Haze"
+   ],
+   [
+    17,
+    "Late haze"
+   ],
+   [
+    20,
+    "Late haze"
+   ],
+   [
+    24,
+    "Haze"
+   ]
+  ],
+  "cloudy": [
+   [
+    0,
+    "Haze"
+   ],
+   [
+    13,
+    "Haze"
+   ],
+   [
+    17,
+    "Late haze"
+   ],
+   [
+    20,
+    "Late haze"
+   ],
+   [
+    24,
+    "Haze"
+   ]
+  ]
+ },
+ "stay": {
+  "from": 12.5,
+  "to": 17.0,
+  "minutes": 14,
+  "weather": 0
+ },
+ "sun": 0,
+ "rows": {
+  "towers_city_a": {
+   "Haze": [
+    "#687296",
+    "#5c688c",
+    "#515d82",
+    "#424e74"
+   ],
+   "Late haze": [
+    "#706d8a",
+    "#636382",
+    "#575878",
+    "#464b6c"
+   ]
+  },
+  "towers_city_a_bay": {
+   "Haze": [
+    "#7982a5",
+    "#6d779b",
+    "#626c91",
+    "#4f5c84"
+   ],
+   "Late haze": [
+    "#827c97",
+    "#75728f",
+    "#696787",
+    "#55577a"
+   ]
+  },
+  "towers_city_a_wall": {
+   "Haze": [
+    "#9ca0be",
+    "#888eae",
+    "#7c83a5",
+    "#5c6890"
+   ],
+   "Late haze": [
+    "#a899af",
+    "#9287a1",
+    "#857e97",
+    "#636385"
+   ]
+  },
+  "towers_city_a_roof": {
+   "Haze": [
+    "#c6c8db",
+    "#989ebb",
+    "#989ebb",
+    "#5c6890"
+   ],
+   "Late haze": [
+    "#e2cdd5",
+    "#a497ae",
+    "#a497ae",
+    "#636285"
+   ]
+  },
+  "towers_city_b": {
+   "Haze": [
+    "#8b94b7",
+    "#8089ad",
+    "#7680a5",
+    "#626f96"
+   ],
+   "Late haze": [
+    "#968da8",
+    "#8a82a0",
+    "#7e7a97",
+    "#69698a"
+   ]
+  },
+  "towers_city_b_bay": {
+   "Haze": [
+    "#929abd",
+    "#868fb2",
+    "#8089ae",
+    "#6d789f"
+   ],
+   "Late haze": [
+    "#9d93ae",
+    "#9088a3",
+    "#8a82a1",
+    "#757393"
+   ]
+  },
+  "towers_city_b_wall": {
+   "Haze": [
+    "#a5aaca",
+    "#969dbe",
+    "#8c94b5",
+    "#747ea5"
+   ],
+   "Late haze": [
+    "#b0a2ba",
+    "#a196af",
+    "#978da7",
+    "#7c7997"
+   ]
+  },
+  "towers_city_b_roof": {
+   "Haze": [
+    "#cdcfe2",
+    "#a5aaca",
+    "#a5aaca",
+    "#747ea5"
+   ],
+   "Late haze": [
+    "#e8d3da",
+    "#b1a2ba",
+    "#b1a2ba",
+    "#7c7897"
+   ]
+  },
+  "towers_city_c": {
+   "Haze": [
+    "#9ea5c7",
+    "#959bbf",
+    "#8c93b7",
+    "#8088ae"
+   ],
+   "Late haze": [
+    "#aa9db8",
+    "#9f95b1",
+    "#978ca8",
+    "#8a81a1"
+   ]
+  },
+  "towers_city_c_bay": {
+   "Haze": [
+    "#a6abcc",
+    "#9ca1c3",
+    "#969bbe",
+    "#8991b5"
+   ],
+   "Late haze": [
+    "#b1a3bd",
+    "#a89bb3",
+    "#a195af",
+    "#938aa7"
+   ]
+  },
+  "towers_city_c_wall": {
+   "Haze": [
+    "#b3b7d7",
+    "#a8adcf",
+    "#a0a5c7",
+    "#8e95b9"
+   ],
+   "Late haze": [
+    "#c0afc6",
+    "#b5a5be",
+    "#ab9db8",
+    "#988eab"
+   ]
+  },
+  "towers_city_c_roof": {
+   "Haze": [
+    "#d1d2e7",
+    "#b3b7d7",
+    "#b3b7d7",
+    "#8e95b9"
+   ],
+   "Late haze": [
+    "#ead7dc",
+    "#c1afc5",
+    "#c1afc5",
+    "#978da9"
+   ]
+  },
+  "towers_city_d": {
+   "Haze": [
+    "#b9bcdc",
+    "#b3b6d7",
+    "#b3b6d7",
+    "#a8accf"
+   ],
+   "Late haze": [
+    "#c7b4cb",
+    "#c0aec6",
+    "#c0aec6",
+    "#b5a4be"
+   ]
+  },
+  "towers_city_d_bay": {
+   "Haze": [
+    "#b3b6d7",
+    "#adb1d2",
+    "#adb1d2",
+    "#a8accf"
+   ],
+   "Late haze": [
+    "#c0aec6",
+    "#baa9c2",
+    "#baa9c2",
+    "#b5a4be"
+   ]
+  },
+  "towers_city_d_wall": {
+   "Haze": [
+    "#bfc1de",
+    "#b9bcdc",
+    "#b9bcdc",
+    "#a8accf"
+   ],
+   "Late haze": [
+    "#cdb7cc",
+    "#c7b4cb",
+    "#c7b4cb",
+    "#b5a4be"
+   ]
+  },
+  "towers_city_d_roof": {
+   "Haze": [
+    "#c5c6e2",
+    "#b9bcdc",
+    "#b9bcdc",
+    "#a8accf"
+   ],
+   "Late haze": [
+    "#d3bcd0",
+    "#c7b4cb",
+    "#c7b4cb",
+    "#b5a4be"
+   ]
+  },
+  "towers_city_white": {
+   "Haze": [
+    "#dad6e7",
+    "#dad6e7",
+    "#dad6e7",
+    "#a8accf"
+   ],
+   "Late haze": [
+    "#ecd8de",
+    "#ecd8de",
+    "#ecd8de",
+    "#ad9dba"
+   ]
+  },
+  "towers_city_white_b": {
+   "Haze": [
+    "#cac9e0",
+    "#cac9e0",
+    "#cac9e0",
+    "#a8accf"
+   ],
+   "Late haze": [
+    "#d6bdd0",
+    "#d6bdd0",
+    "#d6bdd0",
+    "#ad9dba"
+   ]
+  },
+  "towers_city_glass": {
+   "Haze": [
+    "#a6b3cf",
+    "#a6b3cf",
+    "#a6b3cf",
+    "#98a5c4"
+   ],
+   "Late haze": [
+    "#afa4c3",
+    "#afa4c3",
+    "#afa4c3",
+    "#9b91b3"
+   ]
+  },
+  "towers_city_glass_a": {
+   "Haze": [
+    "#768ca8",
+    "#677c9b",
+    "#677c9b",
+    "#51648c"
+   ],
+   "Late haze": [
+    "#7e859b",
+    "#6e768f",
+    "#6e768f",
+    "#576082"
+   ]
+  },
+  "towers_city_glass_b": {
+   "Haze": [
+    "#8fa0bf",
+    "#8292b2",
+    "#8292b2",
+    "#6d7ca2"
+   ],
+   "Late haze": [
+    "#9999b1",
+    "#8b8ba3",
+    "#8b8ba3",
+    "#757696"
+   ]
+  },
+  "towers_city_glass_c": {
+   "Haze": [
+    "#a2b1cf",
+    "#98a6c4",
+    "#98a6c4",
+    "#8995b8"
+   ],
+   "Late haze": [
+    "#aea9be",
+    "#a49eb4",
+    "#a49eb4",
+    "#938ea9"
+   ]
+  },
+  "towers_city_cream": {
+   "Haze": [
+    "#e7e0e8",
+    "#c6c3d5",
+    "#c6c3d5",
+    "#a0a1bd"
+   ],
+   "Late haze": [
+    "#ffe8da",
+    "#d9bdc6",
+    "#d9bdc6",
+    "#ad97ae"
+   ]
+  },
+  "towers_city_vent": {
+   "Haze": [
+    "#566286",
+    "#566286",
+    "#566286",
+    "#475379"
+   ],
+   "Late haze": [
+    "#5c5d7c",
+    "#5c5d7c",
+    "#5c5d7c",
+    "#4b4f70"
+   ]
+  },
+  "towers_city_edge": {
+   "kind": "light",
+   "Haze": [
+    "#edeaf3"
+   ],
+   "Late haze": [
+    "#fff0e2"
+   ]
+  },
+  "towers_city_pane": {
+   "kind": "light",
+   "Haze": [
+    "#ece4ea"
+   ],
+   "Late haze": [
+    "#ffebd2"
+   ]
+  },
+  "towers_city_pane_b": {
+   "kind": "light",
+   "Haze": [
+    "#d2d4e3"
+   ],
+   "Late haze": [
+    "#ecd3cf"
+   ]
+  },
+  "towers_city_warm": {
+   "kind": "light",
+   "Haze": [
+    "#fadeb8"
+   ],
+   "Late haze": [
+    "#ffdc99"
+   ]
+  },
+  "towers_city_cyan": {
+   "kind": "light",
+   "Haze": [
+    "#91f9ed"
+   ],
+   "Late haze": [
+    "#9cfdef"
+   ]
+  },
+  "towers_city_cyan_b": {
+   "kind": "light",
+   "Haze": [
+    "#b3f3f4"
+   ],
+   "Late haze": [
+    "#b4f7ed"
+   ]
+  },
+  "towers_city_cyan_c": {
+   "kind": "light",
+   "Haze": [
+    "#bfeaf0"
+   ],
+   "Late haze": [
+    "#caebeb"
+   ]
+  },
+  "towers_city_mist_a": {
+   "kind": "clear",
+   "Haze": [
+    "#dedcee66"
+   ],
+   "Late haze": [
+    "#f3dcdc66"
+   ]
+  },
+  "towers_city_mist_b": {
+   "kind": "clear",
+   "Haze": [
+    "#dedcee54"
+   ],
+   "Late haze": [
+    "#f3dcdc54"
+   ]
+  },
+  "towers_city_mist_c": {
+   "kind": "clear",
+   "Haze": [
+    "#dedcee42"
+   ],
+   "Late haze": [
+    "#f3dcdc42"
+   ]
+  },
+  "towers_city_mist_d": {
+   "kind": "clear",
+   "Haze": [
+    "#dedcee30"
+   ],
+   "Late haze": [
+    "#f3dcdc30"
+   ]
+  },
+  "towers_city_mist_e": {
+   "kind": "clear",
+   "Haze": [
+    "#dedcee1e"
+   ],
+   "Late haze": [
+    "#f3dcdc1e"
+   ]
+  },
+  "towers_city_mist_f": {
+   "kind": "clear",
+   "Haze": [
+    "#dedcee0f"
+   ],
+   "Late haze": [
+    "#f3dcdc0f"
+   ]
+  }
+ }
+}

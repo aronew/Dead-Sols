@@ -20,7 +20,7 @@ from parts import drinks, evening, letters, plant, runner, sag, smooth, stroke, 
 from place_kit import RIM, Place, bend, circle, rect, rounded
 
 parts.KANA.update({"フ": (((.10, .88), (.88, .88), (.74, .40), (.26, .03)),), "ェ": (((.22, .60), (.78, .60)), ((.50, .60), (.50, .08)), ((.10, .08), (.90, .08)))})
-for c in ("U", "C"):                                                       # a point that is there twice makes a spike in the line
+for c in ("C",):                                                            # a point that is there twice makes a spike in the line
     parts.LATIN[c] = tuple(tuple(q for i, q in enumerate(k) if not i or math.dist(q, k[i - 1]) > 0.02) for k in parts.LATIN[c])
 
 S = Place("ferry", seed=47, palette="station")
@@ -29,7 +29,7 @@ S.mirror(-4, 84, -3, 26, deep=9.0)
 S.doors(0, 80, 14)
 WATER, END = -2.2, 74.0
 S.pool(-9, 88, WATER, END)
-S.dry(14, 23, 6, -8, 9.2); S.dry(22, 31, 13, -8, 9.2); S.dry(30, 41, 14, -8, 9.2); S.dry(40, 47, 14, 3.0, 9.2); S.dry(46, 70, 14, -8, 9.2)      # they overlap: else a thin wet strip stays between two
+S.dry(14, 23, 6, -8, 9.2); S.dry(22, 31, 13, -8, 9.2); S.dry(30, 41, 14, -8, 9.2); S.dry(45, 70, 14, -8, 9.2)      # they overlap: else a thin wet strip stays between two. Over the open hatch there is none
 
 
 # ================================================================== what nobody ever sees
@@ -70,7 +70,12 @@ def seen_only(p, put=S._finish):
 
 
 S._finish = seen_only
-F, CUT, BACK = -1.5, 3.0, 9.0                                              # the front of all floors, how deep the hatches are, the far side of the ship
+F, CUT, BACK = -1.5, 3.0, 9.0                                              # the front of all floors, how deep the sun falls in through a hatch, the far side of the ship
+LOW0, LOW1 = 37.0, 42.0                                                    # the hatch in the passenger deck, 5 cells. It goes right through to the side of the ship: a walkway
+                                                                           # behind it looked like the floor that joins both halves, and one ran into the hole
+PAN0, PAN1 = LOW0 - 0.05, LOW1 + 0.05                                      # behind that hatch the side of the ship is one tall panel, from the car deck to the boat deck
+GAP0, GAP1, WELL = 41.0, 45.0, 8.2                                         # the open hatch in the boat deck: it cuts the deck in two, almost across the whole
+                                                                           # ship. Only so one sees from the house of the crane that there is nothing to stand on
 QUAY, CAR, LOUNGE, BOAT = 0, -1, 7, 15
 STERN, BOW, STEM = 16.0, 68.0, 74.0
 SUN = 0.80 / 0.92                                                          # how far to the right a ray of light comes from, for every cell of height
@@ -312,8 +317,9 @@ def cowl(p, x, y, z, r=0.62, h=2.4, way=1, mat="hall_cream"):
 
 
 # ================================================================== the hull and its decks
-CAR_RIBS = (18.6, 22.0, 25.4, 28.8, 38.0, 41.4, 44.8, 48.2, 51.6, 55.0, 58.4)
+CAR_RIBS = (18.6, 22.0, 25.4, 28.8, 44.8, 48.2, 51.6, 55.0, 58.4)
 TOP_RIBS = (31.0, 37.2, 40.6, 44.0, 49.6, 53.4, 57.2)
+WELL_RIBS = (37.2, 40.6)                                                   # behind the lower hatch they run from the car deck to the boat deck in one piece
 CAR_PORTS = ((19.0, 24.9), (46.0, 54.4))
 EYES = (47.6, 51.5, 55.4)                                                  # the round windows of the lounge
 ROSE = (64.3, 10.9, 2.0)                                                   # the great one in the bow
@@ -404,10 +410,11 @@ def hush(p, here):
 
 def plate_deck(p, corners, z, top, deep=0.56):
     """A deck in one piece, however many corners it has. corners: (x, y, what the edge from here to the next corner is), seen from above against
-    the clock. lip: a pale rim, one sees it from the front. rim: a rim at the side. face: a sharp edge. "": the deck goes on there, or a wall hides it."""
+    the clock. lip: a pale rim, one sees it from the front. rim: a rim at the side. face: a sharp edge. "": the deck goes on there, or a wall hides it.
+    gap: the side of a hatch one jumps over: a broad pale rim. The upright part of it and its red bars are put on by side_bars()."""
     n, L = len(corners), [Vector(q[:2]) for q in corners]
     kind = [q[2] for q in corners]
-    wide = [RIM if k in ("lip", "rim") else 0.0 for k in kind]
+    wide = [{"lip": RIM, "rim": RIM, "gap": 0.36}.get(k, 0.0) for k in kind]
     into = lambda i: Vector((-(L[(i + 1) % n] - L[i]).y, (L[(i + 1) % n] - L[i]).x)).normalized()
     inner = []
     for i in range(n):                                                     # where the inner edges of both rims meet
@@ -419,11 +426,31 @@ def plate_deck(p, corners, z, top, deep=0.56):
     p.face(C, top)
     for i, k in enumerate(kind):
         j = (i + 1) % n
-        if k in ("lip", "rim"):
-            p.face((A[i], A[j], B[j], B[i]), "hall_cream"); p.face((B[i], B[j], C[j], C[i]), "deck_lip" if k == "lip" else "hall_cream")
+        if k in ("lip", "rim", "gap"):
+            if k != "gap":
+                p.face((A[i], A[j], B[j], B[i]), "hall_cream")
+            p.face((B[i], B[j], C[j], C[i]), "hall_cream" if k == "rim" else "deck_lip")
         elif k == "face":
             p.face((A[i], A[j], C[j], C[i]), "hall_cream")
     p.face(A[::-1], "hall_cream")
+
+
+def rim_bars(p, x0, x1, z):
+    """The end of a deck at a hatch, from the front: three red bars. The same on both sides and at the same height, so that one sees two rims and a gap."""
+    p.stripes(x0, x1, z - 0.50, z - 0.15, F, "hazard", 3, 0.5)
+
+
+def side_bars(p, x, y0, y1, z, way):
+    """The same bars along the side of the hatch. way: 1 its face looks to the right. They are paint on a whole face, for paint throws no shadow:
+    if the face itself were made of them, the sun would shine through the deck. The face belongs here and not to the floor: low upright sides of a
+    floor are pushed back a little before the hero, and then the dark ceiling below comes through at the front corner."""
+    q = [(x, y0, z - 0.56), (x, y1, z - 0.56), (x, y1, z - RIM), (x, y0, z - RIM)]
+    p.poly(q if way > 0 else q[::-1], "hall_cream")
+    n = round((y1 - y0) / 1.4)
+    for i in range(n):
+        a, w = y0 + (y1 - y0) * (i + 0.12) / n, (y1 - y0) / n / 2
+        q = [(x + way * 0.012, a, z - 0.53), (x + way * 0.012, a + w, z - 0.53), (x + way * 0.012, a + w + 0.28, z - 0.14), (x + way * 0.012, a + 0.28, z - 0.14)]
+        p.poly(q if way > 0 else q[::-1], "hazard")
 
 
 def decks():
@@ -431,35 +458,41 @@ def decks():
     with S.part("passenger deck, aft", floor=1) as p:
         plate_deck(p, [(14, F, "lip"), (door, F, ""), (door, BACK, ""), (14, BACK, "rim")], LOUNGE, "ferry_deck")
         hush(p, lambda x, y, z: abs(x - door) < 1e-3 and y < F + RIM + 0.01)
-        edge_line(p, [(14.05, LOUNGE), (36.96, LOUNGE)]); seams(p, 14, 37, 6.45, 6.86, F, 4.4)
+        edge_line(p, [(14.05, LOUNGE), (35.2, LOUNGE)]); seams(p, 14, 37, 6.45, 6.86, F, 4.4)
         rust(p, ((18.3, 6.86, 0.34), (28.6, 6.86, 0.26), (28.75, 6.86, 0.4)), F)
-    with S.part("passenger deck, lounge", floor=1) as p:                   # hall and lounge are one floor, with the hatch cut out of it
-        plate_deck(p, [(door, F, "lip"), (37, F, "rim"), (37, CUT, "face"), (43, CUT, "rim"), (43, F, "lip"), (61, F, "rim"), (61, BACK + 0.2, ""), (door, BACK + 0.2, "")], LOUNGE, "wood")
+    with S.part("passenger deck, lounge", floor=1) as p:                   # hall and lounge are one floor, with the hatch between them
+        plate_deck(p, [(door, F, "lip"), (LOW0, F, "gap"), (LOW0, BACK, ""), (door, BACK, "")], LOUNGE, "wood")
+        plate_deck(p, [(LOW1, F, "lip"), (61, F, "rim"), (61, BACK, ""), (LOW1, BACK, "gap")], LOUNGE, "wood")
         hush(p, lambda x, y, z: abs(x - door) < 1e-3 and y < F + RIM + 0.01)
-        edge_line(p, [(43.05, LOUNGE), (60.96, LOUNGE)]); seams(p, 43, 61, 6.45, 6.86, F, 4.4)
+        edge_line(p, [(LOW1 + 1.8, LOUNGE), (60.96, LOUNGE)]); rim_bars(p, LOW0 - 1.65, LOW0 - 0.15, LOUNGE); rim_bars(p, LOW1 + 0.06, LOW1 + 1.56, LOUNGE); seams(p, LOW1, 61, 6.45, 6.86, F, 4.4)
         for y in (0.2, 1.7, 3.2, 4.7, 6.2, 7.7):
-            for a, b in ((door + 0.1, 36.8), (43.2, 60.8)) if y < CUT else ((door + 0.1, 60.8),):
+            for a, b in ((door + 0.1, LOW0 - 0.4), (46.1 if y < 1.5 else LOW1 + 0.4, 60.8)):
                 p.wire([(a, y, LOUNGE + 0.004), (b, y, LOUNGE + 0.004)], 0.28)
-        p.stripes(37.0, 42.86, 6.56, 6.92, CUT, "hazard", 8, 0.5)
         rust(p, ((57.3, 6.86, 0.3), (47.2, 6.86, 0.24)), F)
     with S.part("boat deck, aft", floor=1) as p:
         p.ground(AFT[:-1] + [(37, BOAT)], F, BACK, deep=0.56, top="ferry_deck", ramp="ferry_deck", side="hall_cream", lip="deck_lip", smooth=True, ends="a", rim="hall_cream")
         hush(p, lambda x, y, z: abs(x - 37) < 1e-3)
-        edge_line(p, [(22.05, 14)] + AFT[1:-1] + [(40.96, 15)]); rust(p, ((23.4, 13.86, 0.4), (33.2, 14.86, 0.3), (38.4, 14.86, 0.36)), F)
+        edge_line(p, [(22.05, 14)] + AFT[1:-1] + [(39.2, 15)]); rust(p, ((23.4, 13.86, 0.4), (33.2, 14.86, 0.3), (38.4, 14.86, 0.36)), F)
         for x in (24.2, 29.0, 33.4):
             p.wire([(x, F + 0.12, at(AFT, x) + 0.005), (x, BACK, at(AFT, x) + 0.005)], 0.32)
     with S.part("boat deck, forward", floor=1) as p:                       # from the house of the crane to the bow, with the hatch cut out of it
-        plate_deck(p, [(37, F, "lip"), (41, F, "rim"), (41, CUT, "face"), (46, CUT, "rim"), (46, F, "lip"), (70, F, "rim"), (70, BACK, ""), (37, BACK, "")], BOAT, "ferry_deck")
+        plate_deck(p, [(37, F, "lip"), (GAP0, F, "gap"), (GAP0, WELL, "face"), (GAP1, WELL, "gap"), (GAP1, F, "lip"), (70, F, "rim"), (70, BACK, ""), (37, BACK, "")], BOAT, "ferry_deck")
         hush(p, lambda x, y, z: abs(x - 37) < 1e-3)
-        edge_line(p, [(46.05, BOAT), (69.96, BOAT)]); seams(p, 46, 70, 14.45, 14.86, F, 4.4); rust(p, ((49.0, 14.86, 0.36), (60.4, 14.86, 0.3), (66.6, 14.86, 0.42)), F)
+        edge_line(p, [(46.8, BOAT), (69.96, BOAT)]); rim_bars(p, 39.35, 40.85, BOAT); rim_bars(p, 45.06, 46.56, BOAT); seams(p, 46, 70, 14.45, 14.86, F, 4.4); rust(p, ((49.0, 14.86, 0.36), (60.4, 14.86, 0.3), (66.6, 14.86, 0.42)), F)
         for x in (37.0, 50.4, 60.2, 65.0):
             p.wire([(x + 0.01, F + 0.12, BOAT + 0.005), (x + 0.01, BACK, BOAT + 0.005)], 0.32)
-        p.stripes(41.0, 45.86, 14.56, 14.92, CUT, "hazard", 7, 0.5)
-    ceiling("under the passenger deck, aft", 16.0, 36.9, 6.0, [x for x in CAR_RIBS if x < 37]); ceiling("under the passenger deck, forward", 43.1, 60.9, 6.0, [x for x in CAR_RIBS if 43.2 < x < 61])
-    ceiling("under the passenger deck, middle", 36.9, 43.1, 6.0, (38.0, 41.4), CUT + 0.1)
+        p.stripes(GAP0, GAP1 - 0.14, 14.50, 14.90, WELL, "hazard", 5, 0.5)
+    with S.part("bars at the hatches") as p:
+        for x, y1, z, way in ((LOW0, BACK, LOUNGE, 1), (LOW1, BACK, LOUNGE, -1), (GAP0, WELL, BOAT, 1), (GAP1, WELL, BOAT, -1)):
+            side_bars(p, x, F, y1, z, way)
+    with S.part("shade below the open hatch", draw=0) as p:                # the sun falls in at the front only: further back the lifeboat would cut it to shreds on the wall
+        p.poly([(GAP0, CUT, 14.42), (GAP1, CUT, 14.42), (GAP1, WELL, 14.42), (GAP0, WELL, 14.42)], "hall_dark")
+        p.poly([(LOW0, CUT, 6.42), (LOW1, CUT, 6.42), (LOW1, BACK, 6.42), (LOW0, BACK, 6.42)], "hall_dark")
+    ceiling("under the passenger deck, aft", 16.0, LOW0 - 0.1, 6.0, [x for x in CAR_RIBS if x < LOW0]); ceiling("under the passenger deck, forward", LOW1 + 0.1, 60.9, 6.0, [x for x in CAR_RIBS if LOW1 < x < 61])
     ceiling("under the after deck roof", 22.2, 30.0, 13.05, (24.4, 27.0), low=0.3)
-    ceiling("under the boat deck, aft", 31.0, 40.9, 14.0, [x for x in TOP_RIBS if x < 41]); ceiling("under the boat deck, forward", 46.1, 67.9, 14.0, [x for x in TOP_RIBS if x > 46.2] + [61.2, 64.4])
-    ceiling("under the boat deck, middle", 40.9, 46.1, 14.0, (44.0,), CUT + 0.1)
+    ceiling("under the boat deck, aft", 31.0, 40.9, 14.0, [x for x in TOP_RIBS if x < 41]); ceiling("under the boat deck, forward", 45.1, 67.9, 14.0, [x for x in TOP_RIBS if x > 46.2] + [61.2, 64.4])
+    with S.part("under the boat deck, behind the hatch") as p:
+        p.box(40.9, 45.1, WELL + 0.1, BACK, 14.0, 14.46, "hall_dark", skip="t")
     with S.part("outer edge of the after deck, from below") as p:
         p.box(14.2, 16.0, F + 0.28, BACK, 6.0, 6.46, "hall_dark", skip="t")
         for y in (F + 0.5, 4.0, 8.4):
@@ -476,10 +509,11 @@ def red_way():
             p.mark(rect(a, b, low - w / 2, low + w / 2), y, "hall_red", 0.012)
         q = [(k[0], k[2]) for k in path if k[0] > 58.0] + [(58.0, high)]
         stroke(p, [(58.0, low)] + [k for k in q if k != (16.0, low)], w, y - 0.006, "hall_red")
-        p.mark(rect(36.0, 58.0, high - w / 2, high + w / 2), y, "hall_red", 0.012)
+        for a, b in ((36.0, LOW0 - 0.05), (LOW1 + 0.05, 58.0)):            # it stops at the hatch: whatever lies level behind the hole looks like something to walk on
+            p.mark(rect(a, b, high - w / 2, high + w / 2), y, "hall_red", 0.012)
     for when, s in ((1, 1), (2, -1)):
         with S.part(f"red line, heads {when}", when=when) as p:
-            up = ((67.2, 4.6, 90), (62.2, high, 180), (43.6, high, 180), (37.3, high, 180)) if s > 0 else ((62.2, high, 180), (43.6, high, 180), (37.3, high, 0))
+            up = ((67.2, 4.6, 90), (62.2, high, 180), (49.0, high, 180), (36.2, high, 180)) if s > 0 else ((62.2, high, 180), (49.0, high, 180), (36.2, high, 0))
             for x, z, a in tuple((x, low, 0 if s > 0 else 180) for x in (29.7, 44.2, 59.6)) + up:      # in the turned room all of them lead to the open hatch
                 a = math.radians(a)
                 c, d = math.cos(a), math.sin(a)
@@ -490,7 +524,8 @@ def far_side():
     """The far side of the hull: a pale wall with round-cornered ports on the car deck and round windows above."""
     y = BACK
     with S.part("wall of the car deck") as p:
-        p.extrude([rect(16, BOW, CAR, 6.0)] + [rounded(a, b, 1.75, 4.45, 0.75, 6) for a, b in CAR_PORTS], "xz", y, y + 0.25, "ferry_steel", side="ring_side")
+        for u, v in ((16, PAN0), (PAN1, BOW)):
+            p.extrude([rect(u, v, CAR, 6.0)] + [rounded(c, d, 1.75, 4.45, 0.75, 6) for c, d in CAR_PORTS if u < c < v], "xz", y, y + 0.25, "ferry_steel", side="ring_side")
         p.box(16, BOW, y - 0.03, y, CAR, 0.66, "ferry_dado", skip="kb")
         for x, h in ((26.6, 1.2), (26.75, 0.6), (39.6, 1.5), (57.0, 0.9), (29.8, 0.8)):
             p.drip(x, 5.95, y, h, "ferry_rust", 0.04)
@@ -501,13 +536,18 @@ def far_side():
             p.box(m - 0.07, m + 0.07, y + 0.05, y + 0.16, 1.75, 4.45, "ring_side")
     with S.part("wall of the lounge") as p:
         holes = [circle(x, 10.3, 1.12, 32) for x in EYES] + [circle(ROSE[0], ROSE[1], ROSE[2], 44)]
-        p.extrude([[(30.5, LOUNGE), (61, LOUNGE), (61, 6.0), (BOW, 6.0), (BOW, 14.0), (30.5, 14.0)]] + holes, "xz", y, y + 0.25, "ferry_cream", side="ring_side")
-        p.box(30.5, 61.0, y - 0.05, y, LOUNGE, 7.72, "wood_dark", skip="kb"); p.box(30.5, 61.0, y - 0.09, y, 7.72, 7.80, "wood_lip", skip="k")
+        a, b = PAN0, PAN1
+        p.extrude([rect(30.5, a, 6.0, 14.0)], "xz", y, y + 0.25, "ferry_cream", side="ring_side"); p.extrude([rect(b, BOW, 6.0, 14.0)] + holes, "xz", y, y + 0.25, "ferry_cream", side="ring_side")
+        for u, v in ((30.5, a), (b, 61.0)):
+            p.box(u, v, y - 0.05, y, LOUNGE, 7.72, "wood_dark", skip="kb"); p.box(u, v, y - 0.09, y, 7.72, 7.80, "wood_lip", skip="k")
         for i in range(27):
             x = 31.2 + 1.12 * i
-            p.wire([(x, y - 0.055, LOUNGE), (x, y - 0.055, 7.72)], 0.35)
-        for x, h in ((39.4, 1.4), (45.2, 0.7), (45.35, 1.5), (62.2, 1.1), (66.8, 2.0), (66.95, 1.0)):
+            if not a - 0.05 < x < b + 0.05:
+                p.wire([(x, y - 0.055, LOUNGE), (x, y - 0.055, 7.72)], 0.35)
+        for x, h in ((45.2, 0.7), (45.35, 1.5), (62.2, 1.1), (66.8, 2.0), (66.95, 1.0)):
             p.drip(x, 13.6, y, h, "wall_drip", 0.04)
+    with S.part("lining of the lower hatch", sun=0) as p:                  # darker than the walls beside it, and in one piece: a joint at the height of the deck would look like something to walk on
+        p.mark(rect(PAN0, PAN1, CAR, 14.0), y, "hall_teal", 0.005)
     with S.part("round windows") as p:
         for x in EYES:
             eye(p, x, 10.3, 1.12)
@@ -518,7 +558,8 @@ def far_side():
         glint(p, *ROSE)
     ribs("ribs of the car deck", [x for x in CAR_RIBS if not any(a - 0.4 < x < b + 0.4 for a, b in CAR_PORTS)], CAR, 6.0)
     ribs("ribs above the ports", (22.0, 48.2, 51.6), 4.72, 6.0, knee=0.9)
-    ribs("ribs of the lounge", TOP_RIBS, 7.8, 14.0, mat="hall_post")
+    ribs("ribs behind the lower hatch", WELL_RIBS, CAR, 14.0)
+    ribs("ribs of the lounge", [x for x in TOP_RIBS if x != 44.0 and x not in WELL_RIBS], 7.8, 14.0, mat="hall_post"); ribs("rib below the open hatch", (44.0,), 7.8, 14.0, mat="hall_post", knee=0.4)
     with S.part("ribs of the bow") as p:                                   # they lean together towards the bow
         for x0, x1, k in ((61.4, 61.7, 2.6), (67.5, 67.9, 4.6)):
             z0 = CAR
@@ -530,9 +571,9 @@ def far_side():
             p.box(BOW - 0.22, BOW, F + 0.1, BACK, z, z + 0.14, "hall_post", skip="r")
     with S.part("light on the walls", sun=0) as p:
         slanted(p, 24.6, 3.4, y, 25.2, 31.0, 0.66, 5.9); slanted(p, 28.9, 0.7, y, 25.2, 31.0, 0.66, 5.9)
-        slanted(p, 36.0, 1.6, y, 36.2, 45.7, 0.66, 5.9)
         slanted(p, 54.8, 2.8, y, 54.8, 61.3, 0.66, 5.9); slanted(p, 58.6, 0.6, y, 54.8, 61.3, 0.66, 5.9)
-        slanted(p, 38.0, 2.6, y, 36.2, 45.9, 7.8, 13.6); slanted(p, 41.6, 0.6, y, 36.2, 45.9, 7.8, 13.6)
+        for x, w in ((38.0, 2.6), (41.6, 0.6)):                            # they run down the tall panel without a break
+            slanted(p, x - SUN * (7.8 - 0.66), w, y, 36.2, 45.9, 0.66, 13.6)
         slanted(p, 52.6, 1.3, y, 45.0, 61.0, 7.8, 13.6)
         slanted(p, 58.9, 3.6, y, 58.4, 67.5, CAR, 13.9, lift=0.03); slanted(p, 63.6, 0.8, y, 61.8, 67.5, CAR, 13.9, lift=0.03)
 
@@ -724,7 +765,9 @@ def hold():
 
 
 def sacks():
-    """Mail, right under the hatches: a low crate in the lane, a heap behind it, and a full net on the hook of the crane."""
+    """Mail, right under the hatches: a low crate in the lane and a heap behind it. In the turned room, where the way goes down here, a full net hangs
+    on the hook of the crane. In the normal room there is no net: whoever had fallen took it for the way back up, and nothing holds her there. The hook
+    is drawn up under the tip of the crane."""
     z = CAR
     with S.part("crate under the hatch", floor=1) as p:
         p.slab([(40, F), (43, F), (43, 1.3), (40, 1.3)], 0.0, 0.16, top="wood", side="wood_lip", lip="wood_lip", rim="wood_dark")
@@ -738,31 +781,37 @@ def sacks():
         shadow(p, 39.2, 45.4, 1.9, 4.4, z)
         for x, y, h, k in ((39.9, 3.3, 0, 1.0), (41.0, 3.5, 0, 1.1), (42.2, 3.3, 0, 1.0), (43.4, 3.5, 0, 1.1), (44.5, 3.2, 0, 0.95), (40.5, 3.6, 0.72, 0.95), (41.7, 3.7, 0.75, 1.0), (42.9, 3.6, 0.74, 0.95)):
             sack(p, x, y, z + h, k, r)
-    with S.part("net on the hook") as p:
+    x, y, h = 41.6, 2.2, 1.60                                              # the net: its middle, and its lowest point
+    top = h + 3.95                                                         # the wheel of the block
+    with S.part("net on the hook", when=2, cast=0) as p:
         r = random.Random(3)
-        x, y, h = 42.0, 2.2, 2.30
         for u, v, d, k in ((-0.05, 0.95, 0.30, 1.35), (-0.62, 0.45, 0.14, 1.30), (0.66, 0.50, 0.14, 1.30), (0.02, 0.0, 0.0, 1.45)):
             sack(p, x + u, y + d, h + v, k, r)
-        out = [(1.0 * math.cos(a), 0.92 + 1.0 * math.sin(a)) for a in (math.radians(200 + 14 * i) for i in range(11))]      # the net itself: thin ropes that meet at the hook
-        for i, u in enumerate((-1.36, -0.98, -0.52, 0.0, 0.52, 0.98, 1.36)):
+        for i, u in enumerate((-1.36, -0.98, -0.52, 0.0, 0.52, 0.98, 1.36)):                                                 # thin ropes that meet at the hook
             foot = -0.02 + 0.30 * (abs(u) / 1.36) ** 2
-            p.wire([(x + u * 0.72, y - 0.62, h + foot), (x + u * 0.96, y - 0.64, h + 0.45), (x + u, y - 0.62, h + 0.95), (x + u * 0.78, y - 0.55, h + 1.65), (x + u * 0.36, y - 0.40, h + 2.35), (x, y - 0.1, 5.25)], 1.0)
+            p.wire([(x + u * 0.72, y - 0.62, h + foot), (x + u * 0.96, y - 0.64, h + 0.45), (x + u, y - 0.62, h + 0.95), (x + u * 0.78, y - 0.55, h + 1.65), (x + u * 0.36, y - 0.40, h + 2.35), (x, y - 0.1, top - 1.0)], 1.0)
         for v, w in ((0.32, 1.24), (0.78, 1.36), (1.24, 1.24), (1.70, 1.0)):
             p.wire([(x + w * (i / 6 - 1), y - 0.63, h + v - 0.10 * (1 - (i / 6 - 1) ** 2)) for i in range(13)], 0.8)
-        p.tube([(x, y, 5.95), (x + 0.02, y, 5.62), (x + 0.2, y, 5.42), (x, y, 5.22), (x - 0.18, y, 5.36)], 0.07, "frame", 6)
-        p.extrude(circle(x, 6.25, 0.34, 18), "xz", y - 0.16, y + 0.16, "hall_cab"); p.mark(circle(x, 6.25, 0.12, 12), y - 0.16, "frame")
-    with S.part("lamp on the hook") as p:                                  # two spots on a bar across the block: the net hangs in their light
-        x, y = 42.0, 2.2
-        p.box(x - 0.86, x + 0.86, y - 0.06, y + 0.06, 6.21, 6.31, "frame")
+        hook(p, x, y, top)
+    with S.part("lamp on the hook", when=2, cast=0) as p:                  # two spots on a bar across the block: the net hangs in their light
+        p.box(x - 0.86, x + 0.86, y - 0.06, y + 0.06, top - 0.04, top + 0.06, "frame")
         for u in (-0.78, 0.78):
-            p.extrude([(x + u - 0.25, 5.84), (x + u + 0.25, 5.84), (x + u + 0.13, 6.21), (x + u - 0.13, 6.21)], "xz", y - 0.22, y + 0.22, "hall_cab"); p.box(x + u - 0.20, x + u + 0.20, y - 0.18, y + 0.18, 5.77, 5.84, "lamp")
-    with S.part("lamp on the hook, light in the air", sun=0) as p:
-        shine(p, 42.0, 3.02, 5.8, CAR, 1.9, 5.0)
-    with S.part("lamp on the hook, on the crate", sun=0, floor=1) as p:
+            p.extrude([(x + u - 0.25, top - 0.41), (x + u + 0.25, top - 0.41), (x + u + 0.13, top - 0.04), (x + u - 0.13, top - 0.04)], "xz", y - 0.22, y + 0.22, "hall_cab"); p.box(x + u - 0.20, x + u + 0.20, y - 0.18, y + 0.18, top - 0.48, top - 0.41, "lamp")
+    with S.part("lamp on the hook, light in the air", when=2, sun=0) as p:
+        shine(p, x, 3.02, top - 0.45, CAR, 1.9, 5.0)
+    with S.part("light on the crate", sun=0, floor=1) as p:                # from the spots on the hook, in the normal room from the lamp at the rim of the hatch
         lit_floor(p, 41.5, -0.05, 0.0, 1.42, 1.22)
-    with S.part("cable through the hatches") as p:
-        for s in (-0.13, 0.13):
-            p.cyl((42.0 + s, 2.2, 6.4), (42.0 + s, 2.2, 24.35), 0.035, "frame", 6)
+    with S.part("ropes through the hatches", when=2) as p:                 # both hatches lie over each other only between x 41 and 42
+        for s in (-0.12, 0.12):
+            p.cyl((x + s, y, top + 0.15), (41.9 + s, y, 24.35), 0.035, "frame", 6)
+    with S.part("hook of the crane, drawn up", when=1, cast=0) as p:
+        hook(p, 42.13, y, 23.25); p.wire([(42.13, y, 23.55), (42.13, y, 24.3)], 0.9)
+
+
+def hook(p, x, y, z):
+    """The block of the crane and its hook. z: the middle of the wheel."""
+    p.tube([(x, y, z - 0.30), (x + 0.02, y, z - 0.63), (x + 0.2, y, z - 0.83), (x, y, z - 1.03), (x - 0.18, y, z - 0.89)], 0.07, "frame", 6)
+    p.extrude(circle(x, z, 0.34, 18), "xz", y - 0.16, y + 0.16, "hall_cab"); p.mark(circle(x, z, 0.12, 12), y - 0.16, "frame")
 
 
 def sack(p, x, y, z, k, r):
@@ -820,25 +869,28 @@ def transporter():
 
 def hold_light():
     """The lamps of the car deck, and the light that falls through both hatches."""
-    with S.part("lamps of the car deck", sun=0) as p:
+    with S.part("lamps of the car deck", sun=0, cast=0) as p:              # no shadow: the sun that falls in through the hatch would throw a dish on the red trunk
         for x in (39.7, ):
             cage_lamp(p, x, BACK, 5.0)
-        for x in (18.2, 25.4, 37.2, 49.8, 57.6):
+        for x in (18.2, 25.4, 36.2, 49.8, 57.6):
             dish(p, x, 1.9, 4.75, 6.0)
     with S.part("lamps of the car deck, light", sun=0) as p:
         for x, a, b in ((39.7, 36.2, 45.7), ):
             lit_wall(p, x, BACK, CAR, 4.8, 2.2, a, b)
-        for x, f in ((18.2, CAR), (25.4, CAR), (37.2, CAR), (49.8, 0.27), (57.6, 2.0)):
+        for x, f in ((18.2, CAR), (25.4, CAR), (36.2, CAR), (49.8, 0.27), (57.6, 2.0)):
             shine(p, x, 1.9, 4.68, f)
     with S.part("lamps of the car deck, on the floor", sun=0, floor=1) as p:
-        for x in (18.2, 37.2):
+        for x in (18.2, 36.2):
             lit_floor(p, x, 1.4, CAR)
         lit_floor(p, 25.4, 0.0, 0.0, 2.5, 1.3)
-        p.poly([(37.9, F + 0.2, CAR + 0.014), (41.0, F + 0.2, CAR + 0.014), (42.2, 3.0, CAR + 0.014), (39.1, 3.0, CAR + 0.014)], "ferry_shaft")
-    with S.part("light through the hatches", sun=0) as p:
-        for (a, b), y in (((40.1, 43.2), 2.7), ((40.5, 41.4), 0.4)):
-            q = cut([(a - 2.4, CAR), (b - 2.4, CAR), (b + SUN * 4.0, 7.0), (a + SUN * 4.0, 7.0)], 37.0, 43.0, CAR, 6.98)
-            p.mark(q, y, "ferry_shaft")
+        p.poly([(30.3, 1.0, CAR + 0.014), (31.55, 1.0, CAR + 0.014), (32.55, 4.2, CAR + 0.014), (31.3, 4.2, CAR + 0.014)], "ferry_shaft")
+    with S.part("lamp at the rim of the hatch", when=1, sun=0, cast=0) as p:                                                  # in the turned room the lamps on the hook do its work
+        dish(p, 42.9, 1.9, 4.75, 6.0)
+    with S.part("lamp at the rim of the hatch, light", when=1, sun=0) as p:
+        shine(p, 42.9, 1.9, 4.68, CAR)
+    with S.part("light through the hatches", sun=0) as p:                  # what passes between the lower corners of both rims, in one piece from the roof to the car deck
+        a, b = lambda h: LOW0 - 0.1 + SUN * (h - 6.0), lambda h: GAP1 + 0.1 + SUN * (h - 14.0)
+        p.mark([(a(CAR), CAR), (b(CAR), CAR), (b(14.9), 14.9), (a(14.9), 14.9)], 2.7, "ferry_shaft")
 
 
 # ================================================================== the bow hall
@@ -887,13 +939,6 @@ def bow_hall():
 # ================================================================== the lounge
 def lounge():
     z = LOUNGE
-    with S.part("folded cover of the hatch", floor=1) as p:
-        p.slab([(43, F), (45, F), (45, 2.8), (43, 2.8)], z + 1, 0.30, top="deck", side="hall_teal", rim="hall_teal")
-    with S.part("folded cover of the hatch, its lower panels") as p:       # not a part one walks on: there the lines right below the edge shine through
-        p.box(43.06, 44.94, F + 0.05, 2.75, z + 0.40, z + 0.62, "hall_teal"); p.box(43.0, 45.0, F + 0.02, 2.78, z + 0.08, z + 0.38, "hall_teal"); p.box(43.2, 44.8, F + 0.2, F + 0.7, z, z + 0.7, "under", skip="tb")
-        p.stripes(43.05, 44.75, z + 0.11, z + 0.36, F + 0.02, "vend_a", 4, 0.6)
-        for x in (43.25, 44.75):
-            p.cyl((x, F - 0.02, z + 0.55), (x, F + 0.1, z + 0.55), 0.13, "frame", 12)
     with S.part("tatami", floor=1) as p:                                   # a low stage behind the lane: here one takes off one's shoes and sleeps
         x0, x1, y0, y1 = 48.0, 57.6, 3.6, 8.5
         p.box(x0, x1, y0, y1, z, z + 0.42, "wood_dark", top="ferry_tatami", front="wood"); shadow(p, x0 - 0.1, x1 + 0.1, y0 - 0.35, y0, z)
@@ -931,15 +976,52 @@ def lounge():
         for x in (48.4, 54.6):
             lit_floor(p, x, 1.2, z, 2.6, 1.9)
     with S.part("seats by the window") as p:                               # a bench along the wall, and a clock over it
-        for a, b in ((58.2, 60.6), (45.0, 47.6)):
+        for a, b in ((58.2, 60.6), (45.4, 47.9)):
             p.box(a, b, 7.6, 8.4, z + 0.42, z + 0.60, "banner"); p.box(a, b, 8.4, 8.7, z + 0.42, z + 1.30, "banner"); p.box(a + 0.1, b - 0.1, 7.75, 8.6, z, z + 0.42, "wood_dark")
-    with S.part("rails of the hatch below") as p:
-        ship_rail(p, 37.0, 43.0, CUT + 0.12, z)
     with S.part("rain through the hatch", sun=0) as p:
-        for (a, b), y in (((41.5, 45.2), 2.7), ((43.2, 43.9), 0.5)):
-            q = cut([(a - 3.2, z), (b - 3.2, z), (b + SUN * 5.0 - 0.6, 14.9), (a + SUN * 5.0 - 0.6, 14.9)], 41.02, 45.98, z, 14.98)
-            p.mark(q, y, "ferry_shaft")
-    vending(); deckhouse()
+        for a, b in ((41.05, 41.35), (41.7, 43.85)):                       # it comes in between the two rims and goes on to the floor beyond the lower hatch
+            d = SUN * (14.98 - z)
+            p.mark([(a - d, z), (b - d, z), (b, 14.98), (a, 14.98)], 2.7, "ferry_shaft")
+    ramp(); vending(); boards_below(); deckhouse()
+
+
+def ramp():
+    """The cover of the lower hatch lies at its rim as a ramp, h 7 to 8: one runs up it and jumps from its upper end. Yellow chevrons and an arrow point to
+    the hatch: across it in the normal room, into it in the turned one."""
+    z, y0, ya, yb, foot = LOUNGE, F + 0.2, F + 0.2 + RIM, 1.5, 45.64       # the grid's ramp ends at 46; the last bit of it would lie in the deck
+    ym, up = (ya + yb) / 2, lambda x: min(z + 1.0, z + (46.0 - x) / 3)
+    low = lambda x: z - 0.12 * max(0.0, 1 - (x - LOW1) / 0.36)             # the rim of the deck below it is bevelled
+    with S.part("ramp at the hatch", floor=1) as p:
+        pool = {}
+
+        def at_(*q):
+            k = tuple(round(u, 4) for u in q)
+            if k not in pool:
+                pool[k] = p.pts([q])[0]
+            return pool[k]
+
+        def quad(mat, *q):
+            i = [at_(*k) for k in q]
+            i = [k for n, k in enumerate(i) if k != i[n - 1]]
+            if len(i) > 2:
+                p.face(i, mat)
+        lines, mats = [(43.0, 43.0)], ["deck"]                             # chevrons: at the sides, in the middle. They are pieces of the plate, not paint on it
+        for c in (43.30, 44.02, 44.74):
+            lines += [(c + 0.42, c), (c + 0.70, c + 0.28)]; mats += ["hall_cab", "deck"]
+        lines.append((foot, foot))
+        quad("deck", (LOW1 + RIM, ya, z + 1), (LOW1 + 0.36, ya, z + 1), (43.0, ya, z + 1), (43.0, ym, z + 1), (43.0, yb, z + 1), (LOW1 + RIM, yb, z + 1))
+        for (a, am), (b, bm), m in zip(lines, lines[1:], mats):
+            quad(m, (a, ya, up(a)), (b, ya, up(b)), (bm, ym, up(bm)), (am, ym, up(am))); quad(m, (am, ym, up(am)), (bm, ym, up(bm)), (b, yb, up(b)), (a, yb, up(a)))
+        side = [LOW1, LOW1 + 0.36] + [a for a, _ in lines]
+        for a, b in zip(side, side[1:]):                                   # the pale lip along the front, and the front below it
+            c = max(a, LOW1 + RIM)
+            quad("deck_lip", (a, y0, up(a) - RIM), (b, y0, up(b) - RIM), (b, ya, up(b)), (c, ya, up(c)))
+            quad("hall_teal", (a, y0, low(a)), (b, y0, low(b)), (b, y0, up(b) - RIM), (a, y0, up(a) - RIM))
+        quad("deck_lip", (LOW1, yb, z + 1 - RIM), (LOW1, y0, z + 1 - RIM), (LOW1 + RIM, ya, z + 1), (LOW1 + RIM, yb, z + 1))
+        quad("hall_teal", (LOW1, yb, low(LOW1)), (LOW1, y0, low(LOW1)), (LOW1, y0, z + 1 - RIM), (LOW1, yb, z + 1 - RIM))
+        quad("deck_lip", (foot, y0, z), (foot, yb, z), (foot, yb, up(foot)), (foot, ya, up(foot)))
+    with S.part("ramp at the hatch, its arrow") as p:                      # not in the part one walks on: there thin things shine through each other
+        arrow_on(p, 43.04, z + 0.43, 0.60, y0, 180)
 
 
 def globe(p, x, y, z, hang, r=0.36):
@@ -948,20 +1030,21 @@ def globe(p, x, y, z, hang, r=0.36):
 
 
 def vending():
-    """Between the lounge and the door: two machines, a bin, and the trunk of the funnel."""
+    """Two machines and a bin on the near side of the lower hatch, never behind it. The lamp beyond it lights the place where she lands; in the turned room it
+    is not there, for then one is meant to go down, and the light is over the hole (boards_below)."""
     z = LOUNGE
     with S.part("machines") as p:
-        shadow(p, 37.9, 40.9, 4.9, 6.4, z)
-        drinks(p, 38.1, 5.4, 6.3, z, "stripe", "vend_a"); drinks(p, 39.5, 5.4, 6.3, z)
-        p.cyl((41.2, 5.9, z), (41.2, 5.9, z + 0.8), 0.25, "unit", 16); p.cyl((41.2, 5.9, z + 0.8), (41.2, 5.9, z + 0.87), 0.27, "frame", 16)
+        shadow(p, 42.95, 45.95, 4.9, 6.4, z)
+        drinks(p, 43.15, 5.4, 6.3, z, "stripe", "vend_a"); drinks(p, 44.55, 5.4, 6.3, z)
+        p.cyl((46.25, 5.9, z), (46.25, 5.9, z + 0.8), 0.25, "unit", 16); p.cyl((46.25, 5.9, z + 0.8), (46.25, 5.9, z + 0.87), 0.27, "frame", 16)
     with S.part("machines, light", sun=0, floor=1) as p:
-        lit_floor(p, 39.5, 4.4, z, 2.0, 0.9)
-    with S.part("lamp over the machines", sun=0) as p:
-        cage_lamp(p, 42.4, BACK, 12.8); dish(p, 34.6, 1.9, 12.5, 14.0)
-    with S.part("lamp over the machines, light", sun=0) as p:
-        lit_wall(p, 42.4, BACK, 7.8, 12.6, 2.0, 37.3, 45.9); shine(p, 34.6, 1.9, 12.42, z)
-    with S.part("lamp over the machines, on the floor", sun=0, floor=1) as p:
-        lit_floor(p, 34.2, 1.2, z, 2.6, 1.9)
+        lit_floor(p, 44.45, 4.4, z, 2.0, 0.9)
+    with S.part("lamp beyond the lower hatch", when=1, sun=0, cast=0) as p:
+        dish(p, 35.2, 1.9, 12.5, 14.0)
+    with S.part("lamp beyond the lower hatch, light", when=1, sun=0) as p:
+        p.mark([(32.7, z), (LOW0 - 0.05, z), (35.55, 12.42), (34.85, 12.42)], 1.9, "hall_cone")
+    with S.part("lamp beyond the lower hatch, on the floor", when=1, sun=0, floor=1) as p:
+        p.poly([(min(LOW0 - 0.02, 34.7 + 2.6 * math.cos(math.tau * i / 28)), 1.2 + 1.9 * math.sin(math.tau * i / 28), z + 0.014) for i in range(28)], "hall_pool")
     plate("sign over the hatch", 46.9, 2.6, 11.5, 180, 225, 0.72, hang=14.0)
 
 
@@ -1068,7 +1151,7 @@ def boat_deck():
     z = BOAT
     with S.part("rail of the boat deck") as p:
         ship_rail(p, 22.1, 25.0, 8.8, 14); ship_rail(p, 25.0, 29.0, 8.8, 14, line=AFT); ship_rail(p, 36.9, 60.4, 8.8, z); ship_rail(p, 29.0, 30.0, 8.8, z)
-        side_rail(p, 22.14, 4.4, 8.8, 14); ship_rail(p, 41.0, 46.0, CUT + 0.12, z)
+        side_rail(p, 22.14, 4.4, 8.8, 14)
         S.spout(p, 22, 1.2, 13.62, -1, "ferry_steel")
     crane(); lifeboat(); skylight(); wheelhouse()
     with S.part("ventilators on the boat deck") as p:
@@ -1086,7 +1169,7 @@ def deck_chair(p, x, y, z, mat):
 
 
 def crane():
-    """The deck crane stands on the house of its machine. Its cable hangs down through both hatches."""
+    """The deck crane stands on the house of its machine. In the turned room its ropes hang down through both hatches."""
     x0, x1, z, top = 37.0, 41.0, BOAT, 18.0
     with S.part("house of the crane", floor=1) as p:
         p.slab([(x0, F), (x1, F), (x1, 2.8), (x0, 2.8)], top, 0.34, top="deck", side="hall_cream", lip="deck_lip", rim="hall_cream")
@@ -1121,28 +1204,89 @@ def crane():
         p.tube([(x - 0.4, y, z + 5.7), (x - 0.4, y, z + 7.2)], 0.09, "hall_cab", 8); p.tube([(x - 0.4, y, z + 7.2), tuple(b + up * 0.4)], 0.03, "frame", 5)
     with S.part("lamps of the crane", sun=0) as p:
         p.box(41.2, 41.75, 2.5, 2.8, 22.35, 22.52, "frame", bottom="lamp", front="lamp")
-    with S.part("lamps of the crane, light in the air", sun=0) as p:
-        shine(p, 42.6, 2.6, 22.3, z, 0.6, 5.6)
-    board("board at the hatch")
+    with S.part("lamps of the crane, on the far rim", when=1, sun=0) as p:       # for those who come up it lights the other side of the gap
+        p.mark([(45.05, z), (48.6, z), (41.78, 22.33), (41.18, 22.33)], 2.6, "hall_cone")
+    with S.part("lamps of the crane, on the far rim, the floor", when=1, sun=0, floor=1) as p:
+        p.poly([(max(GAP1 + 0.02, 46.5 + 1.95 * math.cos(math.tau * i / 28)), 0.15 + 1.5 * math.sin(math.tau * i / 28), z + 0.014) for i in range(28)], "hall_pool")
+    with S.part("lamps of the crane, down the hatch", when=2, sun=0) as p:       # and for those who go down the way down
+        q = cut([(40.4, LOUNGE), (45.4, LOUNGE), (41.78, 22.33), (41.18, 22.33)], GAP0 + 0.02, GAP1 - 0.02, LOUNGE, 22.33)
+        i = min(range(len(q)), key=lambda k: q[k][0] + q[k][1])            # its lower left corner hangs over the lower hatch: there the light goes on down to the car deck
+        p.mark(q[:i] + [(GAP0 + 0.02, CAR), (LOW1 - 0.02, CAR), (LOW1 - 0.02, LOUNGE)] + q[i + 1:], 2.6, "hall_cone")
+    boards()
 
 
-def board(name):
-    """The sign at the open hatch: onwards for those who come up. For the others a great arrow straight down."""
-    x, y, z = 44.4, 3.6, BOAT
-    with S.part(name, sun=0) as p:                                         # no shadow of a lamp on the writing
-        for u in (x - 1.0, x + 1.0):
-            p.box(u - 0.07, u + 0.07, y + 0.19, y + 0.32, z, z + 4.6, "frame")
-        p.box(x - 1.35, x + 1.35, y, y + 0.16, z + 1.55, z + 4.7, "hall_cream", left="ferry_red", right="ferry_red"); p.box(x - 1.42, x + 1.42, y - 0.03, y + 0.19, z + 4.7, z + 4.82, "frame")
-        for a, b in ((z + 1.55, z + 1.85), (z + 4.4, z + 4.7)):
-            p.mark(rect(x - 1.35, x + 1.35, a, b), y, "ferry_red")
-    with S.part(name + ", onwards", when=1, sun=0) as p:
-        arrow_on(p, x, z + 2.45, 0.72, y, 0, "ferry_name")
-    with S.part(name + ", onwards, what", when=1, reads=1, sun=0) as p:
-        letters(p, "OUT", [x], z + 3.25, 0.82, y, "ferry_name", 0.18)
-    with S.part(name + ", down", when=2, sun=0) as p:
-        arrow_on(p, x - 0.45, z + 3.12, 1.08, y, 270, "ferry_name")
-    with S.part(name + ", down, what", when=2, reads=1, sun=0) as p:
-        letters(p, "C", [x + 0.62], z + 2.75, 0.85, y, "ferry_name", 0.18)
+def panel(p, x, y, low, high, w=1.25):
+    """The frame of the signs at the hatches, w is half its width: pale, red at the top and at the bottom, with its own lamp on two arms."""
+    k = w / 1.25
+    p.box(x - w, x + w, y, y + 0.16, low, high, "hall_cream", left="ferry_red", right="ferry_red"); p.box(x - w - 0.07, x + w + 0.07, y - 0.03, y + 0.19, high, high + 0.12, "frame")
+    for a, b in ((low, low + 0.28 * k), (high - 0.28 * k, high)):
+        p.mark(rect(x - w, x + w, a, b), y, "ferry_red")
+    for u in (-0.75 * k, 0.75 * k):
+        p.box(x + u - 0.03, x + u + 0.03, y - 0.5, y, high + 0.06, high + 0.12, "frame")
+    p.box(x - 0.95 * k, x + 0.95 * k, y - 0.60, y - 0.44, high + 0.04, high + 0.16, "frame", bottom="lamp", front="lamp")
+
+
+def panel_lit(name, when, x, y, low, high, w=1.25):
+    k = w / 1.25
+    with S.part(f"{name}, lit", when=when, sun=0, cast=0) as p:
+        p.mark(rect(x - w, x + w, low + 0.28 * k, high - 0.28 * k), y, "hall_pool", 0.010)
+
+
+def panel_down(name, x, y, low):
+    """What stands on the signs of the turned room: C, and straight down."""
+    with S.part(f"{name}, down", when=2, sun=0, cast=0) as p:
+        arrow_on(p, x - 0.45, low + 1.57, 1.08, y - 0.012, 270, "ferry_name")
+    with S.part(f"{name}, what", when=2, reads=1, sun=0, cast=0) as p:
+        letters(p, "C", [x + 0.68], low + 1.08, 1.0, y - 0.012, "ferry_name", 0.18)
+
+
+def boards():
+    """The sign at the open hatch, one frame and two places. For those who come up it stands beyond the gap, at the height of their eyes: a running
+    figure and an arrow onwards. In the turned room, where one is meant to leap, it hangs in a yellow frame right over the gap: C, and straight down."""
+    z = BOAT
+    x, y, low, high = 46.4, 3.6, z + 0.70, z + 3.85
+    with S.part("sign beyond the gap", when=1, sun=0, cast=0) as p:        # it throws no shadow: that would fall on the wall of the lounge, through the hatch
+        for u in (x - 0.9, x + 0.9):
+            p.box(u - 0.07, u + 0.07, y + 0.19, y + 0.32, z, high, "frame")
+        panel(p, x, y, low, high)
+    panel_lit("sign beyond the gap", 1, x, y, low, high)
+    with S.part("sign beyond the gap, onwards", when=1, sun=0, cast=0) as p:
+        arrow_on(p, x, low + 0.80, 0.86, y - 0.012, 0, "ferry_name"); runner(p, x - 0.62, low + 1.40, 1.36, y - 0.012, "ferry_name")
+
+    x, y, low, high = 43.0, 1.88, z + 1.55, z + 4.70
+    with S.part("sign over the gap", when=2, sun=0, cast=0) as p:
+        for u, foot in ((GAP0 - 0.34, z + 3.0), (GAP1 + 0.10, z)):         # one post stands on the house of the crane, one on the deck
+            p.box(u, u + 0.24, y, y + 0.22, foot, z + 5.0, "hall_cab"); p.box(u - 0.10, u + 0.34, y - 0.08, y + 0.30, foot, foot + 0.12, "ferry_steel")
+        p.box(GAP0 - 0.46, GAP1 + 0.46, y, y + 0.22, z + 5.0, z + 5.28, "hall_cab")
+        for u in (x - 0.8, x + 0.8):
+            p.box(u - 0.04, u + 0.04, y + 0.06, y + 0.14, high, z + 5.0, "frame")
+        panel(p, x, y, low, high)
+    panel_lit("sign over the gap", 2, x, y, low, high); panel_down("sign over the gap", x, y, low)
+
+
+def boards_below():
+    """The same two signs at the lower hatch: for those who come from the bow the running figure beyond the hole, somewhat smaller, and in the turned room
+    C and straight down over the hole itself, with a lamp that shines through it."""
+    z = LOUNGE
+    x, y, low, high, w = 35.75, 3.6, z + 0.85, z + 3.45, 1.0
+    with S.part("sign beyond the lower hatch", when=1, sun=0, cast=0) as p:
+        for u in (x - 0.72, x + 0.72):
+            p.box(u - 0.06, u + 0.06, y + 0.19, y + 0.30, z, high, "frame")
+        panel(p, x, y, low, high, w)
+    panel_lit("sign beyond the lower hatch", 1, x, y, low, high, w)
+    with S.part("sign beyond the lower hatch, onwards", when=1, sun=0, cast=0) as p:
+        arrow_on(p, x, low + 0.70, 0.69, y - 0.012, 180, "ferry_name"); runner(p, x + 0.50, low + 1.17, 1.10, y - 0.012, "ferry_name", -1)
+
+    x, y, low, high = 39.5, 1.88, z + 1.75, z + 4.90
+    with S.part("sign over the lower hatch", when=2, sun=0, cast=0) as p:
+        for u in (x - 0.8, x + 0.8):
+            p.box(u - 0.04, u + 0.04, y + 0.06, y + 0.14, high, 14.0, "frame")
+        panel(p, x, y, low, high)
+    panel_lit("sign over the lower hatch", 2, x, y, low, high); panel_down("sign over the lower hatch", x, y, low)
+    with S.part("lamp over the lower hatch", when=2, sun=0, cast=0) as p:
+        dish(p, x, 2.75, 12.75, 14.0)
+    with S.part("lamp over the lower hatch, light", when=2, sun=0) as p:
+        shine(p, x, 2.75, 12.67, CAR, 0.8, 6.0)
 
 
 def boat(p, x0, x1, yc, half, keel, top, n=14, m=8):

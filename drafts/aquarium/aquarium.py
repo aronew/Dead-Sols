@@ -3,7 +3,8 @@ REBUILD=1 art/place.sh aquarium
 
 Its grid is game/rooms/aquarium_01.json (plan.py draws it). x and height are the cells of the room, height 0 is the plaza on the left.
 The way: along the foot of the tank, up two rocks in the penguin cove, back through the glass tunnel in the middle of the tank, up in the
-round lift, over the open water, and across an arched bridge to the roof terrace. A red line runs along the front of everything that belongs to it.
+round lift, over the open water, and across an arched bridge to the roof terrace. A strip of painted water runs along the front of everything
+that belongs to it. Only the street before the house and the terrace behind it have the red line of the city.
 Three tones make every picture: near-black ceilings and steel, one pale warm wall, and one wide light opening: the tank, or the misty city.
 """
 import math
@@ -35,6 +36,7 @@ LEFT, RIGHT, FAR = 21.0, 49.0, 22.0                                        # the
 BED, WATER = -2.4, 16.4                                                    # its sand, and its surface
 PANE = 4.6                                                                 # where its glass stands at the foot
 BACK = 3.2                                                                 # the back edge of the tunnel floor
+HOLE = 66.0, 69.0                                                          # the open hatch in the lid of the narrow tank, just as wide as in the grid
 SUN = 0.80 / 0.92                                                          # how far to the right a ray of light comes from, for every cell of height
 R = S.rng
 
@@ -112,8 +114,21 @@ def sheet(p, pts, h, mat, down=False):
 
 
 # ================================================================== the pieces everything is made of
+def water_line(name, *runs, drop=0.43, deep=0.16, high=0.045, crest=0.05, long=1.25):
+    """The mark of this house along the way: a strip of painted water, level at its foot, with small waves and a pale crest on top."""
+    with S.part(name, sun=0, cast=0, line=0) as p:
+        for line in runs:
+            a, b = line[0][0], line[-1][0]
+            n = max(2, round((b - a) / long * 10))
+            xs = sorted({round(a + (b - a) * i / n, 4) for i in range(n + 1)} | {round(x, 4) for x, _ in line})
+            top = [at(line, x) - drop + high * math.sin(math.tau * x / long) for x in xs]
+            for x, u, h, k in zip(xs, xs[1:], top, top[1:]):
+                p.mark([(x, at(line, x) - drop - deep), (u, at(line, u) - drop - deep), (u, k), (x, h)], F, "aquarium_far", 0.010)
+                p.mark([(x, h - crest / 2), (u, k - crest / 2), (u, k + crest / 2), (x, h + crest / 2)], F, "aquarium_mid", 0.018)
+
+
 def red_line(p, line, drop=0.40, thick=0.17, y=F):
-    """Marks the way."""
+    """Marks the way in the street."""
     p.mark([(x, z - drop) for x, z in line] + [(x, z - drop - thick) for x, z in line[::-1]], y, "stripe", 0.01)
 
 
@@ -330,7 +345,7 @@ def ground_floor():
         p.ground(g, F, PANE - 0.2, deep=1.0, top="hall_floor", ramp="hall_floor", smooth=True)
         p.box(9, LEFT - 0.6, PANE - 0.2, 8.0, -0.5, 0, "hall_floor", skip="klr", front="hall_wall")
         p.chips(12, 40, -2 - RIM, F, "edge", 0.0)
-        red_line(p, piece(GROUND, 9, 41)); red_line(p, piece(GROUND, 41, 52))
+    water_line("water along the hall", piece(GROUND, 9.05, 40.95), piece(GROUND, 41.05, 51.95))
     under("below", piece(GROUND, -9, 41), -9, 41, -14, -8); under("below the podium", piece(GROUND, 41, 52.6), 41, 52.6, -14, 41.0, left=False)
 
 
@@ -338,7 +353,7 @@ def middle_floor():
     with S.part("tunnel floor", floor=1) as p:
         p.ground(piece(TUNNEL, 11, 57), F, BACK, deep=1.0, top="hall_floor", ramp="hall_floor", smooth=True, ends="b", rim="hall_post")
         p.box(9, LEFT - 0.25, BACK, 7.0, 7, 8, "hall_floor", skip="fkl")
-        red_line(p, piece(TUNNEL, 11, 56.9))
+    water_line("water along the tunnel", piece(TUNNEL, 11, 56.9))
     with S.part("under the tunnel", sun=0) as p:
         soffit(p, piece(TUNNEL, 11, 57), F + 0.04, BACK, 1.0)
         p.box(9, LEFT - 0.3, BACK, 8.0, 6.86, 7.0, "hall_dark")
@@ -352,7 +367,7 @@ def top_floor():
         p.ground(piece(TOP, 15, 52), F, 1.8, deep=1.0, top="hall_floor", ramp="hall_floor", smooth=True, ends="ab", rim="hall_post")
         p.box(9, 20.4, 3.4, 7.0, 15, 16, "edge", top="hall_floor", skip="kl"); p.box(15, 20.4, 1.8, 3.4, 15, 16, "edge", top="hall_floor", skip="fk")
         p.box(RIGHT, 52, 1.8, 8.0, 15, 16, "edge", top="hall_floor", skip="fk")
-        red_line(p, piece(TOP, 15.1, 52))
+    water_line("water along the bridge", piece(TOP, 15.1, 51.95))
     with S.part("under the bridge", sun=0) as p:
         soffit(p, piece(TOP, 15, 52), F + 0.04, 1.8, 1.0); p.box(9, 20.4, 3.4, 7.0, 14.88, 15.0, "hall_dark"); p.box(15, 20.4, 1.8, 3.4, 14.88, 15.0, "hall_dark")
         for x in (17.4, 23.0, 27.0, 31.0, 35.0, 39.0, 45.0, 50.4):
@@ -458,8 +473,7 @@ def cove():
         for _ in range(8):
             u = R.uniform(52.5, 63.5)
             p.drip(u, at(q, u) - 0.05, F - 0.012, R.uniform(0.5, 1.6), "under_drip")
-    with S.part("red marks on the rocks") as p:
-        red_line(p, piece(GROUND, 52, 55)); red_line(p, [(55.15, 2), (60.9, 2)]); red_line(p, [(61.15, 5), (62.4, 5)])
+    water_line("water along the rocks", piece(GROUND, 52.05, 54.95), [(55.15, 2), (60.9, 2)], [(61.15, 5), (63.0, 5)])
     with S.part("ice of plaster") as p:                                    # what the penguins thought was the south pole
         for pts, y, deep, mat in (([(51.9, -0.5), (51.9, 1.5), (53.0, 2.7), (54.1, 2.3), (54.7, 0.9), (56.0, 0.4), (56.0, -0.5)], 7.6, 1.6, "lab_wall"),
                                   ([(55.2, -0.5), (55.8, 1.6), (56.7, 3.0), (57.3, 2.7), (58.0, 4.1), (59.0, 4.9), (59.9, 3.7), (60.4, 2.2), (61.4, 1.6), (61.4, -0.5)], 6.4, 2.4, "lab_wall"),
@@ -484,17 +498,18 @@ def cove():
 
 def lift():
     """The round lift: a cabin without a front, between two brass rails."""
-    x, y, z, r = 13.0, 0.75, 8.0, 2.06
+    x, y, z, r = 13.0, 0.75, 8.0, 2.06                                     # r: the rails of the shaft go by it
+    c = 1.90                                                               # and the cabin. It has to stay inside columns 11 to 15: only there it feels her
     around = lambda a, q=r: (x + q * math.cos(math.radians(a)), y + q * math.sin(math.radians(a)))
     with S.part("lift", lift=0) as p:
-        p.slab(circle(x, y, r, 36), z, 0.20, top="hall_floor", side="hall_gold", lip="lab_lip")
-        p.lathe(x, y, [(r, z + 4.30), (r + 0.05, z + 4.34), (r + 0.05, z + 4.56), (r * 0.8, z + 4.78), (0.3, z + 4.95)], "hall_gold", 32, sides=["hall_gold", "hall_gold", "hall_dark", "hall_dark"])
+        p.slab(circle(x, y, c, 36), z, 0.20, top="hall_floor", side="hall_gold", lip="lab_lip")
+        p.lathe(x, y, [(c, z + 4.30), (c + 0.05, z + 4.34), (c + 0.05, z + 4.56), (c * 0.8, z + 4.78), (0.3, z + 4.95)], "hall_gold", 32, sides=["hall_gold", "hall_gold", "hall_dark", "hall_dark"])
         p.lathe(x, y, [(0.95, z + 4.24), (0.95, z + 4.31)], "lamp", 24)
         for a in (12, 38, 64, 90, 116, 142, 168):
-            u, v = around(a, r - 0.08)
+            u, v = around(a, c - 0.08)
             p.box(u - 0.045, u + 0.045, v - 0.045, v + 0.045, z, z + 4.32, "hall_gold", skip="tb")
         for h, k in ((1.05, 0.05), (0.18, 0.04), (3.4, 0.035)):
-            p.tube([(*around(a, r - 0.08), z + h) for a in range(12, 169, 12)], k, "hall_gold", 6)
+            p.tube([(*around(a, c - 0.08), z + h) for a in range(12, 169, 12)], k, "hall_gold", 6)
     with S.part("shaft of the lift") as p:
         for a in (30, 150):
             u, v = around(a, r + 0.34)
@@ -813,6 +828,41 @@ def side_of_the_tank_house():
         p.box(52.0, 52.3, PANE - 0.1, FAR, 15.0, 15.5, "hall_post")
 
 
+def heap(x, y):
+    """How high the sand lies in the empty tank, over its floor. It has slid into the two corners, and out where the pane is broken."""
+    h = 0.0
+    for a, b, high, wide in ((70.3, 4.3, 2.75, 3.15), (64.9, 4.1, 1.85, 2.15)):
+        h = max(h, high * max(0.0, 1 - math.hypot(x - a, y - b) / wide) ** 1.15)
+    return h
+
+
+def shrunk(q, d):
+    """The same outline, moved inwards by d. Sharp corners do not run away."""
+    out, s = [], 1 if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(q, q[1:] + q[:1])) > 0 else -1
+    for a, b, c in zip(q[-1:] + q[:-1], q, q[1:] + q[:1]):
+        (u, v), (k, l) = ((b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])); m, n = math.hypot(u, v), math.hypot(k, l)
+        e, f = (-v / m - l / n) * s, (u / m + k / n) * s
+        w = d / max(0.35, math.hypot(e, f) / 2) / max(1e-6, math.hypot(e, f))
+        out.append((b[0] + e * w, b[1] + f * w))
+    return out
+
+
+def fish_plate(p, x0, x1, z0, z1, y):
+    """What lived in here: a cream enamel plate with a fish, and three lines nobody reads."""
+    p.box(x0, x1, y - 0.07, y, z0, z1, "hall_cream"); y -= 0.07
+    x, z, k = x0 + 0.80, (z0 + z1) / 2, (z1 - z0) / 0.88
+    q = lambda *pts: [(x + a * k, z + b * k) for a, b in pts]
+    p.mark(smooth(q((-0.62, -0.02), (-0.42, 0.17), (-0.08, 0.27), (0.24, 0.19), (0.46, 0.03), (0.24, -0.15), (-0.08, -0.22), (-0.42, -0.15)), 4, True), y, "vend_b")
+    p.mark(q((0.36, 0.02), (0.72, 0.27), (0.62, 0.02), (0.72, -0.23)), y, "vend_b"); p.mark(q((-0.16, 0.22), (0.12, 0.38), (0.16, 0.18)), y, "vend_b"); p.mark(q((-0.12, -0.17), (0.10, -0.34), (0.12, -0.14)), y, "vend_b")
+    p.mark(circle(*q((-0.40, 0.05))[0], 0.045 * k, 12), y, "hall_cream", 0.012)
+    for a, b in ((-0.18, 0.09), (0.0, 0.09), (0.17, 0.07), (-0.09, -0.03), (0.09, -0.03), (0.26, -0.02)):
+        p.mark(circle(*q((a, b))[0], 0.030 * k, 8), y, "hall_cream", 0.012)
+    for i, w in enumerate((0.80, 0.56, 0.68)):
+        u, v = x1 - 0.98, z1 - 0.21 - 0.20 * i
+        p.mark(rect(u, u + w, v - 0.045, v + 0.045), y, "vend_b" if i == 0 else "stone_drip")
+    p.bolts([(a, b) for a in (x0 + 0.08, x1 - 0.08) for b in (z0 + 0.08, z1 - 0.08)], y, 0.028, 0.5)
+
+
 def cylinder():
     """The narrow tank: empty, broken, and rained into. The front of it is gone, like the wall of a doll's house."""
     x, y, r = 67.5, 2.0, 3.45
@@ -825,7 +875,8 @@ def cylinder():
             p.wire([(u, F + 0.19, 3.9), (u, F + 0.19, -14)], 0.3)
         for z in (2.9, -1.6):
             p.wire([(64.0, F + 0.19, z), (70, F + 0.19, z)], 0.3)
-        p.bolts([(64.5 + 0.72 * i, 4.25) for i in range(8)], F, 0.07, 0.6)
+    with S.part("plate of the empty tank") as p:
+        fish_plate(p, 65.72, 68.42, 3.99, 4.81, F)
     with S.part("drain of the empty tank") as p:
         u, z = 67.0, 0.7
         p.extrude([circle(u, z, 1.02, 32), circle(u, z, 0.80, 32)], "xz", F - 0.02, F + 0.4, "pipe"); p.mark(circle(u, z, 0.82, 32), F + 0.19, "ink", 0.01)
@@ -835,15 +886,28 @@ def cylinder():
             p.box(u + 0.3 * i - 0.04, u + 0.3 * i + 0.04, F + 0.02, F + 0.1, z - h, z + h, "pipe", skip="tb")
         p.drip(u - 0.2, z - 1.0, F + 0.2, 2.6, "under_drip"); p.drip(u + 0.15, z - 1.0, F + 0.2, 1.7, "under_drip")
     with S.part("heaps in the empty tank") as p:
-        q = [around(a, 3.3) for a in range(0, 181, 12)]
-        p.poly([(a, b, 5.012) for a, b in q[::1]], "aquarium_sand")
-        for pts, d in (([(64.4, 5.0), (65.1, 5.5), (66.0, 5.72), (66.9, 5.42), (67.7, 5.0)], 3.6), ([(67.2, 5.0), (68.2, 5.62), (69.3, 5.95), (70.3, 5.8), (70.6, 5.0)], 3.0)):
-            p.extrude(pts, "xz", d, d + 0.6, "aquarium_sand")
+        p.poly([(a, b, 5.012) for a, b in [around(a, 3.3) for a in range(0, 181, 12)]], "aquarium_sand")
+        for lo, hi, n in ((64.24, 67.05, 11), (67.15, 69.98, 11)):         # from the glass down to where one walks, as steep as dry sand lies
+            m, rows = 7, []
+            for i in range(n + 1):
+                u = lo + (hi - lo) * i / n
+                b = y + math.sqrt(max(0.0, 3.30 ** 2 - (u - x) ** 2))
+                a = next((q for q in (1.1 + 0.02 * k for k in range(230)) if q >= b or heap(u, q) > 0.004), b)
+                if b - a > 0.05:
+                    rows.append(p.pts([(u, a + (b - a) * j / m, 5.014 + (heap(u, a + (b - a) * j / m) if j else 0.0)) for j in range(m + 1)]))
+            for A, B in zip(rows, rows[1:]):
+                for j in range(m):
+                    p.face((A[j], B[j], B[j + 1]), "aquarium_sand", True); p.face((A[j], B[j + 1], A[j + 1]), "aquarium_sand", True)
+        for (u, v), a0, a1, d in (((70.3, 4.3), 186, 262, 1.05), ((70.3, 4.3), 182, 258, 1.75), ((70.3, 4.3), 196, 250, 2.35), ((64.9, 4.1), 280, 352, 0.75), ((64.9, 4.1), 290, 350, 1.30)):      # how it has slid
+            q = [(u + d * math.cos(math.radians(a0 + (a1 - a0) * i / 12)), v + d * math.sin(math.radians(a0 + (a1 - a0) * i / 12)) * (1 + 0.05 * math.sin(i * 1.9))) for i in range(13)]
+            p.wire([(a, b, 5.03 + heap(a, b)) for a, b in q if a < 69.95], 0.4)
     with S.part("dry corals") as p:
-        coral(p, 65.3, 2.7, 5.0, 1.5, "aquarium_coral"); coral(p, 69.0, 2.3, 5.0, 1.9, "bone"); coral(p, 69.7, 2.6, 5.0, 1.2, "aquarium_coral", 0.6); coral(p, 66.1, 3.3, 5.0, 1.3, "bone", 0.5)
+        for u, v, h, mat, k in ((65.5, 2.7, 1.5, "aquarium_coral", 1.0), (69.0, 2.5, 1.9, "bone", 1.0), (69.65, 2.9, 1.2, "aquarium_coral", 0.6), (66.15, 3.4, 1.2, "bone", 0.5)):
+            coral(p, u, v, 4.98 + heap(u, v), h, mat, k)
         for u, v, w in ((66.6, 2.4, 0.42), (68.1, 2.8, 0.3)):               # and brain corals
-            p.lathe(u, v, [(w, 5.0), (w * 1.02, 5.0 + w * 0.4), (w * 0.72, 5.0 + w * 0.8), (w * 0.2, 5.0 + w * 0.95)], "lab_side", 14)
-        for u, v, a in ((63.2, 0.5, 0.3), (63.9, 1.5, 1.4), (65.0, 0.4, 2.2), (62.7, 1.9, 2.9)):                    # broken glass
+            b = 5.0 + 0.7 * heap(u, v)
+            p.lathe(u, v, [(w, b), (w * 1.02, b + w * 0.4), (w * 0.72, b + w * 0.8), (w * 0.2, b + w * 0.95)], "lab_side", 14)
+        for u, v, a in ((63.2, 0.5, 0.3), (63.9, 1.5, 1.4), (65.0, 0.4, 2.2), (62.7, 1.9, 2.9), (67.3, 3.9, 0.8), (67.75, 3.3, 2.0)):                    # broken glass
             p.poly([(u + 0.26 * math.cos(a + g), v + 0.18 * math.sin(a + g), 5.02) for g in (0, 1.9, 3.7)], "lab_win_light")
     with S.part("rings of the empty tank") as p:
         for z in (8.7, 15.35):
@@ -854,15 +918,56 @@ def cylinder():
             p.tube([(u, v, 5.0), (u, v, 15.4)], 0.055, "ring_side", 6)
         for z in (12.0,):
             p.tube([(*around(a, r - 0.12), z) for a in range(0, 181, 10)], 0.05, "ring_side", 6)
+    with S.part("broken pane of the empty tank") as p:                     # what is left of it stands in its frame
+        (u1, v), (u0, _) = around(74, r - 0.12), around(106, r - 0.12)
+        hole = [(66.70, 5.85), (67.10, 6.50), (66.72, 7.02), (66.72, 7.66), (67.02, 8.02), (66.86, 8.58), (67.30, 7.52), (67.50, 8.62), (67.84, 8.16), (68.02, 8.60), (68.30, 8.26), (67.86, 7.34), (68.30, 6.92), (68.28, 6.44),
+                (67.98, 6.02), (68.14, 5.20), (67.74, 5.74), (67.46, 5.10), (67.16, 5.46), (66.94, 5.08)]
+        p.extrude([rect(u0, u1, 5.0, 8.72), hole], "xz", v - 0.06, v - 0.01, "lab_win", front="lab_win_light")
+        p.extrude([rect(u0, u1, 5.0, 8.72), shrunk(hole, 0.065)], "xz", v - 0.008, v + 0.05, "lab_lip")      # where it has broken, the glass is pale
+        for q in ([(66.60, 6.62), (66.82, 6.48), (67.06, 6.50)], [(66.82, 6.48), (66.86, 6.12)], [(68.40, 7.62), (68.14, 7.44), (67.90, 7.36)], [(67.28, 8.70), (67.20, 8.24), (67.29, 7.62)]):
+            p.wire([(a, v - 0.068, b) for a, b in q], 0.5)
+    with S.part("panes of the empty tank", sun=0, line=0) as p:            # the others are whole, and a little blind
+        for a, b in ((22, 48), (48, 74), (74, 106), (106, 132), (132, 158), (158, 178)):
+            for z0, z1 in ((5.0, 8.72), (9.1, 12.0), (12.0, 15.36)):
+                if (a, z0) != (74, 5.0):
+                    (u, v), (c, d) = around(b, r - 0.12), around(a, r - 0.12)
+                    p.poly([(u, v, z0), (c, d, z0), (c, d, z1), (u, v, z1)], "aquarium_glow")
+    with S.part("cover of the empty tank", cast=0) as p:                   # behind the grating one walks on, the bars go on as far as the ring. From the sand one sees them against the sky. Under the open hatch there are none
+        for i in range(14):
+            u = 64.77 + 0.42 * i
+            v = y + math.sqrt(max(0.0, 3.2 ** 2 - (u - x) ** 2))
+            if v > 2.5 and not HOLE[0] - 0.05 < u < HOLE[1] + 0.05:
+                p.box(u - 0.05, u + 0.05, 2.12, v, 15.60, 15.74, "deck", skip="fk", bottom="aquarium_top")
+    with S.part("floodlights in the empty tank", sun=0) as p:              # they were meant for the coral, and nobody has put them out
+        for u, v in ((65.85, 1.75), (69.30, 1.05)):
+            p.box(u - 0.30, u + 0.30, v, v + 0.36, 5.0, 5.20, "frame", top="aquarium_spot", front="hall_dark"); p.box(u - 0.36, u + 0.36, v - 0.05, v + 0.41, 5.0, 5.06, "frame")
+    with S.part("floodlights in the empty tank, light in the air", sun=0, line=0) as p:
+        for q, v, u, r_ in (((65.55, 66.15, 68.30, 64.45), 1.95, 65.85, 1.35), ((69.00, 69.60, 70.00, 66.70), 1.25, 69.30, 1.15)):
+            p.mark([(q[0], 5.2), (q[1], 5.2), (q[2], 15.6), (q[3], 15.6)], v, "aquarium_ray")
+            p.mark([(min(u + r_ * math.cos(math.pi * i / 20), 69.98), 5.02 + r_ * math.sin(math.pi * i / 20)) for i in range(21)], v - 0.03, "aquarium_ray")
+    with S.part("floodlights in the empty tank, light on the sand", sun=0, floor=1, line=0) as p:
+        lit_floor(p, 65.9, 1.3, 5.012, 1.7, 1.2, mat="aquarium_ray"); lit_floor(p, 68.6, 1.1, 5.016, 1.38, 1.1, mat="aquarium_ray")
+    with S.part("light that fills the empty tank", sun=0, line=0, when=2) as p:       # on the way back she comes down into it
+        p.mark(rect(64.35, 69.98, 5.02, 15.6), 4.9, "aquarium_glow")
+    with S.part("light on the sand, where she lands", sun=0, floor=1, line=0, when=2) as p:
+        lit_floor(p, 67.4, 0.2, 5.020, 2.3, 1.5, mat="aquarium_ray")
+    with S.part("sun through the hatch, on the sand", sun=0, floor=1, line=0) as p:   # as wide as the hole, and stripes where there are still bars
+        for u, w in ((64.70, 0.22), (65.18, 0.22), (65.66, 2.90), (68.80, 0.22), (69.28, 0.22)):
+            p.poly([(u, -1.25, 5.024), (u + w, -1.25, 5.024), (min(u + w + 0.24, 69.98), 1.10, 5.024), (min(u + 0.24, 69.98), 1.10, 5.024)], "hall_sun")
+    with S.part("broken rim of the empty tank") as p:                      # the foot of the thick glass, behind the way: one runs past its end
+        for q, y0, y1, w in (([(64.0, 5), (65.0, 5), (65.0, 5.34), (64.86, 5.28), (64.66, 5.74), (64.50, 5.46), (64.30, 5.58), (64.12, 6.02), (64.0, 5.86)], 0.75, 1.25, [(64.60, 5.05), (64.71, 5.05), (64.69, 5.52), (64.63, 5.60)]),
+                             ([(64.0, 5), (65.0, 5), (65.0, 5.85), (64.80, 6.40), (64.62, 5.95), (64.40, 6.15), (64.22, 6.85), (64.0, 6.60)], 1.55, 2.0, [(64.72, 5.3), (64.86, 5.3), (64.84, 6.12), (64.77, 6.16)])):
+            p.extrude(q, "xz", y0, y1, "lab_win"); p.mark(w, y0, "lab_win_light", 0.01)
     with S.part("glass of the empty tank", sun=0, line=0) as p:
-        for a, b, z0, z1 in ((60, 72, 9.4, 15.2), (112, 118, 9.4, 15.2), (96, 104, 5.6, 8.6)):
+        for a, b, z0, z1 in ((60, 72, 9.4, 15.2), (112, 118, 9.4, 15.2), (120, 126, 6.9, 8.6)):
             (u, v), (c, d) = around(a), around(b)
             p.poly([(c - 0.6, d, z0), (u - 0.6, v, z0), (u + 0.6, v, z1), (c + 0.6, d, z1)], "hall_sun"); p.poly([(c - 0.6, d, z0), (u - 0.6, v, z0), (u + 0.6, v, z1), (c + 0.6, d, z1)], "hall_ray")
-    with S.part("what is left of the glass") as p:                         # as thick as her arm is long. It ends above the way out
-        p.box(64, 65, F, 1.2, 9.2, 15.62, "lab_win"); p.box(63.94, 65.06, F - 0.05, 1.3, 9.0, 9.42, "ring", bottom="ring_side"); p.bolts([(64.25, 9.21), (64.75, 9.21)], F - 0.05, 0.06, 0.6)
+    with S.part("what is left of the glass") as p:                         # as thick as her arm is long. It has broken off above the way out
+        end = [(64.0, 8.98), (64.13, 9.22), (64.29, 8.62), (64.44, 9.16), (64.58, 8.90), (64.72, 9.30), (64.88, 8.70), (65.0, 9.06)]
+        p.extrude([(64.0, 15.62)] + end + [(65.0, 15.62)], "xz", F, 1.2, "lab_win")
+        p.mark(end + [(a, b + 0.16) for a, b in end[::-1]], F, "lab_win_light")
         p.mark([(64.15, 10.4), (64.42, 10.4), (64.85, 13.6), (64.58, 13.6)], F, "lab_win_light"); p.mark([(64.5, 10.4), (64.58, 10.4), (64.95, 13.2), (64.88, 13.2)], F, "lab_win_light")
-        for q in ([(64.02, 9.0), (64.36, 9.0), (64.10, 8.42)], [(64.40, 9.0), (64.72, 9.0), (64.62, 8.05)], [(64.74, 9.0), (64.98, 9.0), (64.93, 8.62)]):
-            p.extrude(q, "xz", -0.4, -0.3, "lab_win_light")
+        p.wire([(64.44, F - 0.008, 9.32), (64.60, F - 0.008, 9.72), (64.52, F - 0.008, 10.08)], 0.6); p.wire([(64.60, F - 0.008, 9.72), (64.86, F - 0.008, 10.0)], 0.5)
 
 
 def coral(p, x, y, z, h, mat, k=1.0):
@@ -990,7 +1095,7 @@ def pump_deck():
             p.lathe(u, y, [(0.72, z), (0.74, z + 0.2), (0.68, z + 0.25), (0.68, z + 1.9), (0.42, z + 2.3), (0.16, z + 2.42)], "hall_teal", 22, sides=["frame", "hall_teal", "hall_teal", "hall_teal", "hall_teal"]); p.cyl((u, y, z + 2.4), (u, y, z + 2.75), 0.10, "pipe", 8)
             p.lathe(u, y, [(0.70, z + 1.2), (0.70, z + 1.34)], "hall_gold", 22, caps=False)
         p.tube(bend([(49.6, y, z + 2.7), (51.2, y, z + 2.7), (51.2, y, z + 2.4)], 0.2), 0.10, "pipe", 8)
-        p.cyl((50.4, y - 0.12, z + 2.98), (50.4, y + 0.05, z + 2.98), 0.24, "frame", 18, cap="clock"); p.wire([(50.4, y - 0.13, z + 2.98), (50.5, y - 0.13, z + 3.12)], 0.9); p.box(50.36, 50.44, y - 0.04, y + 0.04, z + 2.7, z + 2.8, "pipe")
+        p.cyl((50.4, y - 0.12, z + 2.98), (50.4, y + 0.05, z + 2.98), 0.2, "hall_gold", 18); p.box(50.36, 50.44, y - 0.04, y + 0.04, z + 2.7, z + 2.8, "pipe")
     with S.part("crane") as p:
         x, y = 48.4, 2.75
         p.cyl((x, y, z), (x, y, z + 0.35), 0.40, "unit_dark", 18); p.cyl((x, y, z + 0.3), (x, y, z + 5.0), 0.15, "unit_dark", 12); p.box(x - 0.2, x + 0.2, y - 0.2, y + 0.2, z + 4.7, z + 5.2, "frame")
@@ -1022,11 +1127,11 @@ def footbridge():
     line = piece(TOP, 52, 65)
     with S.part("footbridge", floor=1) as p:
         p.ground(line, F, 2.2, deep=0.40, top="deck", ramp="deck", side="deck_low", smooth=True)
-        red_line(p, piece(TOP, 52.1, 64.9), 0.13, 0.13)
         x = 52.35
         while x < 65:                                                      # an open grating: the rain goes through it
             p.wire([(x, F + 0.14, at(TOP, x) + 0.005), (x, 2.15, at(TOP, x) + 0.005)], 0.4)
             x += 0.42
+    water_line("water along the footbridge", piece(TOP, 52.1, 64.9), drop=0.255, deep=0.115, high=0.028, crest=0.04)
     with S.part("under the footbridge") as p:                              # an arch of steel
         low = [(52, 13.5)] + [(52 + 13 * i / 12, 13.5 + 2.55 * math.sin(math.pi * i / 12)) for i in range(1, 12)] + [(65, 13.5)]
         for y in (F + 0.45, 1.7):
@@ -1041,23 +1146,63 @@ def footbridge():
         p.box(51.6, 52.3, F + 0.3, 2.1, 12.9, 15.0, "hall_dark")
     with S.part("rail of the footbridge") as p:
         p.rail(piece(TOP, 52, 65), 52.1, 64.4, 2.08, "rail", 1.12, 1.6, 0.05)
-    with S.part("lamp of the footbridge") as p:
-        lamp_post(p, 59.0, 2.35, at(TOP, 59.0), 4.6, 1)
-    with S.part("lamp of the footbridge, light", sun=0, floor=1, line=0) as p:
+    for when in (1, 2):                                                    # on the way back it is almost out: there the light has to come from the grating
+        with S.part(f"lamp of the footbridge {when}", when=when) as p:
+            lamp_post(p, 59.0, 2.35, at(TOP, 59.0), 4.6, 1, glass="lamp" if when == 1 else "warm_dark")
+    with S.part("lamp of the footbridge, light", sun=0, floor=1, line=0, when=1) as p:
         lit_floor(p, 60.0, 0.4, 0, 2.4, 1.7, line=line)
-    with S.part("lamp of the footbridge, light in the air", sun=0, line=0) as p:
+    with S.part("lamp of the footbridge, light in the air", sun=0, line=0, when=1) as p:
         shine(p, 60.4, 2.35, 17 + 4.5, 16.7, 0.7, 4.2)
-    with S.part("grating of the cylinder", floor=2) as p:
-        z = 16.0
-        for y in (F + 0.02, 1.9):
-            p.box(65, 70, y, y + 0.22, z - 0.30, z - RIM, "deck")
-        p.box(65, 70, F, F + 0.24, z - RIM, z, "deck_lip"); p.box(65, 70, 1.88, 2.12, z - RIM, z, "deck")
-        n = 25
-        for i in range(n):
-            u = 65.06 + (5 - 0.12) * i / (n - 1)
-            p.box(u - 0.045, u + 0.045, F + 0.24, 1.88, z - RIM, z, "deck", skip="fkb")
-        for y in (-0.6, 0.6):
-            p.box(65, 70, y - 0.04, y + 0.04, z - 0.2, z - 0.02, "deck_low", skip="t")
+    grating()
+
+
+def grating():
+    """What is left of the lid of the empty tank: one cell of grating at the bridge and one at the terrace. Between them its hatch stands open, down to
+    the sand. On the way up she hops over it, on the way back she runs on and falls. What shines up through it are the two floodlights below."""
+    z, (a, b), back, low = 16.0, HOLE, 2.0, 0.46
+    for x0, x1, way in ((65.0, a, 1), (b, 70.0, -1)):
+        side = "bridge" if way > 0 else "terrace"
+        e0, e1, u0, u1 = (x1 - 0.13, x1, x0, x1 - 0.13) if way > 0 else (x0, x0 + 0.13, x0 + 0.13, x1)      # the beam along the hole, and the bars beside it
+        with S.part("grating at the " + side, floor=2) as p:                                    # 2: all of it is drawn behind her, because she falls past it
+            p.box(u0, u1, F + 0.24, back + 0.12, z - low, z - 0.06, "deck_low", skip="f")        # closed below, so that nobody takes it for a hole as well
+            for i in range(4):
+                u = u0 + 0.11 + 0.215 * i
+                p.box(u - 0.05, u + 0.05, F + 0.24, back + 0.12, z - 0.06, z, "deck", skip="bf")
+            p.box(e0, e1, F + 0.24, back + 0.12, z - low, z - 0.13, "frame", skip="ft"); p.box(e0, e1, F + 0.24, back + 0.12, z - 0.13, z + 0.012, "hall_cab", skip="fb")
+            p.box(x0, x1, F, F + 0.24, z - RIM, z, "deck_lip"); p.box(x0, x1, F + 0.02, F + 0.24, z - low, z - RIM, "frame", skip="t")
+        with S.part("stripes at the " + side, floor=2) as p:                                    # the same at both edges of the hole
+            for i in range(4):
+                u = x0 + 0.03 + 0.24 * i
+                p.mark([(u, z - low + 0.02), (u + 0.125, z - low + 0.02), (u + 0.215, z - RIM - 0.015), (u + 0.09, z - RIM - 0.015)], F + 0.02, "hall_cab")
+        with S.part("lamp at the hatch, " + side, sun=0) as p:
+            u = (e0 + e1) / 2
+            p.box(u - 0.06, u + 0.06, 1.64, 1.76, z, z + 1.0, "hall_cab"); p.cyl((u, 1.70, z + 1.0), (u, 1.70, z + 1.06), 0.19, "frame", 14); p.lathe(u, 1.70, [(0.11, z + 1.06), (0.165, z + 1.18), (0.14, z + 1.33), (0.06, z + 1.40)], "lamp", 12)
+        with S.part("lamp at the hatch, light, " + side, sun=0, line=0) as p:
+            p.mark(circle(u, z + 1.22, 0.62, 28), 1.80, "hall_cone"); p.mark(circle(u, z + 1.22, 0.36, 24), 1.79, "hall_cone")
+    lean, high = (lambda h: back + 0.05 + 0.16 * h), 2.25
+
+    def bar(p, u, v, h, k, mat, deep=0.10, off=0.0):
+        p.extrude([(lean(h) + off, z + h), (lean(h) + off + deep, z + h), (lean(k) + off + deep, z + k), (lean(k) + off, z + k)], "yz", u, v, mat)
+    with S.part("open hatch of the empty tank") as p:                     # it leans back a little, two chains hold it
+        bar(p, a + 0.10, b - 0.10, 0.10, high - 0.10, "deck_low", 0.03, 0.09)
+        for u in (a, b - 0.15):
+            bar(p, u, u + 0.15, 0.0, high, "hall_cab", 0.14)
+        bar(p, a + 0.15, b - 0.15, high - 0.15, high, "hall_cab", 0.14); bar(p, a + 0.15, b - 0.15, 0.0, 0.10, "frame", 0.14)      # the one at the hinge is dark: nothing bright lies behind the hole at the height of the floor
+        for i in range(1, 10):
+            u = a + 0.15 + 2.7 * i / 10
+            bar(p, u - 0.04, u + 0.04, 0.15, high - 0.15, "deck", 0.05, 0.02)
+    with S.part("light on the open hatch", sun=0, line=0) as p:            # its bars catch what comes from below
+        on = lambda u, h, d: (u, lean(h) + d, z + h)
+        p.poly([on(a + 0.15, 0.15, 0.085), on(b - 0.15, 0.15, 0.085), on(b - 0.55, 1.62, 0.085), on(a + 0.95, 1.62, 0.085)], "aquarium_far"); p.poly([on(a + 0.45, 0.15, 0.080), on(b - 0.45, 0.15, 0.080), on(b - 0.85, 1.02, 0.080), on(a + 1.05, 1.02, 0.080)], "aquarium_mid")
+    with S.part("chains of the hatch") as p:
+        for u, v in ((a + 0.06, a - 0.065), (b - 0.06, b + 0.065)):
+            p.wire([(u, lean(high - 0.1), z + high - 0.1), ((u + v) / 2, 1.95, z + 1.52), (v, 1.70, z + 1.04)], 1.0)
+    with S.part("light through the hatch", sun=0, line=0) as p:            # the beams of the two floodlights: they cross in the opening, come up in front of the leaf and go on into the sky
+        for y, q in ((1.95, [(a, 15.6), (68.30, 15.6), (70.9, 27.6), (66.3, 27.6)]), (1.25, [(66.70, 15.6), (b, 15.6), (68.7, 27.6), (64.1, 27.6)])):
+            p.mark(q, y, "aquarium_ray")
+    for y, u, v in ((0.85, 65.15, a - 0.1), (0.85, b + 0.1, 69.85), (back + 0.06, a, b)):      # what the rain leaves on the rest of the lid falls down into the tank
+        h = z - low - 0.02 if y < 1 else z - 0.05
+        S.says["edges"].append([[u, y, h], [v, y, h]])
 
 
 def bench_(p, a, b, y, z):
@@ -1067,15 +1212,15 @@ def bench_(p, a, b, y, z):
     p.poly([(a - 0.1, y - 0.1, z + 0.007), (b + 0.1, y - 0.1, z + 0.007), (b + 0.1, y + 0.7, z + 0.007), (a - 0.1, y + 0.7, z + 0.007)], "hall_shade")
 
 
-def lamp_post(p, x, y, z, h, s=1, mat="deck"):
+def lamp_post(p, x, y, z, h, s=1, mat="deck", glass="lamp"):
     p.box(x - 0.18, x + 0.18, y - 0.18, y + 0.18, z, z + 0.45, "stone"); p.tube(bend([(x, y, z + 0.4), (x, y, z + h - 0.35), (x + s * 1.4, y, z + h)], 0.5), 0.07, mat, 8)
     a, b = sorted((x + s * 0.95, x + s * 1.9))
-    p.box(a, b, y - 0.18, y + 0.18, z + h - 0.05, z + h + 0.09, mat); p.box(a + 0.08, b - 0.08, y - 0.14, y + 0.14, z + h - 0.13, z + h - 0.05, "lamp")
+    p.box(a, b, y - 0.18, y + 0.18, z + h - 0.05, z + h + 0.09, mat); p.box(a + 0.08, b - 0.08, y - 0.14, y + 0.14, z + h - 0.13, z + h - 0.05, glass)
 
 
 def terrace():
     z = 16.0
-    with S.part("terrace", floor=1) as p:
+    with S.part("terrace", floor=2) as p:
         p.slab([(70, F), (96, F), (96, 8.4), (70, 8.4)], z, 1.0, top="lab_floor", side="lab_edge", lip="lab_lip", rim="hall_post")
         red_line(p, [(70.1, z), (80, z)])
         for x in (73, 76, 79, 82, 85, 88):
@@ -1145,38 +1290,39 @@ def board_of_signs(name, x0, x1, z0, z1, y, up=(), down=(), only=None, mat="hall
                 if isinstance(w[0], (int, float)):
                     runner(p, w[0], w[1], w[2], y, ink, w[3])
                 elif not isinstance(w[0], str):
-                    turn_back(p, list(w), y, 0.15, ink)
+                    turn_back(p, list(w), y, 0.15 if len(w) == 2 else 0.12, ink)
 
 
 def signs():
     # the hall: on the wall under the whale's head
-    board_of_signs("sign in the hall", 17.5, 20.3, 3.32, 4.28, 7.9, (("2F", 18.3, 3.52, 0.56), ((18.95, 3.8), (19.65, 3.8))), (("EXIT", 19.25, 3.52, 0.56), ((18.35, 3.8), (17.95, 3.8))))
+    board_of_signs("sign in the hall", 17.5, 20.3, 3.22, 4.32, 7.9, (("2F", 18.26, 3.49, 0.56), ((18.86, 3.47), (19.62, 3.47), (19.62, 3.79))), (("EXIT", 19.36, 3.52, 0.50), ((18.56, 3.77), (18.14, 3.77))))
     # the foot of the tank
-    board_of_signs("sign at the foot of the tank", 37.7, 40.5, 3.75, 4.6, 2.4, (("2F", 38.5, 3.92, 0.5), ((39.1, 4.17), (39.95, 4.17))), (("EXIT", 39.6, 3.92, 0.5), ((38.7, 4.17), (38.15, 4.17))), hang=5.3)
+    board_of_signs("sign at the foot of the tank", 37.7, 40.5, 3.75, 4.6, 2.4, (("2F", 38.5, 3.92, 0.5), ((39.1, 4.17), (39.86, 4.17))), (("EXIT", 39.64, 3.92, 0.5), ((38.86, 4.17), (38.34, 4.17))), hang=5.3)
     # the end of the tank, over the round window: up the rocks
-    board_of_signs("sign at the cove", 49.35, 51.75, 3.85, 4.85, PANE - 0.16, (("2F", 50.0, 4.06, 0.58), ((50.55, 4.08), (51.2, 4.55))), (("EXIT", 50.95, 4.10, 0.5), ((50.15, 4.35), (49.75, 4.35))))
+    board_of_signs("sign at the cove", 49.35, 51.75, 3.85, 4.85, PANE - 0.16, (("2F", 50.0, 4.06, 0.58), ((50.52, 4.04), (51.08, 4.41))), (("EXIT", 51.0, 4.12, 0.46), ((50.32, 4.35), (49.98, 4.35))))
     # the end of the tunnel
-    board_of_signs("sign at the end of the tunnel", 53.9, 56.85, 7.42, 8.32, 2.86, (("2F", 56.0, 7.60, 0.54), ((55.4, 7.87), (54.7, 7.87))), (("EXIT", 54.92, 7.63, 0.48), ((55.95, 8.12), (56.62, 8.12), (56.62, 7.72), (56.45, 7.72))))
+    board_of_signs("sign at the end of the tunnel", 53.9, 56.85, 7.42, 8.32, 2.86, (("2F", 56.0, 7.60, 0.54), ((55.4, 7.87), (54.7, 7.87))), (("EXIT", 54.92, 7.63, 0.48), ((55.95, 8.13), (56.62, 8.13), (56.62, 7.80), (56.44, 7.80))))
     # the wall over the mouth of the tunnel
-    board_of_signs("sign at the lift", 15.7, 18.3, 13.35, 14.35, 1.3, (("3F", 17.5, 13.56, 0.58), ((16.9, 13.6), (16.2, 13.6), (16.2, 14.0))), (("1F", 16.4, 13.56, 0.58), ((17.0, 13.85), (17.75, 13.85))), hang=14.95)
-    board_of_signs("sign on the landing", 16.0, 18.6, 20.5, 21.5, 1.3, (((16.6, 21.0), (17.85, 21.0)),), (("1F", 17.8, 20.71, 0.58), ((17.2, 21.25), (16.5, 21.25), (16.5, 20.98))), hang=23.7)
+    board_of_signs("sign at the lift", 15.7, 18.3, 13.35, 14.35, 1.3, (("3F", 17.5, 13.56, 0.58), ((16.95, 13.60), (16.2, 13.60), (16.2, 13.84))), (("1F", 16.4, 13.56, 0.58), ((17.0, 13.85), (17.66, 13.85))), hang=14.95)
+    board_of_signs("sign on the landing", 16.0, 18.6, 20.5, 21.5, 1.3, (((16.6, 21.0), (17.85, 21.0)),), (("1F", 17.8, 20.71, 0.58), ((17.25, 21.26), (16.5, 21.26), (16.5, 21.03))), hang=23.7)
     # coming down: head first into the empty tank
-    with S.part("sign at the empty tank", when=2) as p:
-        x, y, z = 72.0, 3.6, 18.6
-        p.box(x - 0.07, x + 0.07, y + 0.05, y + 0.17, 16, 17.7, "deck"); p.box(x - 0.2, x + 0.2, y - 0.08, y + 0.3, 16, 16.12, "deck")
-        p.cyl((x, y, z), (x, y + 0.12, z), 0.98, "hall_teal", 34, cap="hall_teal"); ring(p, x, z, 0.86, 0.09, y, "hall_line", 34)
-        turn_back(p, [(x - 0.52, z + 0.42), (x - 0.52, z - 0.25)], y, 0.17, "hall_line")
-        diver(p, x + 0.12, z, y, "hall_line")
+    with S.part("sign at the empty tank", when=2) as p:                    # lit, and right at the edge of the grating
+        x, y, z, r = 70.85, 2.3, 18.85, 1.32
+        p.box(x - 0.08, x + 0.08, y + 0.16, y + 0.30, 16, z, "deck"); p.box(x - 0.24, x + 0.24, y + 0.04, y + 0.42, 16, 16.14, "deck")
+        p.cyl((x, y + 0.03, z), (x, y + 0.16, z), r + 0.07, "frame", 40); p.cyl((x, y, z), (x, y + 0.04, z), r, "vend_glow", 40, cap="vend_glow"); ring(p, x, z, r - 0.14, 0.10, y, "vend_b", 40)
+        turn_back(p, [(x - 0.60, z + 0.62), (x - 0.60, z - 0.28)], y, 0.20, "vend_b")
+        diver(p, x + 0.22, z, y, "vend_b", 1.25)
     # the way out, for those who come down
-    board_of_signs("sign over the doors, inside", 11.3, 13.7, 3.5, 4.4, 7.9, (), ((13.05, 3.6, 0.72, -1), ((12.6, 3.95), (12.0, 3.95))), only=2, mat="vend_glow", ink="vend_b")
+    board_of_signs("sign over the doors", 8.92, 11.32, 5.44, 6.42, F - 0.16, (), ((11.08, 5.57, 0.72, -1), ((10.16, 5.92), (9.56, 5.92))), only=2, mat="vend_glow", ink="vend_b")
 
 
-def diver(p, x, z, y, mat):
-    """Somebody who dives in, head first."""
-    p.mark(circle(x + 0.02, z - 0.46, 0.13, 16), y, mat)
-    p.mark([(x - 0.12, z - 0.28), (x + 0.14, z - 0.28), (x + 0.22, z + 0.12), (x + 0.02, z + 0.12)], y, mat)
-    stroke(p, [(x + 0.12, z + 0.08), (x + 0.20, z + 0.40), (x + 0.38, z + 0.62)], 0.13, y, mat); stroke(p, [(x + 0.08, z + 0.08), (x + 0.36, z + 0.26), (x + 0.30, z + 0.55)], 0.11, y, mat)
-    stroke(p, [(x - 0.04, z - 0.26), (x - 0.16, z - 0.48), (x - 0.08, z - 0.70)], 0.09, y, mat); stroke(p, [(x + 0.10, z - 0.26), (x + 0.20, z - 0.48), (x + 0.10, z - 0.70)], 0.09, y, mat)
+def diver(p, x, z, y, mat, k=1.0):
+    """Somebody who dives in, head first. k: how large."""
+    q = lambda *pts: [(x + a * k, z + b * k) for a, b in pts]
+    p.mark(circle(x + 0.02 * k, z - 0.46 * k, 0.13 * k, 16), y, mat)
+    p.mark(q((-0.12, -0.28), (0.14, -0.28), (0.22, 0.12), (0.02, 0.12)), y, mat)
+    for pts, w in ((((0.12, 0.08), (0.20, 0.40), (0.38, 0.62)), 0.13), (((0.08, 0.08), (0.36, 0.26), (0.30, 0.55)), 0.11), (((-0.04, -0.26), (-0.16, -0.48), (-0.08, -0.70)), 0.09), (((0.10, -0.26), (0.20, -0.48), (0.10, -0.70)), 0.09)):
+        stroke(p, q(*pts), w * k, y, mat)
 
 
 def neighbours():
@@ -1205,10 +1351,22 @@ def cove_lamps():
         lit_floor(p, 58.4, 1.6, 2.0, 2.3, 1.9); sheet(p, [(52.2, 3.6), (54.8, 3.6), (54.9, -0.9), (53.6, -1.2), (52.4, 0.2)], piece(GROUND, 52, 55), "hall_pool")
     with S.part("lamps of the cove, light in the air", sun=0, line=0) as p:
         shine(p, 58.85, 4.25, 7.05, 2.0, 0.8, 4.4); shine(p, 55.9, 2.2, 5.8, 2.0, 1.2, 3.0)
-    with S.part("lamp in the empty tank", when=2) as p:                   # so that nobody jumps into a black hole
-        p.box(66.6, 68.4, 1.86, 2.0, 15.5, 15.66, "frame", bottom="lamp"); p.box(67.2, 67.8, 2.6, 2.9, 5.1, 5.5, "hall_cab", front="lamp")
-    with S.part("lamp in the empty tank, light", when=2, sun=0, line=0) as p:
-        shine(p, 67.5, 2.3, 15.5, 5.0, 1.6, 5.2); lit_floor(p, 67.5, 0.8, 5.0, 2.3, 1.9)
+    turning_point()
+
+
+def turning_point():
+    """Where the way up turns round: the lamp of the cove has a second arm over the edge of the rock, and under it hangs a lit plate.
+    On the way back the same plate shows the way out."""
+    x, y, z = 60.3, 4.25, 9.0
+    with S.part("lamp on the rock") as p:
+        p.tube([(x, y, 6.4), (x, y, z + 0.16)], 0.07, "deck", 8); p.box(x - 0.12, 63.45, y - 0.06, y + 0.06, z + 0.10, z + 0.20, "deck")
+        p.box(60.72, 63.40, y - 0.32, y + 0.32, z - 0.02, z + 0.12, "hall_teal"); p.box(60.86, 63.26, y - 0.22, y + 0.22, z - 0.12, z - 0.02, "lamp")
+    with S.part("lamp on the rock, light", sun=0, floor=1, line=0) as p:
+        lit_floor(p, 62.4, 1.2, 5.0, 1.36, 1.7)
+    with S.part("lamp on the rock, light in the air", sun=0, line=0) as p:
+        shine(p, 62.4, y + 0.1, z - 0.12, 5.0, 2.2, 2.72)
+    board_of_signs("sign on the rock", 60.68, 63.44, 7.30, 8.30, 4.0, (("2F", 62.68, 7.50, 0.60), ((62.0, 7.80), (61.34, 7.80))), (("EXIT", 62.56, 7.55, 0.50), ((61.74, 7.80), (61.36, 7.80))),
+                   mat="vend_glow", ink="vend_b", hang=z - 0.02)
 
 
 # ================================================================== everything

@@ -40,7 +40,6 @@ g.fill(11, 12, 5, UP)
 g.fill(58, 59, 18, UP)                        # and the east wall over the broken pane
 # ---- things one can stand on beside the way
 g.boards(14, 18, 4)                           # glass plant case
-g.boards(33, 38, 19)                          # the glazier's cradle under the dome
 
 R = lambda h: UP - h
 who = lambda x, h, *w: {"x": x, "y": R(h), "who": list(w)}
@@ -48,9 +47,9 @@ save('palmhouse', g, ground=UP, left=R(0), right=R(14), folded=True, cam_top=-3,
      dry=[[12, 46, 4, 32], [51, 57, 4, 32], [57, 63, 13, 32]],
      spots=[who(16, 1, "tech", "riot"), who(16.4, 4, "archer", "tech"), who(28.4, 1, "press", "riot"),
             who(35.4, 7, "press", "riot", "tech"),
-            who(34, 16, "riot", "tech"), who(39, 16, "press", "riot"), who(35.5, 19, "archer", "wire"),
+            who(34, 16, "riot", "tech"), who(39, 16, "press", "riot"),
             who(60.5, 14, "riot", "tech"), who(65, 14, "press", "riot"),
-            who(20.5, 6, "drone"), who(28, 20.5, "drone"), who(62, 19.5, "drone")],
+            who(20.5, 6, "drone"), who(28, 20.5, "drone"), who(37.5, 20.5, "drone"), who(62, 19.5, "drone")],
      birds=[[3.2, R(0), 5], [15.4, R(4), 3], [18.0, R(1), 3], [27.0, R(1), 4], [39.0, R(0), 3], [60.8, R(5), 4], [50.0, R(7), 4],
-            [33.0, R(7), 3], [17.4, R(11), 3], [32.6, R(16), 5], [35.5, R(19), 3], [52.5, R(15), 4], [62.0, R(14), 6], [67.5, R(14), 5]],
+            [33.0, R(7), 3], [17.4, R(11), 3], [32.6, R(16), 5], [43.0, R(-1), 3], [52.5, R(15), 4], [62.0, R(14), 6], [67.5, R(14), 5]],
      leaves=[[38, R(17.5), 12, 6], [36, R(10), 10, 5]])

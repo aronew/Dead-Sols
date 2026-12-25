@@ -62,3 +62,15 @@ deck 0-24 at 0; slope to 1 at 28; 1 to x 46; hall x 44-64; ramp 46-58 from 1 to 
 ## 25 Dec: going on after the usage limit
 - ORDER from the coordinator: first of all out/harboura/story.png (12 to 15 pictures, caption each, plain English a player understands, no cell numbers, no file names, at most 2400 wide). Then plan.md, way.txt, room file, map.png, checks both ways round, report in at most 20 lines (way in five sentences, numbers of the checks, what the builder must know, what is open).
 - 05:40: out/harboura/story.png is SAVED and holds (13 pictures, 2400 x 3551; single pictures in out/harboura/story/01.png to 13.png). `python3 tools_own/story.py sheet OUT.png` makes it again (50 s). Small polish running (captions 11 and 12, places of the heroine in 2, 10, 12). NEXT: plan.md, way.txt, map.png, checks again, report.
+- 06:10: story.png final (polished: people and bench on the bridge moved, soft light round the doll, captions 11 and 12). Looked at whole and in three parts: holds. NEXT: plan.md, way.txt, room file, map.png, checks, report.
+- 07:00: room file has "area": "harbour"; way.txt written; out/harboura/map.png drawn. Checks on the final geometry: ways both ways "door reached, 168 of 168, stuck 0"; skips with walls up to the top: normal: every turn necessary; turned: deck, slope, crest, roof necessary, bridge/gallery/ramp/hall/balcony/terrace bench can be passed. try.js whole run with keys: normal door to door 1005 ticks (16.8 s), turned 737 ticks (12.3 s).
+- figures/: woman_lifts.json (giant with a gesture one sees: hand 9 degrees, head 2 degrees in 12 s; 1.5 degrees would be 1 pixel on the doll), doll_cloth/skin/hair.json (same shapes, same bends: moves exactly like the giant), crane_still.json (spin 0: photo spot needs the side view). tools_own/dolls.py writes them.
+- Found in the game code: the first room of a run has NO wall at its left door (scenery.gd _walls: from room 1 on), so the owner's pier belongs to the place itself, and harbour_gate should be made of the same concrete. In the turned room the same at the quay end: the place must close itself there.
+- NEXT: plan.md, then report.
+
+## 25 Dec, 06:00 (UTC): DONE
+- plan.md is written and checked against the room file, place.py and the exact physics. story.png and turned.png drawn once more (rear ramp now ends at the head of the bridge, z 7, not at the gallery). map.png drawn once more.
+- Room file: only the birds changed (10 groups instead of 12, as BRIEF.md wants). ways both ways: door reached, 168 of 168, stuck 0.
+- Tried once more with exact physics: eight small steps off the bow (terrace, bench or quay, never the lift); four ways over the roof in the turned room (lift 1 is there each time).
+- crane_still.json now has the three thin rings of the owner's picture.
+- Open: nothing seen in the game; second pier at the quay end, rows of the holograms, mirrored walkers are for the builder (plan.md sections 4, 7, 9).

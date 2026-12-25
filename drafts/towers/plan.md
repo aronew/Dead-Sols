@@ -3,11 +3,12 @@
 Files here: `plan.py` writes `game/rooms/towers_01.json` (`bash check.sh > checks.txt` tests it: ways, skips, leaps). `way.txt`: spots for tour.sh, line 1 normal, line 2 turned.
 `python3 view.py OUT.png "x,height,dir;…" [turned]` draws rough block pictures with the game's camera, `things.py` holds every number of this page as blocks.
 `pics/open2.png` owner's picture over ours, `pics/n.png` the normal way, `pics/t.png` the turned way, `pics/end.png` leap and landing, `pics/small.png` the small and the big globe. The map is `SW/out/towers/map.png`.
+**The sheet the owner sees: `SW/out/towers/story.png`**, each picture alone in `SW/out/towers/story/`, painted by `story/story.py` from the numbers on this page. How a thing looks: the sheet counts. Where it stands: this page counts.
 The block pictures show **where things stand, not how they look**. All heights are Blender z, 0 = the deck of the owner's picture, row = 31 - height. The room is 90 wide, 39 rows. Turned room: x' = 90 - x. **All x on this page are x of the normal room.**
 
 ## 1. The idea
 1. High over a hazy city two leaning towers are joined by one white bridge with a glass gallery in its belly. The bridge has a gap in the middle: each half hangs on its own tower, because the towers sway.
-2. She crosses the deck, rides up the tower's foot, runs back through the gallery to the lamp, rides up **inside the light that throws the amber globe over the city**, passes the child's paper globe it is the picture of, and runs over the bridge's back into the flight hall.
+2. She crosses the deck, rides up the tower's foot, runs back through the gallery to the lamp, rides up **inside the light that throws the amber globe over the city**, passes the child's paper lantern it is the picture of, and runs over the bridge's back into the flight hall.
 3. There the aircraft start: down their ramp at full speed, off its end, 21 cells down onto a white airfield in the sun. In the turned room the leap is another one: down through the gap of the bridge, past the globe, onto the owner's deck.
 
 Three things people tell each other: the leap off the aircraft ramp; riding up in the light and finding that the giant globe is a child's paper lantern; falling through the bridge.
@@ -70,7 +71,7 @@ The opening is whole only when this is the first room of a run. Later in a run t
 Rules for all: white stone lit from the right, every left face in one flat blue-grey shade. White stone, dark glass and cyan lines belong to the houses. **Small amber lamps belong to the way and stand nowhere else**: one every 6.6 cells along its back edge, every 3 cells before a leap. Runway lights are cyan-white for that reason. No red anywhere except on her.
 
 1. **x 3-12, the owner's picture.** ONE thing: the globe.
-2. **x 19-30, deck 2.** Near: nothing. Middle: the white portal (x 28 to 30, z 5 to 12) with a cyan line under its beam, legs at y 3.5, and through it the warm hall. Far: tube and globe. ONE thing: the lit hall. One hard shadow, the bridge's, a band over the floor x 22 to 26. Calm behind the fight.
+2. **x 19-30, deck 2.** Near: nothing. Middle: the white portal (x 28 to 30, z 5 to 12) with a cyan line under its beam, legs at y 3.5, and through it the warm hall. Behind the beam a side wall (x 29.6 to 30, z 5 to 12) runs back to y 9, so that no sky shows over the hall. Far: tube and globe. ONE thing: the lit hall. One hard shadow, the bridge's, a band over the floor x 22 to 26. Calm behind the fight.
 3. **x 30-38, hall (inside).** 12 high, back wall y 9, pale and warm, ceiling (z 12) near-black with one long lamp. ONE thing: an **old aircraft hanging from the ceiling**, x 30 to 37, z 7 to 9.5, y 5: the lift takes her past it at eye level. A long low desk x 31 to 36, y 7, a bench, a patch of sun from the left on wall and floor. Right: the lift, glass and white.
 4. **Ride 1, x 34-38.** ONE thing: stepping out of the warm hall into the light, the globe over the gallery's rail. The tower's face on the right (front y -1.4) must not be a blank wall: a leaning band of dark glass from x 39.4-44.6 (z 0.8) to 43.8-49 (z 20.4), in it three lit storeys 2.6 high at z 1.6, 7.6 and 14.4 with people behind the glass, a cyan bar between storeys, waves of thin cyan lines x 47.6 to 51.6, z 5 to 14. At z 16 a big cyan arrow to the left.
 5. **x 34-21, gallery, right arm (dry, 6 clear).** Near: nothing. Middle: glass at y 4, a rib every 4 cells that bends over into the ceiling, a rail 1.1 high, slanted rib shadows over the floor. Far: the owner's tube, now below her, and the towers. ONE thing: the globe, over her head behind the glass.
@@ -78,8 +79,8 @@ Rules for all: white stone lit from the right, every left face in one flat blue-
 7. **x 16-8, gallery, left arm.** ONE thing: the column of light at its end. By the rail at x 12, y 3.4, a father with a **child on his shoulders that points at the globe**. Nobody fights here. The floor gets more amber towards the light.
 8. **Ride 2, x 4-8.** Left a white wall with a big 3 and an arrow up, behind her the dark shaft with thin upright lines, she in amber, rings of light gliding past. The hull sinks away on the right and the globe stands free; the **small paper globe** comes down to meet her. ONE thing: the small globe. This and the next are the best pictures of the place: put the work here.
 9. **x 8-20, back of the bridge, left arm (open sky).** ONE thing: small globe, mirror, beam and giant globe in one picture, both globes at the same height (x 8 to 17). Floor: calm white slabs. Both far towers show their tops. The tower's hard shadow lies over x 8 to 11. Nothing else.
-10. **x 25-38, right arm.** Middle: a round side pad (middle x 34.6, y 10.5, radius 3.7, a thin strut under it) with one small white aircraft, and a windsock, cream with amber stripes, on a mast at x 36.6, y 5.2, z 21.6 to 27.6. Right: the tower with the lit door. ONE thing: the lit door, 5 high, with the round dial behind it.
-11. **x 38-50, flight hall (inside, dry).** Back wall y 8, warm pale; ceiling z 30 near-black, one long lamp. ONE thing: the **flight dial**, radius 2.9, middle (44, z 26): dark blue, white ring, two cyan hands, three tiny aircraft that creep round it. Desk x 40 to 42, bench x 46, y 5 to 6. A slanted patch of sun from the right door. Through the left door one sees the globe.
+10. **x 25-38, right arm.** Middle: a round side pad (middle x 34.6, y 10.5, radius 3.7, a thin strut under it) with one small white aircraft, and a windsock, cream with amber stripes, on a mast at x 36.6, y 5.2, z 21.6 to 27.6. Right: the tower with the lit door. ONE thing: the lit door, 5 high, with the departures board behind it.
+11. **x 38-50, flight hall (inside, dry).** Back wall y 8, warm pale; ceiling z 30 near-black, one long lamp. ONE thing: the **departures board**, wide and dark: x 40.2 to 47.8, z 24.5 to 28.5, y 7.2, 0.25 deep, on two thin rods from the ceiling (x 41.6 and 46.4). Dark blue, pale frame, one thin cyan line along its upper edge, five rows 0.7 apart. Each row: a small cyan aircraft 1 long, three or four short cyan bars like words, one amber bar at the right (lengths: `BOARD` in things.py), all bars 0.24 high. **No digits, no hands, no ring of ticks, nothing round: the owner wants nothing that looks like a clock.** The board stands still. Desk x 40 to 42, bench x 46, y 5 to 6. A slanted patch of sun from the right door. Through the left door one sees the globe.
 12. **x 50-62, launch ramp.** Near: nothing. Lamps every 3 cells on the back edge and set into the front face. Dark chevrons on the floor, all pointing to its end. A white aircraft on the same slope, x 54 to 61, y 11, ready to go. Right: sky, the next white tower, **and at the lower edge the far end of the runway**: the landing is announced. ONE thing: the ramp's end in the air. At the very end a slice of the real globe stands at the left edge and its reflection at the right.
 13. **The leap.** The lift's mast (x 62 and 65, y 3.2) rushes by as a scale, an aircraft flies out below her (y 12, z 6, `goes`), then the bright floor. ONE thing: the depth.
 14. **x 62-90, airfield (open, sunny).** Pale floor to about y 60: left edge from (62, y 0) to (72, y 60). **Runway** x 70.8 to 77.2 from y 5 to 60, straight behind the landing, a shade darker, cyan-white lights along both sides. Parked aircraft at (90, y 13), (96, y 20), (66.5, y 24). Left: the workshop under the ramp, x 52 to 62, up to z 7, glass front z -1.4 to 5.4, inside an aircraft on trestles. Amber lamps y 3.6 at x 74, 77.5, 81, 84.5, 88 up the taxiway to the door. ONE thing: the next white tower with the globe in its glass (section 5). It says: more of this, that way.
@@ -106,9 +107,9 @@ Three lifts: `lift=0` x 34-38, z 0 to 13, white floor plate, glass back, rails y
 Nothing in the owner's picture except the decks can be stood on.
 
 ## 5. The hologram
-**Giant.** Figure `globe` (ready: `SW/figures/solids/globe.json`, one turn in 64 s). `S.hologram(part, "globe", 23.0, 50, 14.93, 14.54, "amber")`, foot 14.93, height 14.54. A white ring round it, 18.5 wide, tilted as in the owner's picture: the figure has none, make it.
-**Small.** The lead's rule: every giant is the picture of something small and real, and both are once in one picture. Here it is a **child's paper globe**: amber paper on wire hoops, crooked cut-out windows and bars (the charts of the giant), a ring of white card round it. 1.3 wide, middle x 6, y 2.2, z 23.9, on a white thread from the mirror's frame. Same figure file at height 1.3 with the paper body, same ring, same tilt, **same speed and the same start of its turn**.
-**Lamp.** Lens in the plate of lift 2. Column of light x 4.2 to 7.8, y 1.5, z 13 to 28, stronger below, faint round the small globe so that the globe is the brightest thing in it. Four or five thin rings gliding up. Behind it the dark shaft x 2.6 to 8, y 5 to 7.5, from z 13. **Mirror**: a tilted white dish from (4 to 8, y 0.5, z 27.6-28.6) to (y 4.4, z 31-32). From it a wide beam towards the globe, five steps, alpha 0.45 to 0.05, gone by y 28.
+**Giant.** Figure `globe` (`SW/figures/solids/globe.json`, one turn in 64 s). **It is not finished** (see NOTES.md there): the side in the owner's picture is good, the far side has no charts yet and one face is badly filled. Until that is done let both globes stand still, their good side to us. `S.hologram(part, "globe", 23.0, 50, 14.93, 14.54, "amber")`, foot 14.93, height 14.54. A white ring round it, 18.5 wide, tilted as in the owner's picture: the figure has none, make it (half length 1.356 times the globe's radius, rises 20 degrees to the right, half of it passes behind the ball).
+**Small.** The lead's rule: every giant is the picture of something small and real, and both are once in one picture. Here it is a **child's paper lantern**: a ball of amber paper on wire hoops (picture 7 of the sheet shows it large), crooked cut-out windows and bars (the charts of the giant), a ring of white card round it. 1.3 wide, middle x 6, y 2.2, z 23.9, on a white thread from the mirror's frame. Same figure file at height 1.3 with the paper body, same ring, same tilt, **same speed and the same start of its turn**.
+**Lamp.** Lens in the plate of lift 2. Column of light x 4.2 to 7.8, y 1.5, z 13 to 28, stronger below, faint round the small globe so that the globe is the brightest thing in it. Four or five thin rings gliding up. Behind it the dark shaft x 2.6 to 8, y 5 to 7.5, from z 13 **to 27.2 only**, on it a white cap (x 2.3 to 8.25, y 4.8 to 7.7, to z 27.75) with two struts that carry the mirror: the beam must get out over it. **Mirror**: a tilted white dish from (4 to 8, y 0.5, z 27.6-28.6) to (y 4.4, z 31-32). From it a wide beam towards the globe, five steps, alpha 0.45 to 0.05, gone by y 28.
 
 | from | its middle, over (+) or under (-) the middle of the picture | |
 |---|---|---|
@@ -120,7 +121,7 @@ Nothing in the owner's picture except the decks can be stood on.
 | flight hall | in the left door | |
 | ramp, leap, airfield, lift 3 | **hidden behind our own tower** | its reflection takes over |
 
-**Reflection.** The next white tower: front x 88 to 116 at y 30, leaning to 99 to 109 at z 54. Its left side runs from (88, y 30) to (81, y 42), leans with it and is dark mirror glass. In it the globe's picture: middle (87, y 36), z 6 to 14.5, two thirds as wide as the glass, amber, cut into six flat strips shifted against each other by the panes. The angle is right: from the ramp's end to the landing this glass does look at the globe. First its reflection, then itself: so it goes in the turned room.
+**Reflection.** The next white tower: front x 88 to 116 at y 30, leaning to 99 to 109 at z 54. Its left side runs from (88, y 30) to (81, y 42), leans with it and is dark mirror glass. In it the globe's picture, turned round, with its charts and its ring: a whole circle, radius 3.7, middle (86.8, y 36, z 10.3), a little paler than the globe itself, cut by the panes into nine flat strips, each shifted 0.16 to and fro. It stays inside the glass. The angle is right: from the ramp's end to the landing this glass does look at the globe. First its reflection, then itself: so it goes in the turned room.
 Nearest: she passes one cell from the small globe (ride 2) and stands in its light. The giant stays 50 cells away.
 The bridge's underside must rise to the back, from z 19 at y 1 to 20.3 at y 5.6, or it cuts the globe's top off in the gallery. The flight hall is 8 to 8.5 deep, not more, or the slice at the ramp's end is lost.
 
@@ -135,17 +136,19 @@ The bridge's underside must rise to the back, from z 19 at y 1 to 20.3 at y 5.6,
 Own plate: dark blue, thin pale frame, cyan drawing, `reads=1`. No words needed: storeys 1 deck, 2 gallery, 3 roof; an arrow; and the **small aircraft**, the thread of the place: it flies in the first picture, is on every sign, and at the end she takes its ramp.
 | where | normal, `when=1` | turned, `when=2` |
 |---|---|---|
-| portal, x 28.3-29.7, z 7-9.6 | 2, aircraft, arrow right | running figure, arrow to the way out (left) |
+| portal, x 28.25-29.75, z 6.3-9 | 2, arrow up, aircraft | running figure, arrow to the way out (left) |
 | tower's face, x 38.9-41.6, z 15.5-17.1 | big arrow left, aircraft | 1, arrow down |
 | gallery, hanging at x 24, foot 17 | aircraft, arrow left | 1, arrow left |
 | wall at the lamp, x 2.3-3.7, z 14-18 | 3, arrow up | 1, arrow down |
 | back, by the joint, x 26.5, y 3, z 21-23.4 | none | **running figure, large arrow down** |
 | floor of the right arm, x 25-31 | none | three amber chevrons down the tip to the edge |
+| flight hall, the departures board | aircraft and bars, see 3.11 | the same |
 | over the hall's right door, z 28 | aircraft, arrow right | none |
 | over the hall's left door, z 28 | none | running figure, arrow left |
 | ramp, floor | four dark chevrons to its end | the same chevrons up the ramp |
 | lift 3, by the mast, x 65.6, y 3.4, z 0 to 2 | none | 3, arrow up |
 | lift 2, back, x 8.6, z 22-23.5 | none | 1, arrow down |
+**Nowhere anything that looks like a clock**: no round face with hands or ticks, no digits that could be a time.
 Never a lit door that is not the way: the lobby's lift stays shut and has no lamp of its own except the owner's cyan bar.
 
 ## 8. The turned room (she runs from x 90 to 0)
@@ -171,5 +174,16 @@ About 85 cells, 11 s without enemies, 29 s for the game's test player with them:
 10. Under all floors closed and dark, `under`, down to z -12. Under the airfield too.
 11. Budget 90,000 triangles, 60,000 lines. Opening with far towers and tube 26,000; lamp, mirror, beam, both globes 11,000; gallery, joint, hull 14,000; hall and tower's face 10,000; flight hall 6,000; ramp, mast, workshop 9,000; airfield, next tower 6,000; signs, people, small things 5,000. Leaves 3,000.
 12. Order: floors and big bodies, then the first picture, then the lamp with both globes, then joint and gallery, ramp and airfield, hall, flight hall, signs and people last. Look with tour.sh and `way.txt` after each.
+
+## 10. What the pictures promise the owner (keep it)
+1. Picture 1 is the owner's picture, thing for thing.
+2. The glass bridge with its white back and the clean gap in both floors, the globe free in the gap.
+3. The child on the father's shoulders that points at the globe.
+4. She stands in the amber light, the paper lantern over her; on the roof lantern, mirror, beam and giant are in one picture, same tilt, same ring.
+5. The leap past the globe with nothing but sky round it.
+6. The departures board, never a clock.
+7. The ramp with dark chevrons, its end in the empty air, the runway far below.
+8. The broken picture of the globe in the next tower's glass: it leads on to the door.
+In the overview (13) the globe hangs higher than in the game, only so that one sees it.
 
 Weak or open: three lifts are many (the normal way rides two). The gallery is 13 over the deck and not 7 or 8, because the owner's picture leaves no room lower down. A 21 drop is more than the 10 to 16 of the brief; it is the big one of the district. In the normal room the plate of lift 3 can touch her only if she starts from standing at x 53.0 to 53.3 or lets the key go in the air. Who lets go lands beside the mast and walks on.

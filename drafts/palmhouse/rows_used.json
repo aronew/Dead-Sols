@@ -760,5 +760,47 @@
    "#10121a"
   ],
   "lists": []
+ },
+ "palmhouse_drowned": {
+  "day": [
+   "#efe9d25c",
+   "#efe9d25c",
+   "#efe9d25c",
+   "#efe9d25c"
+  ],
+  "Night": [
+   "#a3c4b040"
+  ],
+  "Morning": [
+   "#efe9d25c"
+  ],
+  "Noon": [
+   "#efe9d25c"
+  ],
+  "First light": [
+   "#abc8b343"
+  ],
+  "Golden": [
+   "#ebe7d05b"
+  ],
+  "Dusk": [
+   "#ffe3bd50"
+  ],
+  "Afterglow": [
+   "#a7c6b241"
+  ],
+  "Rain night": [
+   "#a3c4b040"
+  ],
+  "Sunrise": [
+   "#ffeed650"
+  ],
+  "Forenoon": [
+   "#efe9d25c"
+  ],
+  "lists": [
+   "painted_on",
+   "lights"
+  ]
  }
 }

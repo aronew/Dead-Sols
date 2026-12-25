@@ -1,0 +1,110 @@
+{
+ "green_deep": {
+  "kind": "clear",
+  "Lamps": [
+   "#4e94788c"
+  ],
+  "Last light": [
+   "#4e947884"
+  ]
+ },
+ "green_mid": {
+  "kind": "clear",
+  "Lamps": [
+   "#79c597c4"
+  ],
+  "Last light": [
+   "#79c597b8"
+  ]
+ },
+ "green_light": {
+  "kind": "clear",
+  "Lamps": [
+   "#8fe2a8d8"
+  ],
+  "Last light": [
+   "#8fe2a8cb"
+  ]
+ },
+ "green_line": {
+  "kind": "clear",
+  "Lamps": [
+   "#b4fbc4f0"
+  ],
+  "Last light": [
+   "#b4fbc4e2"
+  ]
+ },
+ "green_ring": {
+  "kind": "clear",
+  "Lamps": [
+   "#8fe6b0a0"
+  ],
+  "Last light": [
+   "#8fe6b096"
+  ]
+ },
+ "green_halo": {
+  "kind": "clear",
+  "Lamps": [
+   "#62b3a26c"
+  ],
+  "Last light": [
+   "#62b3a256"
+  ]
+ },
+ "amber_deep": {
+  "kind": "clear",
+  "Lamps": [
+   "#cc8d5ec7"
+  ],
+  "Last light": [
+   "#cc8d5ebb"
+  ]
+ },
+ "amber_mid": {
+  "kind": "clear",
+  "Lamps": [
+   "#f4c079d9"
+  ],
+  "Last light": [
+   "#f4c079cc"
+  ]
+ },
+ "amber_light": {
+  "kind": "clear",
+  "Lamps": [
+   "#ffe1a7eb"
+  ],
+  "Last light": [
+   "#ffe1a7dd"
+  ]
+ },
+ "amber_line": {
+  "kind": "clear",
+  "Lamps": [
+   "#fff0ccf2"
+  ],
+  "Last light": [
+   "#fff0cce3"
+  ]
+ },
+ "amber_ring": {
+  "kind": "clear",
+  "Lamps": [
+   "#ffdc9cc0"
+  ],
+  "Last light": [
+   "#ffdc9cb4"
+  ]
+ },
+ "amber_halo": {
+  "kind": "clear",
+  "Lamps": [
+   "#ffb66a48"
+  ],
+  "Last light": [
+   "#ffb66a3a"
+  ]
+ }
+}

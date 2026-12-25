@@ -53,7 +53,11 @@ g.fill(64, 65, 9, 15)                 # the glass of the empty cylinder; under i
 g.boards(5, 8, 3)                     # the ticket booth, an old diving bell
 g.boards(43, 48, 2)                   # deck of the yellow submarine
 g.boards(43, 48, 18)                  # roof of the shark cage that stands on the pump deck
-g.boards(65, 70, 16)                  # feeding grating over the empty cylinder: drop through it, 11 cells down
+# The lid over the empty cylinder: its hatch stands open, a real hole of 3 cells (66 to 69), 11 cells down to the sand. One cell of the old grating is left on each side.
+# The one at the bridge is made of boards: they carry her just the same, but she cannot catch their edge. If she could, she would pull herself up again in 32 of 38 runs on
+# the way back, instead of falling (pics/hole.js). The one at the terrace is solid: whoever only runs on, on the way up, still catches it in 28 of 34 runs.
+g.boards(65, 66, 16)
+g.fill(69, 70, 15, 16)
 
 R = lambda h: UP - h                  # height -> row
 S = lambda x, h, *who: {'x': x, 'y': R(h), 'who': list(who)}
@@ -64,5 +68,7 @@ save('aquarium', g, ground=UP, left=R(0), right=R(16), folded=True, cam_top=-1, 
             S(51, 7, 'tech', 'riot'), S(45.5, 7, 'riot', 'press', 'tech'), S(35.5, 6, 'riot', 'press', 'tech'), S(30, 6, 'press', 'tech'),
             S(26, 17, 'tech', 'riot'), S(45.5, 18, 'archer', 'wire'), S(35, 17, 'riot', 'press', 'tech'), S(59, 17, 'riot', 'press', 'tech'),
             S(38, 21, 'drone'), S(58, 21, 'drone')],
-     birds=[[3.6, R(0), 5], [6.5, R(3), 3], [13, R(0), 3], [57.5, R(2), 4], [59.8, R(2), 2], [67.5, R(5), 5], [54, R(7), 4],
-            [46.5, R(18), 3], [54, R(16), 3], [59, R(17), 6], [71.5, R(16), 6], [74.5, R(16), 3]])
+     # No flock may fly up across a sign or a mark that lies before her: python3 pics/birds3.py checks it against her real way. That is why none sits on the low rock (the 2F sign over
+     # it), by the turnstiles (the sign over the doors) and beside the hatch (its edge, and the diver sign on the way back).
+     birds=[[3.6, R(0), 5], [6.5, R(3), 3], [10.5, R(0), 3], [51.4, R(7), 6], [67.5, R(5), 5], [54, R(7), 4],
+            [46.5, R(18), 3], [51.2, R(16), 5], [59, R(17), 6], [77.8, R(16), 4]])

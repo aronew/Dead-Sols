@@ -12,17 +12,15 @@ def lift():
         c = (x0 + x1) / 2
         for s in (-0.5, 0.5):
             p.wire([(c + s, 3.15, top - 0.5), (c + s, 3.15, 4.4)], 1.1)
-    with S.part("dial over the lift", sun=0) as p:                         # half a clock that counts the floors
-        c, z, y = (x0 + x1) / 2, 11.72, 2.78
-        half = lambda r, n=20: [(c + r * math.cos(math.pi * i / n), z + r * math.sin(math.pi * i / n)) for i in range(n + 1)]
-        p.extrude([(c - 1.12, z - 0.12)] + [(c + 1.12, z - 0.12)] + half(1.12), "xz", y, y + 0.16, "hall_gold"); p.mark(half(0.98), y, "hall_cream", 0.01)
-        for g in (22, 56, 90, 124, 158):
-            e = (math.cos(math.radians(g)), math.sin(math.radians(g)))
-            p.wire([(c + e[0] * 0.80, y - 0.02, z + e[1] * 0.80), (c + e[0] * 0.93, y - 0.02, z + e[1] * 0.93)], 1.2)
-        p.mark([(c - 0.05, z + 0.02), (c + 0.06, z - 0.01), (c + 0.46, z + 0.62)], y, "hall_red", 0.02); p.mark(circle(c, z + 0.04, 0.12, 14), y, "navy", 0.026)
+    with S.part("plate over the lift", sun=0) as p:                        # which floors it goes to
+        c, z, y = (x0 + x1) / 2, 11.66, 2.78
+        p.extrude(rounded(c - 1.15, c + 1.15, z, z + 1.0, 0.14, 4), "xz", y, y + 0.16, "hall_gold"); p.mark(rounded(c - 1.03, c + 1.03, z + 0.12, z + 0.88, 0.08, 3), y, "hall_cream", 0.01)
+    with S.part("floors over the lift", sun=0, reads=1) as p:
+        letters(p, "1F", [c - 0.5], z + 0.26, 0.48, y - 0.03, "navy", 0.14); letters(p, "2F", [c + 0.5], z + 0.26, 0.48, y - 0.03, "hall_red", 0.14)
     with S.part("lift", lift=0) as p:
         a, b, y0, y1 = x0 + 0.06, x1 - 0.06, F, 2.7
-        p.box(a, b, y0, y1, -RIM, 0, "lab_lip", top="lab_floor", skip="lrkb"); p.box(a, b, y0 + 0.02, y1, -0.36, -RIM, "hall_red", bottom="hall_dark", skip="lrkt")
+        p.box(a, b, y0, y1, -RIM, 0, "lab_lip", top="lab_floor", skip="lrkb"); p.box(a, b, y0 + 0.02, y1, -0.64, -RIM, "lab_edge", bottom="hall_dark", skip="lrkt")
+        house_edge(p, [(a, 0), (b, 0)], y=y0 + 0.02)
         p.wire([(a + 0.2, y0 + 0.3, 0.005), (b - 0.2, y0 + 0.3, 0.005), (b - 0.2, y1 - 0.2, 0.005), (a + 0.2, y1 - 0.2, 0.005), (a + 0.2, y0 + 0.3, 0.005)], 0.5)
         for x in (a + 0.04, b - 0.18):                                     # brass posts at the back, nothing at the sides
             p.box(x, x + 0.14, y1 - 0.16, y1, 0, 4.0, "hall_gold")

@@ -46,5 +46,5 @@ save('cistern', g, ground=UP, left=row(0), right=row(QUAY), folded=True, cam_top
          S(52, WATER, 'riot', 'tech'), S(54.5, WATER, 'press', 'riot', 'tech'), S(57.5, WATER + 4, 'archer', 'wire'),
          S(70, PUMPS, 'press', 'riot', 'tech'), S(72.6, PUMPS, 'tech', 'riot'),
          S(34, 4.5, 'drone'), S(38, -9.8, 'drone'), S(53, -9.5, 'drone'), S(77, -5.5, 'drone')],
-     birds=[[3.4, row(0), 4], [11, row(10), 6], [18, row(8), 5], [29.5, row(8), 6], [27, row(RIM), 4], [41.6, row(MID + 2), 4], [32.5, row(MID), 4], [22.8, row(WATER), 7],
-            [38, row(APRON), 4], [58, row(WATER + 4), 4], [53, row(WATER), 4], [70, row(PUMPS), 5], [80.8, row(QUAY), 6]])
+     birds=[[3.4, row(0), 4], [11, row(10), 6], [16.8, row(RIM), 4], [29.5, row(8), 6], [27, row(RIM), 4], [41.6, row(MID + 2), 4], [32.5, row(MID), 4], [22.8, row(WATER), 7],
+            [38, row(APRON), 4], [59.2, row(WATER), 4], [53, row(WATER), 4], [70, row(PUMPS), 5], [80.8, row(QUAY), 6]])
