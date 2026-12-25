@@ -46,7 +46,7 @@ def lift():
 
 street(); hall(); well(); rain_column(); right_wing(); carriage(); torn_end()
 glass_roof(); plates(); terrace(); right_roof(); resting_train(); lift()
-show_window(); street_sign(); umbrella_stand(); hall_things(); well_things(); right_things(); terrace_things(); crew_things(); neighbours()
+show_window(); street_sign(); umbrella_stand(); hall_things(); well_things(); right_things(); terrace_things(); crew_things(); neighbours(); crew_crane()
 
 if __name__ == "__main__":
     S.save()

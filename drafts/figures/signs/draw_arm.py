@@ -1,6 +1,7 @@
 """arm: the red mechanical arm on the sign of the shop for artificial limbs, and its three slanted bars (picture 'oldtown').
 Bodies are drawn whole and cut from each other with even gaps; through the gaps one sees the board behind."""
 from lib import *
+resolution(63.3)                                         # height in the picture: how finely curves are cut
 ROWS = {"deep": ["#6d3a36", 1], "mid": ["#90615a", 1], "light": ["#dfb490", 1]}
 BOARD = "#c9a077"
 
@@ -20,12 +21,12 @@ def pieces():
     cap = shape([(1304.0, 461.3, "c"), (1298.4, 458.9), (1292.2, 457.5), (1286.4, 459.4), (1281.2, 465.0), (1277.8, 471.6), (1276.2, 478.2, "c"), (1274.9, 480.4, .5), (1278.6, 489.0, 1.0), (1291.5, 486.8, "c"), (1300.0, 478.0, "c")])
     red += [upper.difference(disc(12.0)), shape([(1386.0, 480.4, .3), (1388.8, 480.4, .3), (1388.8, 486.0, "c"), (1386.0, 486.0, "c")]).difference(disc(12.0)), ring_.difference(upper.buffer(2.25)), cap.difference(ring_.buffer(1.7))]
     cut += [stroke([(1273.0, 478.1, 1.3), (1280.4, 478.1, 1.3, "c"), (1281.0, 481.0, 1.1), (1281.9, 484.8, .1)])]                                         # the cap's little plate
-    shine += [stroke([(1305.9, 463.9, .9), (1308.6, 464.9, 1.25), (1311.4, 467.2, 1.35), (1313.4, 470.4, 1.4)], ends="round"),                               # seams of the shoulder ring
+    shine += [stroke([(1305.9, 463.9, .9), (1308.6, 464.9, 1.25), (1311.4, 467.2, 1.35), (1313.4, 470.4, 1.4), (1314.1, 471.8, 1.4)], ends="round"),                               # seams of the shoulder ring
               stroke([(1313.0, 463.7, .1), (1316.6, 463.0, .75), (1320.4, 463.9, 1.1), (1323.0, 467.4, 1.3), (1323.3, 468.4, 1.3)]),
               stroke([(1297.4, 472.9, 1.25), (1299.8, 475.0, 1.55)], ends="round"),
               stroke([(1308.4, 495.0, .15), (1309.6, 498.4, .95), (1312.4, 501.5, .75), (1313.0, 501.9, .3)]), stroke([(1314.2, 502.3, .5), (1317.4, 503.3, .7)], ends="round")]
-    faint += [stroke([(1330.6, 477.6, .2), (1335.0, 479.2, 1.15), (1350.0, 482.2, 1.25), (1364.0, 484.6, 1.0), (1375.4, 486.0, .1)]),                        # light along the tubes
-              stroke([(1403.0, 487.2, 1.2), (1412.0, 485.5, 1.3), (1426.0, 482.2, 1.1), (1445.6, 478.9, .1)])]
+    faint += [stroke([(1330.6, 477.6, .1), (1335.0, 479.2, 1.15), (1350.0, 482.2, 1.25), (1364.0, 484.6, 1.0), (1375.4, 486.0, .1)]),                        # light along the tubes
+              stroke([(1398.6, 488.0, 1.15), (1404.0, 487.0, 1.2), (1412.0, 485.5, 1.3), (1426.0, 482.2, 1.1), (1445.6, 478.9, .1)])]
     # elbow
     red += [disc(9.5)]
     faint += [disc(6.0).difference(disc(5.2))]
@@ -42,7 +43,7 @@ def pieces():
     thumb = shape([(1471.7, 455.9, .5), (1475.0, 452.6), (1479.6, 450.4), (1483.4, 448.6), (1485.6, 448.4), (1486.6, 450.4), (1485.6, 452.4), (1481.4, 454.5), (1475.6, 459.2, .5)])
     red += [palm.difference(oval(1.75)), thumb]
     cut += [stroke([(1480.0, 448.6, .95), (1482.0, 455.6, .95)])]
-    faint += [stroke([(1465.6, 472.3, .2), (1472.0, 469.7, 1.1), (1479.0, 465.9, 1.15), (1488.4, 462.0, .8)]), stroke([(1467.6, 477.9, .2), (1473.0, 477.1, 1.0), (1479.0, 477.0, 1.0), (1483.4, 478.0, .7)]),
+    faint += [stroke([(1465.6, 472.3, .1), (1472.0, 469.7, 1.1), (1479.0, 465.9, 1.15), (1488.4, 462.0, .8)]), stroke([(1467.6, 477.9, .1), (1473.0, 477.1, 1.0), (1479.0, 477.0, 1.0), (1484.2, 479.0, .6)]),
               stroke([(1479.4, 471.4, .1), (1484.4, 470.4, .8), (1489.4, 469.8, 1.0)])]
     shine += [ellipse(1484.2, 479.0, .85)]
     # fingers
@@ -64,3 +65,4 @@ if __name__ == "__main__":
     f = arm(); W = os.path.join(WORK, "a_{}.png").format
     a, b, c = compare(f, "oldtown", (1262, 1576, 440, 520), 8, ROWS, BOARD); g = np.full((10, a.shape[1], 3), 255, np.uint8); save(np.vstack([a, g, b, g, c]), os.path.join(HERE, "compare_arm.png"))
     a, b, c = compare(f, "oldtown", (1266, 1346, 450, 516), 13, ROWS, BOARD, W("shoulder")); compare(f, "oldtown", (1440, 1520, 444, 490), 14, ROWS, BOARD, W("hand")); compare(f, "oldtown", (1370, 1450, 462, 512), 13, ROWS, BOARD, W("elbow"))
+    show("arm", ROWS, BOARD, 620)

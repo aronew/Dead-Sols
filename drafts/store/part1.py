@@ -127,8 +127,10 @@ def foundation(name, line, x0, x1, low, first, step=6.0, w=1.05):
     with S.part(name) as p:
         p.below(piece(line, x0, x1), F + 0.20, LANE - 0.2, low, "under")
         x = first
+        steps = [a[0] for a, b in zip(line, line[1:]) if b[0] - a[0] < 1e-6]
         while x + w < x1:
-            p.extrude([(x, low), (x + w, low), (x + w, at(line, x + w) - 0.80), (x, at(line, x) - 0.80)], "xz", F + 0.05, F + 0.20, "under", back=False)
+            u = next((k + 0.10 for k in steps if x - 0.05 < k < x + w), x)     # a pillar never stands half under a step of the floor
+            p.extrude([(u, low), (u + w, low), (u + w, at(line, u + w) - 0.80), (u, at(line, u) - 0.80)], "xz", F + 0.05, F + 0.20, "under", back=False)
             x += step
         for _ in range(round((x1 - x0) * 0.45)):
             u = S.rng.uniform(x0 + 0.3, x1 - 0.3)
@@ -138,7 +140,7 @@ def foundation(name, line, x0, x1, low, first, step=6.0, w=1.05):
 def ceiling(name, x0, x1, z, y1, beams=(), deep=0.6):
     """What a floor looks like from below: almost black, so the bright wall and the lamps stand out."""
     with S.part(name) as p:
-        p.box(x0, x1, F + 0.04, y1, z - 0.10, z + 0.25, "hall_dark", skip="t")
+        p.box(x0 - 0.03, x1 + 0.03, F + 0.04, y1, z - 0.10, z + 0.25, "hall_dark", skip="t")
         for x in beams:
             p.box(x - 0.35, x + 0.35, F + 0.40, y1, z - deep, z - 0.10, "hall_dark", skip="t")
 
@@ -471,7 +473,7 @@ def right_wing():
     with S.part("rods of the stub") as p:
         for y, a, b in ((-1.0, 0.9, -0.5), (0.1, 0.7, 0.15), (1.0, 1.0, -0.2), (3.4, 0.8, -0.6)):
             p.tube(bend([(48.7, y, 6.5), (48.7 + a * 0.6, y, 6.5), (48.7 + a, y, 6.5 + b)], 0.2), 0.04, "navy_edge", 6)
-    ceiling("under the platform", 57, 76.2, 13.0, 9.4, (58.5, 64.0, 69.5), 0.55)
+    ceiling("under the platform", 57, 75.96, 13.0, 9.4, (58.5, 64.0, 69.5), 0.55)
     end_wall()
 
 
@@ -525,7 +527,7 @@ def carriage():
             p.drip(u, -0.62, F, h, "train_drip")
     with S.part("carriage, far side", sun=0) as p:
         p.move = CAR
-        out = [(0.2, -0.95), (LONG - 0.1, -0.95), (LONG - 0.1, 0.0), (LONG - 0.35, 0.9), (LONG - 0.75, 2.4), (LONG - 1.15, 3.6), (LONG - 1.4, 4.62), (-0.5, 4.62), (-1.35, 4.35), (-1.72, 3.7), (-1.85, 2.4), (-1.6, 1.1), (-1.05, 0.1), (-0.5, -0.4)]
+        out = [(0.2, -0.95), (LONG - 0.1, -0.95), (LONG - 0.18, 0.0), (LONG - 0.46, 0.9), (LONG - 0.92, 2.4), (LONG - 1.29, 3.6), (LONG - 1.6, 4.62), (-0.5, 4.62), (-1.35, 4.35), (-1.72, 3.7), (-1.85, 2.4), (-1.6, 1.1), (-1.05, 0.1), (-0.5, -0.4)]
         holes = [rounded(a, b, 1.15, 2.75, 0.22, 4) for a, b in WIN] + [rounded(-1.25, 0.15, 1.45, 2.95, 0.2, 4), rounded(0.75, 2.45, 1.15, 2.75, 0.22, 4)]
         p.extrude([out] + holes, "xz", y0, y1, "train", front="warm", side="window_shade")
     with S.part("carriage, fittings", sun=0, line=0.8) as p:
@@ -567,7 +569,7 @@ def carriage():
                 p.wire([(*d(s, -0.4)[:1], 1.23, d(s, -0.4)[1]), (d(s, 0.4)[0], 1.23, d(s, 0.4)[1])], 0.5)
     with S.part("carriage, ceiling", sun=0, line=0.8) as p:
         p.move = CAR
-        p.box(-0.4, LONG - 1.3, F + 0.05, y0, 3.40, 3.52, "warm_dark", skip="t")
+        p.box(-0.4, LONG - 1.3, F + 0.30, y0, 3.40, 3.52, "warm_dark", skip="t")
         for a in (1.0, 5.4, 9.8, 14.2, 18.0):
             p.box(a, a + 2.5, -0.1, 0.5, 3.32, 3.40, "warm_dark", bottom="warm_glare", front="warm_glare")
     with S.part("carriage, roof", floor=1) as p:
@@ -728,9 +730,11 @@ def torn_end():
         for s in (-1, 1):
             p.mark(circle(s * 1.2, -3.12, 0.19, 20), -0.10, "store_tail", 0.01)
         p.mark(rounded(-0.55, 0.55, -0.62, -0.16, 0.06, 3), -0.06, "vend_glow", 0.01)
-    with S.part("route of the torn end", sun=0, reads=1) as p:
-        p.move = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(8), 4, "Y")
-        letters(p, "23", [0.0], -0.56, 0.34, -0.075, "sign_ink", 0.2)
+    k = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(8), 4, "Y") @ Vector((0, 0, -0.39))
+    for g, when in ((8, 1), (-8, 2)):                                      # the board leans the other way in the turned room, the number has to follow it
+        with S.part("route of the torn end" + (", turned" if when == 2 else ""), sun=0, reads=1, when=when) as p:
+            p.move = Matrix.Translation(k) @ Matrix.Rotation(math.radians(g), 4, "Y") @ Matrix.Translation((0, 0, 0.39))
+            letters(p, "23", [0.0], -0.56, 0.34, -0.075, "sign_ink", 0.2)
     with S.part("halo of the tail lamps", sun=0, line=0) as p:
         p.move = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(8), 4, "Y")
         for s in (-1, 1):
@@ -797,9 +801,10 @@ def plates():
         p.extrude([(41.0, 13.38), (47.4, 13.38), (47.4, 12.2), (47.0, 12.0), (44.0, 13.0), (41.0, 13.9)], "xz", F + 0.5, 1.6, "roof")       # what is left between the carriage and the plates
         for x in (47.6, 49.8, 51.8):
             p.box(x - 0.08, x + 0.08, F + 0.18, 1.6, z - 0.55, z - RIM, "deck_low", skip="t")
-        for a, b in ((46.6, 49.7), (47.0, 51.6)):                          # struts that stand on the carriage
-            for y in (F + 0.12, 1.5):
-                p.tube([(a, y, 11.9), (b, y, z - 0.6)], 0.075, "deck", 6)
+        for a, b in ((45.9, 49.7), (46.6, 51.6)):                          # struts that stand on the roof of the carriage
+            for y in (F + 0.34, 1.5):
+                q = 14 - (a - 41) / 3
+                p.tube([(a, y, q + 0.05), (b, y, z - 0.6)], 0.075, "deck", 6); p.box(a - 0.22, a + 0.16, y - 0.13, y + 0.13, q - 0.10, q + 0.10, "deck", skip="b")
         for x, q in ((42.4, ((0, 0), (-0.5, -0.5), (-0.3, -1.1))), (44.8, ((0, 0), (0.5, -0.5), (0.25, -1.0)))):
             p.tube([(x + a, F + 0.3, z - 0.6 + b) for a, b in q], 0.06, "navy_edge", 6)
         p.rail([(41, 14), (52, 14)], 41.6, 51.4, 1.75, "rail", 1.1, 2.4, 0.045)

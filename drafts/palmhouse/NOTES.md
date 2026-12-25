@@ -30,10 +30,24 @@
   pale rim is not cut any more, orchids on the fig (the red petals fall from them), fans of light on the ribs at night, own rows glow, halo, ray, birds on the plant case.
 - Last single build: 74 288 triangles, 39 043 lines, 2.03 MB. Night pictures pics/f3 looked at: good.
 
-## Open
-1. day pictures of the changes (x 9, 17.6, 42, 54), one turned picture at dusk
-2. signs and orchids are dim at night: an own red row that lamps light up
-3. PLAN.md still tells of the old ground: rewrite
-4. real-game test of the leap (play.sh), film.sh once
-5. full build both ways, ways, skips (both rooms), wild 24 3, show.sh palmhouse, look at the five sheets
-6. report (SubagentHandback)
+## Done later the same evening
+- Rims of the rock steps clean; pond without yellow streaks by day; signs with lit letters; greens with dusk colours of their own; broken panes in dark ink.
+- Leap tried in the real game (players/palmhouse_leap2): runs off the edge, lands on the stone in the pond, camera follows well.
+- film.sh: the test player gets through with enemies, normal 37 s, turned 26 s.
+- PLAN.md rewritten to what stands there.
+- Full build: normal 74 540 triangles, 39 058 lines, 2.03 MB; turned 75 509, 38 975, 2.05 MB.
+
+## Last checks (21:22, on the build that stands in the copy now)
+- ways.sh: both rooms "door reached, 150 of 150 places reached, stuck 0, no way back from 0".
+- skips.sh: walls at x 20 (rows 2-21), 44, 48, 50, 56, 60: everybody comes past. Turned x 22, 28, 44: everybody comes past; x 30 rows 10-17 can be passed (that is the leap).
+- wild.sh 24 3: all good. film.sh with enemies: normal 37 s, turned 26 s.
+- show.sh: night 16 of 16, day 10 of 16, dusk 13 of 16, noon 13 of 16 (tours were cut at 150 s on the busy machine; tour.sh now has 480 s), whole, map. All looked at.
+
+## Open: second pass (do not build before the coordinator says so, a first-time player walks through the copy)
+1. **The pale rim of the bough is hidden** at x 19-29 (out day/09, night/09): the round back of the great bough lies in front of the path's edge. Same cause as at the
+   rocks: what is no floor and lies at y < 0 is drawn over the front strip of a floor. In `bough()`, let the back of "great bough" and "roots round the bough" stay
+   0.5 below the path for y < 0.3, then the rim `palmhouse_bark_lip` shows along the whole way. Check with `tools/near.py`.
+2. **Night, rock corner with the sign TOP** (night/05, 06) is dark and empty (coordinator): the lantern at x 62, h 10.6 gets a cone on the wall of the hill and the
+   rock behind her, a pool on the terrace at 5, and its light on the edge of the step at 3 and of the walk.
+3. At the fork a third of the picture is the bare inside of the west wall (dusk/08, night/10).
+4. What the first-time player stumbles over.

@@ -4,7 +4,7 @@
 read -r ar hr we < <(area); x=; [ "$ar" = station ] || { h=$hr; w=$we; x=--area=$ar; }
 k=$(( $(cat "$P/count" 2>/dev/null || echo 0) + 1 )); o=$P/$k; mkdir -p "$o"
 job() { timeout 150 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 res://tests/blind.tscn -- --rooms=station,$r,yard $x --in=1 --hour=$h --weather=$w --only=none --still --seed=5 --state="$P/state.json" --out="$o" "--do=$keys" > "$o/log.txt" 2>&1; }
-slot job
+SLOTS="p1 p2 1 2 3 4"; slot job          # players have two places of their own, so nobody waits behind long picture jobs
 [ -f "$o/now.png" ] || { echo "something went wrong with these steps"; grep -iE "error|script" "$o/log.txt" | grep -v "resources still" | head -5; exit 1; }
 echo $k > "$P/count"; echo "$k | $keys | $(cat "$P/state.json")" >> "$P/way.txt"
 python3 "$SW/bin/seen.py" "$o"

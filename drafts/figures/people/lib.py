@@ -8,7 +8,8 @@ cut()      layers painted over each other -> tones that share their edges exactl
 save()     the file, as DISTRICTS.md section 4 wants it
 paint(), strip(), beside()   pictures of it, for looking hard"""
 import json, math, os, sys
-import cv2, numpy as np, shapely
+sys.dont_write_bytecode = True
+import cv2, numpy as np, shapely, shapely.ops
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely import affinity
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -125,6 +126,12 @@ def tube(line, radii, ends=(True, True), n=90):
     if ends[1]: ps.append(Point(q[-1]).buffer(r[-1], 48))
     g = shapely.union_all(ps, grid_size=1e-7); g = max(shapely.get_parts(g), key=lambda p: p.area); return Polygon(g.exterior)
 
+def limb(line, radii, **k):
+    """As tube(), and also its open outline: from the left side of its beginning round its end back to the right side of its beginning (for pen())."""
+    g = tube(line, radii, **k); q, _ = along(line, 90); t = q[1] - q[0]; t /= np.hypot(*t); m = V(-t[1], t[0]) * radii[0][1]; e = LineString(g.exterior.coords); L = e.length
+    a, b, z = (e.project(Point(p)) for p in (q[0] + m, q[0] - m, q[-1])); run = lambda u, v: shapely.get_coordinates(shapely.ops.substring(e, u, v)) if v >= u else np.r_[shapely.get_coordinates(shapely.ops.substring(e, u, L)), shapely.get_coordinates(shapely.ops.substring(e, 0, v))]
+    way = run(a, b) if ((z - a) % L) <= ((b - a) % L) else run(b, a)[::-1]; return g, way
+
 def ink(pts, wide=.004, taper=(1, 1), swell=.5, line=None, tol=None, d0=None, d1=None):
     """A drawn line: thin at its ends, thickest at `swell` of its length. taper: 1 = comes to a point there, 0 = keeps its width."""
     p = np.asarray(line, float) if line is not None else curve(pts, tol=tol, d0=d0, d1=d1); s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; L = s[-1]
@@ -145,6 +152,25 @@ def contour(area, wide, more=.35, dark=(-.55, -.83), line=None):
     for i in range(len(t)):
         a, b, m = q[i], q[i + 1], n[i]; ps.append(Polygon([a + m * w[i], b + m * w[i], b - m * w[i], a - m * w[i]]))
         if i or closed: ps.append(Point(a).buffer(w[i], 6))
+    return only(shapely.union_all(ps, grid_size=1e-7))
+
+def outline(area, wide, more=.35, dark=(-.55, -.83), inside=.45):
+    """The drawn line round a whole area, as with a brush held slanting: thick where the outside looks towards `dark`, thin on the other side, round at the corners.
+    wide: its middle width; more: how much it swells; inside: which share of the thin width lies within the area."""
+    d = np.array(dark, float) / np.hypot(*dark); a, s = wide * (1 - more), 2 * wide * more; g = area.buffer(a * (1 - inside), 32)
+    g = shapely.union_all([affinity.translate(g, *(d * s * t)) for t in (0, .25, .5, .75, 1)]); return only(g.difference(area.buffer(-a * inside, 32)))
+
+def pen(line, wide, start=0.0, end=0.0, more=.25, dark=(-.55, -.83), shift=0.0):
+    """A drawn line along an open line: it comes out of nothing over the length `start` and runs out over the length `end` (0: it ends full and round).
+    It swells by `more` where the line runs across `dark`. shift: moves it to the left of its way, in its own widths."""
+    q = np.asarray(line, float); q = shapely.get_coordinates(shapely.segmentize(LineString(q), max(wide * .5, .0015))); keep = np.r_[True, np.hypot(*np.diff(q, axis=0).T) > 1e-9]; q = q[keep]
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; L = s[-1]; t = np.gradient(q, axis=0); t /= np.maximum(np.hypot(*t.T), 1e-12)[:, None]; n = np.stack([-t[:, 1], t[:, 0]], 1); d = np.array(dark, float) / np.hypot(*dark)
+    w = 1 + more * (2 * np.abs(n @ d) - 1); k = max(1, int(round(.02 / max(L / len(w), 1e-9)))); ker = np.hanning(2 * k + 3)[1:-1]; ker /= ker.sum(); w = np.convolve(np.r_[np.full(k + 1, w[0]), w, np.full(k + 1, w[-1])], ker, "same")[k + 1:-k - 1]
+    up = lambda x: np.sin(np.clip(x, 0, 1) * math.pi / 2) ** .85
+    if start: w = w * np.maximum(up(s / start), .05)
+    if end: w = w * np.maximum(up((L - s) / end), .05)
+    w = w * wide / 2; q = q + n * (shift * wide); ps = [Polygon([q[i] + n[i] * w[i], q[i + 1] + n[i + 1] * w[i + 1], q[i + 1] - n[i + 1] * w[i + 1], q[i] - n[i] * w[i]]) for i in range(len(q) - 1)]
+    ps = [p if p.is_valid else p.convex_hull for p in ps] + [Point(p).buffer(r, 16) for p, r in zip(q, w)]
     return only(shapely.union_all(ps, grid_size=1e-7))
 
 def rim(area, wide, inside=0.0):

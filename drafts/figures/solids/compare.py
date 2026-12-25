@@ -4,7 +4,8 @@ Every figure says here where it stands in the picture: the pixel of its middle (
 import json, sys, cv2, numpy as np
 from figure import draw
 L = "/tmp/claude-0/s/214224207069/scratchpad/loc/"
-WHERE = {"crane": dict(pic="harbour", mid=240 - .375 + 661.5 / 4, foot=25 - .375 + 1026 / 4, high=954 / 4, box=(240, 615, 25, 325), times=4, colours="cyan", show="#123a50")}
+WHERE = {"crane": dict(pic="harbour", mid=240 - .375 + 661.5 / 4, foot=25 - .375 + 1026 / 4, high=954 / 4, box=(240, 615, 25, 325), times=4, colours="cyan", show="#123a50"),
+    "globe": dict(pic="towers", mid=1036.42, foot=159.97 + 145.99, high=2 * 145.99, box=(840, 1240, 4, 324), times=4, colours="amber", show="#c3c3de")}
 def cut(pic, box, times):
     im = cv2.cvtColor(cv2.imread(L + pic + ".png"), cv2.COLOR_BGR2RGB); x0, x1, y0, y1 = box
     return im, cv2.resize(im[y0:y1, x0:x1], None, fx=times, fy=times, interpolation=cv2.INTER_LANCZOS4)
@@ -27,4 +28,4 @@ def on_picture(f, w, back, **more):
     h, wd = min(a.shape[0], back.shape[0]), min(a.shape[1], back.shape[1]); a, b, back = a[:h, :wd], b[:h, :wd], back[:h, :wd].astype(np.float32)
     return np.clip(a + (b - a) / 255 * back, 0, 255).astype(np.uint8)
 def label(im, text):
-    im = im.copy(); cv2.putText(im, text, (12, 28), 0, .7, (0, 0, 0), 4, cv2.LINE_AA); cv2.putText(im, text, (12, 28), 0, .7, (255, 255, 255), 1, cv2.LINE_AA); return im
+    im = im.copy(); s = im.shape[1] / 1500; cv2.rectangle(im, (0, 0), (int(len(text) * 19 * s) + 30, int(46 * s)), (24, 28, 40), -1); cv2.putText(im, text, (int(14 * s), int(33 * s)), 0, 1.0 * s, (255, 255, 255), max(1, round(2 * s)), cv2.LINE_AA); return im

@@ -6,6 +6,9 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"): os.environ.setdefault(_v,
 import json, sys, pickle, hashlib, cv2, numpy as np, shapely
 from shapely.geometry import Polygon, MultiPolygon, Point, LineString
 from shapely.ops import polygonize
+from shapely import make_valid
+from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import gaussian_filter1d
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import draw, shapes
 PIC = "/tmp/claude-0/s/214224207069/scratchpad/loc/harbour.png"
@@ -14,6 +17,7 @@ HIGH = FOOT - TOP
 # which tone each kind of shape gets
 TONE = {"hair": "deep", "dark": "deep", "ink": "deep", "half2": "mid", "half": "mid", "shade": "mid", "soft": "mid", "main": "light", "skin": "light", "rim": "light", "glow": "line"}
 GRID = 1e-3
+TOL = .08                                        # how far a corner's line may lie from the true curve (pixels of the picture)
 
 def channels():
     im = cv2.imread(PIC).astype(np.float32); raw = .55 * im[..., 2] + .45 * im[..., 1]
@@ -28,7 +32,9 @@ def refined():
     code = open(os.path.join(HERE, "draw.py"), "rb").read(); f = os.path.join(HERE, "work", "fit.pkl"); old = pickle.load(open(f, "rb")) if os.path.exists(f) else {}; new = {}; ch = None
     if not isinstance(old, dict): old = {}
     for e in shapes.ALL:
-        p = e["path"]; key = hashlib.md5(code + repr((p.P.tolist(), p.corner.tolist(), p.hidden.tolist(), p.w.tolist(), p.fit, p.stiff, p.closed, e["pic"], e["kind"])).encode()).hexdigest()
+        p = e["path"]
+        if p is None: continue
+        key = hashlib.md5(code + repr((p.P.tolist(), p.corner.tolist(), p.hidden.tolist(), p.w.tolist(), p.fit, p.stiff, p.closed, e["pic"], e["kind"])).encode()).hexdigest()
         if getattr(p, "done", None): continue
         if key in old: p.P, p.moved = old[key]
         elif p.fit: ch = ch or channels(); p.refine(ch[e["pic"]], e["kind"])
@@ -39,10 +45,19 @@ def polys_only(g):
     if g.is_empty: return g
     return shapely.union_all([q for q in getattr(g, "geoms", [g]) if q.geom_type in ("Polygon", "MultiPolygon")])
 
+def run_along(e):
+    """the narrow shape of an edge(): its outer side lies beyond the contour and is cut off by it"""
+    C = shapes.BY[e["base"]]["path"].dense(.25); R = e["run"]; k = [int(np.hypot(*(C - r[:2]).T).argmin()) for r in R]; n = len(C); step = 1 if sum(((b - a + n // 2) % n) - n // 2 for a, b in zip(k, k[1:])) > 0 else -1; t = [0]
+    for a, b in zip(k, k[1:]): t.append(t[-1] + (b - a) * step % n)
+    i = np.arange(t[0], t[-1] + 1); P = C[(k[0] + step * i) % n]; w = PchipInterpolator(t, R[:, 2])(i)
+    if len(P) > 9: P = np.stack([gaussian_filter1d(P[:, j], 2, mode="nearest") for j in (0, 1)], 1)
+    D = np.gradient(P, axis=0); N = np.stack([-D[:, 1], D[:, 0]], 1) / np.maximum(np.hypot(*D.T), 1e-9)[:, None]; area = .5 * np.sum(C[:, 0] * np.roll(C[:, 1], -1) - np.roll(C[:, 0], -1) * C[:, 1]); N *= np.sign(area) * step
+    a, b = draw.thin(P + N * w[:, None], TOL), draw.thin(P - N * np.minimum(w, .8)[:, None], TOL); g = Polygon(np.concatenate([a, b[::-1]])); return g if g.is_valid else make_valid(g)
+
 def layers():
     refined(); P = {}; out = []
     for e in shapes.ALL:
-        g = e["path"].polygon()
+        g = e["path"].polygon(tol=TOL) if e["path"] else run_along(e)
         if e["clip"]: g = g.intersection(shapely.union_all([P[c] for c in e["clip"]]))
         g = polys_only(shapely.set_precision(polys_only(g), GRID)); P[e["name"]] = g; out.append((e["name"], e["what"], g))
     return out
@@ -91,7 +106,7 @@ def to_figure(T):
 def count(T): return sum(len(r) for v in T.values() for s in v for r in s)
 
 # ------------------------------------------------------------------ pictures for looking
-FLAT = {"deep": "#6b4a58", "mid": "#c96f69", "light": "#fa9073", "line": "#ffc9a6"}
+FLAT = {"deep": "#8c5a63", "mid": "#dc7468", "light": "#fa9172", "line": "#ffc49a"}
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
 def draw_tones(T, box, s, colours=None, on=None, ss=4):
     """T: rings in pixels of the picture. box: x0, y0, x1, y1. s: pixels per picture pixel. colours: tone -> (#, alpha). Every spot gets one tone, as in the game"""

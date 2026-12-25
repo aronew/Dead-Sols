@@ -7,6 +7,7 @@ Three tones make every picture: near-black ceilings and foundations, one warm wa
 """
 import math
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,14 +20,14 @@ S.wide(78)
 S.mirror(-4, 82, -1, 26, deep=8.0)
 S.doors(0, 78, 16)
 S.dry(13, 21, 9.9, -8, 12); S.dry(21, 30, 14.9, -8, 12); S.dry(30, 44, 17.9, -8, 12); S.dry(49, 60, 17.9, -8, 12)
-S.dry(60, 75, 15.9, -8, 12); S.dry(44, 49, 17.9, 4.6, 12); S.dry(74, 90, 20.0, -8, 4)
+S.dry(60, 75, 15.9, -8, 12); S.dry(44, 49, 17.9, 4.6, 12); S.dry(71.7, 74.4, 19.3, 0.9, 3.2)
 F = -1.5                                                                    # the front of all floors
 ALLEY, DRESS, STAGE, ROCK, LEADS, BRIDGE, EAVE, RIDGE, SHOP = 0, 1, 2, 3, 10, 11, 16, 18, 16
 SUN = 0.80 / 0.92                                                          # how far to the right a ray of light comes from, for every cell of height
 LOW = S.floor(-9, 66, 26)                                                  # the way on the ground, as far as the hoist
 UP_L, UP_R = S.floor(21, 44, 0), S.floor(49, 96, 0)                        # the roof, left and right of the skylight
 GALLERY = S.floor(15, 37, 17)                                              # from the chimney to the broken end of the bridge
-MOON = (44.0, 9.0, 10.4, 3.4)                                              # x, depth, height, radius
+MOON = (42.9, 9.0, 10.4, 3.4)                                              # x, depth, height, radius
 
 
 def at(line, x):
@@ -58,6 +59,26 @@ def cut(q, x0, x1, z0, z1):
                 out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
         q = out
     return q
+
+
+def half(q, a, b, c):
+    """What of a shape lies on the side a * x + b * z >= c."""
+    out = []
+    for u, v in zip(q, q[1:] + q[:1]):
+        i, j = a * u[0] + b * u[1] - c, a * v[0] + b * v[1] - c
+        if i >= 0:
+            out.append(u)
+        if i * j < 0:
+            out.append((u[0] + (v[0] - u[0]) * i / (i - j), u[1] + (v[1] - u[1]) * i / (i - j)))
+    return out
+
+
+def sunny(p, q, y, lift=0.02, wide=3.8):
+    """The sun of a clear day falls through the hole in the roof: one sharp band across moon, waves and boards. What of it lies on this shape."""
+    c = 41.0 - 0.30 * y - 0.42 * STAGE
+    q = half(half([tuple(u) for u in q], 1, -0.42, c), -1, 0.42, -c - wide)
+    if len(q) > 2:
+        p.mark(q, y, "theatre_sun", lift)
 
 
 def slanted(p, x, w, y, x0, x1, z0, z1, mat="hall_sun", lift=0.02):
@@ -104,8 +125,45 @@ def shadow(p, x0, x1, y0, y1, z):
 
 # ================================================================== the pieces every floor is made of
 def red_line(p, line, drop=0.40, thick=0.17, y=F):
-    """Marks the way."""
+    """A stripe along the kerb. Only the street has one: in the house the reds belong to curtain, flag and signs."""
     p.mark([(x, z - drop) for x, z in line] + [(x, z - drop - thick) for x, z in line[::-1]], y, "stripe", 0.01)
+
+
+def joists(line):
+    """The ends of the joists that look out of a wooden beam: the front of the upper floor."""
+    with S.part(f"joists from {line[0][0]:.0f}") as p:
+        x = line[0][0] + 0.55
+        while x < line[-1][0] - 0.3:
+            z = at(line, x)
+            p.box(x - 0.15, x + 0.15, F - 0.06, F, z - 0.62, z - 0.34, "wood", skip="k")
+            x += 1.2
+
+
+def channel(p, line, y, deep, step=0.8):
+    """The front of the catwalk: a thin steel channel with rivets."""
+    for a, b in ((0.13, 0.20), (deep - 0.07, deep)):
+        p.extrude([(x, z - b) for x, z in line] + [(x, z - a) for x, z in line[::-1]], "xz", y - 0.07, y, "navy_edge", back=False)
+    n = round((line[-1][0] - line[0][0]) / step)
+    p.bolts([(x, at(line, x) - (deep + 0.13) / 2) for x in (line[0][0] + (line[-1][0] - line[0][0]) * (i + 0.5) / n for i in range(n))], y, 0.035, 0.5)
+
+
+def gutter(line):
+    """A plain gutter right below the pale rim of the roof, held by straps."""
+    with S.part(f"gutter from {line[0][0]:.0f}") as p:
+        p.extrude([(x, z - 0.50) for x, z in line] + [(x, z - 0.20) for x, z in line[::-1]], "xz", F - 0.17, F, "navy_edge")
+        x = line[0][0] + 0.7
+        while x < line[-1][0] - 0.2:
+            z = at(line, x)
+            p.box(x - 0.05, x + 0.05, F - 0.20, F, z - 0.58, z - 0.17, "navy", skip="k")
+            x += 2.4
+
+
+def downpipe(x, y, top, foot, step=3.0, r=0.10):
+    with S.part(f"downpipe at {x:.0f}") as p:
+        p.cyl((x, y, foot), (x, y, top), r, "navy_edge", 12)
+        z = foot + 1.0
+        while z < top - 0.4:
+            p.lathe(x, y, [(r + 0.04, z), (r + 0.04, z + 0.12)], "navy", 12); z += step
 
 
 def turn_back(p, way, y, w=0.42, mat="hall_red"):
@@ -116,7 +174,8 @@ def turn_back(p, way, y, w=0.42, mat="hall_red"):
     p.mark([(e[0] - d[1] * k, e[1] + d[0] * k), (e[0] + d[0] * 1.6 * k, e[1] + d[1] * 1.6 * k), (e[0] + d[1] * k, e[1] - d[0] * k)], y, mat)
 
 
-ABC = dict(LATIN, O=(_bow(.38, .50, .31, .45, 80, 275, 20), _bow(.38, .50, .31, .45, 265, 460, 20)),            # both without a nick
+ABC = dict(LATIN, N=(((.08, 0), (.08, .95)), ((.62, 0), (.62, .95)), ((.10, .90), (.60, .05))), L=(((.10, .95), (.10, .06), (.58, .06)),),                  # two that were missing
+           O=(_bow(.38, .50, .31, .45, 80, 275, 20), _bow(.38, .50, .31, .45, 265, 460, 20)),            # both without a nick
            U=(((.08, .95),) + _bow(.36, .30, .28, .25, 180, 360) + ((.64, .95),),))
 
 
@@ -136,15 +195,15 @@ def text(name, what, x, z, k, y, mat, w=0.17, when=0):
 
 
 def lit_sign(name, x, y, z, top, up, down, up_way, down_way, w=4.0, h=1.15, cords=True):
-    """A sign with bulbs round it that hangs over the way. up: what it says to somebody who goes up, down: to somebody who comes down.
-    up_way, down_way: its arrow, as a path in cells from the middle of the arrow's field."""
+    """A sign in a gilded frame that hangs over the way. up: what it says to somebody who goes up, down: to somebody who comes down
+    (None: the turned room has no such sign). up_way, down_way: its arrow, as a path in cells from the middle of the arrow's field."""
     m = z + h / 2
-    with S.part(name) as p:
+    with S.part(name, when=0 if down else 1) as p:
         p.box(x - w / 2, x + w / 2, y, y + 0.2, z, z + h, "theatre_gold"); p.mark(rect(x - w / 2 + 0.09, x + w / 2 - 0.09, z + 0.09, z + h - 0.09), y, "neon_box", 0.012)
         if cords:
             for s in (-1, 1):
                 p.box(x + s * w * 0.38 - 0.025, x + s * w * 0.38 + 0.025, y + 0.07, y + 0.12, z + h, top, "frame")
-    for when, what, way in ((1, up, up_way), (2, down, down_way)):
+    for when, what, way in ((1, up, up_way), (2, down, down_way))[:2 if down else 1]:
         s = 1 if way[-1][0] >= way[0][0] else -1
         long = letters_long(what, 0.56)
         with S.part(f"{name}, arrow {when}", when=when) as p:
@@ -156,6 +215,21 @@ def lit_sign(name, x, y, z, top, up, down, up_way, down_way, w=4.0, h=1.15, cord
 def letters_long(what, k, gap=0.22):
     wide = lambda c: max(u for s in ABC[c] for u, _ in s) if c != " " else 0.3
     return sum(wide(c) for c in what) * k + gap * k * (len(what) - 1)
+
+
+def jump_board(name, x, z, w, h, y, post, foot, k):
+    """Only in the turned room: a board on an arm that reaches out over the hole, with an arrow straight down. post, foot: where it stands. k: how fat the arrow is."""
+    s, top = 1 if x > post else -1, z + h + 0.30
+    with S.part(name, when=2) as p:
+        p.box(post - 0.07, post + 0.07, y + 0.02, y + 0.16, foot, top + 0.16, "frame"); p.box(post - 0.17, post + 0.17, y - 0.06, y + 0.24, foot, foot + 0.07, "frame", skip="b")
+        a, b = sorted((post, x + s * w * 0.46))
+        p.box(a, b, y + 0.05, y + 0.13, top, top + 0.09, "frame")
+        p.extrude([(post, top - 0.62), (post, top - 0.48), (post + s * 0.62, top), (post + s * 0.76, top)], "xz", y + 0.06, y + 0.12, "frame")
+        for u in (-0.32, 0.32):
+            p.box(x + u * w - 0.022, x + u * w + 0.022, y + 0.07, y + 0.11, z + h, top, "frame")
+        p.box(x - w / 2, x + w / 2, y, y + 0.18, z, z + h, "theatre_gold"); p.mark(rect(x - w / 2 + 0.09, x + w / 2 - 0.09, z + 0.09, z + h - 0.09), y, "neon_box", 0.012)
+    with S.part(name + ", arrow", when=2) as p:
+        turn_back(p, [(x, z + h - 0.26), (x, z + 0.24 + 3.2 * k)], y - 0.02, k, "neon_b")
 
 
 RIGHT, LEFT = ((-0.42, 0), (0.12, 0)), ((0.42, 0), (-0.12, 0))
@@ -210,6 +284,19 @@ def bill(p, x, z, w, h, y):
     p.mark([(x, z + h * 0.30)] + [(x + w * i / 8, z + h * (0.34 + 0.05 * (i % 2))) for i in range(9)] + [(x + w, z), (x, z)], y, "banner", 0.016)
     for i in range(2):
         p.wire([(x + w * 0.14, y - 0.022, z + h * (0.19 - 0.08 * i)), (x + w * (0.84 - 0.2 * i), y - 0.022, z + h * (0.19 - 0.08 * i))], 0.5)
+
+
+def torn_bill(p, x, z, w, h, y):
+    """The same bill, larger, and somebody or the wind has torn it: a corner is gone, a strip hangs down."""
+    top = [(x + w, z + h * 0.52), (x + w * 0.90, z + h * 0.60), (x + w * 0.93, z + h * 0.70), (x + w * 0.76, z + h * 0.76), (x + w * 0.79, z + h * 0.88), (x + w * 0.62, z + h * 0.92), (x + w * 0.60, z + h)]
+    moon = [(x + w * 0.48 + w * 0.31 * math.cos(math.tau * i / 28), z + h * 0.60 + w * 0.31 * math.sin(math.tau * i / 28)) for i in range(28)]
+    p.mark(rect(x - 0.05, x + w + 0.06, z - 0.04, z + h + 0.05), y, "sill", 0.012)                       # what hung there before it
+    p.mark([(x, z), (x + w, z)] + top + [(x, z + h)], y, "theatre_hill", 0.022); p.mark(moon, y, "cloth", 0.030)
+    p.mark([(x, z + h * 0.30)] + [(x + w * i / 8, z + h * (0.33 + 0.05 * (i % 2))) for i in range(9)] + [(x + w, z), (x, z)], y, "banner", 0.036)
+    for i in range(2):
+        p.wire([(x + w * 0.14, y - 0.044, z + h * (0.19 - 0.08 * i)), (x + w * (0.84 - 0.2 * i), y - 0.044, z + h * (0.19 - 0.08 * i))], 0.5)
+    q = [(x + w * 0.76, z + h * 0.76), (x + w * 0.93, z + h * 0.70), (x + w * 1.10, z + h * 0.44), (x + w * 1.02, z + h * 0.40), (x + w * 0.98, z + h * 0.46)]
+    p.mark(q, y, "bone", 0.05)                                             # the torn corner hangs over and shows its back
 
 
 def crescent(p, x, z, r, y, mat, lift=0.006, a0=52, bite=0.80, off=0.42, n=22):
@@ -268,7 +355,6 @@ def dressing_room():
         p.ground(piece(LOW, 15, 31), F, 3.0, top="hall_floor", ramp="hall_floor", smooth=True)
         p.box(18, 28, 3.0, y, DRESS - 0.3, DRESS, "hall_floor", skip="fklr")
         p.poly([(15, 3.0, 0), (18, 3.0, 1), (18, y, 1), (15, y, 0)], "hall_floor"); p.poly([(28, 3.0, 1), (31, 3.0, 2), (31, y, 2), (28, y, 1)], "hall_floor")
-        red_line(p, piece(LOW, 15, 31))
         p.chips(18.4, 27.6, DRESS - RIM, F, "edge", 0.7, seams=False)
         for yy in (0.6, 2.6, 4.6):                                          # boards
             p.wire([(18, yy, 1.004), (28, yy, 1.004)], 0.32)
@@ -280,7 +366,7 @@ def dressing_room():
             p.wire([(x, y - 0.07, 0), (x, y - 0.07, 2.5)], 0.35)
         p.drip(16.1, 9.0, y, 1.3, "plaster_drip"); p.drip(28.2, 9.4, y, 1.7, "plaster_drip"); p.crack(27.0, 8.2, y, 0.8); p.mark(p.blot(16.3, 5.2, 0.6, 0.9, 18), y, "plaster_flake")
     with S.part("over the dressing room") as p:
-        p.box(15.02, 29, F + 0.04, y, 8.9, 9.2, "hall_dark", skip="t"); p.box(27, 29, F + 0.05, y, 9.2, 10.0, "hall_dark", skip="tb")
+        p.box(15.02, 29, F + 0.04, y, 8.9, 9.2, "hall_dark", skip="t"); p.extrude([(23.6, 9.2), (29, 9.2), (29, 10.12), (27, 10.12), (24, 9.12)], "xz", F + 0.06, y, "lab_deep", back=False)
         for x in (18.6, 22.6, 26.6):
             p.box(x - 0.2, x + 0.2, F + 0.3, y, 8.45, 8.9, "hall_dark", skip="t")
     with S.part("light in the dressing room", sun=0) as p:
@@ -397,6 +483,7 @@ def stage_house():
     with S.part("stage", floor=1) as p:
         p.ground(piece(LOW, 31, 48), F, 12, top="theatre_board", side="wood_dark", lip="wood_lip")
         p.ground([(56, STAGE), (62, STAGE)], F, 12, top="theatre_board", side="wood_dark", lip="wood_lip")
+        p.box(47.2, 56.8, F + 0.36, 2.5, 0.9, STAGE - 0.06, "under", skip="tblrk")                         # the dark under the painted rock
         p.box(48, 56, 2.6, 12, 1.5, STAGE, "theatre_board", skip="fklrb"); p.box(62, 66, 3.2, 12, 1.5, STAGE, "theatre_board", skip="fklrb")
         for i in range(1, 29):                                             # boards that run away from the viewer
             x = 31 + 1.22 * i
@@ -405,26 +492,42 @@ def stage_house():
         for x, y in ((33.8, 1.2), (38.9, 3.0), (43.0, 0.6), (45.8, 2.2), (58.4, 1.0), (60.4, 2.8)):
             p.wire([(x - 0.61, y, STAGE + 0.004), (x + 0.61, y, STAGE + 0.004)], 0.32)
     with S.part("front of the stage") as p:
-        p.box(31, 66, F + 0.12, 5, -9, STAGE - 0.80, "under", skip="tb"); p.box(48, 56, F + 0.10, 2.5, STAGE - 0.8, ROCK - 0.80, "under", skip="tb")
+        p.box(31, 66, F + 0.12, 5, -9, STAGE - 0.80, "under", skip="tb")
         for i in range(14):
             x = 31.5 + 2.2 * i
             p.box(x, x + 1.8, F + 0.02, F + 0.12, -0.75, 0.75, "wood_dark", skip="k")
         p.box(31, 66, F - 0.04, F + 0.12, 0.92, 1.18, "theatre_gold", skip="k"); p.box(31, 66, F - 0.02, F + 0.12, -1.0, -0.75, "wood_dark", skip="k")
     footlights([32.6 + 1.52 * i for i in range(10)] + [57.0 + 1.5 * i for i in range(3)])
     audience()
-    with S.part("under the roof of the stage") as p:
-        for a, b in ((30, 44), (49, 60)):
-            p.box(a + 0.05, b - 0.05, F + 0.04, 12.4, 16.95, 17.15, "hall_dark", skip="t")
-        p.box(60, 63, F + 0.04, 10.4, 15.95, 16.15, "hall_dark", skip="t"); p.box(63, 66, F + 0.04, 10.4, 14.95, 15.15, "hall_dark", skip="t")
-        p.box(59.9, 60.1, F + 0.05, 10.4, 16, 17.1, "hall_dark", skip="tb"); p.box(62.9, 63.1, F + 0.05, 10.4, 15, 16.1, "hall_dark", skip="tb")
-        for x in (33.5, 37.6, 41.7, 51.6, 55.7):                           # the beams of the roof
-            p.box(x - 0.16, x + 0.16, F + 0.35, 12, 16.45, 16.95, "hall_dark", skip="t")
+    ceilings()
     with S.part("round the skylight, inside") as p:                        # what one sees of the loft through the hole
         p.box(43.0, 50.0, 12.3, 12.5, 16.9, 20.3, "lab_deep", skip="k")
         for x, k in ((43.93, "lab_deep"), (49.0, "lab_deep")):
             p.extrude([(4.6, 17.0), (12.3, 17.0), (12.3, 18.2), (8.3, 20.6), (4.6, 17.95)], "yz", x, x + 0.07, k)
     with S.part("wall that ends the painted sea") as p:
         p.box(56.9, 57.3, 3.9, 12.4, STAGE, 17, "lab_deep", skip="tb")
+
+
+def under(x):
+    """How high the ceiling under the roof is: it runs along with it, one cell lower."""
+    return at(UP_L if x < 46 else UP_R, x) - 0.97
+
+
+def ceilings():
+    """What one sees of the roof from below: near-black, all in one piece, and it follows the slope. Beams with square ends run into the depth."""
+    with S.part("under the roof") as p:
+        for xs, near in (((21.4, 24, 30, 44), 8.0), ((49, 60, 66), 10.4)):
+            y0, flat = F + 0.05, (30, 44) if near == 8.0 else (49, 60)     # over the stage it goes on to the back cloth
+            A, B = p.pts([(x, y0, under(x)) for x in xs]), p.pts([(x, near, under(x)) for x in xs])
+            for i in range(len(xs) - 1):
+                p.face((A[i], B[i], B[i + 1], A[i + 1]), "hall_dark")
+            i = xs.index(flat[0]); C = p.pts([(x, 12.4, under(x)) for x in flat])
+            p.face((B[i], C[0], C[1], B[i + 1]), "hall_dark")
+        for x, far in ((25.0, 8.0), (26.9, 8.0), (28.8, 8.0), (33.5, 12), (37.6, 12), (41.7, 12), (51.6, 12), (55.7, 12), (61.3, 10.4), (63.1, 10.4), (64.9, 10.4)):
+            k = -1 / 3 if x > 60 else 1 / 3 if x < 30 else 0
+            c, s = 1 / math.hypot(1, k), k / math.hypot(1, k)              # square to the slope it hangs from
+            q = lambda a, b: (x + a * c + b * s, under(x) + a * s - b * c)
+            p.extrude([q(-0.17, 0.42), q(0.17, 0.42), q(0.17, 0.0), q(-0.17, 0.0)], "xz", F + 0.36, far, "hall_dark")
 
 
 def footlights(xs):
@@ -441,22 +544,49 @@ def footlights(xs):
 
 
 def audience():
-    """The backs of the first row, and who still sits there."""
+    """The backs of the first row, and who sits there: six people in two groups, seen from behind, with the light of the stage along their heads."""
     y0, y1, top = -3.5, -3.1, 0.42
-    with S.part("first row", cast=0) as p:
+    with S.part("first row", sun=0, cast=0) as p:
         for i in range(22):
             x = 32.4 + 1.16 * i
-            p.extrude(rounded(x, x + 1.06, -9, top, 0.30, 4, "cd"), "xz", y0, y1, "theatre_seat", back=False)
-            p.wire([(x + 0.14, y0 - 0.01, -3), (x + 0.14, y0 - 0.01, top - 0.32), (x + 0.32, y0 - 0.01, top - 0.14), (x + 0.74, y0 - 0.01, top - 0.14), (x + 0.92, y0 - 0.01, top - 0.32), (x + 0.92, y0 - 0.01, -3)], 0.5)
+            lean = lambda a, b, d=0.0: (a, y0 + 0.86 * (top - b) - d, b)   # the backs lean, so they lie in the deepest of the three reds
+            q = rounded(x, x + 1.06, -2.4, top, 0.30, 4, "cd")
+            A, B = p.pts([lean(*u) for u in q]), p.pts([(a, y1, b) for a, b in q])
+            p.face(A, "theatre_velvet")
+            for j in range(2, len(q) - 1):
+                p.face((A[j + 1], A[j], B[j], B[j + 1]), "wood_dark")
+            p.wire([lean(a, b, 0.012) for a, b in ((x + 0.14, -2.3), (x + 0.14, top - 0.32), (x + 0.32, top - 0.14), (x + 0.74, top - 0.14), (x + 0.92, top - 0.32), (x + 0.92, -2.3))], 0.5)
         p.box(31.6, 58.2, y1, y1 + 0.3, -9, -0.6, "lab_deep", skip="kb")
-    with S.part("they still watch", cast=0) as p:                          # old puppets, in the best seats
-        for i, hat in ((3, 0), (4, 1), (11, 0), (16, 2), (17, 0)):
-            x, y = 32.4 + 1.16 * i + 0.53, y1 + 0.15
-            p.lathe(x, y, [(0.10, top - 0.2), (0.10, top + 0.06), (0.24, top + 0.14), (0.29, top + 0.34), (0.24, top + 0.55), (0.04, top + 0.64)], "lab_deep", 14)
-            if hat == 1:
-                p.lathe(x, y, [(0.44, top + 0.46), (0.44, top + 0.51), (0.25, top + 0.52), (0.23, top + 0.86)], "lab_deep", 14)
-            if hat == 2:
-                p.lathe(x, y, [(0.13, top + 0.60), (0.18, top + 0.72), (0.13, top + 0.84), (0.02, top + 0.88)], "lab_deep", 12)
+    with S.part("they watch", sun=0, cast=0) as p:
+        for i, (seat, kind, k, tilt, dx) in enumerate(((4, "", 1.0, 0, 0), (5, "", 0.96, -17, 0.05), (6, "bun", 0.94, 3, 0), (11, "hat", 1.04, 0, 0), (12, "", 0.80, 0, 0), (14, "bun", 0.98, -2, 0))):
+            guest(p, 32.4 + 1.16 * seat + 0.53 + dx, 0.24, y1 + 0.12 + 0.02 * i, kind, k, tilt)
+
+
+def guest(p, x, z, y, kind, k, tilt):
+    """Head, neck and shoulders from behind, as one outline. kind: what is on the head. tilt: how far it leans over, in degrees."""
+    arc = lambda cx, cz, a, b, g0, g1, n: [(cx + a * math.cos(math.radians(g0 + (g1 - g0) * i / n)), cz + b * math.sin(math.radians(g0 + (g1 - g0) * i / n))) for i in range(n + 1)]
+    side = [(0.58, 0.0), (0.575, 0.22), (0.50, 0.40), (0.33, 0.50), (0.18, 0.57), (0.125, 0.66)]
+    right = smooth(side, 4)[:-1]
+    h = 1.02                                                               # the middle of the head
+    if kind == "hat":                                                      # a tall one
+        head = arc(0, h, 0.25, 0.32, -58, 4, 6) + [(0.27, 1.10), (0.43, 1.13), (0.45, 1.17), (0.42, 1.19), (0.26, 1.17), (0.235, 1.42), (0.255, 1.66)]
+        head += [(0.12, 1.69), (-0.12, 1.69)] + [(-a, b) for a, b in head[::-1]]
+    elif kind == "bun":
+        head = arc(0, h, 0.24, 0.31, -58, 66, 11) + arc(0, 1.40, 0.145, 0.13, -34, 214, 14) + arc(0, h, 0.24, 0.31, 114, 238, 11)
+    else:
+        head = arc(0, h, 0.25, 0.32, -58, 238, 26)
+    c, s = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    def put(q):                                                            # only from the shoulders up it leans
+        out = []
+        for a, b in q:
+            t = min(max((b - 0.25) / 0.45, 0), 1)
+            u, v = a * c - (b - 0.25) * s, 0.25 + a * s + (b - 0.25) * c
+            out.append((x + k * (a + (u - a) * t), z + k * (b + (v - b) * t)))
+        return out
+    p.mark(put(right + head + [(-a, b) for a, b in right[::-1]]), y, "lab_deep", 0)
+    inner = lambda q, d: [(a * (1 - d), b - d * 0.5) for a, b in q]
+    for q in ([u for u in inner(head, 0.075) if u[1] > (1.12 if kind != "hat" else 1.18)], inner(right[4:18], 0.05), [(-a, b) for a, b in inner(right[4:18], 0.05)][::-1]):
+        stroke(p, put(q), 0.034, y - 0.012, "theatre_moon_mark")
 
 
 # ================================================================== the painted night
@@ -470,6 +600,7 @@ def painted_night():
             p.mark(pts, y, mat)
         for cx, cz, w, h in ((35.6, 13.2, 7.0, 1.0), (52.6, 12.0, 6.6, 0.95), (50.0, 14.2, 4.4, 0.6), (38.2, 10.2, 4.2, 0.6)):
             cloud(p, cx, cz, w, h, y)
+        sunny(p, rect(x0, x1, 5, 8.2), y, 0.04)
         for x in (35.0, 39.4, 43.8, 48.2, 52.6):                           # where its strips are sewn together
             p.wire([(x, y - 0.03, STAGE), (x, y - 0.03, 17)], 0.35)
     with S.part("light round the moon", sun=0) as p:
@@ -502,7 +633,7 @@ def mountain():
     with S.part("painted mountain", sun=0, cast=0) as p:
         y = 8.4
         q = [(30.6, STAGE), (30.6, 5.2), (32.4, 5.9), (34.2, 7.3), (35.5, 8.7), (36.2, 9.15), (37.0, 9.1), (37.8, 8.5), (39.4, 7.0), (41.4, 5.8), (44.5, 5.0), (44.5, STAGE)]
-        p.extrude(q, "xz", y, y + 0.08, "theatre_hill", back=False)
+        p.extrude(q, "xz", y, y + 0.08, "theatre_hill", back=False); sunny(p, q, y)
         p.mark([(34.72, 7.86), (35.5, 8.7), (36.2, 9.15), (37.0, 9.1), (37.8, 8.5), (38.5, 7.84), (37.9, 7.98), (37.4, 7.42), (36.9, 7.96), (36.3, 7.30), (35.8, 7.95), (35.3, 7.6)], y, "cloth", 0.012)
         q = [(46.5, STAGE), (46.5, 5.4), (49.2, 6.1), (51.6, 7.2), (52.8, 7.5), (54.4, 6.9), (57.0, 6.2), (57.0, STAGE)]
         p.extrude(q, "xz", y, y + 0.08, "theatre_hill", back=False)
@@ -535,6 +666,7 @@ def waves(name, y, top, mat, ink, r, shift, x0=30.9, x1=56.9):
                 q = [u for u in q if x0 + 0.05 < u[0] < x1 - 0.05]
                 if len(q) > 4:
                     stroke(p, q, w, y - 0.012, ink)
+        sunny(p, [(x0, foot), (x1, foot)] + out[::-1], y, 0.03)
 
 
 CURL = [(0, .20), (.14, .24), (.28, .36), (.40, .56), (.49, .80), (.60, .96), (.74, 1.0), (.87, .90), (.95, .70), (.93, .54), (.86, .62), (.80, .74), (.71, .77), (.64, .68), (.62, .50), (.70, .33), (.84, .22)]
@@ -561,6 +693,7 @@ def breakers(name, y, top, mat, ink, x0=30.9, x1=56.9, wide=3.25):
             p.mark(body + k[::-1], y, "cloth", 0.012)
             stroke(p, smooth([(q[1][0] + 0.1, q[1][1] - 0.22), (q[3][0] + 0.12, q[3][1] - 0.32), (q[5][0] - 0.10, q[5][1] - 0.62)], 5), 0.08, y - 0.014, ink)
             stroke(p, smooth([(q[1][0] + 0.5, q[1][1] - 0.42), (q[3][0] + 0.40, q[3][1] - 0.72), (q[4][0] + 0.26, q[4][1] - 1.0)], 5), 0.07, y - 0.014, ink)
+        sunny(p, [(x0, STAGE), (x1, STAGE)] + up[::-1], y, 0.03)
 
 
 def paper_moon():
@@ -581,12 +714,13 @@ def paper_moon():
             for t in (0.25, 0.6):
                 u, v = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
                 p.wire([(x + u - 0.06, y - 0.03, z + v - 0.07), (x + u + 0.06, y - 0.03, z + v + 0.07)], 0.7)
+        sunny(p, half(circle(x, z, r - 0.03, 72), 0.28, -1, 0.28 * 43 - 10.1), y, 0.04)                        # its lower part: above, the roof keeps it in the shade
     with S.part("ropes of the paper moon", cast=0) as p:
         for s in (-1, 1):
             u = s * 1.6
             p.cyl((x + u, y + 0.15, z + math.sqrt(r * r - u * u)), (x + u, y + 0.15, 16.2), 0.035, "cable", 6)
-        p.cyl((38.6, y + 0.15, 16.25), (51.4, y + 0.15, 16.25), 0.09, "frame", 10)                       # a bar of its own, right across, behind the valance
-        for u in (39.0, 42.8, 50.6):
+        p.cyl((37.6, y + 0.15, 16.25), (50.4, y + 0.15, 16.25), 0.09, "frame", 10)                       # a bar of its own, right across, behind the valance
+        for u in (38.0, 42.9, 50.0):
             p.cyl((u, y + 0.15, 16.3), (u, y + 0.15, 17), 0.03, "cable", 6)
 
 
@@ -601,7 +735,11 @@ def stage_frame():
             p.box(a - 0.07, b + 0.07, y0 - 0.07, y1, STAGE, STAGE + 0.55, "theatre_gold", skip="b")
             for u in (a + 0.10, b - 0.10):
                 p.wire([(u, y0 - 0.01, STAGE + 0.55), (u, y0 - 0.01, z)], 0.4)
-        p.box(x0 - 0.05, x1 + 0.05, y0, y1, z, 16.95, "theatre_gold", top="wood_dark"); p.box(x0 - 0.05, x1 + 0.05, y0 - 0.10, y0, 16.76, 16.95, "theatre_gold", skip="k", top="wood_dark")
+        for a, b, e in ((x0 - 0.05, 44.2, 1), (48.8, x1 + 0.05, -1)):       # broken off under the skylight: from the roof it must not look like a step
+            q = [(a, z), (b, z), (b - 0.22, z + 0.15), (b + 0.12, z + 0.27), (b - 0.10, z + 0.53), (a, z + 0.53)] if e > 0 else [(a + 0.14, z), (b, z), (b, z + 0.53), (a - 0.06, z + 0.53), (a + 0.20, z + 0.33), (a - 0.12, z + 0.20)]
+            p.extrude(q, "xz", y0, y1, "theatre_gold")
+            p.box(a if e > 0 else a + 0.10, b - 0.16 if e > 0 else b, y0 - 0.10, y0, 16.76, 16.95, "theatre_gold", skip="k")
+        p.box(44.0, 49.1, y0 + 0.12, y1 - 0.08, 16.56, 16.80, "wood_dark")
     n, a0, a1, low, y = 18, x0 + 0.46, x1 - 0.46, 15.66, y0 + 0.04
     w = (a1 - a0) / n
     torn = {9: [(0, 0), (0, -1.02), (0.13, -1.16), (0.22, -0.92), (0.34, -1.0), (0.42, -0.62), (0.58, -0.70), (0.70, -0.30), (0.86, -0.34), (1, 0)],
@@ -611,7 +749,7 @@ def stage_frame():
             for i in range(k, n, 2):
                 a, b = a0 + w * i, a0 + w * (i + 1)
                 if i in torn:
-                    p.mark([(a + u * w, z + v) for u, v in torn[i]], y, "theatre_velvet")
+                    p.mark([(a, z + 0.20)] + [(a + u * w, z + v) for u, v in torn[i][1:-1]] + ([(b, z + 0.20)] if i < 10 else [(b, z), (48.95, z), (48.62, z + 0.20)]), y, "theatre_velvet")
                 elif not 9 < i < 12:
                     p.mark([(a, z), (a, low)] + circle((a + b) / 2, low, w / 2, 14, 180, 360)[1:-1] + [(b, low), (b, z)], y, "theatre_velvet")
     with S.part("fringe of the valance", sun=0) as p:
@@ -623,7 +761,7 @@ def stage_frame():
         p.tube(smooth([(a + 0.02, y - 0.04, low - 0.35), (a + 0.10, y - 0.05, low - 0.95), (a - 0.05, y - 0.05, low - 1.5), (a + 0.12, y - 0.04, low - 2.0)], 4), 0.045, "theatre_gold", 6)      # its fringe hangs down where it is torn
         for u, h in ((10.3, 0.55), (10.9, 0.30), (11.5, 0.42)):            # shreds
             c = a0 + w * u
-            p.mark([(c - 0.07, z), (c - 0.02, z - h), (c + 0.03, z - h * 0.8), (c + 0.08, z)], y, "theatre_velvet")
+            p.mark([(c - 0.07, z + 0.2), (c - 0.02, z - h), (c + 0.03, z - h * 0.8), (c + 0.08, z + 0.2)], y, "theatre_velvet")
 
 
 # ================================================================== curtains, light, boat, rock
@@ -658,7 +796,10 @@ def beam():
         p.mark([(36.3, STAGE), (40.9, STAGE), (47.5, 17.7), (46.5, 17.7)], 1.75, "theatre_beam")
         p.mark([(37.3, STAGE), (39.9, STAGE), (47.25, 17.7), (46.75, 17.7)], 1.74, "theatre_beam")
     with S.part("where the beam ends", sun=0, floor=1) as p:
-        lit_floor(p, 38.6, 0.55, STAGE, 2.5, 1.75, mat="theatre_spot")
+        for i in range(3):
+            lit_floor(p, 38.6, 0.55, STAGE + 0.003 * i, 2.5, 1.75, mat="theatre_beam")
+        f = lambda y: 41.0 - 0.30 * y
+        p.poly([(f(-0.9), -0.9, STAGE + 0.024), (f(-0.6) + 3.8, -0.6, STAGE + 0.024), (f(4.44) + 3.8, 4.44, STAGE + 0.024), (f(4.44), 4.44, STAGE + 0.024)], "theatre_sun")
 
 
 def wet_boards():
@@ -713,13 +854,12 @@ def rock():
         for i in range(1, 8):
             p.wire([(48 + i, F + 0.14, ROCK + 0.004), (48 + i, 2.6, ROCK + 0.004)], 0.32)
     with S.part("front of the rock", sun=0) as p:
-        top = [(48.05, 2.70), (55.95, 2.70)]
-        low = [(55.95, 1.62), (54.9, 1.42), (53.6, 1.58), (52.2, 1.38), (50.7, 1.56), (49.3, 1.40), (48.05, 1.60)]
+        top = [(48.0, 2.71), (56.0, 2.71)]
+        low = [(56.0, 1.62), (54.9, 1.42), (53.6, 1.58), (52.2, 1.38), (50.7, 1.56), (49.3, 1.40), (48.0, 1.60)]
         p.extrude(top + low, "xz", F + 0.02, F + 0.12, "theatre_hill", back=False)
         for q in ([(48.9, 2.68), (49.7, 1.52), (50.6, 2.68)], [(51.6, 2.68), (52.3, 1.44), (53.0, 2.68)], [(54.2, 2.68), (54.7, 1.50), (55.3, 2.68)]):
             p.mark([q[0], q[1], ((q[1][0] + q[2][0]) / 2 - 0.1, 2.30), q[2]], F + 0.02, "theatre_sea_b", 0.01)
-        for x0, x1 in ((48.0, 48.04), (55.96, 56.0)):
-            p.box(x0, x1, F + 0.05, 2.6, 2.0, 2.72, "wood_dark", skip="tb")
+        p.box(48.0, 48.1, F + 0.12, 2.6, 2.0, 2.71, "wood_dark", skip="tbrfk"); p.box(55.9, 56.0, F + 0.12, 2.6, 2.0, 2.71, "wood_dark", skip="tblfk")       # only what looks outwards: the rest would shine through the deck
     with S.part("rocks behind", sun=0) as p:                               # cut out of boards, a step further back
         p.extrude([(47.7, STAGE), (55.4, STAGE), (55.1, 3.6), (54.2, 4.5), (53.4, 4.2), (52.5, 5.3), (51.5, 5.7), (50.7, 4.7), (49.9, 4.9), (48.9, 3.7)], "xz", 2.66, 2.74, "theatre_hill", back=False)
         p.mark([(51.5, 5.7), (52.5, 5.3), (53.0, 3.1), (52.0, 3.0), (52.1, 4.4)], 2.66, "theatre_sea_b", 0.01); p.mark([(54.2, 4.5), (55.1, 3.6), (55.3, 3.0), (54.4, 3.0)], 2.66, "theatre_sea_b", 0.01)
@@ -730,16 +870,13 @@ def wing():
     y = 10.0
     with S.part("back of the wing") as p:
         gate = rect(57.7, 65.6, 3.2, 11.0)
-        p.extrude([rect(57.3, 66.0, STAGE, 16.95), gate], "xz", y, y + 0.4, "plaster", side="stone")
+        p.extrude([[(57.3, STAGE), (66.0, STAGE), (66.0, 15.0), (60.0, 17.0), (57.3, 17.0)], gate], "xz", y, y + 0.4, "plaster", side="stone")
         p.box(57.5, 65.8, y - 0.14, y + 0.5, 11.0, 11.35, "navy"); p.box(57.5, 57.7, y - 0.14, y, 3.2, 11.0, "navy", skip="k"); p.box(65.6, 65.8, y - 0.14, y, 3.2, 11.0, "navy", skip="k")
         p.box(57.3, 66, y - 0.2, y + 0.6, 3.0, 3.2, "stone"); p.box(57.4, 65.9, y - 0.5, y + 0.1, 11.35, 12.1, "frame")      # the rolled up shutter
         for i in range(9):
             p.wire([(57.5, y - 0.51, 11.42 + 0.08 * i), (65.8, y - 0.51, 11.42 + 0.08 * i)], 0.25)
         for x, h in ((58.3, 0.9), (61.6, 0.6), (64.9, 1.1)):
             p.drip(x, 3.0, y, h * 0.7, "plaster_drip")
-        for i in range(4):
-            q = 57.8 + 2.0 * i
-            p.mark([(q, 2.12), (q + 0.7, 2.12), (q + 1.3, 2.86), (q + 0.6, 2.86)], y, "hazard")
     with S.part("light in the wing", sun=0) as p:
         slanted(p, 55.6, 2.6, y, 57.35, 65.95, 12.1, 16.9); lit_wall(p, 61.5, y, 12.1, 16.5, 3.6, 57.35, 65.95)
     flats()
@@ -757,7 +894,6 @@ def flats():
                 p.extrude([(sk(STAGE), STAGE), (sk(STAGE) + 0.09, STAGE), (sk(top) + 0.09, top), (sk(top), top)], "yz", x, x + 0.16, "wood")
             for z in (STAGE + 0.1, (STAGE + top) / 2, top - 0.2):
                 p.box(x0, x1, sk(z) - 0.03, sk(z) + 0.09, z, z + 0.16, "wood")
-    text("number on the scenery", "3", 58.40, 4.7, 0.9, 6.02, "stripe", 0.145)
     with S.part("scenery that waits, shadow", sun=0, floor=1) as p:
         shadow(p, 57.2, 59.9, 5.6, 7.6, STAGE)
 
@@ -766,7 +902,7 @@ def hoist():
     """The stage hoist: an open platform between two rails, with a wheel under the roof."""
     x0, x1 = 62, 66
     with S.part("shaft of the hoist", floor=1) as p:
-        p.box(x0, x1, F + 0.09, 3.2, STAGE - 0.5, STAGE - 0.03, "lab_deep", skip="b")
+        p.box(x0, x1, F + 0.09, 3.2, STAGE - 0.5, STAGE - 0.20, "lab_deep", skip="b")
         p.box(x0 + 0.02, x1, F + 0.02, F + 0.3, 1.18, STAGE - 0.45, "wood_dark", skip="kb"); p.box(x0 + 0.3, x1 - 0.3, F + 0.02, F + 0.12, -0.75, 0.75, "wood_dark", skip="k")
     with S.part("rails of the hoist") as p:
         for x in (x0 + 0.10, x1 - 0.38):
@@ -782,7 +918,7 @@ def hoist():
         for x in (62.66, 63.54, 64.46, 65.34):
             p.cyl((x, 2.40, STAGE + 0.2), (x, 2.40, 13.9), 0.022, "cable", 5, caps=False)
     with S.part("lift", lift=0) as p:
-        a, b, z = x0 + 0.05, x1 - 0.05, STAGE
+        a, b, z = x0 + 0.38, x1 - 0.05, STAGE                                                               # a dark gap before it: nobody should think that they stand on it already
         p.slab([(a, F), (b, F), (b, 2.2), (a, 2.2)], z, RIM + 0.02, top="deck", side="hall_cab", lip="deck_lip", rim="deck")
         p.box(a, b, F, F + 0.07, z - 0.46, z - RIM, "hall_cab", skip="tk")                                                  # only an apron in front: ends of the plate would shine through the floor beside it
         n = 6
@@ -805,18 +941,18 @@ def lighting_bridge():
     with S.part("lighting bridge", floor=1) as p:
         p.slab([(45, F), (62, F), (62, b1), (45, b1)], BRIDGE, 0.42, top="deck", side="navy", lip="deck_lip", rim="deck")
         p.slab([(31, F), (37, F), (37, b1), (31, b1)], BRIDGE, 0.42, top="deck", side="navy", lip="deck_lip", rim="deck")
-        red_line(p, [(46.5, BRIDGE), (62, BRIDGE)], 0.19, 0.12); red_line(p, [(31, BRIDGE), (36.9, BRIDGE)], 0.19, 0.12)
+        channel(p, [(45, BRIDGE), (62, BRIDGE)], F, 0.42); channel(p, [(31, BRIDGE), (37, BRIDGE)], F, 0.42)
         for a, b in ((45, 62), (31, 37)):
             for x in range(math.ceil(a) + 1, b, 2):
                 p.wire([(x, F + 0.14, BRIDGE + 0.004), (x, b1, BRIDGE + 0.004)], 0.35)
         for x in (33.6, 36.6, 45.7, 49.6, 53.6, 57.6, 61.4):               # its cross beams, in this part, else they shine through the rim
             p.box(x - 0.12, x + 0.12, F + 0.12, b1 + 0.1, BRIDGE - 0.60, BRIDGE - 0.42, "navy", skip="t")
     with S.part("broken end of the bridge", floor=2) as p:
-        p.ground([(37, BRIDGE), (41, BRIDGE - 1)], F + 0.02, b1 - 0.02, deep=0.30, top="deck", ramp="deck", side="navy", lip="deck_lip", smooth=True, ends="b", rim="deck")
+        p.ground([(37, BRIDGE), (41, BRIDGE - 1)], F + 0.02, b1 - 0.02, deep=0.38, top="deck", ramp="deck", side="navy", lip="deck_lip", smooth=True, ends="b", rim="deck")
         for x in (38, 39, 40):
             z = BRIDGE - (x - 37) / 4
             p.wire([(x, F + 0.16, z + 0.006), (x + 0.1, b1, z - 0.02)], 0.4)
-        red_line(p, [(37, BRIDGE), (40.7, BRIDGE - 0.925)], 0.16, 0.10, F + 0.02)
+        channel(p, [(37, BRIDGE), (41, BRIDGE - 1)], F + 0.02, 0.38)
     with S.part("rail of the bridge") as p:
         for a, b in ((45.3, 61.8), (31.2, 37.0)):
             truss(p, a, b, b1 - 0.08, BRIDGE, 1.15)
@@ -827,9 +963,9 @@ def lighting_bridge():
         for x in (32.2, 36.6, 49.4, 53.9, 61.4):
             p.cyl((x, b1 - 0.02, BRIDGE - 0.1), (x, b1 - 0.02, 17 if x < 60 else 16), 0.035, "cable", 6, caps=False)
         p.cyl((39.4, b1 - 0.1, 10.3), (39.0, b1 - 0.1, 17), 0.03, "cable", 6, caps=False)                     # the last one that holds the broken end
-        p.tube(bend([(43.0, b1 - 0.1, 17), (43.0, b1 - 0.1, 15.6), (43.12, b1 - 0.1, 14.9), (42.9, b1 - 0.1, 14.4), (43.2, b1 - 0.1, 14.1)], 0.4), 0.03, "cable", 6)
     spotlights()
-    lit_sign("sign on the bridge", 57.4, 2.2, 14.3, 17, "ACT 3", "OUT", LEFT, RIGHT)
+    lit_sign("sign on the bridge", 59.35, 2.2, 14.2, 17, "ACT 3", None, LEFT, None, w=3.8)
+    jump_board("board at the broken edge", 44.2, 12.8, 1.35, 1.5, 1.62, 45.55, BRIDGE, 0.19)
 
 
 def truss(p, x0, x1, y, z, h, mat="navy_edge"):
@@ -878,9 +1014,8 @@ def gallery():
     """Where the ropes come down: the fly gallery on the wall, and the loft door at its end."""
     y = 8.0
     with S.part("gallery", floor=1) as p:
-        p.ground(piece(GALLERY, 21, 31), F, 3.0, top="wood", ramp="wood", side="navy", lip="deck_lip", deep=0.92, smooth=True)
+        p.ground(piece(GALLERY, 21, 31), F, 3.0, top="wood", ramp="wood", side="wood_dark", lip="deck_lip", deep=0.92, smooth=True)
         p.box(21, 24, 3.0, y, 9.6, LEADS, "wood", skip="fklrb"); p.poly([(24, 3.0, 10), (27, 3.0, 11), (27, y, 11), (24, y, 10)], "wood"); p.box(27, 30, 3.0, y, 10.6, BRIDGE, "wood", skip="fklrb")
-        red_line(p, piece(GALLERY, 21, 31))
         for yy in (0.4, 2.0, 3.6, 5.2):
             p.wire([(21, yy, 10.004), (24, yy, 10.004), (27, yy, 11.004), (31, yy if yy < 3 else yy, 11.004)], 0.32)
     with S.part("wall of the gallery") as p:
@@ -888,35 +1023,49 @@ def gallery():
         p.box(21, 21.4, 2.6, y + 0.3, LEADS, 15.1, "brick", skip="tb", right="plaster", front="stone"); p.box(21, 21.4, F, 2.6, 14.72, 15.1, "stone", skip="t")
         for x, h in ((22.7, 1.0), (28.9, 1.6)):
             p.drip(x, 15.0, y, h, "plaster_drip")
-    with S.part("over the gallery") as p:
-        p.box(21.4, 27, F + 0.04, y, 14.95, 15.15, "hall_dark", skip="t"); p.box(27, 30, F + 0.04, y, 15.95, 16.15, "hall_dark", skip="t"); p.box(26.95, 27.1, F + 0.05, y, 15, 16.1, "hall_dark", skip="tb"); p.box(29.9, 30.1, F + 0.05, 12, 16, 17.1, "hall_dark", skip="tb")
     with S.part("ropes", sun=0) as p:                                      # a rail with pins, and the ropes that hold the scenery
         q = 5.4
-        p.box(23.0, 27.6, q, q + 0.22, 12.0, 12.26, "wood"); 
-        for x in (23.2, 27.3):
+        p.box(21.9, 25.8, q, q + 0.22, 12.0, 12.26, "wood")
+        for x in (22.1, 25.45):
             p.box(x, x + 0.18, q + 0.02, q + 0.2, at(GALLERY, x), 12.0, "wood")
-        for i in range(9):
-            x = 23.55 + 0.44 * i
-            top = 15 if x < 27 else 16
-            p.cyl((x, q + 0.08, 12.2), (x, q + 0.08, top), 0.028, "bone", 5, caps=False); p.box(x - 0.035, x + 0.035, q - 0.03, q + 0.03, 11.78, 12.5, "wood_dark")
+        for i in range(8):
+            x = 22.42 + 0.41 * i
+            p.cyl((x, q + 0.08, 12.2), (x, q + 0.08, under(x)), 0.028, "bone", 5, caps=False); p.box(x - 0.035, x + 0.035, q - 0.03, q + 0.03, 11.78, 12.5, "wood_dark")
             c, h, k = x, 11.66 - 0.05 * (i % 3), 0.30 + 0.05 * (i % 3)
             p.extrude([[(c + 0.15 * math.cos(math.tau * j / 14), h + k * math.sin(math.tau * j / 14)) for j in range(14)], [(c + 0.06 * math.cos(math.tau * j / 14), h + (k - 0.11) * math.sin(math.tau * j / 14)) for j in range(14)]], "xz", q - 0.12, q - 0.04, "bone")
-        c, z = 29.0, 13.3                                                  # the big winch
-        for a in (0, 0.55):
-            p.extrude([circle(c, z, 1.45, 36), circle(c, z, 1.22, 36)], "xz", 5.0 + a, 5.16 + a, "wood")
-        for i in range(4):
-            g = math.pi * i / 4 + 0.2
-            p.extrude([(c + 1.24 * math.cos(g) * s + 0.07 * math.sin(g) * t, z + 1.24 * math.sin(g) * s - 0.07 * math.cos(g) * t) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], "xz", 5.02, 5.14, "wood")
-        p.cyl((c, 4.9, z), (c, 6.6, z), 0.26, "wood_dark", 16, cap="theatre_gold")
-        for s in (-1, 1):
-            p.extrude([(c + s * 1.0, BRIDGE), (c + s * 1.24, BRIDGE), (c + s * 0.16, z + 0.1), (c - s * 0.02, z - 0.16)], "xz", 5.7, 5.86, "wood")
+    winch(27.7, 12.75, 1.22)
     with S.part("lamp of the gallery", sun=0) as p:
-        pendant(p, 25.6, 2.6, 13.6, 14.95, 0.5)
+        pendant(p, 24.3, 2.6, 13.5, under(24.3), 0.5)
     with S.part("lamp of the gallery, light", sun=0) as p:
-        shine(p, 25.6, 2.6, 13.6, 10.5, 0.8, 4.0); lit_wall(p, 25.4, y, 12.4, 14.9, 3.2, 21.4, 30); slanted(p, 20.6, 2.0, y, 21.4, 30, 12.4, 14.95); slanted(p, 23.2, 0.5, y, 21.4, 30, 12.4, 14.95)
+        shine(p, 24.3, 2.6, 13.5, 10.1, 0.8, 4.0); lit_wall(p, 24.1, y, 12.4, 14.9, 2.7, 21.4, 30); slanted(p, 20.6, 2.0, y, 21.4, 30, 12.4, 14.95); slanted(p, 23.2, 0.5, y, 21.4, 30, 12.4, 14.95)
     with S.part("lamp of the gallery, pool", sun=0, floor=1) as p:
-        lit_floor(p, 25.6, 1.0, 0, 2.6, 1.9, GALLERY)
+        lit_floor(p, 24.3, 1.0, 0, 2.4, 1.9, GALLERY)
     sandbags()
+
+
+def winch(c, z, r):
+    """The big winch for the scenery: a wheel that is turned by hand, a drum behind it, two legs that carry both, two ropes over the drum."""
+    with S.part("legs of the winch", sun=0) as p:
+        for y in (5.62, 7.30):                                             # in front of the drum and behind it
+            for s in (-1, 1):
+                a, foot = c + s * 1.02, at(GALLERY, c + s * 1.02)
+                p.extrude([(a - 0.12, foot), (a + 0.12, foot), (c + s * 0.10 + 0.10, z + 0.30), (c + s * 0.10 - 0.10, z + 0.30)], "xz", y, y + 0.18, "wood")
+            p.box(c - 0.86, c + 0.86, y + 0.02, y + 0.16, 11.42, 11.58, "wood")
+    with S.part("drum of the winch", sun=0) as p:
+        p.cyl((c, 5.9, z), (c, 7.2, z), 0.46, "wood_dark", 20); p.cyl((c, 5.84, z), (c, 5.94, z), 0.62, "wood", 24)
+        for y in (6.25, 6.45, 6.65, 6.85):                                 # the rope round it
+            p.cyl((c, y, z), (c, y + 0.12, z), 0.50, "bone", 16)
+        for s, y in ((-1, 6.3), (1, 6.75)):
+            p.cyl((c + s * 0.50, y, z), (c + s * 0.50, y, under(c + s * 0.50)), 0.04, "bone", 6, caps=False)
+    with S.part("wheel of the winch", sun=0) as p:
+        p.extrude([circle(c, z, r, 40), circle(c, z, r - 0.20, 40)], "xz", 5.05, 5.25, "wood")
+        for i in range(8):
+            g = math.tau * i / 8 + 0.2
+            u, v = (math.cos(g), math.sin(g)), (-math.sin(g), math.cos(g))
+            q = lambda a, b: (c + u[0] * a + v[0] * b, z + u[1] * a + v[1] * b)
+            p.extrude([q(0.16, -0.055), q(r - 0.18, -0.055), q(r - 0.18, 0.055), q(0.16, 0.055)], "xz", 5.09, 5.21, "wood")
+            p.extrude([q(r, -0.045), q(r + 0.20, -0.065), q(r + 0.20, 0.065), q(r, 0.045)], "xz", 5.09, 5.21, "wood")             # its grips
+        p.cyl((c, 4.98, z), (c, 5.62, z), 0.22, "wood_dark", 16, cap="theatre_gold")
 
 
 def sandbags():
@@ -930,22 +1079,26 @@ def sandbags():
 def leads():
     """The flat roof of the dressing rooms: four cells under the open sky, and the way goes up over the door."""
     with S.part("leads", floor=1) as p:
-        p.ground([(15, LEADS), (21, LEADS)], F, 5.0, top="roof", side="navy", lip="lip", deep=0.92)
-        red_line(p, [(17, LEADS), (21, LEADS)])
+        p.ground([(15, LEADS), (21, LEADS)], F, 5.0, top="roof", side="wood_dark", lip="lip", deep=0.92)
         for x in (18.6, 20.2):
             p.wire([(x, F + 0.14, LEADS + 0.004), (x, 5, LEADS + 0.004)], 0.35)
+    joists([(15, LEADS), (24, LEADS), (27, BRIDGE), (31, BRIDGE)]); downpipe(21.2, 2.46, 15.06, LEADS, 2.2, 0.085)
     with S.part("parapet of the leads") as p:
         p.box(15, 21, 5.0, 5.3, 9, LEADS + 0.75, "brick", skip="b"); p.box(15, 21, 4.9, 5.4, LEADS + 0.75, LEADS + 0.9, "stone")
         p.box(15, 21, 5.3, 12, 9, LEADS - 0.05, "roof", skip="bf")
-    with S.part("shoulder of the chimney", floor=1) as p:
-        p.slab([(15, F), (17, F), (17, 1.7), (15, 1.7)], 13, 0.34, top="stone", side="stone", rim="stone")
-        p.box(15, 17, F + 0.05, 1.65, LEADS, 12.66, "brick", skip="bt")
-        p.drip(16.5, 12.66, F + 0.05, 1.1, "brick_drip")
-    for w, way in ((1, [(16.0, 10.7), (16.0, 11.55)]), (2, [(16.0, 12.3), (16.0, 11.4)])):
-        with S.part(f"shoulder, arrow {w}", when=w) as p:
-            turn_back(p, way, F + 0.05, 0.30, "banner_mark")
-    with S.part("chimney, arrow", when=1) as p:                            # as tall as she is: up, and back over the door
-        turn_back(p, [(13.65, 13.7), (13.65, 17.0), (14.0, 17.0)], F, 0.30, "banner_mark")
+    with S.part("air shaft", floor=1) as p:                                # the dressing rooms breathe through it: sheet iron, louvres, a tin lid
+        p.slab([(15, F), (17, F), (17, 1.7), (15, 1.7)], 13, 0.24, top="unit", side="deck", rim="unit")
+        p.box(15.08, 16.92, F + 0.08, 1.62, LEADS, 12.76, "unit_dark", skip="bt")
+        p.box(15.08, 16.92, F + 0.05, F + 0.08, 12.52, 12.60, "deck", skip="k"); p.box(15.08, 16.92, F + 0.05, F + 0.08, 10.10, 10.18, "deck", skip="k")
+        p.mark(rect(15.36, 16.64, 10.42, 12.34), F + 0.08, "frame", 0.01)
+        for i in range(8):                                                 # its slats lean outwards, so that the rain runs off
+            z = 10.52 + 0.225 * i
+            p.extrude([(F - 0.02, z), (F + 0.07, z + 0.15), (F + 0.07, z + 0.12), (F - 0.02, z - 0.03)], "yz", 15.40, 16.60, "deck")
+        p.bolts([(x, z) for x in (15.20, 16.80) for z in (10.6, 11.4, 12.2)], F + 0.08, 0.04, 0.5)
+    with S.part("arm on the chimney", when=1) as p:                        # the last board hangs from it
+        p.box(15.0, 20.0, 1.34, 1.44, 17.5, 17.6, "frame"); p.box(15.0, 15.08, 1.24, 1.54, 17.1, 19.5, "frame", skip="l")
+        p.cyl((15.05, 1.39, 19.3), (19.6, 1.39, 17.58), 0.035, "frame", 6)
+    lit_sign("sign over the leads", 17.55, 1.3, 15.95, 17.5, "FINALE", None, ((-0.26, -0.30), (-0.26, 0.10), (0.04, 0.10)), None, w=4.5)
     with S.part("lamp under the eaves", sun=0) as p:
         p.box(20.45, 21.0, 0.2, 0.32, 15.30, 15.38, "frame"); p.lathe(20.3, 0.26, [(0.42, 14.98), (0.36, 15.10), (0.12, 15.34), (0.05, 15.42)], "hall_teal", 16); p.lathe(20.3, 0.26, [(0.32, 14.93), (0.32, 15.0)], "lamp", 16)
     with S.part("lamp under the eaves, light", sun=0) as p:
@@ -986,7 +1139,6 @@ def tiled(name, line, x0, x1, y0=4.6, y1=8.4, lift=2.7, mat="navy_edge"):
 def roof():
     with S.part("roof, left", floor=1) as p:
         p.ground(UP_L, F, 4.6, top="roof", ramp="roof", side="navy", lip="lip", deep=0.95, smooth=True, ends="ab", rim="stone")
-        red_line(p, piece(UP_L, 21.1, 43.9))
         for x in (26, 28, 32.4, 35.4, 38.4, 41.4):
             p.wire([(x, F + 0.14, at(UP_L, x) + 0.005), (x, 4.6, at(UP_L, x) + 0.005)], 0.35)
     with S.part("roof, right", floor=1) as p:
@@ -998,11 +1150,7 @@ def roof():
         p.chips(66.4, 95, SHOP - RIM, F, "edge", 0.7, 0.25, seams=False)
         for x in (69.5, 73.0):
             p.wire([(x, F + 0.14, SHOP + 0.005), (x, 9, SHOP + 0.005)], 0.35)
-    for w in (1, 2):
-        with S.part(f"roof, red line {w}", when=w) as p:
-            red_line(p, piece(UP_R, 49.1 if w == 1 else 49.7, 96))
-            if w == 2:                                                     # here it bends down over the edge
-                stroke(p, bend2([(49.75, RIDGE - 0.485), (49.26, RIDGE - 0.485), (49.26, RIDGE - 0.93)]), 0.17, F - 0.01, "stripe")
+    gutter(piece(UP_L, 21, 44)); gutter(piece(UP_R, 49, 66)); downpipe(66.45, F - 0.16, SHOP - 0.9, -9)
     tiled("tiles, left", UP_L, 23.0, 44.0); tiled("tiles, right", [(49, 18), (60, 18)], 49.0, 58.2)
     with S.part("ends of the tiles") as p:                                 # the hip on the left, the gable on the right
         p.poly([(21, 4.6, 16), (23, 4.6, 16), (23, 8.4, 18.7)], "navy")
@@ -1013,15 +1161,11 @@ def roof():
         p.cyl((30.0, 8.4, 20.8), (30.0, 8.4, 24.6), 0.045, "frame", 6); p.lathe(30.0, 8.4, [(0.02, 24.6), (0.14, 24.74), (0.02, 24.88)], "theatre_gold", 10); crescent(p, 30.0, 23.4, 0.42, 8.3, "theatre_gold")
 
 
-def bend2(q):
-    return [(a, b) for a, b, _ in (tuple(v) for v in bend([(a, b, 0) for a, b in q], 0.25, 4))]
-
-
 def dormer(x, n, w):
     """A window in the tiles, lit: somebody has forgotten a lamp up there."""
     z, y0, y1, h = RIDGE, 5.0, 8.2, 1.75
     with S.part(f"dormer {n}") as p:
-        p.box(x - w / 2, x + w / 2, y0, y1, z, z + h, "plaster", skip="kb")
+        p.box(x - w / 2, x + w / 2, y0, y1, z + 0.30, z + h, "plaster", skip="kb")                         # it grows out of the tiles, not out of the floor
         p.extrude([(x - w / 2 - 0.28, z + h - 0.10), (x + w / 2 + 0.28, z + h - 0.10), (x + w / 2 + 0.28, z + h + 0.06), (x, z + h + 0.86), (x - w / 2 - 0.28, z + h + 0.06)], "xz", y0 - 0.25, y1, "navy")
         p.mark([(x - w / 2 + 0.1, z + h + 0.02), (x + w / 2 - 0.1, z + h + 0.02), (x, z + h + 0.62)], y0 - 0.25, "wood_dark", 0.01)
         window(p, x - w / 2 + 0.32, z + 0.55, w - 0.64, h - 0.80, y0, "pane_lit", "frame", (2, 1), "coping")
@@ -1052,13 +1196,10 @@ def skylight():
             for y, l in ((1.2, 0.55), (3.0, 0.8)):
                 p.tube([(x, y, z - 0.3), (x + s * l * 0.6, y, z - 0.34), (x + s * l, y - 0.1, z - 0.62)], 0.045, "frame", 6)
     with S.part("light out of the skylight", sun=0) as p:
-        p.mark([(44.15, 18.0), (48.85, 18.0), (62.2, 60.0), (31.4, 60.0)], 4.55, "hall_cone")
+        p.mark([(44.15, 18.0), (48.85, 18.0), (49.75, 22.2), (43.25, 22.2)], 4.55, "hall_cone"); p.mark([(44.9, 18.0), (48.1, 18.0), (48.7, 21.75), (44.3, 21.75)], 4.53, "hall_cone")
     with S.part("work lamp", sun=0) as p:                                  # it hangs into the hole and lights the long way down
         p.tube(bend([(48.9, 4.5, 18.6), (47.4, 4.0, 18.9), (47.05, 2.4, 18.2)], 0.5), 0.06, "frame", 7); spotlight(p, 47.0, 1.8, 17.75, -1, 0.7, -64)
-    with S.part("skylight, down", when=2) as p:                            # for those who come over the roof: down here
-        x, y = 47.4, 4.3
-        p.box(x - 0.06, x + 0.06, y + 0.04, y + 0.16, 18.0, 19.2, "frame"); p.box(x - 0.75, x + 0.75, y, y + 0.14, 19.2, 20.7, "theatre_gold"); p.mark(rect(x - 0.66, x + 0.66, 19.29, 20.61), y, "neon_box", 0.012)
-        turn_back(p, [(x, 20.42), (x, 19.84)], y - 0.02, 0.17, "neon_b")
+    jump_board("board at the skylight", 47.5, 19.75, 1.75, 1.95, 3.2, 49.5, RIDGE, 0.26)       # for those who come over the roof: down here
 
 
 def opera():
@@ -1068,8 +1209,10 @@ def opera():
     with S.part("frame of the sign") as p:
         for x in (52.2, 55.5, 58.8):
             p.box(x - 0.12, x + 0.12, y + 0.5, y + 0.74, RIDGE, z + 4.4, "deck"); p.box(x - 0.28, x + 0.28, y + 0.35, y + 0.90, RIDGE, RIDGE + 0.14, "deck")
-        for x in (53.6, 55.5, 57.4):
-            p.box(x - 0.03, x + 0.03, 0.9, y, z + 0.28, z + 0.34, "frame"); p.box(x - 0.28, x + 0.28, 0.8, 1.05, z + 0.26, z + 0.42, "frame", top="lamp")
+        for x in (53.4, 55.5, 57.6):                                       # lamps that shine up at it: each stands on the ledge on a short bent arm
+            p.box(x - 0.16, x + 0.16, 0.36, 0.62, z, z + 0.05, "frame", skip="b")
+            p.tube(bend([(x, 0.49, z + 0.04), (x, 0.49, z + 0.26), (x, 0.90, z + 0.33)], 0.10, 3), 0.045, "deck", 7)
+            p.box(x - 0.36, x + 0.36, 0.86, 1.10, z + 0.24, z + 0.40, "deck", top="lamp")
     with S.part("sign on the roof") as p:
         top = [(x0, z + 0.55), (x1, z + 0.55), (x1, z + 3.5)] + [(55.5 + 2.6 * math.cos(math.radians(a)), z + 3.5 + 2.2 * math.sin(math.radians(a))) for a in range(0, 181, 12)] + [(x0, z + 3.5)]
         p.extrude(top, "xz", y, y + 0.5, "neon_box")
@@ -1086,6 +1229,31 @@ def opera():
     text("opera", "OPERA", 55.5, z + 1.10, 1.78, y, "neon_b", 0.16)
     with S.part("moon on the sign") as p:
         crescent(p, 55.35, z + 4.45, 0.82, y, "neon_c", 0.02)
+    glow(z)
+
+
+def glow(z):
+    """At night the letters lay their light on the ledge, on the posts and on the wet roof. It has a hard edge, and in the wet it breaks up into strokes."""
+    r, m = random.Random(7), "theatre_glow"
+    with S.part("light of the sign", sun=0) as p:
+        p.mark(rect(52.0, 59.0, z - RIM, z), -0.74, m, 0.012); p.mark([(52.02, z - 0.42), (58.98, z - 0.42), (58.98, z - RIM), (52.02, z - RIM)], -0.68, m, 0.012)
+        for x, y in ((52.9, 0.88), (58.1, 0.88), (52.2, 2.4), (55.5, 2.4), (58.8, 2.4)):
+            p.mark([(x - 0.12, RIDGE + 0.72), (x + 0.12, RIDGE + 0.94), (x + 0.12, z - 0.40), (x - 0.12, z - 0.40)], y, m, 0.012)
+            if y > 1:
+                p.mark(rect(x - 0.12, x + 0.12, z, z + 0.55), y, m, 0.012)
+    with S.part("light of the sign, on the floor", sun=0, floor=1) as p:
+        p.poly([(52.02, -0.60, z + 0.012), (58.98, -0.60, z + 0.012), (58.98, 1.28, z + 0.012), (52.02, 1.28, z + 0.012)], m)
+        f = lambda x: at(UP_R, x) + 0.013
+        p.poly([(a, b, RIDGE + 0.013) for a, b in ((49.9, F + 0.13), (60, F + 0.13), (60, 1.40), (59.2, 3.4), (51.5, 3.4))], m)
+        p.poly([(60, F + 0.13, f(60)), (61.1, F + 0.13, f(61.1)), (60, 1.40, f(60))], m)
+        a = 55.5 - letters_long("OPERA", 1.78) / 2
+        for c in "OPERA":                                                  # every letter has a reflection of its own
+            wide = letters_long(c, 1.78)
+            for y, d in ((-1.16, 0.15), (-0.80, 0.17), (-0.42, 0.19), (0.0, 0.22), (0.50, 0.26), (1.08, 0.30), (1.78, 0.36), (2.60, 0.42)):
+                w = wide * r.uniform(0.35, 1.05); u = a + wide / 2 + r.uniform(-0.22, 0.22)
+                for i in range(2):
+                    p.poly([(u - w / 2, y, RIDGE + 0.018 + 0.002 * i), (u + w / 2 - 0.12, y, RIDGE + 0.018 + 0.002 * i), (u + w / 2, y + d, RIDGE + 0.018 + 0.002 * i), (u - w / 2 + 0.10, y + d, RIDGE + 0.018 + 0.002 * i)], m)
+            a += wide + 0.22 * 1.78
 
 
 # ================================================================== the workshop next door, and the way out
@@ -1136,43 +1304,43 @@ def workshop():
 
 
 def end_of_the_way():
-    """The roof of the workshop, and the covered footbridge to the next house."""
+    """The roof of the workshop. The last piece of wall is still the theatre's: an awning, a warm lamp, a torn bill. From x 74.6 on everything belongs to the gate."""
     z = SHOP
     with S.part("edge of the workshop roof") as p:
         p.box(60, 96, 9.0, 9.3, 15, z + 0.45, "stone", skip="b"); p.railing(60.2, 95, 9.15, z + 0.45, "rail", 0.95, 2.4, 0.05)
         p.box(66, 66.3, 4.6, 9.0, z, z + 0.45, "stone", skip="b")
     with S.part("cloths under a tarpaulin") as p:
         q = [(2.3, z), (2.36, z + 0.75), (2.9, z + 1.18), (3.7, z + 1.10), (4.2, z + 0.62), (4.3, z)]
-        p.extrude(q, "yz", 69.4, 72.6, "hall_teal")
-        for x in (70.3, 71.5):
+        p.extrude(q, "yz", 66.8, 69.6, "hall_teal")
+        for x in (67.7, 68.7):
             p.wire([(x, a - 0.012, b + 0.012) for a, b in q], 0.9)
         for y, h, m in ((2.75, 0.32, "bone"), (3.35, 0.32, "cloth_c"), (3.05, 0.78, "bone"), (3.85, 0.30, "cloth_b")):
-            p.cyl((72.5, y, z + h), (73.3, y, z + h), 0.24, m, 14)
+            p.cyl((69.5, y, z + h), (70.3, y, z + h), 0.24, m, 14)
     with S.part("cloths under a tarpaulin, shadow", sun=0, floor=1) as p:
-        shadow(p, 69.0, 73.6, 1.9, 4.7, z)
+        shadow(p, 66.5, 70.6, 1.9, 4.7, z)
     with S.part("tank next door") as p:
-        tank(p, 67.6, 12.6, z - 1, 1.6, 2.4, 3.4, "wood")
-    with S.part("footbridge") as p:                                        # its roof stands on posts
-        a, b = 74.0, 96.0
-        p.box(a, b, F + 0.1, 3.4, z + 4, z + 4.22, "navy", bottom="hall_dark"); p.box(a - 0.1, b, F, F + 0.1, z + 3.86, z + 4.30, "navy_edge"); p.box(a - 0.1, a, F, 3.5, z + 3.86, z + 4.30, "navy_edge", skip="r")
-        for x in (74.3, 80.6, 86.6):
-            p.box(x, x + 0.22, 2.9, 3.12, z, z + 4, "navy_edge")
-        for x in (74.52,):
-            p.extrude([(x, z + 3.2), (x + 0.8, z + 4), (x + 0.6, z + 4), (x, z + 3.42)], "xz", 2.95, 3.07, "navy_edge")
-        p.railing(74.6, 95, 3.0, z, "rail", 1.1, 2.0, 0.045)
-    with S.part("planks of the footbridge", floor=1) as p:
-        for i in range(24):
-            x = 74.2 + 0.5 * i
-            p.poly([(x, F + 0.16, z + 0.008), (x + 0.42, F + 0.16, z + 0.008), (x + 0.42, 3.3, z + 0.008), (x, 3.3, z + 0.008)], "wood")
-    with S.part("lamps of the footbridge", sun=0) as p:
-        for x in (75.4, 78.4, 81.4, 84.4):
-            p.box(x - 0.55, x + 0.55, 0.9, 1.2, z + 3.82, z + 4.0, "frame", bottom="lamp", front="lamp")
-    with S.part("lamps of the footbridge, light", sun=0, floor=1) as p:
-        lit_floor(p, 75.4, 0.8, z, 2.2, 1.9)
-    with S.part("lamps of the footbridge, light in the air", sun=0) as p:
-        shine(p, 75.4, 1.0, z + 3.82, z, 1.0, 3.6)
+        tank(p, 65.9, 12.6, z - 1, 1.6, 2.4, 3.4, "wood")
+    a, b, y = 71.9, 74.4, 3.15
+    with S.part("last wall") as p:
+        p.box(a, b, y, y + 0.35, z, z + 3.9, "brick"); p.box(a - 0.07, b + 0.05, y - 0.06, y + 0.41, z + 3.9, z + 4.06, "stone"); p.box(a, b, y - 0.05, y, z, z + 0.32, "stone", skip="k")
+        for x, h in ((a + 0.25, 0.9), (b - 0.2, 0.6)):
+            p.drip(x, z + 3.9, y, h, "brick_drip")
+        torn_bill(p, 72.40, z + 0.80, 1.50, 2.05, y)
+    with S.part("awning") as p:                                            # it ends with a post on either side, before the gate and behind her
+        p.extrude([(y, z + 3.84), (y, z + 3.70), (1.0, z + 3.22), (1.0, z + 3.36)], "yz", a - 0.30, b, "navy", side="navy_edge", sides=["navy_edge", "hall_dark", "navy_edge", "navy_edge"])
+        for x in (a - 0.24, b - 0.18):
+            p.box(x, x + 0.16, 1.06, 1.22, z, z + 3.26, "navy_edge"); p.box(x - 0.07, x + 0.23, 0.99, 1.29, z, z + 0.08, "navy", skip="b")
+        for x in (a - 0.24, b - 0.18):
+            p.extrude([(1.22, z + 2.66), (1.22, z + 2.84), (1.78, z + 3.42), (1.94, z + 3.42)], "yz", x + 0.03, x + 0.13, "navy_edge")
+    with S.part("lamp over the bill", sun=0) as p:
+        p.tube(bend([(73.15, y, z + 3.28), (73.15, 2.45, z + 3.40), (73.15, 2.35, z + 3.18)], 0.2, 4), 0.035, "frame", 7)
+        p.lathe(73.15, 2.35, [(0.40, z + 2.92), (0.34, z + 3.03), (0.12, z + 3.18), (0.05, z + 3.24)], "hall_teal", 18); p.lathe(73.15, 2.35, [(0.31, z + 2.87), (0.31, z + 2.94)], "lamp", 18)
+    with S.part("lamp over the bill, light", sun=0) as p:
+        shine(p, 73.15, 2.30, z + 2.87, z, 0.55, 2.3); lit_wall(p, 73.15, y, z + 0.02, z + 3.2, 1.45, a + 0.02, b - 0.02)
+    with S.part("lamp over the bill, pool", sun=0, floor=1) as p:
+        lit_floor(p, 73.10, 1.5, z, 1.45, 1.5)
     with S.part("old moon") as p:                                          # it has hung over the stage for thirty years
-        x, y, h, k = 70.6, 5.6, z + 1.35, 1.75
+        x, y, h, k = 69.3, 5.6, z + 1.35, 1.75
         p.extrude(circle(x, h, k, 40), "xz", y, y + 0.16, "bone"); p.extrude([circle(x, h, k + 0.07, 40), circle(x, h, k - 0.02, 40)], "xz", y - 0.03, y + 0.2, "wood")
         for u, v, w in ((-0.6, 0.6, 0.6), (0.5, 0.2, 0.8), (0.1, 1.1, 0.35)):
             p.mark(p.blot(x + u, h + v, w, w * 0.8, 16, 0.12), y, "sill", 0.01)

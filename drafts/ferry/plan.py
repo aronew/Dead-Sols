@@ -38,7 +38,7 @@ g.ramp(25, 29, 14, BOAT, 13)
 g.fill(29, 41, 14, BOAT)
 g.fill(37, 41, BOAT, 18)                              # the machine house of the deck crane: who runs over it flies over the hatch, who comes
                                                       # from the other side hits its wall and falls through both hatches
-g.fill(46, 70, 14, BOAT)
+g.fill(45, 70, 14, BOAT)                              # the open hatch is 4 cells wide: a gap one jumps
 g.boards(47, 53, BOAT + 4)                            # a lifeboat in its davits
 g.fill(54, 59, BOAT, 16)                              # the skylight of the lounge
 
@@ -50,7 +50,7 @@ g.fill(74, W, LOW, 14)
 R = lambda h: UP - h
 S = lambda x, h, *who: {'x': x, 'y': R(h), 'who': list(who)}
 save('ferry', g, ground=UP, left=R(0), right=R(14), folded=True, cam_top=-4, cam_bottom=R(CAR) + 3.62,
-     dry=[[14, 38, R(6), R(-2)], [43, 70, R(6), R(-2)], [22, 30, R(13), R(7)], [30, 41, R(14), R(7)], [46, 70, R(14), R(5)]],
+     dry=[[14, 38, R(6), R(-2)], [43, 70, R(6), R(-2)], [22, 30, R(13), R(7)], [30, 41, R(14), R(7)], [45, 70, R(14), R(5)]],
      spots=[S(22, 0, 'tech', 'riot'), S(25.5, 0, 'press', 'riot'), S(33.5, -1, 'riot', 'tech', 'press'),
             S(58, 2, 'tech', 'riot'), S(66.2, 5, 'tech', 'archer'),
             S(48.5, 7, 'archer', 'wire', 'tech'), S(52.5, 7, 'riot', 'press', 'tech'),

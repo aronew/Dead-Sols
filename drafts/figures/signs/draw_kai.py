@@ -3,6 +3,7 @@ The arcs were read off the picture unrolled along the ring's own ellipse (work/k
 their outer and inner edge run. The letter: its edge traced finer than a pixel, then fitted with long curves, corners given by hand."""
 import sys
 from lib import *
+resolution(200)                                         # height in the picture: how finely curves are cut
 
 ROWS = {"mid": ["#edc4a4", .85], "light": ["#fad9a4", .97], "line": ["#fff0cf", .97]}
 SKY = "#80687a"

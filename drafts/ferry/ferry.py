@@ -29,7 +29,7 @@ S.mirror(-4, 84, -3, 26, deep=9.0)
 S.doors(0, 80, 14)
 WATER, END = -2.2, 74.0
 S.pool(-9, 88, WATER, END)
-S.dry(14, 22, 6, -8, 9.2); S.dry(22, 30, 13, -8, 9.2); S.dry(30, 41, 14, -8, 9.2); S.dry(41, 46, 14, 3.0, 9.2); S.dry(46, 70, 14, -8, 9.2)
+S.dry(14, 23, 6, -8, 9.2); S.dry(22, 31, 13, -8, 9.2); S.dry(30, 41, 14, -8, 9.2); S.dry(40, 47, 14, 3.0, 9.2); S.dry(46, 70, 14, -8, 9.2)      # they overlap: else a thin wet strip stays between two
 
 
 # ================================================================== what nobody ever sees
@@ -394,35 +394,66 @@ def hull():
                 p.poly([(x, y, 5.34), (x, y + 0.42, 5.94), (x, y + 0.84, 5.94), (x, y + 0.42, 5.34)][::-1], "hazard")
 
 
+def hush(p, here):
+    """Edges that are there but not drawn: where two pieces meet that should look like one."""
+    for f in list(p.f):
+        for i, j in zip(f, f[1:] + f[:1]):
+            if here(*p.v[i]) and here(*p.v[j]):
+                p.wires.append((i, j, 0.0005))
+
+
+def plate_deck(p, corners, z, top, deep=0.56):
+    """A deck in one piece, however many corners it has. corners: (x, y, what the edge from here to the next corner is), seen from above against
+    the clock. lip: a pale rim, one sees it from the front. rim: a rim at the side. face: a sharp edge. "": the deck goes on there, or a wall hides it."""
+    n, L = len(corners), [Vector(q[:2]) for q in corners]
+    kind = [q[2] for q in corners]
+    wide = [RIM if k in ("lip", "rim") else 0.0 for k in kind]
+    into = lambda i: Vector((-(L[(i + 1) % n] - L[i]).y, (L[(i + 1) % n] - L[i]).x)).normalized()
+    inner = []
+    for i in range(n):                                                     # where the inner edges of both rims meet
+        a, b, u, v = into(i - 1), into(i), wide[i - 1], wide[i]
+        d = a.x * b.y - a.y * b.x
+        inner.append(L[i] + Vector(((u * b.y - v * a.y) / d, (v * a.x - u * b.x) / d)))
+    A, C = p.pts([(q.x, q.y, z - deep) for q in L]), p.pts([(q.x, q.y, z) for q in inner])
+    B = p.pts([(q.x, q.y, z - RIM) for q in L])
+    p.face(C, top)
+    for i, k in enumerate(kind):
+        j = (i + 1) % n
+        if k in ("lip", "rim"):
+            p.face((A[i], A[j], B[j], B[i]), "hall_cream"); p.face((B[i], B[j], C[j], C[i]), "deck_lip" if k == "lip" else "hall_cream")
+        elif k == "face":
+            p.face((A[i], A[j], C[j], C[i]), "hall_cream")
+    p.face(A[::-1], "hall_cream")
+
+
 def decks():
+    door = 30.5                                                            # here the green steel ends and the wood begins
     with S.part("passenger deck, aft", floor=1) as p:
-        p.ground([(14, LOUNGE), (37, LOUNGE)], F, BACK, deep=0.56, top="ferry_deck", side="hall_cream", lip="deck_lip", ends="ab", rim="hall_cream")
-        p.poly([(30.5, F + RIM, LOUNGE + 0.005), (37 - RIM, F + RIM, LOUNGE + 0.005), (37 - RIM, BACK, LOUNGE + 0.005), (30.5, BACK, LOUNGE + 0.005)], "wood")
+        plate_deck(p, [(14, F, "lip"), (door, F, ""), (door, BACK, ""), (14, BACK, "rim")], LOUNGE, "ferry_deck")
+        hush(p, lambda x, y, z: abs(x - door) < 1e-3 and y < F + RIM + 0.01)
         edge_line(p, [(14.05, LOUNGE), (36.96, LOUNGE)]); seams(p, 14, 37, 6.45, 6.86, F, 4.4)
         rust(p, ((18.3, 6.86, 0.34), (28.6, 6.86, 0.26), (28.75, 6.86, 0.4)), F)
-    with S.part("passenger deck, lounge", floor=1) as p:
-        p.ground([(43, LOUNGE), (61, LOUNGE)], F, BACK, deep=0.56, top="wood", side="hall_cream", lip="deck_lip", ends="ab", rim="hall_cream")
+    with S.part("passenger deck, lounge", floor=1) as p:                   # hall and lounge are one floor, with the hatch cut out of it
+        plate_deck(p, [(door, F, "lip"), (37, F, "rim"), (37, CUT, "face"), (43, CUT, "rim"), (43, F, "lip"), (61, F, "rim"), (61, BACK + 0.2, ""), (door, BACK + 0.2, "")], LOUNGE, "wood")
+        hush(p, lambda x, y, z: abs(x - door) < 1e-3 and y < F + RIM + 0.01)
         edge_line(p, [(43.05, LOUNGE), (60.96, LOUNGE)]); seams(p, 43, 61, 6.45, 6.86, F, 4.4)
         for y in (0.2, 1.7, 3.2, 4.7, 6.2, 7.7):
-            p.wire([(43.2, y, LOUNGE + 0.004), (60.8, y, LOUNGE + 0.004)], 0.28)
-        rust(p, ((57.3, 6.86, 0.3), (47.2, 6.86, 0.24)), F)
-    with S.part("passenger deck, behind the hatch", floor=1) as p:
-        p.box(37, 43, CUT, BACK, LOUNGE - 0.56, LOUNGE, "hall_cream", top="wood", skip="lr")
+            for a, b in ((door + 0.1, 36.8), (43.2, 60.8)) if y < CUT else ((door + 0.1, 60.8),):
+                p.wire([(a, y, LOUNGE + 0.004), (b, y, LOUNGE + 0.004)], 0.28)
         p.stripes(37.0, 42.86, 6.56, 6.92, CUT, "hazard", 8, 0.5)
-        for y in (4.7, 6.2, 7.7):
-            p.wire([(37, y, LOUNGE + 0.004), (43, y, LOUNGE + 0.004)], 0.28)
+        rust(p, ((57.3, 6.86, 0.3), (47.2, 6.86, 0.24)), F)
     with S.part("boat deck, aft", floor=1) as p:
-        p.ground(AFT, F, BACK, deep=0.56, top="ferry_deck", ramp="ferry_deck", side="hall_cream", lip="deck_lip", smooth=True, ends="ab", rim="hall_cream")
+        p.ground(AFT[:-1] + [(37, BOAT)], F, BACK, deep=0.56, top="ferry_deck", ramp="ferry_deck", side="hall_cream", lip="deck_lip", smooth=True, ends="a", rim="hall_cream")
+        hush(p, lambda x, y, z: abs(x - 37) < 1e-3)
         edge_line(p, [(22.05, 14)] + AFT[1:-1] + [(40.96, 15)]); rust(p, ((23.4, 13.86, 0.4), (33.2, 14.86, 0.3), (38.4, 14.86, 0.36)), F)
-        for x in (24.2, 29.0, 33.4, 37.0):
+        for x in (24.2, 29.0, 33.4):
             p.wire([(x, F + 0.12, at(AFT, x) + 0.005), (x, BACK, at(AFT, x) + 0.005)], 0.32)
-    with S.part("boat deck, forward", floor=1) as p:
-        p.ground([(46, BOAT), (70, BOAT)], F, BACK, deep=0.56, top="ferry_deck", side="hall_cream", lip="deck_lip", ends="ab", rim="hall_cream")
+    with S.part("boat deck, forward", floor=1) as p:                       # from the house of the crane to the bow, with the hatch cut out of it
+        plate_deck(p, [(37, F, "lip"), (41, F, "rim"), (41, CUT, "face"), (46, CUT, "rim"), (46, F, "lip"), (70, F, "rim"), (70, BACK, ""), (37, BACK, "")], BOAT, "ferry_deck")
+        hush(p, lambda x, y, z: abs(x - 37) < 1e-3)
         edge_line(p, [(46.05, BOAT), (69.96, BOAT)]); seams(p, 46, 70, 14.45, 14.86, F, 4.4); rust(p, ((49.0, 14.86, 0.36), (60.4, 14.86, 0.3), (66.6, 14.86, 0.42)), F)
-        for x in (50.4, 60.2, 65.0):
-            p.wire([(x, F + 0.12, BOAT + 0.005), (x, BACK, BOAT + 0.005)], 0.32)
-    with S.part("boat deck, behind the hatch", floor=1) as p:
-        p.box(41, 46, CUT, BACK, BOAT - 0.56, BOAT, "hall_cream", top="ferry_deck", skip="lr")
+        for x in (37.0, 50.4, 60.2, 65.0):
+            p.wire([(x + 0.01, F + 0.12, BOAT + 0.005), (x + 0.01, BACK, BOAT + 0.005)], 0.32)
         p.stripes(41.0, 45.86, 14.56, 14.92, CUT, "hazard", 7, 0.5)
     ceiling("under the passenger deck, aft", 16.0, 36.9, 6.0, [x for x in CAR_RIBS if x < 37]); ceiling("under the passenger deck, forward", 43.1, 60.9, 6.0, [x for x in CAR_RIBS if 43.2 < x < 61])
     ceiling("under the passenger deck, middle", 36.9, 43.1, 6.0, (38.0, 41.4), CUT + 0.1)
@@ -495,7 +526,7 @@ def far_side():
             p.extrude([(BACK, z0), (BACK, 14.0)] + [(a + 0.0, b) for a, b in arc_[::-1]], "yz", x0, x1, "hall_post")
     with S.part("inside of the bow") as p:                                 # the bulkhead at the end of the hall
         p.box(BOW, BOW + 0.4, F + 0.02, BACK + 0.25, CAR, 14.0, "hall_post", skip="r")
-        for z in (2.2, 5.0, 8.0, 11.0):
+        for z in (8.0, 11.0):                                              # only above the housing: lower down their ends would stick out of its front
             p.box(BOW - 0.22, BOW, F + 0.1, BACK, z, z + 0.14, "hall_post", skip="r")
     with S.part("light on the walls", sun=0) as p:
         slanted(p, 24.6, 3.4, y, 25.2, 31.0, 0.66, 5.9); slanted(p, 28.9, 0.7, y, 25.2, 31.0, 0.66, 5.9)
@@ -518,7 +549,7 @@ def bow():
     skin = lambda x, z, over=0.05: spot((x - BOW) / (X(z) - BOW), z, over)[1]
     levels = [WATER - 0.5, -1.56, -1.44, -1.32, 1.5, 4.5, 7.5, 10.5, 12.2, None]
     mats = ["ferry_red", "hall_cream", "stripe"] + ["hall_cream"] * 7
-    with S.part("bow") as p:
+    with S.part("bow", cast=0) as p:                                       # its plates would shade each other by a hair, and that shows as dotted lines
         rows = []
         for z in levels:
             row = []
@@ -540,12 +571,6 @@ def bow():
         for s, z0, z1 in ((0.36, -1.2, 3.2), (0.62, 3.2, 7.2), (0.80, 7.2, 13.1)):
             p.wire([(spot(s, z0 + (z1 - z0) * i / 6)[0], spot(s, z0 + (z1 - z0) * i / 6, 0.012)[1], z0 + (z1 - z0) * i / 6) for i in range(7)], 0.4)
         p.box(BOW - 0.02, BOW + 0.34, F - 0.05, F + 0.2, WATER - 0.4, 14.0, "ferry_steel")
-    with S.part("bow, lining", sun=0, cast=0, line=0) as p:
-        p.v = []
-        rows = [p.pts([(x, y + 0.035, h) for x, y, h in (((*spot(i / N, h), h) for i in range(N + 1) for h in ((top(i / N) if z is None else min(z, top(i / N) - 0.05)),)))]) for z in levels[3:]]
-        for A, B in zip(rows, rows[1:]):
-            for i in range(N):
-                p.face((A[i], A[i + 1], B[i + 1]), "hall_cream", True); p.face((A[i], B[i + 1], B[i]), "hall_cream", True)
     with S.part("name on the bow", reads=1) as p:
         i = len(p.v)
         word(p, "イルカ", 69.95, 12.5, 1.42, 0, "ferry_name", 0.13, 0.20)
@@ -569,18 +594,19 @@ def bow():
 def funnel():
     """The big red funnel. Its trunk runs down through all decks, so one meets it on every floor."""
     box_ = rounded(31.1, 35.9, 4.4, 8.9, 1.2, 5)
-    with S.part("trunk on the car deck") as p:
-        tower(p, box_, [(CAR, 0, 0.10, "hall_dark"), (CAR + 0.3, 0, 0.10, "ferry_red"), (CAR + 0.3, 0, 0, "ferry_red"), (6.0, 0, 0, "ferry_red")])
-        for z in (1.5, 4.55):
-            tower(p, box_, [(z, 0, 0.05, "ferry_red"), (z + 0.16, 0, 0.05, "ferry_red")])
-            p.bolts([(32.4 + 0.37 * i, z + 0.08) for i in range(7)], 4.35, 0.035, 0.45)
+    for when, red in ((1, "ferry_red"), (2, "ferry_trunk")):               # in the turned room the sun would only leave a crumb at its foot
+        with S.part(f"trunk on the car deck {when}", when=when, sun=2 - when) as p:
+            tower(p, box_, [(CAR, 0, 0.10, "hall_dark"), (CAR + 0.3, 0, 0.10, red), (CAR + 0.3, 0, 0, red), (6.0, 0, 0, red)])
+            for z in (1.5, 4.55):
+                tower(p, box_, [(z, 0, 0.05, red), (z + 0.16, 0, 0.05, red)])
+                p.bolts([(32.4 + 0.37 * i, z + 0.08) for i in range(7)], 4.35, 0.035, 0.45)
     with S.part("trunk in the hall", sun=0) as p:                          # the sun only reaches its foot, in crumbs: so it has a calm red of its own
         tower(p, box_, [(LOUNGE, 0, 0.10, "wood_dark"), (LOUNGE + 0.72, 0, 0.10, "ferry_trunk"), (LOUNGE + 0.72, 0, 0, "ferry_trunk"), (14.0, 0, 0, "ferry_trunk")])
         for z in (9.2, 12.5):
             tower(p, box_, [(z, 0, 0.05, "ferry_trunk"), (z + 0.16, 0, 0.05, "ferry_trunk")])
             p.bolts([(32.4 + 0.37 * i, z + 0.08) for i in range(7)], 4.35, 0.035, 0.45)
-    for t, z in (("C", 1.95), ("B", 9.72)):
-        with S.part(f"trunk, {t}", reads=1, sun=int(t == "C")) as p:
+    for t, z, when, sun in (("C", 1.95, 1, 1), ("C", 1.95, 2, 0), ("B", 9.72, 0, 0)):
+        with S.part(f"trunk, {t} {when}", reads=1, when=when, sun=sun) as p:
             letters(p, t, [33.5], z, 2.2, 4.4, "hall_line", 0.17)
     big = rounded(30.4, 36.2, 3.9, 9.0, 1.5, 6)
     lean = lambda z: -0.10 * (z - BOAT)

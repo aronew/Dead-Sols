@@ -2,6 +2,7 @@
 and *_front: the same signs seen from the front, for a wall that faces us."""
 import sys
 from lib import *
+resolution(322)                                         # height in the picture: how finely curves are cut
 import letters as A
 
 CREAM_ROWS = {"deep": ["#44474d", 1], "mid": ["#5d626a", 1], "light": ["#fbc283", 1], "line": ["#3b3733", 1]}

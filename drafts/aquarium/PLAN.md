@@ -47,7 +47,7 @@ What holds the floors: two dark posts at x 27.4 and 41.6 (y 3.5-4.3), a beam beh
 ## 3. Depth
 
 - Floors: front y = -1.5. Lane to y 4.4 at the foot, 3.2 in the tunnel, 1.8 on the bridge, 2.2 on the footbridge, 8 on terrace, 14 on the plaza.
-- **The tank is really deep:** x 21 to 49, y 4.6 to 22 (tunnel: from y 3.2, bridge: from y 2), z -2.8 to 16.4. Painted far wall, two painted end walls, sand floor, water surface seen from above and from below.
+- **The tank is really deep:** x 21 to 49, y 4.6 to 22 (tunnel: from y 3.2, bridge: from y 2), z -2.8 to 16.4. Painted far wall, two painted end walls (the same bands of blue go round the corner, and the rocks lean on them), sand floor, water surface seen from above and from below.
 - Layers from the back: far wall, far shafts of light (y 19), far weeds (20), **two big fish (y 14; one low at z 3 for the foot, one high at z 9.5 for tunnel and bridge)**, near shafts (11), shoals (7.6 and 11.6), rays (9 and 10.5), near weeds and rocks (8).
 - Big fish: 15 long, own kind. `ride` 3.5 cells to and fro in about 55 seconds, because it does not turn round. The shoals are wheels (`turn`), so they always swim forwards.
 - Back walls: old front hall y 8.6, entrance hall y 8, lift hall y 7 (tall windows to the city), end wall y 4.6. Cove: plaster ice at y 5-9, behind it the city and two houses in the mist (y 24 and 34).
@@ -62,7 +62,7 @@ Bridge: water with a fin in it. Pump deck: broken roof. Footbridge: the city. Gr
 ## 5. Light
 
 - Day: one slanting patch in the entrance hall, one in the lift hall on each floor, slanting shafts in the tank, sun and hard shadows on the cove wall and rocks.
-- Night: the tank is the lamp (blue light on floor and ceiling at the foot, on the tunnel floor, ripples on the wall over the water). Warm lamps: street 2, doors, entrance hall 2, bell, submarine, under the tunnel end, cove 1, lift cabin, lift hall, footbridge 1, terrace 2. In the turned room also a lamp in the empty tank, so that nobody drops into a black hole.
+- Night: the tank is the lamp (blue light on floor and ceiling at the foot, on the tunnel floor, ripples on the wall over the water). Warm lamps: street 2, doors, entrance hall 2, bell, submarine, under the tunnel end, cove 1, lift cabin, lift hall, three enamel lamps in a row over the bridge (x 22.6, 28.6, 34.6), footbridge 1, terrace 2. In the turned room also a lamp in the empty tank, so that nobody drops into a black hole.
 
 ## 6. Signs (texts `reads=1`; arrows in parts of their own `when=1` / `when=2`, never `reads`, or they point the wrong way in the turned room)
 
@@ -77,7 +77,7 @@ Bridge: water with a fin in it. Pump deck: broken roof. Footbridge: the city. Gr
 | terrace, x 72 | - | diver, down |
 | entrance hall, inside by the doors, x 12.5 | - | running figure, left |
 
-(Directions as in the normal drawing; the turned room mirrors them.) **Red line** along the front of every floor of the way. Other red: the bell, one poster, one lifebelt.
+(Directions as in the normal drawing; the turned room mirrors them.) Every board has a thin pale line inside its edge, so that teal boards stand out from the blue. **Red line** along the front of every floor of the way. Other red: the bell, one poster, one lifebelt.
 
 ## 7. Rain
 

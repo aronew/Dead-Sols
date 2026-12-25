@@ -16,6 +16,11 @@ def picture(name):
     return _pics[name]
 
 # ------------------------------------------------------------------ curves
+FINE = .02                                              # largest error of a curve cut into straight pieces, in pixels of the owner's picture
+def resolution(high):
+    """high: height of the figure in the picture. Curves are cut so finely that they are true to a fiftieth of a pixel at 1500 high, however small the figure is in the picture."""
+    global FINE; FINE = .02 * high / 1500
+
 def _bez(p0, p1, p2, p3, fine):
     """A cubic as points (without the first), as many as it needs: 'fine' is the largest error in pixels."""
     dd = max(np.hypot(*(p0 - 2 * p1 + p2)), np.hypot(*(p1 - 2 * p2 + p3)))
@@ -71,9 +76,9 @@ def _fillet(a, p, b, r):
     ang = math.acos(max(-1, min(1, float(u @ v)))); d = min(r / math.tan(ang / 2), .5 * lu, .5 * lv); r = d * math.tan(ang / 2)
     return p + u * d, p + v * d, r, ang
 
-def ring(pts, fine=.02):
+def ring(pts, fine=None):
     """A closed outline. Two corners in a row give a straight line, points without a mark a smooth curve through them."""
-    xy, f = _split(pts); n = len(xy); br = [i for i in range(n) if f[i] != ""]
+    fine = fine or FINE; xy, f = _split(pts); n = len(xy); br = [i for i in range(n) if f[i] != ""]
     if not br:
         out = [xy[0]]
         for s in hobby(xy, True): out += list(_bez(*s, fine))
@@ -101,9 +106,9 @@ def ring(pts, fine=.02):
     P = np.array(P); keep = np.hypot(*(P - np.roll(P, 1, 0)).T) > 1e-6
     return P[keep]
 
-def line(pts, fine=.02):
+def line(pts, fine=None):
     """An open curve through the points (the same marks)."""
-    xy, f = _split(pts); n = len(xy); br = sorted({0, n - 1, *[i for i in range(n) if f[i] != ""]}); P = [xy[0]]
+    fine = fine or FINE; xy, f = _split(pts); n = len(xy); br = sorted({0, n - 1, *[i for i in range(n) if f[i] != ""]}); P = [xy[0]]
     for a, b in zip(br, br[1:]):
         run = xy[a:b + 1]
         if len(run) == 2: P.append(run[1]); continue
@@ -113,16 +118,16 @@ def line(pts, fine=.02):
         for g in hobby(run, False, d0, d1): P += list(_bez(*g, fine))
     return np.array(P)
 
-def shape(pts, *holes, fine=.02):
+def shape(pts, *holes, fine=None):
     p = Polygon(ring(pts, fine), [ring(h, fine) for h in holes]); return p if p.is_valid else p.buffer(0)
 
 def _pchip(x, y, q):
     from scipy.interpolate import PchipInterpolator
     return PchipInterpolator(x, y)(q)
 
-def stroke(pts, wide=None, ends="taper", fine=.02):
+def stroke(pts, wide=None, ends="taper", fine=None):
     """A line that swells and tapers. pts: (x, y, w) with the width at each point, or (x, y) and one width. A fourth value "c": corner."""
-    P = np.array([p[:2] for p in pts], float); W = np.array([p[2] if len(p) > 2 else wide for p in pts], float)
+    fine = fine or FINE; P = np.array([p[:2] for p in pts], float); W = np.array([p[2] if len(p) > 2 else wide for p in pts], float)
     f = [p[3] if len(p) > 3 else "" for p in pts]; br = [0] + [i for i in range(1, len(P) - 1) if f[i] == "c"] + [len(P) - 1]
     C, S = [P[0]], [0]                                  # the middle line and which point it belongs to
     for a, b in zip(br, br[1:]):
@@ -144,8 +149,8 @@ def stroke(pts, wide=None, ends="taper", fine=.02):
     if ends == "round": parts += [Point(C[0]).buffer(w[0], 24), Point(C[-1]).buffer(w[-1], 24)]
     return shapely.union_all(parts)
 
-def ellipse(cx, cy, rx, ry=None, rot=0.0, n=None, fine=.02):
-    ry = ry or rx; n = n or max(24, int(math.pi / math.acos(max(0, 1 - fine / max(rx, ry))))); a = np.linspace(0, 2 * math.pi, n, endpoint=False)
+def ellipse(cx, cy, rx, ry=None, rot=0.0, n=None, fine=None):
+    fine = fine or FINE; ry = ry or rx; n = n or max(24, int(math.pi / math.acos(max(0, 1 - fine / max(rx, ry))))); a = np.linspace(0, 2 * math.pi, n, endpoint=False)
     p = np.stack([rx * np.cos(a), ry * np.sin(a)], 1); c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
     return Polygon(np.stack([cx + p[:, 0] * c - p[:, 1] * s, cy + p[:, 0] * s + p[:, 1] * c], 1))
 
@@ -233,8 +238,8 @@ def sharpen(c, corners, near=2.4, far=7.0, reach=4.5):
         elif not cut[i]: out.append(P[i])
     return np.array(out), marks
 
-def flat(segs, fine=.02):
-    out = [segs[0][0]]
+def flat(segs, fine=None):
+    fine = fine or FINE; out = [segs[0][0]]
     for s in segs: out += list(_bez(*[np.asarray(q, float) for q in s], fine))
     return np.array(out[:-1]) if np.hypot(*(out[-1] - out[0])) < 1e-6 else np.array(out)
 
@@ -246,6 +251,15 @@ def outline(mask_values, level, x0=0, y0=0, k=1.0):
     return sorted(c, key=lambda q: -abs(Polygon(q).area if len(q) > 3 else 0))
 
 # ------------------------------------------------------------------ the figure
+def thin_out(names, shapes, err, grid):
+    """Takes points out of a set of neighbouring shapes. Every border runs as one line from knot to knot and is thinned once, so neighbours keep sharing it."""
+    knots = shapely.line_merge(shapely.union_all([p.boundary for p in shapes])); lines = [g.simplify(err, preserve_topology=True) for g in (knots.geoms if hasattr(knots, "geoms") else [knots])]
+    faces = [f for f in shapely.polygonize([shapely.union_all(lines, grid_size=grid / 20)]).geoms]; tree = shapely.STRtree(shapes); got = {}
+    for f in faces:
+        hit = tree.query(f.representative_point(), predicate="within")
+        if len(hit): got.setdefault(int(hit[0]), []).append(f)
+    order = sorted(got); return [names[i] for i in order], [shapely.union_all(got[i]) if len(got[i]) > 1 else got[i][0] for i in order]
+
 class Fig:
     """Paint shapes one over the other, then cut: every point belongs to the topmost paint, neighbours share their edges."""
     def __init__(s, name, about):
@@ -269,7 +283,7 @@ class Fig:
         All borders become one net on a fine grid; each mesh of it gets the topmost paint. So neighbours share every point."""
         k = 1 / high; px = 1 / 1500.0
         to = lambda g: shapely.transform(g, lambda p: np.stack([(p[:, 0] - x0) * k, (foot - p[:, 1]) * k], 1))
-        coat = [(t, to(g).simplify(fine * px)) for t, g in s.coat if not g.is_empty]          # largest error of an edge: 'fine' pixels at 1500 high
+        coat = [(t, to(g)) for t, g in s.coat if not g.is_empty]
         net = shapely.union_all([p.boundary for _, g in coat for p in polys(g)], grid_size=grid)
         faces = list(shapely.polygonize([net]).geoms) if net.geom_type != "LineString" else [Polygon(net)]
         tree = [shapely.prepared.prep(g) for _, g in coat]
@@ -278,23 +292,24 @@ class Fig:
             q = p.representative_point(); t = next((coat[i][0] for i in range(len(coat) - 1, -1, -1) if tree[i].contains(q)), None); items.append([t, p])
         # crumbs go to the neighbour with which they share the most border
         small = lambda p: p.area < crumb * px * px or p.buffer(-thin * px).is_empty
-        for _ in range(6):
-            bad = sorted([i for i, (t, p) in enumerate(items) if small(p)], key=lambda i: items[i][1].area)
+        for _ in range(12):
+            bad = [i for i, (t, p) in enumerate(items) if small(p)]
             if not bad: break
-            idx = shapely.STRtree([p for _, p in items]); gone = set(); new = {}
-            for i in bad:
-                if i in new: continue
+            idx = shapely.STRtree([p for _, p in items]); is_bad = set(bad); gets = {}; gone = set()
+            for i in bad:                                                    # all crumbs of one round at once, however many share a neighbour
                 p = items[i][1]; best, much = None, 0
                 for j in idx.query(p, predicate="intersects"):
-                    if j == i or j in gone or j in new: continue
+                    if j == i or j in is_bad: continue
                     m = p.boundary.intersection(items[j][1].boundary).length
-                    if m > much: best, much = j, m
-                if best is not None: new[best] = shapely.union_all([items[best][1], p], grid_size=grid); gone.add(i)
-                elif items[i][0]: items[i][0] = None
-            items = [[t, new.get(i, p)] for i, (t, p) in enumerate(items) if i not in gone]
+                    if m > much: best, much = int(j), m
+                if best is not None: gets.setdefault(best, []).append(i); gone.add(i)
+            if not gone:                                                     # only crumbs among themselves: nothing to give them to
+                items = [[t, p] for i, (t, p) in enumerate(items) if i not in is_bad]; break
+            items = [[t, shapely.union_all([p] + [items[g][1] for g in gets[i]], grid_size=grid) if i in gets else p] for i, (t, p) in enumerate(items) if i not in gone]
         T = {t: shapely.union_all([p for u, p in items if u == t], grid_size=grid) for t in ORDER if any(u == t for u, _ in items)}
         flat_ = [(t, p) for t in ORDER for p in polys(T.get(t))]
-        geo = shapely.coverage_simplify([p for _, p in flat_], .04 * px)
+        clean = shapely.coverage_clean([p for _, p in flat_], gap_width=.35 * px)                 # hairline gaps left by the grid go to a neighbour
+        flat_, geo = thin_out(flat_, clean, fine * px, grid)                                      # largest error of an edge: 'fine' pixels at 1500 high
         s.done = {t: [] for t in ORDER}
         for (t, _), p in zip(flat_, geo):
             for q in polys(p):
@@ -307,8 +322,10 @@ class Fig:
         path = os.path.join(HERE, s.name + ".json"); json.dump(s.data, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
         n = sum(len(r) for v in s.done.values() for q in v for r in q)
         ps = [Polygon(q[0], q[1:]) for v in s.done.values() for q in v]
+        u = shapely.union_all(ps); r = .175 * px; closed = u.buffer(r, join_style="mitre", mitre_limit=4).buffer(-r, join_style="mitre", mitre_limit=4).difference(u.buffer(.004 * px))
+        gaps = sum(max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) > 8 * px for g in polys(closed))     # unpainted places narrower than .35 px and longer than 8 px; shorter ones are the tips of notches
         print(f"{s.name}: {len(ps)} shapes, {n} points, {os.path.getsize(path) / 1024:.0f} KB; " + ", ".join(f"{t} {len(v)}" for t, v in s.done.items() if v) +
-              f"; broken {sum(not p.is_valid for p in ps)}, neighbours fit {bool(shapely.coverage_is_valid(ps))}, smallest {min(p.area for p in ps) / px / px:.1f} px2")
+              f"; broken {sum(not p.is_valid for p in ps)}, neighbours fit {bool(shapely.coverage_is_valid(ps))}, hairline gaps {gaps}, smallest {min(p.area for p in ps) / px / px:.1f} px2")
         return s
 
 # ------------------------------------------------------------------ pictures of it

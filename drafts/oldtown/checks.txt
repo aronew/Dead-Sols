@@ -1,0 +1,122 @@
+oldtown   door reached, 172 of 172 places reached, stuck 0, no way back from 0
+oldtown~  door reached, 172 of 172 places reached, stuck 0, no way back from 0
+
+NORMAL, a wall over the whole height at: lane, gangway, roof, tin roof, long piece left, wagon, broken end, canal, slipway, quay, passage
+oldtown: without a wall the door is reached (172 places)
+wall at x 36, rows 19 to 26: door not reached, so everybody comes past here (38 places)
+wall at x 48, rows 11 to 20: door not reached, so everybody comes past here (62 places)
+wall at x 43, rows 11 to 18: door not reached, so everybody comes past here (67 places)
+wall at x 33, rows 11 to 16: door not reached, so everybody comes past here (81 places)
+wall at x 33, rows 0 to 10: door not reached, so everybody comes past here (96 places)
+wall at x 44, rows 0 to 9: door not reached, so everybody comes past here (109 places)
+wall at x 57, rows 0 to 9: door not reached, so everybody comes past here (123 places)
+wall at x 66, rows 0 to 29: door not reached, so everybody comes past here (134 places)
+wall at x 78, rows 0 to 29: door not reached, so everybody comes past here (146 places)
+wall at x 85, rows 0 to 28: door not reached, so everybody comes past here (166 places)
+wall at x 88, rows 20 to 28: door not reached, so everybody comes past here (169 places)
+
+TURNED (x from its own left), at: passage, arm, bridge right, wagon, long piece left, street under the leap, noodle stand
+oldtown~: without a wall the door is reached (172 places)
+wall at x 3, rows 20 to 28: door not reached, so everybody comes past here (3 places)
+wall at x 18, rows 0 to 29: door not reached, so everybody comes past here (26 places)
+wall at x 34, rows 0 to 9: door not reached, so everybody comes past here (49 places)
+wall at x 48, rows 0 to 9: door not reached, so everybody comes past here (65 places)
+wall at x 58, rows 0 to 10: door not reached, so everybody comes past here (76 places)
+wall at x 78, rows 0 to 25: door not reached, so everybody comes past here (159 places)
+wall at x 85, rows 0 to 25: door not reached, so everybody comes past here (166 places)
+
+TURNED, the two ways down (over the cat's island and the leap, or roofs and lane): 'still reached' is right here, because the other one is open
+oldtown~: without a wall the door is reached (172 places)
+wall at x 66, rows 0 to 10: door still reached: there is a way past this spot (168 places)
+wall at x 48, rows 11 to 18: door still reached: there is a way past this spot (170 places)
+wall at x 55, rows 19 to 26: door still reached: there is a way past this spot (170 places)
+
+NORMAL off the broken bridge
+   one, key held     canal 85 %; slipway 15 %
+   one, key let go   canal 92 %; stays on the bridge 8 %
+   two, key held     slipway 87 %; quay 9 %; canal 4 %
+   two, key let go   canal 92 %; stays on the bridge 8 %
+NORMAL from the chimney up to the left
+   one, key held     by the cat 92 %; chimney or attic again 8 %
+   one, key let go   by the cat 92 %; chimney or attic again 8 %
+   two, key held     by the cat 92 %; chimney or attic again 8 %
+   two, key let go   by the cat 92 %; chimney or attic again 8 %
+NORMAL from the attic up through the hole, to the right
+   one, key held     track 100 %
+   one, key let go   track 62 %; chimney, attic, tin roof 38 %
+   two, key held     track 100 %
+   two, key let go   track 63 %; chimney, attic, tin roof 37 %
+NORMAL by the cat, back over the hole
+   one, key held     track 100 %
+   one, key let go   chimney, attic, tin roof 69 %; track 19 %; by the cat 12 %
+   two, key held     track 100 %
+   two, key let go   chimney, attic, tin roof 69 %; track 19 %; by the cat 12 %
+NORMAL up the freight: from the crates to the container
+   one, key held     container 100 %
+   one, key let go   container 92 %; gangway 8 %
+   two, key held     container 100 %
+   two, key let go   container 92 %; gangway 8 %
+NORMAL up the freight: yard to the crates
+   one, key held     crates 100 %
+   one, key let go   crates 100 %
+   two, key held     crates 92 %; container 8 %; gangway 0 %
+   two, key let go   crates 100 %
+TURNED from the arm over the broken bridge
+   one, key held     canal 85 %; bridge 15 %
+   one, key let go   canal 92 %; arm 8 %
+   two, key held     bridge 97 %; canal 3 %
+   two, key let go   canal 92 %; arm 8 %
+TURNED over the hole towards the cat
+   one, key held     by the cat 100 %
+   one, key let go   chimney, attic, tin roof 73 %; by the cat 19 %; track 8 %
+   two, key held     by the cat 70 %; on the buffer stop 27 %; somewhere else: x 22 height 17 4 %
+   two, key let go   chimney, attic, tin roof 73 %; by the cat 19 %; track 8 %
+TURNED the long leap
+   one, key held     street before the noodle stand 54 %; street before the shutter 46 %
+   one, key let go   street right of the gap 100 %
+   two, key held     in the door 56 %; street before the noodle stand 44 %
+   two, key let go   street right of the gap 100 %
+
+NORMAL great leap off the broken bridge, edge at x 59, height 15
+   runs off, key held               comes down at x  72.5 of the plan, height  -5.0, after 1.33 s
+   runs off, lets go at the edge    comes down at x  59.8 of the plan, height  -5.0, after 1.33 s
+   runs off, lets go 0.25 s later   comes down at x  62.1 of the plan, height  -5.0, after 1.33 s
+   one held jump                    comes down at x  75.5 of the plan, height  -5.0, after 1.70 s
+   two jumps                        comes down at x  78.8 of the plan, height  -3.6, after 2.03 s
+NORMAL hole beside the cat, to the right, edge at x 27, height 15
+   runs off, key held               comes down at x  32.5 of the plan, height   9.3, after 0.55 s
+   runs off, lets go at the edge    comes down at x  27.7 of the plan, height  12.0, after 0.37 s
+   runs off, lets go 0.25 s later   comes down at x  30.0 of the plan, height  10.0, after 0.52 s
+   one held jump                    comes down at x  32.2 of the plan, height  15.0, after 0.57 s
+   two jumps                        comes down at x  36.7 of the plan, height  15.0, after 1.02 s
+TURNED loading arm to the bridge, edge at x 23 (x 68 in the plan), height 18
+   runs off, key held               comes down at x  57.3 of the plan, height  -5.0, after 1.50 s
+   runs off, lets go at the edge    comes down at x  67.3 of the plan, height  -5.0, after 1.50 s
+   runs off, lets go 0.25 s later   comes down at x  65.0 of the plan, height  -5.0, after 1.50 s
+   one held jump                    comes down at x  57.3 of the plan, height  -5.0, after 1.87 s
+   two jumps                        comes down at x  56.5 of the plan, height  15.0, after 1.20 s
+TURNED hole in the track, edge at x 60 (x 31 in the plan), height 15
+   runs off, key held               comes down at x  27.3 of the plan, height  12.0, after 0.37 s
+   runs off, lets go at the edge    comes down at x  30.2 of the plan, height  10.0, after 0.52 s
+   runs off, lets go 0.25 s later   comes down at x  27.9 of the plan, height  12.0, after 0.37 s
+   one held jump                    comes down at x  25.6 of the plan, height  15.0, after 0.57 s
+   two jumps                        comes down at x  21.6 of the plan, height  17.0, after 1.03 s
+TURNED long leap off the buffer stop into the first picture, edge at x 70 (x 21 in the plan), height 17
+   runs off, key held               comes down at x   9.4 of the plan, height   0.0, after 1.18 s
+   runs off, lets go at the edge    comes down at x  20.3 of the plan, height   0.0, after 1.18 s
+   runs off, lets go 0.25 s later   comes down at x  18.3 of the plan, height   0.0, after 1.18 s
+   one held jump                    comes down at x   7.1 of the plan, height   0.0, after 1.55 s
+   two jumps                        comes down at x   3.2 of the plan, height   0.0, after 1.95 s
+
+arm 3 higher, gap 6: bridge to arm  52 %   arm to bridge: one jump 100 %, two jumps 100 %, two with the second one in the middle of the flight 100 %
+arm 3 higher, gap 7: bridge to arm  25 %   arm to bridge: one jump 100 %, two jumps 100 %, two with the second one in the middle of the flight 100 %
+arm 3 higher, gap 8: bridge to arm   7 %   arm to bridge: one jump  58 %, two jumps 100 %, two with the second one in the middle of the flight 100 %
+arm 3 higher, gap 9: bridge to arm   0 %   arm to bridge: one jump  17 %, two jumps  99 %, two with the second one in the middle of the flight 100 %
+arm 3 higher, gap 10: bridge to arm   0 %   arm to bridge: one jump   0 %, two jumps  93 %, two with the second one in the middle of the flight 100 %
+arm 3 higher, gap 11: bridge to arm   0 %   arm to bridge: one jump   0 %, two jumps  82 %, two with the second one in the middle of the flight  94 %
+arm 5 higher, gap 7: bridge to arm   0 %   arm to bridge: one jump 100 %, two jumps 100 %, two with the second one in the middle of the flight 100 %
+
+IN THE REAL GAME (a throw-away copy of the game with this grid and borrowed scenery, headless, 18.5 h, no pictures):
+test player with enemies: oldtown door after 40.7 s, 10 enemies, life 89 of 100; oldtown~ door after 22.4 s, 4 enemies on its way, life 100
+random keys: 24 scenes in 2 rooms: all good
+lift test: 785 scenes, 0 times off at a balcony; its only complaint is that there is no scenery for the lift yet

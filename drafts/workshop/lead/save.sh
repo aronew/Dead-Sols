@@ -21,7 +21,7 @@ for f in $(cd "$SW" && find holo cities -type f \( -name "*.gd" -o -name "*.gdsh
   r=${f#*/}; o=$SW/base/$r; case $f in cities/*) o=$SW/area/$r ;; esac; cmp -s "$SW/$f" "$o" || put "$SW/$f" "$(dirname "$f")"; done
 # the briefs and prompts quote the chat: they stay here, the repository is public
 for f in "$SW"/bin/*; do [ -f "$f" ] && put "$f" workshop/bin; done
-for f in "$S"/dr/*.py "$S"/dr/*.sh; do put "$f" workshop/lead; done; for f in "$S"/dr/light/*.py "$S"/dr/light/*.sh; do put "$f" workshop/light; done
+for f in "$S"/dr/*.py "$S"/dr/*.sh "$S"/dr/places.json; do put "$f" workshop/lead; done; for f in "$S"/dr/light/*.py "$S"/dr/light/*.sh; do put "$f" workshop/light; done
 mkdir -p "$S/fix/art/areas"; cp "$SW"/area/art/areas/{harbour,towers,oldtown}.json "$S/fix/art/areas/"
 cat > "$T/README.md" <<'M'
 # Drafts

@@ -1,6 +1,7 @@
 """hand: the glowing mechanical hand in the window of the limb shop (picture 'oldtown'), without its plinth.
 Fingers are drawn from their middle lines and cut at the joints; the ink lies under everything and shows in the gaps."""
 from lib import *
+resolution(103)                                         # height in the picture: how finely curves are cut
 ROWS = {"deep": ["#87705c", 1], "mid": ["#d2a27a", 1], "light": ["#f6d8a0", 1], "line": ["#2c1b10", 1]}
 GLASS = "#99673a"
 
@@ -43,16 +44,16 @@ def hand():
     knuckles = shape([(1324.0, 650.8, "c"), (1324.0, 641.0, "c"), (1346.0, 641.0, "c"), (1346.0, 651.6, "c"), (1341.2, 652.4, "c"), (1340.4, 650.4), (1338.4, 649.0), (1335.0, 649.0), (1331.6, 648.7), (1328.4, 649.4)])
     f.paint("light", knuckles.intersection(palm))
     f.paint("line", stroke([(1326.6, 650.3, .1), (1328.6, 650.2, .95), (1330.6, 649.2, .1)]), stroke([(1332.4, 649.1, .1), (1335.0, 649.8, .9), (1338.2, 649.8, 1.0), (1340.4, 651.3, .9), (1342.2, 652.9, 1.05), (1344.6, 652.6, .1)]),
-            stroke([(1331.0, 645.2, .7), (1331.05, 648.3, .1)]), stroke([(1337.4, 645.4, .7), (1337.6, 648.3, .1)]))
-    f.paint("deep", stroke([(1325.8, 652.6, .3), (1326.6, 656.6, .95), (1327.6, 661.0, .9), (1328.9, 665.4, .1)]), stroke([(1333.9, 651.8, .3), (1333.3, 656.4, .95), (1332.7, 661.0, .9), (1331.7, 665.4, .1)]),
-            stroke([(1340.3, 653.6, .3), (1338.4, 657.0, .95), (1336.6, 660.6, .9), (1335.0, 664.8, .1)]))
+            stroke([(1330.85, 643.9, 1.1), (1330.85, 645.6, .72), (1330.95, 648.5, .08)]), stroke([(1337.5, 644.2, 1.3), (1337.5, 645.9, .8), (1337.6, 648.5, .08)]))
+    f.paint("deep", stroke([(1325.75, 652.2, .08), (1326.6, 656.6, .95), (1327.6, 661.0, .9), (1328.9, 665.4, .1)]), stroke([(1333.95, 651.4, .08), (1333.3, 656.4, .95), (1332.7, 661.0, .9), (1331.7, 665.4, .1)]),
+            stroke([(1340.5, 653.2, .08), (1338.4, 657.0, .95), (1336.6, 660.6, .9), (1335.0, 664.8, .1)]))
     # fingers: light, with a narrow shaded side to the right
     for k, (whole, g) in F.items():
         far = soften(stroke([(x, y, w) for x, y, w in FINGERS[k][0]], ends="round"), .5); f.paint("mid", g); f.paint("light", g.intersection(affinity.translate(far, -1.05, -.1)))
     # wrist: collar, plate, two pins
     f.paint("light", stroke([(1326.9, 671.7, .1), (1329.0, 670.5, 1.0), (1331.5, 670.0, 1.25), (1334.0, 670.5, 1.0), (1336.2, 671.7, .1)]))
     f.paint("light", shape([(1327.4, 673.0, 1.1), (1335.5, 672.8, 1.1), (1334.5, 679.3, 1.5), (1328.5, 679.4, 1.5)]))
-    f.paint("mid", stroke([(1329.4, 677.6, .3), (1331.4, 675.8, .9), (1333.5, 677.6, .3)]))
+    f.paint("mid", stroke([(1329.3, 677.8, .12), (1331.4, 675.8, .9), (1333.6, 677.8, .12)]))
     f.paint("light", ellipse(1324.9, 675.7, 1.35, 2.25)); f.paint("deep", shape([(1336.9, 672.8, .5), (1339.0, 672.8, .5), (1338.2, 679.6, .5), (1336.1, 679.6, .5)]))
     f.paint("light", ellipse(1341.8, 676.6, 1.9, 2.75)); f.paint("mid", ellipse(1342.1, 677.2, 1.05, 1.6))
     # forearm: four facets, slot, two marks

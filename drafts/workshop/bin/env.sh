@@ -21,7 +21,7 @@ P
 slot() {
   local slot_i slot_r
   while :; do
-    for slot_i in 1 2 3 4; do
+    for slot_i in ${SLOTS:-1 2 3 4}; do
       exec 9> "$SW/slots/$slot_i"
       if flock -n 9; then "$@" 9>&-; slot_r=$?; flock -u 9; exec 9>&-; return $slot_r; fi
     done

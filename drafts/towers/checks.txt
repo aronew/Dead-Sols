@@ -1,0 +1,64 @@
+towers    door reached, 153 of 153 places reached, stuck 0, no way back from 0
+towers~   door reached, 153 of 153 places reached, stuck 0, no way back from 0
+NORMAL: hall, gallery right arm, gallery left arm, back left arm, back right arm, flight hall, ramp, apron
+towers: without a wall the door is reached (153 places)
+wall at x 32, rows 19 to 30: door not reached, so everybody comes past here (32 places)
+wall at x 27, rows 12 to 17: door not reached, so everybody comes past here (44 places)
+wall at x 12, rows 12 to 17: door not reached, so everybody comes past here (54 places)
+wall at x 12, rows 0 to 9: door not reached, so everybody comes past here (67 places)
+wall at x 30, rows 0 to 9: door not reached, so everybody comes past here (80 places)
+wall at x 44, rows 0 to 8: door not reached, so everybody comes past here (94 places)
+wall at x 56, rows 0 to 11: door not reached, so everybody comes past here (106 places)
+wall at x 76, rows 0 to 32: door not reached, so everybody comes past here (139 places)
+TURNED (x from its own left): apron, ramp, flight hall, right arm of the back, last deck
+towers~: without a wall the door is reached (153 places)
+wall at x 14, rows 0 to 32: door not reached, so everybody comes past here (14 places)
+wall at x 34, rows 0 to 11: door not reached, so everybody comes past here (47 places)
+wall at x 46, rows 0 to 8: door not reached, so everybody comes past here (59 places)
+wall at x 60, rows 0 to 9: door not reached, so everybody comes past here (73 places)
+wall at x 80, rows 21 to 30: door not reached, so everybody comes past here (143 places)
+TURNED, the long way round (may be passed by): back left arm, gallery left arm, hall
+towers~: without a wall the door is reached (153 places)
+wall at x 78, rows 0 to 9: door still reached: there is a way past this spot (152 places)
+wall at x 78, rows 12 to 17: door still reached: there is a way past this spot (152 places)
+wall at x 58, rows 19 to 30: door still reached: there is a way past this spot (152 places)
+THE LEAP, normal room (edge x 62, lift 3 on its way up)
+starts to run at x 44, keeps the key                       x 76.1, height -2, 1.38 s 
+starts to run at x 50, keeps the key                       x 76, height -2, 1.38 s 
+starts to run at x 54, keeps the key                       x 76, height -2, 1.38 s 
+starts to run at x 57, keeps the key                       x 76.1, height -2, 1.38 s 
+starts to run at x 59, keeps the key                       x 75.9, height -2, 1.38 s 
+starts to run at x 61, keeps the key                       x 75.6, height -2, 1.38 s 
+from x 50, held jump at the edge                           x 78.9, height -2, 1.75 s 
+from x 58, held jump at the edge                           x 78.9, height -2, 1.75 s 
+from x 50, two jumps                                       x 82.7, height -1.4, 2.13 s 
+from x 58, two jumps                                       x 82.7, height -1.4, 2.13 s 
+lets go at the edge                                        x 62.7, height 16.7, 0.33 s [["lift",62.7,16.7]]
+lets go after 0.3 s                                        x 65.5, height -2, 1.38 s 
+the rising plate touches her in 75 of 1533 leaps
+THE LEAP, turned room (edge x 25)
+starts to run at x 44, keeps the key                       x 11.8, height 0, 1.33 s 
+starts to run at x 36, keeps the key                       x 11.8, height 0, 1.33 s 
+starts to run at x 32, keeps the key                       x 11.8, height 0, 1.33 s 
+starts to run at x 29, keeps the key                       x 11.9, height 0, 1.33 s 
+starts to run at x 26.5, keeps the key                     x 11.7, height 0, 1.38 s 
+lets go after 0.0 s                                        x 24.6, height 13, 0.68 s 
+lets go after 0.1 s                                        x 23.8, height 13, 0.63 s 
+lets go after 0.2 s                                        x 22.8, height 13, 0.63 s 
+lets go after 0.3 s                                        x 21.8, height 13, 0.63 s 
+lets go after 0.4 s                                        x 20.8, height 13, 0.63 s 
+lets go after 0.5 s                                        x 19.5, height 0, 1.33 s 
+held jump 0.4 before the edge                              x 19.6, height 21, 0.62 s 
+held jump 1.5 before the edge                              x 19.6, height 21, 0.72 s 
+held jump 3 before the edge                                x 11.3, height 0, 1.53 s 
+two jumps                                                  x 15.9, height 21, 0.95 s 
+gallery, runs off to the left                              x 11.1, height 0, 0.97 s 
+gallery, held jump                                         x 15.7, height 13, 0.57 s 
+NORMAL ROOM, the big joint on the back (edge x 20, going right)
+runs off                                                   x 27.1, height 13, 0.68 s 
+held jump 0.4 before the edge                              x 26, height 20.3, 0.62 s 
+held jump 1 before the edge                                x 25.5, height 20.2, 0.62 s 
+held jump 1.8 before the edge                              x 24.8, height 20, 0.55 s 
+two jumps                                                  x 29.7, height 21, 1.02 s 
+path, normal: 62.3/19 63.3/18.7 64.3/17.9 65.3/16.8 66.3/15.5 67.3/14 68.3/12.4 69.2/10.7 70.2/8.9 71.2/7.1 72.2/5.3 73.2/3.4 74.2/1.5 75.2/-0.4
+path, turned: 24.9/20 24/19.7 23/18.9 22/17.9 21/16.5 20/15.1 19/13.4 18/11.7 17.1/10 16.1/8.1 15.1/6.3 14.1/4.4 13.1/2.5 12.1/0.6

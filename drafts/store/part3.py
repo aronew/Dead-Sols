@@ -447,7 +447,7 @@ def terrace_things():
             for u in (x + 0.2, x + 1.9):
                 p.box(u, u + 0.1, 10.25, 10.75, z, z + 0.44, "frame")
     with S.part("bulbs over the roofs", sun=0, line=0.8) as p:
-        bulbs(p, (16.5, 5.6, 20.0), (26.6, 2.3, 20.3), 1.0, 13); bulbs(p, (26.6, 2.3, 20.3), (41.6, 2.1, 17.0), 0.9, 18); bulbs(p, (41.6, 2.1, 17.0), (51.8, 2.1, 16.9), 0.8, 12); bulbs(p, (51.8, 2.1, 16.9), (57.4, 2.4, 17.2), 0.7, 7)
+        bulbs(p, (16.62, 5.95, 20.02), (26.6, 2.3, 20.3), 1.0, 13); bulbs(p, (26.6, 2.3, 20.3), (41.6, 2.1, 17.0), 0.9, 18); bulbs(p, (41.6, 2.1, 17.0), (51.8, 2.1, 16.9), 0.8, 12); bulbs(p, (51.8, 2.1, 16.9), (57.4, 2.4, 17.2), 0.7, 7)
     with S.part("poles of the bulbs") as p:
         p.move = CAR
         u, v = LOCAL(26.6, 20.4)
@@ -533,7 +533,8 @@ def boards_canopy():
             for i in (1, 2, 3, 4, 5):
                 t = i / 6
                 p.wire([(a + (b - a) * t, 6.8, 22.2 - 2.2 * t * (1 - t)), (a + (b - a) * t, 6.8, 20.6)], 0.5)
-        p.wire([(63.2, 6.8, 20.6), (60.4, 6.5, 19.6), (59.4, 6.2, 17.4), (59.9, 6.0, 16.2)], 0.9); p.wire([(63.2, 6.8, 22.2), (61.6, 6.6, 20.8), (61.2, 6.6, 19.0)], 0.9)
+        p.wire(smooth([(63.2, 6.8, 20.6), (60.9, 6.5, 19.9), (59.6, 6.2, 18.0), (59.5, 6.0, 16.9), (59.9, 5.9, 16.1)], 6), 0.9)        # torn: its ends hang down
+        p.wire(smooth([(63.2, 6.8, 22.2), (61.9, 6.6, 21.4), (61.2, 6.6, 19.9), (61.35, 6.6, 18.9)], 6), 0.9)
 
 
 # ================================================================== the neighbours, in the mist
@@ -568,3 +569,36 @@ def neighbours():
         tower(p, 44.5, 50.0, 30, 9.5, "wall"); tower(p, 51.0, 57.0, 36, 12.5, "far_b"); tower(p, 33, 42, 32, 13.0, "wall"); tower(p, 58, 63, 33, 11.0, "far_b")
 
 
+def crew_crane():
+    """The crane of the rescue crew stands behind the house. It laid the plates over the wreck, the next one still hangs on it."""
+    (x0, z0), (x1, z1), y = (30.5, 11.5), (51.5, 28.0), 14.0
+    long = math.hypot(x1 - x0, z1 - z0); dx, dz = (x1 - x0) / long, (z1 - z0) / long
+    thick = lambda s: 0.62 * min(1.0, 0.35 + s / 4.0, 0.30 + (long - s) / 5.0)
+    P = lambda s, v, w=0.0: (x0 + dx * s - dz * v, y + w, z0 + dz * s + dx * v)
+    with S.part("crane of the crew", fog=0.24, line=0.7, cast=0) as p:
+        cuts = [0, 2.6, long - 3.5, long]
+        for v in (-1, 1):
+            for w in (-0.5, 0.5):
+                p.tube([P(s, v * thick(s), w * min(1, thick(s) / 0.5)) for s in cuts], 0.085, "hall_gold", 6)
+        n = 21
+        for i in range(n):                                                 # the lattice: tubes in front, thin lines at the back
+            a, b, v = long * i / n, long * (i + 1) / n, 1 if i % 2 else -1
+            p.tube([P(a, v * thick(a), -0.5 * min(1, thick(a) / 0.5)), P(b, -v * thick(b), -0.5 * min(1, thick(b) / 0.5))], 0.045, "hall_gold", 5, caps=False)
+            p.wire([P(a, -v * thick(a), 0.5), P(b, v * thick(b), 0.5)], 0.5)
+        for w in (-0.35, 0.35):
+            p.wire([P(long, 0.25, w), (27.5, y + w, 13.0)], 0.7)            # the ropes that hold it up
+        x, z = P(long + 0.15, 0)[0], P(long + 0.15, 0)[2]
+        p.cyl((x, y - 0.28, z), (x, y + 0.28, z), 0.42, "navy", 18, cap="navy_edge"); p.cyl((x, y - 0.32, z), (x, y - 0.28, z), 0.14, "hall_gold", 10)
+        x += 0.42
+        for u in (x - 0.10, x + 0.10):
+            p.wire([(u, y, z), (u, y, 23.6)], 0.7)
+        p.box(x - 0.30, x + 0.30, y - 0.2, y + 0.2, 22.9, 23.6, "hall_gold"); p.box(x - 0.31, x + 0.31, y - 0.21, y + 0.21, 23.15, 23.35, "navy")
+        p.tube(smooth([(x, y, 22.9), (x, y, 22.6), (x + 0.16, y, 22.4), (x + 0.02, y, 22.24), (x - 0.14, y, 22.36)], 4), 0.05, "navy", 6)
+        for a in (-1.55, 1.55):
+            for b in (-1.0, 1.0):
+                p.wire([(x, y, 22.28), (x + a, y + b, 20.82 - a * 0.06)], 0.7)
+        p.extrude([(x - 1.75, 20.90), (x + 1.75, 20.69), (x + 1.75, 20.46), (x - 1.75, 20.67)], "xz", y - 1.2, y + 1.2, "deck_lip", side="deck_low")
+    with S.part("lamp of the crane", sun=0, line=0.8, cast=0) as p:
+        q = P(long - 0.7, 0.62)
+        p.box(q[0] - 0.05, q[0] + 0.05, y - 0.05, y + 0.05, q[2] - 0.5, q[2] - 0.1, "navy")
+        p.mark(circle(q[0], q[2], 0.55, 20), y - 0.14, "store_halo", 0.0); p.cyl((q[0], y - 0.16, q[2]), (q[0], y + 0.1, q[2]), 0.16, "store_tail", 12)
