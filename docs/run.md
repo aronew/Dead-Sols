@@ -1,0 +1,118 @@
+# One run (a plan)
+
+**Nothing on this page is built yet.** It is the proposal we are going over: what one run looks like from the first station to the last boss, and what makes the next run worth starting. Open decisions are at the end. Every number is a first value to try, not a result.
+
+## The line
+
+Three districts and a boss, two districts and a boss, one district and the last boss. A train ride lies between every two stops. A won run should take about 45 minutes (estimated from how long a test player needs, times two).
+
+| | District | Light | Who is met most | What her movement is for |
+|---|---|---|---|---|
+| Act 1 | **The city**, with the station. Always the start | rain, as today | riot shell, hollow tech | up through broken buildings, ledge by ledge |
+| | **Old town** or **highway market** | dusk / dark and wet | archer, wire jack / riot shell, press walker | long leaps from roof to roof / rolling through blows under a low deck |
+| | **Harbour of light** or **neon city** | blue night / violet night | drone, riot shell, archer / wire jack, drone, tech | slamming down into ship holds / up house fronts with the second jump |
+| | **Boss 1**, on the railway bridge out of the city | night, rain | | |
+| Act 2 | **White towers** | pale day | press walker, drone | long glass bridges, faster with every kill |
+| | **Bamboo forest** | green mist | archer, tech, wire jack | the last-moment roll |
+| | **Boss 2**, under the waterfall | green mist | | |
+| Act 3 | **Snow mountain** | pink sky | press walker, riot shell, archer | one long climb: leap, catch, pull up |
+| | **Last boss**, on the summit | pink sky | | |
+
+- The light changes only while she rides.
+- With eight districts on six stops, two stops have a choice. A ninth, tenth and eleventh idea would give the stops of acts 2 and 3 a second way too.
+- Three places per visit. With five places in the city and four in every other district, no run is like the last: 33 in all. 13 are finished, 20 are missing, and the three boss places.
+
+## A district
+
+- It starts on a platform and ends on one, where the train waits. No guard and no lock at the end. Running past enemies stays allowed.
+- **In the corners:** a white bird sits beside everything worth finding.
+- **A lamp:** one more lamp of life (+20) and 10% more damage, with every weapon. One on the way, one in a corner. 11 in a run.
+- **A weapon** in a parcel locker, and two purses of gold.
+- **A strong one:** one of the six enemies in a colour of its own, with twice the life, always off the way. It carries a blueprint, or a weapon once there are no blueprints left.
+- The first find of every run is a gun, on the way.
+
+## The train
+
+The room between two districts. She gets in at the back and walks through; life and healing drinks are full again. Whoever wants nothing is through in twenty seconds.
+
+| Who | Takes | Gives | Lasts |
+|---|---|---|---|
+| **Collector** | sols, in parts. What is in the jar stays there | weapons, skills, mutations and outfits whose blueprint she brought; more healing drinks, a backpack, recycling, gold that outlives her | for good |
+| **Shop** | gold | the weapon in her hand one step better; two others to buy | this run |
+| **Mutations** | nothing | one of three, on the first three rides. She wears three. Changing one later costs gold | this run |
+| **Blacksmith**, only after a boss | sols | + (after boss 1), ++ (after boss 2) and S (after the last boss) turn up more often | for good |
+| **The last door** | | two pictures where there is a choice, then the next district | |
+
+If she dies, she is back at the station. Gold, finds and unspent sols are gone. What was paid for stays.
+
+## Sols and gold
+
+| Sols | |
+|---|---|
+| come from | 1 for every 4 enemies, 5 from a strong one, 10 / 15 / 25 from the bosses. A won run brings about 110 |
+| third and fourth drink | 10, 40 |
+| recycling, backpack | 20, 30 |
+| keep 100 / 200 gold after death | 20, 40 |
+| weapons | long katana 15, laser cannon 25, whip sword 25, motor sword 35. The other five can be found from the start |
+| mutations, skills, outfits | 10 to 50 |
+| the big forge | + 4 × 30, ++ 3 × 100, S 400 |
+
+| Gold | |
+|---|---|
+| comes from | drone 5, archer 8, wire jack 8, tech 12, riot shell 15, press walker 30, purses 50, bosses 150. About 360 in a district |
+| the weapon in her hand | to + 150, to ++ 300 |
+| another weapon | 200, with + 300, with ++ 450 |
+| changing a mutation | 100 |
+
+- Blueprints never depend on luck. If she dies before the train, the blueprint waits in the same spot in the next run.
+- **What a mark does:** + hits 20% harder and changes the last blow, ++ 40% and a second trait, S 70% and a move of its own. No other number stands on a weapon.
+- **A favourite stays good.** Raised twice, her first katana needs about four strikes for a riot shell in every district. Never raised, it needs four at first and six at the end.
+
+## How it gets harder
+
+Enemies get stronger only when she steps off the train, never inside a district.
+
+| District | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| their life | ×1.0 | ×1.4 | ×1.6 | ×2.0 | ×2.2 | ×2.5 |
+| their blows | ×1.0 | ×1.3 | ×1.7 | ×2.0 | ×2.5 | ×3.0 |
+| her life, with the lamps most people find | 120 | 140 | 180 | 200 | 240 | 280 |
+
+Today's values, which these build on: a katana strike does 25 to 50, an enemy's blow 9 to 18, the press walker's 24.
+
+## The bosses
+
+| | Boss 1 | Boss 2 | Last boss |
+|---|---|---|---|
+| What it asks | watch, roll through, hit back | keep moving, use the room | everything |
+| Height (she is 2.2 cells) | 4 to 5 | 5 to 6.5, or up to 8 wide | 3 to 4 |
+| Attacks | 3, one more from half life | 3, two more from half life | 6, in three parts |
+| Warning before a blow | 0.6 s | 0.45 s | 0.4 s |
+| Life | 3,000 | 6,000 | 8,000 |
+| Should last about | 90 s | 2 min | 2½ min |
+
+The floor is flat and 24 to 30 cells wide, so nearly everything stays in the picture. No planks and no other enemies. Doors close only here.
+
+**What a picture of a boss needs:** from the side, facing right, standing, the whole body. Nothing behind it but plain grey. A big weapon that is not in front of the body. Thin dark lines, flat colours, hard shadows. Few loose parts: long coats, chains and loose hair flicker, because every drawing is made again. Nothing written on it, because the drawing is mirrored when it turns.
+
+## Still open
+
+1. **How a district is laid out:** one clear way with side ways that lead back to it, a maze with a small map, or one place after the other as today.
+2. **How she grows during a run:** one kind of lamp for every weapon, or three colours to choose between.
+3. **Skills besides sword and gun:** one, two, or none.
+4. The order of the districts.
+5. Who the people on the train are, and what they look like.
+
+## Not known until somebody plays it
+
+- How many sols and how much gold people really bring to the train.
+- Whether three places feel like a district, and whether six kinds of enemies carry a whole run.
+- How many tries the first boss takes.
+- Whether people want to stop in the middle. Then a run has to be kept on every train.
+
+## In which order, once we build
+
+1. The train with the Collector and the shop, gold and sols, lamps, one strong enemy in each district, and an end to the run, all with places that are finished.
+2. The first boss, and the Blacksmith after it.
+3. Act 2, then act 3.
+4. The choice between two districts.

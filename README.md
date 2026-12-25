@@ -10,6 +10,7 @@ One hero, six swords, three guns, six kinds of enemy, and they slowly get strong
 
 - **[docs/path.md](docs/path.md)**: how the game gets made, and in what order
 - **[docs/rooms.md](docs/rooms.md)**: how rooms become a level, and how to add one
+- **[docs/run.md](docs/run.md)**: the plan for one whole run, with districts, bosses, the train, gold and sols. Nothing in it is built yet
 - **[docs/market.md](docs/market.md)**: a test level in plain blocks, with rooms three storeys tall. It stands beside the game
 - **[docs/look.md](docs/look.md)**: the rules that keep the art looking like one hand drew it
 - **[docs/concepts/weapons](docs/concepts/weapons/README.md)**: the drawings her weapons began as
