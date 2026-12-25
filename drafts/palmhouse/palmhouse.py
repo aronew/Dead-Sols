@@ -1077,6 +1077,9 @@ def bars():
     with S.part("bars at the gaps", when=1) as p:
         for x0, x1, z in ((44.90, 45.97, 16), (51.03, 52.10, 15), (46.03, 47.10, 7), (39.90, 40.97, 7)):
             p.stripes(x0, x1, z - .44, z - RIM - .02, F, RED, 3, .5)
+        s, foot = 1.07 / 6, .42 - RIM                                      # and where the gallery begins, over the bough. It climbs there
+        for x in (22.03 + 2 * i * s for i in range(3)):
+            p.mark([(u, at(LEFT, u) - d) for u, d in ((x, .44), (x + s, .44), (x + s + .5 * foot, RIM + .02), (x + .5 * foot, RIM + .02))], F, RED)
 
 
 def fern_basket():

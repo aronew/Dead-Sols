@@ -76,8 +76,6 @@ for i, (x0, x1, z) in enumerate(((74, 84, 30), (86, 97, 24), (100, 112, 38), (11
 S.hologram("woman", "woman", 30.65, 46, -2.8, 30.1, "coral")
 S.hologram("crane", "crane", -9.6, 40, 14.0, 9.5, "cyan", seen_from=11.55)
 S.hologram("near crane", "crane", 58, 24, 7.6, 7.2, "cyan", seen_from=48.8)
-S.hologram("tiger", "tiger", 100.4, 46, 10.6, 15.0, "green")
-S.hologram("globe", "globe", 76, 52, 18, 13, "amber", fog=0.05)
 S.hologram("ring in front", "kai", 69, -3.0, 0.3, 4.6, "coral", front=True)
 S.hologram("small crane that travels", "crane", -20, 34, 24, 2.2, "cyan", goes=[120, -8, 60, 6, 12], rings=False, column=False)
 S.figure("sign 1", "rain_moon", 2.4, 43.6, 14.0, 12.5, rows={"deep": "frame", "mid": "wall", "light": "lamp", "line": "ink"}, reads=1)

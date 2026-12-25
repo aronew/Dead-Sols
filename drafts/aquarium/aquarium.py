@@ -1266,7 +1266,7 @@ def terrace():
             shine(p, x, 4.9, z + 5.26, z, 0.8, 4.8)
 
 
-def board_of_signs(name, x0, x1, z0, z1, y, up=(), down=(), only=None, mat="hall_teal", hang=None, ink="hall_line"):
+def board_of_signs(name, x0, x1, z0, z1, y, up=(), down=(), only=None, mat="vend_glow", hang=None, ink="vend_b"):
     """A sign that says one thing to somebody on the way up and another to somebody on the way down.
     up, down: lists of (text, x, height of its foot, how high) and of arrows, which are lists of points."""
     how = dict(when=only) if only else {}
@@ -1301,7 +1301,7 @@ def signs():
     # the end of the tank, over the round window: up the rocks
     board_of_signs("sign at the cove", 49.35, 51.75, 3.85, 4.85, PANE - 0.16, (("2F", 50.0, 4.06, 0.58), ((50.52, 4.04), (51.08, 4.41))), (("EXIT", 51.0, 4.12, 0.46), ((50.32, 4.35), (49.98, 4.35))))
     # the end of the tunnel
-    board_of_signs("sign at the end of the tunnel", 53.9, 56.85, 7.42, 8.32, 2.86, (("2F", 56.0, 7.60, 0.54), ((55.4, 7.87), (54.7, 7.87))), (("EXIT", 54.92, 7.63, 0.48), ((55.95, 8.13), (56.62, 8.13), (56.62, 7.80), (56.44, 7.80))))
+    board_of_signs("sign at the end of the tunnel", 53.9, 56.85, 7.42, 8.32, 2.86, (("2F", 56.0, 7.60, 0.54), ((55.4, 7.87), (54.7, 7.87))), (("EXIT", 54.92, 7.63, 0.48), ((56.30, 8.14), (56.30, 8.05), (56.30, 7.97))))
     # the wall over the mouth of the tunnel
     board_of_signs("sign at the lift", 15.7, 18.3, 13.35, 14.35, 1.3, (("3F", 17.5, 13.56, 0.58), ((16.95, 13.60), (16.2, 13.60), (16.2, 13.84))), (("1F", 16.4, 13.56, 0.58), ((17.0, 13.85), (17.66, 13.85))), hang=14.95)
     board_of_signs("sign on the landing", 16.0, 18.6, 20.5, 21.5, 1.3, (((16.6, 21.0), (17.85, 21.0)),), (("1F", 17.8, 20.71, 0.58), ((17.25, 21.26), (16.5, 21.26), (16.5, 21.03))), hang=23.7)
@@ -1313,7 +1313,12 @@ def signs():
         turn_back(p, [(x - 0.60, z + 0.62), (x - 0.60, z - 0.28)], y, 0.20, "vend_b")
         diver(p, x + 0.22, z, y, "vend_b", 1.25)
     # the way out, for those who come down
-    board_of_signs("sign over the doors", 8.92, 11.32, 5.44, 6.42, F - 0.16, (), ((11.08, 5.57, 0.72, -1), ((10.16, 5.92), (9.56, 5.92))), only=2, mat="vend_glow", ink="vend_b")
+    board_of_signs("sign over the doors", 8.92, 11.32, 5.44, 6.42, F - 0.16, (), ((11.08, 5.57, 0.72, -1), ((10.16, 5.92), (9.56, 5.92))), only=2)
+    # beyond the open hatch, for those who go up: over there it goes on
+    with S.part("post beyond the hatch", when=1) as p:
+        x, y, z = 71.0, 2.3, 16
+        p.box(x - 0.07, x + 0.07, y + 0.16, y + 0.28, z, z + 3.35, "deck"); p.box(x - 0.24, x + 0.24, y + 0.02, y + 0.42, z, z + 0.14, "deck")
+    board_of_signs("sign beyond the hatch", 69.8, 72.2, 18.20, 19.18, 2.3, ((70.04, 18.33, 0.72, 1), ((70.96, 18.68), (71.56, 18.68))), (), only=1)
 
 
 def diver(p, x, z, y, mat, k=1.0):
@@ -1365,8 +1370,7 @@ def turning_point():
         lit_floor(p, 62.4, 1.2, 5.0, 1.36, 1.7)
     with S.part("lamp on the rock, light in the air", sun=0, line=0) as p:
         shine(p, 62.4, y + 0.1, z - 0.12, 5.0, 2.2, 2.72)
-    board_of_signs("sign on the rock", 60.68, 63.44, 7.30, 8.30, 4.0, (("2F", 62.68, 7.50, 0.60), ((62.0, 7.80), (61.34, 7.80))), (("EXIT", 62.56, 7.55, 0.50), ((61.74, 7.80), (61.36, 7.80))),
-                   mat="vend_glow", ink="vend_b", hang=z - 0.02)
+    board_of_signs("sign on the rock", 60.68, 63.44, 7.30, 8.30, 4.0, (("2F", 62.68, 7.50, 0.60), ((62.0, 7.80), (61.34, 7.80))), (("EXIT", 62.56, 7.55, 0.50), ((61.74, 7.80), (61.36, 7.80))), hang=z - 0.02)
 
 
 # ================================================================== everything

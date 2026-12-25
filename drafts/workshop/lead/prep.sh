@@ -20,7 +20,7 @@ if d.get('area') != a:
     else: i = s.index('{') + 1; s = s[:i] + f'\n "area": "{a}",' + s[i:]
     open(f, 'w').write(s); assert json.load(open(f))['area'] == a
 PY
-mkdir -p "$A.new/art/source/holo"; for d in woman tiger solids signs people; do for f in figures/$d/*.json; do case $(basename "$f") in rows*|colours*) ;; *) [ -f "$f" ] && cp -p "$f" "$A.new/art/source/holo/" ;; esac; done; done
+mkdir -p "$A.new/art/source/holo"; for d in woman tiger solids signs people; do for f in figures/$d/*.json; do case $(basename "$f") in rows*|colours*) ;; *) [ -f "$f" ] && { [ -f "$A.new/art/source/holo/$(basename "$f")" ] || cp -p "$f" "$A.new/art/source/holo/"; } ;; esac; done; done      # those of the hologram code are newer: they stay
 touch "$A.new/.own"; [ -d "$A" ] && mv "$A" "$A.plan"; mv "$A.new" "$A"
 mkdir -p "out/$A"; [ "$P" = "$A" ] || { for f in story.png map.png; do [ -f "out/$P/$f" ] && cp -p "out/$P/$f" "out/$A/"; done; [ -d "out/$P/story" ] && cp -rp "out/$P/story" "out/$A/"; true; }
 cd "$A"; python3 art/area.py "$A" | tail -1; timeout 120 godot --headless --path game --import > /dev/null 2>&1 || true

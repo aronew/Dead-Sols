@@ -214,11 +214,12 @@ def joined(cuts, n):
     return out
 
 
-def running_water(floors, slopes, corners, roofs, edges, wide, r, spouts=()):
+def running_water(floors, slopes, corners, roofs, edges, wide, r, spouts=(), still=()):
     """Where water runs off an edge, and where the rain hits the ground. Every one is a small upright sheet the game draws on
     (runs.gdshader): what it is (0 drops that fall one by one, 1 a thin string, 2 the rain on the floor, 3 where such a drop lands,
     4 where a string lands), a point, how far it falls, when, and which. Down a slope the water stays on it. A place that has spouts
-    has its strings there, and from the edges of its floors only drops fall."""
+    has its strings there, and from the edges of its floors only drops fall. still: from x, to x, from height, to height, where nothing drips,
+    because a room lies open to the viewer below this edge."""
     out = []
     high = lambda n, d, x, y: (d - x * n[0] - y * n[1]) / n[2]
 
@@ -239,6 +240,8 @@ def running_water(floors, slopes, corners, roofs, edges, wide, r, spouts=()):
         g = ground(x, y + 0.16, z)
         long = z - g if g is not None else 7.0
         when, which = r.random(), r.random()
+        if any(a < x < b and c < z < d for a, b, c, d in still):
+            return
         out.append((kind, x, y, z, long, when, which))
         if g is not None:
             out.append((3 if kind == 0 else 4, x, y, g, long, when, which))
@@ -515,7 +518,7 @@ def main():
         corners = {o: np.concatenate([loops[i] for i in np.nonzero(owner == o)[0]]) for o in {f[2] for f in floors}}
         if pool:                                         # the rain falls into it as well
             floors.append((box(pool[0], -4.0, pool[1], 9.0), pool[2], -1, True)); corners[-1] = np.zeros((0, 3))
-        runs = running_water(floors, slopes, corners, says["roofs"], says["edges"], says.get("wide", 72), r_, says.get("spouts", ()))
+        runs = running_water(floors, slopes, corners, says["roofs"], says["edges"], says.get("wide", 72), r_, says.get("spouts", ()), says.get("still", ()))
         for layer, some in (("runs_back", [q for q in runs if q[2] >= 0]), ("runs_front", [q for q in runs if q[2] < 0])):
             if some:
                 q = np.float32(some)
@@ -562,6 +565,8 @@ def turn_round(V, owner, L, S, obs, says):
     says["edges"] = [[[wide - q[0], *q[1:]] for q in e] for e in says["edges"]]
     if "spouts" in says:
         says["spouts"] = [[wide - q[0], *q[1:]] for q in says["spouts"]]
+    if "still" in says:
+        says["still"] = [[wide - q[1], wide - q[0], *q[2:]] for q in says["still"]]
     if "mirror" in says:
         m = says["mirror"]
         says["mirror"] = [wide - m[1], wide - m[0], *m[2:]]

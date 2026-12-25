@@ -18,7 +18,7 @@ P
 done
 for d in "$SW"/figures/*/; do d=$(basename "$d"); for f in "$SW/figures/$d"/*.json "$SW/figures/$d"/*.py "$SW/figures/$d"/*.md; do [ -f "$f" ] && put "$f" "figures/$d"; done; done
 for f in $(cd "$SW" && find holo cities -type f \( -name "*.gd" -o -name "*.gdshader" -o -name "*.py" -o -name "*.md" -o -name "*.sh" -o -name "*.js" -o -name "*.json" \) ! -path "*/__pycache__/*" ! -path "*/build/*" ! -path "*/tmp/*" ! -path "*/pics/*" ! -path "*/.godot/*" ! -path "*/game/art/*" ! -path "*/game/tests/ways/*" ! -path "holo/check/*" \( ! -path "holo/trial/*" -o -name "holo*" \) ); do
-  r=${f#*/}; o=$SW/base/$r; case $f in cities/*) o=$SW/area/$r ;; esac; cmp -s "$SW/$f" "$o" || put "$SW/$f" "$(dirname "$f")"; done
+  r=${f#*/}; [ -f "$SW/area/$r" ] && continue; o=$SW/base/$r; cmp -s "$SW/$f" "$o" || put "$SW/$f" "$(dirname "$f")"; done
 # the briefs and prompts quote the chat: they stay here, the repository is public
 for f in "$SW"/bin/*; do [ -f "$f" ] && put "$f" workshop/bin; done
 for f in "$S"/dr/*.py "$S"/dr/*.sh "$S"/dr/places.json; do put "$f" workshop/lead; done; for f in "$S"/dr/light/*.py "$S"/dr/light/*.sh; do put "$f" workshop/light; done

@@ -21,6 +21,7 @@ S.mirror(-4, 82, -1, 26, deep=8.0)
 S.doors(0, 78, 16)
 S.dry(13, 21, 9.9, -8, 12); S.dry(21, 30, 14.9, -8, 12); S.dry(30, 45, 17.9, -8, 12); S.dry(49, 60, 17.9, -8, 12)
 S.dry(60, 75, 15.9, -8, 12); S.dry(45, 49, 17.9, 4.6, 12); S.dry(71.7, 74.4, 19.3, 0.9, 3.2)
+S.says["still"] = [[13, 23.6, 8.0, 10.1]]                                  # it rains on the leads, but nothing drips into the dressing room below them
 F = -1.5                                                                    # the front of all floors
 ALLEY, DRESS, STAGE, ROCK, LEADS, BRIDGE, EAVE, RIDGE, SHOP = 0, 1, 2, 3, 10, 11, 16, 18, 16
 SUN = 0.80 / 0.92                                                          # how far to the right a ray of light comes from, for every cell of height
@@ -245,6 +246,9 @@ def lit_sign(name, x, y, z, top, up, down, up_way, down_way, w=4.0, h=1.15, cord
             for s in (-1, 1):
                 p.box(x + s * w * 0.38 - 0.025, x + s * w * 0.38 + 0.025, y + 0.07, y + 0.12, z + h, top, "frame")
     for when, what, way in ((1, up, up_way), (2, down, down_way))[:2 if down else 1]:
+        if way is None:                                                    # only a name: here it is
+            text(f"{name}, words {when}", what, x, z + 0.30, 0.56, y - 0.02, "neon_c", 0.145, when)
+            continue
         s = 1 if way[-1][0] >= way[0][0] else -1
         long = letters_long(what, 0.56)
         with S.part(f"{name}, arrow {when}", when=when) as p:
@@ -1244,8 +1248,8 @@ def skylight():
     with S.part("work lamp, pool", sun=0, floor=1) as p:
         lit_floor(p, 50.25, 0.3, RIDGE, 1.2, 1.5)
     with S.part("arm of the last sign", when=1) as p:                      # FINALE, over there: it hangs from the gangway of the great sign
-        p.box(50.25, 54.9, 0.66, 0.78, 20.44, 20.54, "frame")
-    lit_sign("sign beyond the skylight", 52.55, 0.62, 19.30, 20.44, "FINALE", None, RIGHT, None, w=4.5, h=1.10)
+        p.box(50.25, 53.7, 0.66, 0.78, 20.44, 20.54, "frame")
+    lit_sign("sign beyond the skylight", 51.95, 0.62, 19.30, 20.44, "FINALE", None, None, None, w=3.3, h=1.10)      # no arrow: from the lighting bridge one sees it together with ACT 3, which points the other way
     jump_board("board at the skylight", 47.5, 19.75, 1.75, 1.95, 3.2, 49.5, RIDGE, 0.26)       # for those who come over the roof: down here
 
 
