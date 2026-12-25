@@ -242,7 +242,9 @@ function badly(r) {
 function check(name) {
   const r = read(name), begin = r.start ? [r.start[0], r.start[1]] : [2, r.left], bad = badly(r);
   for (const b of bad) console.log(`${name.padEnd(9)} ${b}`);
-  const { seen, into, key, stands } = explore(r, [begin], riding(r));
+  const { seen, into, key, foot, stands } = explore(r, [begin], riding(r));
+  // A leap that only just comes down where it should: a little to the side it misses. Good enough to show that one can get there, but the test player takes a surer one where there is any
+  const sure = (from, how, to) => [-0.07, 0.07].every(off => { const h = leap(r, from[0] + 0.5 + off, foot(...from), how); return h && Math.abs(h.x - to[0] - 0.5) < 1.6 && Math.abs(h.y - to[1]) < 1.1; });
   const back = (goal) => {                          // from the goal backwards: how to get closer to it from everywhere
     const plan = new Map([[key(...goal), null]]); let ring = [goal];
     const cost = new Map([[key(...goal), 0]]);
@@ -250,7 +252,8 @@ function check(name) {
       ring.sort((a, b) => cost.get(key(...a)) - cost.get(key(...b)));
       const q = ring.shift(), c = cost.get(key(...q));
       for (const [from, how] of into.get(key(...q)) || []) {
-        const k = key(...from), n = c + (how.length === 1 ? 1 : how[0] === 'lift' ? 14 : 6);
+        const k = key(...from); let n = c + (how.length === 1 ? 1 : how[0] === 'lift' ? 14 : 6);
+        if (how.length === 5 && how[0] !== 'lift' && !(n >= cost.get(k)) && !sure(from, how, q)) n += 30;
         if (!cost.has(k) || n < cost.get(k)) { cost.set(k, n); plan.set(k, how); ring.push(from); }
       }
     }

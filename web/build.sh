@@ -7,6 +7,7 @@
 #   SPLIT=record web/build.sh   records web/engine.profile again first. Only needed after changing Godot version.
 #   GAME=market web/build.sh    builds the market in plain blocks instead (game/district.tscn). Result: game/export/market
 #   GAME=decks web/build.sh     builds a page to try a new place on: the same game, with the rooms in web/decks.json first. Result: game/export/decks
+#   PACK=1                     goes with any of these: the pictures, sounds and fonts travel in a few big files instead of some 250 small ones
 # What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg, and more pictures for it in web/NAME/.
 # The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
 # and packs them in memory. Its pictures travel as lossless WebP: exactly the same pixels, less than half the size (needs Pillow).
@@ -41,7 +42,8 @@ PLACES = {"gate", *every, *(r + "_flip" for r in every)}
 run = open(f"{g}/src/run.gd").read()
 known = re.search(r"const ROOMS := \[(.*?)\]", run)[1] + re.search(r'const FIRST := "([a-z]+)_', run)[1]
 if sys.argv[2] != "page":
-    known += "".join(re.findall(r"--rooms=[\w~,.]+", open(f"web/{sys.argv[2]}.json").read()))
+    asked = "".join(re.findall(r"--rooms=[\w~,.]+", open(f"web/{sys.argv[2]}.json").read()))
+    known = asked if asked and "..." not in asked else known + asked      # a list without "..." never comes to the usual rooms
 rooms = every - set(re.findall(r"[a-z]+", known))
 silent = {"coin.wav", "chest.wav"} | ({"rumble.wav"} if not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
 print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
@@ -88,6 +90,21 @@ def squeeze(f):
 
 with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 1)) as ex:
     list(ex.map(squeeze, sorted(f for d in art for f in glob.glob(f"{g}/art/{d}/*.png"))))
+
+# PACK=1: what every page shares goes first, so that those files are the same on all of them; the pictures of the places have a file of their own
+if os.environ.get("PACK"):
+    small = sorted(os.path.relpath(f, f"{out}/game") for f in glob.glob(f"{out}/game/**/*", recursive=True) if os.path.isfile(f))
+    place = lambda f: f.startswith("art/") and f.split("/")[1] in PLACES
+    part, size, n = {}, 0, 0
+    for f in [*(f for f in small if not place(f)), None, *(f for f in small if place(f)), None]:
+        if part and (f is None or size > 15e6):
+            n += 1
+            json.dump(part, open(f"{out}/game.{n}.json", "w"), indent=0)
+            part, size = {}, 0
+        if f:
+            part[f] = [base64.b64encode(open(f"{out}/game/{f}", "rb").read()).decode()]
+            size += len(part[f][0])
+    shutil.rmtree(f"{out}/game")
 P
 # writes the file list with sizes into the page, for the loading bar
 index() { python3 - "$out" "$what" <<'P'

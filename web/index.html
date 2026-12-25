@@ -134,8 +134,11 @@ kbd + kbd { margin-left: -4px }
   }
 
   // Godot reads its project from one pack. Build it here from the plain files: pictures, sounds, fonts, and what is in game.json: scripts as text, models as base64.
+  // (A page made with PACK=1 has its pictures, sounds and fonts in game.1.json and so on as well.)
+  const bytes = text => { const s = atob(text), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i); return b; };
   async function makePack() {
-    const enc = new TextEncoder(), files = Object.entries(JSON.parse(await got['game.json'].text())).map(([path, text]) => [path, Array.isArray(text) ? Uint8Array.from(atob(text[0]), c => c.charCodeAt(0)) : enc.encode(text)]);
+    const enc = new TextEncoder(), files = [];
+    for (const name in got) if (/^game(\.\d+)?\.json$/.test(name)) for (const [path, text] of Object.entries(JSON.parse(await got[name].text()))) files.push([path, Array.isArray(text) ? bytes(text[0]) : enc.encode(text)]);
     for (const name in got) if (name.startsWith('game/')) files.push([name.slice(5), new Uint8Array(await got[name].arrayBuffer())]);
     let at = 112;                                              // the header is 112 bytes
     const rows = files.map(([path, data]) => { const r = { name: enc.encode(path), data, at }; at = (at + data.length + 15) & ~15; return r; });

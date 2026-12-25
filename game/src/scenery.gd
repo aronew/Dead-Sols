@@ -260,12 +260,10 @@ func _far_away(town: Vector2) -> Array[Place]:
 	return out
 
 
-## How much higher than the first room a room begins.
+## How high the far city stands in a room: 6 cells under the floor one comes in on. It was drawn for the station, which climbs those 6 cells itself.
 func _foot(i: int) -> float:
-	if i <= 0:
-		return 0.0
-	var r := level.rooms[i]
-	return ZERO - r.at.y - r.left - 6.0
+	var r := level.rooms[maxi(i, 0)]
+	return 0.0 if r.data.has("spawn") else ZERO - r.at.y - r.left - 6.0
 
 
 ## Where in the picture a joint is, 0 left to 1 right.
