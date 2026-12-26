@@ -70,7 +70,8 @@ func gauge() -> Array[float]:
 
 
 func let_go() -> void:
-	hero.sprite.jolt = Vector2.ZERO
+	if hero:
+		hero.sprite.jolt = Vector2.ZERO
 	for n: Node2D in [cable, light, beam]:
 		n.queue_free()
 

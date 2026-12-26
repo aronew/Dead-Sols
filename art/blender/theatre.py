@@ -289,7 +289,7 @@ def alley():
         p.chips(-8, 12.4, -RIM, F, "edge", 0.8)
         red_line(p, [(2.4, 0), (15, 0)])
         for r in (0.6, 0.48):                                              # a manhole
-            p.wire([(3.2 + r * math.cos(math.tau * i / 26), 2.6 + 0.9 * r * math.sin(math.tau * i / 26), 0.006) for i in range(27)], 0.55)
+            p.wire([(1.6 + r * math.cos(math.tau * i / 26), 2.6 + 0.9 * r * math.sin(math.tau * i / 26), 0.006) for i in range(27)], 0.55)
         for q in ([(1.4, -0.5), (2.3, 0.2), (2.6, 1.0)], [(11.2, 2.0), (11.9, 2.9), (11.7, 4.0)]):
             p.wire([(a, b, 0.006) for a, b in q], 0.45)
     with S.part("below the alley") as p:
@@ -362,22 +362,32 @@ def outer_wall():
     """The wall of the playhouse towards the alley, with the stage door in it. The chimney stands on it."""
     x0, x1 = 13, 15
     with S.part("outer wall") as p:
-        p.box(x0, x1, F, 2.7, 4, LEADS + 0.9, "brick", bottom="hall_dark"); p.box(x0, x1, 2.7, 12, 0, LEADS + 0.9, "brick")
+        p.box(x0, x1, F, 2.7, 4, 9.0, "brick", bottom="hall_dark", skip="t"); p.box(x0, x1, 2.7, 12, 0, LEADS + 0.9, "brick")
         p.box(x0 - 0.1, x1 + 0.1, 1.7, 12, LEADS + 0.9, LEADS + 1.1, "stone")
-        p.box(x0 - 0.06, x0, F, 12, 9.0, 9.2, "stone", skip="r")
         p.box(x0, x1, F - 0.02, F, 4.0, 4.34, "stone", skip="k")
-        for x, h in ((13.3, 1.7), (14.5, 1.1), (14.7, 2.4)):
-            p.drip(x, 13.0, F, h, "brick_drip")
         p.crack(13.6, 7.0, F, 0.8); p.mark(p.blot(14.45, 6.0, 0.5, 0.8, 18), F, "brick_flake")
-    with S.part("chimney") as p:
-        p.box(x0, x1, F, 1.7, LEADS + 0.9, 24.4, "brick", skip="b"); p.box(x0 - 0.14, x1 + 0.14, F - 0.14, 1.84, 24.4, 25, "stone")
-        for z in (15.4, 20.0):
-            p.box(x0 - 0.06, x1 + 0.06, F - 0.06, 1.76, z, z + 0.2, "stone")
+    with S.part("top of the chimney") as p:
+        p.box(x0 - 0.14, x1 + 0.14, F - 0.14, 1.84, 24.4, 25, "stone")
         for x, y in ((13.5, 0.1), (14.4, 0.1)):
             p.lathe(x, y, [(0.27, 25), (0.23, 25.7), (0.30, 25.75), (0.30, 25.9)], "pot", 14)
-        for x, h in ((13.4, 1.9), (14.6, 1.2)):
-            p.drip(x, 24.4, F, h, "brick_drip")
-        p.mark(p.blot(13.6, 21.6, 0.5, 0.9, 18), F, "brick_flake"); p.crack(14.4, 18.6, F, 0.9)
+    with S.part("chimney, what throws its shadow", draw=0) as p:           # all in one piece: between the bands and the fronts a hair of sun came through
+        p.box(x0 + 0.02, x1 - 0.02, F + 0.02, 1.68, 8.8, 24.6, "brick")
+    with S.part("chimney, its sides", floor=2, line=0) as p:               # they run through behind the bands, and only their back edges get a line, below
+        p.box(x0, x1, F, 1.7, 9.2, 24.4, "brick", skip="fktb"); p.box(x0, x1, 1.7, 2.7, 9.2, LEADS + 0.9, "brick", skip="fktb")
+    with S.part("chimney", floor=2) as p:                                  # she presses against it on the leads and on the air shaft: floor=2, so all of it stands behind her, its front too
+        # Nothing of it that faces up or down reaches from before her to behind her: a hair of it would show through its front.
+        for x in (x0, x1):
+            p.wire([(x, 1.7, LEADS + 0.9), (x, 1.7, 24.4)], 1.0)
+        for z0, z1 in ((9.2, 15.4), (15.6, 20.0), (20.2, 24.4)):
+            p.poly([(x0, F, z0), (x1, F, z0), (x1, F, z1), (x0, F, z1)], "brick")
+        for z, end, y0, y1 in ((9.0, x1, 12, None), (15.4, x1 + 0.06, 1.76, 1.76), (20.0, x1 + 0.06, 1.76, 1.76)):      # bands of stone. The lowest hides where the wall ends and the chimney begins
+            p.box(x0 - 0.06, end, F - 0.06, F, z, z + 0.2, "stone", skip="klrt")
+            p.poly([(x0 - 0.06, y0, z), (x0 - 0.06, F - 0.06, z), (x0 - 0.06, F - 0.06, z + 0.2), (x0 - 0.06, y0, z + 0.2)], "stone")
+            if y1:
+                p.poly([(end, F - 0.06, z), (end, y1, z), (end, y1, z + 0.2), (end, F - 0.06, z + 0.2)], "stone")
+        for x, z, h in ((13.4, 24.4, 1.9), (14.6, 24.4, 1.2), (13.3, 13.0, 1.7), (14.5, 13.0, 1.1), (14.7, 13.0, 2.4)):
+            p.drip(x, z, F, h, "brick_drip")
+        p.mark(p.blot(13.6, 21.6, 0.5, 0.9, 18), F, "brick_flake"); p.crack(13.8, 18.6, F, 0.9)
     with S.part("stage door") as p:                                        # its leaf stands open against the wall, a lamp hangs over it
         p.box(x0 - 0.10, x0, 2.75, 5.0, 0.05, 3.5, "hall_teal", skip="r"); p.box(x0 - 0.12, x0 - 0.10, 3.3, 4.4, 1.9, 3.0, "pane_dim", skip="r")
         p.box(x0 - 0.12, x0 + 0.06, 2.62, 2.76, 0, 4.0, "stone", skip="b")
@@ -411,7 +421,7 @@ def dressing_room():
             p.wire([(x, y - 0.07, 0), (x, y - 0.07, 2.5)], 0.35)
         p.drip(16.1, 9.0, y, 1.3, "plaster_drip"); p.drip(28.2, 9.4, y, 1.7, "plaster_drip"); p.crack(27.0, 8.2, y, 0.8); p.mark(p.blot(16.3, 5.2, 0.6, 0.9, 18), y, "plaster_flake")
     with S.part("over the dressing room") as p:
-        p.box(15.02, 29, F + 0.04, y, 8.9, 9.2, "hall_dark", skip="t"); p.extrude([(23.6, 9.2), (29, 9.2), (29, 10.12), (27, 10.12), (24, 9.12)], "xz", F + 0.06, y, "lab_deep", back=False)
+        p.box(15.02, 29, F + 0.04, y, 8.9, 9.2, "hall_dark", skip="tl"); p.extrude([(23.6, 9.2), (29, 9.2), (29, 10.12), (27, 10.12), (24, 9.12)], "xz", F + 0.06, y, "lab_deep", back=False)
         for x in (18.6, 22.6, 26.6):
             p.box(x - 0.2, x + 0.2, F + 0.3, y, 8.45, 8.9, "hall_dark", skip="t")
     with S.part("light in the dressing room", sun=0) as p:
@@ -1122,10 +1132,19 @@ def sandbags():
 
 
 # ================================================================== out on the leads, and round over the door
+def no_line_at(p, x, along=None):
+    """What runs into the chimney gets no ink where it ends: the chimney stands behind her, so a line that lies before her would show through its front.
+    With along (1 = into the picture, 2 = up) only the edges that run that way lose their ink."""
+    on = {i for i, v in enumerate(p.v) if abs(v[0] - x) < 1e-6}
+    for a, b in {(min(a, b), max(a, b)) for f in p.f for a, b in zip(f, f[1:] + f[:1]) if a in on and b in on}:
+        if along is None or all(abs(p.v[a][k] - p.v[b][k]) < 1e-6 for k in range(3) if k != along):
+            p.wires.append((a, b, 0.001))
+
+
 def leads():
     """The flat roof of the dressing rooms: four cells under the open sky, and the way goes up over the door."""
     with S.part("leads", floor=1) as p:
-        p.ground([(15, LEADS), (21, LEADS)], F, 5.0, top="roof", side="wood_dark", lip="lip", deep=0.92)
+        p.ground([(15, LEADS), (21, LEADS)], F, 5.0, top="roof", side="wood_dark", lip="lip", deep=0.92); no_line_at(p, 15)
         for x in (18.6, 20.2):
             p.wire([(x, F + 0.14, LEADS + 0.004), (x, 5, LEADS + 0.004)], 0.35)
     joists([(15, LEADS), (24, LEADS), (27, BRIDGE), (31, BRIDGE)]); downpipe(21.2, 2.46, 15.06, LEADS, 2.2, 0.085)
@@ -1133,9 +1152,10 @@ def leads():
         p.box(15, 21, 5.0, 5.3, 9, LEADS + 0.75, "brick", skip="b"); p.box(15, 21, 4.9, 5.4, LEADS + 0.75, LEADS + 0.9, "stone")
         p.box(15, 21, 5.3, 12, 9, LEADS - 0.05, "roof", skip="bf")
     with S.part("air shaft", floor=1) as p:                                # the dressing rooms breathe through it: sheet iron, louvres, a tin lid
-        p.slab([(15, F), (17, F), (17, 1.7), (15, 1.7)], 13, 0.24, top="unit", side="deck", rim="unit")
-        p.box(15.08, 16.92, F + 0.08, 1.62, LEADS, 12.76, "unit_dark", skip="bt")
-        p.box(15.08, 16.92, F + 0.05, F + 0.08, 12.52, 12.60, "deck", skip="k"); p.box(15.08, 16.92, F + 0.05, F + 0.08, 10.10, 10.18, "deck", skip="k")
+        p.ground([(15, 13), (17, 13)], F, 1.7, deep=0.24, top="unit", side="deck", ends="b", rim="unit")
+        p.box(15, 16.92, F + 0.08, 1.62, LEADS, 12.76, "unit_dark", skip="btl")
+        p.box(15, 16.92, F + 0.05, F + 0.08, 12.52, 12.60, "deck", skip="kl"); p.box(15, 16.92, F + 0.05, F + 0.08, 10.10, 10.18, "deck", skip="kl")
+        no_line_at(p, 15)                                                  # it leans against the chimney: it has no left end
         p.mark(rect(15.36, 16.64, 10.42, 12.34), F + 0.08, "frame", 0.01)
         for i in range(8):                                                 # its slats lean outwards, so that the rain runs off
             z = 10.52 + 0.225 * i
@@ -1311,10 +1331,11 @@ def glow(z):
 # ================================================================== the workshop next door, and the way out
 def workshop():
     """The house next door, cut open: here the scenery is painted. One sees it from the hoist, but nobody gets in from there."""
-    x0, x1, y = 68.0, 76.4, 5.0
+    x0, x1, y = 68.0, 75.6, 5.0                                            # its right wall stands before the thick wall at the end of the place (that begins at 75.75), so the room closes with a wall of its own
     with S.part("fire wall") as p:
-        p.box(66, x0, F, 10.4, STAGE, SHOP - 0.9, "brick", skip="tb"); p.box(66, x0, F, 10.4, -9, STAGE, "brick", skip="tbl"); p.box(x1, 96, F, 6, -9, SHOP - 0.9, "brick", skip="tb")
-        p.box(x0, x1, F, 6, 13.4, SHOP - 0.9, "under", skip="tk", bottom="warm_dark"); p.box(x0, x1, F, 6, -9, 4.2, "under", skip="bk", top="wood_dark"); p.box(x0, x1, F - 0.04, F, 0.9, 4.2, "brick", skip="k"); p.box(66, x1 + 3, F - 0.08, F, 0.62, 0.92, "stone", skip="k")
+        p.box(66, x0, F, 10.4, STAGE, SHOP - 0.9, "brick", skip="tb"); p.box(66, x0, F, 10.4, -9, STAGE, "brick", skip="tbl"); p.box(x1, 96, F, 6, 4.2, SHOP - 0.9, "brick", skip="tb")
+        p.box(x0, x1, F, 6, 13.4, SHOP - 0.9, "under", skip="tk", bottom="warm_dark"); p.box(x0, 96, F, 6, -9, 4.2, "under", skip="bk", top="wood_dark"); p.box(x0, 96, F - 0.04, F, 0.9, 4.2, "brick", skip="k"); p.box(66, x1 + 3, F - 0.08, F, 0.62, 0.92, "stone", skip="k")
+        no_line_at(p, x1, 1)                                               # the seams of floor and ceiling are drawn by the room itself, 0.05 further in
         for x, h in ((66.5, 1.8), (67.6, 1.1), (77.4, 1.5), (80.2, 2.0)):
             p.drip(x, SHOP - 0.95, F, h, "brick_drip")
         p.crack(67.2, 9.0, F, 0.9); p.mark(p.blot(66.7, 6.3, 0.5, 0.9, 18), F, "brick_flake")
@@ -1326,7 +1347,7 @@ def workshop():
             p.box(66, x0, F - 0.05, F, z, z + 0.24, "stone", skip="k")
     with S.part("workshop", sun=0, line=0.9) as p:
         p.box(x0, x1, y, y + 0.2, 4.2, 13.4, "warm", skip="kb"); p.box(x0, x0 + 0.05, F + 0.2, y, 4.2, 13.4, "warm_deep", skip="lbt"); p.box(x1 - 0.05, x1, F + 0.2, y, 4.2, 13.4, "warm_deep", skip="rbt")
-        p.box(x0, x1, F + 0.2, y, 4.2, 4.26, "warm_floor", skip="kb"); p.mark(rect(x0, x1, 4.26, 5.9), y, "warm_shade", 0.01)
+        p.box(x0, x1 - 0.05, F + 0.2, y, 4.2, 4.26, "warm_floor", skip="kb"); p.mark(rect(x0, x1, 4.26, 5.9), y, "warm_shade", 0.01)
         for x in (70.8, 73.6):
             p.box(x - 0.12, x + 0.12, y - 0.2, y, 4.26, 13.4, "warm_dark", skip="kbt")
         p.box(x0, x1, y - 0.3, y, 12.3, 12.6, "warm_dark", skip="klr")
@@ -1348,8 +1369,8 @@ def workshop():
             p.box(x, x + 0.14, 1.7, 2.3, 4.26, 5.1, "wood")
         for x, m, h in ((69.0, "cloth_b", 0.42), (69.45, "cloth_c", 0.32), (69.95, "vend", 0.4)):
             p.cyl((x, 2.0, 5.24), (x, 2.0, 5.24 + h), 0.16, m, 12)
-        for i, (x, m) in enumerate(((74.6, "bone"), (75.0, "cloth_b"), (75.4, "bone"))):                    # rolled cloths in the corner
-            p.cyl((x, 2.6 + 0.2 * i, 4.26), (x + 0.25, 3.4 + 0.2 * i, 6.6 - 0.3 * i), 0.17, m, 12)
+        for i, (x, m) in enumerate(((74.45, "bone"), (74.8, "cloth_b"), (75.12, "bone"))):                  # rolled cloths in the corner
+            p.cyl((x, 2.6 + 0.2 * i, 4.26), (x + 0.22, 3.4 + 0.2 * i, 6.6 - 0.3 * i), 0.17, m, 12)
         pendant(p, 72.2, 1.4, 11.6, 13.4, 0.6)
     with S.part("workshop, light", sun=0) as p:
         shine(p, 72.2, 1.4, 11.6, 4.26, 1.0, 6.6)

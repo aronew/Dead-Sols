@@ -13,6 +13,9 @@ S = Place("park_top", seed=47, palette="station")
 S.wide(22)
 F, L, R, BACK, OUT = T.F, T.L, T.R, T.BACK, 7.0
 S.mirror(-4, 26, 0, 14, deep=BACK)
+S.dry(R, 22, 3.0, -8, 12)                                                  # the rack over the last car keeps it dry, and nothing drips off it before the car
+S.dry(11.4, 22, 3.0, -8, -2)                                               # nor do the nearest strokes of the rain pass before it: they hang far in front, so they are seen further to the left
+T.drops_only(S, (R, 22, 2.0, 3.3))
 TOP, WHEEL, HUB = 5.9, 1.22, 7.98                                          # the portal, the cable wheels and how high their middle lies
 
 T.rails(S, T.LOW, TOP); T.cables(S, T.LOW, HUB); T.back_wall(S, T.LOW, 0.0)
@@ -85,9 +88,10 @@ def only(p, since, a, b, c):
     p.f[faces:], p.mat[faces:], p.smooth[faces:], p.wires[wires:] = f, m, sm, w
 
 
-T.tray(S, 1, 0)
-Z = lambda z: 17.16 + (1.56 - z) * 0.44                                    # the edge of the sheet: x at a height
-LAST = dict(body="saloon", paint="park_cream", way=-1)
+T.tray(S, 1, 0, under=True)
+OFF = 0.55                                                                 # so much nearer to the shaft it stands than the cars below: the wall on the right would swallow its tail
+Z = lambda z: 17.16 - OFF + (1.56 - z) * 0.44                              # the edge of the sheet: x at a height
+LAST = dict(body="saloon", paint="park_cream", way=-1, shift=OFF)
 with S.part("last car") as p:
     for below in (False, True):                                            # what the sheet covers is not there, for its lines would shine through
         since = len(p.f), len(p.wires)
@@ -101,19 +105,22 @@ with S.part("sheet") as p:
     over = [(17.08, 1.505), (17.40, 1.53), (17.88, 1.54), (18.02, 1.52), (18.14, 1.42), (18.27, 1.26), (18.42, 1.12), (18.60, 1.02), (18.80, 0.99), (19.08, 0.98), (19.22, 0.94), (19.30, 0.84), (19.33, 0.62), (19.41, 0.32)]
     hem = [(19.30, 0.27), (19.12, 0.28), (18.99, 0.35), (18.82, 0.29), (18.62, 0.28), (18.48, 0.36), (18.30, 0.30), (18.10, 0.30), (17.98, 0.37), (17.82, 0.31), (17.64, 0.33)]
     edge = [(17.58, 0.52), (17.48, 0.72), (17.38, 0.92), (17.27, 1.14), (17.16, 1.36)]
+    over, hem, edge = ([(x - OFF, z) for x, z in q] for q in (over, hem, edge))
     y = T.CAR - 0.10
     p.extrude(over + hem + edge, "xz", y, T.CAR + 1.80, "park_teal")
     for (a, b), (c, d) in (((17.98, 1.47), (17.96, 0.37)), ((17.40, 1.48), (17.78, 0.34)), ((18.55, 1.00), (18.48, 0.37)), ((19.18, 0.92), (18.99, 0.36))):
+        a, c = a - OFF, c - OFF
         p.mark([(a, b), (c - 0.10, d - 0.02), (c + 0.07, d - 0.03)], y, "hall_shade", 0.012)
         p.wire([(a, y - 0.014, b), ((a + c) / 2 + 0.03, y - 0.014, (b + d) / 2), (c, y - 0.014, d)], 0.55)
-    p.wire([(18.86, y - 0.014, 0.96), (18.80, y - 0.014, 0.60)], 0.4)
+    p.wire([(18.86 - OFF, y - 0.014, 0.96), (18.80 - OFF, y - 0.014, 0.60)], 0.4)
     sheet = p
 with S.part("rack over it", floor=2) as p:                                 # one can stand on it
-    p.box(R + T.RAIL + 0.03, 20, -1.20, 1.6, 3 - RIM, 3, "deck_lip", top="deck", bottom="deck_low")
+    p.extrude([(R + T.RAIL + 0.03, -1.20), (20, -1.20), (20, 1.28), (R + T.RAIL + 0.33, 1.28)], "xy", 3 - RIM, 3, "deck_low", front="deck", side="deck_lip")      # its end runs back out of sight of the shaft
 with S.part("its end at the outer wall") as p:                             # the front of a floor sinks in there, so this bit is made twice
     p.box(18.6, 20, -1.205, 0, 3 - RIM, 3.004, "deck_lip", top="deck", skip="klrb"); p.wires += [(0, 4, QUIET), (4, 6, QUIET)]
 with S.part("what carries it") as p:
-    p.box(R + T.RAIL + 0.03, 20, -1.14, -1.0, 2.62, 3 - RIM, T.STEEL, skip="t"); p.box(R, 20, 1.3, 1.5, 0, 2.86, "deck_low", skip="tb"); p.box(19.6, 19.86, -1.16, -0.90, 0, 2.62, T.STEEL, skip="tb")
+    p.box(R + T.RAIL + 0.03, 20, -1.14, -1.0, 2.62, 3 - RIM, T.STEEL, skip="t"); p.box(14.60, 20, 1.10, 1.28, 0, 2.86, "deck_low", skip="tb"); p.box(18.60, 18.84, -1.16, -0.92, 0, 2.62, T.STEEL, skip="tb")
+    T.shoe(p, 1, 2.50, 2.86, -1.24)                                   # and at the wall it rests in a shoe, like every rack below
 T.lamp(S, 1, [(car, ("park_cream", CHROME)), (sheet, ("park_teal",))])
 
 # ------------------------------------------------------------------ neighbours: few, pale, and the middle stays open

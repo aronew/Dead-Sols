@@ -97,8 +97,8 @@ def surface(k):
     back = lambda p, lift: (o + np.c_[p, ] @ B.T) + n * lift
     area = r["poly"]
     dark = 2 if n[2] < -0.6 else 1
-    # and so are slopes, rims and the low upright sides of steps
-    walk = ob["floor"] == 2 or (ob["floor"] == 1 and (n[2] > 0.5 or (abs(n[0]) > 0.9 and np.ptp((o + shapely.get_coordinates(r["poly"]) @ B.T)[:, 2]) < 0.6)))
+    # and so are slopes, rims and the low upright sides of steps, and the ends of a wall that floors run up to
+    walk = ob["floor"] == 2 or (ob.get("tuck") and abs(n[0]) > 0.9) or (ob["floor"] == 1 and (n[2] > 0.5 or (abs(n[0]) > 0.9 and np.ptp((o + shapely.get_coordinates(r["poly"]) @ B.T)[:, 2]) < 0.6)))
     front = nearer(o, B) if walk else None
     out = []
 

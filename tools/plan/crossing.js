@@ -1,13 +1,13 @@
 // A crossing between places: a shaft 22 cells wide with places to its left and right at different heights. It is built of storeys, six cells
 // each, that the game stacks as they are needed (docs/district.md says what each piece looks like).
-//   park   a parking tower: cars left and right, and a platform in the middle that takes her up
+//   park   a parking tower: cars left and right, and a platform in the middle that takes her up. As look 'fest' it is a store for festival floats
 //   tank   a block of flats whose water tank has fallen through every floor: one leap takes her down
 const STOREY = 6, WIDE = 22, UP = 11, DOWN = 6, WALL = 2, DOOR = 4;
 const BAY = [[2, 7], [14, 19]], SHAFT = [8, 13];
 
 /** kind; n: how many storeys lie between its lower and its upper road door; low, high: on which side these are, 0 left, 1 right;
- *  up: the road goes up; sides: ways beside the road, [storey, side]. Returns a room as the game reads it. */
-function crossing({ kind, n, low, high, up, sides = [] }) {
+ *  up: the road goes up; sides: ways beside the road, [storey, side]; look: whose pieces it is drawn with. Returns a room as the game reads it. */
+function crossing({ kind, n, low, high, up, sides = [], look = kind }) {
   const top = n * STOREY + UP, h = top + DOWN, g = Array.from({ length: h }, () => Array(WIDE).fill('.'));
   const row = z => top - z;                                              // the row whose top lies at the height z
   const fill = (x0, x1, z0, z1, c = '#') => { for (let z = z0; z < z1; z++) for (let x = x0; x <= x1; x++) if (row(z + 1) >= 0) g[row(z + 1)][x] = c; };
@@ -15,7 +15,7 @@ function crossing({ kind, n, low, high, up, sides = [] }) {
   const opens = (k, side) => (k === 0 && side === low) || (k === n && side === high) || sides.some(s => s[0] === k && s[1] === side);
   fill(0, WIDE - 1, -DOWN, 0);
   for (const x0 of [0, WIDE - WALL]) fill(x0, x0 + WALL - 1, 0, top);
-  const pieces = [], doors = [], pre = kind + '_';
+  const pieces = [], doors = [], pre = look + '_';
   const put = (name, k, turned) => pieces.push([pre + name + (turned ? '_flip' : ''), row(k * STOREY)]);
   if (kind === 'park') {
     for (let k = 0; k < n; k++) for (const s of [0, 1]) {

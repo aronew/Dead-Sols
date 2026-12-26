@@ -23,6 +23,7 @@ var highest := INF                      ## from here, over its height 0,
 var lowest := -INF                      ## to there it reaches
 var town := true                        ## whether the far city stands behind it
 var strip := Vector2(-9, 9)             ## the part of the picture that is its own, 0 left to 1 right
+var between := Vector2(-1e6, 1e6)       ## and from which x to which x of the level it is seen: beyond them it is built into a wall
 var pool := INF                         ## how high its open water stands, if it has any
 
 static var area := "station"            ## the area this run is in: everything that was painted in the colours of the station wears its colours
@@ -241,7 +242,7 @@ func _open_water(head: Dictionary, part: Dictionary) -> void:
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	var p := PackedVector3Array()
-	for q: Vector2 in [Vector2(-float(head.pool[3]), 0), Vector2(0, 11)]:   # behind the hero, and in front of her
+	for q: Vector2 in [Vector2(-float(head.pool[3]), 0), Vector2(0, 4), Vector2(4, 11)]:       # behind the hero, in front of her, and far in front (see tucked() in look.gdshaderinc)
 		p.append_array([Vector3(-90, pool, q.x), Vector3(210, pool, q.x), Vector3(-90, pool, q.y), Vector3(210, pool, q.x), Vector3(210, pool, q.y), Vector3(-90, pool, q.y)])
 	a[Mesh.ARRAY_VERTEX] = p
 	_mesh(a, 0, water, self)
@@ -328,11 +329,14 @@ func _colours(file: String, rows: int) -> ImageTexture:
 	return pals[file]
 
 
-## The strip of the picture that is its own.
-func only(part: Vector2) -> void:
+## The strip of the picture that is its own, and between which x of the level it is seen.
+func only(part: Vector2, ends := Vector2(-1e6, 1e6)) -> void:
 	if part != strip:
 		strip = part
 		tell("part", part)
+	if ends != between:
+		between = ends
+		tell("between", ends)
 
 
 ## Whether its lines, and its clouds, are drawn before everything one can see through in other places.

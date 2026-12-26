@@ -1307,13 +1307,13 @@ def light():
 def park():
     r = random.Random(3)
     with S.part("balustrade") as p:
-        a, b, y = -9, 6.9, 2.95
+        a, b, y = -9, 6.9, 2.95; posts = (-6.4, -2.4, 3.9, 6.6)            # the third one stands clear of the thick wall at the end of the place; half inside it a ragged strip of it looked out
         p.box(a, b, y - .16, y + .16, .92, 1.08, "stone"); p.box(a, b, y - .14, y + .14, 0, .16, "stone")
-        for x in (-6.4, -2.4, 3.2, 6.6):
+        for x in posts:
             p.box(x - .24, x + .24, y - .22, y + .22, 0, 1.2, "stone"); p.box(x - .30, x + .30, y - .28, y + .28, 1.2, 1.32, "coping")
         x = -8.8
         while x < b - .3:
-            if min(abs(x - q) for q in (-6.4, -2.4, 3.2, 6.6)) > .34:
+            if min(abs(x - q) for q in posts) > .34:
                 p.mark([(x - .07, .16), (x + .07, .16), (x + .13, .36), (x + .05, .70), (x + .08, .92), (x - .08, .92), (x - .05, .70), (x - .13, .36)], y - .08, "stone")
             x += .52
     how = dict(cast=0, sun=0)

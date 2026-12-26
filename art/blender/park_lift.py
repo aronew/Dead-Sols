@@ -8,6 +8,8 @@ from place_kit import RIM, Place
 
 S = Place("park_lift", seed=46, palette="station")
 S.wide(22)
+S.mirror(4, 18, 0, 8, deep=T.BACK)                                         # it stands in the rain, so it is wet
+T.drops_only(S)
 A, B, Y0, Y1 = T.L + 0.05, T.R - 0.05, T.F, 2.9                            # its plate
 H = 0.44                                                                   # how thick it is
 

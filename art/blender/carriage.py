@@ -165,12 +165,10 @@ def shell():
         p.box(0.3, END, BACK - 0.05, BACK, 3.57, 3.64, BRASS, skip="k")
         for x in POSTS:
             p.wire([(x, a - 0.008, b - 0.008) for a, b in q] + [(x, FRONT + 0.3, CEIL - 0.008)], 0.6)
-    with S.part("lamps", sun=0, line=0.6) as p:              # two thin lines of light under the ceiling
-        for y, z in ((-0.8, 4.47), (1.36, 4.36)):
-            for a, b in ((0.8, 7.6), (7.8, 15.0), (15.2, 22.4)):
-                p.box(a, b, y - 0.07, y + 0.07, z, z + 0.085, "vend_glow", skip="t")
-                for x in (a, b - 0.05):
-                    p.box(x, x + 0.05, y - 0.08, y + 0.08, z - 0.01, CEIL, BRASS, skip="t")
+    with S.part("lamps", sun=0, line=0.6) as p:              # two lines of light, let into the ceiling. They run from end to end without a joint: caps or arms would hang there like hooks
+        for y in (-0.72, 1.30):
+            p.box(0.2, END + 0.08, y - 0.13, y + 0.13, CEIL - 0.05, CEIL, BRASS, skip="tlr")
+            p.box(0.2, END + 0.08, y - 0.085, y + 0.085, CEIL - 0.09, CEIL - 0.05, "vend_glow", skip="tlr")
     turn = Matrix.Translation((END, 0, 0)) @ Matrix.Rotation(-math.pi / 2, 4, "Z")
     with S.part("wall of the cab", sun=0, line=0.8) as p:
         p.box(END, END + 0.12, FRONT + 0.16, BACK + 0.1, 0, CEIL, WALL)

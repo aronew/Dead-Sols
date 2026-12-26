@@ -11,7 +11,7 @@ The maps are not made while the game runs. A planner tries all there are, proves
 - **The road:** station, P1, X1, P2, X2, P3, X3, P4, platform. P1 to P4 are places, X1 to X3 crossings. Station and P1 are joined directly, and so are P4 and the platform.
 - **Which way round:** places with arrows painted in them are only walked to the right: car park, yard, store, theatre, aquarium, storm drain, palm house, car ferry. Canal, rooftops, bridge, market and street of stairs may also be walked to the left. `name~` is a place turned round, and both versions are used.
 - **It turns back:** P2 or P3 or both are walked to the left, P1 and P4 to the right.
-- **Up is `park`,** the parking tower with its lift. **Down is `tank`,** the block of flats with the hole through every floor. Every map has both.
+- **Up is `park`,** a tower with a lift. **Down is `tank`,** the block of flats with the hole through every floor. Every map has two towers and one block of flats. The two towers are never the same building: one is a parking tower, the other a store for festival floats.
 - **Three side ways,** one at each crossing. One is a whole folded place with the big find in a small room behind it. The other two are small rooms: keys, shrine, band, arcade, three different ones in a map.
 - **No place comes twice** in a map, no rings, never more than two ways on.
 - **The train is up:** at least 12 rows higher than the start.
@@ -64,7 +64,7 @@ One map takes one to three seconds.
 - **A room has other ground, doors, lifts or camera limits:** `prove`. If every map is still good, only the ways of the test player have to be written again. If not, `make`.
 - **`crossing.js` has changed:** `crossings`, then `prove`.
 - **A new place:** add it to the lists at the head of `maps.js` (may it be walked to the left, can it be a side way, is it water or roof, what sort is it), then `make`.
-- **After a `make` with other rooms or rules** a number means another map. Write the ways for the test player again.
+- **After a `make` with other rooms or rules** a number means another map. Write the ways for the test player again, and run the test `sight` below.
 
 ## The file
 
@@ -98,16 +98,23 @@ The ways for the test player lie in `game/tests/ways`: `map_17.json` leads to th
 | `park_a`, `park_b`, `park_c` | racks with cars on both sides |
 | `park_side`, `park_both` | a gallery to a door on one side, or on both |
 | `park_top` | the road goes on, a last car stands on its rack |
-| `park_lift` | the platform. It stops for a moment at every gallery |
+| `park_lift` | the platform. It stops at every gallery for a good second, and as long as she is walking on it, it waits |
+| `fest_…` | the same eight pieces once more, for the store with the festival floats: the same ground, racks, galleries and platform in another building |
 | `tank_top` | a flat roof with the hole in it |
 | `tank_a` to `tank_d` | a storey of cut-open flats. One piece of furniture at the edge of the hole is a step for the way back up |
 | `tank_foot` | the wreck of the water tank, and the way out |
 
-A door of the road has a sign with a train and an arrow over it. A door without a sign, with a dim warm lamp, leads to something to find.
+`maps.json` only knows `park`. Which of the two towers of a map is the store for floats goes by the number of the map (`Run._wears`), so that it comes first in one half of them and second in the other. `crossing.js` draws a single tower as the store when it is asked with `"look": "fest"`.
+
+## The walls between the places
+
+Between two rooms stands a wall, 4.5 cells thick, with a gate through it at every door (`art/blender/pier.py`). There are three gates: `gate_on` for the road, `gate_side` for a way that leads aside, `gate_wall` where there is no door. Each comes in three materials, so that one can tell the buildings apart: concrete at the parking tower and between two places, brick (`_b`) at the block of flats, plaster (`_c`) at the store for floats (`FACES` in `level.gd`).
+
+Over a gate of the road hangs a sign with a train and an arrow. **Over a gate that leads aside hangs a round lit sign with a picture of what is behind it,** a palm leaf for the palm house, a key for the room with the keys: `hint_NAME`, one for every place that can hang at a crossing. `Level._gates` puts all of them in.
 
 ## What there is to find
 
-At the end of every side way stands a case, and in the great one two. A case opens by itself when she comes near, and a weapon she does not carry floats over it, with its name and what it does. **She takes it with E, Y on a gamepad, or Take on a phone, and leaves her own in its place.** So nothing is ever lost, and nobody has to take anything. The two cases of the great find hold a sword and a gun.
+At the end of every side way stands a case, and in the great one two. A case opens by itself when she comes near, and a weapon she does not carry floats over it, with its name and what it does. **She takes it with E, Y on a gamepad, or Take on a phone, and leaves her own in its place.** So nothing is ever lost, and nobody has to take anything. Beside a case these keys never fire her gun, and the button on the phone never does. The two cases of the great find hold a sword and a gun.
 
 The number keys for other weapons are off in a district, or there would be nothing to find.
 
@@ -115,11 +122,11 @@ It is all in `game/src/road/road.gd`. A room with a find says where: `"find": [2
 
 ## The train
 
-The platform is the last room of a map, and the train on it is a piece, `carriage`. Its floor belongs to the room. `"train": [30, 48]` are the columns in which she counts as aboard. After a moment in there the doors shut, the train pulls away with her, and the next district begins at its station: another map, stronger enemies, life and flasks full. She keeps what she carries.
+The platform is the last room of a map, and the train on it is a piece, `carriage`. Its floor belongs to the room. `"train": [27.2, 50]` are the columns in which she counts as aboard, all of the open carriage. After a moment in there the doors shut, the train pulls away with her, and the next district begins at its station: another map, stronger enemies, life and flasks full. She keeps what she carries. Once the doors are shut nobody can hurt her.
 
 When she dies, a run begins again in a new district, with the katana and the red SMG.
 
-The places of the next district are opened while she is still on the platform, so that nobody waits for them.
+The places of the next district are opened while the picture is dark, one in every tick (`Road.opens_next`), after a ride, after a death and after the key for a new run. Each of them takes a moment, and while she still ran about on the platform the picture would stand still for it.
 
 ## The small map
 
@@ -136,6 +143,12 @@ godot --headless --path game --fixed-fps 60 res://tests/road.tscn -- --map=new -
 ```
 
 This one takes every find of thirty districts in a row, rides the trains between them, dies in between, and checks what she carries, what lies in the cases and what the small map shows.
+
+```bash
+godot --headless --path game --fixed-fps 60 res://tests/sight.tscn -- --map=new --maps=1-100
+```
+
+Looks at the picture from every spot of every map she can stand on: no rain under a roof, no wall between two places that ends within the picture, a sign over every gate that leads aside. Two to four minutes for all hundred.
 
 ```bash
 node tools/plan/way.js 17

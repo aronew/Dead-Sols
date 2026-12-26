@@ -97,7 +97,7 @@ The floor is flat and 24 to 30 cells wide, so nearly everything stays in the pic
 
 ## Still open
 
-1. **How a district is laid out:** one clear way with side ways that lead back to it, a maze with a small map, or one place after the other as today.
+1. **How a district is laid out:** one clear way with side ways that lead back to it, a maze with a small map, or one place after the other as today. A test page tries a fourth way, by the rules of the roguevania generator: one road that winds up, down and back, splits in a tower at three points, and has something to find at the end of every side way ([district.md](district.md)).
 2. **How she grows during a run:** one kind of lamp for every weapon, or three colours to choose between.
 3. **Skills besides sword and gun:** one, two, or none.
 4. The order of the districts.

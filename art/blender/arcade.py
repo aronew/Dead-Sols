@@ -26,7 +26,9 @@ BOX = (18.4, 23.0, 3.2, 5.8)                                               # the
 PANE = (3.00, 5.28)                                                        # its glass, from and to
 MID = (BOX[0] + BOX[1]) / 2
 TUBES = ((0.55, "neon_a"), (3.45, "neon_b"))                               # the light under the ceiling: how far back, and which
-LONG = ((-9.5, -4.6), (-4.0, 1.6), (2.2, 7.8), (8.4, 14.0), (14.6, 20.2), (20.8, 24.6))
+HEAD = 3.62                                                                # from the thick wall to here the ceiling is closed, then the beams begin
+LONG = ((HEAD + 0.3, 7.8), (8.4, 14.0), (14.6, 20.2), (20.8, 24.6))
+HOUSE = "seam_brick"                                                       # the house round the hall: dark bricks, but bricks also by day
 R = S.rng
 
 
@@ -98,12 +100,16 @@ def shell():
         p.extrude([(-10, TOP), (END, TOP), (END, 0), (END + t, 0), (END + t, TOP + t), (-10, TOP + t)], "xz", F, BACK + 0.3, "under")
         p.box(END, END + t, F, BACK, -t, 0, "under", skip="ltkb")
     with S.part("house", sun=0) as p:
-        p.box(-10, 38, F + 0.05, 4, -9, -t, "lab_deep"); p.box(-10, 38, F + 0.05, 4, TOP + t, 17, "lab_deep"); p.box(END + t, 38, F + 0.05, 4, -t, TOP + t, "lab_deep", skip="tbl")
+        p.box(-10, 38, F + 0.05, 4, -9, -t, HOUSE); p.box(-10, 38, F + 0.05, 4, TOP + t, 17, HOUSE); p.box(END + t, 38, F + 0.05, 4, -t, TOP + t, HOUSE, skip="tbl")
         y = F + 0.04
         for x, z, n in ((-4.2, 8.1, 5), (6.4, 8.6, 4), (17.6, 7.9, 6), (28.4, 7.6, 5), (-2.6, -2.2, 4), (9.2, -1.7, 6), (20.4, -2.4, 5), (29.0, -1.4, 4)):
             for i in range(n):                                             # bricks, always a few together
                 a, b = x + (i % 3) * 0.62 + (i // 3 % 2) * 0.31, z - (i // 3) * 0.27
                 p.wire([(a, y, b), (a + 0.58, y, b), (a + 0.58, y, b + 0.23), (a, y, b + 0.23), (a, y, b)], 0.5)
+    with S.part("where it meets the thick wall", sun=0) as p:              # the house runs into the side of that wall (it reaches to x 2.25, its lower part further back to 3.4), and no edge of either is there: so the line is drawn by itself
+        x, u, y = 2.256, 3.406, F - 0.006
+        p.wire([(x, y + 0.05, -9), (x, y + 0.05, -t), (x, y, -t), (x, y, -0.13)], 0.68); p.wire([(x, y + 0.05, 17), (x, y + 0.05, TOP + t)], 0.68)
+        p.wire([(x, y, TOP + t), (x, y, TOP), (x, y + 0.12, TOP), (x, y + 0.12, 6.034), (x, 1.294, 6.034), (u, 1.294, 6.034), (u, 3.6, 6.034)], 0.68)
     with S.part("wall", sun=0) as p:
         p.box(-10, END, BACK, BACK + 0.3, 0, TOP, "small2_wall", skip="ktblr")
         p.wire([(-10, BACK - 0.01, 0.42), (END, BACK - 0.01, 0.42)], 0.7)
@@ -119,14 +125,16 @@ def shell():
 def ceiling():
     """Dark beams in a grid. They hang down as far as she can jump. And two long tubes of light under them."""
     with S.part("beams", sun=0, line=0.8) as p:
-        for i in range(13):
-            x = -8.4 + 2.8 * i
+        p.box(-10, HEAD, F + 0.12, BACK, 6.04, TOP, "crt_dark", skip="tl")      # over the door: one flat end for the ceiling, or its beams stop before the thick wall one after the other
+        for i in range(9):
+            x = 5.6 + 2.8 * i
             if x < END - 0.3:
                 p.box(x - 0.12, x + 0.12, F + 0.25, BACK, 6.08, TOP, "crt_dark", skip="t")
         for y in (F + 0.12, 2.2, 5.0):
-            p.box(-10, END, y, y + 0.16, 6.04, TOP, "crt_dark", skip="tlr")
+            p.box(HEAD, END, y, y + 0.16, 6.04, TOP, "crt_dark", skip="tlr")
     with S.part("tubes", sun=0, line=0.7) as p:
         for y, m in TUBES:
+            p.box(HEAD, END, y - 0.05, y + 0.05, 5.99, 6.09, "crt_dark", skip="tlr")      # the rail they hang from, under all the beams
             for a, b in LONG:
                 p.cyl((a + 0.12, y, 5.92), (b - 0.12, y, 5.92), 0.055, m, 8)
                 for x, s in ((a, 1), (b, -1)):

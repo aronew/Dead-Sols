@@ -11,7 +11,10 @@ from parts import stroke
 from place_kit import circle, rounded
 
 
-def train_mark(p, x, z, k, y, mat="vend_b", hole="vend_glow"):
+INK = "clock_ink"                                                        # stays as dark in the sun as at night, and so does the board
+
+
+def train_mark(p, x, z, k, y, mat=INK, hole="vend_glow"):
     """The front of a train as a sign shows it, k high and 0.8 k wide. x: its middle, z: its foot. hole: the colour of the board under it."""
     at = lambda q: [(x + (a - 0.5) * k, z + b * k) for a, b in q]
     stroke(p, at(((0.33, 0.24), (0.16, 0.02))), 0.085 * k, y, mat)
@@ -23,7 +26,7 @@ def train_mark(p, x, z, k, y, mat="vend_b", hole="vend_glow"):
         p.mark(at(circle(a, 0.385, 0.062, 14)), y - 0.006, hole)
 
 
-def way_arrow(p, x, z, k, y, way, mat="vend_b"):
+def way_arrow(p, x, z, k, y, way, mat=INK):
     """An arrow k long round the point x, z. way: right, left, up, down."""
     ux, uz = dict(right=(1, 0), left=(-1, 0), up=(0, 1), down=(0, -1))[way]
     at = lambda a, b: (x + (a * ux - b * uz) * k, z + (a * uz + b * ux) * k)
@@ -32,7 +35,7 @@ def way_arrow(p, x, z, k, y, way, mat="vend_b"):
     p.mark(q, y, mat)
 
 
-def way_sign(p, x, z, y, way="right", k=1.0, hang=0.0, panel="vend_glow", ink="vend_b", frame="deck"):
+def way_sign(p, x, z, y, way="right", k=1.0, hang=0.0, panel="vend_glow", ink=INK, frame="frame"):
     """The lit board, 2.24 k wide and 0.86 k high, its foot at z, its back at y. hang: so long are the two rods it hangs from."""
     w, h, f = 1.12 * k, 0.86 * k, y - 0.26
     p.box(x - w, x + w, f, y, z, z + h, frame)

@@ -113,6 +113,7 @@ func _begin() -> void:
 	h.drop_y = Body.NOWHERE
 	h.hp = h.hp_max
 	h._go(Hero.S.MOVE)
+	game.frozen = 0                                        # a hit in the scene before must not hold this one still
 	t = 0
 	deep = 0
 	area = Rect2(h.pos, Vector2.ZERO)

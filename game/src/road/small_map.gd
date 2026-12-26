@@ -84,6 +84,7 @@ func draw(hud: Hud) -> float:
 	for f in road.finds:
 		if road.been.has(f.room.index) and not f.taken:
 			marks.append(Vector2(f.at.x, f.at.y - 1.0))
+	hud.plate(Rect2(hud.size.x - EDGE.x - wide, EDGE.y, wide, high).grow(20.0), 0.66)       # or its lines get lost between pipes and signs
 	for pass_ in 2:
 		for l: Array in lines:
 			var a := _px(hud, l[0])
@@ -126,15 +127,22 @@ func _square(hud: Hud, p: Vector2) -> void:
 		hud.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -s), p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0)]), q[1])
 
 
-## A small carriage: this is where the road leads.
+## The train as it is drawn on every sign: this is where the road leads.
 func _train(hud: Hud, p: Vector2) -> void:
+	for side: float in [-1.0, 1.0]:                                  # the rails under it
+		for q: Array in [[9.0, Art.INK], [4.0, GOLD]]:
+			hud.draw_line(p + Vector2(5.0 * side, 11.0), p + Vector2(11.0 * side, 19.0), q[1], q[0], true)
 	var body := StyleBoxFlat.new()
 	body.bg_color = GOLD
 	body.border_color = Art.INK
 	body.set_border_width_all(3)
-	body.set_corner_radius_all(6)
-	hud.draw_style_box(body, Rect2(p + Vector2(-18, -11), Vector2(36, 21)))
-	for i in 3:
-		hud.draw_rect(Rect2(p + Vector2(-12.0 + i * 9.0, -5.5), Vector2(6, 6)), Art.INK)
-	for x: float in [-9.0, 9.0]:
-		hud.draw_circle(p + Vector2(x, 11.0), 4.0, Art.INK, true, -1.0, true)
+	body.set_corner_radius_all(8)
+	body.corner_radius_top_left = 12
+	body.corner_radius_top_right = 12
+	hud.draw_style_box(body, Rect2(p + Vector2(-14, -18), Vector2(28, 32)))
+	var pane := StyleBoxFlat.new()
+	pane.bg_color = Art.INK
+	pane.set_corner_radius_all(3)
+	hud.draw_style_box(pane, Rect2(p + Vector2(-8, -11), Vector2(16, 10)))
+	for x: float in [-6.0, 6.0]:
+		hud.draw_circle(p + Vector2(x, 6.0), 2.6, Art.INK, true, -1.0, true)

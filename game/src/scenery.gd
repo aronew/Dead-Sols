@@ -5,7 +5,8 @@ extends Node3D
 ## Every room is drawn only in its own strip of the picture. The joint is always behind the front of a thick wall, so nobody sees it.
 
 const FAR := 16.0                   ## from the camera to that sheet, in cells
-const FACE := 1.5                   ## how far the front of the walls between two rooms stands before the hero
+const FACE := 1.5                   ## how far the floors of the rooms reach before the hero. Their joint is cut there
+const PIER := 2.25                  ## half the width of the wall between two rooms (art/blender/pier.py)
 const ZERO := 17.0                  ## the row of the level that is height 0 in here
 ## The sheets of rain: how far behind the hero, drawing order, cells between strokes, their length, their width in pixels, how strong
 const RAIN := [[34.0, 1, 1.9, 2.5, 1.0, 0.46], [11.0, 2, 1.5, 2.1, 1.2, 0.60], [-0.9, 14, 1.9, 1.8, 1.4, 0.76], [-6.5, 24, 2.1, 1.7, 1.9, 0.82]]
@@ -22,7 +23,8 @@ var sheet: ShaderMaterial
 var film: Texture2D                 ## what is drawn on the sheet
 var rain: Array[ShaderMaterial] = []
 var rain_sheets: Array[Node3D] = []
-var dry := ""                       ## the roofs the rain knows of
+var roofs: Array = []               ## of everything in the picture: [from x, to x, height, from how deep, to how deep, the strip of the picture that belongs to its room]
+var dry := ""                       ## those the rain knows of
 var stock := {}                     ## every place that has been opened, by its name
 var seen: Array[Place] = []         ## those in the picture
 var common := {}                    ## what all of them have been told
@@ -182,7 +184,7 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 	camera.fov = rad_to_deg(2.0 * atan(view.y * 0.5 / FAR))
 	_tell("view", view)
 	var here: Array[Place] = []
-	var roofs: Array = []
+	roofs = []
 	in_use.clear()
 	theirs.clear()
 	for r in level.rooms:
@@ -208,8 +210,9 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 				p.scale = q[4] if q.size() > 4 else Vector3.ONE
 				own.append(p)
 		theirs[r.index] = own
+		var ends := Vector2(r.at.x + PIER - 0.05 if strip.x > -9.0 else -1e6, r.at.x + r.w - PIER + 0.05 if strip.y < 9.0 else 1e6)
 		for p in own:
-			p.only(strip)
+			p.only(strip, ends)
 			here.append(p)
 			for q: Array in p.roofs:
 				roofs.append([q[0] + p.position.x, q[1] + p.position.x, q[2] + p.position.y, q[3], q[4], strip])
@@ -223,7 +226,7 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 	for p in here:
 		if p.pool < INF and (not lake or p.strip.y - p.strip.x > lake.strip.y - lake.strip.x):
 			lake = p
-	here.append_array(_walls(roofs))
+	here.append_array(_walls())
 	var far := _far_away(town)
 	var glowing := here.any(func(p: Place) -> bool: return p.glowing)
 	for p in far:                       # light in the air stands before the lines, the mist and the clouds of the far city
@@ -281,7 +284,7 @@ func prepare_common() -> void:
 
 
 ## The walls between the rooms: those that can be in the picture.
-func _walls(roofs: Array) -> Array[Place]:
+func _walls() -> Array[Place]:
 	var out: Array[Place] = []
 	for g in level.gates:
 		if absf(g.x - camera.position.x) >= 24.0:
@@ -296,7 +299,8 @@ func _walls(roofs: Array) -> Array[Place]:
 		if g.from > -INF or p.has_meta("cut"):
 			p.set_meta("cut", true)
 			p.tell("rows", rows)
-		roofs.push_front([g.x - 2.3, g.x + 2.3, p.position.y + 4.0, -1.55, 1.6, Vector2(-9, 9)])
+		if not g.art.begins_with("gate_wall") and not g.art.begins_with("hint"):
+			roofs.append([g.x - 2.3, g.x + 2.3, p.position.y + 4.0, -1.55, 1.6, Vector2(-9, 9)])
 		out.append(p)
 	return out
 
@@ -341,17 +345,27 @@ func _down(row: float) -> float:
 	return 0.5 + (camera.position.y - (ZERO - row)) * FAR / (FAR - FACE) / (2.0 * FAR * tan(deg_to_rad(camera.fov) * 0.5))
 
 
-## Tells the rain which roofs are in the picture.
+## The roofs that keep the rain out of this picture: none that lies under it. The rain has room for eight, those nearest to the middle come first.
+func over(all: Array, view: Vector2) -> Array:
+	var near: Array = []
+	for q: Array in all:
+		var more := (FAR + maxf(q[4], 0.0)) / FAR                  # so much more one sees of the world where it ends
+		var off := maxf(maxf(q[0] - camera.position.x, camera.position.x - q[1]), 0.0)
+		if off < view.x * 0.5 * more + 3.0 and q[2] > camera.position.y - view.y * 0.5 * more:
+			near.append([off, near.size(), q])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	return near.slice(0, ROOFS).map(func(n: Array) -> Array: return n[2])
+
+
+## Tells them to the rain.
 func _roofs(all: Array, view: Vector2) -> void:
 	var box := PackedVector4Array()
 	var deep := PackedVector2Array()
 	var part := PackedVector2Array()
-	for q: Array in all:
-		var wide := view.x * 0.5 * (FAR + maxf(q[4], 0.0)) / FAR + 3.0
-		if box.size() < ROOFS and q[0] < camera.position.x + wide and q[1] > camera.position.x - wide:
-			box.append(Vector4(q[0], q[1], q[2], 1.0))
-			deep.append(Vector2(q[3], q[4]))
-			part.append(q[5])
+	for q: Array in over(all, view):
+		box.append(Vector4(q[0], q[1], q[2], 1.0))
+		deep.append(Vector2(q[3], q[4]))
+		part.append(q[5])
 	while box.size() < ROOFS:
 		box.append(Vector4())
 		deep.append(Vector2())

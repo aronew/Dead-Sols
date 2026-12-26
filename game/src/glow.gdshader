@@ -4,14 +4,16 @@ render_mode unshaded, cull_back, blend_mix, depth_draw_never, shadows_disabled, 
 // Its rows of the palette have an alpha, and most hours do without them.
 #include "res://src/look.gdshaderinc"
 varying flat float k;
+varying vec3 spot;           // the point in the level
 
 void vertex() {
 	k = UV.x;
+	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 }
 
 void fragment() {
-	if (elsewhere(SCREEN_UV)) {
+	if (elsewhere(SCREEN_UV) || walled(spot)) {
 		discard;
 	}
 	int id = int(k + 0.5);

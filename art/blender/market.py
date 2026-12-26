@@ -19,6 +19,7 @@ S.doors(0, 64, 3)
 S.dry(-2, 66, 11, -1.45, 12, leaks=26, edge=((-4, -1.78, 10.3), (68, -1.78, 10.3)))
 S.says["drops"] = 0                                                       # no rain falls on this floor
 WALL, TOP, ROOF = 4.6, 11.0, 7.4                                           # the shop fronts, the ceiling, how high the shops are
+DOOR = (2.25, 61.75)                                                       # here the thick walls at both ends begin
 FLIGHTS = (S.floor(-9, 18, 6), S.floor(42, 73, 6))                         # the street with the stairs in it: up to the stage, up to the next door
 BLOCKS = ((-9, 28.0), (35.6, 73))                                          # houses, with the alley between them
 
@@ -75,7 +76,8 @@ def viaduct():
     with S.part("ceiling") as p:
         p.box(-9, 73, -1.5, 12, TOP, TOP + 0.4, "fascia", bottom="ceil")
         p.box(-9, 73, -1.62, -1.2, TOP - 0.62, TOP + 5.0, "fascia", bottom="ceil")      # the edge beam
-        p.box(-9, 73, -1.75, -1.1, TOP - 0.72, TOP - 0.58, "frame"); p.box(-9, 73, -1.75, -1.62, TOP + 1.2, TOP + 1.36, "frame")
+        for z0, z1, y1 in ((TOP - 0.72, TOP - 0.58, -1.1), (TOP + 1.2, TOP + 1.36, -1.62)):      # its flanges: from wall to wall, with a clean end at each. Further out they would shine through the thick wall
+            p.box(DOOR[0], DOOR[1], -1.68, y1, z0, z1, "frame")
         for x in range(-8, 73, 3):
             p.box(x, x + 0.14, -1.70, -1.62, TOP - 0.58, TOP + 1.2, "frame")
         p.bolts([(x + 0.35 + 0.6 * i, TOP - 0.28) for x in range(-8, 71, 3) for i in range(4)], -1.62, 0.05, 0.4)
@@ -93,11 +95,12 @@ def viaduct():
             p.drip(x - 0.45, 8.2, 2.0, 1.6, "stone_drip"); p.drip(x + 0.38, 8.2, 2.0, 0.9, "stone_drip")
             p.crack(x + 0.2, z + 5.0, 2.0, 0.8)
             poster(p, x - 0.42, z + 2.25, 0.78, 1.15, 2.0, S.rng)
-            p.tube(bend([(x + 0.95, 2.6, z), (x + 0.95, 2.6, 8.0), (x + 2.3, 2.6, TOP - 1.1), (x + 6, 2.6, TOP - 1.1)], 0.4), 0.10, "pipe", 8)
+            p.tube(bend([(x + 0.95, 2.6, z), (x + 0.95, 2.6, 8.0), (x + 2.3, 2.6, TOP - 1.1), (x + 5.3, 2.6, TOP - 1.1), (x + 5.3, 2.6, TOP)], 0.4), 0.10, "pipe", 8)      # up into the ceiling
     with S.part("pipes under the ceiling") as p:
         for y, z, r, m in ((0.4, TOP - 0.98, 0.17, "pipe"), (0.9, TOP - 0.94, 0.12, "stripe"), (6.6, TOP - 1.1, 0.24, "pipe")):
-            p.tube([(-9, y, z), (73, y, z)], r, m, 10)
-            for x in range(-6, 73, 7):
+            ends = DOOR if y < 1.3 else (-9, 73)
+            p.tube([(ends[0], y, z), (ends[1], y, z)], r, m, 10)
+            for x in [q for q in range(-6, 73, 7) if ends[0] + 1 < q < ends[1] - 1] + ([DOOR[0], DOOR[1] - 0.2] if y < 1.3 else []):      # and a collar where one goes into the thick wall
                 p.cyl((x, y, z), (x + 0.2, y, z), r + 0.07, "flange", 10)
     with S.part("lamps", sun=0) as p:
         for x in (7.0, 14.5, 25.5, 31.8, 41.0, 47.2, 57.0):

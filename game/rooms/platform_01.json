@@ -6,7 +6,7 @@
  "cam_top": 0,
  "cam_bottom": 17.1,
  "pieces": [["carriage", 13, 26]],
- "train": [30, 48],
+ "train": [27.2, 50],
  "dry": [[0, 52, 9, 13]],
  "spots": [],
  "birds": [[8.3, 13, 5], [20.6, 13, 4]],

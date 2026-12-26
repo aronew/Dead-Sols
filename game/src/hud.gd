@@ -5,11 +5,13 @@ extends Control
 const LAMPS := 5
 const RED := Color("b9433a")
 const DIM := Color("22302d")
+const LIFT := 210.0                   ## on a phone the words over a case stand so much higher: further down lie the buttons
 
 var game: Node
 var iris := 0.0                 ## 0 closed, 1 open
 var iris_goal := 1.0
 var intro := 1.0
+var began := INF                       ## where she stood at first: the words of the beginning go when she walks away from there
 var moved := false
 var veil := ColorRect.new()
 var clear_shown := 0.0
@@ -78,7 +80,9 @@ func show_arms(gun: bool) -> void:
 func _process(delta: float) -> void:
 	iris = move_toward(iris, iris_goal, delta * (1.1 if iris_goal > 0.0 else 2.2))
 	var h: Hero = game.hero
-	if h.pos.x > 9.0:
+	if began == INF:
+		began = h.pos.x
+	if absf(h.pos.x - began) > 5.0:
 		moved = true
 	intro = move_toward(intro, 0.0 if moved else 1.0, delta * 1.6)
 	rest_shown = maxf(rest_shown - delta * (clampf(iris, 0.3, 1.0) if arrived else 1.0), 0.0)
@@ -111,6 +115,21 @@ func _text(f: Font, at: Vector2, t: String, size_: int, col: Color, centre := fa
 	if edge > 0:
 		draw_string_outline(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size_, edge, Color(Art.INK, col.a))
 	draw_string(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size_, col)
+
+
+## Quiet dark ground for words and lines: some places are full of colour behind them.
+func plate(box: Rect2, dark: float) -> void:
+	var face := StyleBoxFlat.new()
+	face.bg_color = Color(Art.INK, dark)
+	face.set_corner_radius_all(12)
+	draw_style_box(face, box)
+
+
+## A short line that tells what has happened, on such a ground.
+func _note(at: Vector2, t: String, size_: int, e: float) -> void:
+	var wide := _wide(Art.ui_bold, t, size_) + 40.0
+	plate(Rect2(at.x - wide * 0.5, at.y - size_ * 1.02, wide, size_ * 1.5), 0.66 * e)
+	_text(Art.ui_bold, at, t, size_, Color(Art.CREAM, e), true, 0)
 
 
 ## One round lamp. full: how much is left in it; shown: the same, a moment ago.
@@ -243,18 +262,20 @@ func _draw() -> void:
 		var e := clampf(rest_shown * 2.0, 0.0, 1.0) * clampf((3.2 - rest_shown) * 5.0, 0.0, 1.0)
 		if arrived:
 			_text(Art.title_font, Vector2(half, 250), arrived, 120, Color(Art.CREAM, e), true, 14)
-		_text(Art.ui_bold, Vector2(half, 296 if arrived else 250), "life and flasks are full again", 38, Color(Art.CREAM, e), true, 8)
+		_note(Vector2(half, 302 if arrived else 250), "life and flasks are full again", 38, e)
 	elif clear_shown > 0.0:
 		var e := ease(clear_shown, 0.4)
 		_text(Art.title_font, Vector2(half, 250), "ROOM CLEAR", 84, Color(Art.CREAM, e), true, 12)
 		if game.cleared.get(game.here, false):
-			_text(Art.ui_bold, Vector2(half, 294), "one flask is full again", 30, Color(Art.CREAM, e), true, 8)
+			_note(Vector2(half, 302), "one flask is full again", 30, e)
 	if game.road and game.road.at_hand and h.state != Hero.S.DEAD:
 		_find(game.road.at_hand)
 	if said_left > 0.0 and said_more != "":
 		var e := clampf(said_left * 4.0, 0.0, 1.0)
-		_text(Art.title_font, Vector2(half, 866), said, 66, Color(Art.CREAM, e), true, 12)
-		_text(Art.ui_bold, Vector2(half, 904), said_more, 31, Color(Art.CREAM, e), true, 8)
+		var wide := maxf(_wide(Art.title_font, said, 66), _wide(Art.ui_bold, said_more, 31)) + 60.0
+		plate(Rect2(half - wide * 0.5, 874.0, wide, 122.0), 0.72 * e)      # under the floor she stands on
+		_text(Art.title_font, Vector2(half, 938), said, 66, Color(Art.CREAM, e), true, 0)
+		_text(Art.ui_bold, Vector2(half, 976), said_more, 31, Color(Art.CREAM, e), true, 0)
 	elif said_left > 0.0:
 		_text(Art.ui_bold, Vector2(half, size.y - 40), said, 34, Color(Art.CREAM, clampf(said_left * 4.0, 0.0, 1.0)), true, 8)
 	if is_instance_valid(h.target) and h.cuts_done < 3:             # until it has been learned
@@ -272,17 +293,21 @@ func _draw() -> void:
 ## What lies in the case before her, and the key that takes it.
 func _find(f: Road.Find) -> void:
 	var at: Vector2 = game.on_screen(f.at)
+	if Pad.holding == "touch":
+		at.y -= LIFT
 	var e := clampf((f.up - 14) / 9.0, 0.0, 1.0)
 	at.x = clampf(at.x, 250.0, size.x - 250.0)
-	_text(Art.title_font, at + Vector2(0, -372), f.what.title, 58, Color(Art.CREAM, e), true, 11)
-	_text(Art.ui_bold, at + Vector2(0, -338), f.what.tells, 27, Color(Art.CREAM, e), true, 7)
+	var wide := maxf(_wide(Art.title_font, f.what.title, 58), _wide(Art.ui_bold, f.what.tells, 27)) + 56.0
+	plate(Rect2(at.x - wide * 0.5, at.y - 434.0, wide, 170.0), 0.82 * e)
+	_text(Art.title_font, at + Vector2(0, -374), f.what.title, 58, Color(Art.CREAM, e), true, 0)
+	_text(Art.ui_bold, at + Vector2(0, -337), f.what.tells, 27, Color(Art.CREAM, e), true, 0)
 	var key: String = {"keys": "E", "pad": "Y", "touch": "TAKE"}[Pad.holding]
 	var more := "" if Pad.holding == "touch" else "take"
 	var kw := maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0)
 	var x := at.x - (kw + (9.0 + _wide(Art.ui_bold, more, 29) if more else 0.0)) * 0.5
 	_key(Vector2(x, at.y - 290), key, e)
 	if more:
-		_text(Art.ui_bold, Vector2(x + kw + 9.0, at.y - 289), more, 29, Color(Art.CREAM, e), false, 7)
+		_text(Art.ui_bold, Vector2(x + kw + 9.0, at.y - 289), more, 29, Color(Art.CREAM, e), false, 0)
 
 
 func _title(half: float, e: float) -> void:

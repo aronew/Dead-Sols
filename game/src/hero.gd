@@ -164,23 +164,23 @@ func floor_gap() -> float:
 
 
 func invulnerable() -> bool:
-	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0
+	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0 or (game.road != null and game.road.rides())      # nobody hurts her in a train that has left
 
 
 # ------------------------------------------------------------------ what she carries
 ## A sword takes the place of the sword, a gun the place of the gun. Its drawings are read bit by bit while she goes on.
 ## at_once: she has it now. in_hand: she shows it; otherwise it goes on her back.
 func take_up(n: String, at_once := false, in_hand := true) -> void:
-	var a := Arm.make(n)
-	var k := int(a.is_gun)
-	var now := gun if a.is_gun else sword
-	if coming[k] and coming[k].name == n:
+	var k := int(Arm.known(n).is_gun)
+	var now := gun if k == 1 else sword
+	if coming[k] and coming[k].name == n and not at_once:
 		return
 	if coming[k]:
 		Art.leave(coming[k].art)
-	coming[k] = null if now and now.name == n else a
+		coming[k].let_go()
+	coming[k] = null if now and now.name == n else Arm.make(n)
 	if at_once and coming[k]:
-		while not Art.fetch(a.art):
+		while not Art.fetch(coming[k].art):
 			pass
 		_take(k, in_hand)
 
@@ -198,7 +198,7 @@ func _take(k: int, in_hand := true) -> void:
 		draw_arm(a)
 	if old:
 		old.let_go()
-		if old.art != "hero":
+		if old.art != "hero" and not (game.road and game.road.holds(old.name)):
 			Art.drop(old.art)
 	game.hud.show_arms(a.is_gun)
 
@@ -718,14 +718,14 @@ func prey() -> Mob:
 	var near := CUT_REACH
 	var way := signf(pad.x) if pad.x != 0.0 else dir
 	for m: Mob in game.mobs:
-		if not m.alive() or m.held > 0 or not (edge > 0 or m.open()):
-			continue
 		var d := m.pos.x - pos.x
+		if not m.alive() or m.held > 0 or absf(d) >= CUT_REACH or not (edge > 0 or m.open()):      # whoever is further away does not count: the way to them along the ground would cost too much
+			continue
 		var theirs := edge > 0 and is_instance_valid(rival) and m == rival
 		if (signf(d) != way and absf(d) > 0.4 and not theirs) or absf(m.middle().y - (along(m.pos.x) - 1.0)) > 1.35:
 			continue
 		var gap := absf(d) - (2.0 if theirs else 0.0)
-		if gap < near and absf(d) < CUT_REACH and level.sees(pos + Vector2(0, -1.0), m.middle()):
+		if gap < near and level.sees(pos + Vector2(0, -1.0), m.middle()):
 			near = gap
 			best = m
 	return best

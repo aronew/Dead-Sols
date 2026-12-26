@@ -9,6 +9,8 @@ const DOOR := 4                     ## how high the way through it is
 const BLEND := 9.0                  ## so far from a joint the limits of the camera pass from one room to the other
 const SILL := 0.86                  ## how deep the sill of a door reaches under its floor (art/blender/pier.py)
 const REACH := 42.0                 ## so far over its floor the wall of a door goes up as one piece
+const FACES := {"park": "", "tank": "_b", "fest": "_c"}      ## what the walls of a crossing are made of: the concrete of the city, a house of brick (b), one of plaster (c)
+const STOREY := 16                  ## in the grid: here floors lie over each other, and reach further to the front than elsewhere (see drawn_at)
 const EDGE := Scenery.FAR / (Scenery.FAR - 1.62)      ## how much further from the middle of the picture the front edge of a floor lies than its middle
 
 var rooms: Array[Room] = []
@@ -90,13 +92,14 @@ func bake() -> void:
 	grid.resize(w * rows)
 	grid.fill(1)
 	for r in rooms:
+		var storey := STOREY if r.folded or r.crossing else 0
 		for x in r.w:
 			for y in r.h:
-				grid[(y + r.at.y) * w + x + r.at.x] = r.cells[y * r.w + x] | r.soft[y * r.w + x] << 2
+				grid[(y + r.at.y) * w + x + r.at.x] = r.cells[y * r.w + x] | r.soft[y * r.w + x] << 2 | storey
 			if r.cells[x] != 1:                                # over its top row there is air, as far as the room above it
 				var y := r.at.y - 1
 				while y >= 0 and of(x + r.at.x, y) == r:
-					grid[y * w + x + r.at.x] = 0
+					grid[y * w + x + r.at.x] = storey
 					y -= 1
 	_gates()
 
@@ -104,6 +107,7 @@ func bake() -> void:
 ## The walls on the joints of a district. Where doors lie over each other the wall of the lower one goes up to the sill of the upper one.
 func _gates() -> void:
 	for r in rooms:
+		var face: String = FACES.get((r.pieces[0][0] as String).get_slice("_", 0), "") if r.crossing else ""
 		for side in 2:
 			var x := r.at.x + (r.w if side == 1 else 0)
 			var l: Array = []
@@ -116,19 +120,25 @@ func _gates() -> void:
 					continue
 				var other := _limits(to)
 				ends = Vector2(minf(ends.x, other.x), maxf(ends.y, other.y))
-				l.append([r.at.y + int(d[1]), d[3] if d.size() > 3 else "gate_side"])
+				var art: String = d[3] if d.size() > 3 else "gate_side"
+				var turned := "_flip" if art.ends_with("_flip") else ""
+				var leads := to if r.crossing or to.role == "find" else r      # what one finds behind it
+				l.append([r.at.y + int(d[1]), art.trim_suffix("_flip") + face + turned, "hint_" + (leads.data.place as String).trim_suffix("_flip") if art == "gate_side" else ""])
 			if l.is_empty() and not r.crossing and not r.doors.any(func(d: Array) -> bool: return d[0] == side and d[1] >= 0 and d[2] < 0):
 				continue                                       # an end without a door: the place closes itself off
-			ends += Vector2(-3.0, 3.0)
+			ends += Vector2(-0.5, 0.5)                     # no further than its own places see: more would stick out in the picture of another one
 			l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 			if l.is_empty():
-				gates.append(Gate.new("gate_wall", x, r.at.y + r.ground, ends.x, ends.y))
+				gates.append(Gate.new("gate_wall" + face, x, r.at.y + r.ground, ends.x, ends.y))
 			for k in l.size():
 				var up: float = ends.x if k == 0 else l[k - 1][0] + SILL
 				if l[k][0] - up > REACH:                         # so high up that piece does not go: the rest is plain wall
-					gates.append(Gate.new("gate_wall", x, l[k][0] - int(REACH) - 60, up, l[k][0] - REACH))
+					gates.append(Gate.new("gate_wall" + face, x, l[k][0] - int(REACH) - 60, up, l[k][0] - REACH))
 					up = l[k][0] - REACH
-				gates.append(Gate.new(l[k][1], x, l[k][0], up, ends.y if k == l.size() - 1 else l[k][0] + SILL))
+				var down: float = ends.y if k == l.size() - 1 else l[k][0] + SILL
+				gates.append(Gate.new(l[k][1], x, l[k][0], up, down))
+				if l[k][2]:                                      # over a gate that leads aside hangs a round sign with a picture of what is there
+					gates.append(Gate.new(l[k][2], x, l[k][0], up, down))
 
 
 ## The room a cell belongs to. Above a room its top row goes on, up to the ground of the one that lies over it.
@@ -164,7 +174,10 @@ func folds(x: float) -> bool:
 ## Where floors lie over each other one looks up at those over the middle of the picture: their front edge hides whatever is behind it.
 ## So all who are up there are drawn at that edge. x, y: where they are, eye: the row in the middle of the picture.
 func drawn_at(x: float, y: float, eye: float) -> float:
-	return minf(y, eye + (y - eye) * EDGE) if y < eye and folds(x) else y
+	if y >= eye:
+		return y
+	var storeys := folds(x) if grid.is_empty() else grid[clampi(int(floorf(y - 0.1)), 0, rows - 1) * w + clampi(int(floorf(x)), 0, w - 1)] & STOREY > 0
+	return minf(y, eye + (y - eye) * EDGE) if storeys else y
 
 
 func room_at(p: Vector2) -> int:

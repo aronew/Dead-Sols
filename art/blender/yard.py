@@ -5,6 +5,7 @@ Its grid is game/rooms/yard_01.json. x and height are the cells of the room, hei
 import math
 import os
 import sys
+from random import Random
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import KANA, ac, arrow, boards, canopy, crate, door, fence, gantry, lantern, laundry, neon, plant, poster, sag, shutter, stroke, tank, window, windows, word  # noqa: F401
@@ -20,7 +21,7 @@ WALL = 4.6                                                               # where
 
 def ground():
     with S.part("ground", floor=1) as p:
-        p.slab([(-9, -1.5), (30.4, -1.5), (30.4, 4.6), (-9, 4.6)], 0, 0.82)
+        p.ground([(-9, 0), (30, 0)], -1.5, 4.6)                            # it ends at the corner of the tower: what ran on behind that front showed its lines through it
         p.chips(-8, 30, -RIM, -1.5, "edge")
         for y in (0.95, 2.6):
             p.wire([(-9, y, 0.004), (30, y, 0.004)], 0.45)
@@ -152,14 +153,18 @@ def tower():
     """The house with the way out on its roof. Its front stands right before us."""
     X0, F = 30.0, -1.5
     with S.part("tower") as p:
-        p.box(X0, 48, F, WALL + 3, -14, 20.2, "wall")
+        p.box(X0, 48, F, WALL + 3, -14, 20.2, "wall", skip="flt")
+        v = p.pts([(X0, F, -14), (48, F, -14), (48, F, 20.2), (X0, F, 20.2), (X0, F, -RIM), (X0, F + RIM, 0), (X0, WALL + 3, 0), (X0, WALL + 3, 20.2), (48, WALL + 3, 20.2)])
+        for q in ((0, 1, 2, 3, 4), (7, 6, 5, 4, 3), (3, 2, 8, 7)):         # its side only begins at the floor and at its pale rim: further down it hid that rim
+            p.face([v[i] for i in q], "wall")
         for z in (5.4, 10.6, 15.8):
             p.box(X0 - 0.1, 48, F - 0.1, F, z, z + 0.2, "stone")
-            p.box(X0 - 0.1, X0, F, WALL, z, z + 0.2, "stone")
+            p.box(X0 - 0.1, X0, F, 7.0, z, z + 0.2, "stone")
         for x, z, h in ((30.7, 20.2, 1.6), (30.85, 20.2, 0.8), (34.4, 20.2, 1.2), (33.9, 15.8, 1.5), (36.9, 10.6, 1.8), (30.6, 10.6, 1.1), (34.2, 5.4, 1.3)):
             p.drip(x, z, F, h, "wall_drip")
         p.mark(p.blot(34.2, 18.7, 0.6, 1.0, 20), F, "wall_flake"); p.mark(p.blot(31.0, 3.6, 0.7, 1.1, 18), F, "wall_flake")
         p.crack(34.1, 12.9, F, 0.9); p.crack(36.7, 4.2, F, 0.7)
+        p.wire([(X0, 7.0, 7.2), (X0, 7.0, 20.2)], 0.68)                    # the corner where it meets the house at the back
     with S.part("tower windows") as p:
         windows(p, S, (31.7, 35.0), (6.9, 12.1, 17.0), 1.7, 1.9, F, 0.6, 0.0)
         for x, z in ((32.0, 11.0), (35.4, 15.9)):
@@ -190,12 +195,12 @@ def tower():
                 p.wire([(x - c, 4.185, 21.75 - s), (x + c, 4.185, 21.75 + s)], 0.45)
         p.tube(bend([(36.2, 5.0, 21.5), (37.0, 5.0, 21.5), (37.0, 5.0, 21.0)], 0.3), 0.14, "pipe", 10)
         p.railing(30.0, 33.2, 6.9, 21, "rail", 1.4, 1.6, 0.06)
-        p.box(37.4, 37.52, 6.4, 6.52, 21, 29.5, "deck")
+        p.box(34.4, 34.52, 6.5, 6.62, 21, 29.5, "deck")                    # the aerial. All of it stands clear of the thick wall at the end of the place
         for z in (26.6, 27.6, 28.6):
-            p.box(36.7, 38.2, 6.43, 6.49, z, z + 0.07, "deck")
+            p.box(33.7, 35.2, 6.53, 6.59, z, z + 0.07, "deck")
     with S.part("tower pipes") as p:
         for y, r in ((2.6, 0.15), (3.1, 0.15)):
-            p.tube(bend([(X0 - 0.24, y, 0.2), (X0 - 0.24, y, 20.6)], 0.2), r, "pipe", 10)
+            p.tube(bend([(X0 - 0.24, y, 0.2), (X0 - 0.24, y, 19.75), (X0 + 0.2, y, 19.75)], 0.2), r, "pipe", 10)      # they go into the wall right under the roof
             for z in (2.2, 6.4, 10.4, 14.4, 18.4):
                 p.cyl((X0 - 0.24, y, z), (X0 - 0.24, y, z + 0.16), r + 0.06, "flange", 10)
 
@@ -217,8 +222,8 @@ def ways_up():
             p.box(x, x + 0.5, 4.75, 5.15, 7.4, 11.38, "wall")
         for x in (26.7, 28.6):                                             # under the balcony on the tower
             p.extrude([(x + 0.0, 14.58), (30, 14.58), (30, 13.3)], "xz", 0.4, 0.62, "frame")
-        for x in (2.6, 5.2):
-            p.extrude([(1.0, 8.58), (WALL, 8.58), (WALL, 7.6)], "yz", x, x + 0.2, "frame")
+        for x, y in ((2.3, 1.75), (5.2, 1.0)):                              # the left one stands wholly inside the thick wall where there is one: no tip of it looks out
+            p.extrude([(y, 8.58), (WALL, 8.58), (WALL, 7.6)], "yz", x, x + 0.2, "frame")
     with S.part("rails") as p:
         p.railing(9.2, 20.8, 4.4, 12, "rail", 1.4, 1.9, 0.06)
         p.railing(26.2, 29.9, 2.2, 15, "rail", 1.3, 1.8, 0.05)
@@ -228,7 +233,10 @@ def ways_up():
         for x in (22.4, 25.6):
             p.box(x - 0.08, x + 0.08, 1.1, 7.0, 8.46, 8.62, "deck")
             p.tube([(x, 1.2, 8.5), (x, 7.0, 6.9 + 0.8)], 0.05, "deck", 6)
-    boards(S, "washing place", 3, 7, 15, wall=WALL)
+    boards(S, "washing place", 3, 7, 15)
+    with S.part("washing place brackets") as p:                            # both stand clear of the thick wall at the end of the place
+        for x in (4.15, 6.65):
+            p.extrude([(1.4, 14.58), (WALL, 14.58), (WALL, 13.5), (WALL - 0.18, 13.5), (WALL - 0.3, 13.9), (1.4, 14.38)], "yz", x - 0.09, x + 0.09, "wood")
     with S.part("garden", floor=0) as p:
         for x in (10.0, 20.4):
             p.box(x - 0.15, x + 0.15, 1.0, 1.3, 12, 17.58, "wood")
@@ -237,11 +245,12 @@ def ways_up():
         fence(p, 9.4, 21.6, 2.35, 18, 1.0, 2.4)
         for x, h in ((11.2, 1.1), (13.0, 0.8), (17.6, 1.2), (19.2, 0.9)):
             plant(p, x, 1.85, 18, S.rng, h, "pot" if h > 0.85 else "unit", "bush" if h > 1 else "bush_dark")
-    gantry(S, "sign rack", 25, 28, 19, 15, (), rail=False, back=0.9)
-    with S.part("sign rack arms") as p:
-        for z in (18.7,):
-            p.box(28, 30, 0.2, 0.36, z - 0.16, z, "deck")
-        p.tube([(26.0, 0.3, 19.0), (30, 0.3, 20.6)], 0.035, "deck", 6)
+    gantry(S, "sign rack", 25, 28, 18, 15, (), rail=False, back=0.9)
+    with S.part("sign rack arms") as p:                                    # it hangs from the tower: two arms from its frame to the wall, and at its back a stay up to a plate under the roof
+        for y in (-0.42, 0.62):
+            p.box(28, 30, y, y + 0.14, 17.60, 17.76, "deck"); p.box(29.9, 30, y - 0.10, y + 0.24, 17.44, 17.92, "frame", skip="r")
+        p.box(29.9, 30, 0.54, 0.86, 19.55, 20.0, "frame", skip="r"); p.box(25.45, 25.75, 0.62, 0.84, 18.0, 18.10, "frame", skip="b")
+        p.tube([(25.6, 0.72, 18.05), (29.96, 0.72, 19.80)], 0.045, "deck", 6)
 
 
 def signs():
@@ -260,15 +269,21 @@ def signs():
 
 def lines():
     with S.part("washing", line=0.9) as p:
-        laundry(p, 3.3, 9.2, 1.9, 17.3, S.rng, 0.12, 0.3)
+        laundry(p, 3.72, 9.2, 1.9, 17.3, S.rng, 0.12, 0.2)                 # both lines on the left stand clear of the thick wall at the end of the place
         laundry(p, 12.0, 21.0, 5.4, 15.4, S.rng, 0.5, 0.8)
         laundry(p, 12.0, 21.0, 6.2, 22.6, S.rng, 0.6, 1.4)
-        laundry(p, 2.2, 6.0, 1.2, 12.0, S.rng, 0.12, 0.35)
-        for x, z in ((3.3, 17.3), (2.2, 12.0), (6.0, 12.0)):
+        laundry(p, 3.72, 6.0, 1.2, 12.0, Random(7990), 0.1, 0.26)          # a towel and a shirt
+        for x, z in ((3.72, 17.3), (3.72, 12.0), (6.0, 12.0)):
             p.box(x - 0.04, x + 0.04, 1.16 if z < 13 else 1.86, WALL, z - 0.04, z + 0.04, "frame")
-    with S.part("cables", line=0.9) as p:
-        for a, b, d in (((12, 5.0, 9.6), (30, 3.4, 11.2), 1.1), ((12, 5.0, 20.4), (30, 4.0, 19.2), 1.3), ((12, 5.2, 27.0), (30, 5.0, 23.0), 1.6), ((11.8, 4.5, 27.2), (34, 6.0, 26.4), 1.9), ((12, 9, 33), (24, 8.5, 34), 0.9)):
-            sag(p, a, b, d, 1.0, 16)
+        p.box(9.16, 9.24, 1.86, 1.94, 17.26, 17.66, "frame", skip="t")     # the upper one hangs here from the first joist of the roof garden
+        for y, z in ((5.4, 15.4), (6.2, 22.6)):                            # on the right it hangs from a rod at the corner of the house at the back
+            p.box(21.0, 21.08, y - 0.06, 7.0, z - 0.04, z + 0.04, "frame", skip="k")
+    with S.part("cables", line=0.9) as p:                                  # every one ends at a holder on a wall that faces it. The two high ones stop at the corner of the house at the back, not somewhere before its windows
+        for a, b, d in (((12, 5.0, 9.6), (30, 3.4, 11.2), 1.1), ((12, 5.0, 20.4), (30, 4.0, 19.2), 1.3), ((12, 8.4, 27.0), (21, 8.2, 25.4), 0.8), ((12, 9.0, 29.6), (21, 8.8, 28.6), 0.9), ((12, 9, 33), (24, 8.5, 34), 0.9)):
+            sag(p, (a[0] + 0.16, *a[1:]), (b[0] - 0.16, *b[1:]), d, 1.0, 16)
+            for (x, y, z), s in ((a, 1), (b, -1)):
+                if x != 24:
+                    p.box(min(x, x + s * 0.20), max(x, x + s * 0.20), y - 0.07, y + 0.07, z - 0.10, z + 0.10, "frame", skip="l" if s > 0 else "r")
     with S.part("box of cables") as p:
         p.box(7.9, 8.7, WALL - 0.35, WALL, 3.75, 4.75, "deck"); p.wire([(8.3, WALL - 0.356, 3.8), (8.3, WALL - 0.356, 4.7)], 0.5)
 

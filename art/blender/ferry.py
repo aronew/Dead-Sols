@@ -1154,6 +1154,7 @@ def boat_deck():
         side_rail(p, 22.14, 4.4, 8.8, 14)
         S.spout(p, 22, 1.2, 13.62, -1, "ferry_steel")
     crane(); lifeboat(); skylight(); wheelhouse()
+    plate("sign at the end of the boat deck", 23.15, 2.7, 16.35, 0, 225, 0.78, post=14)      # the way turns back here: up on this deck and to the right. From the box down there one sees nothing else that says so
     with S.part("ventilators on the boat deck") as p:
         cowl(p, 27.0, 6.4, 14.4, 0.70, 2.6, -1); cowl(p, 57.4, 6.6, z, 0.62, 2.3)
     with S.part("deck chairs") as p:

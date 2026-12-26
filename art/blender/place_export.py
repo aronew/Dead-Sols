@@ -78,7 +78,7 @@ def write(name, path, says, known):
             E.append((v0 + e.verts[0].index, v0 + e.verts[1].index)); EO.append(oid); EW.append(w)
             EF.append((lf[0] if lf else -1, lf[1] if len(lf) == 2 else (-1 if len(lf) < 2 else lf[-1])))
         objects.append(dict(name=ob.name, fog=float(ob.get("fog", 0.0)), line=float(ob.get("line", 1.0)), sun=int(ob.get("sun", 1)),
-                            cast=int(ob.get("cast", 1)), floor=int(ob.get("floor", 0)), draw=int(ob.get("draw", 1)), reads=int(ob.get("reads", 0)), when=int(ob.get("when", 0)),
+                            cast=int(ob.get("cast", 1)), floor=int(ob.get("floor", 0)), tuck=int(ob.get("tuck", 0)), draw=int(ob.get("draw", 1)), reads=int(ob.get("reads", 0)), when=int(ob.get("when", 0)),
                             turn=[float(q) for q in ob.get("turn", [])]))
         bm.free(); ev.to_mesh_clear()
     used = {names[m] for m in mat}                    # parts that are only lines have no material

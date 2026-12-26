@@ -49,7 +49,8 @@ func _init() -> void:
 
 
 func let_go() -> void:
-	hero.sprite.jolt = Vector2.ZERO
+	if hero:
+		hero.sprite.jolt = Vector2.ZERO
 
 
 func stowed() -> void:

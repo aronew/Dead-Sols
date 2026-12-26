@@ -14,6 +14,7 @@ extends RefCounted
 
 const SWORDS := ["katana", "giant", "twin", "long", "whip", "motor"]
 const GUNS := ["laser", "smg", "double"]
+static var one_each := {}
 
 var name := "katana"
 var title := "KATANA"
@@ -58,12 +59,19 @@ static func make(n: String) -> Arm:
 	return a
 
 
+## The same to read from only: its name, what it is like, its drawings. There is one of each, so whatever lies about costs nothing.
+static func known(n: String) -> Arm:
+	if not one_each.has(n):
+		one_each[n] = make(n)
+	return one_each[n]
+
+
 func given_to(h: Hero) -> void:
 	hero = h
 	game = h.game
 
 
-## It goes to somebody else, or away: whatever the game drew for it goes too.
+## It goes to somebody else, or away: whatever the game drew for it goes too. Also when it never reached her, and then it has no hero.
 func let_go() -> void:
 	pass
 

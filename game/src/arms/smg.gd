@@ -69,7 +69,8 @@ func gauge() -> Array[float]:
 
 
 func let_go() -> void:
-	hero.sprite.jolt = Vector2.ZERO
+	if hero:
+		hero.sprite.jolt = Vector2.ZERO
 	shots.queue_free()
 	flare.queue_free()
 

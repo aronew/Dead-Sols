@@ -20,8 +20,8 @@ void vertex() {
 	origin = MODEL_MATRIX[3].xyz;
 	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(at, 1.0));
 	if (at.z > -0.01) {                                           // in front of the hero, like the floors there: see place.gdshader
-		vec4 p = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(at.xy, tucked(at.z), 1.0));
-		POSITION.z = p.z / p.w * POSITION.w;
+		vec4 p = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(at.xy, min(at.z, 4.0), 1.0));
+		POSITION.z = tucked(p, PROJECTION_MATRIX, CAMERA_POSITION_WORLD.z, 0.0) * POSITION.w;
 	}
 }
 

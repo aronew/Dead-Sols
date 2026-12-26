@@ -27,6 +27,7 @@ COLUMNS = [4.4, 10.8, 17.2, 23.6, 30.0]
 ROOF = 31.2                                                # here the roof ends, over the train
 LAMPS = [7.6, 20.4]                                        # one for the kiosk, one for the bench. Between them hangs the sign, and after them comes the train
 HANG = 1.37                                                # so deep in the picture runs the beam they hang from
+WALL = 3.4                                                 # so far the thick wall between two places reaches in: the roof begins at it, not inside it
 R = random.Random(9)
 
 S.mirror(-8, 62, -1.6, 14, 3.3)
@@ -50,7 +51,7 @@ def over(y, inset=0.0):
 # ================================================================== the ground
 def ground():
     with S.part("floor", floor=1) as p:
-        p.slab([(WEST, FRONT), (END, FRONT), (END, BACK), (WEST, BACK)], 0, 0.70, rim="edge")
+        p.slab([(WEST, FRONT), (END, FRONT), (END, BACK), (WEST, BACK)], 0, 0.70, top="hall_floor", rim="edge")     # it lies under the roof: a stone that never mirrors
         p.chips(4, 24, -RIM, FRONT, "edge", amount=0.4)
         p.wire([(WEST, 2.9, 0.004), (END - 0.2, 2.9, 0.004)], 0.4)
         for x in range(-6, 25, 4):
@@ -127,7 +128,7 @@ def buffers():
 # ================================================================== the roof
 def roof():
     T = [i / 9 for i in range(10)]
-    ribs = [x for c in COLUMNS for x in (c, c + 3.2) if x < ROOF] + [-2.0, 1.2, -5.2]
+    ribs = [x for c in COLUMNS for x in (c, c + 3.2) if x < ROOF]
     big = lambda x: any(abs(x - c) < 0.1 for c in COLUMNS + [-2.0])
     for x in sorted(ribs):
         w = 0.13 if big(x) else 0.07
@@ -144,22 +145,22 @@ def roof():
     with S.part("long beams", cast=0) as p:
         p.box(WEST, ROOF, 4.28, 4.52, 5.46, 5.74, "deck")
         for y in (3.34, HANG):
-            p.tube([(WEST, y, over(y, 0.1)), (ROOF, y, over(y, 0.1))], 0.06, "deck", 5)
-        y, z = vault(1.0); p.box(WEST, ROOF, y - 0.12, y + 0.12, z - 0.3, z + 0.1, "deck")
+            p.tube([(WALL + 0.05, y, over(y, 0.1)), (ROOF, y, over(y, 0.1))], 0.06, "deck", 5)
+        y, z = vault(1.0); p.box(WALL + 0.05, ROOF, y - 0.12, y + 0.12, z - 0.3, z + 0.1, "deck")
     with S.part("end of the roof", cast=0) as p:            # the last rib is the strongest: a bow over the train
         p.extrude([vault(q, -0.12) for q in T] + [vault(q, 0.50) for q in T[::-1]], "yz", ROOF - 0.12, ROOF + 0.12, "deck", side="deck_low")
     with S.part("glazing bars", line=0.55, cast=0) as p:
-        x = WEST
+        x = WEST + 1.6 * 8
         while x < ROOF:
             p.wire([(x, *vault(q)) for q in T], 0.7)
             x += 1.6
     with S.part("glass", line=0, cast=0, sun=0) as p:
-        xs = sorted(ribs + [ROOF])
+        xs = [WALL + 0.03, *sorted(ribs), ROOF]
         for a, b in zip(xs, xs[1:]):
             for u, v in zip(T, T[1:]):
                 p.poly([(a, *vault(u)), (b, *vault(u)), (b, *vault(v)), (a, *vault(v))], "palmhouse_glass")
     with S.part("shadow of the roof in front", draw=0) as p:      # the half that is cut away still lets its bars fall on the floor
-        for x in sorted(ribs):
+        for x in sorted(ribs + [-2.0, 1.2, -5.2]):
             w = 0.26 if big(x) else 0.12
             q = [(-2.6 - 7.0 * math.cos(math.pi / 2 * t), 5.6 + 4.8 * math.sin(math.pi / 2 * t)) for t in T]
             i = [(-2.6 - 6.7 * math.cos(math.pi / 2 * t), 5.6 + 4.5 * math.sin(math.pi / 2 * t)) for t in T]

@@ -119,6 +119,13 @@ def daylight(S, x=8.2, w=2.5, low=LOW + 0.30, high=HIGH):
     both_ways(S, "daylight", lambda p, at: p.mark([(at(a), b) for a, b in q], BACK, "park_day", 0.03))
 
 
+def drops_only(S, *still):
+    """For a piece on which it rains: water falls off its edges in single drops, never as a thread that hangs before the racks below.
+    still: (from x, to x, from z, to z), there nothing drips at all."""
+    S.says["spouts"] = [[11.0, 0.0, -60.0]]                                # with a spout there are no threads anywhere else, and this one is never seen
+    S.says["still"] = [[10.0, 12.0, -61.0, -59.0]] + [list(q) for q in still]
+
+
 def floor_plan(s, x0, back):
     """The outline of a floor that ends at the shaft. The rail stands in a notch of it. The back of the notch is a hair out of line, or it
     would get the pale rim that only the front has."""
@@ -136,6 +143,18 @@ def rim_again(S, name, *bits, sun=0):
 
 
 # ================================================================== a rack: two cars above each other
+SHOE, SHOE_MAT = (2.27, 2.55), "flange"                                 # from the wall between the places to there: whatever it holds ends in a plate
+
+
+def shoe(p, s, z0, z1, y=-1.27, back=-0.55):
+    """What a beam or a pallet rests in at the outer wall: a steel plate with two bolts. The wall itself is another piece, so the plate brings
+    the line along that closes the beam there."""
+    a, b = sx(s, *SHOE)
+    p.box(a, b, y, back, z0, z1, SHOE_MAT)
+    for z in (z0 + 0.13, z1 - 0.13):
+        p.mark(circle((a + b) / 2, z, 0.045, 8), y, "ink", 0.01)
+
+
 def girder(S, s, name="girder", top=-0.02, under_floor=False):
     """The beam a storey stands on, and the dark ceiling of the one below. under_floor: a floor lies on it. Then it has no top, for that
     would be seen through the front of the floor."""
@@ -143,16 +162,19 @@ def girder(S, s, name="girder", top=-0.02, under_floor=False):
     with S.part(f"{name} {s}", sun=0) as p:
         q = [(-1.20, LOW), (-1.20, LOW + 0.13), (-1.04, LOW + 0.13), (-1.04, top - 0.13), (-1.20, top - 0.13), (-1.20, top), (BACK, top), (BACK, LOW)]
         p.extrude(q, "yz", a, b, STEEL, sides=[None] * 5 + ["" if under_floor else None, "", None])
+        shoe(p, s, LOW + 0.015, -0.36 if under_floor else 0.17)
 
 
-def tray(S, s, z, bracket=True):
-    """A thin dark pallet with a car on it."""
+def tray(S, s, z, bracket=True, under=False):
+    """A thin dark pallet with a car on it. under: it lies right on the girder of the storey."""
     a, b = sx(s, 0.0, L - RAIL + 0.02)
     with S.part(f"pallet {s} {z}", sun=0) as p:
         p.box(a, b, -1.14, 1.20, z - 0.15, z - 0.01, STEEL); p.box(a, b, -1.18, -1.10, z - 0.17, z + 0.07, STEEL)
         if bracket:                                                        # it lies on a bracket at the rail
             c, e = mx(s, L - RAIL - 0.55), mx(s, L - RAIL)
             p.extrude([(c, z - 0.17), (e, z - 0.17), (e, z - 0.62)], "xz", -1.12, -1.02, STEEL)
+        if z or not under:                                                 # on the ground floor of a storey the shoe of the girder holds it as well
+            shoe(p, s, z - 0.36, z + 0.17)
 
 
 BODIES = dict(saloon=(2.2, 1.72, 5.0, 0.87), estate=(2.2, 1.68, 5.0, 0.87), kei=(1.9, 1.85, 4.5, 0.84), van=(2.0, 2.30, 4.7, 0.92))     # wide, high, long, and how large
@@ -193,7 +215,7 @@ def rack(S, s, low, high, lamp_on=False):
     """A closed bay with its two cars. low, high: what car() wants to know about each. lamp_on: with the lamp of this storey."""
     girder(S, s)
     for z, q in ((0, low), (3, high)):
-        tray(S, s, z)
+        tray(S, s, z, under=True)
         with S.part(f"car {s} {z}", sun=0) as p:
             car(p, s, z, **q)
         if lamp_on and z == 0:

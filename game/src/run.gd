@@ -86,15 +86,19 @@ func map_for(seed_: int) -> Dictionary:
 ## Most of the scenery the run that begins with this number needs, so that it can be opened beforehand: [name, what the game calls it].
 func needs(seed_: int) -> Array:
 	var out := []
-	for e: Dictionary in map_for(seed_).rooms if which else []:
+	var map := map_for(seed_) if which else {}
+	var towers := int(map.get("id", 0))
+	for e: Dictionary in map.get("rooms", []):
 		if e.has("name"):
 			var place: String = Room.new(full(e.name)).data.place
 			out.append([place, place])
 			continue
 		for q: Array in maps.crossings[e.cross].pieces:
-			var one := [q[0], "%s 0" % q[0]]
+			var piece := _wears(q[0], towers)
+			var one := [piece, "%s 0" % piece]
 			if not out.has(one):
 				out.append(one)
+		towers += int((e.cross as String).begins_with("park"))
 	return out
 
 
@@ -109,10 +113,14 @@ func _in_common(a: Dictionary, b: Dictionary) -> float:
 ## Puts all rooms of the map into the level, joins them and builds their walls. On the road every wall has a sign with a train and an arrow.
 func lay(level: Level) -> Array[Lift]:
 	var lifts: Array[Lift] = []
+	var towers := 0
 	for e: Dictionary in layout.rooms:
 		var r: Room
 		if e.has("cross"):
 			r = Room.new(e.cross, (layout if layout.has("crossings") else maps).crossings[e.cross])
+			for q: Array in r.pieces:
+				q[0] = _wears(q[0], towers + int(layout.get("id", 0)))
+			towers += int(r.name.begins_with("park"))
 		else:
 			r = Room.new(full(e.name))
 		r.at = Vector2i(int(e.x), int(e.y))
@@ -135,6 +143,11 @@ func lay(level: Level) -> Array[Lift]:
 	return lifts
 
 
+## A district has two towers with a lift, and they are never the same building: every other one is a store for festival floats.
+func _wears(piece: String, n: int) -> String:
+	return piece.replace("park_", "fest_") if n % 2 == 1 else piece
+
+
 ## The scenery this map needs: [name, what the game calls it].
 func scenes(level: Level) -> Array:
 	var out := []
@@ -147,7 +160,7 @@ func scenes(level: Level) -> Array:
 			here[q[0]] = here.get(q[0], 0) + 1
 			count[q[0]] = mini(2, maxi(count.get(q[0], 0), here[q[0]]))      # a piece that comes again further up may be in the picture together with the first one
 	for g in level.gates:
-		count[g.art] = maxi(count.get(g.art, 0), 2 if g.art != "gate" else 0)
+		count[g.art] = maxi(count.get(g.art, 0), 0 if g.art == "gate" else (1 if g.art.begins_with("hint") else 2))
 	for n: String in count:
 		for k: int in count[n]:
 			out.append([n, "%s %d" % [n, k]])

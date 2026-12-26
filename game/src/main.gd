@@ -8,6 +8,7 @@ const FEET := 0.76                    ## the floor sits this far down the pictur
 const C := Art.CELL
 const AWAKE := 30.0                   ## enemies of other rooms do nothing while the hero is further away than this
 const NEAR_ROWS := 16.0               ## and those on another floor when that one is further away than this
+const SHUT := 35                      ## so many ticks before a new run the picture begins to close
 
 var rng := RandomNumberGenerator.new()
 var scenery := Scenery.new()
@@ -446,7 +447,7 @@ func choose(i: int) -> void:
 	var n: String = (Arm.SWORDS + Arm.GUNS)[i]
 	if ResourceLoader.exists("res://src/arms/%s.gd" % n) or n == "katana":
 		hero.take_up(n)
-		hud.tell(Arm.make(n))
+		hud.tell(Arm.known(n))
 
 
 func next_arm(which: Array) -> void:
@@ -468,7 +469,10 @@ func _physics_process(_d: float) -> void:
 	else:
 		pad.read()
 		if Input.is_action_just_pressed("restart"):
-			restart()
+			if road and not road.rides():                      # another district: it is opened in the dark
+				ending = mini(ending, SHUT) if ending > 0 else SHUT
+			else:
+				restart()
 	if road:
 		road.hands(pad)
 	if trace and ticks % 300 == 0:
@@ -486,10 +490,9 @@ func _physics_process(_d: float) -> void:
 	if frozen <= 0:
 		zoom += (1.0 - zoom) * 0.085
 	if ending > 0:
-		ending -= 1
-		if road:
-			road.look_ahead(false)
-		if ending == 34:
+		if ending > 1 or road == null or road.opens_next(false):
+			ending -= 1
+		if ending == SHUT - 1:
 			hud.close_iris()
 		if ending == 0:
 			restart()

@@ -13,7 +13,7 @@
  ],
  [
   "    <p id=\"say\" role=\"status\"></p>\n",
-  "    <p id=\"say\" role=\"status\"></p>\n    <p>Find the train at the far end. A sign with a train and an arrow shows the way on. A door without a sign leads to something you can take. Board the train, and the next district comes, laid out differently.</p>\n"
+  "    <p id=\"say\" role=\"status\"></p>\n    <p>Find the train at the far end: signs with a train and an arrow show the way. A round sign with a picture marks a side way, with a weapon at its end to take or to leave. No fall hurts. Board the train, and the next district comes, laid out differently.</p>\n"
  ],
  [
   "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",
@@ -21,7 +21,7 @@
  ],
  [
   "Tap the two weapon cards for another sword or gun.",
-  "Take is for the weapon in an open case."
+  "Take picks up a weapon."
  ],
  [
   "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n",
@@ -45,6 +45,6 @@
  ],
  [
   "#top { min-height: 190px; background-position: 42% 84% }",
-  "#top { min-height: 190px; background-position: 47% 40% }"
+  "#top { min-height: 122px; padding-bottom: 34px; background-position: 47% 40% }"
  ]
 ]

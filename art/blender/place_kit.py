@@ -461,10 +461,11 @@ class Place:
         """How wide the room is. With it, art/place.sh also makes the same place the other way round: <name>_flip."""
         self.says["wide"] = cells
 
-    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None):
+    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None, tuck=0):
         """fog: 0 to 1, how far it sinks into the sky colour. line: weight of its outlines. sun=0: indoors, lit from above.
         cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it.
         floor=2: you can jump up through it, so all of it is drawn behind the hero.
+        tuck=1: its left and right ends count as standing behind the hero, as floors do. For walls that floors run up to: else they cover the floor's end.
         draw=0: nobody sees it, only its shadow.
         reads=1: one sign with writing. It stays readable when the place is turned the other way round.
         when=1: not there when it is turned round. when=2: only there then.
@@ -474,7 +475,7 @@ class Place:
         where you built it. start: so many seconds of that are over when the game begins. Let it begin and end where nobody sees it.
         lift=0: it belongs to the first lift in the room's file (1 to the second) and goes up and down with it. Build it where the lift
         stands at its lower floor, its plate as high as the floor there. It counts as floor=1 and never gets wet. Light one can see through goes along with it."""
-        how = dict(fog=fog, line=line, sun=sun, cast=cast, floor=floor, draw=draw, reads=reads, when=when)
+        how = dict(fog=fog, line=line, sun=sun, cast=cast, floor=floor, tuck=tuck, draw=draw, reads=reads, when=when)
         if turn:
             how.update(turn=[float(q) for q in turn], cast=0, sun=0)
         if ride:
@@ -677,6 +678,7 @@ Custom properties of an object (Object Properties, Custom Properties). All are o
   sun    0: indoors, no sun shadows on it
   cast   0: throws no shadow
   floor  1: its top is walked on, so feet are drawn over it. 2: you can jump up through it
+  tuck   1: its left and right ends count as standing behind the hero, as floors do. For walls that floors run up to
   draw   0: nobody sees it, only its shadow
   reads  1: a sign with writing, which stays readable when the place is turned the other way round
   when   1: not there when the place is turned round. 2: only there then

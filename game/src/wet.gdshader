@@ -29,8 +29,7 @@ void vertex() {
 	eye = CAMERA_POSITION_WORLD - origin;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	if (mod(UV.y, 4.0) > 1.5) {
-		vec4 p = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX.xy, -0.02, 1.0);
-		POSITION.z = p.z / p.w * POSITION.w;
+		POSITION.z = tucked(POSITION, PROJECTION_MATRIX, CAMERA_POSITION_WORLD.z, origin.z) * POSITION.w;
 	}
 }
 
@@ -84,7 +83,7 @@ float hollow(vec2 q, float height) {
 }
 
 void fragment() {
-	if (elsewhere(SCREEN_UV)) {
+	if (elsewhere(SCREEN_UV) || walled(at + origin)) {
 		discard;
 	}
 	float wet = day_air.y;

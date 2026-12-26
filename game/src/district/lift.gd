@@ -9,7 +9,7 @@ const SPEED := 0.2                    ## cells a tick when it takes her along: 1
 const EMPTY := 0.34                   ## and when it only comes to fetch her
 const PULL := 0.0084                  ## how softly it starts and stops
 const WAIT := 26                      ## ticks from her step onto it until it leaves
-const PAUSE := 42                     ## and so long it stands at a floor between the two
+const PAUSE := 66                     ## and so long it stands at a floor between the two while she stands still: long enough to see what is there
 const HEARS := 9.0                    ## so far away it notices her
 
 var x0 := 0                           ## its first and its last column
@@ -31,6 +31,7 @@ var hop := false                      ## she has jumped up from it and is in the
 var falls := false                    ## she has let herself drop through it and is not below it yet
 var been := false                     ## it has taken her along: it leaves again once she has stepped off and on
 var throw := 0.0                      ## the speed she keeps when she jumps off while it rises
+var stood_at := 0.0                   ## where she stood a tick ago
 
 
 func _init(first: int, last_: int, high: float, low: float, between: Array = []) -> void:
@@ -118,8 +119,9 @@ func _stand(her: Hero) -> void:
 	if her.state == Hero.S.DEAD:
 		return
 	if on:
-		wait += 1
 		var ends := y == top or y == foot
+		wait += int(ends or not been or absf(her.pos.x - stood_at) < 0.01)      # between the two it does not leave while she walks
+		stood_at = her.pos.x
 		if (not been and wait > WAIT) or (been and not ends and wait > PAUSE):
 			_leave(_after(y, dir if been else road))
 		return

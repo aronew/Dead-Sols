@@ -105,10 +105,20 @@ float soft(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
-// How deep something that stands in front of the hero, but has to be drawn behind, counts as: just behind the hero's sheet,
-// with the nearer parts still in front of the farther ones. z: towards the viewer, 0 where the hero runs.
-float tucked(float z) {
-	return -0.02 + 0.004 * clamp(z, 0.0, 4.0);
+// What stands in front of the hero but has to be drawn behind her (floors, platforms, the ends of the walls between two rooms) is squeezed
+// into a thin layer just behind her sheet. All of it evenly, so in there everything keeps its order to a hair, also between the corners of a face.
+// clip: the point as the projection gives it. eye: how far the camera is from the hero's sheet. lift: how far the thing was pushed forward.
+// Returns the depth in the picture. Good for up to 4 cells in front of her.
+float tucked(vec4 clip, mat4 projection, float eye, float lift) {
+	vec4 sheet = projection * vec4(0.0, 0.0, -eye, 1.0);
+	vec4 layer = projection * vec4(0.0, 0.0, -eye - 0.02 + lift, 1.0);
+	return layer.z / layer.w + (clip.z / clip.w - sheet.z / sheet.w) * 0.00225;
+}
+
+uniform vec2 between = vec2(-1e6, 1e6);     // a room is built on into the walls at its ends, and drawn from here to here: x in the level
+
+bool walled(vec3 p) {
+	return p.z > -1.5 && (p.x < between.x || p.x > between.y);
 }
 
 // How much has been spilled at a point of the level (height upwards), on a wall that faces the viewer and on a floor.

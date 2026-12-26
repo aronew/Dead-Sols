@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Matrix, Vector
+from mathutils.geometry import tessellate_polygon
 from parts import smooth
 from place_kit import Place, bend, rect
 from tank_kit import (BACK, BAND, F, HIGH, HOOPS, LIT, R, RIM, STEEL, STEP, WELL, around, cables, cut, decal, drop, glow_air, glow_floor, glow_wall, level, lid, on_the_well, patches, pendant, risers, rivets, room_wall, shadow,
@@ -37,6 +38,8 @@ def ground():
         for k, z in enumerate((-1.0, -2.6, -4.2, -5.8)):
             for x in range(1 + 2 * (k % 2), 23, 4):
                 p.wire([(x, F - 0.008, z), (x, F - 0.008, z - 1.6)], 0.35)
+    with S.part("under the ceiling, at the thick wall", sun=0, line=0) as p:      # the wall ends a hand below it, and there the sky looked in
+        p.poly([(2.262, F - 0.04, 4.885), (2.262, 3.4, 4.885), (2.262, 3.4, 5.0), (2.262, F - 0.04, 5.0)], "hall_dark")
     with S.part("cracks where it came down", sun=0) as p:
         for q in ([(4.6, -0.17), (4.9, -0.42), (4.7, -0.60), (5.1, -0.98)], [(8.4, -0.17), (8.1, -0.36), (8.5, -0.55), (8.3, -0.80)], [(9.7, -0.17), (10.1, -0.40), (9.9, -0.62)]):
             p.wire([(x, F - 0.008, z) for x, z in q], 0.6)
@@ -60,33 +63,90 @@ CREASE = smooth([(2.40, 1.04), (2.72, 0.80), (3.22, 0.68), (3.74, 0.77), (4.10, 
 DENT = CREASE + smooth([(4.10, 1.02), (3.72, 0.93), (3.22, 0.87), (2.76, 0.95), (2.40, 1.04)], 5)[1:-1]
 
 
+BORE, HEAD = R - 0.13, 2.86                                                # its inside: a little smaller all round, and flat on top as well
+WET = 0.40                                                                 # so high the water still stands in it
+bore = lambda u, a: (X0 + u, YC - BORE * math.sin(a), min(ZC + BORE * math.cos(a), HEAD))
+OUT, IN = math.acos(-ZC / (R + 0.035)), math.acos(-ZC / BORE)              # here its outside and its inside meet the floor
+# what is left of the plate that closed this end: torn off low, and in the dip the water runs over it. (y, height)
+TORN = [[(2.60, 0.62), (2.18, 0.74), (1.96, 0.56), (1.50, 0.66), (1.20, 0.50), (0.88, 0.60), (0.63, 0.40)], [(-0.36, 0.40), (-0.54, 0.54), (-0.80, 0.46), (-1.00, 0.66)]]
+
+
+def facing(p, pts, faces, way, mat):
+    """Faces that share their corners, so that no line is drawn where they meet. way: where they look, whatever the order of their corners."""
+    q, i = [Vector(v) for v in pts], p.pts(pts)
+    for f in faces:
+        a = q[f[0]]
+        n = sum(((q[b] - a).cross(q[c] - a) for b, c in zip(f[1:], f[2:])), Vector((0, 0, 0)))
+        if n.length > 1e-9:
+            p.face([i[k] for k in (f if n.dot(Vector(way)) > 0 else f[::-1])], mat)
+    return i
+
+
+def upright(p, pts, x, mat):
+    """A face across the wreck that looks out of its open end, of any outline. pts: (y, height)"""
+    facing(p, [(x, *q) for q in pts], [list(t) for t in tessellate_polygon([[Vector((*q, 0)) for q in pts]])], (1, 0, 0), mat)
+
+
+def inside():
+    """Seen through its open end: it is dark in there, only the first bit gets light, and water still stands in it."""
+    n = 40
+    turn = [IN - 2 * IN * i / n for i in range(n + 1)]                     # from the floor in front over the top to the floor at the back
+    till = lambda a: 8.74 - 0.30 * max(0.0, -a - 0.4)                      # so far the light reaches in: further down than up, a hard edge
+    # All of it is floor=2: it stands behind her, or what of it lies before her line would cover what of it lies behind.
+    with S.part("wreck, inside", sun=0, line=0, floor=2) as p:
+        for a, b in zip(turn, turn[1:]):
+            _, y, z = bore(0, (a + b) / 2)
+            for q, m in (([bore(5.0, b), bore(till(b), b), bore(till(a), a), bore(5.0, a)], "neon_box"), ([bore(till(b), b), bore(9.0, b), bore(9.0, a), bore(till(a), a)], BAND)):
+                facing(p, q, ([0, 1, 2], [0, 2, 3]), (0, YC - y, ZC - z), m)      # the edge of the light runs askew, so the four corners do not lie in one plane
+        facing(p, [bore(5.0, a) for a in turn], [list(range(n + 1))], (1, 0, 0), "neon_box")
+    w = math.sqrt(BORE * BORE - (ZC - WET) ** 2)
+    with S.part("water in the wreck", sun=0, line=0, floor=2) as p:
+        level(p, rect(X0 + 5.0, X1 + 0.02, YC - w, YC + w), WET, "navy")
+    with S.part("water in the wreck, its shine", sun=0, line=0, floor=2) as p:
+        for x0, x1, y, h in ((X1 - 1.55, X1 - 0.10, 1.90, 0.11), (X1 - 2.20, X1 - 0.70, 1.12, 0.09), (X1 - 0.95, X1, 0.62, 0.10)):
+            level(p, [(x0, y), ((x0 + x1) / 2, y - h / 2), (x1, y), ((x0 + x1) / 2, y + h / 2)], WET + 0.006, "fall_shade")
+        level(p, [(X1 - 0.75, 0.10), (X1 + 0.02, -0.36), (X1 + 0.02, 0.63)], WET + 0.007, "fall_shade")      # here it begins to run
+    with S.part("wreck, the edge of its open end", sun=0, floor=2) as p:   # the cut through its steel, all the way round: a pale rim between two clean lines
+        t = [1 - 2 * i / n for i in range(n + 1)]
+        v = facing(p, [spot(9.0, k * OUT, R + 0.035) for k in t] + [bore(9.0, k * IN) for k in t], [[i, i + 1, n + 2 + i, n + 1 + i] for i in range(n)], (1, 0, 0), STEEL)
+        for i in range(n):                                                 # in front the band has its line there already
+            if t[i + 1] * OUT > FLAT + 0.09:
+                p.wires.append((v[i], v[i + 1], 0.001))
+    with S.part("wreck, the torn plate", sun=0, floor=2, line=0) as p:      # in two pieces, the water comes out between them
+        foot = [(YC - BORE * math.sin(a), max(0.0, ZC + BORE * math.cos(a))) for a in (IN, IN - 0.10, IN - 0.20, IN - 0.28)]
+        back = [(2 * YC - y, z) for y, z in foot]
+        x, (far, near) = X1 - 0.01, TORN
+        upright(p, foot + near[::-1] + [(-0.28, 0.36), (-0.40, 0.20), (-0.54, 0.0)], x, BAND)
+        upright(p, back + far + [(0.55, 0.36), (0.62, 0.20), (0.77, 0.0)], x, BAND)
+    with S.part("wreck, the edge of the torn plate", sun=0, floor=2) as p:  # drawn by hand, only where one sees it: under the water it would shine through
+        for q in (near, far):
+            p.wire([(x + 0.004, y, z) for y, z in q], 1.0)
+        p.wire([(X0 + 5.0, YC + w - 0.01, WET), (X1 - 0.6, YC + w - 0.01, WET)], 0.6)
+    with S.part("spill", sun=0, floor=2, line=0) as p:                     # a thin sheet of water over its edge
+        upright(p, [(-0.36, 0.40), (0.63, 0.41), (0.70, 0.22), (0.86, 0.0), (-0.62, 0.0), (-0.44, 0.20)], X1 + 0.02, "fall")
+        for a, b, c, d in ((-0.12, -0.05, -0.28, -0.16), (0.34, 0.40, 0.44, 0.54)):
+            upright(p, [(a, 0.40), (b, 0.40), (d, 0.0), (c, 0.0)], X1 + 0.03, "fall_shade")
+    with S.part("spill on the floor", sun=0, floor=1, line=0) as p:
+        level(p, smooth([(X1, -0.70), (X1 + 0.34, -0.62), (X1 + 0.52, 0.02), (X1 + 0.40, 0.78), (X1, 0.94)], 4), 0.016, "fall")
+
+
 def wreck():
     with S.part("shadow of the wreck", sun=0, floor=1, line=0) as p:
         level(p, [(1.0, F + 0.14), (11.0, F + 0.14), (11.7, -0.5), (11.9, 1.4), (11.4, 3.4), (1.0, 3.9)], 0.009, "hall_shade")
-    with S.part("wreck, inside", sun=0, line=0) as p:                      # seen through its open end
-        for i in range(24):
-            a, b = math.tau * i / 24, math.tau * (i + 1) / 24
-            q = [spot(6.0, a, R - 0.07), spot(9.0, a, R - 0.07), spot(9.0, b, R - 0.07), spot(6.0, b, R - 0.07)]
-            c = Vector(spot(7.5, (a + b) / 2, 0.0))
-            m = (Vector(q[1]) - Vector(q[0])).cross(Vector(q[2]) - Vector(q[1]))
-            if m.length > 1e-9:
-                p.poly(q if m.dot(c - Vector(q[0])) > 0 else q[::-1], "cable")
-        p.poly([spot(6.0, -math.tau * i / 24, R - 0.07) for i in range(24)], "cable")
+    inside()
     with S.part("wreck", sun=0) as p:
         skin(p, spot, [1.5 * i for i in range(7)], FLAT, DOWN, STEEL, 30)
+        p.wire([spot(0.206, FLAT + (DOWN - FLAT) * i / 30, R + 0.003) for i in range(31)], 1.0)      # here it lies against the thick wall
     with S.part("wreck, its crest", sun=0, floor=1) as p:                  # one can stand on it
         y0, y1 = YC - R * math.sin(FLAT), YC + R * math.sin(FLAT)
+        p.wire([(X0 + 0.206, y0, 3.003), (X0 + 0.206, 0, 3.003), (X0 + 0.256, 0, 3.003), (X0 + 0.256, y1, 3.003)], 1.0)
         p.poly([(X0, y0, 3.0), (X1, y0, 3.0), (X1, y1, 3.0), (X0, y1, 3.0)], STEEL)
     with S.part("wreck, bands", sun=0) as p:
         for u in HOOPS[1:-1]:
             skin(p, spot, [u - 0.13, u + 0.13], FLAT + 0.09, DOWN, BAND, 30, R + 0.035)
         skin(p, spot, [8.74, 9.0], FLAT + 0.09, DOWN, BAND, 30, R + 0.035)
-        ring = [FLAT + 0.09 + (DOWN - FLAT - 0.09) * i / 30 for i in range(31)]
-        ring += [-a for a in ring[::-1]]
-        for a, b in zip(ring, ring[1:]):                                   # the edge of its open end
-            p.poly([spot(9.0, a, R + 0.035), spot(9.0, b, R + 0.035), spot(9.0, b, R - 0.10), spot(9.0, a, R - 0.10)][::-1], BAND)
-    with S.part("wreck, the light along its crest", sun=0, line=0.8) as p:
-        decal(p, spot, [(0.0, FLAT - 0.004), (9.0, FLAT - 0.004), (9.0, FLAT + 0.08), (0.0, FLAT + 0.08)], RIM, 0.045)
+    with S.part("wreck, the light along its crest", sun=0, line=0.8) as p:      # half as wide as the rim of a floor: it is a thing that lies about
+        decal(p, spot, [(0.0, FLAT - 0.004), (9.0, FLAT - 0.004), (9.0, FLAT + 0.034), (0.0, FLAT + 0.034)], RIM, 0.045)
     with S.part("wreck, the painted drop", sun=0, line=0) as p:
         decal(p, spot, drop(5.62, 1.02, 1.62), "navy", 0.03)
     with S.part("wreck, seams", sun=0) as p:
@@ -107,7 +167,7 @@ def wreck():
             q = [(5.75, FLAT + 0.08), (7.90, FLAT + 0.08), (6.70, 1.22), (4.55, 1.22)] if way > 0 else [(4.60, FLAT + 0.08), (6.75, FLAT + 0.08), (7.90, 1.22), (5.75, 1.25)]
             decal(p, spot, q, "tank_day", 0.068)
     with S.part("wreck, where it has burst", sun=0, line=0) as p:
-        decal(p, spot, front(BURST), "cable", 0.080)
+        decal(p, spot, front(BURST), "neon_box", 0.080)
     with S.part("wreck, where it has burst, its edge", sun=0) as p:        # but not where the water runs over it
         around(p, spot, front([(7.47, 1.65)] + BURST[11:] + BURST[:9] + [(8.25, 1.574)]), 1.0, 0.085)
     with S.part("wreck, the sheet bent outwards", sun=0) as p:
@@ -133,7 +193,7 @@ def torrent():
             decal(p, spot, front(cut(q, -99, 99, ZC, 99)), mat, lift)
             p.mark([(X0 + u, z) for u, z in cut(q, -99, 99, 0, ZC)], YC - R - lift, mat, 0.0)
     with S.part("puddle", sun=0, floor=1, line=0.6) as p:
-        out = smooth([(9.0, F + 0.14), (9.2, -1.20), (10.9, -1.0), (11.5, 0.4), (11.3, 1.8), (12.3, 2.7), (14.0, 3.0), (15.3, 2.4), (16.0, 1.4), (15.4, 0.35), (16.2, -0.45), (15.6, -1.12), (15.0, F + 0.14)], 5)
+        out = smooth([(9.0, F + 0.14), (9.2, -1.20), (10.9, -1.05), (X1 + 0.02, -0.8), (X1 + 0.02, 1.0), (11.3, 1.8), (12.3, 2.7), (14.0, 3.0), (15.3, 2.4), (16.0, 1.4), (15.4, 0.35), (16.2, -0.45), (15.6, -1.12), (15.0, F + 0.14)], 5)
         level(p, out, 0.006, "floor")
 
 

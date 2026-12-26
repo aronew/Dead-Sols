@@ -34,6 +34,22 @@ func step(n := 1) -> void:
 		game._physics_process(0.0)
 
 
+var in_light := 0                                                     ## places that were opened while there was a picture to be seen
+var longest := 0.0                                                    ## the longest of the ticks in which a new district is made, in ms
+
+## The same with the picture that closes and opens.
+func seen(n := 1) -> void:
+	for i in n:
+		var open: int = game.scenery.stock.size()
+		var began := Time.get_ticks_usec()
+		game._physics_process(0.0)
+		if game.scenery.stock.size() > open and game.hud.iris > 0.02:
+			in_light += 1
+		if game.scenery.stock.size() != open:
+			longest = maxf(longest, (Time.get_ticks_usec() - began) / 1000.0)
+		game.hud._process(1.0 / 60.0)
+
+
 func alone() -> void:
 	for m: Mob in game.mobs:
 		m.queue_free()
@@ -134,9 +150,10 @@ func _ready() -> void:
 		if a.begins_with("--rides="):
 			rides = int(a.get_slice("=", 1))
 	var stock := []
+	var more := []
 	var nodes := []
 	var maps := {}
-	var slow := 0.0
+	var waited := 0
 	var walked := true
 	for i in rides:
 		alone()
@@ -151,12 +168,14 @@ func _ready() -> void:
 		hero.hp = 40.0
 		hero.flasks = 0
 		var from := hero.pos.x
-		step(Road.ON - 2)
+		seen(Road.ON - 2)
 		if hero.pos.x < from + 4.0 or game.run.legs != i:
 			truth("ride %d: she rides away with it, %.1f cells" % [i, hero.pos.x - from], false)
-		var began := Time.get_ticks_usec()
-		step(4)
-		slow = maxf(slow, (Time.get_ticks_usec() - began) / 1000.0)
+		var waits := 0
+		while game.run.legs == i and waits < 90:                      # its places are opened now, one in every tick, while the picture is dark
+			seen()
+			waits += 1
+		waited = maxi(waited, waits)
 		if game.run.legs != i + 1 or game.here != 0 or road.rides() or hero.sword.name != sword or hero.gun.name != gun:
 			truth("ride %d: the next district, and she still has what she carries" % i, false)
 		if hero.hp < hero.hp_max or hero.flasks < 2:
@@ -166,19 +185,38 @@ func _ready() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		stock.append(game.scenery.stock.size())
+		var asked := {}
+		for q: Array in game.run.scenes(game.level):
+			asked[q[1]] = true
+		more.append(game.scenery.stock.keys().filter(func(n: String) -> bool: return not asked.has(n) and not n.begins_with("city ") and n != "clouds").size())
 		nodes.append(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	truth("%d trains taken, %d different maps, she keeps %s and %s" % [rides, maps.size(), sword, gun], game.run.legs == rides and hero.sword.name == sword and hero.gun.name == gun)
 	truth("a train and a small room do not count as places", walked)
-	print("      the longest change took %.0f ms; places that are open %s; nodes %s" % [slow, str(stock), str(nodes)])
-	truth("nothing piles up", stock.max() - stock[0] <= 6 and nodes[-1] < nodes[0] * 1.5)
+	truth("the places of the next district are opened in the dark (in the light: %d)" % in_light, in_light == 0)
+	print("      the longest tick of a change took %.0f ms, the next district came after %d dark ticks at the most; places that are open %s; nodes %s" % [longest, waited, str(stock), str(nodes)])
+	truth("nothing piles up: %s places are open that the map does not need" % str(more), more.max() == more.min() and more.max() <= 2 and nodes[-1] < nodes[0] * 1.5)
 	# ---- dying
 	hero.hp = 1.0
 	while hero.state != Hero.S.DEAD:
 		hero.hurt(200.0, hero.pos.x + 1.0, hero.pos)
 		step()
-	truth("she dies, and a new run begins", until(func() -> bool: return game.run.legs == 0 and hero.state != Hero.S.DEAD, 400))
+	in_light = 0
+	for i in 400:
+		seen()
+		if game.run.legs == 0 and hero.state != Hero.S.DEAD:
+			break
+	truth("she dies, and a new run begins, made in the dark (in the light: %d)" % in_light, game.run.legs == 0 and hero.state != Hero.S.DEAD and in_light == 0)
 	step(5)
 	truth("with the katana and the red gun: %s, %s" % [hero.sword.name, hero.gun.name], hero.sword.name == "katana" and hero.gun.name == "smg" and hero.coming == [null, null])
 	truth("and she counts from one again (%d)" % road.places, road.places == 1)
+	seen(60)
+	in_light = 0
+	game.ending = game.SHUT                                         # what the key for a new run does
+	var map: Variant = game.run.layout.get("id", 0)
+	for i in 120:
+		seen()
+		if game.ending == 0:
+			break
+	truth("the key for a new run brings another district, made in the dark (%s after %s, in the light: %d)" % [str(game.run.layout.get("id", 0)), str(map), in_light], game.ending == 0 and game.run.layout.get("id", 0) != map and in_light == 0 and hero.state == Hero.S.MOVE)
 	print("\n%s" % ("all good" if fails == 0 else "%d failed" % fails))
 	get_tree().quit(1 if fails else 0)

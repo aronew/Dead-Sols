@@ -24,7 +24,7 @@ HALF, DOOR = 3.1, 1.47                                                      # ha
 BAYS = ((CX - HALF + 0.43, CX - DOOR - 0.30), (CX + DOOR + 0.30, CX + HALF - 0.43))      # the lattice windows, the light behind them
 R = S.rng
 GATE = (7.75, 11.25)
-LAMPS = ((13.15, 1.80, 1.0), (15.35, 2.05, 1.0), (24.18, 1.55, 0.86))              # x, depth, size
+LAMPS = ((9.95, 2.30, 1.0), (13.15, 1.80, 1.0))                               # x, depth, size. They line the way, one is seen through the gate
 
 
 def oval(p, x, y, a, b, mat, z=0.0, n=32):
@@ -139,7 +139,7 @@ def lanterns():
         for x, y, k in LAMPS:
             lantern(p, q, x, y, k)
     with S.part("light round the lanterns", sun=0, line=0) as p:
-        for x, y, k in LAMPS[:2]:
+        for x, y, k in LAMPS:
             for i, r in enumerate((1.06, 0.82)):
                 p.mark(circle(x, 1.56 * k, r * k, 40), y + 0.45 - 0.03 * i, "small1_halo", 0.01)
     with S.part("light of the lanterns on the ground", sun=0, floor=1, line=0) as p:
@@ -167,7 +167,7 @@ def fox(p, x, y, z, way, k=1.0):
 
 def foxes():
     with S.part("foxes") as p:
-        for x, way in ((17.50, 1), (23.45, -1)):
+        for x, way in ((15.20, 1), (24.05, -1)):                           # two long cases stand at 17.3 and 22.7, and a weapon hangs in the air over each: so the foxes sit outside of them
             y = 2.95
             p.box(x - 0.66, x + 0.66, y - 0.50, y + 0.50, 0, 0.20, "stone", skip="b"); p.box(x - 0.52, x + 0.52, y - 0.38, y + 0.38, 0.20, 0.98, "stone"); p.box(x - 0.62, x + 0.62, y - 0.47, y + 0.47, 0.98, 1.14, "stone")
             fox(p, x - way * 0.02, y, 1.14, way, 1.0)
@@ -372,8 +372,9 @@ def houses():
             for i in range(int(w / 2.4)):
                 p.mark(rect(x + 0.9 + 2.4 * i, x + 2.1 + 2.4 * i, z - 2.4, z - 0.9), y, "pane_dim" if (i + int(x)) % 3 == 0 else "pane")
     with S.part("cables", line=0.8) as p:
-        for a, b, d in (((-6, 9.5, 11.6), (25, 6.0, 12.6), 1.0), ((-6, 9.5, 11.2), (25, 6.0, 12.1), 1.15)):
+        for a, b, d in (((-6, 9.5, 11.6), (END - 0.16, 6.0, 12.6), 1.0), ((-6, 9.5, 11.2), (END - 0.16, 6.0, 12.1), 1.15)):
             sag(p, a, b, d, 0.8, 20)
+            p.box(b[0], END, b[1] - 0.09, b[1] + 0.09, b[2] - 0.14, b[2] + 0.12, "fascia", skip="r")      # what holds it at the wall
 
 
 roof(); reflections(); gate(); lanterns(); foxes(); pine(); shrine(); neighbour(); houses()

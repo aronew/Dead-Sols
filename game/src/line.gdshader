@@ -9,6 +9,7 @@ varying float across;
 varying float wide;
 varying float ink;
 varying float deep;                 // how far before the hero it is, in cells; below 0 behind her
+varying vec3 spot;                  // the point in the level
 
 void vertex() {
 	vec3 a = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -29,6 +30,7 @@ void vertex() {
 		}
 	}
 	deep = a.z + 16.0;
+	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	// a touch nearer than the faces it belongs to
 	float pull = 1.0 - 0.0075;
 	vec4 p = PROJECTION_MATRIX * vec4(a * pull, 1.0);
@@ -49,13 +51,12 @@ void vertex() {
 	vec2 o = (vec2(-d.y, d.x) * side * r - d * min(r, wide)) / scale;
 	POSITION = vec4(p.xy + o * p.w, p.zw);
 	if (UV.y > 1.5) {
-		vec4 t = PROJECTION_MATRIX * vec4((MODELVIEW_MATRIX * vec4(VERTEX.xy, tucked(VERTEX.z), 1.0)).xyz * 0.99995, 1.0);
-		POSITION.z = t.z / t.w * POSITION.w;
+		POSITION.z = tucked(p, PROJECTION_MATRIX, CAMERA_POSITION_WORLD.z, MODEL_MATRIX[3].z) * POSITION.w;
 	}
 }
 
 void fragment() {
-	if (elsewhere(SCREEN_UV)) {
+	if (elsewhere(SCREEN_UV) || walled(spot)) {
 		discard;
 	}
 	ALBEDO = mix(airy(tone(int(k.x + 0.5)), deep), sky(SCREEN_UV), k.y);

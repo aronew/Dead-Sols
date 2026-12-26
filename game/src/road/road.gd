@@ -5,7 +5,7 @@ extends Node2D
 ## A case opens by itself when she comes near. She takes what floats over it, and leaves her own in its place.
 
 const SEES := 3.4                     ## so close to a case it opens,
-const NEAR := 2.2                     ## and so close she can take what is in it
+const NEAR := 3.2                     ## and so close she can take what is in it: the words come with the lid
 const APART := 2.7                    ## two cases of one find stand so far to each side of its middle
 const SNAP := 5                       ## ticks the lid is pressed down before it flies open
 const SWAP := 50                      ## so long after a swap it lets go of nothing, so that a key pressed twice does not take her own weapon back
@@ -14,7 +14,7 @@ const BOARD := 40                     ## so long she has to be in the train befo
 const ROLLS := 20                     ## ticks from the doors to the first jerk,
 const PULL := 0.0017                  ## and how hard it pulls away
 const DARK := 78                      ## when the picture closes after it,
-const ON := 112                       ## and when the next district is there
+const ON := 112                       ## and when the next district may begin
 const PICTURE := Hud.PICTURE
 
 class Find:
@@ -103,7 +103,7 @@ func _put(r: Room, x: float, bag: Array) -> void:
 
 ## This weapon is in the case now.
 func _hold(f: Find, n: String) -> void:
-	f.what = Arm.make(n)
+	f.what = Arm.known(n)
 	f.up = 0
 	for p in f.pics:
 		p.queue_free()
@@ -185,10 +185,13 @@ func floats(f: Find, part := 0.0) -> Vector2:
 	return f.at + Vector2(0, -lerpf(0.55, FLOATS, rise) + 0.055 * sin(t * 0.055))
 
 
-## The player's hands: what lies in the case at hand is taken with a key of its own. It is a key that shoots elsewhere.
+## The player's hands: what lies in the case at hand is taken with a key of its own. It is a key that shoots elsewhere, but never beside a case,
+## and the button on a phone never does.
 func hands(pad: Pad) -> void:
 	if pad.take and at_hand:
 		take()
+		grip = true
+	elif pad.take and (Pad.holding == "touch" or finds.any(func(f: Find) -> bool: return absf(game.hero.pos.x - f.at.x) < SEES and absf(game.hero.pos.y - f.at.y) < 1.6)):
 		grip = true
 	if grip:
 		pad.shoot = false
@@ -211,6 +214,12 @@ func take() -> void:
 	f.wait = SWAP
 	if old:
 		_hold(f, old.name)
+	at_hand = null                                             # once in a tick is enough
+
+
+## Is this weapon in a case of the room she is in? Then its drawings are still needed.
+func holds(n: String) -> bool:
+	return finds.any(func(f: Find) -> bool: return f.room.index == game.here and f.what.name == n)
 
 
 ## She comes into a room of the district.
@@ -231,7 +240,7 @@ func enters(r: Room) -> void:
 
 ## A touch of the screen: on what she stands before, it takes that.
 func tapped(at: Vector2) -> void:
-	if at_hand and Rect2(game.on_screen(at_hand.at) + Vector2(-190, -360), Vector2(380, 380)).has_point(at):
+	if at_hand and Rect2(game.on_screen(at_hand.at) + Vector2(-190, -360 - Hud.LIFT), Vector2(380, 380 + Hud.LIFT)).has_point(at):
 		take()
 
 
@@ -246,7 +255,6 @@ func _board() -> void:
 	if r.role != "train" or not r.data.has("train"):
 		stands = 0
 		return
-	look_ahead(true)
 	if gone < 0:
 		var x := hero.pos.x - r.at.x
 		stands = stands + 1 if hero.grounded and x > float(r.data.train[0]) and x < float(r.data.train[1]) and hero.state != Hero.S.DEAD else 0
@@ -263,19 +271,21 @@ func _board() -> void:
 		Sfx.hold("rumble", -15.0, 0.8 + minf((gone - ROLLS) * 0.012, 0.9))
 	if gone == DARK:
 		game.hud.close_iris()
-	if gone == ON:
+	if gone >= ON and opens_next(true):
 		game.run.legs += 1
 		game.start(true)
 
 
-## The places of the next district are opened while she is still on her way to it, one every few ticks, so that nobody waits for it.
-func look_ahead(by_train: bool) -> void:
+## The places of the next district are opened while the picture is dark, one in every tick. Each of them takes a moment, and while she still ran
+## about the picture would stand still for it. Says whether all of them are open.
+func opens_next(by_train: bool) -> bool:
 	if not looked:
 		looked = true
 		ahead = game.run.needs(game.next_dice(by_train))
-	elif not ahead.is_empty() and game.ticks % 6 == 0:
+	elif not ahead.is_empty():
 		var q: Array = ahead.pop_front()
 		game.scenery.prepare(q[0], q[1])
+	return ahead.is_empty()
 
 
 ## The train pulls away with her: she stands in it.

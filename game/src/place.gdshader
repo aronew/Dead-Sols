@@ -16,13 +16,12 @@ void vertex() {
 	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	if (UV.y > 1.5) {        // floors and platforms in front of the hero: they let feet and shadows be drawn over them
-		vec4 p = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX.xy, tucked(VERTEX.z), 1.0);
-		POSITION.z = p.z / p.w * POSITION.w;
+		POSITION.z = tucked(POSITION, PROJECTION_MATRIX, CAMERA_POSITION_WORLD.z, MODEL_MATRIX[3].z) * POSITION.w;
 	}
 }
 
 void fragment() {
-	if (elsewhere(SCREEN_UV)) {
+	if (elsewhere(SCREEN_UV) || walled(spot)) {
 		discard;
 	}
 	int id = int(k.x + 0.5);

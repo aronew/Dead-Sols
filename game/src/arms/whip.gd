@@ -84,7 +84,8 @@ func given_to(h: Hero) -> void:
 
 
 func let_go() -> void:
-	_unhook()
+	if hero:
+		_unhook()
 	chain_.far.queue_free()
 	chain_.near.queue_free()
 

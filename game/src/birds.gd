@@ -86,7 +86,8 @@ func _round(flat: Array) -> PackedVector2Array:
 
 ## The flocks of one room. far_from: those close to the hero stay away, so nobody sees them appear.
 func settle(room: Room, far_from := Vector2.INF) -> void:
-	birds = birds.filter(func(b: Bird) -> bool: return b.mood == "fly" or b.pos.distance_to(far_from) < 15.0 or b.pos.x < room.at.x or b.pos.x > room.at.x + room.w or b.pos.y < room.at.y - 6 or b.pos.y > room.at.y + room.h)
+	if far_from != Vector2.INF:                                # at first there are none. In a district the ones over this room belong to another one
+		birds = birds.filter(func(b: Bird) -> bool: return b.mood == "fly" or b.pos.distance_to(far_from) < 15.0 or b.pos.x < room.at.x or b.pos.x > room.at.x + room.w or b.pos.y < room.at.y - 6 or b.pos.y > room.at.y + room.h)
 	for f: Array in room.data.get("birds", []):
 		var home := room.out(f[0], f[1])
 		if home.distance_to(far_from) < 15.0:
