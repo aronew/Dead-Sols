@@ -28,11 +28,7 @@ var stay := {}                      ## of an area that keeps its time: "from" on
 var told := Vector2(-1, -1)         ## for pictures: the hour and the weather somebody asked for. They win over those of the area
 
 
-func _init() -> void:
-	open("station")
-
-
-## The day of an area.
+## The day of an area. Whoever makes one opens it before anything else.
 func open(area: String) -> void:
 	lines = Art.read_json("res://art/%s/day.json" % area)
 	stay = lines.get("stay", {})

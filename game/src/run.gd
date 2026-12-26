@@ -22,7 +22,7 @@ var layout := {}                      ## the map of this run, if it is a distric
 var drawn: Array = []                 ## the maps that came last
 var legs := 0                         ## how many trains she has taken since the run began
 var asked := ""                       ## for captures: the colours of this area, whatever the rooms say
-var stops: Array[PackedStringArray] = []      ## for test pages: several districts one after the other, each with the rooms of it that are shown
+var stops: Array[PackedStringArray] = []      ## for test pages: several districts one after the other, each with the rooms of it that are shown. It may end at the train: "platform"
 var stop := 0                         ## which of them she is in
 
 
@@ -35,11 +35,13 @@ func area() -> String:
 	return Room.new(full(fixed[0] if fixed.size() > 0 and fixed[0] != "..." else FIRST)).data.get("area", "station")
 
 
-## Only the rooms of this district now. The first of them comes once more behind the last, for the short moment she is seen walking on.
+## Only the rooms of this district now. The first of them comes once more behind the last, for the short moment she is seen walking on, unless a
+## train takes her from there.
 func visit(n: int) -> void:
 	stop = posmod(n, stops.size())
 	fixed = stops[stop].duplicate()
-	fixed.append(fixed[0])
+	if not Room.new(full(fixed[-1])).data.has("train"):
+		fixed.append(fixed[0])
 
 
 ## The scenery a run can need.
@@ -57,6 +59,19 @@ func places() -> PackedStringArray:
 		var place: String = Room.new(full(n)).data.place
 		if not out.has(place):
 			out.append(place)
+	return out
+
+
+## And what stands in those rooms and between them, [name, what the scenery calls it]: a train, and the sign that shows the way to it.
+func pieces() -> Array:
+	var out: Array = []
+	for n: String in fixed:
+		if n in ["...", "again"]:
+			continue
+		var r := Room.new(full(n))
+		for q: Array in r.pieces + ([["gate_on"]] if r.data.has("train") else []):
+			if not out.any(func(o: Array) -> bool: return o[0] == q[0]):
+				out.append([q[0], "%s 0" % q[0]])
 	return out
 
 

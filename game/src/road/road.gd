@@ -11,11 +11,6 @@ const APART := 2.7                    ## two cases of one find stand so far to e
 const SNAP := 5                       ## ticks the lid is pressed down before it flies open
 const SWAP := 50                      ## so long after a swap it lets go of nothing, so that a key pressed twice does not take her own weapon back
 const FLOATS := 2.28                  ## how high over the floor the weapon stands in the air
-const BOARD := 40                     ## so long she has to be in the train before its doors shut
-const ROLLS := 20                     ## ticks from the doors to the first jerk,
-const PULL := 0.0017                  ## and how hard it pulls away
-const DARK := 78                      ## when the picture closes after it,
-const ON := 112                       ## and when the next district may begin
 const PICTURE := Hud.PICTURE
 
 class Find:
@@ -38,8 +33,6 @@ var been := {}                        ## the rooms she has been in since this di
 var plan := SmallMap.new()
 var ports := Ports.new()
 var places := 0                       ## and how many places in this whole run: neither crossings nor the small rooms count
-var stands := 0                       ## ticks she has been in the train
-var gone := -1                        ## ticks since its doors have shut
 var look: ShaderMaterial
 var ahead: Array = []                 ## what the next district needs and is not open yet
 var looked := false                   ## that has been found out
@@ -59,8 +52,6 @@ func begin(seed_: int, on: bool) -> void:
 	finds.clear()
 	been.clear()
 	at_hand = null
-	stands = 0
-	gone = -1
 	ahead.clear()
 	looked = false
 	if not on:
@@ -147,7 +138,7 @@ func _let_go(a: Arm) -> void:
 func tick() -> void:
 	at_hand = null
 	var hero: Hero = game.hero
-	if gone < 0:
+	if not game.train.rides():
 		var seen: Vector2 = been.get(game.here, Vector2(hero.pos.x, hero.pos.x))
 		been[game.here] = Vector2(minf(seen.x, hero.pos.x), maxf(seen.y, hero.pos.x))
 	for f in finds:
@@ -165,7 +156,7 @@ func tick() -> void:
 	ports.tick()
 	if ports.at_hand or ports.busy():                          # one thing at a time: what she stands in comes before what stands beside it
 		at_hand = null
-	_board()
+	_leaves()
 
 
 ## Of two that she could reach the one she has not taken anything from yet, or else the nearer one.
@@ -212,7 +203,7 @@ func hands(pad: Pad) -> void:
 		grip = pad.take_held                                   # and a key that goes down now does not shoot later
 		pad.clear()
 		return
-	if pad.take and ports.usable() and not rides():
+	if pad.take and ports.usable() and not game.train.rides():
 		ports.use()
 		grip = true
 		if ports.choosing:                                     # and what else was pressed in this tick does not happen
@@ -288,33 +279,10 @@ func tapped(at: Vector2, finger := true) -> void:
 
 
 # ------------------------------------------------------------------ the train
-func rides() -> bool:
-	return gone >= 0
-
-
-func _board() -> void:
-	var hero: Hero = game.hero
-	var r: Room = game.level.rooms[game.here]
-	if r.role != "train" or not r.data.has("train"):
-		stands = 0
-		return
-	if gone < 0:
-		var x := hero.pos.x - r.at.x
-		stands = stands + 1 if hero.grounded and x > float(r.data.train[0]) and x < float(r.data.train[1]) and hero.state != Hero.S.DEAD else 0
-		if stands > BOARD:
-			gone = 0
-			game.note("the doors shut behind her")
-			Sfx.play("shut", -3.0, 0.8)
-		return
-	gone += 1
-	if gone == ROLLS:
-		game.kick(Vector2(0.10, 0.02))
-		Sfx.play("clank", -8.0, 0.7)
-	if gone > ROLLS:
-		Sfx.hold("rumble", -15.0, 0.8 + minf((gone - ROLLS) * 0.012, 0.9))
-	if gone == DARK:
+func _leaves() -> void:
+	if game.train.gone == Train.DARK:
 		game.hud.close_iris()
-	if gone >= ON and game.ending == 0 and opens_next(true):   # unless somebody wants to begin again
+	if game.train.gone >= Train.ON and game.ending == 0 and opens_next(true):   # unless somebody wants to begin again
 		game.run.legs += 1
 		game.start(true)
 
@@ -329,16 +297,6 @@ func opens_next(by_train: bool) -> bool:
 		var q: Array = ahead.pop_front()
 		game.scenery.prepare(q[0], q[1])
 	return ahead.is_empty()
-
-
-## The train pulls away with her: she stands in it.
-func carry() -> void:
-	var hero: Hero = game.hero
-	var r: Room = game.level.rooms[game.here]
-	var t := maxi(gone - ROLLS, 0)
-	var to := PULL * t * t
-	hero.carried_by(to - r.shift)
-	r.shift = to
 
 
 # ------------------------------------------------------------------ drawn on the sheet of the characters, behind them

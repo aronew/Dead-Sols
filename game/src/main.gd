@@ -32,7 +32,8 @@ var shots_in_air: Array[Shot] = []    ## arrows, hooks, waves
 var cuts: Array = []                  ## cuts that have been made and have not opened yet: [who, ticks left, force, way]
 var pad := Pad.new()
 var bot: Bot
-var road: Road                        ## in a district: what there is to find, and the train
+var road: Road                        ## in a district: what there is to find
+var train := Train.new()              ## the one at the end of it, if there is one
 
 var view := Vector2(HIGH * 16.0 / 9.0, HIGH)
 var near := 1.0                      ## films may stand closer (--near)
@@ -104,6 +105,8 @@ func _ready() -> void:
 	if not (run.layout or run.which):                               # a district opens what its map needs when it is laid out
 		for n in run.places():
 			scenery.prepare(n)
+		for q: Array in run.pieces():
+			scenery.prepare(q[0], q[1])
 	scenery.prepare_common()
 	stage.transparent_bg = true
 	stage.disable_3d = true
@@ -130,6 +133,7 @@ func _ready() -> void:
 	top.add_child(hud)
 	add_child(top)
 	hud.game = self
+	train.game = self
 	if run.layout or run.which:
 		road = Road.new()
 		road.game = self
@@ -240,6 +244,7 @@ func start(on := false) -> void:
 	level.clear()
 	hers.clear()
 	lifts.clear()
+	train.begin()
 	farthest = 0
 	cleared.clear()
 	for q: Array in to_open:                                       # asked for a new run in the dark between two districts
@@ -558,11 +563,14 @@ func _world_tick() -> void:
 	for m in mobs:
 		m.last = m.pos
 	_things()
+	train.tick(level.rooms[here])
 	if road:
 		road.tick()
-	var rides := road != null and road.rides()
+	elif train.gone == Train.DARK:
+		_go_on()
+	var rides := train.rides()
 	if rides:
-		road.carry()
+		train.carry(level.rooms[here])
 	elif road and road.ports.busy():
 		road.ports.carry()
 	else:
@@ -631,9 +639,8 @@ func _enter(i: int) -> void:
 		return
 	while level.rooms.size() < i + 3 and _add_room():
 		pass
-	if run.stops and i >= run.stops[run.stop].size() and not goes_on:
-		goes_on = true
-		ending = SHUT
+	if run.stops and i >= run.stops[run.stop].size():
+		_go_on()
 	if i > farthest:
 		farthest = i
 		best = maxi(best, i)
@@ -648,6 +655,13 @@ func _enter(i: int) -> void:
 	gore.forget(level.rooms[maxi(i - 2, 0)].at.x)
 
 
+## She leaves this district, on foot or by train: the picture closes, and the next of Run.stops opens. Where there is none, a new run begins.
+func _go_on() -> void:
+	if not goes_on:
+		goes_on = not run.stops.is_empty()
+		ending = SHUT
+
+
 ## The picture is dark: another district is opened, one thing in every tick. Returns whether all of it is there.
 func _opens_next() -> bool:
 	if to_open.is_empty():
@@ -655,7 +669,7 @@ func _opens_next() -> bool:
 		Place.area = run.area()
 		hours.open(Place.area)
 		scenery.leave()
-		to_open = Array(run.places()).map(func(n: String) -> Array: return [n, n]) + scenery.common_places()
+		to_open = Array(run.places()).map(func(n: String) -> Array: return [n, n]) + run.pieces() + scenery.common_places()
 	var q: Array = to_open.pop_front()
 	scenery.prepare(q[0], q[1])
 	return to_open.is_empty()

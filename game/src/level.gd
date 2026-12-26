@@ -62,7 +62,7 @@ func add(r: Room) -> void:
 		r.join(r.door(0), rooms.size() - 1)
 		b.wall(true)
 		r.wall(false)
-		gates.append(Gate.new("gate", w, r.at.y + r.left))
+		gates.append(Gate.new("gate_on" if r.data.has("train") else "gate", w, r.at.y + r.left))      # over the way to a train there is one on the sign
 	put(r)
 	for cx in r.w:
 		owner.append(rooms.size() - 1)

@@ -539,13 +539,13 @@ func _ready() -> void:
 		put(t, float(t.data.train[0]) + 4.0, t.left)
 		walked = walked and road.places == there
 		maps[game.run.layout.get("id", 0)] = true
-		if not until(func() -> bool: return road.rides(), 90):
+		if not until(func() -> bool: return game.train.rides(), 90):
 			truth("ride %d: the doors shut behind her" % i, false)
 			break
 		hero.hp = 40.0
 		hero.flasks = 0
 		var from := hero.pos.x
-		seen(Road.ON - 2)
+		seen(Train.ON - 2)
 		if hero.pos.x < from + 4.0 or game.run.legs != i:
 			truth("ride %d: she rides away with it, %.1f cells" % [i, hero.pos.x - from], false)
 		if i == 0:
@@ -557,7 +557,7 @@ func _ready() -> void:
 			seen()
 			waits += 1
 		waited = maxi(waited, waits)
-		if game.run.legs != i + 1 or game.here != 0 or road.rides() or hero.sword.name != sword or hero.gun.name != gun:
+		if game.run.legs != i + 1 or game.here != 0 or game.train.rides() or hero.sword.name != sword or hero.gun.name != gun:
 			truth("ride %d: the next district, and she still has what she carries" % i, false)
 		if hero.hp < hero.hp_max or hero.flasks < 2:
 			truth("ride %d: rested" % i, false)

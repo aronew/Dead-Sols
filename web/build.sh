@@ -51,11 +51,11 @@ laid = {r["name"] for m in maps["maps"] for r in m["rooms"] if "name" in r} if s
 if laid:
     known = " ".join(laid)
 rooms = every - set(re.findall(r"[a-z]+", known))
-bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for q in json.load(open(f)).get("pieces", [])}
+bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for d in [json.load(open(f))] for q in d.get("pieces", []) + ([["gate_on"]] if "train" in d else [])}      # the way to a train has its own sign
 shafts = {q[0] for c in maps["crossings"].values() for q in c["pieces"]}
 of_maps = shafts | {q.replace("park_", "fest_") for q in shafts} | {"case", "case_open", "capsule", "capsule_on", "capsule_left", "capsule_right", "capsule_left_front", "capsule_right_front"} | {d for d in os.listdir(f"{g}/art") if d.startswith(("gate_", "hint_", "sign_"))}      # every other lift tower is a store for festival floats (run.gd)
 pieces = of_maps | bits(every) | {d for d in os.listdir(f"{g}/art") if d.startswith(("park_", "fest_"))}      # what no map asks for as well, so that it stays at home
-stays = pieces - of_maps - bits(every - rooms) if laid else pieces | {r + "_flip" for r in rooms}
+stays = pieces - of_maps - bits(every - rooms) if laid else (pieces - bits(every - rooms)) | {r + "_flip" for r in rooms}
 if laid:
     stays |= {r for r in every if r not in laid} | {r + "_flip" for r in every if r + "~" not in laid}
 PLACES |= pieces

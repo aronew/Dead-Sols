@@ -174,7 +174,7 @@ func floor_gap() -> float:
 
 
 func invulnerable() -> bool:
-	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0 or (game.road != null and (game.road.rides() or game.road.ports.busy() or game.road.ports.mercy > 0))      # nobody hurts her in a train that has left, or in a teleporter
+	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0 or game.train.rides() or (game.road != null and (game.road.ports.busy() or game.road.ports.mercy > 0))      # nobody hurts her in a train that has left, or in a teleporter
 
 
 # ------------------------------------------------------------------ what she carries

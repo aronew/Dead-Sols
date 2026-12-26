@@ -157,7 +157,7 @@ func _look() -> void:
 			"" if h.drop_y <= Body.NOWHERE else " drops %.2f" % h.drop_y, int(game.pad.x), int(game.pad.y), " jump" if game.pad.jump else "", " strike" if game.pad.attack else "", " roll" if game.pad.dodge else ""])
 	if last.size() > 14:
 		last.pop_front()
-	var goes: bool = game.road != null and game.road.gone >= 0 if in_rooms else game.goes      # the train is on its way
+	var goes: bool = game.train.rides() if in_rooms else game.goes      # the train is on its way
 	if t % STILL == 0 and not goes:
 		if maxf(area.size.x, area.size.y) < 1.2:
 			_found("stuck")
