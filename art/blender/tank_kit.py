@@ -370,10 +370,10 @@ def storey(S, left, right, tops, kinds=("boards", "boards"), broken=1, spots=((1
 
 
 # ================================================================== what one can stand on at the edge of the hole
-def stand(S, top="unit", side_="deck"):
-    """The top of the piece of furniture at the hole: x 6 to 8, z 2, with the pale rim."""
+def stand(S, top="unit", side_="deck", x=6.0):
+    """The top of the piece of furniture at the hole: two cells wide from x on, z 2, with the pale rim."""
     with S.part("furniture, top", floor=1, sun=0) as p:
-        p.slab([(6, F), (8, F), (8, 0.7), (6, 0.7)], 2, 0.15, top=top, side=side_, lip=RIM, rim=side_)
+        p.slab([(x, F), (x + 2, F), (x + 2, 0.7), (x, 0.7)], 2, 0.15, top=top, side=side_, lip=RIM, rim=side_)
 
 
 # ================================================================== the water tank: whole on the next roof, in pieces in this house

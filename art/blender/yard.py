@@ -228,6 +228,7 @@ def ways_up():
         p.railing(9.2, 20.8, 4.4, 12, "rail", 1.4, 1.9, 0.06)
         p.railing(26.2, 29.9, 2.2, 15, "rail", 1.3, 1.8, 0.05)
         p.railing(2.1, 5.9, 2.0, 9, "rail", 1.15, 1.8, 0.05)
+        p.box(2.06, 2.15, 1.96, 2.04, 9, 10.12, "rail")                     # its last post, at the thick wall
     gantry(S, "rack", 22, 26, 9, 7.5, (), rail=False)
     with S.part("rack stays") as p:
         for x in (22.4, 25.6):
@@ -256,15 +257,15 @@ def ways_up():
 def signs():
     neon(S, "noodles", "ラーメン", 28.35, 1.9, 13.0, 1.05, "neon_b", arm=30)
     neon(S, "hotel", "ホテル", 13.4, 6.4, 28.6, 1.5, "neon_a", arm=12)
-    with S.part("round sign") as p:
-        c = (19.6, 5.55)
-        p.cyl((c[0], 3.9, c[1]), (c[0], 3.65, c[1]), 0.62, "neon_box", 28)
-        q, r = circle(*c, 0.55, 28), circle(*c, 0.48, 28)
-        for i in range(28):
-            j = (i + 1) % 28
-            p.mark([q[i], q[j], r[j], r[i]], 3.65, "neon_c")
-        stroke(p, [(c[0] - 0.28, c[1] - 0.12), (c[0] - 0.12, c[1] + 0.16), (c[0] + 0.06, c[1] - 0.10), (c[0] + 0.28, c[1] + 0.2)], 0.09, 3.65, "neon_c")
-        p.box(c[0] - 0.06, c[0] + 0.06, 3.85, WALL, c[1] - 0.06, c[1] + 0.06, "frame")
+    with S.part("noodle sign") as p:                                       # square: in a district a round sign with a picture says that a side way begins here
+        x, z, y = 19.6, 5.55, 3.65
+        p.box(x - 0.66, x + 0.66, y, 3.9, z - 0.66, z + 0.66, "neon_box")
+        for a, b in (((-0.57, -0.57), (0.57, -0.50)), ((-0.57, 0.50), (0.57, 0.57)), ((-0.57, -0.50), (-0.50, 0.50)), ((0.50, -0.50), (0.57, 0.50))):
+            p.mark(rect(x + a[0], x + b[0], z + a[1], z + b[1]), y, "neon_c")
+        p.mark([(x - 0.36, z - 0.02), (x - 0.30, z - 0.22), (x - 0.16, z - 0.34), (x + 0.16, z - 0.34), (x + 0.30, z - 0.22), (x + 0.36, z - 0.02)], y, "neon_c")      # the bowl
+        for u in (-0.18, 0.0, 0.18):                                       # what rises from it
+            stroke(p, [(x + u, z + 0.08), (x + u + 0.05, z + 0.17), (x + u - 0.03, z + 0.26), (x + u + 0.02, z + 0.36)], 0.055, y, "neon_c")
+        p.box(x - 0.06, x + 0.06, 3.85, WALL, z - 0.06, z + 0.06, "frame")
 
 
 def lines():

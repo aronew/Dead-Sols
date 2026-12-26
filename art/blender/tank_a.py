@@ -10,28 +10,28 @@ S = Place("tank_a", seed=11, palette="station")
 
 
 def cooker():
-    """The counter at the hole: a cupboard and a cooker, its oven still warm."""
-    y = F + 0.07
+    """The counter at the hole: a cupboard and a cooker, its oven still warm. Before it one cell of floor is left: whoever comes up from the tank gets hold of that."""
+    y, a = F + 0.07, 5.0
     with S.part("counter", sun=0) as p:
-        p.box(6.04, 7.96, y, 0.62, 0.0, 1.85, "ring", skip="tb")
-        p.box(6.04, 7.96, y - 0.01, y, 0.0, 0.18, "hall_dark", skip="ktb")
-        p.box(6.98, 7.94, y - 0.05, y, 0.22, 1.80, "hall_cream", skip="k")
-        p.mark(rounded(7.12, 7.80, 0.52, 1.18, 0.08, 4), y - 0.05, "frame"); p.mark(rounded(7.19, 7.73, 0.59, 1.11, 0.06, 4), y - 0.05, "pane_lit", 0.012)
-        p.box(7.14, 7.78, y - 0.13, y - 0.05, 1.27, 1.33, "frame", skip="k")
-        for x in (7.16, 7.36, 7.56):
-            p.box(x, x + 0.11, y - 0.09, y - 0.05, 1.52, 1.63, "frame", skip="k")
-        for x in (6.10, 6.54):
-            p.box(x, x + 0.40, y - 0.03, y, 0.26, 1.74, "ring", skip="k")
-        for x in (6.42, 6.57):
-            p.box(x, x + 0.045, y - 0.07, y - 0.03, 0.92, 1.16, "frame", skip="k")
-    stand(S, "unit", "hall_cream")
+        p.box(a + 0.04, a + 1.96, y, 0.62, 0.0, 1.85, "ring", skip="tb")
+        p.box(a + 0.04, a + 1.96, y - 0.01, y, 0.0, 0.18, "hall_dark", skip="ktb")
+        p.box(a + 0.98, a + 1.94, y - 0.05, y, 0.22, 1.80, "hall_cream", skip="k")
+        p.mark(rounded(a + 1.12, a + 1.80, 0.52, 1.18, 0.08, 4), y - 0.05, "frame"); p.mark(rounded(a + 1.19, a + 1.73, 0.59, 1.11, 0.06, 4), y - 0.05, "pane_lit", 0.012)
+        p.box(a + 1.14, a + 1.78, y - 0.13, y - 0.05, 1.27, 1.33, "frame", skip="k")
+        for x in (1.16, 1.36, 1.56):
+            p.box(a + x, a + x + 0.11, y - 0.09, y - 0.05, 1.52, 1.63, "frame", skip="k")
+        for x in (0.10, 0.54):
+            p.box(a + x, a + x + 0.40, y - 0.03, y, 0.26, 1.74, "ring", skip="k")
+        for x in (0.42, 0.57):
+            p.box(a + x, a + x + 0.045, y - 0.07, y - 0.03, 0.92, 1.16, "frame", skip="k")
+    stand(S, "unit", "hall_cream", a)
 
 
 def supper():
     """A table for two, and the lamp over it."""
-    x, y = 4.40, 3.1
+    x, y = 4.02, 3.1
     with S.part("shadows under the furniture, left", sun=0, floor=1, line=0) as p:
-        shadow(p, 2.9, 5.8, 2.3, 4.1)
+        shadow(p, 2.5, 5.4, 2.3, 4.1)
     with S.part("table", sun=0) as p:
         for u in (x - 0.88, x + 0.78):
             p.box(u, u + 0.10, y - 0.5, y - 0.4, 0, 1.12, "theatre_board"); p.box(u, u + 0.10, y + 0.4, y + 0.5, 0, 1.12, "theatre_board")
@@ -63,8 +63,8 @@ def pans():
     """Three pans in a row over the counter."""
     with S.part("pans on the wall", sun=0) as p:
         y = BACK - 0.06
-        p.box(4.95, 7.0, y - 0.08, y - 0.03, 4.30, 4.38, "frame", skip="k")
-        for x, r in ((5.25, 0.27), (5.92, 0.33), (6.66, 0.25)):
+        p.box(4.55, 6.6, y - 0.08, y - 0.03, 4.30, 4.38, "frame", skip="k")
+        for x, r in ((4.85, 0.27), (5.52, 0.33), (6.26, 0.25)):
             p.box(x - 0.035, x + 0.035, y - 0.14, y - 0.08, 3.78, 4.42, "frame", skip="k")
             p.extrude(circle(x, 3.80 - r, r, 22), "xz", y - 0.18, y - 0.02, "hall_teal", back=False)
 

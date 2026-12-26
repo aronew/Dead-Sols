@@ -53,8 +53,8 @@ if laid:
 rooms = every - set(re.findall(r"[a-z]+", known))
 bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for q in json.load(open(f)).get("pieces", [])}
 shafts = {q[0] for c in maps["crossings"].values() for q in c["pieces"]}
-of_maps = shafts | {q.replace("park_", "fest_") for q in shafts} | {"case", "case_open"} | {d for d in os.listdir(f"{g}/art") if d.startswith(("gate_", "hint_"))}      # every other lift tower is a store for festival floats (run.gd)
-pieces = of_maps | bits(every)
+of_maps = shafts | {q.replace("park_", "fest_") for q in shafts} | {"case", "case_open"} | {d for d in os.listdir(f"{g}/art") if d.startswith(("gate_", "hint_", "sign_"))}      # every other lift tower is a store for festival floats (run.gd)
+pieces = of_maps | bits(every) | {d for d in os.listdir(f"{g}/art") if d.startswith(("park_", "fest_"))}      # what no map asks for as well, so that it stays at home
 stays = pieces - of_maps - bits(every - rooms) if laid else pieces | {r + "_flip" for r in rooms}
 if laid:
     stays |= {r for r in every if r not in laid} | {r + "_flip" for r in every if r + "~" not in laid}

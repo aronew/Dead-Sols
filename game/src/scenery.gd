@@ -299,7 +299,7 @@ func _walls() -> Array[Place]:
 		if g.from > -INF or p.has_meta("cut"):
 			p.set_meta("cut", true)
 			p.tell("rows", rows)
-		if not g.art.begins_with("gate_wall") and not g.art.begins_with("hint"):
+		if g.art.begins_with("gate") and not g.art.begins_with("gate_wall"):
 			roofs.append([g.x - 2.3, g.x + 2.3, p.position.y + 4.0, -1.55, 1.6, Vector2(-9, 9)])
 		out.append(p)
 	return out

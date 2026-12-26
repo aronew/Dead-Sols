@@ -2,6 +2,7 @@
 through all the floors. The way out is on the right. REBUILD=1 art/place.sh tank_foot"""
 import math
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -179,6 +180,35 @@ def wreck():
             decal(p, spot, front([a, b, ((b[0] + 2 * c[0]) / 3, (b[1] + 2 * c[1]) / 3), c]), "hall_shade", 0.095)
 
 
+def rubble():
+    """What came down with the tank lies on it, up to the floor above: a stump of wall, a piece of floor that leans on it, and loose bricks. Nobody gets in there."""
+    r, y0, y1 = random.Random(5), F + 0.12, 1.5
+    stump = [(1.4, 3.0), (5.10, 3.0), (5.10, 3.25), (5.35, 3.25), (5.35, 3.75), (5.10, 3.75), (5.10, 4.0), (4.85, 4.0), (4.85, 4.5), (5.10, 4.5), (5.10, 4.75), (4.60, 4.75), (4.60, 4.99), (1.4, 4.99)]
+    with S.part("rubble, a stump of wall", sun=0) as p:
+        p.extrude(stump, "xz", y0 + 0.45, y1, "brick", side="brick_flake", back=False)
+        for k in range(1, 8):                                              # its courses, and in some of them the bricks
+            z = 3.0 + 0.25 * k
+            b = min(x for (x, z0), (_, z1) in zip(stump[1:-2], stump[2:-1]) if min(z0, z1) - 0.01 <= z <= max(z0, z1) + 0.01)
+            p.wire([(1.4, y0 + 0.442, z), (b - 0.03, y0 + 0.442, z)], 0.35)
+            for i in range(8):
+                x = 1.75 + 0.5 * i + 0.25 * (k % 2)
+                if x < b - 0.15 and r.random() < 0.62:
+                    p.wire([(x, y0 + 0.442, z - 0.25), (x, y0 + 0.442, z)], 0.35)
+        p.extrude([(1.4, 3.0), (3.55, 3.0), (3.35, 3.7), (3.62, 4.25), (3.30, 4.99), (1.4, 4.99)], "xz", y0 + 0.40, y0 + 0.45, "plaster", side="bone", back=False)      # plaster still sticks to it
+    with S.part("rubble, a piece of floor", sun=0) as p:                    # it stands on its broken end and leans against the wall and the floor above
+        q = [(5.62, 3.02), (6.02, 3.02), (7.42, 4.62), (7.36, 4.99), (6.98, 4.99), (6.62, 4.72), (6.40, 4.36)]
+        p.extrude(q, "xz", y0, 1.1, "navy", side="stone_flake", back=False)
+        p.extrude([(6.02, 3.02), (6.30, 3.02), (7.62, 4.52), (7.42, 4.62)], "xz", y0 + 0.02, 1.08, "stone_flake", back=False)
+    bricks = [(5.55, 3.0, 4, -0.02), (6.55, 3.0, -8, -0.10), (7.12, 3.0, 12, 0.02), (6.84, 3.25, 5, -0.04), (7.62, 3.0, -28, -0.06), (6.02, 3.62, 40, 0.10)]
+    with S.part("rubble, loose bricks", sun=0) as p:
+        for x, z, turn, back in bricks:
+            c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            foot = min(a * s + b * c for a in (-0.25, 0.25) for b in (0, 0.24))
+            p.extrude([(x + a * c - b * s, z + a * s + b * c - foot) for a, b in ((-0.25, 0), (0.25, 0), (0.25, 0.24), (-0.25, 0.24))], "xz", y0 - 0.02 + back, y0 + 0.34 + back, "brick", side="brick_flake", back=False)
+    with S.part("rubble, a bar", sun=0) as p:
+        p.tube(bend([(7.20, y0 + 0.5, 4.50), (7.62, y0 + 0.5, 4.42), (7.86, y0 + 0.5, 4.12)], 0.12, 4), 0.036, "seat_out", 6)
+
+
 def torrent():
     """What is still in it runs out where it has burst, over the lower edge and down on the floor."""
     left = smooth([(7.56, 1.78), (7.50, 1.48), (7.45, ZC), (7.37, 0.42), (7.18, 0.02)], 6)
@@ -287,7 +317,7 @@ def light():
             level(p, side(way, [(9.6, 3.0), (13.2, 3.0), (12.0, F + 0.13), (7.9, F + 0.13)]), 0.013, "tank_day")
 
 
-ground(); hall(); letters(); bicycles(); cone(); wreck(); torrent(); light()
+ground(); hall(); letters(); bicycles(); cone(); wreck(); rubble(); torrent(); light()
 
 if __name__ == "__main__":
     S.save()

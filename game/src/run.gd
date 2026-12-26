@@ -121,6 +121,9 @@ func lay(level: Level) -> Array[Lift]:
 			for q: Array in r.pieces:
 				q[0] = _wears(q[0], towers + int(layout.get("id", 0)))
 			towers += int(r.name.begins_with("park"))
+			if (r.pieces[0][0] as String).begins_with("fest"):          # the store for floats has a small roof over the winch at its top (art/blender/fest_top.py), so no rain falls down its shaft
+				var top: float = r.data.roofs[0][2]
+				r.data.roofs = [[0.0, float(r.w), top, -8.0, 12.0], [6.75, 15.25, top - 6.0, -8.0, 12.0]]
 		else:
 			r = Room.new(full(e.name))
 		r.at = Vector2i(int(e.x), int(e.y))
@@ -132,6 +135,8 @@ func lay(level: Level) -> Array[Lift]:
 		var art := "gate_side"
 		if l.size() < 5 or l[4] == "road":
 			art = "gate_on" if l.size() < 6 or int(l[5]) > 0 else "gate_on_flip"
+			var from := level.rooms[int(l[0])]
+			from.onward = from.doors[int(l[1])][0]
 		level.rooms[int(l[0])].join(int(l[1]), int(l[2]), art)
 		level.rooms[int(l[2])].join(int(l[3]), int(l[0]), art)
 	for r in level.rooms:
@@ -160,7 +165,7 @@ func scenes(level: Level) -> Array:
 			here[q[0]] = here.get(q[0], 0) + 1
 			count[q[0]] = mini(2, maxi(count.get(q[0], 0), here[q[0]]))      # a piece that comes again further up may be in the picture together with the first one
 	for g in level.gates:
-		count[g.art] = maxi(count.get(g.art, 0), 0 if g.art == "gate" else (1 if g.art.begins_with("hint") else 2))
+		count[g.art] = maxi(count.get(g.art, 0), 0 if g.art == "gate" else (1 if g.art.get_slice("_", 0) in ["hint", "sign"] else 2))
 	for n: String in count:
 		for k: int in count[n]:
 			out.append([n, "%s %d" % [n, k]])

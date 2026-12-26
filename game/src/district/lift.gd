@@ -9,7 +9,7 @@ const SPEED := 0.2                    ## cells a tick when it takes her along: 1
 const EMPTY := 0.34                   ## and when it only comes to fetch her
 const PULL := 0.0084                  ## how softly it starts and stops
 const WAIT := 26                      ## ticks from her step onto it until it leaves
-const PAUSE := 66                     ## and so long it stands at a floor between the two while she stands still: long enough to see what is there
+const PAUSE := 100                    ## and so long it stands at a floor between the two while she stands still: long enough to see what is there
 const HEARS := 9.0                    ## so far away it notices her
 
 var x0 := 0                           ## its first and its last column

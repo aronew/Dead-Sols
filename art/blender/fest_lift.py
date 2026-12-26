@@ -9,7 +9,7 @@ from place_kit import RIM, Place, circle, rect
 
 S = Place("fest_lift", seed=66, palette="station")
 S.wide(22)
-S.mirror(4, 18, 0, 8, deep=T.BACK)                                         # it stands in the rain, so it is wet
+S.dry(T.L - 0.2, T.R + 0.2, 5.9, -8, 12)                                   # over its shaft there is a roof (fest_top.py): neither rain nor puddles
 T.drops_only(S)
 A, B, Y0, Y1 = T.L + 0.05, T.R - 0.05, T.F, 2.9                            # its deck
 H = 0.44                                                                   # how thick it is
@@ -67,9 +67,6 @@ with S.part("lamps under it", sun=0) as p:
     for s in (0, 1):
         a, b = T.sx(s, T.L + 0.30, T.L + 0.66)
         p.box(a, b, Y0 + 0.02, Y0 + 0.14, -0.72, -0.60, "lamp")
-with S.part("what shines on the wet boards", sun=0, line=0, cast=0) as p:  # seen only in the mirror of the wet deck: the floats left and right. It has no front
-    for x0, x1, m in ((8.15, 9.25, "fest_red"), (9.35, 9.85, "fest_gold"), (12.15, 13.0, "fest_gold"), (13.1, 13.85, "fest_paper")):
-        p.poly([(x1, 6.40, 0.45), (x0, 6.40, 0.45), (x0, 6.40, 2.3), (x1, 6.40, 2.3)], m)
 
 if __name__ == "__main__":
     S.save()

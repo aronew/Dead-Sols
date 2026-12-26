@@ -13,7 +13,7 @@
  ],
  [
   "    <p id=\"say\" role=\"status\"></p>\n",
-  "    <p id=\"say\" role=\"status\"></p>\n    <p>Find the train at the far end: signs with a train and an arrow show the way. A round sign with a picture marks a side way, with a weapon at its end to take or to leave. No fall hurts. Board the train, and the next district comes, laid out differently.</p>\n"
+  "    <p id=\"say\" role=\"status\"></p>\n    <p>You have just got off one train, and the next one waits at the far end: signs with a train and an arrow show the way. A round sign with a picture marks a side way, with a weapon at its end to take or to leave. No fall hurts. Board the train, and the next district comes, laid out differently.</p>\n"
  ],
  [
   "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",

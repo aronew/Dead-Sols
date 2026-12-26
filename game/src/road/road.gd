@@ -211,7 +211,8 @@ func take() -> void:
 	Sfx.play("mag_in" if f.what.is_gun else "draw", -5.0)
 	game.fx.ring(floats(f), 0.9, Fx.FOAM, 0.9, 12)
 	f.taken = true
-	f.wait = SWAP
+	for o in finds:                                            # the one beside it as well: a second press changes nothing more
+		o.wait = SWAP
 	if old:
 		_hold(f, old.name)
 	at_hand = null                                             # once in a tick is enough
@@ -271,7 +272,7 @@ func _board() -> void:
 		Sfx.hold("rumble", -15.0, 0.8 + minf((gone - ROLLS) * 0.012, 0.9))
 	if gone == DARK:
 		game.hud.close_iris()
-	if gone >= ON and opens_next(true):
+	if gone >= ON and game.ending == 0 and opens_next(true):   # unless somebody wants to begin again
 		game.run.legs += 1
 		game.start(true)
 

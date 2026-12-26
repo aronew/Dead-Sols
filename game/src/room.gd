@@ -21,6 +21,7 @@ var folded := false                 ## floors lie over each other in it, and slo
 var doors: Array = []               ## every way out: [0 left or 1 right, the row of its floor, the room behind it or -1: shut]
 var crossing := false               ## a shaft between places, put together from pieces: tools/plan/crossing.js
 var role := ""                      ## in a district: road, side, find, train, cross
+var onward := -1                    ## in a district: the side on which the road to the train leaves it, 0 left, 1 right. -1: it does not come through here
 var step := 0.0                     ## in a district: how many places of the road lie before it
 var pieces: Array = []              ## scenery that is put into it: [name, the row of its floor, the column where it begins, the lift it goes with or -1]. Such a room is never turned round
 var shift := 0.0                    ## so far its pieces have gone to the right: the train leaves
@@ -182,6 +183,7 @@ func _turn_round() -> void:
 		if data.has(what):
 			var q: Array = data[what]
 			data[what] = [wide - q[0], q[1]] if what == "find" else [wide - q[1], wide - q[0]]
+	data.signs = data.get("signs", []).map(func(q: Array) -> Array: return [wide - q[0], q[1], {"left": "right", "right": "left"}.get(q[2], q[2]), 1 - int(q[3])])
 	for what: String in ["birds", "leaves"]:
 		data[what] = data.get(what, []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))
 	for e: Dictionary in data.get("spots", []):

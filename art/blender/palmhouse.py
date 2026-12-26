@@ -1193,7 +1193,7 @@ def lamp_over_the_water():
             p.mark([(x - .34, z - .06), (x + .34, z - .06), (x + w, WATER + .02), (x - w, WATER + .02)], y, "palmhouse_glow")
 
 
-def finger(name, x, y, z, way, up="TOP", down="OUT", post=None):
+def finger(name, x, y, z, way, up="OUT", down="OUT", post=None):
     """A red finger post. way: 1 to the right, -1 to the left, for those who go up; a pair when it is another way for those who come down."""
     a, b = way if isinstance(way, tuple) else (way, way)
     w, h = 2.3, .66
@@ -1273,7 +1273,7 @@ def signs():
     way_out("way out", 58.5, .6, 16.75, 18.0, 1, 1); way_out("way out to the park", 11.5, .6, 3.95, 5.0, -1, 2)
     # In the turned room nothing red points anywhere: green leads down to the water and out, red says closed
     finger("sign on the rocks", 61.1, 1.9, 7.4, (-1, None), post=5); finger("sign in the fork", 18.45, 1.5, 13.5, (1, None), post=11)      # only where the way turns
-    finger("sign on the gallery", 29.0, 2.7, 18.35, (1, None), "OUT", post=15.75)
+    finger("sign on the gallery", 29.0, 2.7, 18.35, (1, None), post=15.75)
     down("down at the hole", 53.0, 2.75, 15, 17.0); down("down at the gap", 47.0, 1.95, 7, 8.8); way_out_at_the_quay()
     shut("the bough is closed", (31.45, -1.15, 7, 1.2), (29.45, 1.0, at(BOUGH, 29.45), 1.2), .62)
     shut("the far gallery is closed", (45.65, -1.15, 16, 1.2), (43.3, 2.1, 16, 1.2), .5)

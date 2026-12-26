@@ -32,7 +32,11 @@ function crossing({ kind, n, low, high, up, sides = [], look = kind }) {
   } else {
     for (let k = 0; k < n; k++) for (const s of [0, 1]) fill(...BAY[s], k * STOREY + STOREY - 1, k * STOREY + STOREY);
     mirror(1 - low)(2, 10, 0, 3);                                        // the tank lies on the side that leads nowhere, and reaches into the shaft
-    for (let k = 1; k < n; k++) mirror((k + low) % 2)(6, 7, k * STOREY, k * STOREY + 2);       // furniture at the edge, on every other side: steps for the way back up
+    mirror(1 - low)(2, 7, 3, STOREY - 1);                                // between it and the floor over it lies rubble: that would be a hole too low for her
+    for (let k = 1; k < n; k++) {                                        // furniture at the edge, on every other side: steps for the way back up. In the kitchen (a) there is room before it, for whoever climbs up from the tank
+      const x = k % 4 === 1 ? 5 : 6;
+      mirror((k + low) % 2)(x, x + 1, k * STOREY, k * STOREY + 2);
+    }
     put('foot', 0, low === 0);
     for (let k = 1; k < n; k++) put('abcd'[(k - 1) % 4], k, (k + low) % 2 === 1);
     put('top', n, high === 1);

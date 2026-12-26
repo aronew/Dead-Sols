@@ -469,7 +469,7 @@ func _physics_process(_d: float) -> void:
 	else:
 		pad.read()
 		if Input.is_action_just_pressed("restart"):
-			if road and not road.rides():                      # another district: it is opened in the dark
+			if road:                                           # another district: it is opened in the dark
 				ending = mini(ending, SHUT) if ending > 0 else SHUT
 			else:
 				restart()
@@ -1051,7 +1051,8 @@ func hero_died() -> void:
 	slow(60, 0.30)
 	impact(4)
 	punch(0.12, hero.pos + Vector2(0, -1.0))
-	ending = 170
+	if ending <= 0:                                        # else the picture is closing already
+		ending = 170
 	Sfx.play("die", -2.0, 0.7)
 
 

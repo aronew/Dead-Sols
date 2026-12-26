@@ -102,6 +102,7 @@ func bake() -> void:
 					grid[y * w + x + r.at.x] = storey
 					y -= 1
 	_gates()
+	_signs()
 
 
 ## The walls on the joints of a district. Where doors lie over each other the wall of the lower one goes up to the sill of the upper one.
@@ -139,6 +140,15 @@ func _gates() -> void:
 				gates.append(Gate.new(l[k][1], x, l[k][0], up, down))
 				if l[k][2]:                                      # over a gate that leads aside hangs a round sign with a picture of what is there
 					gates.append(Gate.new(l[k][2], x, l[k][0], up, down))
+
+
+## Where the road turns inside a place, a board with a train and an arrow stands on its floor. The place says where: "signs" in its file, [column, row,
+## which way it points, the side on which the road has to leave]. So a place says nothing in a run without a district, or beside the road.
+func _signs() -> void:
+	for r in rooms:
+		for q: Array in r.data.get("signs", []):
+			if r.onward == int(q[3]):
+				gates.append(Gate.new("sign_%s" % q[2], r.at.x + int(q[0]), r.at.y + int(q[1])))
 
 
 ## The room a cell belongs to. Above a room its top row goes on, up to the ground of the one that lies over it.

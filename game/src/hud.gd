@@ -270,12 +270,14 @@ func _draw() -> void:
 			_note(Vector2(half, 302), "one flask is full again", 30, e)
 	if game.road and game.road.at_hand and h.state != Hero.S.DEAD:
 		_find(game.road.at_hand)
+		said_left = minf(said_left, 0.25)                    # one name at a time: the one she has taken makes room
 	if said_left > 0.0 and said_more != "":
 		var e := clampf(said_left * 4.0, 0.0, 1.0)
 		var wide := maxf(_wide(Art.title_font, said, 66), _wide(Art.ui_bold, said_more, 31)) + 60.0
-		plate(Rect2(half - wide * 0.5, 874.0, wide, 122.0), 0.72 * e)      # under the floor she stands on
-		_text(Art.title_font, Vector2(half, 938), said, 66, Color(Art.CREAM, e), true, 0)
-		_text(Art.ui_bold, Vector2(half, 976), said_more, 31, Color(Art.CREAM, e), true, 0)
+		var up := 72.0 if intro > 0.0 else 0.0                       # over the keys, as long as they are shown
+		plate(Rect2(half - wide * 0.5, 874.0 - up, wide, 122.0), 0.72 * e)      # under the floor she stands on
+		_text(Art.title_font, Vector2(half, 938 - up), said, 66, Color(Art.CREAM, e), true, 0)
+		_text(Art.ui_bold, Vector2(half, 976 - up), said_more, 31, Color(Art.CREAM, e), true, 0)
 	elif said_left > 0.0:
 		_text(Art.ui_bold, Vector2(half, size.y - 40), said, 34, Color(Art.CREAM, clampf(said_left * 4.0, 0.0, 1.0)), true, 8)
 	if is_instance_valid(h.target) and h.cuts_done < 3:             # until it has been learned

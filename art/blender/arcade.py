@@ -457,7 +457,7 @@ def change():
 
 
 def shutter():
-    """The way in from the street is shut. A line of light comes in under it."""
+    """The way in from the street is shut, down to the floor: light under it looked like a way out."""
     h, x = 5.0, END - 0.04
     n = 16
     slats = []                                                             # each is bent once: where it begins, where its fold is, where it ends
@@ -473,10 +473,6 @@ def shutter():
         p.wire([(x - 0.004 - (0.06 if k else 0), BACK - 0.02, q[k]) for q in slats for k in (0, 1)] + [(x - 0.004, BACK - 0.02, h)], 0.7)
         p.box(END - 0.55, END, F + 0.10, BACK, h, h + 0.70, "crt_dark", skip="kr"); p.box(END - 0.16, END, F + 0.08, F + 0.20, 0, h, "crt_dark", skip="ktbr")
         p.box(END - 0.10, END, F + 0.2, BACK, 0.11, 0.22, "crt_dark", skip="kr")
-    with S.part("light under the shutter", sun=0, line=0) as p:
-        p.poly([(x, BACK, 0.0), (x, F + 0.16, 0.0), (x, F + 0.16, 0.11), (x, BACK, 0.11)], "lamp")
-    with S.part("light under the shutter, on the floor", sun=0, line=0, floor=1) as p:
-        lay(p, [(END - 0.03, F + 0.14), (END - 0.03, BACK), (END - 0.42, BACK), (END - 0.62, F + 0.14)], 0.026, "small2_pool")
 
 
 shell(); ceiling(); light(); glass_box(); row(); standing_about(); change(); shutter()
