@@ -7,6 +7,7 @@ const FIRST := "station_01"
 const ROOMS := ["yard", "steps", "canal", "roofs", "bridge", "market", "decks"]
 const PART := 4                       ## after so many rooms everybody is one step stronger, and she is healed
 const RANGED := ["archer", "wire"]    ## those who strike from afar: only a few at once
+const CALLED := {"harbour": "HARBOUR OF LIGHT", "towers": "WHITE TOWERS", "oldtown": "OLD TOWN"}
 const AIR := ["drone"]
 
 var rng := RandomNumberGenerator.new()
@@ -21,6 +22,8 @@ var layout := {}                      ## the map of this run, if it is a distric
 var drawn: Array = []                 ## the maps that came last
 var legs := 0                         ## how many trains she has taken since the run began
 var asked := ""                       ## for captures: the colours of this area, whatever the rooms say
+var stops: Array[PackedStringArray] = []      ## for test pages: several districts one after the other, each with the rooms of it that are shown
+var stop := 0                         ## which of them she is in
 
 
 ## The area this run is in: its colours, its sky, its far city (Place.area). All rooms of a run belong to the same one.
@@ -30,6 +33,13 @@ func area() -> String:
 	if layout or which:
 		return "station"
 	return Room.new(full(fixed[0] if fixed.size() > 0 and fixed[0] != "..." else FIRST)).data.get("area", "station")
+
+
+## Only the rooms of this district now. The first of them comes once more behind the last, for the short moment she is seen walking on.
+func visit(n: int) -> void:
+	stop = posmod(n, stops.size())
+	fixed = stops[stop].duplicate()
+	fixed.append(fixed[0])
 
 
 ## The scenery a run can need.

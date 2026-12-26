@@ -283,11 +283,26 @@ func _spare(what: String) -> Place:
 	return stock.get(called)
 
 
-## Opens everything that no room has to ask for. An area may have its own: harbour_city, harbour_clouds, harbour_gate.
-func prepare_common() -> void:
-	for n: Array in [["gate", "gate 0"], ["gate", "gate 1"], ["city", "city 0"], ["city", "city 1"], ["clouds", "clouds"]]:
+## What no room has to ask for: [name, what the game calls it]. An area may have its own: harbour_city, harbour_clouds, harbour_gate.
+func common_places() -> Array:
+	return [["gate", "gate 0"], ["gate", "gate 1"], ["city", "city 0"], ["city", "city 1"], ["clouds", "clouds"]].map(func(n: Array) -> Array:
 		var own := "%s_%s" % [Place.area, n[0]]
-		prepare(own if FileAccess.file_exists("res://art/%s/place.bin" % own) else n[0] as String, n[1])
+		return [own if FileAccess.file_exists("res://art/%s/place.bin" % own) else n[0], n[1]])
+
+
+func prepare_common() -> void:
+	for n: Array in common_places():
+		prepare(n[0], n[1])
+
+
+## Closes everything: she goes on into another district, and nothing of this one is seen there.
+func leave() -> void:
+	for p: Place in stock.values():
+		p.queue_free()
+	stock.clear()
+	seen.clear()
+	theirs.clear()
+	pals.clear()
 
 
 ## The walls between the rooms: those that can be in the picture.

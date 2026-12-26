@@ -68,6 +68,8 @@ var farthest := 0                     ## the last room of this run she has been 
 var best := 0                         ## and of all runs since the game was opened
 var cleared := {}                     ## the rooms with nobody left in them
 var ending := 0
+var goes_on := false                  ## the picture closes because she walks on into another district (Run.stops)
+var to_open: Array = []               ## what of that one has not been opened yet: [name, what the game calls it]
 var clear_time := 0
 var fought := false                   ## there was somebody here to beat
 var ticks := 0
@@ -163,6 +165,14 @@ func _read_args() -> void:
 			"--weather": hours.told.y = float(what)         # --weather=1   always rain, 0 never
 			"--still": hours.still = true                   # the time of day stands
 			"--rooms": run.fixed = what.split(",")          # --rooms=station,yard   only these rooms, in this order
+			"--stops":                                      # --stops=harbour,harbour~/towers,towers~   the rooms of several districts, one district after the other
+				for q in what.split("/"):
+					run.stops.append(q.split(","))
+				run.visit(run.stop)
+			"--stop":                                       # --stop=1   begins with the second of them
+				run.stop = int(what)
+				if run.stops:
+					run.visit(run.stop)
 			"--plan": run.layout = Art.read_json(what)
 			"--map": run.which = what                       # --map=new   a district with another map every time, or the number of one
 			"--area": run.asked = what                      # --area=harbour   everything in the colours of this area
@@ -232,6 +242,9 @@ func start(on := false) -> void:
 	lifts.clear()
 	farthest = 0
 	cleared.clear()
+	for q: Array in to_open:                                       # asked for a new run in the dark between two districts
+		scenery.prepare(q[0], q[1])
+	to_open.clear()
 	if not on:
 		run.legs = 0
 	var dice := next_dice(false)
@@ -260,10 +273,11 @@ func start(on := false) -> void:
 	frozen = 0
 	slow_left = 0
 	ending = 0
+	goes_on = false
 	stark = 0
 	hud.open_iris()
 	if on:
-		hud.show_arrival(run.legs + 1)
+		hud.show_arrival(Run.CALLED.get(Place.area, "") if run.stops else "DISTRICT %d" % (run.legs + 1))
 
 
 ## All of a sudden she is somewhere else: the picture is there at once, as if it had never been anywhere else.
@@ -509,11 +523,13 @@ func _physics_process(_d: float) -> void:
 	if frozen <= 0:
 		zoom += (1.0 - zoom) * 0.085
 	if ending > 0:
-		if ending > 1 or road == null or road.opens_next(false):
+		if ending > 1 or (_opens_next() if goes_on else road == null or road.opens_next(false)):
 			ending -= 1
 		if ending == SHUT - 1:
 			hud.close_iris()
-		if ending == 0:
+		if ending == 0 and goes_on:
+			start(true)
+		elif ending == 0:
 			restart()
 	if frozen > 0:
 		frozen -= 1
@@ -615,6 +631,9 @@ func _enter(i: int) -> void:
 		return
 	while level.rooms.size() < i + 3 and _add_room():
 		pass
+	if run.stops and i >= run.stops[run.stop].size() and not goes_on:
+		goes_on = true
+		ending = SHUT
 	if i > farthest:
 		farthest = i
 		best = maxi(best, i)
@@ -627,6 +646,19 @@ func _enter(i: int) -> void:
 	birds.forget(level.rooms[maxi(i - 2, 0)].at.x)
 	leaves.forget(level.rooms[maxi(i - 2, 0)].at.x)
 	gore.forget(level.rooms[maxi(i - 2, 0)].at.x)
+
+
+## The picture is dark: another district is opened, one thing in every tick. Returns whether all of it is there.
+func _opens_next() -> bool:
+	if to_open.is_empty():
+		run.visit(run.stop + 1)
+		Place.area = run.area()
+		hours.open(Place.area)
+		scenery.leave()
+		to_open = Array(run.places()).map(func(n: String) -> Array: return [n, n]) + scenery.common_places()
+	var q: Array = to_open.pop_front()
+	scenery.prepare(q[0], q[1])
+	return to_open.is_empty()
 
 
 ## At every fourth gate she gets her strength back.
@@ -816,7 +848,8 @@ func _process(delta: float) -> void:
 	world.position = -at * C * k
 	for l in lifts:
 		l.shown = lerpf(l.last, l.y, alpha)
-	scenery.look(at, seen, delta * (0.0 if frozen > 0 else rate))
+	if to_open.is_empty():                             # else it is dark, and the next district is only half there
+		scenery.look(at, seen, delta * (0.0 if frozen > 0 else rate))
 	gore.stains.lake = scenery.water_row
 	scenery.stark(0 if stark <= 0 else (2 if stark > stark_dark else 1))
 	scenery.hush(hush)

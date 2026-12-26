@@ -67,3 +67,9 @@ A room says where it belongs with `"area": "NAME"`. Rooms that were painted in t
 ```bash
 godot --path game -- --rooms=decks --area=NAME
 ```
+
+A run has one area at a time. With `--stops=` the rooms of several areas follow each other: behind the last room of one the picture closes, everything of it is put away, and the next one is opened in the dark, as it will be behind a train ride. `res://tests/stops.tscn` checks that each comes in its own colours and that nothing is left over.
+
+```bash
+godot --headless --path game --fixed-fps 60 res://tests/stops.tscn -- --stops=harbour/towers/oldtown --only=none
+```

@@ -43,7 +43,7 @@ PLACES = {"gate", *every, *(r + "_flip" for r in every)}
 run = open(f"{g}/src/run.gd").read()
 known = re.search(r"const ROOMS := \[(.*?)\]", run)[1] + re.search(r'const FIRST := "([a-z]+)_', run)[1]
 if sys.argv[2] != "page":
-    asked = "".join(re.findall(r"--rooms=[\w~,.]+", open(f"web/{sys.argv[2]}.json").read()))
+    asked = "".join(re.findall(r"--(?:rooms|stops)=[\w~,./]+", open(f"web/{sys.argv[2]}.json").read()))
     known = asked if asked and "..." not in asked else known + asked      # a list without "..." never comes to the usual rooms
 # a district (--map=): the places its maps name, each the way round it stands there, and what they are joined with. Other pages have none of that
 maps = json.load(open(f"{g}/district/maps.json")) if os.path.exists(f"{g}/district/maps.json") else {"maps": [], "crossings": {}}

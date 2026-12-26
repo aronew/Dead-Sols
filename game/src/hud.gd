@@ -68,10 +68,10 @@ func show_rest() -> void:
 	arrived = ""
 
 
-## The train has brought her on: every district begins in the same station, so the picture says which one it is.
-func show_arrival(n: int) -> void:
+## She has come into another district, and the picture says which one it is.
+func show_arrival(where: String) -> void:
 	show_rest()
-	arrived = "DISTRICT %d" % n
+	arrived = where
 
 
 ## She carries something else now.

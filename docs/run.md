@@ -1,6 +1,6 @@
 # One run (a plan)
 
-**Nothing on this page is built yet.** It is the proposal we are going over: what one run looks like from the first station to the last boss, and what makes the next run worth starting. Open decisions are at the end. Every number is a first value to try, not a result.
+**Nothing on this page is built yet, except a test page of one district.** It is the proposal we are going over: what one run looks like from the first station to the last boss, and what makes the next run worth starting. Open decisions are at the end. Every number is a first value to try, not a result.
 
 ## The line
 
@@ -20,7 +20,28 @@ Three districts and a boss, two districts and a boss, one district and the last 
 
 - The light changes only while she rides.
 - With eight districts on six stops, two stops have a choice. A ninth, tenth and eleventh idea would give the stops of acts 2 and 3 a second way too.
-- Three places per visit. With five places in the city and four in every other district, no run is like the last: 33 in all. 13 are finished, 20 are missing, and the three boss places.
+- How many places a visit has grows with the run: about 6, then 9, then 12. All of them are built by hand. The city has 13, the other districts none yet, so every new one starts small and grows. The three boss places come on top.
+
+## How a district is laid out
+
+By the rules of the roguevania generator, with its four types and three sizes. Decided; the test page of one district ([district.md](district.md)) is a small one, mixed.
+
+| Type | What it is like | District |
+|---|---|---|
+| mixed | a bit of everything | the city |
+| long halls | wide and flat, with floors above and below | harbour of light |
+| towers | open walls, joined by towers one climbs inside | white towers |
+| tight cells | small rooms, low doors, many ways through | old town |
+
+| Size | Places | Where |
+|---|---|---|
+| small | about 6 | the three districts before boss 1 |
+| medium | about 9 | the two before boss 2 |
+| large | about 12 | the last one |
+
+- One road winds up, down and back through the places and splits between them. What the generator joins with ladders is joined here with lifts, jumps and long drops.
+- The generator says how places are joined. It does not make the places.
+- Highway market, neon city, bamboo forest and snow mountain get their type when their first place is planned.
 
 ## A district
 
@@ -98,16 +119,15 @@ The floor is flat and 24 to 30 cells wide, so nearly everything stays in the pic
 
 ## Still open
 
-1. **How a district is laid out:** one clear way with side ways that lead back to it, a maze with a small map, or one place after the other as today. A test page tries a fourth way, by the rules of the roguevania generator: one road that winds up, down and back, splits in a tower at three points, and has something to find at the end of every side way ([district.md](district.md)).
-2. **How she grows during a run:** one kind of lamp for every weapon, or three colours to choose between.
-3. **Skills besides sword and gun:** one, two, or none.
-4. The order of the districts.
-5. Who the people on the train are, and what they look like.
+1. **How she grows during a run:** one kind of lamp for every weapon, or three colours to choose between.
+2. **Skills besides sword and gun:** one, two, or none.
+3. The order of the districts.
+4. Who the people on the train are, and what they look like.
 
 ## Not known until somebody plays it
 
 - How many sols and how much gold people really bring to the train.
-- Whether three places feel like a district, and whether six kinds of enemies carry a whole run.
+- Whether six places feel like a district, and whether six kinds of enemies carry a whole run.
 - How many tries the first boss takes.
 - Whether people want to stop in the middle. Then a run has to be kept on every train.
 
