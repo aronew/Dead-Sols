@@ -14,7 +14,8 @@ const LARGE := Vector2(1440, 500)     ## and at most so large in the middle,
 const LARGE_MOST := 4.4
 const FAT := 1.9                      ## there everything is drawn so much thicker
 const LARGE_AT := 0.45                ## its middle is so far down the picture
-const THUMBS := Vector2(60, 690)      ## on a phone so much of the picture belongs to the thumbs, on the left and on the right
+const THUMBS := Vector2(60, 690)      ## on a phone at least so much of the picture belongs to the thumbs, on the left and on the right,
+const BUTTONS := 262.0                ## for the buttons are so wide, in pixels of the page (web/index.html): on a small phone that is more of it
 const ROUND := 30.0                   ## half as large as a round picture (a little smaller where the map itself is small),
 const MARK := Vector2(6.5, 11.5)      ## as a teleporter in the corner, in the middle it is larger (_large),
 const RING := Vector2(9.7, 14.7)      ## and as the ring round the one that is chosen
@@ -56,7 +57,8 @@ var fat := 1.0                        ## how much thicker everything is drawn th
 var signs := {}                       ## the pictures of the round signs, by the place behind them
 var asides: Array[Aside] = []         ## those that are on the large one now
 var tag := Vector2.UP                 ## on which side of her the tag is
-var suits := []                       ## the window and the hands for which all of this was arranged
+var thumbs := THUMBS                  ## what belongs to them on this screen
+var made_for := []                    ## the window and the hands for which all of this was arranged
 
 
 ## A new district.
@@ -86,7 +88,7 @@ func _box(hud: Hud, u: float) -> Rect2:
 	var small := Rect2(Vector2(hud.size.x - EDGE.x - cells.x * k, EDGE.y), cells * k)
 	var most := LARGE
 	if Pad.holding == "touch":                                       # the round pictures at its ends want some room as well
-		most = Vector2(minf(LARGE.x, hud.size.x - THUMBS.x - THUMBS.y - 200.0), 400.0)
+		most = Vector2(minf(LARGE.x, hud.size.x - thumbs.x - thumbs.y - 200.0), 400.0)
 	var big := cells * minf(LARGE_MOST, minf(most.x / cells.x, most.y / cells.y))
 	var large := Rect2(Vector2(middle(hud), hud.size.y * (LARGE_AT if Pad.holding != "touch" else 0.39)) - big * 0.5, big)
 	return Rect2(small.position.lerp(large.position, u), small.size.lerp(large.size, u))
@@ -94,12 +96,12 @@ func _box(hud: Hud, u: float) -> Rect2:
 
 ## The middle of the large one: the middle of the picture, on a phone that of what the thumbs leave free.
 func middle(hud: Hud) -> float:
-	return hud.size.x * 0.5 if Pad.holding != "touch" else (THUMBS.x + hud.size.x - THUMBS.y) * 0.5
+	return hud.size.x * 0.5 if Pad.holding != "touch" else (thumbs.x + hud.size.x - thumbs.y) * 0.5
 
 
 ## What the words over it and under it, and the thumbs, leave free for it.
 func field(hud: Hud) -> Rect2:
-	return Rect2(0, 160, hud.size.x if Pad.holding != "touch" else hud.size.x - THUMBS.y + 60.0, 640)
+	return Rect2(0, 160, hud.size.x if Pad.holding != "touch" else hud.size.x - thumbs.y + 60.0, 640)
 
 
 ## Where a point of the district is on it.
@@ -194,10 +196,20 @@ func _left(p: Ports.Port) -> int:
 	return road.finds.filter(func(f: Road.Find) -> bool: return f.room == p.room and not f.taken).size() if p.home and road.been.has(p.room.index) else 0
 
 
+static func _now(hud: Hud) -> Array:
+	return [hud.size, hud.get_window().size, Pad.holding]
+
+
+## Is it still the same window, and are they the same hands?
+func suits(hud: Hud) -> bool:
+	return made_for == _now(hud)
+
+
 ## The round pictures: one at the end of every way that leads aside, as far as she knows it, and one on every large place she has gone into there.
 ## The place behind that door gives it, as over the door itself. And the tag that says where she is.
 func arrange(hud: Hud) -> void:
-	suits = [hud.size, Pad.holding]
+	made_for = _now(hud)
+	thumbs.y = clampf(BUTTONS * 1080.0 * DisplayServer.screen_get_scale() / maxf(hud.get_window().size.y, 1.0), THUMBS.y, hud.size.x * 0.38)
 	var b := _box(hud, 1.0)
 	half = ROUND * clampf(b.size.x / cells.x / 4.0, 0.8, 1.0)
 	var far := _stub(b, 1.0)

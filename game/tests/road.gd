@@ -108,6 +108,15 @@ func holds(k: int, what: String) -> bool:
 	return false
 
 
+## The left stick of a gamepad: so far to the right.
+func _stick(v: float) -> void:
+	var e := InputEventJoypadMotion.new()
+	e.axis = JOY_AXIS_LEFT_X
+	e.axis_value = v
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
 ## As if she had been to these teleporters.
 func _wakes(a: Ports.Port, b: Ports.Port) -> void:
 	for p: Ports.Port in [a, b]:
@@ -438,10 +447,25 @@ func _ready() -> void:
 	hands.take = true
 	step(20)
 	var held := Pad.holding
-	var first: Array = road.plan.suits
+	var first: Array = road.plan.made_for
 	Pad.holding = "touch" if held != "touch" else "keys"
 	step(2)
-	truth("the open map suits other hands at once", road.ports.choosing and road.plan.suits != first and road.plan.suits[1] == Pad.holding)
+	truth("the open map suits other hands at once", road.ports.choosing and road.plan.made_for != first and road.plan.made_for[2] == Pad.holding)
+	# ---- one push of a gamepad's stick is one step on it, also when the hand trembles
+	game.bot = null
+	road.ports.choose(road.ports.others(some).reduce(func(a: Ports.Port, b: Ports.Port) -> Ports.Port: return a if a.at.x < b.at.x else b))
+	var went := []
+	for push: Array in [[0.3, 0.6, 0.5, 0.6, 0.5, 1.0, 0.5, 0.6, 0.2, 0.0], [1.0, 0.0]]:
+		var was := road.ports.chosen
+		var n := 0
+		for v: float in push:
+			_stick(v)
+			step()
+			n += int(road.ports.chosen != was)
+			was = road.ports.chosen
+		went.append(n)
+	truth("one push of the stick is one step on the open map, also for a hand that trembles %s" % [went], went == [1, 1])
+	game.bot = hands
 	Pad.holding = held
 	step(2)
 	hands.dodge = true

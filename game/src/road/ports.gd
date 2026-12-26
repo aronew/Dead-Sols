@@ -276,9 +276,13 @@ static func _stick(pad: Pad) -> Vector2:
 ## While the map is open the keys only choose.
 func asks(pad: Pad) -> void:
 	open_t += 1
-	if game.road.plan.suits != [game.hud.size, Pad.holding]:     # somebody turned the phone, or put the gamepad down
+	if not game.road.plan.suits(game.hud):                       # somebody turned the phone, or put the gamepad down
 		game.road.plan.arrange(game.hud)
 	var way := _stick(pad)
+	if way.x == 0.0 and Input.get_axis("left", "right") * stick.x > 0.05:       # it has not been let go yet: one push is one step, also for a hand that trembles
+		way.x = stick.x
+	if way.y == 0.0 and pad.y * stick.y > 0.1:
+		way.y = stick.y
 	var up := (way.y < 0.0 and stick.y == 0.0) or Input.is_action_just_pressed("up")      # the key for up jumps as well
 	if way.x != stick.x and way.x != 0.0:
 		_steers(Vector2(way.x, 0))

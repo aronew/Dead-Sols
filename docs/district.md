@@ -172,7 +172,7 @@ This one takes every find, goes with every teleporter, back from the dead ends a
 godot --headless --path game --fixed-fps 60 res://tests/plan.tscn -- --map=new
 ```
 
-Opens the large map of all hundred districts at every stage of finding, in four windows, with keys and on a phone: nothing lies over anything else, a tap finds what is drawn there, and from every teleporter the four directions lead to every other. It also looks whether every piece of the crossings has its picture, for a missing one is simply not drawn. A minute. With `--all` she stands in every teleporter in turn.
+Opens the large map of all hundred districts at every stage of finding, in two windows with keys and on three phones: nothing lies over anything else or under a button of the page, a tap finds what is drawn there, and from every teleporter the four directions lead to every other. It also looks whether every piece of the crossings has its picture, for a missing one is simply not drawn. A minute and a half, `--windows=0,2` does only the first and the third of the five. With `--all` she stands in every teleporter in turn.
 
 ```bash
 godot --headless --path game --fixed-fps 60 res://tests/sight.tscn -- --map=new --maps=1-100
