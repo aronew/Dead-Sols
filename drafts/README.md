@@ -3,6 +3,7 @@
 Work in progress, kept here so that nothing gets lost. Nothing in this folder is part of the game.
 
 - **village:** the plan of a fourth new district, a river village on stilts at night: its ground, its colours and the painter of its picture sheet. Not built yet.
+- **supers:** three ideas for a big attack that clears a crowd (One Cut, Dead Sun, Red Storm): pictures to choose from, how each would play, and the scripts that drew them. Nothing of it is in the game.
 - **figures:** the scripts that drew the holograms and people of the harbour, the white towers and the old town. What they drew lies in `art/source/holo`.
 - **workshop:** tools and notes for building several places side by side.
 
