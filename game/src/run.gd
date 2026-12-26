@@ -166,6 +166,11 @@ func scenes(level: Level) -> Array:
 			count[q[0]] = mini(2, maxi(count.get(q[0], 0), here[q[0]]))      # a piece that comes again further up may be in the picture together with the first one
 	for g in level.gates:
 		count[g.art] = maxi(count.get(g.art, 0), 0 if g.art == "gate" else (1 if g.art.get_slice("_", 0) in ["hint", "sign"] else 2))
+	if level.rooms.any(func(r: Room) -> bool: return r.data.has("port")):      # a teleporter wakes in a moment: all it is made of has to be there (road/ports.gd)
+		for n: String in ["capsule", "capsule_on", "capsule_left", "capsule_right"]:
+			count[n] = 2
+		for n: String in ["capsule_left_front", "capsule_right_front"]:
+			count[n] = 1
 	for n: String in count:
 		for k: int in count[n]:
 			out.append([n, "%s %d" % [n, k]])

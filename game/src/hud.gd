@@ -10,6 +10,8 @@ const LIFT := 210.0                   ## on a phone the words over a case stand 
 var game: Node
 var iris := 0.0                 ## 0 closed, 1 open
 var iris_goal := 1.0
+var rate := 0.0                 ## how fast it goes, a second. 0: as fast as always
+var port_shown := 0.0           ## the words over the teleporter she stands in
 var intro := 1.0
 var began := INF                       ## where she stood at first: the words of the beginning go when she walks away from there
 var moved := false
@@ -78,7 +80,7 @@ func show_arms(gun: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	iris = move_toward(iris, iris_goal, delta * (1.1 if iris_goal > 0.0 else 2.2))
+	iris = move_toward(iris, iris_goal, delta * (rate if rate > 0.0 else (1.1 if iris_goal > 0.0 else 2.2)))
 	var h: Hero = game.hero
 	if began == INF:
 		began = h.pos.x
@@ -96,6 +98,10 @@ func _process(delta: float) -> void:
 			pop[i] = 1.0
 		pop[i] = move_toward(pop[i], 0.0, delta * 3.2)
 	life_last = h.hp
+	if game.road:
+		game.road.plan.grow(delta)
+		game.road.ports.nod = move_toward(game.road.ports.nod, 0.0, delta * 2.6)
+		port_shown = move_toward(port_shown, 1.0 if game.road.ports.usable() and not game.road.ports.choosing else 0.0, delta * 8.0)
 	var m := veil.material as ShaderMaterial
 	m.set_shader_parameter("centre", game.on_screen(h.position / Art.CELL + Vector2(0, -1.1)) / size)
 	m.set_shader_parameter("shape", size.x / size.y)
@@ -248,7 +254,9 @@ func _draw() -> void:
 	var low := 52.0
 	if game.road:                                                   # in a district the map says where she is
 		tw = -20.0
-		low += game.road.plan.draw(self) - 12.0
+		low = SmallMap.EDGE.y + game.road.plan.cells.y * game.road.plan.k + 40.0
+		if game.road.plan.grown == 0.0:
+			game.road.plan.draw(self)
 	else:
 		_text(Art.ui_bold, Vector2(edge - tw, 62), where, 30, Art.CREAM, false, 6)
 	for i in game.left_in(game.here):
@@ -271,7 +279,11 @@ func _draw() -> void:
 	if game.road and game.road.at_hand and h.state != Hero.S.DEAD:
 		_find(game.road.at_hand)
 		said_left = minf(said_left, 0.25)                    # one name at a time: the one she has taken makes room
-	if said_left > 0.0 and said_more != "":
+	if port_shown > 0.0 and game.road.ports.at_hand:
+		_teleporter(game.road.ports.at_hand, port_shown)
+	if game.road and game.road.plan.grown > 0.0:                     # nothing shines through the open map
+		pass
+	elif said_left > 0.0 and said_more != "":
 		var e := clampf(said_left * 4.0, 0.0, 1.0)
 		var wide := maxf(_wide(Art.title_font, said, 66), _wide(Art.ui_bold, said_more, 31)) + 60.0
 		var up := 72.0 if intro > 0.0 else 0.0                       # over the keys, as long as they are shown
@@ -290,6 +302,8 @@ func _draw() -> void:
 		var what := ("%d PLACE" if n == 1 else "%d PLACES") if game.road else "ROOM %d"
 		_text(Art.title_font, Vector2(half, 330), what % n, 170, Color(Art.CREAM, e), true, 16)
 		_text(Art.ui_bold, Vector2(half, 384), "your best run so far" if game.farthest >= game.best else ("your best run: %d places" if game.road else "your best run: room %d") % (game.best + 1), 36, Color(Art.CREAM, e), true, 8)
+	if game.road and game.road.plan.grown > 0.0:
+		_where_to(game.road.plan.grown)
 
 
 ## What lies in the case before her, and the key that takes it.
@@ -303,13 +317,60 @@ func _find(f: Road.Find) -> void:
 	plate(Rect2(at.x - wide * 0.5, at.y - 434.0, wide, 170.0), 0.82 * e)
 	_text(Art.title_font, at + Vector2(0, -374), f.what.title, 58, Color(Art.CREAM, e), true, 0)
 	_text(Art.ui_bold, at + Vector2(0, -337), f.what.tells, 27, Color(Art.CREAM, e), true, 0)
-	var key: String = {"keys": "E", "pad": "Y", "touch": "TAKE"}[Pad.holding]
-	var more := "" if Pad.holding == "touch" else "take"
+	_use(Vector2(at.x, at.y - 290), "take", e)
+
+
+## The key that takes a weapon and uses a teleporter, and what it does.
+func _use(at: Vector2, what: String, e: float) -> void:
+	var key: String = {"keys": "E", "pad": "Y", "touch": "USE"}[Pad.holding]
 	var kw := maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0)
-	var x := at.x - (kw + (9.0 + _wide(Art.ui_bold, more, 29) if more else 0.0)) * 0.5
-	_key(Vector2(x, at.y - 290), key, e)
-	if more:
-		_text(Art.ui_bold, Vector2(x + kw + 9.0, at.y - 289), more, 29, Color(Art.CREAM, e), false, 0)
+	var x := at.x - (kw + 9.0 + _wide(Art.ui_bold, what, 29)) * 0.5
+	_key(Vector2(x, at.y), key, e)
+	_text(Art.ui_bold, Vector2(x + kw + 9.0, at.y + 1.0), what, 29, Color(Art.CREAM, e), false, 0)
+
+
+## The teleporter she stands in: where it leads, and the key.
+func _teleporter(p: Ports.Port, e: float) -> void:
+	var at: Vector2 = game.on_screen(p.at)
+	var ports: Ports = game.road.ports
+	var alone: bool = ports.others(p).is_empty()
+	var tells := "find others, and you can go to them from here" if alone else "to every other one you have found"
+	if Pad.holding == "touch":
+		at.y -= LIFT * 0.6
+	at.x = clampf(at.x, 250.0, size.x - 250.0) + sin(ports.nod * TAU * 1.5) * 16.0 * ports.nod
+	at.y = maxf(at.y - 505.0, 24.0)
+	var wide := maxf(_wide(Art.title_font, "TELEPORTER", 58), _wide(Art.ui_bold, tells, 27)) + 56.0
+	plate(Rect2(at.x - wide * 0.5, at.y, wide, 112.0 if alone else 170.0), 0.82 * e)
+	_text(Art.title_font, at + Vector2(0, 60), "TELEPORTER", 58, Color(Art.CREAM, e), true, 0)
+	_text(Art.ui_bold, at + Vector2(0, 97), tells, 27, Color(Art.CREAM, e), true, 0)
+	if not alone:
+		_use(at + Vector2(0, 144), "open the map", e)
+
+
+var words := []                       ## what the open map says about it
+
+## The map in the middle of the picture, and the teleporter she would go to.
+func _where_to(e: float) -> void:
+	var ports: Ports = game.road.ports
+	var plan: SmallMap = game.road.plan
+	draw_rect(Rect2(Vector2.ZERO, size), Color(Art.INK, 0.96 * e))       # the place can still be felt, but nothing in it looks like a mark of the map
+	plan.draw(self)
+	var half := plan.middle(self)
+	var shown := clampf(e * 2.0 - 1.0, 0.0, 1.0)
+	if shown == 0.0 or ports.chosen == null:
+		return
+	_text(Art.title_font, Vector2(half, 150), "WHERE TO?", 92, Color(Art.CREAM, shown), true, 0)
+	if ports.choosing or words.is_empty():                               # while it closes they stay as they were
+		words = ports.about(ports.chosen)
+	_text(Art.title_font, Vector2(half, 850), words[0], 66, Color(Art.CREAM, shown), true, 0)
+	_text(Art.ui_bold, Vector2(half, 892), words[1], 31, Color(Art.CREAM, shown), true, 0)
+	var row: Array = {"keys": [["W", "A", "S", "D", "choose"], ["E", "go there"], ["K", "stay here"]], "pad": [["STICK", "choose"], ["A", "go there"], ["B", "stay here"]], "touch": []}[Pad.holding]
+	if row:
+		_row(row, half, 978.0, shown)
+	else:
+		_text(Art.ui_bold, Vector2(half, 978), "tap a teleporter to go there, or beside the map to stay", 31, Color(Art.CREAM, shown), true, 0)
+
+
 
 
 func _title(half: float, e: float) -> void:
@@ -327,7 +388,7 @@ func _title(half: float, e: float) -> void:
 		"touch": [],
 	}[Pad.holding]
 	if game.road and rows.size() > 1:                               # there other weapons have to be found
-		rows[1] = rows[1].slice(0, 3) + [["E" if Pad.holding == "keys" else "Y", "take what you find"]]
+		rows[1] = rows[1].slice(0, 3) + [["E" if Pad.holding == "keys" else "Y", "take a weapon, use a teleporter"]]
 	for i in rows.size():
 		_row(rows[i], half, 970.0 + i * 62.0, e)
 

@@ -200,14 +200,21 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 			own.append(stock[r.data.place])
 			own[0].position = Vector3(r.at.x, ZERO - r.at.y - r.ground, 0)
 			own[0].room_lifts = r.lifts
-		for q: Array in r.pieces:                                 # [name, row, column, lift], and some also how much larger than they were built
+		var port := Vector2(1e6, 0.0)                             # where a teleporter stands on its floor
+		if r.data.has("port"):
+			port = Vector2(r.at.x + float(r.data.port[0]), ZERO - r.at.y - float(r.data.port[1]))
+		if own:
+			own[0].under(port)
+		for q: Array in r.pieces:                                 # [name, row, column, lift]. What the game has put there, and not the room, also has how much larger it is than it was built
 			var row: float = r.lifts[q[3]].shown if q[3] >= 0 and q[3] < r.lifts.size() else r.at.y + q[1]
 			var p := _spare(q[0])
 			if p and (row - p.highest > at.y + view.y * 0.5 + SIGHT or row - p.lowest < at.y + view.y * 0.5 - SIGHT):
 				in_use[q[0]] -= 1                                  # over or under the picture: another one of its kind may have it
 			elif p:
-				p.position = Vector3(r.at.x + q[2] + r.shift, ZERO - row + (0.02 if q[3] >= 0 else 0.0), 0.01 if q[3] >= 0 else 0.0)
-				p.scale = q[4] if q.size() > 4 else Vector3.ONE
+				var its := q.size() == 4                           # only what belongs to the room leaves with its train
+				p.position = Vector3(r.at.x + q[2] + (r.shift if its else 0.0), ZERO - row + (0.02 if q[3] >= 0 else 0.0), 0.01 if q[3] >= 0 else 0.0)
+				p.scale = Vector3.ONE if its else q[4]
+				p.under(port if its else Vector2(1e6, 0.0))
 				own.append(p)
 		theirs[r.index] = own
 		var ends := Vector2(r.at.x + PIER - 0.05 if strip.x > -9.0 else -1e6, r.at.x + r.w - PIER + 0.05 if strip.y < 9.0 else 1e6)

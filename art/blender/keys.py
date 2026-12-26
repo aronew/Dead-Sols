@@ -1,9 +1,10 @@
 """The key room: the little room of the man who looks after the parking tower. REBUILD=1 art/place.sh keys
 
 Its grid is game/rooms/keys_01.json: 28 wide, one level floor, a ceiling at height 6, closed on the right.
-The picture is a warm box of light in a dark tower. Left a window into the cold shaft, with the desk under it. In the middle the stove.
-On the right a cabinet as wide as the wall, lit from inside, with a key for every car. It leaves a dark alcove free, and in the light of
-the one lamp stands what there is to find.
+The picture is a warm box of light in a dark tower. Left a window into the cold shaft, with the desk under it, then the stove.
+On the right a cabinet as wide as the wall, lit from inside, with a key for every car. It leaves a wide dark alcove free, and in the light
+of the one lamp stands what there is to find, one thing or two. The last doors of the cabinet, from x 21.5 on, are of wood and stay shut:
+there stands the capsule (art/blender/capsule.py).
 """
 import math
 import os
@@ -20,11 +21,12 @@ S.dry(-14, 42, 15.0, -9, 30)
 F, BACK, CAB = -1.5, 5.0, 3.0                                              # the front of the floor, the back wall, the front of the cabinet
 END, TOP = 25.0, 6.0                                                       # the wall on the right, the ceiling
 WOOD, WALL = "small1_wood", "small1_wall"
-WIN = (3.7, 9.3, 2.05, 5.15)                                               # the window into the shaft
-ALCOVE = (17.7, 23.75, 3.46)                                               # from x, to x, how high
-BAYS = ((12.5, 14.95, 1.05, 5.36), (15.05, 17.5, 1.05, 5.36), (23.95, 24.88, 1.05, 5.36),
-        (17.75, 19.68, 3.66, 5.36), (19.78, 21.68, 3.66, 5.36), (21.78, 23.7, 3.66, 5.36))      # the glass doors
-LAMP, STOVE = 20.0, 11.1
+WIN = (3.7, 8.6, 2.05, 5.15)                                               # the window into the shaft
+CUP = 11.6                                                                 # here the cabinet begins
+ALCOVE = (13.60, 21.30, 3.46)                                              # from x, to x, how high
+BAYS = ((11.80, 13.40, 1.05, 5.36),) + tuple((13.65 + 1.925 * i, 15.475 + 1.925 * i, 3.66, 5.36) for i in range(4))      # the glass doors
+SHUT = ((21.56, 23.14), (23.24, 24.82))                                    # the wooden ones
+LAMP, STOVE = 17.3, 10.4
 RUG = (2.9, -1.12, 1.35)                                                   # half as wide, from y, to y
 R = S.rng
 
@@ -81,8 +83,8 @@ def room():
     with S.part("back wall", sun=0) as p:
         a, b, c, d = WIN
         p.extrude([rect(-10, END, 0, TOP), rect(a, b, c, d)], "xz", BACK, BACK + 0.45, WALL, side=WOOD)
-        p.box(-10, 12.4, BACK - 0.05, BACK, 0, 1.55, WOOD, skip="kb"); p.box(-10, 12.4, BACK - 0.11, BACK, 1.55, 1.66, WOOD, skip="k")
-        for i in range(24):
+        p.box(-10, CUP + 0.1, BACK - 0.05, BACK, 0, 1.55, WOOD, skip="kb"); p.box(-10, CUP + 0.1, BACK - 0.11, BACK, 1.55, 1.66, WOOD, skip="k")
+        for i in range(23):
             p.wire([(-9.6 + 0.95 * i, BACK - 0.055, 0.02), (-9.6 + 0.95 * i, BACK - 0.055, 1.54)], 0.4)
         p.box(-10, END, BACK - 0.10, BACK, 5.72, TOP, WOOD, skip="kt")
     with S.part("wall at the end", sun=0) as p:                            # nothing of it reaches below the floor: that would show through the boards
@@ -103,7 +105,7 @@ def room():
             p.poly(q[::-1], "small1_dark")
         y = BACK - 0.14                                                    # what the stove lays on the wall
         q = [(STOVE + 1.35 * i / 12, 3.55 - 3.5 * (abs(i) / 12) ** 2.2) for i in range(12, -13, -1)]
-        p.mark([(min(a, 12.28), b) for a, b in q], y, "small1_shaft"); p.mark([(min(STOVE + 0.84 * (a - STOVE), 12.28), b * 0.80) for a, b in q], y, "small1_shaft", 0.01)
+        p.mark([(min(a, CUP - 0.02), b) for a, b in q], y, "small1_shaft"); p.mark([(min(STOVE + 0.84 * (a - STOVE), CUP - 0.02), b * 0.80) for a, b in q], y, "small1_shaft", 0.01)
 
 
 # ================================================================== the tower around it
@@ -144,7 +146,7 @@ def shaft():
         p.mark([(-4, 0), (15, 0), (15, 2.7), (9.5, 2.3), (6.0, 3.0), (2.0, 2.4), (-4, 2.9)], 9.1, "aquarium_glow")
         p.mark(rect(-4, 15, -1, 9), 8.9, "small1_dark")                    # there is no light in there but what falls out of this window
     with S.part("rails of the shaft", sun=0) as p:
-        for x in (4.05, 8.9):
+        for x in (4.05, 8.2):
             p.box(x, x + 0.14, 6.9, 7.2, -4, 7.0, "navy", skip="ktb"); p.box(x - 0.13, x + 0.27, 7.2, 7.28, -4, 7.0, "navy_edge", skip="ktb")
         for x in (6.52, 6.80):
             p.box(x, x + 0.05, 7.4, 7.45, -4, 7.0, "navy", skip="ktb")
@@ -213,15 +215,19 @@ def cabinet():
                         key(p, x0 + 0.18 + (x1 - x0 - 0.36) * k / (n - 1), z, hang, TAGS[r % len(TAGS)])
     with S.part("cabinet", sun=0) as p:
         a, b, h = ALCOVE
-        p.extrude([rect(12.3, END, 0, 5.62)] + [rect(*q) for q in BAYS] + [rounded(a, b, -0.01, h, 0.55, 5, "cd")], "xz", CAB, CAB + 0.12, WOOD, side=WOOD)
-        p.box(12.3, 12.4, CAB + 0.12, BACK, 0, 5.62, WOOD, skip="kf")
-        p.extrude([(CAB, 5.44), (CAB - 0.10, 5.50), (CAB - 0.24, 5.60), (CAB - 0.24, 5.74), (BACK, 5.74), (BACK, 5.44)], "yz", 12.14, END, WOOD, side=WOOD)
+        p.extrude([rect(CUP, END, 0, 5.62)] + [rect(*q) for q in BAYS] + [rounded(a, b, -0.01, h, 0.55, 5, "cd")], "xz", CAB, CAB + 0.12, WOOD, side=WOOD)
+        p.box(CUP, CUP + 0.1, CAB + 0.12, BACK, 0, 5.62, WOOD, skip="kf")
+        p.extrude([(CAB, 5.44), (CAB - 0.10, 5.50), (CAB - 0.24, 5.60), (CAB - 0.24, 5.74), (BACK, 5.74), (BACK, 5.44)], "yz", CUP - 0.16, END, WOOD, side=WOOD)
         for x0, x1, z0, z1 in BAYS:                                        # the doors
             p.extrude([rect(x0 - 0.03, x1 + 0.03, z0 - 0.03, z1 + 0.03), rect(x0 + 0.10, x1 - 0.10, z0 + 0.10, z1 - 0.10)], "xz", CAB - 0.07, CAB, WOOD, side=WOOD, back=False)
-            x = x1 - 0.045 if x1 < 24.5 else x0 + 0.045
+            x = x1 - 0.045
             z = z0 + min(1.5, (z1 - z0) * 0.45)
             p.box(x - 0.025, x + 0.025, CAB - 0.13, CAB - 0.07, z - 0.13, z + 0.13, "theatre_gold", skip="k")
-        for x0, x1 in ((12.5, 14.95), (15.05, 17.5)):                      # drawers under them
+        for i, (x0, x1) in enumerate(SHUT):                                # two doors without glass: nothing behind the capsule shines
+            p.extrude([rect(x0, x1, 0.16, 5.36), rect(x0 + 0.20, x1 - 0.20, 0.36, 5.16)], "xz", CAB - 0.07, CAB, WOOD, side=WOOD, back=False)
+            x = x0 + 0.09 if i else x1 - 0.09
+            p.box(x - 0.025, x + 0.025, CAB - 0.13, CAB - 0.07, 2.42, 2.68, "theatre_gold", skip="k")
+        for x0, x1 in (BAYS[0][:2],):                                      # drawers under the tall one
             for z in (0.14, 0.58):
                 p.box(x0, x1, CAB - 0.05, CAB, z, z + 0.38, WOOD, skip="k")
                 p.box((x0 + x1) / 2 - 0.16, (x0 + x1) / 2 + 0.16, CAB - 0.11, CAB - 0.05, z + 0.17, z + 0.22, "theatre_gold", skip="k")
@@ -240,10 +246,10 @@ def cabinet():
 def curtain():
     """In the middle the cabinet leaves room for his bed. A dark curtain is drawn before it, and before that stands what there is to find."""
     a, b, h = ALCOVE
-    y, top, n = CAB + 0.55, h - 0.20, 15
+    y, top, n = CAB + 0.55, h - 0.20, 19
     with S.part("curtain", sun=0, line=0.8) as p:
         hem = lambda x: 0.10 + 0.05 * math.sin((x - a) * math.pi * n / (b - a) * 2 / 2 + 0.6) + 0.03 * math.sin(x * 3.1)
-        xs = [a - 0.1 + (b - a + 0.2) * i / 60 for i in range(61)]
+        xs = [a - 0.1 + (b - a + 0.2) * i / 76 for i in range(77)]
         p.mark([(x, hem(x)) for x in xs] + [(b + 0.1, top), (a - 0.1, top)], y, "theatre_sea_c")
         p.tube([(a - 0.05, y - 0.06, top + 0.04), (b + 0.05, y - 0.06, top + 0.04)], 0.045, "theatre_gold", 8)
         p.mark(rect(a - 0.1, b + 0.1, -0.02, h + 0.1), y + 0.3, "lab_deep")
@@ -261,8 +267,8 @@ def curtain():
 # ================================================================== light
 def light():
     with S.part("light on the floor", sun=0, floor=1, line=0) as p:
-        x0, x1 = 12.6, 17.4
-        p.poly([(x0 - 0.9, 0.35, 0.010), (LAMP - RUG[0] - 0.16, 0.35, 0.010), (LAMP - RUG[0] - 0.16, RUG[2] + 0.04, 0.010), (x1, RUG[2] + 0.04, 0.010), (x1, CAB - 0.06, 0.010), (x0, CAB - 0.06, 0.010)], "small1_glow")
+        x0, x1 = BAYS[0][:2]
+        p.poly([(x0 - 0.9, 0.35, 0.010), (LAMP - RUG[0] - 0.16, 0.35, 0.010), (x1 + 0.1, CAB - 0.06, 0.010), (x0, CAB - 0.06, 0.010)], "small1_glow")
         oval(p, LAMP, 0.25, 2.5, 1.3, "small1_glow", 0.004)
     with S.part("lamp", sun=0) as p:
         x, y, z = LAMP, 1.4, 4.72
@@ -285,13 +291,13 @@ def screen(p, x, y, z, w, h, d=0.75):
 
 def desk():
     with S.part("desk", sun=0) as p:
-        x0, x1, y0, y1 = 4.2, 8.9, 2.5, 4.2
+        x0, x1, y0, y1 = 3.85, 8.2, 2.5, 4.2
         p.box(x0, x1, y0, y1, 1.02, 1.13, WOOD); p.box(x1 - 1.35, x1 - 0.1, y0 + 0.08, y1, 0, 1.02, WOOD, skip="tb"); p.box(x0 + 0.06, x0 + 0.16, y0 + 0.08, y1, 0, 1.02, WOOD, skip="tb")
         p.box(x0 + 0.16, x1 - 1.35, y1 - 0.12, y1, 0.3, 1.02, WOOD, skip="tb")
         for z in (0.12, 0.42, 0.72):
             p.box(x1 - 1.28, x1 - 0.17, y0 + 0.04, y0 + 0.08, z, z + 0.25, WOOD, skip="k"); p.box(x1 - 0.83, x1 - 0.62, y0, y0 + 0.04, z + 0.11, z + 0.15, "theatre_gold", skip="k")
     with S.part("screens", sun=0, line=0.9) as p:
-        a = screen(p, 4.75, 2.95, 1.13, 1.26, 1.04); b = screen(p, 6.2, 3.05, 1.13, 1.26, 1.04)
+        a = screen(p, 4.10, 2.95, 1.13, 1.26, 1.04); b = screen(p, 5.52, 3.05, 1.13, 1.26, 1.04)
         x0, x1, z0, z1 = a                                                 # a car on its rack
         m, y = (x0 + x1) / 2, 2.95
         for q, mat in ((rect(x0 + 0.06, x1 - 0.06, z0 + 0.06, z0 + 0.10), "aquarium_mid"), ([(m - 0.34, z0 + 0.13), (m + 0.34, z0 + 0.13), (m + 0.34, z0 + 0.34), (m + 0.21, z0 + 0.56), (m - 0.21, z0 + 0.56), (m - 0.34, z0 + 0.34)], "aquarium_top")):
@@ -306,19 +312,19 @@ def desk():
                     u, v = x0 + 0.09 + i * 0.23, z0 + 0.08 + j * 0.20
                     p.mark([(u, v), (u + 0.18, v), (u + 0.18, v + 0.07), (u + 0.14, v + 0.13), (u + 0.04, v + 0.13), (u, v + 0.07)], 3.05, "aquarium_top" if (i, j) != (1, 2) else "aquarium_gold", 0.02)
     with S.part("on the desk", sun=0, line=0.9) as p:
-        x, y, z = 7.62, 3.1, 1.13                                          # a radio without a dial: a grille and a slot
+        x, y, z = 6.98, 3.1, 1.13                                          # a radio without a dial: a grille and a slot
         p.box(x, x + 0.98, y, y + 0.36, z, z + 0.60, "theatre_board"); p.mark(rect(x + 0.07, x + 0.58, z + 0.08, z + 0.52), y, "small1_wood")
         for i in range(5):
             p.wire([(x + 0.09, y - 0.012, z + 0.15 + 0.08 * i), (x + 0.56, y - 0.012, z + 0.15 + 0.08 * i)], 0.4)
         p.mark(rect(x + 0.65, x + 0.91, z + 0.34, z + 0.48), y, "pane_lit"); p.box(x + 0.69, x + 0.88, y - 0.05, y, z + 0.14, z + 0.20, "theatre_gold", skip="k")
         p.wire([(x + 0.92, y + 0.18, z + 0.60), (x + 1.15, y + 0.18, z + 1.38)], 1.0)
-        x, y = 7.35, 2.72                                                  # his cup
+        x, y = 6.76, 2.72                                                  # his cup
         p.lathe(x, y, [(0.085, 1.13), (0.10, 1.31), (0.105, 1.34)], "hall_cream", 20); p.wire([(x + 0.10, y, 1.29), (x + 0.17, y, 1.27), (x + 0.16, y, 1.19), (x + 0.09, y, 1.18)], 1.0)
 
 
 def coat():
     """His coat and his cap on their hooks."""
-    y, x = BACK - 0.30, 10.02
+    y, x = BACK - 0.30, 9.34
     with S.part("coat", sun=0) as p:
         p.box(x - 0.62, x + 0.62, BACK - 0.16, BACK - 0.02, 4.24, 4.36, WOOD, skip="k")
         for u in (-0.42, 0.0, 0.42):
@@ -335,7 +341,7 @@ def coat():
 
 def chair():
     """His chair is turned to the stove, and it is taken."""
-    x, y = 9.62, 1.75
+    x, y = 8.94, 1.75
     with S.part("chair", sun=0) as p:
         p.box(x - 0.42, x + 0.40, y, y + 0.72, 0.60, 0.68, "theatre_board")
         for u in (-0.38, 0.32):

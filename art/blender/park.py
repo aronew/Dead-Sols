@@ -277,8 +277,10 @@ def noses(S, z=1.35, xs=(8.55, 13.45)):
 
 
 # ================================================================== the open bays
-def gallery(S, s, wall_y=3.2):
-    """A pallet has been taken out here: a steel walkway with a pale rim, and a dark wall behind it."""
+def gallery(S, s, wall_y=3.2, lamp=3.05, wide=1.5):
+    """A pallet has been taken out here: a steel walkway with a pale rim, and a dark wall behind it.
+    lamp: how high the lamp hangs on the wall, over 4 where a capsule stands under it (art/blender/capsule.py, its middle is x 5).
+    wide: how far its light spreads to either side."""
     with S.part(f"walkway {s}", sun=0, floor=1) as p:
         p.slab(floor_plan(s, 0.0, wall_y), 0, 0.34, top="deck", side=STEEL, lip="lip", rim="edge")
         hush(p, lambda a, b: a[0] == b[0] == mx(s, L) and max(a[2], b[2]) < -0.3)      # or it shines through the rim of the platform beside it
@@ -289,12 +291,12 @@ def gallery(S, s, wall_y=3.2):
     with S.part(f"wall of the walkway {s}", sun=0) as p:
         c, d = sx(s, 0.0, L - 0.32)
         p.box(c, d, wall_y, wall_y + 0.2, 0, HIGH, WALL, skip="tb"); p.box(c, d, wall_y - 0.06, wall_y, 0, 0.30, STEEL, skip="kb")
-    x, z = mx(s, 4.95), 3.05                                               # the dim warm lamp beside the door: this is what one sees of the opening from far below
+    x, z = mx(s, 4.95), lamp                                               # the dim warm lamp beside the door: this is what one sees of the opening from far below
     with S.part(f"lamp at the door {s}", sun=0) as p:
         p.box(x - 0.42, x + 0.42, wall_y - 0.34, wall_y, z + 0.14, z + 0.24, STEEL); p.box(x - 0.34, x + 0.34, wall_y - 0.28, wall_y - 0.02, z, z + 0.14, "lamp")
     with S.part(f"its light {s}", sun=0, cast=0) as p:
-        p.mark([(x + 1.5 * i / 12, z - (z - 0.31) * (i / 12) ** 2) for i in range(12, -13, -1)], wall_y, "park_warm", 0.03)
-        p.poly([(x + 1.6 * math.cos(math.tau * i / 28), 1.85 + 1.15 * math.sin(math.tau * i / 28), 0.014) for i in range(28)], "park_warm")
+        p.mark([(x + wide * i / 12, z - (z - 0.31) * (i / 12) ** 2) for i in range(12, -13, -1)], wall_y, "park_warm", 0.03)
+        p.poly([(x + (wide + 0.1) * math.cos(math.tau * i / 28), 1.85 + 1.15 * math.sin(math.tau * i / 28), 0.014) for i in range(28)], "park_warm")
 
 
 def stripes(p, x0, x1, z0, z1, y, n=4, slant=0.7, back="hall_cab", mat="ink"):
@@ -314,24 +316,23 @@ def broom(p, s, x, wall_y=3.2):
 
 
 def chair_and_coat(S, s, wall_y=3.2):
-    """Somebody sits here between two cars."""
+    """Somebody sits here between two cars. The chair and the coat keep to the shaft: the capsule stands at x 5, from 3.35 to 6.65."""
     m = -1 if s else 1
     with S.part(f"folding chair {s}", sun=0) as p:
-        x = lambda u: mx(s, 5.25) + m * u
+        x = lambda u: mx(s, 6.80) + m * u
         for y in (1.75, 2.35):
             for q in ([(0.52, 0.0), (0.02, 0.62)], [(-0.02, 0.0), (0.50, 0.60)], [(0.02, 0.56), (-0.16, 1.18)]):
                 bar(p, [(x(u), v) for u, v in q], 0.055, y, y + 0.05, "frame")
         a, b = sorted((x(-0.02), x(0.56)))
         p.box(a, b, 1.72, 2.43, 0.58, 0.64, "cloth_c")
         p.extrude([(x(-0.055), 0.80), (x(-0.005), 0.80), (x(-0.115), 1.18), (x(-0.165), 1.18)], "xz", 1.76, 2.39, "cloth_c")
-    with S.part(f"coat and broom {s}", sun=0) as p:
-        x = lambda u: mx(s, 6.62) + m * u
+    with S.part(f"coat {s}", sun=0) as p:
+        x = lambda u: mx(s, 7.12) + m * u
         a, b = sorted((x(-0.45), x(0.45)))
-        p.box(a, b, wall_y - 0.05, wall_y, 2.02, 2.14, STEEL, skip="k")
+        p.box(a, b, wall_y - 0.05, wall_y, 2.32, 2.44, STEEL, skip="k")
         coat = [(-0.10, 1.98), (0.10, 1.98), (0.30, 1.86), (0.40, 1.28), (0.30, 1.24), (0.24, 1.52), (0.30, 0.78), (-0.30, 0.78), (-0.24, 1.52), (-0.30, 1.24), (-0.40, 1.28), (-0.30, 1.86)]
-        p.extrude([(x(u), v) for u, v in coat], "xz", wall_y - 0.16, wall_y - 0.02, "cloth_b")
-        p.wire([(x(0.0), wall_y - 0.17, 1.92), (x(0.02), wall_y - 0.17, 0.80)], 0.5)
-        broom(p, s, 3.54, wall_y)
+        p.extrude([(x(u), v + 0.30) for u, v in coat], "xz", wall_y - 0.16, wall_y - 0.02, "cloth_b")
+        p.wire([(x(0.0), wall_y - 0.17, 2.22), (x(0.02), wall_y - 0.17, 1.10)], 0.5)
 
 
 def tyres(S, s, wall_y=3.2):

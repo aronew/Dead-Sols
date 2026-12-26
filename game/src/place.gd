@@ -25,6 +25,7 @@ var town := true                        ## whether the far city stands behind it
 var strip := Vector2(-9, 9)             ## the part of the picture that is its own, 0 left to 1 right
 var between := Vector2(-1e6, 1e6)       ## and from which x to which x of the level it is seen: beyond them it is built into a wall
 var pool := INF                         ## how high its open water stands, if it has any
+var port_at := Vector2(1e6, 0.0)        ## where a teleporter stands on its floor: x and height in the level
 
 static var area := "station"            ## the area this run is in: everything that was painted in the colours of the station wears its colours
 
@@ -337,6 +338,13 @@ func only(part: Vector2, ends := Vector2(-1e6, 1e6)) -> void:
 	if ends != between:
 		between = ends
 		tell("between", ends)
+
+
+## A teleporter stands there: what is drawn on the floor under it is not seen (look.gdshaderinc).
+func under(at: Vector2) -> void:
+	if at != port_at:
+		port_at = at
+		tell("port_at", at)
 
 
 ## Whether its lines, and its clouds, are drawn before everything one can see through in other places.

@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fest as T
 from place_kit import Place, circle, rect, rounded
-from road_parts import way_sign
+from road_parts import shaft_sign
 
 S = Place("fest_foot", seed=60, palette="station")
 S.wide(22)
@@ -75,14 +75,12 @@ with S.part("curtain of the gate", sun=0) as p:                            # hig
         for r, m in ((0.30, "cloth"), (0.225, "fest_indigo"), (0.15, "cloth"), (0.075, "fest_indigo")):
             p.mark([(x + r * c, z - 0.12 + r * s) for c, s in circle(0, 0, 1, 18, 0, 180)], y - 0.02, m, 0.012 + 0.006 * round((0.30 - r) / 0.075))
 
-# ------------------------------------------------------------------ the way up: the brightest thing here. Two arms hold it out of the wall
+# ------------------------------------------------------------------ the way up: the brightest thing here. It hangs from a beam
 with S.part("glow round the sign", sun=0, cast=0) as p:
     p.mark(rounded(8.72, 13.28, 2.32, 4.62, 0.40, 5), 3.52, "hall_pool", 0.0)
     p.mark([(9.2, 2.72), (12.8, 2.72), (13.5, 0.0), (8.5, 0.0)], 3.25, "hall_cone", 0.0)
 with S.part("sign", sun=0) as p:
-    way_sign(p, 11.0, 2.74, 3.45, "up", 1.7)
-    for x in (9.8, 12.2):
-        p.box(x - 0.06, x + 0.06, 3.45, BACK, 3.90, 4.02, T.BEAM, skip="fk")
+    shaft_sign(p, "up", T.BEAM)
 
 # ------------------------------------------------------------------ a hand cart, with paper for the makers upstairs
 with S.part("hand cart", sun=0) as p:

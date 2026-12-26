@@ -2,7 +2,7 @@ extends Node
 ## Plays a few steps from where she stood last, and takes pictures on the way. For somebody who has to find the way through a room by
 ## looking only, as a player does who sees it for the first time:
 ##   godot --path game --fixed-fps 60 res://tests/blind.tscn -- --rooms=station,decks,yard --in=1 --only=none --still --hour=13 --weather=1 --state=/tmp/a.json --out=/tmp/a "--do=right 2; right+jump 0.6"
-## in: the room it begins in. do: keys and seconds. The keys are right, left, down, jump, roll, strike and take.
+## in: the room it begins in. do: keys and seconds. The keys are right, left, up, down, jump, roll, strike and take.
 ## With --map=7 instead of the rooms it is a whole district, from its first room on.
 
 const OPEN := 70                         ## ticks until the first picture has opened
@@ -18,6 +18,7 @@ var t := -OPEN - SETTLE
 var still := 0
 var over := -99999                       ## the tick of the last picture
 var n := 0
+var shown := -1                          ## the teleporter that was chosen on the map when she stopped
 
 
 class Keys extends Bot:
@@ -28,7 +29,7 @@ class Keys extends Bot:
 		for s: Array in by.steps:
 			if by.t >= s[1] and by.t < s[2]:
 				pad.x = float("right" in s[0]) - float("left" in s[0])
-				pad.y = float("down" in s[0])
+				pad.y = float("down" in s[0]) - float("up" in s[0])
 				pad.jump_held = "jump" in s[0]
 				pad.attack_held = "strike" in s[0]
 				if by.t == s[1]:
@@ -79,6 +80,14 @@ func _physics_process(_delta: float) -> void:
 		h.vel = Vector2.ZERO
 		h.dir = at.dir
 		game.ground_y = h.pos.y
+	if t == -3 and game.road and shown >= 0:                      # the map was open when she stopped: it is again
+		var ports: Ports = game.road.ports
+		for p in ports.all:
+			if absf(p.at.x - h.pos.x) < Ports.NEAR and absf(p.at.y - h.pos.y) < 0.6:
+				ports.at_hand = p
+				ports.opens_map()
+				ports.choose(ports.all[shown])
+				ports.open_t = Ports.EARLY                    # she has been looking at it for long enough
 	if t >= -SETTLE and t < -4:
 		game.lead = h.dir * 1.9
 		game.climb = 0.0
@@ -112,13 +121,24 @@ func _put_back(at: Dictionary) -> void:
 	game.hero.take_up(at.arms[1], true, false)
 
 
+	for i in road.ports.all.size():
+		if at.has("ports") and at.ports[i]:
+			var p := road.ports.all[i]
+			p.t = 200
+			p.still[0] = "capsule_on"
+			p.gap = Ports.OPEN
+			road.ports._apart(p)
+	shown = int(at.get("map", -1))
+
+
 ## The other way round: what the next steps have to begin with.
 func _keep() -> Dictionary:
 	var road: Road = game.road
 	var been := {}
 	for k: int in road.been:
 		been[str(k)] = [road.been[k].x, road.been[k].y]
-	return {"been": been, "finds": road.finds.map(func(f: Road.Find) -> Array: return [f.what.name, f.taken, f.t >= 0]), "arms": [game.hero.sword.name, game.hero.gun.name]}
+	return {"been": been, "finds": road.finds.map(func(f: Road.Find) -> Array: return [f.what.name, f.taken, f.t >= 0]), "arms": [game.hero.sword.name, game.hero.gun.name],
+			"ports": road.ports.all.map(func(p: Ports.Port) -> bool: return p.awake()), "map": road.ports.all.find(road.ports.chosen) if road.ports.choosing else -1}
 
 
 func _process(_delta: float) -> void:

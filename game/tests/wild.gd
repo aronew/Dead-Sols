@@ -24,6 +24,9 @@ var deep := 0                            ## ticks in a row she has been in the g
 var last: Array[String] = []
 var finds := {}
 var count := 0
+var trips := 0                           ## so often she has gone through a teleporter
+var maps := 0                            ## and so often she has looked at the map to go
+var looks := false
 
 
 class Keys extends Bot:
@@ -31,25 +34,27 @@ class Keys extends Bot:
 	var x := 0.0
 	var y := 0.0
 	var held := false
+	var stands := 0                      ## for so many ticks she hardly leaves the spot and is keen on the key that takes
 
 	func fill(pad: Pad) -> void:
 		pad.clear()
 		if left <= 0:
 			left = rng.randi_range(4, 45)
-			x = [1.0, 1.0, -1.0, -1.0, 0.0][rng.randi() % 5]
-			y = 1.0 if rng.randf() < 0.3 else 0.0
+			x = [1.0, 1.0, -1.0, -1.0, 0.0][rng.randi() % 5] if stands <= 0 or rng.randf() < 0.15 else 0.0
+			y = [1.0, -1.0][int(rng.randf() < 0.2)] if rng.randf() < 0.3 else 0.0
 			held = rng.randf() < 0.6
-			pad.jump = rng.randf() < 0.55
+			pad.jump = rng.randf() < (0.55 if stands <= 0 else 0.08)
 		left -= 1
 		pad.x = x
 		pad.y = y
 		pad.jump_held = held
 		var p := rng.randf()
-		pad.jump = pad.jump or p < 0.02
+		pad.jump = pad.jump or (p < 0.02 and stands <= 0)
 		pad.attack = p > 0.02 and p < 0.05
 		pad.dodge = p > 0.05 and p < 0.075
 		pad.shoot = p > 0.075 and p < 0.08
-		pad.take = p > 0.08 and p < 0.11
+		pad.take = p > 0.08 and p < (0.11 if stands <= 0 else 0.20)
+		stands -= 1
 		pad.take_held = pad.take
 
 
@@ -89,7 +94,7 @@ func _begin() -> void:
 		scene = 0
 		n += 1
 		if n >= plans.size():
-			print("%d scenes in %d %s: %s" % [count, game.level.rooms.size() if in_rooms else plans.size(), "rooms" if in_rooms else "markets", "all good" if finds.is_empty() else "%d places to look at" % finds.size()])
+			print("%d scenes in %d %s%s: %s" % [count, game.level.rooms.size() if in_rooms else plans.size(), "rooms" if in_rooms else "markets", ", %d times through a teleporter, %d looks at the map" % [trips, maps] if game.road else "", "all good" if finds.is_empty() else "%d places to look at" % finds.size()])
 			get_tree().quit(0 if finds.is_empty() else 1)
 			return
 		game.market.wants = plans[n]
@@ -97,7 +102,10 @@ func _begin() -> void:
 	count += 1
 	keys.rng.seed = hash([seed_, plans[n], scene])
 	keys.left = 0
+	keys.stands = 0
 	var h: Hero = game.hero
+	if game.road:
+		game.road.ports.forget()
 	for q in 400:
 		var r: Room = game.level.rooms[rng.randi() % game.level.rooms.size()]
 		var x := r.at.x + rng.randf_range(2.5, r.w - 2.5)
@@ -105,6 +113,11 @@ func _begin() -> void:
 		h.pos = at
 		if at.y < r.at.y + r.h and h._free(x, at.y - h.tall - 0.02) and not game.level.inside(at + Vector2(0, -0.3)):
 			break
+	if game.road and scene % 4 == 1:                       # in every fourth scene she stands in a teleporter, and all of them are awake
+		for p: Ports.Port in game.road.ports.all:
+			p.t = maxi(p.t, 100)
+		h.pos = game.road.ports.all[rng.randi() % game.road.ports.all.size()].at
+		keys.stands = 200
 	h.last = h.pos
 	h.vel = Vector2.ZERO
 	h.bump = Vector2.ZERO
@@ -132,6 +145,13 @@ func _physics_process(_d: float) -> void:
 func _look() -> void:
 	t += 1
 	var h: Hero = game.hero
+	if game.road:
+		var ports: Ports = game.road.ports
+		trips += int(ports.out_t == 1 and ports.busy())
+		maps += int(ports.choosing and not looks)
+		looks = ports.choosing
+		if not ports.busy() and not h.visible:
+			_found("nobody sees her")
 	area = area.expand(h.pos)
 	last.append("%d at %.2f, %.2f  going %.3f, %.3f  move %s/%d%s%s  keys %d,%d%s%s%s" % [t, h.pos.x, h.pos.y, h.vel.x, h.vel.y, Hero.S.keys()[h.state], h.st, " stands" if h.grounded else "",
 			"" if h.drop_y <= Body.NOWHERE else " drops %.2f" % h.drop_y, int(game.pad.x), int(game.pad.y), " jump" if game.pad.jump else "", " strike" if game.pad.attack else "", " roll" if game.pad.dodge else ""])

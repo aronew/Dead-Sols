@@ -23,7 +23,7 @@ func _ready() -> void:
 	for n in ["swing1", "swing2", "swing3", "axe", "hit1", "hit2", "hit3", "crit", "die", "jump", "jump2", "land", "step", "dodge", "perfect", "slam",
 			"hurt", "warn", "raise", "notice", "breach", "wisp", "dash", "drink", "block", "deflect", "splash", "wet", "bow", "draw", "wire", "reel", "stomp",
 			"steam", "tick", "cutdown", "sheath", "iai", "sever", "flap", "burst", "thud", "clank", "gash", "click", "rattle", "crack", "clack", "hook", "motor_on",
-			"lamp", "laser", "shot", "mag_out", "mag_in", "dry", "boom", "unlock", "brass", "shut"]:
+			"lamp", "laser", "shot", "mag_out", "mag_in", "dry", "boom", "unlock", "brass", "shut", "port_open", "port_shut"]:
 		streams[n] = Art.sound("res://sound/%s.wav" % n)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()

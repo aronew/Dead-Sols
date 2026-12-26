@@ -7,6 +7,7 @@ extends RefCounted
 const WALL := 2                     ## half as wide as such a wall, in cells
 const DOOR := 4                     ## how high the way through it is
 const BLEND := 9.0                  ## so far from a joint the limits of the camera pass from one room to the other
+const SIGN := 2.2                     ## so far beyond a joint the sign over its door reaches
 const SILL := 0.86                  ## how deep the sill of a door reaches under its floor (art/blender/pier.py)
 const REACH := 42.0                 ## so far over its floor the wall of a door goes up as one piece
 const FACES := {"park": "", "tank": "_b", "fest": "_c"}      ## what the walls of a crossing are made of: the concrete of the city, a house of brick (b), one of plaster (c)
@@ -410,6 +411,10 @@ func kept_in(x: float, wide: float, p: Vector2) -> float:
 			out[d[0]] = minf(out[d[0]], _away(r, d[1], p.y))
 	if r.w < wide + 1.0:                                       # a crossing: between its doors the picture stands still in its middle
 		var mid := r.at.x + (r.w - wide) * 0.5
+		var ahead := x + wide * 0.5 - p.x                      # and whoever comes in through one sees at once what there is on the other side
+		var inside := p.x - r.at.x if ahead > 0.0 else r.at.x + r.w - p.x
+		var far := mid + signf(ahead) * clampf((r.w + SIGN * 2.0 - wide) * 0.5, 0.0, 1.8)      # also the sign over a door there
+		x = lerpf(x, far, clampf(absf(ahead) / 1.9, 0.0, 1.0) * smoothstep(0.0, 3.5, inside)) if (far - x) * ahead > 0.0 else x
 		var to := clampf(x, mid if out[0] > 0.0 else -INF, mid if out[1] > 0.0 else INF)
 		return lerpf(x, to, maxf(out[0], out[1])) if out[0] < 1.0 or out[1] < 1.0 else mid
 	x = lerpf(x, maxf(x, r.at.x), out[0])

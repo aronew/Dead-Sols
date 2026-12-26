@@ -89,22 +89,20 @@ def laundry():
 
 
 def bench():
-    """Tools on the wall, each in its place, a bench with a vice, and a radio that still glows."""
+    """Tools on the wall, each in its place, a bench with a vice, and a radio that still glows. All of it is low: a capsule can stand before it
+    at x 17 (art/blender/capsule.py), and over that only wall is to be seen."""
     with S.part("shadows under the furniture, right", sun=0, floor=1, line=0) as p:
         shadow(p, 14.9, 19.3, 2.4, 4.2)
     with S.part("board with tools", sun=0) as p:
         y = WALL
-        p.box(15.55, 18.95, y - 0.08, y, 2.05, 4.25, "hall_cream", skip="k")
+        p.box(15.45, 17.85, y - 0.08, y, 1.46, 3.06, "hall_cream", skip="k")
         y -= 0.10
-        p.extrude([(15.80, 3.20), (16.95, 3.62), (17.02, 3.86), (16.70, 3.98), (15.78, 3.30)], "xz", y - 0.03, y + 0.02, "unit", back=False)                       # a saw
-        p.extrude([(16.72, 3.44), (17.18, 3.60), (17.26, 3.90), (17.02, 4.08), (16.80, 3.98), (16.92, 3.80), (16.80, 3.62)], "xz", y - 0.05, y + 0.02, "theatre_board", back=False)
-        p.box(17.62, 17.72, y - 0.05, y, 2.72, 3.86, "theatre_board", skip="k"); p.extrude([(17.38, 3.78), (17.86, 3.78), (17.98, 3.90), (17.86, 4.02), (17.38, 4.02)], "xz", y - 0.09, y, "frame", back=False)      # a hammer
-        for i, (x, h) in enumerate(((18.22, 1.02), (18.46, 0.86), (18.68, 0.70))):                                                                              # three spanners
-            p.box(x - 0.035, x + 0.035, y - 0.03, y, 3.92 - h, 3.92, "hall_teal", skip="k")
-            for z, s in ((3.92, 1), (3.92 - h, -1)):
-                p.extrude([(x - 0.10, z), (x + 0.10, z), (x + 0.12, z + 0.14 * s), (x + 0.04, z + 0.14 * s), (x + 0.03, z + 0.06 * s), (x - 0.03, z + 0.06 * s), (x - 0.04, z + 0.14 * s), (x - 0.12, z + 0.14 * s)], "xz", y - 0.03, y, "hall_teal", back=False)
-        for a, b in ((15.92, 16.10), (16.26, 16.40), (16.56, 16.68)):                                                                                           # chisels
-            p.box(a, b, y - 0.05, y, 2.72, 2.98, "hall_gold", skip="k"); p.box(a + 0.03, b - 0.03, y - 0.03, y, 2.26, 2.72, "unit", skip="k")
+        at = lambda q: [(x - 0.12, z - 1.10) for x, z in q]
+        p.extrude(at([(15.80, 3.20), (16.95, 3.62), (17.02, 3.86), (16.70, 3.98), (15.78, 3.30)]), "xz", y - 0.03, y + 0.02, "unit", back=False)                   # a saw
+        p.extrude(at([(16.72, 3.44), (17.18, 3.60), (17.26, 3.90), (17.02, 4.08), (16.80, 3.98), (16.92, 3.80), (16.80, 3.62)]), "xz", y - 0.05, y + 0.02, "theatre_board", back=False)
+        p.box(17.44, 17.54, y - 0.05, y, 1.76, 2.70, "theatre_board", skip="k"); p.extrude([(17.20, 2.62), (17.68, 2.62), (17.80, 2.74), (17.68, 2.86), (17.20, 2.86)], "xz", y - 0.09, y, "frame", back=False)      # a hammer
+        for a, b in ((16.54, 16.70), (16.84, 16.97)):                                                                                                           # chisels
+            p.box(a, b, y - 0.05, y, 1.98, 2.22, "hall_gold", skip="k"); p.box(a + 0.03, b - 0.03, y - 0.03, y, 1.60, 1.98, "unit", skip="k")
     with S.part("bench", sun=0) as p:
         p.box(15.05, 19.6, 2.6, 3.9, 1.26, 1.46, "theatre_board")
         for x in (15.25, 18.5):
@@ -112,7 +110,7 @@ def bench():
         p.box(15.47, 18.5, 2.76, 2.88, 0.34, 0.50, "theatre_board")
         vice = [(15.50, 1.46), (16.16, 1.46), (16.10, 1.56), (15.98, 1.62), (15.98, 1.74), (16.02, 1.74), (16.02, 2.02), (15.84, 2.02), (15.84, 1.84), (15.76, 1.84), (15.76, 2.02), (15.56, 2.02), (15.56, 1.66), (15.64, 1.56)]
         p.extrude(vice, "xz", 2.66, 2.96, "navy_edge"); p.cyl((16.02, 2.81, 1.80), (16.42, 2.81, 1.80), 0.055, "unit", 8); p.cyl((16.40, 2.81, 1.56), (16.40, 2.81, 2.04), 0.035, "unit", 8)
-        x0, x1, z = 16.95, 18.30, 1.46                                     # the radio
+        x0, x1, z = 17.72, 19.07, 1.46                                     # the radio
         p.extrude(rounded(x0, x1, z, z + 0.86, 0.12, 4), "xz", 2.9, 3.4, "store_seat")
         p.mark(rounded(x0 + 0.08, x0 + 0.72, z + 0.10, z + 0.76, 0.06, 3), 2.9, "hall_dark", 0.01)
         for i in range(5):
@@ -120,7 +118,7 @@ def bench():
         p.mark(rect(x0 + 0.80, x1 - 0.09, z + 0.44, z + 0.74), 2.9, "pane_lit", 0.01); p.wire([(x0 + 0.98, 2.88, z + 0.46), (x0 + 0.98, 2.88, z + 0.72)], 0.9)
         for a in (0.82, 1.0, 1.18):
             p.box(x0 + a, x0 + a + 0.09, 2.85, 2.9, z + 0.16, z + 0.28, "hall_cream", skip="k")
-        p.tube([(x1 - 0.12, 3.2, z + 0.86), (x1 + 0.34, 3.2, z + 1.72)], 0.018, "unit", 5)
+        p.tube([(x0 + 0.12, 3.2, z + 0.86), (x0 + 0.36, 3.2, z + 1.50)], 0.018, "unit", 5)
     with S.part("lamp over the bench, it is out", sun=0) as p:
         pendant(p, 16.5, 3.2, 4.30, 0.42, "hall_teal", lit=False)
 

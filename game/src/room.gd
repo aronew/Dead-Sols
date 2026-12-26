@@ -103,6 +103,15 @@ func out(x: float, y: float) -> Vector2:
 
 
 ## Where the hero stands when a run begins in it.
+## The place it is, whichever way round it stands: "keys" of "keys_01~".
+func bare() -> String:
+	return name.trim_suffix("~").trim_suffix("_01")
+
+
+func middle() -> float:
+	return at.x + w * 0.5
+
+
 func begin() -> Vector2:
 	var s: Array = data.get("spawn", [4, left])
 	return out(s[0], s[1])
@@ -179,10 +188,10 @@ func _turn_round() -> void:
 	data.right = l
 	data.dry = data.get("dry", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	data.lifts = data.get("lifts", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
-	for what: String in ["find", "train"]:
+	for what: String in ["find", "port", "train"]:
 		if data.has(what):
 			var q: Array = data[what]
-			data[what] = [wide - q[0], q[1]] if what == "find" else [wide - q[1], wide - q[0]]
+			data[what] = [wide - q[1], wide - q[0]] if what == "train" else [wide - q[0], q[1]]
 	data.signs = data.get("signs", []).map(func(q: Array) -> Array: return [wide - q[0], q[1], {"left": "right", "right": "left"}.get(q[2], q[2]), 1 - int(q[3])])
 	for what: String in ["birds", "leaves"]:
 		data[what] = data.get(what, []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))

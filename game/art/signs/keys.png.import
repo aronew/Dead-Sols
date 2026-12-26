@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dkccr4o4npjvw"
-path="res://.godot/imported/mirror.png-5c44536bb300839604f47b2c8f108f4e.ctex"
+uid="uid://cjmgvd87dgana"
+path="res://.godot/imported/keys.png-14e6b30b5426d9502ce57c8f99fcc448.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/fest_lift_flip/mirror.png"
-dest_files=["res://.godot/imported/mirror.png-5c44536bb300839604f47b2c8f108f4e.ctex"]
+source_file="res://art/signs/keys.png"
+dest_files=["res://.godot/imported/keys.png-14e6b30b5426d9502ce57c8f99fcc448.ctex"]
 
 [params]
 

@@ -71,7 +71,8 @@ In a district ([docs/district.md](district.md)) places lie above each other too,
 | `pieces` | Pictures it is put together from: `[["park_foot", 29], ["park_lift", 29, 0, 0]]`. A piece's name, the row of its floor, the column it begins in, and the number of the lift it goes along with |
 | `roofs` | Edges over the shaft that the rain runs off: `[0, 8, 11, -8, 12]` is from column, to column, row, from how deep, to how deep |
 | `peek` | At the edge of a deep hole one sees more of what lies below: from column, to column, row, and how many rows |
-| `find` | Where the case with a weapon stands: `[20, 10]`, its column and the row of its floor. In the great find two cases stand beside this spot |
+| `find` | Where the case with a weapon stands: `[17.3, 10]`, its column and the row of its floor. In the great find two cases stand beside this spot |
+| `port` | Where a teleporter stands: `[23, 10]`, its middle and the row of its floor. It needs 3.4 free columns, 2 on the side of a wall, and is 3.8 high. Every dead end has one at its very end, past the find ([docs/district.md](district.md#the-teleporters)) |
 | `train` | The columns in which she counts as aboard: `[30, 48]` |
 
 A small room has only one door, `left`, and its last three columns are solid. Everything has to look as good from the shaft beside it as from inside: one sees it from there first.

@@ -10,7 +10,7 @@ extends RefCounted
 ## --bot=gunner plays like --bot=play, but shoots first and takes the sword when that is quicker.
 ## --bot=clumsy misses about half the warnings, to exercise getting hurt, drinking, dying and starting over.
 ## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached. In a district: straight to the train.
-## --bot=seek does the same in a district, but goes to every find first and takes what is there. So do play, gunner and clumsy.
+## --bot=seek does the same in a district, but goes to every find first, takes what is there and comes back with the teleporter. So do play, gunner and clumsy.
 ## --bot=duel walks up to one enemy after the other, waits for the blow and answers it with the cut straight through.
 ## It only presses buttons a player could press, and it reads the same warnings.
 
@@ -220,6 +220,10 @@ func _far(m: Mob, h: Hero) -> bool:
 
 ## On towards the next room.
 func _travel(pad: Pad, h: Hero) -> void:
+	if game.road and game.road.ports.choosing:           # the map of a teleporter is open, and the way back is chosen already
+		pad.take = press_wait == 0
+		press_wait = 12 if pad.take else press_wait
+		return
 	if game.frozen > 0:
 		return
 	if not leap.is_empty():
@@ -241,7 +245,7 @@ func _travel(pad: Pad, h: Hero) -> void:
 		return                                          # it only stops for a moment at a floor she does not want: she stays on it
 	var r: Room = game.level.rooms[game.here]
 	if game.run.layout:                                   # one way for the whole district, in its own columns and rows
-		if _collects(pad, h):
+		if _collects(pad, h) or _goes_back(pad, h):
 			return
 		r = Room.new()
 		r.name = _leg()
@@ -317,6 +321,22 @@ func _collects(pad: Pad, h: Hero) -> bool:
 		pad.x = signf(f.at.x - h.pos.x)
 		going = pad.x
 	return true
+
+
+## At the end of a dead end, with nothing left to take there: into the teleporter behind it.
+func _goes_back(pad: Pad, h: Hero) -> bool:
+	if script_name == "run" or h.state != Hero.S.MOVE or not h.grounded:
+		return false
+	for p: Ports.Port in game.road.ports.all:
+		if p.home and p.room.index == game.here:
+			if game.road.ports.usable():
+				pad.take = press_wait == 0
+				press_wait = 12 if pad.take else press_wait
+			elif absf(p.at.x - h.pos.x) > 0.6:
+				pad.x = signf(p.at.x - h.pos.x)
+				going = pad.x
+			return true
+	return false
 
 
 ## The lift she stands on.

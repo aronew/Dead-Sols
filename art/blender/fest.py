@@ -684,8 +684,9 @@ def shelves(S, low, high, x0=8.35, x1=13.65):
 
 
 # ================================================================== the open bays
-def walkway(S, s, wall_y=3.6):
-    """No float stands here: a wooden floor with a pale rim, and a wall of plaster between dark posts."""
+def walkway(S, s, wall_y=3.6, boards=0.92):
+    """No float stands here: a wooden floor with a pale rim, and a wall of plaster between dark posts.
+    boards: how high the boards reach on it. Where a capsule stands they go up to the beam: pale plaster would swallow its shape."""
     with S.part(f"walkway {s}", sun=0, floor=1) as p:
         p.slab(floor_plan(s, 0.0, wall_y), 0, 0.34, top="wood", side=BEAM, lip="lip", rim="edge")
         hush(p, lambda a, b: a[0] == b[0] == mx(s, L) and max(a[2], b[2]) < -0.3)      # or it shines through the rim of the platform beside it
@@ -694,14 +695,16 @@ def walkway(S, s, wall_y=3.6):
     girder(S, s, -0.33, True)
     with S.part(f"wall of the walkway {s}", sun=0) as p:
         c, d = sx(s, 0.0, L - 0.32)
-        p.box(c, d, wall_y, wall_y + 0.2, 0, HIGH, "plaster", skip="tb"); p.box(c, d, wall_y - 0.07, wall_y, 0, 0.92, BOARD, skip="kb")
-        p.box(c, d, wall_y - 0.10, wall_y, 0.92, 1.04, BEAM, skip="k"); p.box(c, d, wall_y - 0.12, wall_y, 4.05, 4.30, BEAM, skip="k")
+        p.box(c, d, wall_y, wall_y + 0.2, 0, HIGH, "plaster", skip="tb"); p.box(c, d, wall_y - 0.07, wall_y, 0, boards, BOARD, skip="kb")
+        if boards < 4:
+            p.box(c, d, wall_y - 0.10, wall_y, boards, boards + 0.12, BEAM, skip="k")
+        p.box(c, d, wall_y - 0.12, wall_y, 4.05, 4.30, BEAM, skip="k")
         for x in (3.72, 7.5):
             u, v = sorted((mx(s, x - 0.13), mx(s, x + 0.13)))
             p.box(u, v, wall_y - 0.13, wall_y, 0, HIGH, BEAM, skip="tbk")
         for i in range(1, 8):
             x = mx(s, 3.72 + i * 0.475)
-            p.wire([(x, wall_y - 0.08, 0.02), (x, wall_y - 0.08, 0.90)], 0.4)
+            p.wire([(x, wall_y - 0.08, 0.02), (x, wall_y - 0.08, boards - 0.02)], 0.4)
 
 
 def planks(S, name, x0, x1, y0, y1, z=0.0, step=0.62, **how):
@@ -730,53 +733,39 @@ def paper_lamp(S, name, x, y, top, r=0.42, cord=0.4, wall_y=None, floor=True, k=
 
 
 def maker(S, s, wall_y=3.6):
-    """Where the floats are made: a bench with paper, glue and brushes, a fish that is only ribs yet, a stool, a lamp over it."""
+    """Where the floats are made: the end of a bench with paper, glue and brushes, and on it a fish that is only ribs yet. It keeps to the
+    shaft: the capsule stands at x 5, from 3.35 to 6.65, and over it hangs the lamp."""
     X = lambda u: mx(s, u)
     B = lambda p, a, b, *q, **k: p.box(*sorted((X(a), X(b))), *q, **k)
     y0, y1, top = wall_y - 1.0, wall_y - 0.14, 0.92
-    paper_lamp(S, f"lamp over the bench {s}", X(5.55), wall_y - 0.95, HIGH, 0.46, 0.55, wall_y - 0.13)
+    paper_lamp(S, f"lamp over the capsule {s}", X(5.0), wall_y - 0.95, HIGH, 0.36, 0.12, wall_y - 0.13)
     with S.part(f"bench {s}", sun=0, line=0.8) as p:
-        B(p, 4.05, 7.05, y0, y1, top - 0.10, top, "wood"); B(p, 4.15, 6.95, y0 + 0.06, y1, top - 0.26, top - 0.10, BEAM, skip="t")
-        for u in (4.22, 6.88):
+        B(p, 6.05, 7.36, y0, y1, top - 0.10, top, "wood"); B(p, 6.12, 7.29, y0 + 0.06, y1, top - 0.26, top - 0.10, BEAM, skip="t")
+        for u in (6.20, 7.20):
             B(p, u - 0.07, u + 0.07, y0 + 0.08, y0 + 0.22, 0, top - 0.26, BEAM, skip="tb")
-        B(p, 4.25, 6.85, y0 + 0.12, y1, 0.22, 0.30, BEAM)
-        for u in (4.75, 5.12, 5.49):                                       # rolls of paper under it
-            p.cyl((X(u), y0 + 0.16, 0.46), (X(u), y1 - 0.05, 0.46), 0.155, ("cloth", "banner", "cloth")[round((u - 4.75) / 0.37)], 16, cap="stone")
-        B(p, 5.95, 6.70, y0 + 0.16, y1 - 0.1, 0.30, 0.62, "wood_dark"); p.wire([(X(5.95), y0 + 0.15, 0.50), (X(6.70), y0 + 0.15, 0.50)], 0.5)
+        B(p, 6.22, 7.18, y0 + 0.12, y1, 0.22, 0.30, BEAM)
+        for u, m in ((6.50, "cloth"), (6.88, "banner")):                   # rolls of paper under it
+            p.cyl((X(u), y0 + 0.16, 0.46), (X(u), y1 - 0.05, 0.46), 0.155, m, 16, cap="stone")
     with S.part(f"on the bench {s}", sun=0, line=0.6) as p:
-        q = [(4.30, top + 0.012), (5.05, top + 0.012), (5.05, top - 0.34), (4.92, top - 0.40), (4.78, top - 0.34), (4.62, top - 0.40), (4.46, top - 0.33), (4.30, top - 0.38)]     # a sheet that hangs over the edge
-        p.extrude([(X(u), v) for u, v in q], "xz", y0 - 0.02, y0 + 0.02, "cloth"); p.poly([(X(u), v, top + 0.012) for u, v in ((4.30, y0), (5.05, y0), (5.05, y1 - 0.2), (4.30, y1 - 0.2))][::1 if s == 0 else -1], "cloth")
-        p.lathe(X(4.52), y1 - 0.30, [(0.10, top), (0.12, top + 0.26)], "fest_indigo", 14)                             # brushes in a pot
-        for a, b in ((-0.19, 0.44), (0.0, 0.56), (0.18, 0.46)):
-            bar(p, [(X(4.52) + a * 0.4, top + 0.2), (X(4.52) + a, top + b)], 0.045, y1 - 0.31, y1 - 0.27, "wood_top")
-            p.extrude([(X(4.52) + a + u, top + b + v) for u, v in ((-0.03, -0.01), (0.03, -0.01), (0.055, 0.07), (0.0, 0.20), (-0.055, 0.07))], "xz", y1 - 0.32, y1 - 0.26, "banner" if a == 0 else INK)
-        p.lathe(X(6.72), y0 + 0.30, [(0.13, top), (0.16, top + 0.10), (0.16, top + 0.22), (0.13, top + 0.25)], "hall_cab", 16); bar(p, [(X(6.72), top + 0.22), (X(6.90), top + 0.56)], 0.045, y0 + 0.28, y0 + 0.32, "wood_top")
+        x = X(7.12)
+        p.lathe(x, y1 - 0.30, [(0.10, top), (0.12, top + 0.26)], "fest_indigo", 14)                                    # brushes in a pot
+        for a, b in ((-0.16, 0.44), (0.02, 0.58)):
+            bar(p, [(x + a * 0.4, top + 0.2), (x + a, top + b)], 0.045, y1 - 0.31, y1 - 0.27, "wood_top")
+            p.extrude([(x + a + u, top + b + v) for u, v in ((-0.03, -0.01), (0.03, -0.01), (0.055, 0.07), (0.0, 0.20), (-0.055, 0.07))], "xz", y1 - 0.32, y1 - 0.26, "banner" if a > 0 else INK)
+    k, y, z0, c = 0.80, y0 + 0.36, top + 0.42, 6.66                       # the fish: how big, how deep, how high, its middle
+    U = lambda u: X(c + (u - 5.60) * k)
     with S.part(f"ribs of a fish {s}", sun=0, line=0) as p:                # bare strips of bamboo on a rod. So thin that an outline would make them black
-        y, n, thin = y0 + 0.42, 20, 0.019
-        ribs = ((5.18, 0.10), (5.38, 0.24), (5.62, 0.34), (5.88, 0.36), (6.12, 0.28), (6.30, 0.15))
-        z0 = top + 0.44
+        n, thin = 20, 0.019
+        ribs = [(U(u), r * k) for u, r in ((5.18, 0.10), (5.38, 0.24), (5.62, 0.34), (5.88, 0.36), (6.12, 0.28), (6.30, 0.15))]
         for u, r in ribs:
-            p.tube([(X(u) + 0.10 * r * math.cos(math.tau * i / n), y + r * 0.72 * math.cos(math.tau * i / n), z0 + r * math.sin(math.tau * i / n)) for i in range(n + 1)], thin, BEAM, 5)
+            p.tube([(u + 0.10 * r * math.cos(math.tau * i / n), y + r * 0.72 * math.cos(math.tau * i / n), z0 + r * math.sin(math.tau * i / n)) for i in range(n + 1)], thin, BEAM, 5)
         for a in (90, 38, -12, -90):
-            c, d = math.cos(math.radians(a)), math.sin(math.radians(a))
-            p.tube([(X(u), y - r * 0.72 * c, z0 + r * d) for u, r in ribs], thin, BEAM, 5)
+            e, d = math.cos(math.radians(a)), math.sin(math.radians(a))
+            p.tube([(u, y - r * 0.72 * e, z0 + r * d) for u, r in ribs], thin, BEAM, 5)
     with S.part(f"its tail and stand {s}", sun=0) as p:
-        plate(p, [(X(u), v) for u, v in ((5.20, z0 + 0.06), (4.98, z0 + 0.30), (4.86, z0 + 0.24), (4.96, z0), (4.86, z0 - 0.24), (4.98, z0 - 0.30), (5.20, z0 - 0.06))], y - 0.01, y + 0.02, "banner")      # its tail is done
+        plate(p, [(U(u), z0 + v * k) for u, v in ((5.20, 0.06), (4.98, 0.30), (4.86, 0.24), (4.96, 0.0), (4.86, -0.24), (4.98, -0.30), (5.20, -0.06))], y - 0.01, y + 0.02, "banner")      # its tail is done
         for u in (5.55, 6.02):
-            bar(p, [(X(u), top), (X(u), z0 - 0.30)], 0.05, y - 0.03, y + 0.03, BEAM)
-    with S.part(f"stool {s}", sun=0, line=0.8) as p:
-        x, y = X(6.35), y0 - 0.48
-        p.lathe(x, y, [(0.25, 0.50), (0.27, 0.53), (0.27, 0.58), (0.25, 0.60)], "banner", 20)
-        for a in (-0.17, 0.17):
-            bar(p, [(x + a * 1.25, 0.0), (x + a, 0.50)], 0.06, y - 0.14, y - 0.08, BEAM); bar(p, [(x + a * 1.25, 0.0), (x + a, 0.50)], 0.06, y + 0.08, y + 0.14, BEAM)
-        p.box(x - 0.18, x + 0.18, y - 0.13, y - 0.09, 0.20, 0.25, BEAM)
-    with S.part(f"drawings on the wall {s}", sun=0) as p:
-        w = wall_y - 0.02
-        p.mark(rect(*sorted((X(4.10), X(5.00))), 1.92, 3.10), w, "cloth", 0.012); p.mark(rect(*sorted((X(6.25), X(7.10))), 2.30, 3.15), w, "cloth", 0.012)
-        x, z = X(4.55), 2.50                                               # a fish
-        stroke(p, [(x - 0.30 + 0.0, z - 0.16), (x - 0.12, z + 0.04), (x + 0.10, z + 0.16), (x + 0.30, z + 0.10), (x + 0.16, z - 0.10), (x - 0.06, z - 0.16), (x - 0.30, z + 0.16)], 0.045, w - 0.014, INK)
-        p.mark(oval(X(6.675), 2.74, 0.24, 0.24, 22), w, "banner", 0.02)     # and a sun
-        stroke(p, [(X(6.675) - 0.32, 2.50), (X(6.675) - 0.10, 2.56), (X(6.675) + 0.10, 2.46), (X(6.675) + 0.32, 2.52)], 0.045, w - 0.03, INK)
+            bar(p, [(U(u), top), (U(u), z0 - 0.30 * k)], 0.05, y - 0.03, y + 0.03, BEAM)
 
 
 def paper_rack(S, s, wall_y=3.6):

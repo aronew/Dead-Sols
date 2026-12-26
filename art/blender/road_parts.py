@@ -45,3 +45,19 @@ def way_sign(p, x, z, y, way="right", k=1.0, hang=0.0, panel="vend_glow", ink=IN
     way_arrow(p, x + s * 0.42 * k, z + 0.43 * k, (0.82 if way in ("right", "left") else 0.60) * k, f - 0.008, way, ink)
     for a in (-0.8 * k, 0.8 * k) if hang else ():
         p.tube([(x + a, y - 0.13, z + h), (x + a, y - 0.13, z + h + hang)], 0.03, "deck", 6)
+
+
+def shaft_sign(p, way, arm, x=11.0, y=3.45, k=1.60):
+    """The same in the shaft of a lift, over the platform: it hangs on two rods from a beam that goes across from wall to wall. arm: what the
+    beam is made of."""
+    way_sign(p, x, 2.80, y, way, k, hang=0.52)
+    p.box(x - 3.12, x + 3.12, y - 0.24, y - 0.02, 2.80 + 0.86 * k + 0.50, 2.80 + 0.86 * k + 0.70, arm, skip="lrk")
+
+
+def capsule_shade(S, x):
+    """The teleporter is a piece of its own that the game puts there (capsule.py), and it throws no shadow. In the open the place throws it for
+    it: here is its shape as it stands when it is awake, x its middle. Nobody sees it, only its shadow."""
+    with S.part("shade of the teleporter", draw=0) as p:
+        p.extrude(rounded(x - 1.50, x + 1.50, 0.12, 3.05, 0.62, 5), "xz", -0.42, 0.50, "frame")
+        p.box(x - 1.55, x + 1.55, 0.18, 0.46, 3.10, 3.42, "frame")
+        p.box(x - 0.54, x + 0.54, 0.20, 1.03, 3.40, 3.75, "frame")

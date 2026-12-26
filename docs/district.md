@@ -13,6 +13,7 @@ The maps are not made while the game runs. A planner tries all there are, proves
 - **It turns back:** P2 or P3 or both are walked to the left, P1 and P4 to the right.
 - **Up is `park`,** a tower with a lift. **Down is `tank`,** the block of flats with the hole through every floor. Every map has two towers and one block of flats. The two towers are never the same building: one is a parking tower, the other a store for festival floats.
 - **Three side ways,** one at each crossing. One is a whole folded place with the big find in a small room behind it. The other two are small rooms: keys, shrine, band, arcade, three different ones in a map.
+- **Nobody walks back.** Every dead end has a teleporter at its very end, past the find. Every crossing has one beside the door that leads aside, and there is one before the train. From each she chooses on the map which of the others she wants to go to. See [below](#the-teleporters).
 - **No place comes twice** in a map, no rings, never more than two ways on.
 - **The train is up:** at least 12 rows higher than the start.
 - **Nothing lies in anything else.** What the camera shows of one place never overlaps what it shows of another. Free columns: 4 beside every end, 6 behind the closed end of a small room, 30 behind the train.
@@ -99,10 +100,14 @@ The ways for the test player lie in `game/tests/ways`: `map_17.json` leads to th
 | `park_side`, `park_both` | a gallery to a door on one side, or on both |
 | `park_top` | the road goes on, a last car stands on its rack |
 | `park_lift` | the platform. It stops at every gallery for a good second, and as long as she is walking on it, it waits |
-| `fest_…` | the same eight pieces once more, for the store with the festival floats: the same ground, racks, galleries and platform in another building |
+| `park_on` | the lit sign with the train and an arrow up, hanging from a beam across the shaft at every storey with a door that leads aside. Whoever comes out of a side way sees where the road goes on |
+| `fest_…` | the same nine pieces once more, for the store with the festival floats: the same ground, racks, galleries, platform and sign in another building |
 | `tank_top` | a flat roof with the hole in it |
 | `tank_a` to `tank_d` | a storey of cut-open flats. One piece of furniture at the edge of the hole is a step for the way back up |
+| `tank_on` | the same sign with an arrow down, on the wall of the staircase. The hoarding on the roof has its own |
 | `tank_foot` | the wreck of the water tank, and the way out |
+
+Beside the door that leads aside a crossing keeps six columns free for its teleporter: `PORT` in `crossing.js` is how far its middle stands from the wall, and `"port"` of a crossing is where that is. The furniture on that storey of a block of flats therefore always stands on the other side.
 
 `maps.json` only knows `park`. Which of the two towers of a map is the store for floats goes by the number of the map (`Run._wears`), so that it comes first in one half of them and second in the other. `crossing.js` draws a single tower as the store when it is asked with `"look": "fest"`.
 
@@ -114,11 +119,28 @@ Over a gate of the road hangs a sign with a train and an arrow. **Over a gate th
 
 ## What there is to find
 
-At the end of every side way stands a case, and in the great one two. A case opens by itself when she comes near, and a weapon she does not carry floats over it, with its name and what it does. **She takes it with E, Y on a gamepad, or Take on a phone, and leaves her own in its place.** So nothing is ever lost, and nobody has to take anything. Beside a case these keys never fire her gun, and the button on the phone never does. The two cases of the great find hold a sword and a gun.
+At the end of every side way stands a case, and in the great one two. A case opens by itself when she comes near, and a weapon she does not carry floats over it, with its name and what it does. **She takes it with E, Y on a gamepad, or Use on a phone, and leaves her own in its place.** So nothing is ever lost, and nobody has to take anything. Beside a case these keys never fire her gun, and the button on the phone never does. The two cases of the great find hold a sword and a gun, and the second springs open right after the first, so that whoever runs in has seen both before she is past them.
 
 The number keys for other weapons are off in a district, or there would be nothing to find.
 
-It is all in `game/src/road/road.gd`. A room with a find says where: `"find": [20, 10]`, the column and the row of the floor. The cases are pieces like any other, `art/blender/case.py` and `case_open.py`.
+It is all in `game/src/road/road.gd`. A room with a find says where: `"find": [17.3, 10]`, the column and the row of the floor. The cases are pieces like any other, `art/blender/case.py` and `case_open.py`.
+
+## The teleporters
+
+Whoever takes a side way comes back with something, but does not walk back through places she has just been to. **At the very end of every dead end stands a teleporter, past the find.** At every crossing stands one too, beside the door that leads aside, and one on the platform before the train. So there are seven of them in a map, and she is never more than two places away from one.
+
+**Every one of them opens the map, and she chooses where to go:** to any other she has been near before. In a dead end the way back is chosen already, the one at the crossing where that way began. The key pressed twice brings her straight there. Only if she has been further along the road before is that way back not what she wants: then it offers the same as at a crossing, see below.
+
+**This is a rule for every district,** also for those that are laid out in another way: a dead end, or anything that takes more than about ten seconds to walk back through, ends in a teleporter, and from every teleporter she can choose any other she has found.
+
+- One sleeps until she comes near for the first time. Then its two halves spring apart, and it is awake for the rest of the district. In a dead end the case before it opens first. At a crossing it wakes as soon as she comes in, even on the other side of the shaft: whoever comes in there sees both sides at once, the teleporter and the sign of the side way too (`Level.kept_in`).
+- **E, Y on a gamepad, or Use on a phone,** the same key as for a case. It counts once she stands in it or walks through slowly: whoever runs past is not asked anything. Beside one the key never fires her gun. Where a case stands close by, the key is for whichever of the two she is nearer to.
+- As long as she has not found a second one, the words over it say so, and shake their head when she presses the key.
+- On the map W, A, S and D, or the stick, go to the next one in that direction, rather on the same line than nearer on another. E, J or A goes there, K or B stays. A mouse and a finger can take one directly, or the round picture beside it, or the train for the one that stands before it, and beside the map they stay. Time stands still as long as the map is open.
+- What it offers first, at a crossing or before the train, is the nearest one with a side way she has not followed to its end, or else the one that is furthest along the road. There the key pressed twice by mistake sends her nowhere: it has to come a quarter of a second after the map has opened, and a finger half a second.
+- The map leaves, she steps into the middle, it slams shut round her, and at the other one it springs open again. That takes about a second. Nobody can hurt her on the way, nor for a moment after it.
+
+It is all in `game/src/road/ports.gd`. A room says where one stands: `"port": [23, 10]`, its middle and the row of the floor. It needs 3.4 free columns and is 3.8 high, and a wall beside it stands at least 2 from its middle, for its halves swing further than they come to rest. It is made of six pieces, `art/blender/capsule.py`: what stands still, asleep (`capsule`) and awake (`capsule_on`), and the left and the right half of its shell, once as they stand behind her and once as they stand before her (`_front`). They are built shut, and the game moves them.
 
 ## The train
 
@@ -130,7 +152,9 @@ The places of the next district are opened while the picture is dark, one in eve
 
 ## The small map
 
-`game/src/road/small_map.gd` draws the corner of the picture like the plan of a railway: a line for every place she has been in, from door to door, and it grows while she walks. A short pale end is a way she has not taken, a gold square a case she has not taken anything from. The train is on it from the start, so she always knows where the road leads.
+`game/src/road/small_map.gd` draws the corner of the picture like the plan of a railway: a line for every place she has been in, from door to door, and it grows while she walks. A short pale end is a way she has not taken. The train is on it from the start, so she always knows where the road leads. A small upright mark is a teleporter that is awake, and at a dead end a gold square stands in its place as long as something is left to take there.
+
+When she uses a teleporter, the same map comes to the middle of the picture, large. A red dot with the tag YOU is where she stands, and the one she would go to has a gold ring. Three pale dashes are the beginning of a way she has not taken. There it also shows the round pictures that hang over the doors (`game/art/signs`, cut out of pictures of `hint_NAME`): at the end of every side way, and on the line of a great place beside the road. A gold square on such a picture is a weapon she has left there. `SmallMap.arrange` finds the spots for the pictures and the tag, all together, so that none lies on another, on a teleporter, on the train or on a line.
 
 ## How strong they are
 
@@ -142,7 +166,13 @@ In the normal run they get stronger every four rooms. In a district the `step` o
 godot --headless --path game --fixed-fps 60 res://tests/road.tscn -- --map=new --seed=3 --rides=30
 ```
 
-This one takes every find of thirty districts in a row, rides the trains between them, dies in between, and checks what she carries, what lies in the cases and what the small map shows.
+This one takes every find, goes with every teleporter, back from the dead ends and over the map, rides thirty trains, dies in between, and checks what she carries, what lies in the cases and what the small map shows.
+
+```bash
+godot --headless --path game --fixed-fps 60 res://tests/plan.tscn -- --map=new
+```
+
+Opens the large map of all hundred districts at every stage of finding, in four windows, with keys and on a phone: nothing lies over anything else, a tap finds what is drawn there, and from every teleporter the four directions lead to every other. It also looks whether every piece of the crossings has its picture, for a missing one is simply not drawn. A minute. With `--all` she stands in every teleporter in turn.
 
 ```bash
 godot --headless --path game --fixed-fps 60 res://tests/sight.tscn -- --map=new --maps=1-100
@@ -155,13 +185,13 @@ node tools/plan/way.js 17
 godot --headless --path game --fixed-fps 60 --quit-after 14000 -- --map=17 --bot=run --only=none --trace
 ```
 
-The test player goes straight to the train. `--bot=seek` takes every find on the way, `--bot=play` does that too and fights.
+The test player goes straight to the train. `--bot=seek` takes every find on the way and comes back with the teleporters, `--bot=play` does that too and fights.
 
 ```bash
 godot --headless --path game --fixed-fps 60 res://tests/wild.tscn -- --map=17 --seed=3 --scenes=40 --foes
 ```
 
-Presses keys at random all over a map, with enemies around her.
+Presses keys at random all over a map, with enemies around her. In every fourth scene she begins in a teleporter.
 
 ```bash
 godot --path game --fixed-fps 60 res://tests/tour.tscn -- --map=17 --only=none --still --hour=13 --weather=1 --out=/tmp "--spots=100.5,93,1;120.5,90,-1"

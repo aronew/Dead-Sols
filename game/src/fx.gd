@@ -255,10 +255,10 @@ func puff(pos: Vector2, size := 0.10, vel := Vector2.ZERO, life := 26) -> void:
 
 # ------------------------------------------------------------------ feet, dust and water
 ## One drawn cloud of dust that hugs the floor: low where it starts, a curl where it ends, then it thins out to streaks.
-## way: -1 or 1 for the side it rolls to, 0 for a small cloud that only spreads. long, high: in cells.
-func cloud(pos: Vector2, way: float, long: float, high: float, life := 20) -> void:
-	var b := _bit("cloud", pos, life, high, dust_light, Vector2(way, 0))
-	b.tone = dust_shade
+## way: -1 or 1 for the side it rolls to, 0 for a small cloud that only spreads. long, high: in cells. light, shade: its two tones, if it is not dust.
+func cloud(pos: Vector2, way: float, long: float, high: float, life := 20, light := dust_light, shade := dust_shade) -> void:
+	var b := _bit("cloud", pos, life, high, light, Vector2(way, 0))
+	b.tone = shade
 	b.ground = pos.y
 	var n := clampi(3 + int(long * 3.5), 3, 7)
 	for k in n:

@@ -259,17 +259,34 @@ kbd + kbd { margin-left: -4px }
     const l = Math.hypot(x, y) || 1, k = Math.min(1, 40 / l);
     nub.style.transform = `translate(${x * k}px, ${y * k}px)`;
   };
+  // It lies over a good part of the picture. Whoever only taps there means what is drawn under the finger, so the game gets that touch.
+  const tapGame = (x, y) => {
+    for (const type of ['touchstart', 'touchend']) canvas.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { changedTouches: [{ identifier: 77, clientX: x, clientY: y }] }));
+  };
   stick.addEventListener('pointerdown', e => {
     e.preventDefault();
     try { stick.setPointerCapture(e.pointerId); } catch (x) { /* gone */ }
-    const box = stick.getBoundingClientRect();
-    from = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    const box = stick.getBoundingClientRect(), r = ring.getBoundingClientRect();
+    const on = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < r.width / 2;      // on the ring itself nothing else is meant
+    from = { id: e.pointerId, x: e.clientX, y: e.clientY, since: e.timeStamp, far: 0, on };
     ring.style.left = e.clientX - box.left + 'px';
     ring.style.bottom = 'auto';
     ring.style.top = e.clientY - box.top + 'px';
   });
-  stick.addEventListener('pointermove', e => { if (from && e.pointerId === from.id) steer(e.clientX - from.x, e.clientY - from.y); });
-  for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, e => { if (from && e.pointerId === from.id) { from = null; steer(0, 0); } });
+  stick.addEventListener('pointermove', e => {
+    if (!from || e.pointerId !== from.id) return;
+    const x = e.clientX - from.x, y = e.clientY - from.y;
+    from.far = Math.max(from.far, Math.hypot(x, y));
+    steer(x, y);
+  });
+  for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, e => {
+    if (!from || e.pointerId !== from.id) return;
+    const { x, y, since, far, on } = from;
+    from = null;
+    steer(0, 0);
+    ring.style.left = ring.style.bottom = ring.style.top = '';          // out of the way, back to its corner
+    if (t === 'pointerup' && !on && far < 14 && e.timeStamp - since < 700) tapGame(x, y);
+  });
   document.addEventListener('contextmenu', e => e.preventDefault());
 
   load();

@@ -65,7 +65,7 @@ def stand():
     """Four legs that were bent outwards when the tank went, and the ring it stood on, torn open."""
     legs = (((6.70, 2.9), [(6.70, 2.9, 0.0), (7.35, 2.9, 2.05), (6.95, 2.7, 3.95)]),
             ((6.05, 5.7), [(6.05, 5.7, 0.0), (7.25, 5.6, 2.35), (8.86, 4.95, 4.12)]),
-            ((15.30, 2.9), [(15.30, 2.9, 0.0), (14.72, 2.9, 1.75), (15.55, 2.5, 3.05)]),
+            ((15.25, 2.9), [(15.25, 2.9, 0.0), (14.60, 2.9, 1.75), (14.30, 2.6, 3.10)]),
             ((15.95, 5.7), [(15.95, 5.7, 0.0), (14.55, 5.6, 2.40), (13.55, 5.4, 3.65)]))
     with S.part("legs of the stand") as p:
         for (x, y), path in legs:
@@ -108,8 +108,8 @@ def barrier():
 
 # ================================================================== round about
 def twin():
-    """The tank on the next house. It still stands."""
-    x, y, z, up = 16.95, 15.4, ROOF, 3.3
+    """The tank on the next house. It still stands, over the hut, and not over the place of the capsule at x 17 (art/blender/capsule.py)."""
+    x, y, z, up = 19.6, 15.4, ROOF, 3.3
     b = z + up
     spot = lambda u, a, r=R: (x + r * math.sin(a), y - r * math.cos(a), b + u)
     next_house(S, LOW, ROOF, (-0.9,), 8.6, 33.0)
@@ -140,7 +140,7 @@ def next_roofs():
         p.box(-16, 6.2, 17.0, 24.0, -14, 3.1, "wall", skip="b"); p.box(-16.1, 6.3, 16.9, 17.3, 3.1, 3.5, "coping", skip="b")
         p.box(1.2, 4.6, 18.5, 22.0, 3.1, 5.6, "wall", skip="b"); p.box(1.0, 4.8, 18.3, 22.2, 5.6, 5.85, "coping", skip="b")
     with S.part("aerials", fog=0.05, cast=0) as p:
-        for x, y, z, h, bars in ((3.3, EDGE + 0.2, 0.9, 5.6, (5.3, 5.8)), (18.0, 4.9, 3.55, 3.2, (5.9, 6.35))):
+        for x, y, z, h, bars in ((3.3, EDGE + 0.2, 0.9, 5.6, (5.3, 5.8)), (20.1, 4.9, 3.55, 3.2, (5.9, 6.35))):
             p.tube([(x, y, z), (x, y, z + h)], 0.035, "frame", 6)
             for k in bars:
                 p.tube([(x - 0.62, y, k), (x + 0.62, y, k)], 0.022, "frame", 5)

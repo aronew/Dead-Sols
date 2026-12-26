@@ -3,8 +3,9 @@ A small room behind a door without a sign: 28 wide, the door on the left, nothin
 find something.
 
 Its grid is game/rooms/arcade_01.json (plan_small.py draws it). x and height are the cells of the room, height 0 is its floor.
-One picture: a dark hall with a chequered floor and a row of sleeping machines, and at its end a glass box full of round animals, lit from
-inside like an aquarium. What she finds stands before it, on the floor it lights. The two long tubes under the ceiling lead there.
+One picture: a dark hall with a chequered floor and a row of sleeping machines, and past them a glass box full of round animals, lit from
+inside like an aquarium. What she finds stands before it, on the floor it lights, or two things to its left and right. The two long tubes
+under the ceiling lead there. The end of the hall, from x 21.7 on, is calm and dark: there stands the capsule (art/blender/capsule.py).
 """
 import math
 import os
@@ -22,7 +23,7 @@ S.wide(28)
 S.dry(-14, 42, 12.0, -9, 40)
 F, BACK, TOP, END = -1.5, 6.5, 6.5, 25.0                                   # the front of the floor, the back wall, the ceiling, the closed end
 ROW = 4.45                                                                 # so far back the machines stand
-BOX = (18.4, 23.0, 3.2, 5.8)                                               # the glass box with the animals: left, right, front, back
+BOX = (15.2, 19.8, 3.2, 5.8)                                               # the glass box with the animals: left, right, front, back
 PANE = (3.00, 5.28)                                                        # its glass, from and to
 MID = (BOX[0] + BOX[1]) / 2
 TUBES = ((0.55, "neon_a"), (3.45, "neon_b"))                               # the light under the ceiling: how far back, and which
@@ -114,12 +115,12 @@ def shell():
         p.box(-10, END, BACK, BACK + 0.3, 0, TOP, "small2_wall", skip="ktblr")
         p.wire([(-10, BACK - 0.01, 0.42), (END, BACK - 0.01, 0.42)], 0.7)
     with S.part("wall, painted", sun=0, line=0) as p:                      # a big quiet picture: a sun going down behind steps
-        y, u, v, r = BACK - 0.01, 8.4, 3.2, 2.5
+        y, u, v, r = BACK - 0.01, 8.0, 3.2, 2.5
         for a, b in ((0.10, 0.36), (0.46, 0.66), (0.76, 1.0)):
             side = lambda s, k: (u + k * r * math.sqrt(max(0.0, 1 - s * s)), v + r * s)
             p.mark([side(a + (b - a) * i / 8, 1) for i in range(9)] + [side(b - (b - a) * i / 8, -1) for i in range(9)], y, "theatre_seat", 0.0)
         for i, h in enumerate((3.9, 4.4, 4.9, 4.4, 5.4, 5.9)):
-            p.mark(rect(12.6 + 0.9 * i, 13.5 + 0.9 * i, 0.43, h), y, "neon_box", 0.0)
+            p.mark(rect(11.4 + 0.9 * i, 12.3 + 0.9 * i, 0.43, h), y, "neon_box", 0.0)
 
 
 def ceiling():
@@ -212,15 +213,15 @@ def glass_box():
         p.poly([(x0, y0, a + 0.01), (x1, y0, a + 0.01), (x1, y1, a + 0.01), (x0, y1, a + 0.01)], "aquarium_deep")
     with S.part("animals", sun=0, line=0.75) as p:
         wool = {"bear": "warm", "rabbit": "aquarium_spot", "fox": "lantern", "frog": "aquarium_belly", "chick": "lamp", "penguin": "aquarium_fish"}
-        heap = ((19.18, 5.42, 1.52, 0.40, "chick", 0.4), (19.86, 5.40, 1.28, 0.40, "fox", 0.3), (22.38, 5.42, 1.62, 0.42, "bear", -0.4),
-                (18.98, 5.02, 1.10, 0.46, "bear", 0.3), (20.12, 5.06, 0.94, 0.42, "penguin", 0), (21.22, 5.06, 0.78, 0.42, "fox", 0.4), (22.30, 5.00, 1.12, 0.46, "frog", -0.4),
-                (19.48, 4.62, 0.76, 0.44, "rabbit", 0.4), (20.62, 4.64, 0.60, 0.43, "chick", 0), (21.72, 4.62, 0.76, 0.44, "rabbit", -0.3), (22.52, 4.58, 0.60, 0.42, "penguin", -0.3),
-                (18.88, 4.14, 0.58, 0.46, "frog", 0.4), (19.98, 4.12, 0.44, 0.44, "fox", 0.2), (21.12, 4.10, 0.42, 0.44, "bear", -0.2), (22.10, 4.06, 0.50, 0.44, "chick", -0.4),
-                (19.32, 3.72, 0.34, 0.44, "chick", 0.3), (20.42, 3.68, 0.30, 0.45, "rabbit", 0.1), (21.52, 3.66, 0.32, 0.45, "frog", -0.2), (22.48, 3.60, 0.34, 0.43, "fox", -0.4), (18.86, 3.46, 0.28, 0.40, "penguin", 0.4))
+        heap = ((-1.52, 5.42, 1.52, 0.40, "chick", 0.4), (-0.84, 5.40, 1.28, 0.40, "fox", 0.3), (1.68, 5.42, 1.62, 0.42, "bear", -0.4),
+                (-1.72, 5.02, 1.10, 0.46, "bear", 0.3), (-0.58, 5.06, 0.94, 0.42, "penguin", 0), (0.52, 5.06, 0.78, 0.42, "fox", 0.4), (1.60, 5.00, 1.12, 0.46, "frog", -0.4),
+                (-1.22, 4.62, 0.76, 0.44, "rabbit", 0.4), (-0.08, 4.64, 0.60, 0.43, "chick", 0), (1.02, 4.62, 0.76, 0.44, "rabbit", -0.3), (1.82, 4.58, 0.60, 0.42, "penguin", -0.3),
+                (-1.82, 4.14, 0.58, 0.46, "frog", 0.4), (-0.72, 4.12, 0.44, 0.44, "fox", 0.2), (0.42, 4.10, 0.42, 0.44, "bear", -0.2), (1.40, 4.06, 0.50, 0.44, "chick", -0.4),
+                (-1.38, 3.72, 0.34, 0.44, "chick", 0.3), (-0.28, 3.68, 0.30, 0.45, "rabbit", 0.1), (0.82, 3.66, 0.32, 0.45, "frog", -0.2), (1.78, 3.60, 0.34, 0.43, "fox", -0.4), (-1.84, 3.46, 0.28, 0.40, "penguin", 0.4))
         for q in heap:
-            plush(p, q[0], q[1], a + q[2], q[3], q[4], wool[q[4]], q[5])
+            plush(p, MID + q[0], q[1], a + q[2], q[3], q[4], wool[q[4]], q[5])
     with S.part("claw", sun=0, line=0.85, ride=(-0.9, 0.0, 9.0)) as p:     # it glides slowly from one side to the other
-        x, y, z = 21.15, 4.36, 4.76
+        x, y, z = MID + 0.45, 4.36, 4.76
         p.box(x - 0.30, x + 0.30, y - 0.16, y + 0.16, 5.08, 5.20, "hall_post"); p.cyl((x, y, z), (x, y, 5.08), 0.03, "hall_dark", 6)
         p.lathe(x, y, [(0.08, z + 0.08), (0.17, z), (0.17, z - 0.14), (0.10, z - 0.20)], "hall_post", 16)
         for s in (-1, 1):
@@ -272,8 +273,8 @@ def light():
     pool = [(x0 + 0.05, y0 + 0.1), (x0 - 1.9, F + 0.13), (x1 + 1.55, F + 0.13), (x1 - 0.05, y0 + 0.1)]
     with S.part("light on the floor", sun=0, floor=1, line=0) as p:
         lay(p, pool, 0.022, "small2_aqua")
-    with S.part("light on the wall", sun=0, line=0) as p:                  # the glass box lights the end of the wall, with a slanting edge
-        p.mark([(17.0, 0.0), (END, 0.0), (END, TOP), (13.6, TOP)], BACK - 0.02, "small2_aqua", 0.0)
+    with S.part("light on the wall", sun=0, line=0) as p:                  # the glass box lights the wall behind it, with slanting edges. The end of the hall stays dark
+        p.mark([(x0 - 1.4, 0.0), (x1 + 0.7, 0.0), (x1 + 3.3, TOP), (x0 - 4.8, TOP)], BACK - 0.02, "small2_aqua", 0.0)
     with S.part("light of the tubes", sun=0, line=0) as p:
         for (y, _), m in zip(TUBES, ("small2_aqua", "small2_red")):
             for a, b in LONG:
@@ -387,18 +388,15 @@ def heads():
 def row():
     stars, waves, moon, hills, arrow, dots = heads()
     teal, rust, brass, sea = "small2_teal", "small2_rust", "small2_brass", "theatre_sea_c"
-    machine("machine 1", 4.60, 1.30, 3.00, teal, brass, arrow)
-    machine("machine 2", 6.25, 1.62, 3.25, "store_seat", "hall_cream", hills, sunset, stripe=rust)
-    machine("machine 3", 7.95, 1.30, 3.00, sea, teal, moon)
-    machine("machine 4", 9.55, 1.30, 3.00, brass, rust, stars)
-    machine("machine 5", 11.25, 1.62, 3.25, "hall_teal", "hall_cream", dots, ball, "store_deep", teal)
-    machine("machine 6", 12.95, 1.30, 3.00, rust, brass, waves)
-    machine("machine 7", 14.55, 1.30, 3.00, teal, sea, arrow)
-    machine("machine 8", 16.25, 1.62, 3.25, "hall_cream", "store_seat", stars, rocket, "clock", "store_seat")
+    machine("machine 1", 4.95, 1.30, 3.00, teal, brass, arrow)
+    machine("machine 2", 6.60, 1.62, 3.25, "store_seat", "hall_cream", hills, sunset, stripe=rust)
+    machine("machine 3", 8.30, 1.30, 3.00, sea, teal, moon)
+    machine("machine 4", 9.97, 1.62, 3.25, "hall_teal", "hall_cream", dots, ball, "store_deep", teal)
+    machine("machine 5", 11.74, 1.62, 3.25, "hall_cream", "store_seat", stars, rocket, "clock", "store_seat")
     with S.part("machines, shadow", sun=0, line=0) as p:
-        shadow(p, 3.8, 17.2, ROW - 0.35, ROW + 1.4)
+        shadow(p, 4.2, 12.7, ROW - 0.35, ROW + 1.4)
     with S.part("light of the screens", sun=0, floor=1, line=0) as p:
-        for x, m in ((6.25, "small2_pool"), (6.25, "small2_red"), (11.25, "small2_aqua"), (16.25, "small2_aqua")):
+        for x, m in ((6.60, "small2_pool"), (6.60, "small2_red"), (9.97, "small2_aqua"), (11.74, "small2_aqua")):
             lay(p, [(x - 0.65, ROW + 0.05), (x - 1.25, 1.7), (x + 1.25, 1.7), (x + 0.65, ROW + 0.05)], 0.024 if m != "small2_red" else 0.027, m)
 
 
@@ -411,25 +409,25 @@ def standing_about():
     """What is good to hop on: one machine lies on its side, two small ones stand forward. They are exactly as big as in the grid."""
     y1 = 1.15
     with S.part("lying machine", sun=0, floor=1) as p:
-        crate(p, 8, 11, F, y1, 1.0, "navy", "crt_dark", "hall_cream")
-        p.mark(rect(8.05, 8.52, 0.06, 0.88), F, "small2_brass", 0.01); p.mark(star(8.285, 0.47, 0.17, turn=0), F, "crt_dark", 0.02)
-        p.mark(rounded(8.68, 9.62, 0.12, 0.84, 0.07, 3), F, "lab_deep", 0.012)
-        for q in ([(8.98, 0.84), (9.10, 0.58), (9.02, 0.42), (9.20, 0.12)], [(9.10, 0.58), (9.34, 0.50), (9.62, 0.60)], [(9.02, 0.42), (8.82, 0.34), (8.68, 0.38)]):       # it has a crack
+        crate(p, 7, 10, F, y1, 1.0, "navy", "crt_dark", "hall_cream")
+        p.mark(rect(7.05, 7.52, 0.06, 0.88), F, "small2_brass", 0.01); p.mark(star(7.285, 0.47, 0.17, turn=0), F, "crt_dark", 0.02)
+        p.mark(rounded(7.68, 8.62, 0.12, 0.84, 0.07, 3), F, "lab_deep", 0.012)
+        for q in ([(7.98, 0.84), (8.10, 0.58), (8.02, 0.42), (8.20, 0.12)], [(8.10, 0.58), (8.34, 0.50), (8.62, 0.60)], [(8.02, 0.42), (7.82, 0.34), (7.68, 0.38)]):       # it has a crack
             p.wire([(u, F - 0.02, v) for u, v in q], 0.7)
-        p.mark(rect(9.76, 10.12, 0.06, 0.88), F, "small2_teal", 0.012)
-        p.mark(circle(9.94, 0.30, 0.075, 12), F, "store_seat", 0.03)
+        p.mark(rect(8.76, 9.12, 0.06, 0.88), F, "small2_teal", 0.012)
+        p.mark(circle(8.94, 0.30, 0.075, 12), F, "store_seat", 0.03)
         for i in range(3):
-            p.mark(circle(9.94, 0.52 + 0.13 * i, 0.04, 8), F, "hall_cream", 0.02)
-        p.mark(rounded(10.34, 10.84, 0.26, 0.70, 0.04, 2), F, "hall_dark", 0.012)
+            p.mark(circle(8.94, 0.52 + 0.13 * i, 0.04, 8), F, "hall_cream", 0.02)
+        p.mark(rounded(9.34, 9.84, 0.26, 0.70, 0.04, 2), F, "hall_dark", 0.012)
         for s in (-1, 1):
-            p.mark(rect(10.44, 10.60, 0.48 + s * 0.10 - 0.045, 0.48 + s * 0.10 + 0.045), F, "vend_low", 0.02)
+            p.mark(rect(9.44, 9.60, 0.48 + s * 0.10 - 0.045, 0.48 + s * 0.10 + 0.045), F, "vend_low", 0.02)
     with S.part("small machines", sun=0, floor=1) as p:
-        crate(p, 11, 13, F, y1, 2.0, "navy", "crt_dark", "hall_cream", left=1.0, ends="small2_rust")
-        p.wire([(12, F - 0.01, 0), (12, F - 0.01, 1.93)], 1.0)
-        p.poly([(13.004, F, 0.35), (13.004, y1, 1.10), (13.004, y1, 1.62), (13.004, F, 0.78)], "small2_brass")
-        for x, m, a in ((11, "small2_rust", "hall_cream"), (12, "small2_teal", "hall_cream")):
+        crate(p, 10, 12, F, y1, 2.0, "navy", "crt_dark", "hall_cream", left=1.0, ends="small2_rust")
+        p.wire([(11, F - 0.01, 0), (11, F - 0.01, 1.93)], 1.0)
+        p.poly([(12.004, F, 0.35), (12.004, y1, 1.10), (12.004, y1, 1.62), (12.004, F, 0.78)], "small2_brass")
+        for x, m, a in ((10, "small2_rust", "hall_cream"), (11, "small2_teal", "hall_cream")):
             p.mark(rect(x + 0.06, x + 0.94, 1.58, 1.86), F, m, 0.01)
-            p.mark(star(x + 0.5, 1.71, 0.11), F, a, 0.02) if x == 11 else [p.mark(circle(x + 0.26 + 0.24 * i, 1.72, 0.07, 12), F, a, 0.02) for i in range(3)]
+            p.mark(star(x + 0.5, 1.71, 0.11), F, a, 0.02) if x == 10 else [p.mark(circle(x + 0.26 + 0.24 * i, 1.72, 0.07, 12), F, a, 0.02) for i in range(3)]
             p.mark(rounded(x + 0.12, x + 0.88, 0.94, 1.48, 0.06, 3), F, "lab_deep", 0.012)
             p.mark(rect(x + 0.06, x + 0.94, 0.66, 0.84), F, m, 0.012); p.mark(circle(x + 0.26, 0.76, 0.065, 12), F, "hall_cream", 0.03)
             for i in range(3):
@@ -438,20 +436,20 @@ def standing_about():
             for s in (-1, 1):
                 p.mark(rect(x + 0.5 + s * 0.10 - 0.04, x + 0.5 + s * 0.10 + 0.04, 0.28, 0.42), F, "vend_low", 0.02)
     with S.part("stools", sun=0, line=0.9) as p:
-        stool(p, 16.35, 3.15); stool(p, 14.45, 2.55)
-        plush(p, 14.45, 2.52, 1.40, 0.33, "bear", "hall_gold", 0.3)        # somebody won this one, and left it here
-        shadow(p, 16.0, 16.8, 2.95, 3.45); shadow(p, 14.1, 14.9, 2.35, 2.85)
+        stool(p, 6.70, 3.15); stool(p, 12.58, 2.40)
+        plush(p, 12.58, 2.37, 1.40, 0.33, "bear", "hall_gold", 0.3)        # somebody won this one, and left it here
+        shadow(p, 6.35, 7.15, 2.95, 3.45); shadow(p, 12.23, 13.03, 2.20, 2.70)
 
 
 def change():
-    """The machine that turns a note into coins."""
-    x0, x1, y0, y1 = 23.62, 24.72, 3.7, 4.7
+    """The machine that turns a note into coins, by the door."""
+    x0, x1, y0, y1 = 3.24, 4.22, 4.3, 5.3
     with S.part("change machine", sun=0, line=0.9) as p:
-        p.box(x0, x1, y0, y1, 0, 2.55, "small2_brass", skip="bk"); p.mark(rounded(x0 + 0.12, x1 - 0.12, 1.62, 2.40, 0.06, 3), y0, "clock", 0.01)
+        p.box(x0, x1, y0, y1, 0, 2.55, "small2_brass", skip="bk"); p.mark(rounded(x0 + 0.10, x1 - 0.10, 1.62, 2.40, 0.06, 3), y0, "hall_post", 0.01)
         for i, n in enumerate((2, 4, 3)):
             for j in range(n):
-                c = x0 + 0.32 + 0.23 * i
-                p.mark(rounded(c - 0.09, c + 0.09, 1.72 + 0.10 * j, 1.80 + 0.10 * j, 0.03, 2), y0, "warm_deep", 0.02)
+                c = x0 + 0.27 + 0.22 * i
+                p.mark(rounded(c - 0.09, c + 0.09, 1.72 + 0.10 * j, 1.80 + 0.10 * j, 0.03, 2), y0, "small2_brass", 0.02)
         p.mark(rounded(x0 + 0.20, x1 - 0.20, 1.34, 1.46, 0.03, 2), y0, "crt_dark", 0.01); p.mark(rounded(x0 + 0.24, x1 - 0.24, 0.62, 0.98, 0.06, 3), y0, "crt_dark", 0.01)
         shadow(p, x0 - 0.12, x1 + 0.1, y0 - 0.22, y1)
 
@@ -459,17 +457,17 @@ def change():
 def shutter():
     """The way in from the street is shut, down to the floor: light under it looked like a way out."""
     h, x = 5.0, END - 0.04
-    n = 16
+    n = 9                                                                  # few and broad ones: the capsule stands before them
     slats = []                                                             # each is bent once: where it begins, where its fold is, where it ends
     for i in range(n):
         a, b = 0.20 + (h - 0.20) * i / n, 0.20 + (h - 0.20) * (i + 1) / n
-        slats.append((a, a + (b - a) * 0.72, b))
+        slats.append((a, a + (b - a) * 0.80, b))
     with S.part("shutter", sun=0, line=0) as p:
         for a, m, b in slats:
             p.poly([(x, BACK, a), (x, F + 0.16, a), (x - 0.06, F + 0.16, m), (x - 0.06, BACK, m)], "crt_dark"); p.poly([(x - 0.06, BACK, m), (x - 0.06, F + 0.16, m), (x, F + 0.16, b), (x, BACK, b)], "hall_dark")
     with S.part("shutter, its rail and its box", sun=0, line=0.7) as p:
         for a, m, b in slats:                                              # the lines alone, so that no end of a slat shows through the rail
-            p.wire([(x - 0.004, F + 0.30, a), (x - 0.004, BACK - 0.02, a)], 0.7); p.wire([(x - 0.064, F + 0.30, m), (x - 0.064, BACK - 0.02, m)], 0.7)
+            p.wire([(x - 0.064, F + 0.30, m), (x - 0.064, BACK - 0.02, m)], 0.6)
         p.wire([(x - 0.004 - (0.06 if k else 0), BACK - 0.02, q[k]) for q in slats for k in (0, 1)] + [(x - 0.004, BACK - 0.02, h)], 0.7)
         p.box(END - 0.55, END, F + 0.10, BACK, h, h + 0.70, "crt_dark", skip="kr"); p.box(END - 0.16, END, F + 0.08, F + 0.20, 0, h, "crt_dark", skip="ktbr")
         p.box(END - 0.10, END, F + 0.2, BACK, 0.11, 0.22, "crt_dark", skip="kr")

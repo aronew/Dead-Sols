@@ -5,7 +5,7 @@
  ],
  [
   "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside, a canal that mirrors the city and a multi-storey car park whose ramps turn back twice. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
-  "Dead Sols: one district, a playable test of how the levels of a 2D action roguevania are laid out. It looks like a cel-animated anime film. Hand-built places in a rainy city lie beside, above and below each other: one road winds up, down and back through them to a train, and splits in lift towers and hollowed-out houses between them, where side ways lead to a weapon to find. Every run, and every ride on the train, lays the district out anew. Six swords, three guns, six kinds of enemies, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
+  "Dead Sols: one district, a playable test of how the levels of a 2D action roguevania are laid out. It looks like a cel-animated anime film. Hand-built places in a rainy city lie beside, above and below each other: one road winds up, down and back through them to a train, and splits in lift towers and hollowed-out houses between them, where side ways lead to a weapon to find, and teleporters take you to any other one you have found. Every run, and every ride on the train, lays the district out anew. Six swords, three guns, six kinds of enemies, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
  ],
  [
   "    <h1>Dead Sols</h1>\n",
@@ -13,19 +13,19 @@
  ],
  [
   "    <p id=\"say\" role=\"status\"></p>\n",
-  "    <p id=\"say\" role=\"status\"></p>\n    <p>You have just got off one train, and the next one waits at the far end: signs with a train and an arrow show the way. A round sign with a picture marks a side way, with a weapon at its end to take or to leave. No fall hurts. Board the train, and the next district comes, laid out differently.</p>\n"
+  "    <p id=\"say\" role=\"status\"></p>\n    <p>You have just got off one train, and the next one waits at the far end: signs with a train and an arrow show the way. A round sign with a picture marks a side way, with a weapon at its end to take or to leave. Every teleporter opens a map, and you choose where to go: to any other one you have found. At the end of a side way the way back is chosen already. No fall hurts. Board the train, and the next district comes, laid out differently.</p>\n"
  ],
  [
   "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",
-  "      <li><kbd>E</kbd>take the weapon in a case</li>\n"
+  "      <li><kbd>E</kbd>take a weapon, use a teleporter</li>\n"
  ],
  [
   "Tap the two weapon cards for another sword or gun.",
-  "Take picks up a weapon."
+  "Use takes a weapon or opens the map of a teleporter. On the map, tap where you want to go."
  ],
  [
   "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n",
-  "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n  <button class=\"small\" data-key=\"KeyE\" style=\"right:112px;bottom:170px;--c:#f0b357\">Take</button>\n"
+  "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n  <button class=\"small\" data-key=\"KeyE\" style=\"right:112px;bottom:170px;--c:#f0b357\">Use</button>\n"
  ],
  [
   "KeyF: 'f' }",

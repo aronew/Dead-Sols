@@ -207,6 +207,14 @@ SOUNDS = dict(
     brass=lambda: room(pad(*[at(bell(0.26, f, CHIME, 0.035) * v, t) for f, v, t in ((3350, .5, .0), (3720, .42, .06), (3290, .3, .13), (3800, .22, .19), (3400, .16, .25))]), 0.6, 0.16),
     shut=lambda: room(pad(low(noise(0.06), 620) * env(int(.06 * SR), .0004, .012) * 2.6, bell(0.24, 690, STEEL, 0.030) * 0.6, bell(0.18, 1490, STEEL, 0.018) * 0.35,
                           band(noise(0.03), 700, 5200) * env(int(.03 * SR), .0003, .005) * 1.4), 0.5, 0.13),
+    # a teleporter: its two halves spring apart and let go of their air; they slam shut, and the current rises until she is gone
+    port_open=lambda: room(pad(low(noise(0.07), 560) * env(int(.07 * SR), .0004, .013) * 2.6, bell(0.30, 430, STEEL, 0.040) * 0.5, band(noise(0.03), 900, 5200) * env(int(.03 * SR), .0003, .004) * 1.1,
+                               at(moving_band(noise(0.42), 5200, 1500, 1.5, 0.6) * env(int(.42 * SR), .006, .10) * 1.1, 0.012), at(pad(bell(0.9, 587.3, CHIME, 0.22) * 0.20, bell(0.9, 880, CHIME, 0.18) * 0.16), 0.035),
+                               at(pad(bell(0.16, 760, STEEL, 0.018) * 0.30, low(noise(0.05), 480) * env(int(.05 * SR), .0005, .010) * 1.1), 0.115)), 0.9, 0.18),
+    port_shut=lambda: room(pad(low(noise(0.10), 420) * env(int(.10 * SR), .0004, .020) * 3.2, bell(0.5, 262, STEEL, 0.070) * 0.65, bell(0.3, 611, STEEL, 0.035) * 0.40, band(noise(0.04), 600, 4600) * env(int(.04 * SR), .0003, .006) * 1.4,
+                               at(sweep(0.46, 110, 1480, 2.4) * (0.62 + 0.38 * np.sin(2 * np.pi * 47 * T(0.46))) * np.sin(np.pi * (T(0.46) / 0.46) ** 1.9) ** 1.3 * 0.62, 0.03),
+                               at(moving_band(noise(0.46), 500, 7200, 2.2, 2.0) * np.sin(np.pi * (T(0.46) / 0.46) ** 2.1) ** 1.4 * 1.5, 0.03),
+                               at(pad(bell(1.0, 1174.7, CHIME, 0.24) * 0.24, bell(1.0, 1760, CHIME, 0.20) * 0.16), 0.43)), 1.1, 0.22),
     # the motor sword: ticking over, running free, in something, and the pull that starts it
     motor=lambda: loop(pad(engine(1.7, 25, 142, 0.30, 0.8), band(noise(1.7), 700, 2600) * 0.05)),
     motor_rev=lambda: loop(pad(engine(1.5, 88, 205, 0.07, 0.8), chain(1.5, 176))),

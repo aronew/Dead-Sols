@@ -53,7 +53,7 @@ if laid:
 rooms = every - set(re.findall(r"[a-z]+", known))
 bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for q in json.load(open(f)).get("pieces", [])}
 shafts = {q[0] for c in maps["crossings"].values() for q in c["pieces"]}
-of_maps = shafts | {q.replace("park_", "fest_") for q in shafts} | {"case", "case_open"} | {d for d in os.listdir(f"{g}/art") if d.startswith(("gate_", "hint_", "sign_"))}      # every other lift tower is a store for festival floats (run.gd)
+of_maps = shafts | {q.replace("park_", "fest_") for q in shafts} | {"case", "case_open", "capsule", "capsule_on", "capsule_left", "capsule_right", "capsule_left_front", "capsule_right_front"} | {d for d in os.listdir(f"{g}/art") if d.startswith(("gate_", "hint_", "sign_"))}      # every other lift tower is a store for festival floats (run.gd)
 pieces = of_maps | bits(every) | {d for d in os.listdir(f"{g}/art") if d.startswith(("park_", "fest_"))}      # what no map asks for as well, so that it stays at home
 stays = pieces - of_maps - bits(every - rooms) if laid else pieces | {r + "_flip" for r in rooms}
 if laid:
@@ -64,7 +64,7 @@ print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
 # the colours and the far city of an area stay at home when none of its rooms is on the page
 here = {json.load(open(f)).get("area", "station") for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")}
 away = {os.path.basename(f)[:-5] for f in glob.glob("art/areas/*.json")} - here
-art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d not in stays and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in away]
+art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d not in stays and (laid or d != "signs") and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in away]
 SKY = ["art/station/day.json", "art/station/palette.bin"] if market else []      # the colours of the day and of the far city, which every place shares
 for pat in ("src/*.gd", "src/arms/*.gd", "src/road/*.gd", "src/*.gdshader", "src/road/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json", *(["district/maps.json"] if laid else []))), *(f"art/{d}/*.json" for d in art)):
     text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}")) if not (pat == "rooms/*.json" and os.path.basename(f).rsplit("_", 1)[0] in rooms)]

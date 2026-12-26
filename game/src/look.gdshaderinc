@@ -121,6 +121,15 @@ bool walled(vec3 p) {
 	return p.z > -1.5 && (p.x < between.x || p.x > between.y);
 }
 
+uniform vec2 port_at = vec2(1e6, 0.0);      // where a teleporter stands on the floor of this place: x and height in the level
+
+// The foot of a teleporter (art/blender/capsule.py) is a thing by itself and is drawn behind the hero, but the lines and the light on the floor
+// before her lie over it by themselves. So they end where it stands.
+bool covered(vec3 p) {
+	float x = abs(p.x - port_at.x);
+	return p.z > 0.0 && abs(p.y - port_at.y) < 0.05 && (length(vec2(x, p.z)) < 1.2 || (x < 1.55 && p.z < 0.3));
+}
+
 // How much has been spilled at a point of the level (height upwards), on a wall that faces the viewer and on a floor.
 vec2 on_wall(vec3 p) {
 	return textureLod(stains, vec2(p.x / 96.0, mod(17.0 - p.y, 32.0) * 24.0 / 1944.0), 0.0).rg * smoothstep(-10.0, -6.0, p.z);

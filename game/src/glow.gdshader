@@ -13,7 +13,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (elsewhere(SCREEN_UV) || walled(spot)) {
+	if (elsewhere(SCREEN_UV) || walled(spot) || covered(spot)) {
 		discard;
 	}
 	int id = int(k + 0.5);

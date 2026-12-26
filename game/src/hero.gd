@@ -113,13 +113,6 @@ func _ready() -> void:
 
 
 func spawn(at: Vector2) -> void:
-	pos = at
-	last = at
-	vel = Vector2.ZERO
-	bump = Vector2.ZERO
-	grounded = true
-	drop_y = NOWHERE             # in the middle of a blow straight down she was breaking through boards
-	fall_from = at.y
 	hp = hp_max
 	hp_shown = hp
 	rally = hp
@@ -129,11 +122,23 @@ func spawn(at: Vector2) -> void:
 	safe = 0
 	edge = 0
 	dir = 1.0
-	jump_buf = 0                 # nothing pressed in the last life carries into this one
-	attack_buf = 0
-	shoot_buf = 0
-	dodge_buf = 0
-	heal_buf = 0
+	wet_blade = false
+	for a: Arm in [sword, gun]:
+		if a:
+			a.rested()
+	stand_at(at)
+
+
+## She stands there all of a sudden, and nothing of what she was doing goes on.
+func stand_at(at: Vector2) -> void:
+	pos = at
+	last = at
+	vel = Vector2.ZERO
+	bump = Vector2.ZERO
+	grounded = true
+	drop_y = NOWHERE             # in the middle of a blow straight down she was breaking through boards
+	fall_from = at.y
+	forget_keys()
 	dodge_wait = 0
 	coyote = 0
 	hold = 0
@@ -144,14 +149,19 @@ func spawn(at: Vector2) -> void:
 	tumble = 0
 	speed_last = 0.0
 	rival = null
-	wet_blade = false
 	sprite.lean = 0.0
-	for a: Arm in [sword, gun]:
-		if a:
-			a.rested()
 	_go(S.MOVE)
 	sprite.play("idle", true)
 	sash.reset(pos + Vector2(-0.2, -1.05))
+
+
+## Nothing that was pressed before counts any more.
+func forget_keys() -> void:
+	jump_buf = 0
+	attack_buf = 0
+	shoot_buf = 0
+	dodge_buf = 0
+	heal_buf = 0
 
 
 func _go(s: S) -> void:
@@ -164,7 +174,7 @@ func floor_gap() -> float:
 
 
 func invulnerable() -> bool:
-	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0 or (game.road != null and game.road.rides())      # nobody hurts her in a train that has left
+	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0 or (game.road != null and (game.road.rides() or game.road.ports.busy() or game.road.ports.mercy > 0))      # nobody hurts her in a train that has left, or in a teleporter
 
 
 # ------------------------------------------------------------------ what she carries

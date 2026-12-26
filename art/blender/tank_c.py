@@ -92,8 +92,9 @@ def garment(p, kind, x, y, z, w, h, mat):
 
 
 def wardrobe():
-    """It stands open, everything still hangs in it."""
-    x0, x1, y0, y1, z1 = 15.75, 18.55, 3.95, WALL, 3.70
+    """It stands open, everything still hangs in it. It is low: a capsule can stand before it at x 17 (art/blender/capsule.py), and over that
+    only wall is to be seen."""
+    x0, x1, y0, y1, z1 = 15.75, 18.55, 3.95, WALL, 3.02
     with S.part("wardrobe", sun=0) as p:
         p.mark(rect(x0 + 0.1, x1 - 0.1, 0.16, z1 - 0.1), y1, "hall_dark", 0.004)
         p.box(x0, x0 + 0.1, y0, y1, 0.0, z1, "hall_cream", skip="kb"); p.box(x1 - 0.1, x1, y0, y1, 0.0, z1, "hall_cream", skip="kb")
@@ -102,9 +103,9 @@ def wardrobe():
             tip = (hinge + way * 0.62, y0 - 1.05)
             q = [(hinge, y0), tip, (tip[0] - way * 0.09, tip[1] - 0.04), (hinge - way * 0.09, y0 - 0.03)]
             p.extrude(q, "xy", 0.12, z1, "hall_cream")
-        p.tube([(x0 + 0.1, 4.45, 3.28), (x1 - 0.1, 4.45, 3.28)], 0.035, "hall_gold", 6)
-        for i, (k, m, h) in enumerate((("coat", "navy_edge", 2.3), ("dress", "hall_cream", 2.5), ("coat", "store_seat", 2.45), ("dress", "hall_teal", 2.2), ("coat", "unit", 2.35))):
-            garment(p, k, 16.20 + 0.475 * i, 4.45 - 0.04 * (i % 2), 3.28, 0.62, h, m)
+        p.tube([(x0 + 0.1, 4.45, 2.70), (x1 - 0.1, 4.45, 2.70)], 0.035, "hall_gold", 6)
+        for i, (k, m, h) in enumerate((("coat", "navy_edge", 1.95), ("dress", "hall_cream", 2.10), ("coat", "store_seat", 2.05), ("dress", "hall_teal", 1.85), ("coat", "unit", 2.0))):
+            garment(p, k, 16.20 + 0.475 * i, 4.45 - 0.04 * (i % 2), 2.70, 0.62, h, m)
 
 
 def bed():

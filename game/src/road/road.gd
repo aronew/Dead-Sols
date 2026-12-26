@@ -1,11 +1,12 @@
 class_name Road
 extends Node2D
-## What a district has besides its places: cases with a weapon in them at the ends of its side ways, and the train at the end of its road,
-## which takes her on to the next district. Only there when the run has a map (Run.layout, docs/district.md).
+## What a district has besides its places: cases with a weapon in them at the ends of its side ways, teleporters (Ports), and the train at the end
+## of its road, which takes her on to the next district. Only there when the run has a map (Run.layout, docs/district.md).
 ## A case opens by itself when she comes near. She takes what floats over it, and leaves her own in its place.
 
 const SEES := 3.4                     ## so close to a case it opens,
-const NEAR := 3.2                     ## and so close she can take what is in it: the words come with the lid
+const NEXT := 12                      ## and so many ticks after it the one beside it opens too, or whoever runs in is past that before it is open
+const NEAR := 3.2                     ## so close she can take what is in it: the words come with the lid
 const APART := 2.7                    ## two cases of one find stand so far to each side of its middle
 const SNAP := 5                       ## ticks the lid is pressed down before it flies open
 const SWAP := 50                      ## so long after a swap it lets go of nothing, so that a key pressed twice does not take her own weapon back
@@ -35,6 +36,7 @@ var at_hand: Find = null              ## what she can take right now
 var grip := false                     ## the key that took something is still down: it does not shoot as well
 var been := {}                        ## the rooms she has been in since this district began: how far to the left and to the right
 var plan := SmallMap.new()
+var ports := Ports.new()
 var places := 0                       ## and how many places in this whole run: neither crossings nor the small rooms count
 var stands := 0                       ## ticks she has been in the train
 var gone := -1                        ## ticks since its doors have shut
@@ -47,6 +49,7 @@ func _init() -> void:
 	plan.road = self
 	look = ShaderMaterial.new()
 	look.shader = load("res://src/road/find.gdshader")
+	add_child(ports)
 
 
 ## A new district lies there. on: she has come by train and keeps what she carries.
@@ -77,6 +80,8 @@ func begin(seed_: int, on: bool) -> void:
 		else:
 			_put(r, x, bags[k] if not bags[k].is_empty() else bags[1 - k])
 			k = 1 - k
+	ports.game = game
+	ports.begin()
 	plan.measure()
 
 
@@ -149,15 +154,23 @@ func tick() -> void:
 		var d := hero.pos - f.at
 		if f.room.index == game.here and hero.state != Hero.S.DEAD:
 			Art.fetch(f.what.art)                              # its drawings are read while she walks up to it
-			if f.t < 0 and absf(d.x) < SEES and absf(d.y) < 1.4:
+			if f.t < 0 and absf(d.y) < 2.6 and (absf(d.x) < SEES or finds.any(func(o: Find) -> bool: return o.room == f.room and o.t >= NEXT)):
 				f.t = 0
 				Sfx.play("unlock", -9.0, 1.15)
 		if f.t >= 0:
 			_opens(f)
 		f.wait = maxi(f.wait - 1, 0)
-		if f.up > 14 and f.wait == 0 and absf(d.x) < NEAR and absf(d.y) < 1.6 and hero.state != Hero.S.DEAD and (at_hand == null or absf(d.x) < absf(hero.pos.x - at_hand.at.x)):
+		if f.up > 14 and f.wait == 0 and absf(d.x) < NEAR and absf(d.y) < 1.6 and hero.state != Hero.S.DEAD and (at_hand == null or _rather(f, at_hand)):
 			at_hand = f
+	ports.tick()
+	if ports.at_hand or ports.busy():                          # one thing at a time: what she stands in comes before what stands beside it
+		at_hand = null
 	_board()
+
+
+## Of two that she could reach the one she has not taken anything from yet, or else the nearer one.
+func _rather(f: Find, than: Find) -> bool:
+	return absf(game.hero.pos.x - f.at.x) < absf(game.hero.pos.x - than.at.x) if f.taken == than.taken else than.taken
 
 
 func _opens(f: Find) -> void:
@@ -185,18 +198,41 @@ func floats(f: Find, part := 0.0) -> Vector2:
 	return f.at + Vector2(0, -lerpf(0.55, FLOATS, rise) + 0.055 * sin(t * 0.055))
 
 
-## The player's hands: what lies in the case at hand is taken with a key of its own. It is a key that shoots elsewhere, but never beside a case,
-## and the button on a phone never does.
+## The player's hands: what lies in the case at hand is taken with a key of its own, and the same key uses the teleporter she stands in. It is
+## a key that shoots elsewhere, but never beside one of them, and the button on a phone never does.
 func hands(pad: Pad) -> void:
-	if pad.take and at_hand:
+	if ports.choosing:                                         # time stands still while the map is open
+		ports.asks(pad)
+		grip = pad.take_held
+		pad.clear()
+		game.frozen = maxi(game.frozen, 2)
+		return
+	if ports.quiet > 0:
+		ports.quiet -= 1
+		grip = pad.take_held                                   # and a key that goes down now does not shoot later
+		pad.clear()
+		return
+	if pad.take and ports.usable() and not rides():
+		ports.use()
+		grip = true
+		if ports.choosing:                                     # and what else was pressed in this tick does not happen
+			pad.clear()
+			game.frozen = maxi(game.frozen, 2)
+	elif pad.take and at_hand:
 		take()
 		grip = true
-	elif pad.take and (Pad.holding == "touch" or finds.any(func(f: Find) -> bool: return absf(game.hero.pos.x - f.at.x) < SEES and absf(game.hero.pos.y - f.at.y) < 1.6)):
+	elif pad.take and (Pad.holding == "touch" or beside(game.hero.pos)):
 		grip = true
 	if grip:
 		pad.shoot = false
 		pad.shoot_held = false
 		grip = pad.take_held
+
+
+## Is there a case or a teleporter close by?
+func beside(at: Vector2) -> bool:
+	var close := func(p: Vector2) -> bool: return absf(at.x - p.x) < SEES and absf(at.y - p.y) < 1.6
+	return finds.any(func(f: Find) -> bool: return close.call(f.at)) or ports.all.any(func(p: Ports.Port) -> bool: return close.call(p.at))
 
 
 ## They change places: the weapon goes to her, and hers into the case.
@@ -239,9 +275,15 @@ func enters(r: Room) -> void:
 		game._rest()
 
 
-## A touch of the screen: on what she stands before, it takes that.
-func tapped(at: Vector2) -> void:
-	if at_hand and Rect2(game.on_screen(at_hand.at) + Vector2(-190, -360 - Hud.LIFT), Vector2(380, 380 + Hud.LIFT)).has_point(at):
+## A touch of the screen: on what she stands before, it takes that. A mouse only counts on the open map.
+func tapped(at: Vector2, finger := true) -> void:
+	if ports.choosing:
+		ports.tapped(at, finger)
+	elif not finger:
+		return
+	elif ports.usable() and Rect2(game.on_screen(ports.at_hand.at) + Vector2(-190, -500 - Hud.LIFT), Vector2(380, 520 + Hud.LIFT)).has_point(at):
+		ports.use()
+	elif at_hand and Rect2(game.on_screen(at_hand.at) + Vector2(-190, -360 - Hud.LIFT), Vector2(380, 380 + Hud.LIFT)).has_point(at):
 		take()
 
 
@@ -302,6 +344,7 @@ func carry() -> void:
 # ------------------------------------------------------------------ drawn on the sheet of the characters, behind them
 func show_at(part: float, tint: Color) -> void:
 	modulate = tint
+	ports.show_at(tint)
 	for f in finds:
 		var there := f.up > 0
 		var at := floats(f, part) * Art.CELL

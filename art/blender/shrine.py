@@ -1,8 +1,9 @@
 """The roof shrine: a small shrine on a flat roof between high houses, in the rain. REBUILD=1 art/place.sh shrine
 
 Its grid is game/rooms/shrine_01.json: 28 wide, level wet ground, open sky, closed on the right by the wall of the next house.
-The picture is read from left to right: the red gate before the pale city, two stone lanterns, two foxes, and between them, before the dark
-doors of the little shrine, stands what there is to find. Both beams of the gate can be stood on.
+The picture is read from left to right: the red gate before the pale city, two stone lanterns, two foxes on one stone, and before the dark
+doors of the little shrine stands what there is to find, one thing or two. Both beams of the gate can be stood on. The end of the roof,
+from x 21.7 on, is empty before the blind wall: there stands the capsule (art/blender/capsule.py).
 """
 import math
 import os
@@ -11,20 +12,22 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import crowns, sag, smooth, window, windows
 from place_kit import RIM, Place, bend, circle, rect, rounded
+from road_parts import capsule_shade
 
 S = Place("shrine", seed=7, palette="station")
 S.wide(28)
 S.mirror(-4, 32, 0, 14, deep=2.0, px=40)
 S.doors(0, 28, None)
-S.dry(16.9, 25, 4.4, 3.4, 9.0)
+S.dry(13.5, 21.6, 4.4, 3.4, 9.0)
 F, END, BACK = -1.5, 25.0, 4.7                                             # the front of the roof, the wall on the right, the parapet at its back
-CX = 20.95                                                                 # the middle of the shrine. It stands further back, so it looks as if it were right behind x = 20
+CX = 17.55                                                                 # the middle of the shrine. It stands further back, so it looks as if it were right behind x = 17.3
 RED, WOOD, COPPER = "palmhouse_red", "small1_wood", "store_sign"
 HALF, DOOR = 3.1, 1.47                                                      # half as wide as the shrine and as its doors
 BAYS = ((CX - HALF + 0.43, CX - DOOR - 0.30), (CX + DOOR + 0.30, CX + HALF - 0.43))      # the lattice windows, the light behind them
 R = S.rng
-GATE = (7.75, 11.25)
-LAMPS = ((9.95, 2.30, 1.0), (13.15, 1.80, 1.0))                               # x, depth, size. They line the way, one is seen through the gate
+MID = 8.5                                                                  # the middle of the gate
+GATE = (MID - 1.75, MID + 1.75)
+LAMPS = ((8.95, 2.30, 1.0), (12.85, 1.80, 1.0))                               # x, depth, size. They line the way, one is seen through the gate
 
 
 def oval(p, x, y, a, b, mat, z=0.0, n=32):
@@ -45,11 +48,11 @@ def roof():
                 x += w
         slabs(2.6, 23.4, -1.26, 0.98, (1.7, 2.6))
         for a, b in ((0.98, 2.15), (2.15, 3.3), (3.3, 4.5)):
-            slabs(8.3, 10.7, a, b, (2.4, 2.4))
+            slabs(MID - 1.2, MID + 1.2, a, b, (2.4, 2.4))
         for a, b in ((0.98, 2.1), (2.1, 3.2)):
             slabs(CX - 1.35, CX + 1.35, a, b, (1.2, 1.5))
     with S.part("roof behind the shrine") as p:
-        p.box(16.9, END, BACK + 0.3, 9.6, -0.75, 0, "deck")
+        p.box(13.5, END, BACK + 0.3, 9.6, -0.75, 0, "deck"); p.box(13.5, END, 9.3, 9.6, 0, 0.92, "edge", skip="b")
     with S.part("house below") as p:
         p.below([(-10, 0), (END + 14, 0)], F + 0.22, 9.6, -16, "under", 0.75)
         for z in (-2.1,):
@@ -59,10 +62,10 @@ def roof():
         for x in (3.2, 11.1, 20.3):
             p.drip(x, -0.78, F + 0.22, 1.1, "under_drip", 0.05)
     with S.part("railing") as p:
-        for a, b in ((-10, 7.78), (11.22, 17.6)):
+        for a, b in ((-10, MID - 1.72), (MID + 1.72, 14.2)):
             p.box(a, b, BACK - 0.06, BACK + 0.3, 0, 0.17, "edge", skip="b")
             p.railing(a + 0.1, b + (0.06 if a < 0 else -0.1), BACK + 0.12, 0.17, "navy", h=0.95, step=1.75, r=0.045) if a < 0 else p.railing(a - 0.06, b - 0.1, BACK + 0.12, 0.17, "navy", h=0.95, step=1.75, r=0.045)
-        for x in (8.0, 11.0):                                              # two stone posts: here the stairs come up from the street, through the gate
+        for x in (MID - 1.5, MID + 1.5):                                   # two stone posts: here the stairs come up from the street, through the gate
             p.box(x - 0.17, x + 0.17, BACK - 0.08, BACK + 0.28, 0, 1.28, "stone", skip="b"); p.box(x - 0.22, x + 0.22, BACK - 0.13, BACK + 0.33, 1.28, 1.36, "stone")
             p.extrude([(x - 0.17, 1.36), (x + 0.17, 1.36), (x, 1.56)], "xz", BACK - 0.08, BACK + 0.28, "stone")
 
@@ -89,7 +92,7 @@ def reflections():
 
 # ================================================================== the red gate
 def gate():
-    c, y = 9.5, 1.32
+    c, y = MID, 1.32
     with S.part("gate posts") as p:
         for s, x in zip((-1, 1), GATE):
             p.cyl((x, y, 0.9), (x - s * 0.05, y, 5.365), 0.235, RED, 18, r2=0.20)
@@ -100,13 +103,13 @@ def gate():
         p.mark(rounded(c - 0.34, c + 0.34, 4.49, 5.45, 0.04, 2), y - 0.38, "hall_gold", 0.004); p.mark(rounded(c - 0.29, c + 0.29, 4.54, 5.40, 0.03, 2), y - 0.38, "navy", 0.008)
         p.mark([(c + a, 4.94 + b) for a, b in drop(1.0)], y - 0.38, "hall_gold", 0.012)
     with S.part("lower beam", floor=2) as p:                               # it runs before the posts, so its pale rim is one line
-        a, b, z = 7.0, 12.0, 4.045
+        a, b, z = c - 2.5, c + 2.5, 4.045
         p.box(a, b, y - 0.25, y + 0.25, z - 0.44, z - RIM, RED, skip="t"); p.box(a, b, y - 0.27, y + 0.27, z - RIM, z, "lip", top=RED, bottom=RED)
     with S.part("upper beam", floor=2) as p:
-        a, b, z = 6.0, 13.0, 6.175
-        rise = lambda u: 0.34 * max(0.0, (abs(u - 9.5) - 2.25) / 1.25) ** 2.3
+        a, b, z = c - 3.5, c + 3.5, 6.175
+        rise = lambda u: 0.34 * max(0.0, (abs(u - c) - 2.25) / 1.25) ** 2.3
         us = [a + (b - a) * i / 20 for i in range(21)]
-        lean = lambda u, k: u + (k if u > 9.5 else -k) * (abs(u - 9.5) / 3.5) ** 6
+        lean = lambda u, k: u + (k if u > c else -k) * (abs(u - c) / 3.5) ** 6
         band = lambda lo, hi, k0, k1: [(lean(u, k0), z + lo + rise(u)) for u in us] + [(lean(u, k1), z + hi + rise(u)) for u in us[::-1]]
         p.extrude(band(-0.82, -0.44, -0.42, -0.30), "xz", y - 0.26, y + 0.20, RED, smooth=True)
         p.extrude(band(-0.44, -0.10, -0.22, 0.02), "xz", y - 0.30, y + 0.28, "navy", smooth=True)
@@ -166,15 +169,17 @@ def fox(p, x, y, z, way, k=1.0):
 
 
 def foxes():
+    """Two of them on one stone, beside the way: the big one looks to the shrine, the small one at whoever comes in. Two long cases can stand at
+    14.6 and 20, and a weapon hangs in the air over each: so nothing tall is behind them."""
+    x, y = 11.22, 2.95
     with S.part("foxes") as p:
-        for x, way in ((15.20, 1), (24.05, -1)):                           # two long cases stand at 17.3 and 22.7, and a weapon hangs in the air over each: so the foxes sit outside of them
-            y = 2.95
-            p.box(x - 0.66, x + 0.66, y - 0.50, y + 0.50, 0, 0.20, "stone", skip="b"); p.box(x - 0.52, x + 0.52, y - 0.38, y + 0.38, 0.20, 0.98, "stone"); p.box(x - 0.62, x + 0.62, y - 0.47, y + 0.47, 0.98, 1.14, "stone")
-            fox(p, x - way * 0.02, y, 1.14, way, 1.0)
+        for r, d, a, b in ((1.06, 0.50, 0, 0.20), (0.92, 0.38, 0.20, 0.98), (1.02, 0.47, 0.98, 1.14)):
+            p.box(x - r, x + r, y - d, y + d, a, b, "stone", **({"skip": "b"} if a == 0 else {}))
+        fox(p, x + 0.26, y, 1.14, 1, 1.0); fox(p, x - 0.60, y - 0.10, 1.14, -1, 0.55)
 
 
 def pine():
-    x, y = 5.0, 2.7
+    x, y = 4.55, 2.7
     with S.part("pine, pot and trunk") as p:
         p.lathe(x, y, [(0.42, 0), (0.42, 0.10), (0.55, 0.34), (0.60, 0.62), (0.66, 0.64), (0.66, 0.76), (0.58, 0.76)], "navy_edge", 18)
         p.lathe(x, y, [(0.57, 0.70), (0.50, 0.80)], "bush_dark", 14)
@@ -339,13 +344,13 @@ def copper(x0, x1):
 def neighbour():
     """The blind wall that closes the roof on the right, with a pipe and one lit window high up."""
     with S.part("blind wall") as p:
-        p.box(END, END + 14, F, 9.6, 0, 24, "wall", skip="b"); p.box(END, END + 14, F, F + 0.4, -0.75, 0, "wall", skip="klrtb")
-        p.box(END - 0.07, END, F + 0.02, 9.6, 0, 0.62, "stone", skip="rb")
-        for z in (3.9, 9.6, 13.4):
-            p.wire([(END - 0.006, F, z), (END - 0.006, 9.6, z)], 0.5); p.wire([(END, F - 0.006, z), (END + 14, F - 0.006, z)], 0.5)
-        p.tube([(END - 0.16, 1.15, 0), (END - 0.16, 1.15, 24)], 0.10, "pipe", 10)
+        p.box(END, END + 14, F, 12.5, 0, 24, "wall", skip="b"); p.box(END, END + 14, F, F + 0.4, -0.75, 0, "wall", skip="klrtb")
+        p.box(END - 0.07, END, F + 0.02, 9.3, 0, 0.62, "stone", skip="rbk")
+        for z in (5.2, 9.6, 13.4):
+            p.wire([(END - 0.006, F, z), (END - 0.006, 12.5, z)], 0.5); p.wire([(END, F - 0.006, z), (END + 14, F - 0.006, z)], 0.5)
+        p.tube([(END - 0.16, -0.95, 0), (END - 0.16, -0.95, 24)], 0.10, "pipe", 10)
         for z in (1.4, 4.4, 7.4, 10.4):
-            p.cyl((END - 0.16, 1.15, z), (END - 0.16, 1.15, z + 0.16), 0.15, "pipe", 10)
+            p.cyl((END - 0.16, -0.95, z), (END - 0.16, -0.95, z + 0.16), 0.15, "pipe", 10)
         y0, y1, z0, z1 = 2.5, 4.5, 6.6, 8.9
         for a, b, c, d in ((y0 - 0.12, y0, z0 - 0.12, z1 + 0.12), (y1, y1 + 0.12, z0 - 0.12, z1 + 0.12), (y0, y1, z1, z1 + 0.12), (y0, y1, z0 - 0.12, z0)):
             p.box(END - 0.12, END, a, b, c, d, "frame", skip="r")
@@ -378,6 +383,7 @@ def houses():
 
 
 roof(); reflections(); gate(); lanterns(); foxes(); pine(); shrine(); neighbour(); houses()
+capsule_shade(S, 23.0)
 
 if __name__ == "__main__":
     S.save()

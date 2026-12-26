@@ -256,6 +256,18 @@ func start(on := false) -> void:
 		m.meek = true
 	clear_time = 0
 	calm = start_at == Vector2.ZERO
+	_picture_to_her()
+	frozen = 0
+	slow_left = 0
+	ending = 0
+	stark = 0
+	hud.open_iris()
+	if on:
+		hud.show_arrival(run.legs + 1)
+
+
+## All of a sudden she is somewhere else: the picture is there at once, as if it had never been anywhere else.
+func _picture_to_her() -> void:
 	ground_y = hero.pos.y
 	lead = 0.0
 	falling = 0.0
@@ -266,13 +278,12 @@ func start(on := false) -> void:
 	cam_last = cam
 	zoom = 1.0
 	zoom_last = 1.0
-	frozen = 0
-	slow_left = 0
-	ending = 0
-	stark = 0
-	hud.open_iris()
-	if on:
-		hud.show_arrival(run.legs + 1)
+
+
+## She has come out of a teleporter.
+func arrive() -> void:
+	_enter(level.room_at(hero.pos))
+	_picture_to_her()
 
 
 ## The number the next run begins with. Asked for beforehand it stays the same. on: she will have taken another train by then.
@@ -427,10 +438,16 @@ func _input(e: InputEvent) -> void:
 			choose(key - KEY_1)
 	elif e is InputEventScreenTouch and e.pressed:                      # a tap on one of the two cards: the next weapon of that kind
 		var at := (e as InputEventScreenTouch).position
-		if hud.card(0).merge(hud.card(1)).grow(40.0).has_point(at):
+		if hud.card(0).merge(hud.card(1)).grow(40.0).has_point(at) and not (road and road.ports.choosing):
 			next_arm(Arm.SWORDS if at.x < hud.card(1).position.x - 6.0 else Arm.GUNS)
 		elif road:
 			road.tapped(at)
+	elif e is InputEventMouse and road and road.ports.choosing:          # on the open map a mouse points at where to go
+		var at := (e as InputEventMouse).position
+		if e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			road.tapped(at, false)
+		else:
+			road.ports.pointed(at)
 	elif e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_RIGHT_STICK:
 		next_arm(Arm.GUNS)
 	elif e is InputEventJoypadMotion and (e as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_LEFT:
@@ -471,6 +488,8 @@ func _physics_process(_d: float) -> void:
 		if Input.is_action_just_pressed("restart"):
 			if road:                                           # another district: it is opened in the dark
 				ending = mini(ending, SHUT) if ending > 0 else SHUT
+				if road.ports.choosing:
+					road.ports.stays()
 			else:
 				restart()
 	if road:
@@ -528,6 +547,8 @@ func _world_tick() -> void:
 	var rides := road != null and road.rides()
 	if rides:
 		road.carry()
+	elif road and road.ports.busy():
+		road.ports.carry()
 	else:
 		hero.tick()
 	if not calm:
@@ -645,7 +666,7 @@ func _spread() -> void:
 				a.bump.x += s
 				b.bump.x -= s
 	# The hero and a walker lean off each other too, so a fight stays two silhouettes. Dodging still passes through.
-	if hero.state in [Hero.S.DODGE, Hero.S.MANTLE, Hero.S.SLAM, Hero.S.DEAD] or hero.passing():
+	if hero.state in [Hero.S.DODGE, Hero.S.MANTLE, Hero.S.SLAM, Hero.S.DEAD] or hero.passing() or (road and road.ports.busy()):
 		return
 	for m in mobs:
 		if m.dead or not m.grounded or absf(m.pos.y - hero.pos.y) > 1.6:
@@ -828,7 +849,8 @@ func _draw_shadows() -> void:
 	for l in lifts:                                   # it goes with the lift under her
 		if l.over(hero.pos.x) and l.y > hero.pos.y - 0.05:
 			rides = l.shown - l.y
-	_shadow(hero.position, hero.pos, 0.60, hers, rides)
+	if hero.visible:
+		_shadow(hero.position, hero.pos, 0.60, hers, rides)
 	for m in mobs:
 		if awake(m):
 			_shadow(m.position, m.pos, m.shadow, level)

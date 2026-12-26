@@ -109,14 +109,14 @@ def sky_room():
                 top.append((x, max([z] + [c + math.sqrt(max(0.0, r * r - (x - a) ** 2)) for a, c, r in q if abs(x - a) < r])))
             p.mark([(x0, z)] + top + [(x1, z)], WALL, "tank_day", 0.012)
     with S.part("kite", sun=0) as p:
-        x, z, y = 15.95, 3.92, 4.35
+        x, z, y, k = 15.80, 4.12, 4.35, 0.84                                # high up: a capsule can stand before the bed at x 17 (art/blender/capsule.py)
         t = math.radians(-24)
-        P = lambda *q: [(x + a * math.cos(t) - b * math.sin(t), z + a * math.sin(t) + b * math.cos(t)) for a, b in q]
+        P = lambda *q: [(x + k * (a * math.cos(t) - b * math.sin(t)), z + k * (a * math.sin(t) + b * math.cos(t))) for a, b in q]
         p.mark(P((0, 0.86), (-0.58, 0.18), (0, -0.92)), y, "store_seat", 0.0); p.mark(P((0, 0.86), (0, -0.92), (0.58, 0.18)), y, "hall_cream", 0.0)
         q = P((-0.58, 0.18), (0.58, 0.18))
         p.wire([(q[0][0], y - 0.01, q[0][1]), (q[1][0], y - 0.01, q[1][1])], 0.6)
         a = P((0, -0.92))[0]
-        tail = smooth([a, (a[0] - 0.22, a[1] - 0.36), (a[0] + 0.10, a[1] - 0.72), (a[0] - 0.20, a[1] - 1.10), (a[0] + 0.06, a[1] - 1.50)], 6)
+        tail = smooth([a, (a[0] - 0.20, a[1] - 0.36), (a[0] - 0.02, a[1] - 0.72), (a[0] - 0.26, a[1] - 1.10), (a[0] - 0.08, a[1] - 1.50)], 6)
         p.wire([(u, y, v) for u, v in tail], 0.8)
         for i, m in ((6, "hall_gold"), (12, "store_seat"), (18, "hall_cream")):
             u, v = tail[i]

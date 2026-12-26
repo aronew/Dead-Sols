@@ -83,10 +83,11 @@ def tiles():
 
 
 def bath():
-    """A tub on feet, a curtain, and the tap that still runs."""
-    y0, y1, x0, x1 = 2.5, 3.8, 15.05, 18.05
+    """A tub on feet, a curtain, and the tap that still runs. A capsule can stand before it at x 17 (art/blender/capsule.py): so the curtain is
+    pushed aside, and only tiles are behind the middle."""
+    y0, y1, x0, x1 = 2.5, 3.8, 15.35, 18.35
     with S.part("shadows under the furniture, right", sun=0, floor=1, line=0) as p:
-        shadow(p, 14.9, 18.3, 2.2, 4.0)
+        shadow(p, 15.2, 18.6, 2.2, 4.0)
     with S.part("tub", sun=0) as p:
         body = [(x0 + 0.60, 0.30), (x1 - 0.60, 0.30), (x1 - 0.24, 0.52), (x1 - 0.06, 0.90), (x1, 1.26), (x0, 1.26), (x0 + 0.06, 0.90), (x0 + 0.24, 0.52)]
         p.extrude(body, "xz", y0, y1, "hall_cream", back=False)
@@ -101,7 +102,7 @@ def bath():
     with S.part("curtain", sun=0) as p:
         c = y0 - 0.42
         p.tube([(15.55, c, 4.40), (19.6, c, 4.40)], 0.045, "frame", 8); p.tube([(15.62, c, 4.40), (15.62, c, HIGH)], 0.03, "frame", 6)
-        fold = [(16.75 + 0.125 * i, c + (0.10 if i % 2 else -0.10)) for i in range(16)]
+        fold = [(17.85 + 0.115 * i, c + (0.10 if i % 2 else -0.10)) for i in range(10)]
         p.extrude(fold + [(a, b + 0.03) for a, b in fold[::-1]], "xy", 0.86, 4.34, "lab_wall")
 
 

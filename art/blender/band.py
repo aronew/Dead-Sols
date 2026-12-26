@@ -3,7 +3,8 @@ A small room behind a door without a sign: 28 wide, the door on the left, nothin
 
 Its grid is game/rooms/band_01.json (plan_small.py draws it). x and height are the cells of the room, height 0 is its floor.
 One picture: dark red foam on all walls, black stacks of loudspeakers left and right, and between them the drums in a cone of light. What she
-finds stands before them, in the foot of that cone. Everything outside of it lies in the dark, and only small things glow there.
+finds stands before them, in the foot of that cone, or two things before the two stacks. Everything outside of it lies in the dark, and only
+small things glow there. The end of the cellar, from x 21.7 on, is bare: there stands the capsule (art/blender/capsule.py).
 """
 import math
 import os
@@ -20,10 +21,10 @@ S = Place("band", seed=47, palette="station")
 S.wide(28)
 S.dry(-14, 42, 12.0, -9, 40)
 F, BACK, TOP, END = -1.5, 6.5, 6.0, 25.0                                   # the front of the floor, the back wall, the ceiling, the closed end
-POD = (18.3, 23.75)
-KIT, STAGE, EDGE = 20.8, 0.55, 2.95                                        # the middle of the drums, the podium they stand on, and its front
-SPOT = (20.95, 4.75, 5.22)                                                 # the lamp under the ceiling
-POOL = (20.85, 2.60, 4.05, 3.65)                                           # what it lays on the floor: its middle, half as wide, half as deep
+POD = (15.0, 20.45)
+KIT, STAGE, EDGE = 17.5, 0.55, 2.95                                        # the middle of the drums, the podium they stand on, and its front
+SPOT = (17.65, 4.75, 5.22)                                                 # the lamp under the ceiling
+POOL = (17.55, 2.60, 4.05, 3.65)                                           # what it lays on the floor: its middle, half as wide, half as deep
 WOOD = 5.05                                                                # so high up the foam goes
 PIPE = 3.2                                                                 # so far back the thick pipe runs under the ceiling
 R = S.rng
@@ -128,14 +129,14 @@ def walls():
     with S.part("shade on the walls", sun=0, line=0) as p:
         e = END - 0.29
         p.poly([(e, BACK - 0.29, 1.0), (e, F + 0.09, 1.0), (e, F + 0.09, WOOD), (e, BACK - 0.29, WOOD)], "hall_shade")
-        p.mark([(-10, 0), (8.9, 0), (6.1, WOOD), (-10, WOOD)], BACK - 0.42, "small2_dark", 0.0)
+        p.mark([(-10, 0), (7.7, 0), (4.9, WOOD), (-10, WOOD)], BACK - 0.42, "small2_dark", 0.0)
 
 
 def pipes():
     with S.part("pipes", sun=0, line=0.9) as p:
         for y, z, r in ((PIPE, 5.50, 0.15), (PIPE + 1.3, 5.62, 0.09)):
             p.tube([(-10, y, z), (END - 0.3, y, z)], r, "navy", 14)
-            for x in (-2.0, 5.2, 12.4, 18.4) if r > 0.1 else (1.6, 8.8, 16.0, 23.2):
+            for x in (-2.0, 5.2, 12.4, 20.6) if r > 0.1 else (1.6, 8.8, 16.0, 23.2):
                 p.cyl((x - 0.07, y, z), (x + 0.07, y, z), r + 0.05, "crt_dark", 14); p.box(x - 0.03, x + 0.03, y - 0.02, y + 0.02, z + r, TOP, "crt_dark")
 
 
@@ -275,14 +276,14 @@ def stacks():
     """What stands beside the drums."""
     with S.part("stack on the left", sun=0, line=0.9) as p:
         y0, y1 = 2.7, 4.0
-        cabinet(p, 13.95, 15.75, y0, y1, 0, 1.80, (2, 2)); cabinet(p, 13.95, 15.75, y0 + 0.04, y1, 1.80, 3.55, (2, 2)); head(p, 14.00, 15.70, y0 + 0.1, y1, 3.55, 4.25)
-        cabinet(p, 15.85, 17.55, y0 - 0.05, y1, 0, 2.45, (1, 1)); cabinet(p, 15.90, 17.50, y0 + 0.05, y1, 2.45, 3.40, (2, 1)); head(p, 15.95, 17.45, y0 + 0.1, y1, 3.40, 4.00, 5)
+        cabinet(p, 11.20, 13.00, y0, y1, 0, 1.80, (2, 2)); cabinet(p, 11.20, 13.00, y0 + 0.04, y1, 1.80, 3.55, (2, 2)); head(p, 11.25, 12.95, y0 + 0.1, y1, 3.55, 4.25)
+        cabinet(p, 13.10, 14.80, y0 - 0.05, y1, 0, 2.45, (1, 1)); cabinet(p, 13.15, 14.75, y0 + 0.05, y1, 2.45, 3.40, (2, 1)); head(p, 13.20, 14.70, y0 + 0.1, y1, 3.40, 4.00, 5)
     with S.part("stack on the right", sun=0, line=0.9) as p:
-        y0, y1 = 1.75, 3.0
-        cabinet(p, 22.95, 24.65, y0, y1, 0, 1.75, (2, 2)); cabinet(p, 22.95, 24.65, y0 + 0.04, y1, 1.75, 3.45, (2, 2)); head(p, 23.01, 24.60, y0 + 0.08, y1, 3.45, 4.10, 5)
-        cabinet(p, 23.40, 24.66, 3.2, 4.3, 0, 4.12, (1, 2)); cabinet(p, 23.40, 24.66, 3.2, 4.3, 4.12, 4.96, (2, 1))
+        y0, y1 = 3.3, 4.5
+        cabinet(p, 20.55, 22.15, y0, y1, 0, 1.75, (2, 2)); cabinet(p, 20.55, 22.15, y0 + 0.04, y1, 1.75, 3.45, (2, 2)); head(p, 20.61, 22.09, y0 + 0.08, y1, 3.45, 4.10, 5)
+        cabinet(p, 20.80, 21.90, y0 + 0.10, y1, 4.10, 4.90, (2, 1))
     with S.part("stacks, shadow", sun=0, line=0) as p:
-        shadow(p, 13.75, 17.8, 2.4, 4.0); shadow(p, 22.7, 24.9, 1.45, 3.1)
+        shadow(p, 11.0, 15.0, 2.4, 4.0); shadow(p, 20.40, 22.35, 3.0, 4.5)
 
 
 def crate(p, x0, x1, y0, y1, h, top, side, lip, left=0.0, b=0.07):
@@ -303,13 +304,13 @@ def boxes():
     """Two of them stand forward, one low and one high: good to hop on. They are exactly as big as in the grid."""
     y1 = 1.25
     with S.part("low box", sun=0, floor=1) as p:
-        crate(p, 9, 11, F, y1, 1.0, "navy", "crt_dark", "hall_cream")
-        grille(p, 9.14, 10.86, 0.13, 0.82, F, (2, 1))
+        crate(p, 8, 10, F, y1, 1.0, "navy", "crt_dark", "hall_cream")
+        grille(p, 8.14, 9.86, 0.13, 0.82, F, (2, 1))
     with S.part("high box", sun=0, floor=1) as p:
-        crate(p, 11, 13, F, y1, 2.0, "navy", "crt_dark", "hall_cream", left=1.0)
-        p.wire([(11, F - 0.01, 1.36), (13, F - 0.01, 1.36)], 1.0)
-        grille(p, 11.14, 12.86, 0.13, 1.26, F, (2, 1))
-        panel(p, 11.14, 12.86, 1.42, 1.58, F, 6); valves(p, 11.14, 12.86, 1.63, 1.88, F, 5)
+        crate(p, 10, 12, F, y1, 2.0, "navy", "crt_dark", "hall_cream", left=1.0)
+        p.wire([(10, F - 0.01, 1.36), (12, F - 0.01, 1.36)], 1.0)
+        grille(p, 10.14, 11.86, 0.13, 1.26, F, (2, 1))
+        panel(p, 10.14, 11.86, 1.42, 1.58, F, 6); valves(p, 10.14, 11.86, 1.63, 1.88, F, 5)
 
 
 # ================================================================== what else they left
@@ -336,11 +337,11 @@ def left_behind():
     with S.part("guitars", sun=0, line=0.9) as p:
         leaf = [(0.0, 0.0), (0.42, 0.06), (0.56, 0.36), (0.36, 0.62), (0.44, 0.92), (0.30, 1.20), (0.10, 0.98), (-0.10, 0.96), (-0.34, 1.06), (-0.40, 0.80), (-0.32, 0.60), (-0.54, 0.34), (-0.40, 0.06)]
         wing = [(0.05, 0.02), (0.50, -0.06), (0.60, 0.20), (0.34, 0.46), (0.36, 0.72), (0.18, 0.92), (-0.12, 0.92), (-0.46, 1.22), (-0.50, 0.84), (-0.36, 0.52), (-0.60, 0.16), (-0.34, 0.0)]
-        guitar(p, 14.35, 1.85, leaf, [(0.05, 0.12), (0.38, 0.16), (0.40, 0.40), (0.20, 0.62), (0.12, 0.40)], "hall_gold", "vend_low")
-        guitar(p, 15.75, 2.05, wing, [(0.02, 0.10), (0.40, 0.06), (0.40, 0.26), (0.18, 0.50), (0.10, 0.30)], "hall_cream", "hall_red", side=2)
-        shadow(p, 13.8, 14.9, 1.55, 2.4); shadow(p, 15.2, 16.3, 1.75, 2.6)
+        guitar(p, 21.00, 2.40, leaf, [(0.05, 0.12), (0.38, 0.16), (0.40, 0.40), (0.20, 0.62), (0.12, 0.40)], "hall_gold", "vend_low")
+        guitar(p, 12.45, 1.90, wing, [(0.02, 0.10), (0.40, 0.06), (0.40, 0.26), (0.18, 0.50), (0.10, 0.30)], "hall_cream", "hall_red", side=2)
+        shadow(p, 11.9, 13.0, 1.60, 2.45); shadow(p, 20.45, 21.55, 2.10, 2.95)
     with S.part("microphone", sun=0, line=0.9) as p:
-        x, y = 17.05, 1.6
+        x, y = 15.70, 2.30
         p.lathe(x, y, [(0.34, 0.0), (0.34, 0.05), (0.05, 0.10)], "frame", 24); p.cyl((x, y, 0.08), (x, y, 2.35), 0.032, "hall_cream", 8)
         p.cyl((x, y, 1.40), (x, y, 1.62), 0.052, "frame", 8); p.cyl((x, y, 2.32), (x + 0.10, y - 0.05, 2.46), 0.03, "frame", 8)
         p.cyl((x - 0.12, y, 2.36), (x + 0.26, y - 0.10, 2.58), 0.055, "crt_dark", 10, r2=0.075); p.cyl((x + 0.24, y - 0.095, 2.57), (x + 0.42, y - 0.14, 2.675), 0.115, "hall_post", 14, r2=0.095)
@@ -348,7 +349,7 @@ def left_behind():
 
 
 def cables():
-    ways = (((12.9, 1.05), (13.4, 1.5), (13.9, 1.15), (14.3, 1.45), (14.4, 1.9)), ((15.8, 2.0), (16.1, 1.35), (16.4, 1.75), (16.7, 1.3), (17.0, 1.5)), ((17.1, 1.45), (18.4, 1.15), (19.7, 1.45), (20.9, 1.15), (22.1, 1.5), (23.3, 1.75)))
+    ways = (((11.9, 0.95), (12.2, 1.35), (12.6, 1.05), (12.8, 1.45), (12.5, 1.95)), ((14.0, 2.6), (14.3, 1.75), (14.8, 1.95), (15.2, 1.65), (15.65, 2.2)), ((15.8, 2.2), (17.0, 1.70), (18.3, 2.05), (19.5, 1.70), (20.6, 2.10), (21.3, 3.25)))
     with S.part("cables", sun=0) as p:
         for w in ways:
             p.wire([(a, b, 0.03) for a, b in smooth(w, 8)], 1.5)
@@ -384,7 +385,7 @@ def corner():
         shadow(p, 4.8, 6.75, 1.7, 2.8)
     with S.part("posters", sun=0, line=0.75) as p:
         y = BACK - 0.34
-        bill(p, 4.55, 2.35, 1.35, 1.95, y, "hall_gold", cat, -3); bill(p, 6.15, 2.70, 1.25, 1.75, y - 0.02, "theatre_haze", whale, 2); bill(p, 7.62, 2.30, 1.30, 1.85, y, "hall_cream", bolt, -1.5)
+        bill(p, 3.95, 2.35, 1.35, 1.95, y, "hall_gold", cat, -3); bill(p, 5.45, 2.70, 1.25, 1.75, y - 0.02, "theatre_haze", whale, 2); bill(p, 6.85, 2.30, 1.30, 1.85, y, "hall_cream", bolt, -1.5)
 
 
 def bill(p, x, z, w, h, y, paper, picture, tilt):
@@ -419,7 +420,7 @@ def bolt(put, h):
 
 def bulbs():
     """A string of small warm bulbs, hung on the pipe, from the door to the lamp over the drums."""
-    xs, h, n, y, z = (3.7, 7.4, 11.1, 14.8, 18.5), 0.42, 4, PIPE - 0.17, 5.36
+    xs, h, n, y, z = (3.7, 7.55, 11.4, 15.25), 0.42, 4, PIPE - 0.17, 5.36
     at = [(a + (b - a) * t, z - 4 * h * t * (1 - t)) for a, b in zip(xs, xs[1:]) for t in ((i + 0.5) / n for i in range(n))]
     with S.part("string of bulbs", sun=0, line=0.8) as p:
         for a, b in zip(xs, xs[1:]):
@@ -429,7 +430,7 @@ def bulbs():
 
 
 def sign():
-    x, top = 12.55, 4.62
+    x, top = 9.45, 4.62
     neon(S, "neon sign", "バンド", x, BACK - 0.62, top, 0.80, "neon_b", deep=0.26)
     with S.part("neon light", sun=0, line=0) as p:
         p.mark(rounded(x - 1.45, x + 1.45, top - 3.5, WOOD - 0.02, 1.1, 8), BACK - 0.31, "small2_red", 0.02)
