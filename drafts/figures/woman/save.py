@@ -17,5 +17,5 @@ BENDS = [{"what": "hairpin with its tags", "at": [sx(1032), sz(80)], "way": [-.9
          {"what": "head, a slow nod", "at": [sx(1140), sz(215)], "way": [0, 1], "long": .28, "degrees": 1.0, "seconds": 11, "late": 0.2},
          {"what": "hand", "at": [sx(1312), sz(345)], "way": [1, .2], "long": .295, "degrees": 1.5, "seconds": 9, "late": 0.0}]
 if __name__ == "__main__":
-    T = make.tones(); f = {"about": "The coral woman of light with the open hand, from the owner's picture of the harbour (harbour.png)", "kind": "flat", "tones": make.to_figure(T), "bends": BENDS, "rings": rings(), "foot": 0.22}
+    T = make.tones(); f = {"about": "The coral woman of light with the open hand, from the reference picture of the harbour (harbour.png)", "kind": "flat", "tones": make.to_figure(T), "bends": BENDS, "rings": rings(), "foot": 0.22}
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(make.HERE, "woman.json"); json.dump(f, open(out, "w"), separators=(",", ":")); print(out, make.count(T), "points", os.path.getsize(out), "bytes"); [print(r) for r in f["rings"]]

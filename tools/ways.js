@@ -27,6 +27,7 @@ function read(name) {
   const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/rooms', name.replace('~', '') + '_01.json')));
   const other = { '>': '<', '<': '>', ')': '(', '(': ')' };
   if (name.endsWith('~')) { d.grid = d.grid.map(r => [...r].reverse().map(c => other[c] || c).join('')); [d.left, d.right] = [d.right, d.left]; d.lifts = (d.lifts || []).map(([a, b, ...c]) => [d.grid[0].length - b, d.grid[0].length - a, ...c]); }
+  else d.lifts = (d.lifts || []).filter((q, k) => !(d.lifts_off || []).includes(k));      // out of order in the room as it is drawn
   const { w, h, cells, slants, soft } = slanted(d.grid);
   const wall = (foot, xs) => xs.forEach(x => { for (let y = 0; y < h; y++) cells[y][x] = y >= foot - DOOR && y < foot ? 0 : 1; });
   if (d.left >= 0 && !d.spawn) wall(d.left, [0, 1]);

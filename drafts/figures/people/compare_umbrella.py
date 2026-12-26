@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""compare_umbrella.py: the owner's people under umbrellas and ours, side by side and in his own picture."""
+"""compare_umbrella.py: the reference's people under umbrellas and ours, side by side and in the reference picture."""
 from lib import *
 def main():
     k = 9.0; ims = []

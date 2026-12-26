@@ -1,4 +1,4 @@
-"""globe_measure.py: where the lines and charts of the owner's globe lie on the ball. Points are read in the 8 times enlargement (work/g_*.png), then put on the ball
+"""globe_measure.py: where the lines and charts of the reference's globe lie on the ball. Points are read in the 8 times enlargement (work/g_*.png), then put on the ball
 for a view from B degrees below; prints longitude and latitude."""
 import numpy as np
 cx, cy, R = np.load("work/globe_circle.npy")

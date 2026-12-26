@@ -296,7 +296,7 @@ def paint(img, S, col, x, z0, high, ss=3, clear=1.0):
 def write(path, img): cv2.imwrite(path, cv2.cvtColor(np.clip(img, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)); print(path, img.shape[1], "x", img.shape[0])
 def page(w, h, c): return np.full((h, w, 3), rgb(c), np.float32)
 def part(p, x0, x1, y0, y1, k=1.0):
-    """A part of the owner's picture (shares), k times as large, as float RGB."""
+    """A part of the reference picture (shares), k times as large, as float RGB."""
     i = cv2.cvtColor(cv2.imread(LOC + p + ".png"), cv2.COLOR_BGR2RGB); H, W = i.shape[:2]; c = i[round(y0 * H):round(y1 * H), round(x0 * W):round(x1 * W)]
     return cv2.resize(c, None, fx=k, fy=k, interpolation=cv2.INTER_LANCZOS4 if k > 1 else cv2.INTER_AREA).astype(np.float32)
 

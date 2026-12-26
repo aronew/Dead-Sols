@@ -3,7 +3,7 @@ im = cv2.imread("/tmp/claude-0/s/214224207069/scratchpad/loc/harbour.png")
 # windows in crop-4 pixels: name, cx, cy
 W = [("T2",102,72),("T1",58,803),("H",720,545),("W",675,573),("R",397,795),("S",372,735),("B1",455,775),("F1",815,760),("G",845,655),
      ("L1",683,940),("K",860,1005),("Nb",858,930),("Ht",1118,252),("Hb",1060,276),("Bk",1270,384),("Rt",1098,300)]
-T, R = 16, 11      # enlargement of the owner's pixels, half window in owner's pixels
+T, R = 16, 11      # enlargement of the reference's pixels, half window in reference's pixels
 tiles = []
 for n, cx, cy in W:
     px, py = cx/4 + 240 - .375, cy/4 + 25 - .375

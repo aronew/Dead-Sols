@@ -34,6 +34,9 @@ func _ready() -> void:
 		for k: int in game.level.rooms[i].lifts.size():
 			room = game.level.rooms[i]
 			lift = room.lifts[k]
+			if not lift.works:
+				_stands_still()
+				continue
 			var before := count
 			var cuts: int = game.hero.cuts_done
 			await _all()
@@ -51,6 +54,15 @@ func _ready() -> void:
 	_all_the_way()
 	print("%d scenes with lifts in %d rooms, %d times off at a balcony: %s" % [count, game.level.rooms.size(), balconies, "all good" if finds.is_empty() else "%d places to look at" % finds.size()])
 	get_tree().quit(0 if finds.is_empty() else 1)
+
+
+## Out of order: she stands on it for five seconds, and it stays where it is.
+func _stands_still() -> void:
+	var her: Hero = game.hero
+	her.pos = Vector2((lift.x0 + lift.x1 + 1) * 0.5, lift.foot)
+	her.vel = Vector2.ZERO
+	_run(300, func(_t: int) -> bool: return false, true)
+	_want(lift.y == lift.foot and absf(her.pos.y - lift.foot) < 0.01, "%s: the lift that is out of order stands still" % room.name)
 
 
 ## In the middle of a ride the game begins again, by a key or because she has died, or by a key while she comes down with the blow from above:

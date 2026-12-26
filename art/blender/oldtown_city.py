@@ -258,7 +258,7 @@ def second():
     """The tall dark ones, most of them higher than the picture."""
     D = Depth(S, "t", 108, C + "t", C + "t_dark", C + "t_roof", cap=62, foot=15, steps=34, sink=0.92, curve=1.3, soft=True, line=0.7)
     D.rib = C + "t_rib"
-    # the owner's picture: the one with the double line of light, a dark one beside it; on the right the one with the wide windows and the one with the thin lines
+    # the reference picture: the one with the double line of light, a dark one beside it; on the right the one with the wide windows and the one with the thin lines
     a = tall(D, -17, 19.5, 92, 2)
     line(a[1], 5.0, 56, "peach", 1.4, 0.4, 7.6, 0.35, 8.4, 0.3, 6); line(a[1], 7.4 * 0.98, 55, "peach", 1, 0.4, 4.4, 0.5, 2.6, 0.5, 1.2, 0.4, 8); line(a[2], 2.6, 53, "green", 1.6, 0.25, 1.2, 0.2, 3.2)
     panes(a[0], 1.2, 48, 1, 2, "peach", 0.9, 0.9)
@@ -290,7 +290,7 @@ def second():
 def first():
     D = Depth(S, "a", 88, C + "a", C + "a_dark", C + "a_roof", cap=36, foot=-17, steps=36, sink=0.95, curve=1.2, soft=True, line=0.8, low=-55)
     D.rib = C + "a_rib"
-    # the owner's picture from the left: a turned one with four groups of windows, the one with the tall screen, the gate, the one with the yellow bars and its lower wing
+    # the reference picture from the left: a turned one with four groups of windows, the one with the tall screen, the gate, the one with the yellow bars and its lower wing
     w, s = turned(D, -25, -14.2, -7.6, 33.5, 5, 8, 1)
     f = D.fade(33.5)
     clutter(D, -23, -13, 33.5, 5, f, 5); clutter(D, -14, -9, 33.3, 6, f, 1, 2); wing(D, -28.6, 4.2, 24.6, 4, ((0.7, 21.6, 1, 3, "peach", 0.8, 1.1),))
@@ -299,8 +299,8 @@ def first():
     w, s = turned(D, -8.2, 4.8, 21, 25.6, 6, 2, 2)
     f = D.fade(25.6)
     wing(D, -7.4, 4, 27.0, 7); clutter(D, -3, 4, 25.4, 6, f, 2); clutter(D, 9, 20, 25.6, 4.5, f, 5)
-    panes(w, 5.6, 22.6, 4, 1, "amber", 2.1, 0.55); panes(w, 10.2, 18.8, 2, 2, "amber", 1.0, 4.6, 0.3, 0); panes(s, 6.6, 23.6, 5, 1, "cream", 1.2, 0.55)
-    screen(s, 4.0, 13.2, -4, 21.4, "screen"); s.strip(0, 3.0, D.low, 24.7, D.rib, 0.05); panes(s, 14.6, 3.6, 1, 4, "amber", 0.6, 1.9)
+    panes(w, 5.6, 22.6, 4, 1, "amber", 2.1, 0.55); panes(s, 6.6, 23.6, 5, 1, "cream", 1.2, 0.55)
+    s.strip(0, 3.0, D.low, 24.7, D.rib, 0.05); panes(s, 14.6, 3.6, 1, 4, "amber", 0.6, 1.9)
     gate(D, 20.6, 33.4, 13.6, 23.6, 4); D.box(20.8, 3.4, 13.8, dy=4.5, d=5, fade=D.fade(23)); D.box(30.6, 3.0, 13.8, dy=4.5, d=5, fade=D.fade(23))
     w, s = turned(D, 33, 38, 52, 34, 4, 2.4, 1, 3.4)
     f = D.fade(34)

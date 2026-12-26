@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""cook.py: the cook of the old town. All points are read off the owner's picture: x and y in his pixels, counted from pixel (134, 621), y down.
+"""cook.py: the cook of the old town. All points are read off the reference picture: x and y in its pixels, counted from pixel (134, 621), y down.
 The counter lies at y 92, the crown of his head at y 10: that is the height 1. x 46 is the middle.
 
   python3 cook.py            draws trials into work/
@@ -12,7 +12,7 @@ A = lambda *p: shape([P(*q) for q in p])                                        
 C = lambda *p, **k: curve([P(*q) for q in p], **k)                                                                      # a line
 B = lambda *p, bend=2.5: bent([P(*q) for q in p], bend * U)                                                             # a line with rounded bends
 R = lambda *r: [(s, q * U) for s, q in r]
-OUT, IN, FOLD = 1.05, .78, .60                       # outlines, lines inside, folds, in his pixels (his own are about 1.8 everywhere)
+OUT, IN, FOLD = 1.05, .78, .60                       # outlines, lines inside, folds, in its pixels (his own are about 1.8 everywhere)
 UP = lambda g, x, y: move(g, x * U, y * U)           # shifted by his pixels, y up
 
 class Sheet:

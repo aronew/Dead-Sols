@@ -1,4 +1,4 @@
-"""pen.py: the drawing kit for the tiger. Everything is in pixels of the owner's picture (oldtown.png), y down;
+"""pen.py: the drawing kit for the tiger. Everything is in pixels of the reference picture (oldtown.png), y down;
 the middle of the first pixel is at 0.5, 0.5.
 
 A curve is written as text: "x,y x,y *x,y ...". A star marks a corner, all other points are run through smoothly.

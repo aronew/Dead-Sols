@@ -52,6 +52,7 @@ Write `"folded": true` into the file of such a room. Then a slope only matters t
 A lift goes by itself between two floors. It comes when she is near, waits until she stands on it, and takes her along, twelve cells a second. She can step off on the way, drop through it, or jump into the shaft while it is still coming. Only she uses it: for everybody else the shaft is an edge like any other.
 
 - **In the room's file:** `"lifts": [[25, 29, 8, 16]]` is a shaft from column 25 up to but not including 29, between the floors in row 8 and row 16. In the grid the shaft is `.` all the way, with solid ground at its foot and a solid floor beside it at the top. Such a room counts as `folded`. With more rows behind the four, `[8, 14, 11, 29, 23]`, it also stops for a moment at each of these floors on its way.
+- **Out of order:** a lift that is the way up in the turned room can be a way back nobody needs in the room as it is drawn. `"lifts_off": [0]` makes the first lift of the list stand still at its foot there. Let the drawing say so: a gate shut across it, a dark call box (`when=1`).
 - **In Blender:** `S.part("lift", lift=0)` is the cabin of the first lift in the list, `lift=1` of the second. Build it at the lower floor, in one part: a plate with a pale rim and a wall behind it, no walls at its sides. Shaft, rails and the ground below stand still, so they belong into other parts. The stripes at its edge are on the plate only and the floor beside it has none, or people stop one step short and wait for nothing.
 - **Turned round** it works the same way. But nobody falls down its shaft: the lift is up before she gets there and takes her down. Whoever wants a long drop needs a hole of its own for it.
 - **Test it:** `art/blender/lifttest.py` is a plain room with one, in no run. This does everything one can do with the lifts of a room, both ways round if you name both:
@@ -70,10 +71,10 @@ In a district ([docs/district.md](district.md)) places lie above each other too,
 | `crossing` | It is a shaft with doors at different heights. The picture stands still in its middle while she goes up or down |
 | `pieces` | Pictures it is put together from: `[["park_foot", 29], ["park_lift", 29, 0, 0]]`. A piece's name, the row of its floor, the column it begins in, and the number of the lift it goes along with |
 | `roofs` | Edges over the shaft that the rain runs off: `[0, 8, 11, -8, 12]` is from column, to column, row, from how deep, to how deep |
-| `peek` | At the edge of a deep hole one sees more of what lies below: from column, to column, row, and how many rows |
+| `peek` | At the edge of a deep hole one sees more of what lies below: from column, to column, row, and how many rows. With a 1 behind them only in the room as it is drawn, not turned round |
 | `find` | Where the case with a weapon stands: `[17.3, 10]`, its column and the row of its floor. In the great find two cases stand beside this spot |
 | `port` | Where a teleporter stands: `[23, 10]`, its middle and the row of its floor. It needs 3.4 free columns, 2 on the side of a wall, and is 3.8 high. Every dead end has one at its very end, past the find ([docs/district.md](district.md#the-teleporters)) |
-| `train` | The columns in which she counts as aboard: `[30, 48]` |
+| `train` | The columns in which she counts as aboard: `[30, 48]`. Such a room is the last one of its district, and over the passage that leads to it hangs a sign with a train |
 
 A small room has only one door, `left`, and its last three columns are solid. Everything has to look as good from the shaft beside it as from inside: one sees it from there first.
 

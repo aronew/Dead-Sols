@@ -1092,6 +1092,2843 @@
    "Late haze": [
     "#ffdcb02d"
    ]
+  },
+  "towers_deck": {
+   "Haze": [
+    "#d9ccc8",
+    "#a9a4b2",
+    "#7c7d90",
+    "#2b2f3a"
+   ],
+   "Late haze": [
+    "#d6bebd",
+    "#a699a8",
+    "#7a7488",
+    "#2a2c37"
+   ]
+  },
+  "towers_deck_m": {
+   "Haze": [
+    "#c9bdbc",
+    "#a9a4b2",
+    "#7c7d90",
+    "#2b2f3a"
+   ],
+   "Late haze": [
+    "#c6b0b2",
+    "#a699a8",
+    "#7a7488",
+    "#2a2c37"
+   ]
+  },
+  "towers_deck_n": {
+   "Haze": [
+    "#b9aeb0",
+    "#a9a4b2",
+    "#7c7d90",
+    "#2b2f3a"
+   ],
+   "Late haze": [
+    "#b6a2a6",
+    "#a699a8",
+    "#7a7488",
+    "#2a2c37"
+   ]
+  },
+  "towers_deck_w": {
+   "Haze": [
+    "#d8c6b6",
+    "#a9a4b2",
+    "#7c7d90",
+    "#2b2f3a"
+   ],
+   "Late haze": [
+    "#d5b8ac",
+    "#a699a8",
+    "#7a7488",
+    "#2a2c37"
+   ]
+  },
+  "towers_deck_l": {
+   "Haze": [
+    "#e3d8d4",
+    "#a9a4b2",
+    "#7c7d90",
+    "#2b2f3a"
+   ],
+   "Late haze": [
+    "#e0c9c8",
+    "#a699a8",
+    "#7a7488",
+    "#2a2c37"
+   ]
+  },
+  "towers_deck_bm": {
+   "Haze": [
+    "#a69fa6",
+    "#8f8d9c",
+    "#6d7084",
+    "#2b2f3a"
+   ],
+   "Late haze": [
+    "#a4949d",
+    "#8d8393",
+    "#6b687d",
+    "#2a2c37"
+   ]
+  },
+  "towers_deck_bl": {
+   "Haze": [
+    "#c8c0c2",
+    "#8f8d9c",
+    "#6d7084",
+    "#2b2f3a"
+   ],
+   "Late haze": [
+    "#c5b3b7",
+    "#8d8393",
+    "#6b687d",
+    "#2a2c37"
+   ]
+  },
+  "towers_edge": {
+   "Haze": [
+    "#f8eeea",
+    "#cbc4cc",
+    "#9a98a8",
+    "#2b2f3a"
+   ],
+   "Late haze": [
+    "#f4dddd",
+    "#c8b6c1",
+    "#988d9f",
+    "#2a2c37"
+   ]
+  },
+  "towers_front": {
+   "Haze": [
+    "#868084",
+    "#5d5e6d",
+    "#474a58",
+    "#20232b"
+   ],
+   "Late haze": [
+    "#82777d",
+    "#615c6b",
+    "#504c5a",
+    "#312d36"
+   ]
+  },
+  "towers_rim": {
+   "Haze": [
+    "#6b696f",
+    "#64636a",
+    "#474a58",
+    "#20232b"
+   ],
+   "Late haze": [
+    "#6d656d",
+    "#676069",
+    "#504c5a",
+    "#312d36"
+   ]
+  },
+  "towers_rim_b": {
+   "Haze": [
+    "#3b444d",
+    "#3b444d",
+    "#3b444d",
+    "#14191f"
+   ],
+   "Late haze": [
+    "#464751",
+    "#464751",
+    "#464751",
+    "#27252d"
+   ]
+  },
+  "towers_pool": {
+   "Haze": [
+    "#1f303b",
+    "#1b2a34",
+    "#1b2a34",
+    "#14191f"
+   ],
+   "Late haze": [
+    "#303743",
+    "#2d323d",
+    "#2d323d",
+    "#27252d"
+   ]
+  },
+  "towers_pool_b": {
+   "Haze": [
+    "#28404b",
+    "#28404b",
+    "#28404b",
+    "#14191f"
+   ],
+   "Late haze": [
+    "#374450",
+    "#374450",
+    "#374450",
+    "#27252d"
+   ]
+  },
+  "towers_pool_c": {
+   "Haze": [
+    "#3a5863",
+    "#3a5863",
+    "#3a5863",
+    "#14191f"
+   ],
+   "Late haze": [
+    "#455763",
+    "#455763",
+    "#455763",
+    "#27252d"
+   ]
+  },
+  "towers_grey": {
+   "Haze": [
+    "#5e5f6a",
+    "#40434f",
+    "#343743",
+    "#1c1f27"
+   ],
+   "Late haze": [
+    "#625d69",
+    "#4a4653",
+    "#413d49",
+    "#2d2933"
+   ]
+  },
+  "towers_works": {
+   "Haze": [
+    "#525461",
+    "#343845",
+    "#282c37",
+    "#191c24"
+   ],
+   "Late haze": [
+    "#595461",
+    "#413d4b",
+    "#373440",
+    "#2b2731"
+   ]
+  },
+  "towers_slot": {
+   "Haze": [
+    "#232833",
+    "#1c212a",
+    "#191d25",
+    "#11141a"
+   ],
+   "Late haze": [
+    "#33313d",
+    "#2d2b35",
+    "#2b2831",
+    "#252129"
+   ]
+  },
+  "towers_deck_b": {
+   "Haze": [
+    "#bab1b4",
+    "#8f8d9c",
+    "#6d7084",
+    "#2b2f3a"
+   ],
+   "Late haze": [
+    "#b7a5aa",
+    "#8d8393",
+    "#6b687d",
+    "#2a2c37"
+   ]
+  },
+  "towers_navy": {
+   "Haze": [
+    "#353a49",
+    "#262a36",
+    "#20242e",
+    "#14171e"
+   ],
+   "Late haze": [
+    "#413f4e",
+    "#35323f",
+    "#312d39",
+    "#27232c"
+   ]
+  },
+  "towers_teal": {
+   "Haze": [
+    "#1f333f",
+    "#182832",
+    "#13212a",
+    "#0d151b"
+   ],
+   "Late haze": [
+    "#303946",
+    "#2a313c",
+    "#262b35",
+    "#212129"
+   ]
+  },
+  "towers_white": {
+   "Haze": [
+    "#eadddb",
+    "#a7a9bd",
+    "#84869a",
+    "#2a2d37"
+   ],
+   "Late haze": [
+    "#e6cecf",
+    "#a49db3",
+    "#827d92",
+    "#292a34"
+   ]
+  },
+  "towers_white_b": {
+   "Haze": [
+    "#f7ede9",
+    "#b4b6c8",
+    "#8f91a4",
+    "#2a2d37"
+   ],
+   "Late haze": [
+    "#f3dcdc",
+    "#b1a9bd",
+    "#8d879b",
+    "#292a34"
+   ]
+  },
+  "towers_white_c": {
+   "Haze": [
+    "#e1d2d1",
+    "#9c9eb2",
+    "#7b7d91",
+    "#2a2d37"
+   ],
+   "Late haze": [
+    "#dec3c6",
+    "#9a93a8",
+    "#797489",
+    "#292a34"
+   ]
+  },
+  "towers_soffit": {
+   "Haze": [
+    "#9f9186",
+    "#7e7168",
+    "#897c72",
+    "#121216"
+   ],
+   "Late haze": [
+    "#9d877f",
+    "#7c6962",
+    "#87736c",
+    "#121115"
+   ]
+  },
+  "towers_soffit_b": {
+   "Haze": [
+    "#68605a",
+    "#68605a",
+    "#615c57",
+    "#0a0b0f"
+   ],
+   "Late haze": [
+    "#6a5d5c",
+    "#6a5d5c",
+    "#655a59",
+    "#1f1920"
+   ]
+  },
+  "towers_soffit_c": {
+   "Haze": [
+    "#484645",
+    "#484645",
+    "#444243",
+    "#020407"
+   ],
+   "Late haze": [
+    "#51494b",
+    "#51494b",
+    "#4d4549",
+    "#191419"
+   ]
+  },
+  "towers_soffit_e": {
+   "Haze": [
+    "#655d56",
+    "#655d56",
+    "#5e5751",
+    "#020407"
+   ],
+   "Late haze": [
+    "#685b59",
+    "#685b59",
+    "#625655",
+    "#191419"
+   ]
+  },
+  "towers_ring_b": {
+   "Haze": [
+    "#01070c",
+    "#01070c",
+    "#01070c",
+    "#000204"
+   ],
+   "Late haze": [
+    "#18161d",
+    "#18161d",
+    "#18161d",
+    "#171217"
+   ]
+  },
+  "towers_soffit_d": {
+   "Haze": [
+    "#444c4a",
+    "#444c4a",
+    "#444c4a",
+    "#020407"
+   ],
+   "Late haze": [
+    "#4d4d4f",
+    "#4d4d4f",
+    "#4d4d4f",
+    "#191419"
+   ]
+  },
+  "towers_ring": {
+   "Haze": [
+    "#1a1d21",
+    "#121419",
+    "#101315",
+    "#000203"
+   ],
+   "Late haze": [
+    "#2c282e",
+    "#252128",
+    "#242025",
+    "#171216"
+   ]
+  },
+  "towers_in": {
+   "Haze": [
+    "#000d16",
+    "#000a12",
+    "#00070d",
+    "#000508"
+   ],
+   "Late haze": [
+    "#171b25",
+    "#171922",
+    "#17161e",
+    "#17151a"
+   ]
+  },
+  "towers_in_b": {
+   "Haze": [
+    "#071925",
+    "#02111a",
+    "#000c14",
+    "#000508"
+   ],
+   "Late haze": [
+    "#1d2531",
+    "#191e29",
+    "#171a24",
+    "#17151a"
+   ]
+  },
+  "towers_in_c": {
+   "Haze": [
+    "#1a2e3b",
+    "#0f222d",
+    "#071822",
+    "#000508"
+   ],
+   "Late haze": [
+    "#2c3543",
+    "#232c38",
+    "#1d242f",
+    "#17151a"
+   ]
+  },
+  "towers_in_d": {
+   "Haze": [
+    "#36434b",
+    "#27343c",
+    "#1a272e",
+    "#000508"
+   ],
+   "Late haze": [
+    "#424650",
+    "#363a44",
+    "#2c3039",
+    "#17151a"
+   ]
+  },
+  "towers_side": {
+   "Haze": [
+    "#333d43",
+    "#2a3439",
+    "#1a242a",
+    "#000508"
+   ],
+   "Late haze": [
+    "#404149",
+    "#393a41",
+    "#2c2d35",
+    "#17151a"
+   ]
+  },
+  "towers_night": {
+   "Haze": [
+    "#0d253c",
+    "#0d253c",
+    "#0d253c",
+    "#000508"
+   ],
+   "Late haze": [
+    "#212e44",
+    "#212e44",
+    "#212e44",
+    "#17151a"
+   ]
+  },
+  "towers_black": {
+   "Haze": [
+    "#000407",
+    "#000405",
+    "#000405",
+    "#000403"
+   ],
+   "Late haze": [
+    "#171419",
+    "#171418",
+    "#171418",
+    "#171416"
+   ]
+  },
+  "towers_steel": {
+   "Haze": [
+    "#434e57",
+    "#303b44",
+    "#1e282e",
+    "#000508"
+   ],
+   "Late haze": [
+    "#4d4f59",
+    "#3d404a",
+    "#2f3139",
+    "#17151a"
+   ]
+  },
+  "towers_steel_b": {
+   "Haze": [
+    "#7a756b",
+    "#4f4d43",
+    "#2f2f2c",
+    "#000000"
+   ],
+   "Late haze": [
+    "#796e69",
+    "#564e49",
+    "#3d3637",
+    "#171114"
+   ]
+  },
+  "towers_far_white": {
+   "Haze": [
+    "#f1e6e8",
+    "#f1e6e8",
+    "#a0a5b9",
+    "#7e8298"
+   ],
+   "Late haze": [
+    "#edd6db",
+    "#edd6db",
+    "#9e99af",
+    "#7c7990"
+   ]
+  },
+  "towers_far_pale": {
+   "Haze": [
+    "#ded6db",
+    "#ded6db",
+    "#9097ad",
+    "#7e8298"
+   ],
+   "Late haze": [
+    "#dbc7cf",
+    "#dbc7cf",
+    "#8e8ca3",
+    "#7c7990"
+   ]
+  },
+  "towers_far_face": {
+   "Haze": [
+    "#c5c3d1",
+    "#c5c3d1",
+    "#8088a2",
+    "#7a819b"
+   ],
+   "Late haze": [
+    "#c2b5c6",
+    "#c2b5c6",
+    "#7e7e99",
+    "#787892"
+   ]
+  },
+  "towers_far_turned": {
+   "Haze": [
+    "#c5c3d1",
+    "#c5c3d1",
+    "#c5c3d1",
+    "#7a819b"
+   ],
+   "Late haze": [
+    "#c2b5c6",
+    "#c2b5c6",
+    "#c2b5c6",
+    "#787892"
+   ]
+  },
+  "towers_far_panel": {
+   "Haze": [
+    "#a1a6b9",
+    "#a1a6b9",
+    "#747d98",
+    "#6d7691"
+   ],
+   "Late haze": [
+    "#9f9aaf",
+    "#9f9aaf",
+    "#727490",
+    "#6b6e89"
+   ]
+  },
+  "towers_far_blue": {
+   "Haze": [
+    "#7f8ca5",
+    "#7f8ca5",
+    "#5e6a86",
+    "#55627e"
+   ],
+   "Late haze": [
+    "#7d829c",
+    "#7d829c",
+    "#5d637f",
+    "#545b77"
+   ]
+  },
+  "towers_far_shade": {
+   "Haze": [
+    "#7c849f",
+    "#7c849f",
+    "#56627f",
+    "#475370"
+   ],
+   "Late haze": [
+    "#7a7a93",
+    "#7a7a93",
+    "#5c5f79",
+    "#50536d"
+   ]
+  },
+  "towers_far_deep": {
+   "Haze": [
+    "#5c6986",
+    "#5c6986",
+    "#3f4c69",
+    "#303c57"
+   ],
+   "Late haze": [
+    "#61657f",
+    "#61657f",
+    "#494d68",
+    "#3d4159"
+   ]
+  },
+  "towers_far_glass": {
+   "Haze": [
+    "#325267",
+    "#325267",
+    "#213b50",
+    "#12293d"
+   ],
+   "Late haze": [
+    "#3f5266",
+    "#3f5266",
+    "#314054",
+    "#253145"
+   ]
+  },
+  "towers_far_glass_a": {
+   "Haze": [
+    "#254257",
+    "#254257",
+    "#213b50",
+    "#12293d"
+   ],
+   "Late haze": [
+    "#354559",
+    "#354559",
+    "#314054",
+    "#253145"
+   ]
+  },
+  "towers_far_glass_c": {
+   "Haze": [
+    "#47697e",
+    "#47697e",
+    "#213b50",
+    "#203c51"
+   ],
+   "Late haze": [
+    "#506579",
+    "#506579",
+    "#314054",
+    "#314155"
+   ]
+  },
+  "towers_far_glass_d": {
+   "Haze": [
+    "#3b5c72",
+    "#3b5c72",
+    "#213b50",
+    "#203c51"
+   ],
+   "Late haze": [
+    "#465a6f",
+    "#465a6f",
+    "#314054",
+    "#314155"
+   ]
+  },
+  "towers_far_glass_e": {
+   "Haze": [
+    "#122b3e",
+    "#122b3e",
+    "#122b3e",
+    "#12293d"
+   ],
+   "Late haze": [
+    "#253345",
+    "#253345",
+    "#253345",
+    "#253145"
+   ]
+  },
+  "towers_far_glass_b": {
+   "Haze": [
+    "#3e6074",
+    "#3e6074",
+    "#315162",
+    "#12293d"
+   ],
+   "Late haze": [
+    "#495d71",
+    "#495d71",
+    "#3e5162",
+    "#253145"
+   ]
+  },
+  "towers_leg": {
+   "Haze": [
+    "#8e94a8",
+    "#6d758c",
+    "#5b637c",
+    "#30374e"
+   ],
+   "Late haze": [
+    "#8c8a9f",
+    "#6b6d84",
+    "#5a5c75",
+    "#2f334a"
+   ]
+  },
+  "towers_leg_lit": {
+   "Haze": [
+    "#ded6da",
+    "#ded6da",
+    "#abafc1",
+    "#444961"
+   ],
+   "Late haze": [
+    "#dbc7ce",
+    "#dbc7ce",
+    "#a8a3b6",
+    "#43445c"
+   ]
+  },
+  "towers_tube": {
+   "Haze": [
+    "#5c6f83",
+    "#45586d",
+    "#364863",
+    "#1e2f42"
+   ],
+   "Late haze": [
+    "#61697d",
+    "#4e576b",
+    "#424a63",
+    "#2f3649"
+   ]
+  },
+  "towers_tube_b": {
+   "Haze": [
+    "#a0b7c1",
+    "#a0b7c1",
+    "#8098a5",
+    "#1e2f42"
+   ],
+   "Late haze": [
+    "#9eaab6",
+    "#9eaab6",
+    "#7e8d9c",
+    "#1e2c3e"
+   ]
+  },
+  "towers_tube_c": {
+   "Haze": [
+    "#3d4d5f",
+    "#304051",
+    "#243344",
+    "#152530"
+   ],
+   "Late haze": [
+    "#484e60",
+    "#3d4455",
+    "#34394a",
+    "#282e3a"
+   ]
+  },
+  "towers_tube_d": {
+   "Haze": [
+    "#677b8c",
+    "#3c4e61",
+    "#2d3f51",
+    "#122231"
+   ],
+   "Late haze": [
+    "#697384",
+    "#474f61",
+    "#3b4355",
+    "#252c3b"
+   ]
+  },
+  "towers_tube_e": {
+   "Haze": [
+    "#446372",
+    "#446372",
+    "#446372",
+    "#122231"
+   ],
+   "Late haze": [
+    "#4d606f",
+    "#4d606f",
+    "#4d606f",
+    "#252c3b"
+   ]
+  },
+  "towers_people": {
+   "Haze": [
+    "#12353f",
+    "#12353f",
+    "#12353f",
+    "#12353f"
+   ],
+   "Late haze": [
+    "#253b46",
+    "#253b46",
+    "#253b46",
+    "#253b46"
+   ]
+  },
+  "towers_house": {
+   "Haze": [
+    "#8e95b7",
+    "#8e95b7",
+    "#7c83a5",
+    "#576083"
+   ],
+   "Late haze": [
+    "#8c8bad",
+    "#8c8bad",
+    "#7a7a9c",
+    "#56597c"
+   ]
+  },
+  "towers_house_b": {
+   "Haze": [
+    "#6d769b",
+    "#6d769b",
+    "#626a8e",
+    "#4e5779"
+   ],
+   "Late haze": [
+    "#6e6f90",
+    "#6e6f90",
+    "#656585",
+    "#555675"
+   ]
+  },
+  "towers_house_c": {
+   "Haze": [
+    "#7c84a6",
+    "#7c84a6",
+    "#626a8e",
+    "#4e5779"
+   ],
+   "Late haze": [
+    "#7a7b9d",
+    "#7a7b9d",
+    "#616386",
+    "#4d5172"
+   ]
+  },
+  "towers_house_d": {
+   "Haze": [
+    "#5f688a",
+    "#5f688a",
+    "#515a7e",
+    "#424b6e"
+   ],
+   "Late haze": [
+    "#636482",
+    "#636482",
+    "#585979",
+    "#4c4d6c"
+   ]
+  },
+  "towers_house_top": {
+   "Haze": [
+    "#ceccde",
+    "#999fbd",
+    "#7c83a5",
+    "#576083"
+   ],
+   "Late haze": [
+    "#cbbed2",
+    "#9794b3",
+    "#7a7a9c",
+    "#56597c"
+   ]
+  },
+  "towers_house_w": {
+   "Haze": [
+    "#ddd9e3",
+    "#c6c6d7",
+    "#acafc6",
+    "#7c83a5"
+   ],
+   "Late haze": [
+    "#dacad7",
+    "#c3b8cb",
+    "#a9a3bb",
+    "#7a7a9c"
+   ]
+  },
+  "towers_low": {
+   "Haze": [
+    "#b3b5d0",
+    "#b3b5d0",
+    "#a0a4c3",
+    "#8088a9"
+   ],
+   "Late haze": [
+    "#b0a8c5",
+    "#b0a8c5",
+    "#9e99b8",
+    "#7e7ea0"
+   ]
+  },
+  "towers_low_b": {
+   "Haze": [
+    "#9da1c1",
+    "#9da1c1",
+    "#8e93b4",
+    "#7a82a5"
+   ],
+   "Late haze": [
+    "#9b96b6",
+    "#9b96b6",
+    "#8c89aa",
+    "#78799c"
+   ]
+  },
+  "towers_low_c": {
+   "Haze": [
+    "#babbd6",
+    "#babbd6",
+    "#a8abc9",
+    "#999ebd"
+   ],
+   "Late haze": [
+    "#b7aeca",
+    "#b7aeca",
+    "#a59fbe",
+    "#9793b3"
+   ]
+  },
+  "towers_low_w": {
+   "Haze": [
+    "#cecce0",
+    "#cecce0",
+    "#b3b6d0",
+    "#9399b8"
+   ],
+   "Late haze": [
+    "#cbbed4",
+    "#cbbed4",
+    "#b0a9c5",
+    "#918eae"
+   ]
+  },
+  "towers_low_top": {
+   "Haze": [
+    "#dedcea",
+    "#dedcea",
+    "#b3b6d0",
+    "#9399b8"
+   ],
+   "Late haze": [
+    "#dbcddd",
+    "#dbcddd",
+    "#b0a9c5",
+    "#918eae"
+   ]
+  },
+  "towers_low_l": {
+   "kind": "light",
+   "Haze": [
+    "#fff7c6"
+   ]
+  },
+  "towers_near": {
+   "Haze": [
+    "#687694",
+    "#687694",
+    "#556280",
+    "#333f5c"
+   ],
+   "Late haze": [
+    "#6a6f8a",
+    "#6a6f8a",
+    "#5b5f7a",
+    "#40435d"
+   ]
+  },
+  "towers_near_b": {
+   "Haze": [
+    "#5a6686",
+    "#5a6686",
+    "#4f5a7a",
+    "#333f5c"
+   ],
+   "Late haze": [
+    "#5f627f",
+    "#5f627f",
+    "#565975",
+    "#40435d"
+   ]
+  },
+  "towers_near_c": {
+   "Haze": [
+    "#4f5d7a",
+    "#4f5d7a",
+    "#434e6d",
+    "#333f5c"
+   ],
+   "Late haze": [
+    "#565b75",
+    "#565b75",
+    "#4d4f6b",
+    "#40435d"
+   ]
+  },
+  "towers_near_d": {
+   "Haze": [
+    "#596584",
+    "#596584",
+    "#4a5574",
+    "#333f5c"
+   ],
+   "Late haze": [
+    "#5e617d",
+    "#5e617d",
+    "#525571",
+    "#40435d"
+   ]
+  },
+  "towers_near_top": {
+   "Haze": [
+    "#babdd1",
+    "#7a84a5",
+    "#556280",
+    "#333f5c"
+   ],
+   "Late haze": [
+    "#b7b0c6",
+    "#787b9c",
+    "#545b79",
+    "#323b57"
+   ]
+  },
+  "towers_cyan": {
+   "kind": "light",
+   "Haze": [
+    "#95ffef"
+   ]
+  },
+  "towers_cyan_b": {
+   "kind": "light",
+   "Haze": [
+    "#56c3c3"
+   ]
+  },
+  "towers_flame": {
+   "kind": "light",
+   "Haze": [
+    "#ffda7d"
+   ]
+  },
+  "towers_flame_b": {
+   "kind": "light",
+   "Haze": [
+    "#fff0c2"
+   ]
+  },
+  "towers_flame_c": {
+   "kind": "light",
+   "Haze": [
+    "#ffe7ad"
+   ]
+  },
+  "towers_brass": {
+   "Haze": [
+    "#8a5a2c",
+    "#6b4a32",
+    "#4a3830",
+    "#1c1a1c"
+   ],
+   "Late haze": [
+    "#855937",
+    "#6d4c3c",
+    "#523d3a",
+    "#2d252a"
+   ]
+  },
+  "towers_steel_c": {
+   "Haze": [
+    "#4c525b",
+    "#40464f",
+    "#343a43",
+    "#14181d"
+   ],
+   "Late haze": [
+    "#54525d",
+    "#4a4953",
+    "#413f49",
+    "#27242b"
+   ]
+  },
+  "towers_sheen": {
+   "kind": "clear",
+   "Haze": [
+    "#fff6f01c"
+   ]
+  },
+  "towers_glare_b": {
+   "kind": "clear",
+   "Haze": [
+    "#ddf8f624"
+   ]
+  },
+  "towers_flame_w": {
+   "kind": "light",
+   "Haze": [
+    "#ffffff"
+   ]
+  },
+  "towers_amber": {
+   "kind": "light",
+   "Haze": [
+    "#f0a53f"
+   ]
+  },
+  "towers_glow": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd48a60"
+   ]
+  },
+  "towers_warm": {
+   "kind": "clear",
+   "Haze": [
+    "#ffcf9f26"
+   ]
+  },
+  "towers_warm_b": {
+   "kind": "clear",
+   "Haze": [
+    "#ffcf9f1b"
+   ]
+  },
+  "towers_mist_b": {
+   "kind": "clear",
+   "Haze": [
+    "#e4e1ea14"
+   ]
+  },
+  "towers_leg_side": {
+   "Haze": [
+    "#80889f",
+    "#80889f",
+    "#6d758c",
+    "#444961"
+   ],
+   "Late haze": [
+    "#7e7e96",
+    "#7e7e96",
+    "#6b6d84",
+    "#43445c"
+   ]
+  },
+  "towers_mist": {
+   "kind": "clear",
+   "Haze": [
+    "#d2d2e81e"
+   ]
+  },
+  "towers_dusk": {
+   "kind": "clear",
+   "Haze": [
+    "#5a81a538"
+   ]
+  },
+  "towers_pane": {
+   "kind": "clear",
+   "Haze": [
+    "#89bec784"
+   ]
+  },
+  "towers_pane_d": {
+   "kind": "clear",
+   "Haze": [
+    "#548c9b94"
+   ]
+  },
+  "towers_pane_b": {
+   "kind": "clear",
+   "Haze": [
+    "#f3ffffb0"
+   ]
+  },
+  "towers_pane_c": {
+   "kind": "clear",
+   "Haze": [
+    "#ddf8f65a"
+   ]
+  },
+  "towers_pane_e": {
+   "kind": "clear",
+   "Haze": [
+    "#336b7d90"
+   ]
+  },
+  "towers_glare": {
+   "kind": "clear",
+   "Haze": [
+    "#94bcd21e"
+   ]
+  },
+  "towers_field": {
+   "kind": "clear",
+   "Haze": [
+    "#9cf3f224"
+   ]
+  },
+  "towers_shade": {
+   "kind": "clear",
+   "Haze": [
+    "#5d5c7c30"
+   ]
+  },
+  "towers_stroke": {
+   "kind": "clear",
+   "Haze": [
+    "#66e3daa0"
+   ]
+  },
+  "towers_stroke_b": {
+   "kind": "clear",
+   "Haze": [
+    "#f0c884b0"
+   ]
+  },
+  "towers_plane": {
+   "Haze": [
+    "#4f5c7d",
+    "#4f5c7d",
+    "#4f5c7d",
+    "#4f5c7d"
+   ],
+   "Late haze": [
+    "#565a78",
+    "#565a78",
+    "#565a78",
+    "#565a78"
+   ]
+  },
+  "towers_plane_b": {
+   "Haze": [
+    "#2f3955",
+    "#2f3955",
+    "#2f3955",
+    "#2f3955"
+   ],
+   "Late haze": [
+    "#3d3e58",
+    "#3d3e58",
+    "#3d3e58",
+    "#3d3e58"
+   ]
+  },
+  "towers_plane_c": {
+   "Haze": [
+    "#d8f6fa",
+    "#d8f6fa",
+    "#d8f6fa",
+    "#d8f6fa"
+   ],
+   "Late haze": [
+    "#d5e5ec",
+    "#d5e5ec",
+    "#d5e5ec",
+    "#d5e5ec"
+   ]
+  },
+  "towers_belly": {
+   "Haze": [
+    "#a39da6",
+    "#8f8a96",
+    "#968f9a",
+    "#2a2d37"
+   ],
+   "Late haze": [
+    "#a1929d",
+    "#8d808e",
+    "#948592",
+    "#292a34"
+   ]
+  },
+  "towers_hull_low": {
+   "Haze": [
+    "#c9bfc4",
+    "#a7a9bd",
+    "#84869a",
+    "#2a2d37"
+   ],
+   "Late haze": [
+    "#c6b2b9",
+    "#a49db3",
+    "#827d92",
+    "#292a34"
+   ]
+  },
+  "towers_rib": {
+   "Haze": [
+    "#5d6b85",
+    "#48556e",
+    "#414d66",
+    "#1f2634"
+   ],
+   "Late haze": [
+    "#61667e",
+    "#51556c",
+    "#4b4e65",
+    "#302f3d"
+   ]
+  },
+  "towers_glass_g": {
+   "kind": "clear",
+   "Haze": [
+    "#bfe6ee20"
+   ]
+  },
+  "towers_glass_l": {
+   "kind": "clear",
+   "Haze": [
+    "#f4fbff26"
+   ]
+  },
+  "towers_wall_l": {
+   "Haze": [
+    "#dad2dc",
+    "#b3b3c8",
+    "#8f90a8",
+    "#2a2d37"
+   ],
+   "Late haze": [
+    "#d7c3d0",
+    "#b0a6bd",
+    "#8d869f",
+    "#292a34"
+   ]
+  },
+  "towers_amber_w": {
+   "Haze": [
+    "#f7dfa4",
+    "#f7dfa4",
+    "#e3c27c",
+    "#5a4630"
+   ],
+   "Late haze": [
+    "#f5c479",
+    "#f5c479",
+    "#e1ab5b",
+    "#593e23"
+   ]
+  },
+  "towers_amber_f": {
+   "Haze": [
+    "#fbe3a0",
+    "#fbe3a0",
+    "#e3c27c",
+    "#5a4630"
+   ],
+   "Late haze": [
+    "#f9cf88",
+    "#f9cf88",
+    "#e1b169",
+    "#594029"
+   ]
+  },
+  "towers_shaft": {
+   "Haze": [
+    "#2a3a52",
+    "#2a3a52",
+    "#1d2838",
+    "#141b27"
+   ],
+   "Late haze": [
+    "#393f55",
+    "#393f55",
+    "#2e3141",
+    "#272633"
+   ]
+  },
+  "towers_shaft_b": {
+   "Haze": [
+    "#1d2838",
+    "#1d2838",
+    "#1d2838",
+    "#141b27"
+   ],
+   "Late haze": [
+    "#2e3141",
+    "#2e3141",
+    "#2e3141",
+    "#272633"
+   ]
+  },
+  "towers_shaft_c": {
+   "Haze": [
+    "#4b6584",
+    "#4b6584",
+    "#1d2838",
+    "#141b27"
+   ],
+   "Late haze": [
+    "#53617d",
+    "#53617d",
+    "#2e3141",
+    "#272633"
+   ]
+  },
+  "towers_dish": {
+   "Haze": [
+    "#ffefcc",
+    "#ffefcc",
+    "#ffefcc",
+    "#5a4a3a"
+   ],
+   "Late haze": [
+    "#ffe0ab",
+    "#ffe0ab",
+    "#ffe0ab",
+    "#5a4531"
+   ]
+  },
+  "towers_dish_b": {
+   "Haze": [
+    "#75624f",
+    "#75624f",
+    "#5f4f40",
+    "#2c2520"
+   ],
+   "Late haze": [
+    "#755f53",
+    "#755f53",
+    "#635047",
+    "#3a2e2d"
+   ]
+  },
+  "towers_col_b": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd88a40"
+   ]
+  },
+  "towers_col_c": {
+   "kind": "clear",
+   "Haze": [
+    "#ffdf9a2c"
+   ]
+  },
+  "towers_ring_l": {
+   "kind": "light",
+   "Haze": [
+    "#ffeebb"
+   ]
+  },
+  "towers_paper_d": {
+   "Haze": [
+    "#e09a42",
+    "#e09a42",
+    "#e09a42",
+    "#e09a42"
+   ],
+   "Late haze": [
+    "#d98a38",
+    "#d98a38",
+    "#d98a38",
+    "#d98a38"
+   ]
+  },
+  "towers_paper": {
+   "Haze": [
+    "#efb158",
+    "#efb158",
+    "#efb158",
+    "#efb158"
+   ],
+   "Late haze": [
+    "#eaa24a",
+    "#eaa24a",
+    "#eaa24a",
+    "#eaa24a"
+   ]
+  },
+  "towers_paper_l": {
+   "Haze": [
+    "#f8c878",
+    "#f8c878",
+    "#f8c878",
+    "#f8c878"
+   ],
+   "Late haze": [
+    "#f6bd68",
+    "#f6bd68",
+    "#f6bd68",
+    "#f6bd68"
+   ]
+  },
+  "towers_paper_w": {
+   "Haze": [
+    "#fff0c0",
+    "#fff0c0",
+    "#fff0c0",
+    "#fff0c0"
+   ],
+   "Late haze": [
+    "#ffe6ae",
+    "#ffe6ae",
+    "#ffe6ae",
+    "#ffe6ae"
+   ]
+  },
+  "towers_card": {
+   "Haze": [
+    "#fffaf0",
+    "#fffaf0",
+    "#fffaf0",
+    "#fffaf0"
+   ],
+   "Late haze": [
+    "#fff0dc",
+    "#fff0dc",
+    "#fff0dc",
+    "#fff0dc"
+   ]
+  },
+  "towers_sign": {
+   "Haze": [
+    "#55c3bf",
+    "#55c3bf",
+    "#55c3bf",
+    "#55c3bf"
+   ]
+  },
+  "towers_coat": {
+   "Haze": [
+    "#5f7391",
+    "#5f7391",
+    "#4e607c",
+    "#252c3a"
+   ],
+   "Late haze": [
+    "#636d88",
+    "#636d88",
+    "#555d77",
+    "#353442"
+   ]
+  },
+  "towers_trousers": {
+   "Haze": [
+    "#3c4357",
+    "#3c4357",
+    "#30374a",
+    "#1d222e"
+   ],
+   "Late haze": [
+    "#474659",
+    "#474659",
+    "#3d3d4f",
+    "#2e2c39"
+   ]
+  },
+  "towers_trousers_b": {
+   "Haze": [
+    "#6d4f3f",
+    "#6d4f3f",
+    "#6d4f3f",
+    "#2c2220"
+   ],
+   "Late haze": [
+    "#6e5046",
+    "#6e5046",
+    "#6e5046",
+    "#3a2c2d"
+   ]
+  },
+  "towers_shoe": {
+   "Haze": [
+    "#2a2d38",
+    "#2a2d38",
+    "#2a2d38",
+    "#2a2d38"
+   ],
+   "Late haze": [
+    "#393541",
+    "#393541",
+    "#393541",
+    "#393541"
+   ]
+  },
+  "towers_yellow": {
+   "Haze": [
+    "#eeb74a",
+    "#eeb74a",
+    "#d79b34",
+    "#4a3418"
+   ],
+   "Late haze": [
+    "#eaa651",
+    "#eaa651",
+    "#d38d39",
+    "#492f1a"
+   ]
+  },
+  "towers_skin": {
+   "Haze": [
+    "#c98f6c",
+    "#c98f6c",
+    "#a87256",
+    "#4a2f25"
+   ],
+   "Late haze": [
+    "#b8836a",
+    "#b8836a",
+    "#9d6c59",
+    "#523631"
+   ]
+  },
+  "towers_hair": {
+   "Haze": [
+    "#3a2d2c",
+    "#3a2d2c",
+    "#3a2d2c",
+    "#1d1718"
+   ],
+   "Late haze": [
+    "#453537",
+    "#453537",
+    "#453537",
+    "#2e2327"
+   ]
+  },
+  "towers_hair_b": {
+   "Haze": [
+    "#533326",
+    "#533326",
+    "#533326",
+    "#2a1a15"
+   ],
+   "Late haze": [
+    "#593932",
+    "#593932",
+    "#593932",
+    "#392525"
+   ]
+  },
+  "towers_shade_w": {
+   "Haze": [
+    "#949ab0",
+    "#949ab0",
+    "#858ba2",
+    "#2a2d37"
+   ],
+   "Late haze": [
+    "#928fa6",
+    "#928fa6",
+    "#838199",
+    "#292a34"
+   ]
+  },
+  "towers_dark": {
+   "Haze": [
+    "#3e3d4a",
+    "#3e3d4a",
+    "#3e3d4a",
+    "#23232c"
+   ],
+   "Late haze": [
+    "#49414f",
+    "#49414f",
+    "#49414f",
+    "#332d37"
+   ]
+  },
+  "towers_hall": {
+   "Haze": [
+    "#edd3a2",
+    "#d1b27d",
+    "#c09e68",
+    "#7e633b"
+   ],
+   "Late haze": [
+    "#e1ab6e",
+    "#c68f53",
+    "#b77e43",
+    "#774d20"
+   ]
+  },
+  "towers_hall_l": {
+   "Haze": [
+    "#f3deb3",
+    "#f3deb3",
+    "#f3deb3",
+    "#f3deb3"
+   ],
+   "Late haze": [
+    "#edbd83",
+    "#edbd83",
+    "#edbd83",
+    "#edbd83"
+   ]
+  },
+  "towers_hall_d": {
+   "Haze": [
+    "#c2a173",
+    "#c2a173",
+    "#c2a173",
+    "#7e633b"
+   ],
+   "Late haze": [
+    "#a87b4e",
+    "#a87b4e",
+    "#a87b4e",
+    "#6c4822"
+   ]
+  },
+  "towers_sun_w": {
+   "Haze": [
+    "#fff1cb",
+    "#fff1cb",
+    "#fff1cb",
+    "#fff1cb"
+   ],
+   "Late haze": [
+    "#f9ca8a",
+    "#f9ca8a",
+    "#f9ca8a",
+    "#f9ca8a"
+   ]
+  },
+  "towers_sun_d": {
+   "Haze": [
+    "#ddc191",
+    "#ddc191",
+    "#ddc191",
+    "#ddc191"
+   ],
+   "Late haze": [
+    "#c59361",
+    "#c59361",
+    "#c59361",
+    "#c59361"
+   ]
+  },
+  "towers_hall_f": {
+   "Haze": [
+    "#d8c6b4",
+    "#d8c6b4",
+    "#d8c6b4",
+    "#6d5e52"
+   ],
+   "Late haze": [
+    "#c4a489",
+    "#c4a489",
+    "#c4a489",
+    "#634e3e"
+   ]
+  },
+  "towers_hall_s": {
+   "Haze": [
+    "#efe1cd",
+    "#efe1cd",
+    "#efe1cd",
+    "#efe1cd"
+   ],
+   "Late haze": [
+    "#d9b795",
+    "#d9b795",
+    "#d9b795",
+    "#d9b795"
+   ]
+  },
+  "towers_hall_g": {
+   "Haze": [
+    "#dfd0c4",
+    "#dfd0c4",
+    "#dfd0c4",
+    "#6d5e52"
+   ],
+   "Late haze": [
+    "#cdb09a",
+    "#cdb09a",
+    "#cdb09a",
+    "#645040"
+   ]
+  },
+  "towers_hall_h": {
+   "Haze": [
+    "#f0e4d4",
+    "#f0e4d4",
+    "#f0e4d4",
+    "#f0e4d4"
+   ],
+   "Late haze": [
+    "#dfc2a4",
+    "#dfc2a4",
+    "#dfc2a4",
+    "#dfc2a4"
+   ]
+  },
+  "towers_wood": {
+   "Haze": [
+    "#80604f",
+    "#6a4f42",
+    "#57413a",
+    "#2d2222"
+   ],
+   "Late haze": [
+    "#7d5d53",
+    "#6c5049",
+    "#5d4542",
+    "#3b2c2f"
+   ]
+  },
+  "towers_wood_l": {
+   "Haze": [
+    "#a17c62",
+    "#80604f",
+    "#6a4f42",
+    "#2d2222"
+   ],
+   "Late haze": [
+    "#987462",
+    "#7d5d53",
+    "#6c5049",
+    "#3b2c2f"
+   ]
+  },
+  "towers_leaf": {
+   "Haze": [
+    "#5e9580",
+    "#5e9580",
+    "#5e9580",
+    "#25403a"
+   ],
+   "Late haze": [
+    "#62887a",
+    "#62887a",
+    "#62887a",
+    "#354442"
+   ]
+  },
+  "towers_leaf_d": {
+   "Haze": [
+    "#467a68",
+    "#467a68",
+    "#467a68",
+    "#25403a"
+   ],
+   "Late haze": [
+    "#4f7267",
+    "#4f7267",
+    "#4f7267",
+    "#354442"
+   ]
+  },
+  "towers_coat_v": {
+   "Haze": [
+    "#84728a",
+    "#84728a",
+    "#6d5d74",
+    "#2c2632"
+   ],
+   "Late haze": [
+    "#816c82",
+    "#816c82",
+    "#6e5b71",
+    "#3a2f3c"
+   ]
+  },
+  "towers_sign_d": {
+   "Haze": [
+    "#1f3049",
+    "#1f3049",
+    "#1f3049",
+    "#14202f"
+   ],
+   "Late haze": [
+    "#30374e",
+    "#30374e",
+    "#30374e",
+    "#272a39"
+   ]
+  },
+  "towers_sign_m": {
+   "Haze": [
+    "#2a4258",
+    "#2a4258",
+    "#2a4258",
+    "#2a4258"
+   ],
+   "Late haze": [
+    "#39455a",
+    "#39455a",
+    "#39455a",
+    "#39455a"
+   ]
+  },
+  "towers_bar_a": {
+   "kind": "light",
+   "Haze": [
+    "#f6bd62"
+   ]
+  },
+  "towers_glass_n": {
+   "Haze": [
+    "#40586b",
+    "#40586b",
+    "#40586b",
+    "#2a3b4a"
+   ],
+   "Late haze": [
+    "#4a5769",
+    "#4a5769",
+    "#4a5769",
+    "#39404f"
+   ]
+  },
+  "towers_glass_o": {
+   "Haze": [
+    "#4b6579",
+    "#4b6579",
+    "#4b6579",
+    "#40586b"
+   ],
+   "Late haze": [
+    "#536175",
+    "#536175",
+    "#536175",
+    "#4a5769"
+   ]
+  },
+  "towers_room_l": {
+   "Haze": [
+    "#f1dbb0",
+    "#f1dbb0",
+    "#f1dbb0",
+    "#4a4a50"
+   ],
+   "Late haze": [
+    "#f2c98a",
+    "#f2c98a",
+    "#f2c98a",
+    "#4a443f"
+   ]
+  },
+  "towers_people_n": {
+   "Haze": [
+    "#2d3a4e",
+    "#2d3a4e",
+    "#2d3a4e",
+    "#2d3a4e"
+   ],
+   "Late haze": [
+    "#3b3f52",
+    "#3b3f52",
+    "#3b3f52",
+    "#3b3f52"
+   ]
+  },
+  "towers_jet": {
+   "Haze": [
+    "#f0eaee",
+    "#b4b2c6",
+    "#9d9db4",
+    "#34374a"
+   ],
+   "Late haze": [
+    "#ecdae1",
+    "#b1a6bb",
+    "#9b92aa",
+    "#333346"
+   ]
+  },
+  "towers_jet_wing": {
+   "Haze": [
+    "#d5d0db",
+    "#b4b2c6",
+    "#9d9db4",
+    "#34374a"
+   ],
+   "Late haze": [
+    "#d2c1cf",
+    "#b1a6bb",
+    "#9b92aa",
+    "#333346"
+   ]
+  },
+  "towers_jet_line": {
+   "kind": "light",
+   "Haze": [
+    "#7fe6dc"
+   ]
+  },
+  "towers_jet_glass": {
+   "Haze": [
+    "#2e3f4e",
+    "#263542",
+    "#263542",
+    "#171f28"
+   ],
+   "Late haze": [
+    "#3c4352",
+    "#353b49",
+    "#353b49",
+    "#292934"
+   ]
+  },
+  "towers_jet_dark": {
+   "Haze": [
+    "#454857",
+    "#393c49",
+    "#32343f",
+    "#1c1e26"
+   ],
+   "Late haze": [
+    "#4e4a59",
+    "#45414e",
+    "#3f3a46",
+    "#2d2932"
+   ]
+  },
+  "towers_old": {
+   "Haze": [
+    "#f3e5cb",
+    "#d3bd99",
+    "#c0a680",
+    "#4b3f36"
+   ],
+   "Late haze": [
+    "#efd2ac",
+    "#d0ad82",
+    "#bd986c",
+    "#4a3a2e"
+   ]
+  },
+  "towers_old_wing": {
+   "Haze": [
+    "#dcc49b",
+    "#c0a377",
+    "#b0936a",
+    "#4b3f36"
+   ],
+   "Late haze": [
+    "#d6ab7e",
+    "#bb8e61",
+    "#ab8056",
+    "#49372c"
+   ]
+  },
+  "towers_old_line": {
+   "Haze": [
+    "#c1633f",
+    "#c1633f",
+    "#c1633f",
+    "#c1633f"
+   ],
+   "Late haze": [
+    "#b16046",
+    "#b16046",
+    "#b16046",
+    "#b16046"
+   ]
+  },
+  "towers_sock": {
+   "Haze": [
+    "#f0a63f",
+    "#f0a63f",
+    "#d58c2c",
+    "#4a3418"
+   ]
+  },
+  "towers_chevron": {
+   "Haze": [
+    "#676a84",
+    "#676a84",
+    "#676a84",
+    "#676a84"
+   ],
+   "Late haze": [
+    "#69657d",
+    "#69657d",
+    "#69657d",
+    "#69657d"
+   ]
+  },
+  "towers_steel_p": {
+   "Haze": [
+    "#aeb0bd",
+    "#8a8d9d",
+    "#6f7284",
+    "#2a2d37"
+   ],
+   "Late haze": [
+    "#aba4b3",
+    "#888394",
+    "#6d6a7d",
+    "#292a34"
+   ]
+  },
+  "towers_hall_e": {
+   "Haze": [
+    "#cdb18a",
+    "#cdb18a",
+    "#b89c78",
+    "#5d4c3b"
+   ],
+   "Late haze": [
+    "#b99069",
+    "#b99069",
+    "#a67f5b",
+    "#543e2d"
+   ]
+  },
+  "towers_yellow_d": {
+   "Haze": [
+    "#c98f33",
+    "#c98f33",
+    "#a8752a",
+    "#4a3418"
+   ],
+   "Late haze": [
+    "#b8833d",
+    "#b8833d",
+    "#9d6e35",
+    "#523a27"
+   ]
+  },
+  "towers_field_a": {
+   "Haze": [
+    "#dad2db",
+    "#dad2db",
+    "#b3adbf",
+    "#7e7d96"
+   ],
+   "Late haze": [
+    "#d7c3cf",
+    "#d7c3cf",
+    "#b0a1b4",
+    "#7c748e"
+   ]
+  },
+  "towers_field_b": {
+   "Haze": [
+    "#b7b1c0",
+    "#b7b1c0",
+    "#b7b1c0",
+    "#b7b1c0"
+   ],
+   "Late haze": [
+    "#b4a5b5",
+    "#b4a5b5",
+    "#b4a5b5",
+    "#b4a5b5"
+   ]
+  },
+  "towers_field_c": {
+   "Haze": [
+    "#c5becb",
+    "#c5becb",
+    "#c5becb",
+    "#c5becb"
+   ],
+   "Late haze": [
+    "#c2b1c0",
+    "#c2b1c0",
+    "#c2b1c0",
+    "#c2b1c0"
+   ]
+  },
+  "towers_field_d": {
+   "Haze": [
+    "#a59fb2",
+    "#a59fb2",
+    "#a59fb2",
+    "#a59fb2"
+   ],
+   "Late haze": [
+    "#a394a8",
+    "#a394a8",
+    "#a394a8",
+    "#a394a8"
+   ]
+  },
+  "towers_field_w": {
+   "Haze": [
+    "#f4eff3",
+    "#f4eff3",
+    "#f4eff3",
+    "#f4eff3"
+   ],
+   "Late haze": [
+    "#f0dee6",
+    "#f0dee6",
+    "#f0dee6",
+    "#f0dee6"
+   ]
+  },
+  "towers_lamp_w": {
+   "kind": "light",
+   "Haze": [
+    "#d4ffff"
+   ]
+  },
+  "towers_mir": {
+   "Haze": [
+    "#2b4b56",
+    "#2b4b56",
+    "#1e3a43",
+    "#132a30"
+   ],
+   "Late haze": [
+    "#394d59",
+    "#394d59",
+    "#2f3f49",
+    "#26323a"
+   ]
+  },
+  "towers_mir_l": {
+   "Haze": [
+    "#446874",
+    "#446874",
+    "#446874",
+    "#446874"
+   ],
+   "Late haze": [
+    "#4d6471",
+    "#4d6471",
+    "#4d6471",
+    "#4d6471"
+   ]
+  },
+  "towers_refl_d": {
+   "Haze": [
+    "#a07659",
+    "#a07659",
+    "#a07659",
+    "#a07659"
+   ],
+   "Late haze": [
+    "#976f5b",
+    "#976f5b",
+    "#976f5b",
+    "#976f5b"
+   ]
+  },
+  "towers_refl_m": {
+   "Haze": [
+    "#bf8f61",
+    "#bf8f61",
+    "#bf8f61",
+    "#bf8f61"
+   ],
+   "Late haze": [
+    "#bc855c",
+    "#bc855c",
+    "#bc855c",
+    "#bc855c"
+   ]
+  },
+  "towers_refl": {
+   "Haze": [
+    "#d2a16b",
+    "#d2a16b",
+    "#d2a16b",
+    "#d2a16b"
+   ],
+   "Late haze": [
+    "#cf9665",
+    "#cf9665",
+    "#cf9665",
+    "#cf9665"
+   ]
+  },
+  "towers_refl_l": {
+   "Haze": [
+    "#f1c77f",
+    "#f1c77f",
+    "#f1c77f",
+    "#f1c77f"
+   ]
+  },
+  "towers_refl_w": {
+   "Haze": [
+    "#f8f2e6",
+    "#f8f2e6",
+    "#f8f2e6",
+    "#f8f2e6"
+   ],
+   "Late haze": [
+    "#f4e1d9",
+    "#f4e1d9",
+    "#f4e1d9",
+    "#f4e1d9"
+   ]
+  },
+  "towers_board_d": {
+   "Haze": [
+    "#00122c",
+    "#00122c",
+    "#00122c",
+    "#000009"
+   ],
+   "Late haze": [
+    "#171f37",
+    "#171f37",
+    "#171f37",
+    "#17111b"
+   ]
+  },
+  "towers_board_m": {
+   "Haze": [
+    "#0d2a43",
+    "#0d2a43",
+    "#0d2a43",
+    "#0d2a43"
+   ],
+   "Late haze": [
+    "#213249",
+    "#213249",
+    "#213249",
+    "#213249"
+   ]
+  },
+  "towers_shade_b": {
+   "kind": "clear",
+   "Haze": [
+    "#4d4c6e3a"
+   ]
+  },
+  "towers_coat_d": {
+   "Haze": [
+    "#4a5c78",
+    "#4a5c78",
+    "#4a5c78",
+    "#252c3a"
+   ],
+   "Late haze": [
+    "#525a74",
+    "#525a74",
+    "#525a74",
+    "#353442"
+   ]
+  },
+  "towers_coat_v_d": {
+   "Haze": [
+    "#6b5b72",
+    "#6b5b72",
+    "#6b5b72",
+    "#2c2632"
+   ],
+   "Late haze": [
+    "#6d596f",
+    "#6d596f",
+    "#6d596f",
+    "#3a2f3c"
+   ]
+  },
+  "towers_coat_s": {
+   "Haze": [
+    "#cdab82",
+    "#cdab82",
+    "#b08f69",
+    "#4a3a2c"
+   ],
+   "Late haze": [
+    "#cfa47a",
+    "#cfa47a",
+    "#b28963",
+    "#4b3829"
+   ]
+  },
+  "towers_coat_s_d": {
+   "Haze": [
+    "#b08f69",
+    "#b08f69",
+    "#b08f69",
+    "#4a3a2c"
+   ],
+   "Late haze": [
+    "#b0875f",
+    "#b0875f",
+    "#b0875f",
+    "#4a3728"
+   ]
+  },
+  "towers_coat_t": {
+   "Haze": [
+    "#4d8583",
+    "#4d8583",
+    "#3b6b6b",
+    "#1c3436"
+   ],
+   "Late haze": [
+    "#557b7d",
+    "#557b7d",
+    "#466669",
+    "#2d3a3f"
+   ]
+  },
+  "towers_coat_t_d": {
+   "Haze": [
+    "#3b6b6b",
+    "#3b6b6b",
+    "#3b6b6b",
+    "#1c3436"
+   ],
+   "Late haze": [
+    "#466669",
+    "#466669",
+    "#466669",
+    "#2d3a3f"
+   ]
+  },
+  "towers_coat_g": {
+   "Haze": [
+    "#dcd7dd",
+    "#dcd7dd",
+    "#b9b6c6",
+    "#3a3d4a"
+   ],
+   "Late haze": [
+    "#d9c8d1",
+    "#d9c8d1",
+    "#b6a9bb",
+    "#393946"
+   ]
+  },
+  "towers_coat_g_d": {
+   "Haze": [
+    "#b9b6c6",
+    "#b9b6c6",
+    "#b9b6c6",
+    "#3a3d4a"
+   ],
+   "Late haze": [
+    "#b6a9bb",
+    "#b6a9bb",
+    "#b6a9bb",
+    "#393946"
+   ]
+  },
+  "towers_sock_d": {
+   "Haze": [
+    "#cf8428",
+    "#cf8428",
+    "#cf8428",
+    "#4a3418"
+   ],
+   "Late haze": [
+    "#bd7a34",
+    "#bd7a34",
+    "#bd7a34",
+    "#523a27"
+   ]
+  },
+  "towers_shirt": {
+   "Haze": [
+    "#f3ece6",
+    "#f3ece6",
+    "#f3ece6",
+    "#f3ece6"
+   ],
+   "Late haze": [
+    "#efdbd9",
+    "#efdbd9",
+    "#efdbd9",
+    "#efdbd9"
+   ]
+  },
+  "towers_skin_b": {
+   "Haze": [
+    "#8f6046",
+    "#8f6046",
+    "#784d38",
+    "#3a241b"
+   ],
+   "Late haze": [
+    "#895d4c",
+    "#895d4c",
+    "#774e41",
+    "#452d29"
+   ]
+  },
+  "towers_skin_c": {
+   "Haze": [
+    "#dfb08d",
+    "#dfb08d",
+    "#bf9070",
+    "#5a3d2e"
+   ],
+   "Late haze": [
+    "#dca485",
+    "#dca485",
+    "#bc866a",
+    "#59392b"
+   ]
+  },
+  "towers_hair_g": {
+   "Haze": [
+    "#9a959c",
+    "#9a959c",
+    "#827e88",
+    "#45434c"
+   ],
+   "Late haze": [
+    "#988b93",
+    "#988b93",
+    "#807581",
+    "#443e48"
+   ]
+  },
+  "towers_case_a": {
+   "Haze": [
+    "#3f7276",
+    "#3f7276",
+    "#2f585d",
+    "#1a2f33"
+   ],
+   "Late haze": [
+    "#496c72",
+    "#496c72",
+    "#3d575e",
+    "#2c363d"
+   ]
+  },
+  "towers_case_b": {
+   "Haze": [
+    "#b36f4c",
+    "#b36f4c",
+    "#92573a",
+    "#3f241a"
+   ],
+   "Late haze": [
+    "#a66951",
+    "#a66951",
+    "#8c5642",
+    "#492d29"
+   ]
+  },
+  "towers_case_l": {
+   "Haze": [
+    "#c9c3c6",
+    "#c9c3c6",
+    "#c9c3c6",
+    "#c9c3c6"
+   ],
+   "Late haze": [
+    "#c6b5bb",
+    "#c6b5bb",
+    "#c6b5bb",
+    "#c6b5bb"
+   ]
+  },
+  "towers_board_l": {
+   "kind": "light",
+   "Haze": [
+    "#9ef3ea"
+   ]
+  },
+  "towers_jet_low": {
+   "Haze": [
+    "#c6c1d0",
+    "#a9a7bd",
+    "#9393ac",
+    "#34374a"
+   ],
+   "Late haze": [
+    "#c3b3c5",
+    "#a69bb3",
+    "#9189a3",
+    "#333346"
+   ]
+  },
+  "towers_old_low": {
+   "Haze": [
+    "#dcc7a2",
+    "#c0a680",
+    "#a88f6a",
+    "#4b3f36"
+   ],
+   "Late haze": [
+    "#dcb68c",
+    "#c0986f",
+    "#a8835c",
+    "#4b3a2f"
+   ]
+  },
+  "towers_beam_0": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd47748"
+   ]
+  },
+  "towers_beam_1": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd47743"
+   ]
+  },
+  "towers_beam_2": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd4773e"
+   ]
+  },
+  "towers_beam_3": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd47739"
+   ]
+  },
+  "towers_beam_4": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd47734"
+   ]
+  },
+  "towers_beam_5": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd4772f"
+   ]
+  },
+  "towers_beam_6": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd47729"
+   ]
+  },
+  "towers_beam_7": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd47724"
+   ]
+  },
+  "towers_beam_8": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd4771e"
+   ]
+  },
+  "towers_beam_9": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd47719"
+   ]
+  },
+  "towers_beam_10": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd47713"
+   ]
+  },
+  "towers_beam_11": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd4770d"
+   ]
+  },
+  "towers_beam_12": {
+   "kind": "clear",
+   "Haze": [
+    "#ffd47707"
+   ]
+  },
+  "towers_gap_mist": {
+   "kind": "clear",
+   "Haze": [
+    "#cfcde46c"
+   ]
+  },
+  "towers_mir_t": {
+   "Haze": [
+    "#6b8c98"
+   ],
+   "Late haze": [
+    "#6d818d"
+   ]
+  },
+  "towers_mir_u": {
+   "Haze": [
+    "#3b5e6b"
+   ],
+   "Late haze": [
+    "#465c69"
+   ]
+  },
+  "towers_mir_d": {
+   "Haze": [
+    "#20414f"
+   ],
+   "Late haze": [
+    "#314553"
+   ]
+  },
+  "towers_room_f": {
+   "Haze": [
+    "#f3daa2",
+    "#f3daa2",
+    "#f3daa2",
+    "#203c47"
+   ],
+   "Late haze": [
+    "#efcb99",
+    "#efcb99",
+    "#efcb99",
+    "#203843"
+   ]
+  },
+  "towers_cloud": {
+   "kind": "clear",
+   "Haze": [
+    "#f1eff6a8"
+   ]
+  },
+  "towers_cloud_b": {
+   "kind": "clear",
+   "Haze": [
+    "#f1eff66a"
+   ]
+  },
+  "towers_hall_s_d": {
+   "Haze": [
+    "#c9b6a4"
+   ],
+   "Late haze": [
+    "#c6a99b"
+   ]
+  },
+  "towers_trail_0": {
+   "kind": "clear",
+   "Haze": [
+    "#f3fbfeaa"
+   ]
+  },
+  "towers_trail_1": {
+   "kind": "clear",
+   "Haze": [
+    "#f3fbfe8c"
+   ]
+  },
+  "towers_trail_2": {
+   "kind": "clear",
+   "Haze": [
+    "#f3fbfe6c"
+   ]
+  },
+  "towers_trail_3": {
+   "kind": "clear",
+   "Haze": [
+    "#f3fbfe4e"
+   ]
+  },
+  "towers_trail_4": {
+   "kind": "clear",
+   "Haze": [
+    "#f3fbfe30"
+   ]
+  },
+  "towers_trail_5": {
+   "kind": "clear",
+   "Haze": [
+    "#f3fbfe16"
+   ]
+  },
+  "towers_field_y": {
+   "Haze": [
+    "#e9c479"
+   ]
+  },
+  "towers_jet_far": {
+   "Haze": [
+    "#ddd9e3",
+    "#bbb9cb",
+    "#a1a1b8",
+    "#6b6e88"
+   ],
+   "Late haze": [
+    "#dacad7",
+    "#b8acc0",
+    "#9f96ae",
+    "#696681"
+   ]
+  },
+  "towers_trail": {
+   "kind": "clear",
+   "Haze": [
+    "#daffffb0"
+   ]
   }
  }
 }

@@ -68,8 +68,19 @@ A room says where it belongs with `"area": "NAME"`. Rooms that were painted in t
 godot --path game -- --rooms=decks --area=NAME
 ```
 
-A run has one area at a time. With `--stops=` the rooms of several areas follow each other: behind the last room of one the picture closes, everything of it is put away, and the next one is opened in the dark, as it will be behind a train ride. `res://tests/stops.tscn` checks that each comes in its own colours and that nothing is left over.
+Three areas have their first place:
+
+| Area | Its light | Its first place |
+|---|---|---|
+| `harbour` | blue night and rain | under a skybridge, up through a glass hall, over a wet roof past a giant hologram, down to the quay |
+| `towers` | clear noon, later a golden afternoon | up a beam of light, past the small lantern that throws the great globe into the sky, down to an airfield |
+| `oldtown` | dusk | from the noodle bar over rusty roofs to the projector of the tiger, along a broken railway, down into the canal |
+
+A run has one area at a time. With `--stops=` the rooms of several areas follow each other. When the last room of a stop is `platform`, a train waits there, in the light of that area and before its city: it takes her on, the picture closes, everything of the area is put away, and the next one is opened in the dark. Without a train she walks on. `res://tests/stops.tscn` checks both ways, that each area comes in its own colours, and that nothing is left over.
 
 ```bash
-godot --headless --path game --fixed-fps 60 res://tests/stops.tscn -- --stops=harbour/towers/oldtown --only=none
+godot --path game -- --stops=harbour,platform/towers,platform/oldtown,platform
+godot --headless --path game --fixed-fps 60 res://tests/stops.tscn -- --stops=harbour,platform/towers,platform/oldtown,platform --only=none
 ```
+
+`GAME=places web/build.sh` builds a page of its own with the three of them. There one picks which comes first.

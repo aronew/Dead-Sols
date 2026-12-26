@@ -346,7 +346,7 @@ def third():
 
 def second():
     D = Depth(S, "b", 116, C + "b", C + "b_dark", C + "b_roof", cap=68, foot=2, steps=28, sink=0.92, curve=1.25, line=0.6, pane=C + "b_pane")
-    # the gap of the owner's picture: a slim lit stair with a coral mast, and behind it the tall one with the cyan mast
+    # the gap of the reference picture: a slim lit stair with a coral mast, and behind it the tall one with the cyan mast
     slim_tower(D, 1.2, 6.4, 45, wing=2.8, wing_h=0.70, core="coral", rows=25, at=0.42)
     corner_tower(D, 12.2, 7.2, 10.2, 52.5, 24, dy=9, core="cyan", step=0.80, rows=17)
     slim_tower(D, 76.5, 5.2, 49, wing=2.6, wing_h=0.70, rows=3, lamp="warm")
@@ -377,7 +377,7 @@ def first():
     wall_tower(D, -76, 14.5, 92, dy=6, side=-0.36, side_h=0.62, line=(6.2, 66, 16, 2.4, 9, 5, 3), rows=1)
     corner_tower(D, -50.5, 6.2, 7.6, 53, 26, dy=1, rows=15, sink=0.8)
     wall_tower(D, -37, 13.5, 96, dy=7, side=0.3, side_h=0.7, rows=2); steps_tower(D, -21.8, 7.6, 60, 2, sink=0.74)
-    # the owner's picture: a dark one with a column of warm windows, then the gap; at its other side a small one with two aerials and the one with the round shoulder
+    # the reference picture: a dark one with a column of warm windows, then the gap; at its other side a small one with two aerials and the one with the round shoulder
     wall_tower(D, -6.5, 8.6, 88, dy=6, ribs=1, column=(6.3, 57, 14, WARM))
     f = D.fade(22, sink=0.8)
     _, small, _ = D.box(8.6, 4.0, 22, d=6, fade=f)

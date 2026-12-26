@@ -144,7 +144,7 @@ It is all in `game/src/road/ports.gd`. A room says where one stands: `"port": [2
 
 ## The train
 
-The platform is the last room of a map, and the train on it is a piece, `carriage`. Its floor belongs to the room. `"train": [27.2, 50]` are the columns in which she counts as aboard, all of the open carriage. After a moment in there the doors shut, the train pulls away with her, and the next district begins at its station: another map, stronger enemies, life and flasks full. She keeps what she carries. Once the doors are shut nobody can hurt her.
+The platform is the last room of a map, and the train on it is a piece, `carriage`. Its floor belongs to the room. `"train": [27.2, 50]` are the columns in which she counts as aboard, all of the open carriage. After a moment in there the doors shut, the train pulls away with her, and the next district begins at its station: another map, stronger enemies, life and flasks full. She keeps what she carries. Once the doors are shut nobody can hurt her. The ride itself is `game/src/train.gd`. It works wherever a room has a `train`, also without a map: see `--stops=` in [look.md](look.md#another-area).
 
 When she dies, a run begins again in a new district, with the katana and the red SMG.
 

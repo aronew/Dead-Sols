@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""crane_measure.py: the folds of the paper crane in the owner's picture, exactly.
+"""crane_measure.py: the folds of the paper crane in the reference picture, exactly.
 Every fold is given roughly (in pixels of the crop work/crane4.png: 4 times as large, from x 240, y 25); the brightest line near it is
 looked for, a straight line laid through it, and the corners are where these lines meet. Writes work/crane_corners.json (pixels of the crop)."""
 import json, cv2, numpy as np

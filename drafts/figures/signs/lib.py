@@ -1,6 +1,6 @@
 """Drawing tools for the signs and posters: curves through hand-set points (Hobby's splines), strokes that swell and taper,
 paint in layers that are then cut from each other so that neighbours share their edges, the file, and honest comparisons.
-Everything is drawn in pixels of the owner's picture (x to the right, y down) and only turned into shares of the height at the end."""
+Everything is drawn in pixels of the reference picture (x to the right, y down) and only turned into shares of the height at the end."""
 import json, math, os
 import cv2, numpy as np, shapely, shapely.prepared
 from shapely.geometry import Polygon, MultiPolygon, LineString, Point, box
@@ -16,7 +16,7 @@ def picture(name):
     return _pics[name]
 
 # ------------------------------------------------------------------ curves
-FINE = .02                                              # largest error of a curve cut into straight pieces, in pixels of the owner's picture
+FINE = .02                                              # largest error of a curve cut into straight pieces, in pixels of the reference picture
 def resolution(high):
     """high: height of the figure in the picture. Curves are cut so finely that they are true to a fiftieth of a pixel at 1500 high, however small the figure is in the picture."""
     global FINE; FINE = .02 * high / 1500
@@ -244,7 +244,7 @@ def flat(segs, fine=None):
     return np.array(out[:-1]) if np.hypot(*(out[-1] - out[0])) < 1e-6 else np.array(out)
 
 def outline(mask_values, level, x0=0, y0=0, k=1.0):
-    """Borders of a smooth field (float picture) at a level, finer than a pixel, longest first, in pixels of the owner's picture."""
+    """Borders of a smooth field (float picture) at a level, finer than a pixel, longest first, in pixels of the reference picture."""
     from skimage import measure
     c = [np.stack([q[:, 1], q[:, 0]], 1) for q in measure.find_contours(mask_values, level)]
     c = [((q + .5) / k - .5 + .5 + np.array([x0, y0])) for q in c if len(q) > 8]

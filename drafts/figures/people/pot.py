@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """pot.py: the cook's pot with the ladle in it and the box of chopsticks beside it (cook_pot.json), and the steam over it (steam.json).
-All points are read off the owner's picture oldtown.png: x and y in his pixels, counted from pixel (36, 630), y down. The counter lies at y 82.5."""
+All points are read off the reference picture oldtown.png: x and y in its pixels, counted from pixel (36, 630), y down. The counter lies at y 82.5."""
 import sys
 from lib import *
 import cook
 X0, Y0, FOOT, MID = 36, 630, 82.5, 54.0
-POT, STEAM = 48.0, 48.0                              # their heights in his pixels (the cook has 82)
+POT, STEAM = 48.0, 48.0                              # their heights in its pixels (the cook has 82)
 def kit(xm, yf, high):
     u = 1 / high; P = lambda x, y, *r: ((x - xm) * u, (yf - y) * u, *[(-v if isinstance(v, (int, float)) else v) for v in r])
     return u, P, (lambda *p: shape([P(*q) for q in p])), (lambda *p: curve([P(*q) for q in p]))

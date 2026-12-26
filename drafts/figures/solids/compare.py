@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""compare.py NAME: the owner's picture and our figure side by side at the same size, and laid over each other. Writes compare_NAME.png and show_NAME.png.
+"""compare.py NAME: the reference picture and our figure side by side at the same size, and laid over each other. Writes compare_NAME.png and show_NAME.png.
 Every figure says here where it stands in the picture: the pixel of its middle (x 0), of its foot (z 0) and its height in pixels."""
 import json, sys, cv2, numpy as np
 from figure import draw

@@ -1,4 +1,4 @@
-"""kai: the broken ring of light with the brush letter 改, from the owner's picture 'oldtown'.
+"""kai: the broken ring of light with the brush letter 改, from the reference picture 'oldtown'.
 The arcs were read off the picture unrolled along the ring's own ellipse (work/kai_fit.py): angle, and how far inside the ellipse
 their outer and inner edge run. The letter: its edge traced finer than a pixel, then fitted with long curves, corners given by hand."""
 import sys

@@ -1,4 +1,4 @@
-"""gridview.py PICTURE X0 X1 Y0 Y1 K STEP OUT: a part of the owner's picture enlarged, with a net of its own pixel coordinates."""
+"""gridview.py PICTURE X0 X1 Y0 Y1 K STEP OUT: a part of the reference picture enlarged, with a net of its own pixel coordinates."""
 import sys
 from lib import *
 def gridview(pic, x0, x1, y0, y1, k, step, out, over=None, colour=(0, 255, 255)):

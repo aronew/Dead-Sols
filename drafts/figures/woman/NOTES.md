@@ -14,7 +14,7 @@ Compare: `python3 look.py 870 10 1510 705 1.45 compare_woman.png side` (picture 
 - `work/`: check.py (walks every curve and tells where the picture's true edge lies elsewhere), fills.py (the picture's colour inside each shape), duo.py and zoom.py (enlargements with ruler), put.py (replaces lines in shapes.py), shapes_v1/v2/v3.py, make_v2/v3.py, woman_v2.json, woman_v3.json.
 
 ## Decided
-- What she covers of the owner's picture: x 887 to 1498.5, y 19.2 to 697.5 pixels = shares x 0.530 to 0.896, y 0.020 to 0.741. z 1 = y 19.2, z 0 = y 697.5, x 0 = pixel 1192.7. Below about y 600 to 660 the picture fades out; the hem is my own.
+- What she covers of the reference picture: x 887 to 1498.5, y 19.2 to 697.5 pixels = shares x 0.530 to 0.896, y 0.020 to 0.741. z 1 = y 19.2, z 0 = y 697.5, x 0 = pixel 1192.7. Below about y 600 to 660 the picture fades out; the hem is my own.
 - Tones after measured brightness (0.55 R + 0.45 G): up to 155 `deep` (hair, dark folds, inside of the collar, ink lines), 160 to 183 `mid` (half shadow, outer collar, jaw shade, upper lip, ear), from 190 `light` (skin, lit cloth), `line` = white of the eye, threads, edges of the earring, rim light. Two exceptions for the sake of the form: the underside of the hand (197) is `mid`, wedge_e beside the shoulder (160) is `deep`. So hair and dark folds have one tone; in the picture the hair is darker.
 - Hidden by the bridge (left), the round roof (right), the low houses (foot): drawn on by hand.
 - Not taken over: rings of light, fine grid, rain, houses. Rings are in `rings`, measured from the picture; `flat` is the full height of the ellipse and negative, because one looks up at it (as in the hologram engineer's figures.py). The top ring is left out (it would cross her eyes), the next one lies 10 px lower than in the picture, so that it never glides over her mouth. The rings are centred on x 0; in the picture they sit up to 80 px further left.
@@ -23,7 +23,7 @@ Compare: `python3 look.py 870 10 1510 705 1.45 compare_woman.png side` (picture 
 ## Good
 - Silhouette, face, ear, hair, hand and folds sit on the picture: nine tenths of the fitted edges within 0.3 px (check.py, before version 3).
 
-## Still weaker than the owner's picture
+## Still weaker than the reference picture
 1. Right shoulder (x 1090 to 1160, y 270 to 400): the folds valley, wedge_d, half_r and the light strip between them look nervous and angular. Draw calmer, fewer shapes.
 2. Long edges of the cape show slight corners at 1400 px (dark_left, arc, wedge_e, strip III): smoother curves, points better spread.
 3. Hem: tiny leftovers at the steps (about x 950, 978, 1050, 1292); the steps could be softer.

@@ -138,6 +138,7 @@ func set_lifts() -> Array[Lift]:
 	for q: Array in data.get("lifts", []):
 		var l := Lift.new(at.x + int(q[0]), at.x + int(q[1]) - 1, at.y + float(q[2]), at.y + float(q[3]), q.slice(4).map(func(row: float) -> float: return row + at.y))
 		l.road = -1.0 if data.get("up", true) else 1.0
+		l.works = not data.get("lifts_off", []).any(func(k: float) -> bool: return int(k) == lifts.size())
 		lifts.append(l)
 	return lifts
 
@@ -188,6 +189,8 @@ func _turn_round() -> void:
 	data.right = l
 	data.dry = data.get("dry", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	data.lifts = data.get("lifts", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
+	data.erase("lifts_off")                                    # what is out of order there is the way here
+	data.peek = data.get("peek", []).filter(func(q: Array) -> bool: return q.size() < 5).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0], q[2], q[3]])
 	for what: String in ["find", "port", "train"]:
 		if data.has(what):
 			var q: Array = data[what]

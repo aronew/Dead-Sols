@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""umbrella.py: the man and the woman under umbrellas, walking and waiting. From the owner's harbour picture (four people on the promenade).
+"""umbrella.py: the man and the woman under umbrellas, walking and waiting. From the reference's harbour picture (four people on the promenade).
 
 python3 umbrella.py [man|woman|man_waits|woman_waits ...]   writes the files and their pictures"""
 import sys

@@ -3,7 +3,7 @@
 Folder: SW/figures/signs. Tools: `lib.py` (curves through hand-set points, strokes that taper, cutting, comparisons). One script per figure: `draw_NAME.py` writes `NAME.json`, `compare_NAME.png`, `show_NAME.png`. Working pictures in `work/`.
 
 ## Decided
-- Everything is drawn in pixels of the owner's picture and turned into shares of the height at the end, so the figure lies exactly over the picture.
+- Everything is drawn in pixels of the reference picture and turned into shares of the height at the end, so the figure lies exactly over the picture.
 - Signs keep the slant they have in the picture (they hang on the side of a tower). For a wall seen from the front there is a second file each, `rain_moon_front.json`, `sea_city_front.json`.
 
 ## State

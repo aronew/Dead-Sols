@@ -1,4 +1,4 @@
-"""The letters of the two harbour signs, stroke by stroke, in pixels of the owner's picture.
+"""The letters of the two harbour signs, stroke by stroke, in pixels of the reference picture.
 A stroke is an outline: (x, y, "c") a corner, (x, y) a point a smooth curve runs through, (x, y, "t") from straight into curve,
 (x, y, 0.8) a corner rounded by so much. A letter is the sum of its strokes.
 電 機 and 海 上 都 市 follow the letters in the picture, 雨 and 月 are new, in the same hand."""

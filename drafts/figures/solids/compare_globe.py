@@ -16,6 +16,6 @@ if r:
     from figure import draw
     near = on_picture_pair(f, r, w, back, True); through = on_picture_pair(f, r, w, back, False)
 half = cv2.addWeighted(big[:near.shape[0], :near.shape[1]], .5, near, .5, 0)
-out = np.vstack([np.hstack([label(big, "owner's picture"), label(near, "ours, seen from 14 degrees below, nearest faces")]), np.hstack([label(half, "both laid over each other, half and half"), label(through, "ours, all faces show through")])])
+out = np.vstack([np.hstack([label(big, "reference picture"), label(near, "ours, seen from 14 degrees below, nearest faces")]), np.hstack([label(half, "both laid over each other, half and half"), label(through, "ours, all faces show through")])])
 cv2.imwrite("work/_g_big.png", ink(big)); cv2.imwrite("work/_g_near.png", ink(near)); cv2.imwrite("work/_g_half.png", ink(half))
 cv2.imwrite("compare_globe.png", ink(cv2.resize(out, None, fx=.65, fy=.65, interpolation=cv2.INTER_AREA))); print(out.shape)

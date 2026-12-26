@@ -1128,6 +1128,1657 @@
    "Blue hour": [
     "#2690b452"
    ]
+  },
+  "harbour_house": {
+   "Rain night": [
+    "#000d22",
+    "#000315",
+    "#000003",
+    "#000000"
+   ]
+  },
+  "harbour_house_b": {
+   "Rain night": [
+    "#0e2235",
+    "#050e1b",
+    "#00020d",
+    "#000000"
+   ]
+  },
+  "harbour_house_c": {
+   "Rain night": [
+    "#081f40",
+    "#010e24",
+    "#00000b",
+    "#000007"
+   ]
+  },
+  "harbour_house_d": {
+   "Rain night": [
+    "#102f54",
+    "#051935",
+    "#00000b",
+    "#000007"
+   ]
+  },
+  "harbour_house_top": {
+   "Rain night": [
+    "#0c2136",
+    "#021020",
+    "#000003",
+    "#000000"
+   ]
+  },
+  "harbour_house_low": {
+   "Rain night": [
+    "#000009",
+    "#000003",
+    "#000000",
+    "#000000"
+   ]
+  },
+  "harbour_soffit": {
+   "Rain night": [
+    "#313f52",
+    "#1e2d41",
+    "#1e2d41",
+    "#000007"
+   ]
+  },
+  "harbour_soffit_b": {
+   "Rain night": [
+    "#1c2b3e",
+    "#121c2e",
+    "#121c2e",
+    "#000007"
+   ]
+  },
+  "harbour_wall_c": {
+   "Rain night": [
+    "#1e2c3e",
+    "#131f2f",
+    "#0a111e",
+    "#000000"
+   ]
+  },
+  "harbour_tower": {
+   "Rain night": [
+    "#00081e",
+    "#000011",
+    "#000003",
+    "#000000"
+   ]
+  },
+  "harbour_dusk": {
+   "Rain night": [
+    "#0b102a",
+    "#06091f",
+    "#00000c",
+    "#000001"
+   ]
+  },
+  "harbour_dusk_rib": {
+   "Rain night": [
+    "#05081d",
+    "#000113",
+    "#00000c",
+    "#000001"
+   ]
+  },
+  "harbour_rib": {
+   "Rain night": [
+    "#00000c",
+    "#000003",
+    "#000000",
+    "#000000"
+   ]
+  },
+  "harbour_mull": {
+   "Rain night": [
+    "#302f35",
+    "#1e2026",
+    "#0b0b12",
+    "#000003"
+   ]
+  },
+  "harbour_prom": {
+   "Rain night": [
+    "#0c203c",
+    "#05112a",
+    "#000a18",
+    "#00020f"
+   ]
+  },
+  "harbour_prom_top": {
+   "Rain night": [
+    "#233f5a",
+    "#142c41",
+    "#000a18",
+    "#00020f"
+   ]
+  },
+  "harbour_far_rail": {
+   "Rain night": [
+    "#132840",
+    "#0b1b2f",
+    "#061123",
+    "#000a1b"
+   ]
+  },
+  "harbour_lamp_case": {
+   "Rain night": [
+    "#452617",
+    "#2a130b",
+    "#160200",
+    "#000000"
+   ]
+  },
+  "harbour_coat": {
+   "Rain night": [
+    "#0b1729",
+    "#0b1729",
+    "#0b1729",
+    "#000008"
+   ]
+  },
+  "harbour_umbrella": {
+   "Rain night": [
+    "#1d364f",
+    "#1d364f",
+    "#1d364f",
+    "#000008"
+   ]
+  },
+  "harbour_face": {
+   "Rain night": [
+    "#6e7177",
+    "#6e7177",
+    "#6e7177",
+    "#000008"
+   ]
+  },
+  "harbour_coat_line": {
+   "Rain night": [
+    "#000008",
+    "#000008",
+    "#000008",
+    "#000008"
+   ]
+  },
+  "harbour_in_hot": {
+   "kind": "light",
+   "Rain night": [
+    "#fdc481"
+   ]
+  },
+  "harbour_in": {
+   "kind": "light",
+   "Rain night": [
+    "#eda86b"
+   ]
+  },
+  "harbour_in_mid": {
+   "kind": "light",
+   "Rain night": [
+    "#d08c5d"
+   ]
+  },
+  "harbour_in_dim": {
+   "kind": "light",
+   "Rain night": [
+    "#a57150"
+   ]
+  },
+  "harbour_in_dark": {
+   "kind": "light",
+   "Rain night": [
+    "#785644"
+   ]
+  },
+  "harbour_in_shape": {
+   "kind": "light",
+   "Rain night": [
+    "#3b363a"
+   ]
+  },
+  "harbour_folk": {
+   "kind": "light",
+   "Rain night": [
+    "#282c35"
+   ]
+  },
+  "harbour_cold": {
+   "kind": "light",
+   "Rain night": [
+    "#e1fbf9"
+   ]
+  },
+  "harbour_cold_b": {
+   "kind": "light",
+   "Rain night": [
+    "#a6d7e0"
+   ]
+  },
+  "harbour_cold_t": {
+   "kind": "light",
+   "Rain night": [
+    "#b6f1f6"
+   ]
+  },
+  "harbour_coral_t": {
+   "kind": "light",
+   "Rain night": [
+    "#ffb392"
+   ]
+  },
+  "harbour_coral_far": {
+   "kind": "light",
+   "Rain night": [
+    "#f07d6b"
+   ]
+  },
+  "harbour_lamp_near": {
+   "kind": "light",
+   "Rain night": [
+    "#fff1c6"
+   ]
+  },
+  "harbour_lamp": {
+   "kind": "light",
+   "Rain night": [
+    "#fdd692"
+   ]
+  },
+  "harbour_sign": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc88400"
+   ]
+  },
+  "harbour_sign_lit": {
+   "kind": "clear",
+   "Rain night": [
+    "#fbc586ff"
+   ]
+  },
+  "harbour_sign_glow": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc88422"
+   ]
+  },
+  "harbour_sign_frame": {
+   "kind": "light",
+   "Rain night": [
+    "#332b30"
+   ]
+  },
+  "harbour_sign_edge": {
+   "kind": "light",
+   "Rain night": [
+    "#27252f"
+   ]
+  },
+  "harbour_sign_ink": {
+   "kind": "light",
+   "Rain night": [
+    "#140d0f"
+   ]
+  },
+  "harbour_teal": {
+   "kind": "light",
+   "Rain night": [
+    "#0c2338"
+   ]
+  },
+  "harbour_teal_edge": {
+   "kind": "light",
+   "Rain night": [
+    "#17445d"
+   ]
+  },
+  "harbour_teal_frame": {
+   "kind": "light",
+   "Rain night": [
+    "#23677b"
+   ]
+  },
+  "harbour_teal_light": {
+   "kind": "light",
+   "Rain night": [
+    "#b1f9f4"
+   ]
+  },
+  "harbour_pier": {
+   "Rain night": [
+    "#222b38",
+    "#1a222e",
+    "#0a1018",
+    "#05090f"
+   ]
+  },
+  "harbour_pier_stain": {
+   "kind": "painted",
+   "Rain night": [
+    "#171f2a"
+   ]
+  },
+  "harbour_pier_b": {
+   "Rain night": [
+    "#293342",
+    "#1f2835",
+    "#0a1018",
+    "#05090f"
+   ]
+  },
+  "harbour_pier_side": {
+   "Rain night": [
+    "#47434e",
+    "#33333f",
+    "#12161f",
+    "#080b11"
+   ]
+  },
+  "harbour_pier_side_b": {
+   "Rain night": [
+    "#4c4850",
+    "#393840",
+    "#12161f",
+    "#080b11"
+   ]
+  },
+  "harbour_pier_low": {
+   "Rain night": [
+    "#1b2430",
+    "#151d28",
+    "#0a1018",
+    "#05090f"
+   ]
+  },
+  "harbour_pier_dark": {
+   "Rain night": [
+    "#101821",
+    "#0c131c",
+    "#0a1119",
+    "#04080d"
+   ]
+  },
+  "harbour_pier_black": {
+   "Rain night": [
+    "#090f17",
+    "#070c13",
+    "#070c13",
+    "#04070c"
+   ]
+  },
+  "harbour_frame": {
+   "Rain night": [
+    "#151d27",
+    "#10171f",
+    "#0a1018",
+    "#05090f"
+   ]
+  },
+  "harbour_steel": {
+   "Rain night": [
+    "#42454f",
+    "#2f333d",
+    "#1a1f28",
+    "#080c12"
+   ]
+  },
+  "harbour_steel_b": {
+   "Rain night": [
+    "#5d5f66",
+    "#41444d",
+    "#1a1f28",
+    "#080c12"
+   ]
+  },
+  "harbour_copper": {
+   "Rain night": [
+    "#6f5a55",
+    "#4a4247",
+    "#33303a",
+    "#0b0d13"
+   ]
+  },
+  "harbour_copper_hot": {
+   "kind": "painted",
+   "Rain night": [
+    "#dd9f72"
+   ]
+  },
+  "harbour_copper_b": {
+   "Rain night": [
+    "#5e5452",
+    "#3d3a42",
+    "#26262e",
+    "#0b0d13"
+   ]
+  },
+  "harbour_hazard": {
+   "kind": "painted",
+   "Rain night": [
+    "#b98544"
+   ]
+  },
+  "harbour_plate": {
+   "Rain night": [
+    "#2b3646",
+    "#1d2633",
+    "#121924",
+    "#060a11"
+   ]
+  },
+  "harbour_front": {
+   "Rain night": [
+    "#1f2937",
+    "#1a2230",
+    "#0e1520",
+    "#060a11"
+   ]
+  },
+  "harbour_front_low": {
+   "Rain night": [
+    "#141d2a",
+    "#101823",
+    "#0a1018",
+    "#05090f"
+   ]
+  },
+  "harbour_front_stain": {
+   "kind": "painted",
+   "Rain night": [
+    "#111923"
+   ]
+  },
+  "harbour_front_dark": {
+   "Rain night": [
+    "#0a1018",
+    "#080d14",
+    "#070b11",
+    "#05090f"
+   ]
+  },
+  "harbour_lip": {
+   "Rain night": [
+    "#a89a9b",
+    "#8b7f84",
+    "#4a454c",
+    "#0a121c"
+   ]
+  },
+  "harbour_curb": {
+   "Rain night": [
+    "#6f7f92",
+    "#3a4960",
+    "#18273a",
+    "#0a121c"
+   ]
+  },
+  "harbour_deck": {
+   "kind": "wet",
+   "Rain night": [
+    "#4a5469",
+    "#364257",
+    "#18273a",
+    "#0a121c"
+   ]
+  },
+  "harbour_stand": {
+   "Rain night": [
+    "#33445a",
+    "#22304a",
+    "#101a28",
+    "#070c14"
+   ]
+  },
+  "harbour_stand_b": {
+   "Rain night": [
+    "#28384c",
+    "#1b283a",
+    "#101a28",
+    "#070c14"
+   ]
+  },
+  "harbour_wood": {
+   "Rain night": [
+    "#8a6446",
+    "#5d4636",
+    "#2a2224",
+    "#0b0d13"
+   ]
+  },
+  "harbour_board": {
+   "Rain night": [
+    "#1f3a46",
+    "#182d38",
+    "#101a28",
+    "#070c14"
+   ]
+  },
+  "harbour_st_hot": {
+   "kind": "light",
+   "Rain night": [
+    "#f6d79c"
+   ]
+  },
+  "harbour_st_in": {
+   "kind": "light",
+   "Rain night": [
+    "#e3b478"
+   ]
+  },
+  "harbour_st_dim": {
+   "kind": "light",
+   "Rain night": [
+    "#a97c56"
+   ]
+  },
+  "harbour_st_dark": {
+   "kind": "light",
+   "Rain night": [
+    "#6b5146"
+   ]
+  },
+  "harbour_st_coat": {
+   "kind": "light",
+   "Rain night": [
+    "#39465a"
+   ]
+  },
+  "harbour_st_coat_b": {
+   "kind": "light",
+   "Rain night": [
+    "#2b3648"
+   ]
+  },
+  "harbour_st_skin": {
+   "kind": "light",
+   "Rain night": [
+    "#d59c78"
+   ]
+  },
+  "harbour_st_skin_b": {
+   "kind": "light",
+   "Rain night": [
+    "#a87258"
+   ]
+  },
+  "harbour_st_hair": {
+   "kind": "light",
+   "Rain night": [
+    "#20242f"
+   ]
+  },
+  "harbour_um_red": {
+   "kind": "painted",
+   "Rain night": [
+    "#b0423c"
+   ]
+  },
+  "harbour_um_cream": {
+   "kind": "painted",
+   "Rain night": [
+    "#cdb893"
+   ]
+  },
+  "harbour_um_teal": {
+   "kind": "painted",
+   "Rain night": [
+    "#3c8f98"
+   ]
+  },
+  "harbour_um_grey": {
+   "kind": "painted",
+   "Rain night": [
+    "#717c8b"
+   ]
+  },
+  "harbour_stone": {
+   "kind": "soaks",
+   "Rain night": [
+    "#8d7450",
+    "#5d4e3c",
+    "#2c2a2a",
+    "#0a121c"
+   ]
+  },
+  "harbour_roof": {
+   "kind": "wet",
+   "Rain night": [
+    "#37506a",
+    "#24374a",
+    "#131c29",
+    "#0a121c"
+   ]
+  },
+  "harbour_hall": {
+   "kind": "wet",
+   "Rain night": [
+    "#4d4852",
+    "#383845",
+    "#1b1d27",
+    "#0a0e16"
+   ]
+  },
+  "harbour_ramp": {
+   "Rain night": [
+    "#84694f",
+    "#5d4d40",
+    "#2c2a2d",
+    "#0a0e16"
+   ]
+  },
+  "harbour_grate": {
+   "Rain night": [
+    "#2c3340",
+    "#1f2530",
+    "#10151e",
+    "#070b11"
+   ]
+  },
+  "harbour_quay_wall": {
+   "Rain night": [
+    "#182230",
+    "#131b27",
+    "#0a1018",
+    "#05090f"
+   ]
+  },
+  "harbour_fender": {
+   "Rain night": [
+    "#2b2a2e",
+    "#1e1e24",
+    "#101116",
+    "#05090f"
+   ]
+  },
+  "harbour_drain": {
+   "Rain night": [
+    "#0b1119",
+    "#080d14",
+    "#070b11",
+    "#05090f"
+   ]
+  },
+  "harbour_basin": {
+   "Rain night": [
+    "#3a4252",
+    "#292f3d",
+    "#141a24",
+    "#070b11"
+   ]
+  },
+  "harbour_basin_b": {
+   "Rain night": [
+    "#535c6e",
+    "#3a4152",
+    "#1a202c",
+    "#070b11"
+   ]
+  },
+  "harbour_brass": {
+   "Rain night": [
+    "#b98a4c",
+    "#84613a",
+    "#4a3a2a",
+    "#15100c"
+   ]
+  },
+  "harbour_brass_lit": {
+   "kind": "light",
+   "Rain night": [
+    "#e2b06a"
+   ]
+  },
+  "harbour_brass_dark": {
+   "kind": "light",
+   "Rain night": [
+    "#80593a"
+   ]
+  },
+  "harbour_ring_light": {
+   "kind": "light",
+   "Rain night": [
+    "#ffa184"
+   ]
+  },
+  "harbour_ring_dark": {
+   "kind": "light",
+   "Rain night": [
+    "#4c2b31"
+   ]
+  },
+  "harbour_lens_dark": {
+   "kind": "light",
+   "Rain night": [
+    "#8d454a"
+   ]
+  },
+  "harbour_lens": {
+   "kind": "clear",
+   "Rain night": [
+    "#ff8f7470"
+   ]
+  },
+  "harbour_lens_glint": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffe6d6a0"
+   ]
+  },
+  "harbour_coral_pool": {
+   "kind": "clear",
+   "Rain night": [
+    "#f07c6630"
+   ]
+  },
+  "harbour_coral_cone": {
+   "kind": "clear",
+   "Rain night": [
+    "#ff8f7414"
+   ]
+  },
+  "harbour_warm_pool": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc98a30"
+   ]
+  },
+  "harbour_doll_cloth_deep": {
+   "kind": "light",
+   "Rain night": [
+    "#6d2430"
+   ]
+  },
+  "harbour_doll_cloth_mid": {
+   "kind": "light",
+   "Rain night": [
+    "#a93a3c"
+   ]
+  },
+  "harbour_doll_cloth_light": {
+   "kind": "light",
+   "Rain night": [
+    "#d9574c"
+   ]
+  },
+  "harbour_doll_cloth_line": {
+   "kind": "light",
+   "Rain night": [
+    "#f3a27f"
+   ]
+  },
+  "harbour_doll_skin_deep": {
+   "kind": "light",
+   "Rain night": [
+    "#a88f8c"
+   ]
+  },
+  "harbour_doll_skin_mid": {
+   "kind": "light",
+   "Rain night": [
+    "#d9c3b8"
+   ]
+  },
+  "harbour_doll_skin_light": {
+   "kind": "light",
+   "Rain night": [
+    "#fff3e6"
+   ]
+  },
+  "harbour_doll_skin_line": {
+   "kind": "light",
+   "Rain night": [
+    "#ffffff"
+   ]
+  },
+  "harbour_doll_hair_deep": {
+   "kind": "light",
+   "Rain night": [
+    "#14121d"
+   ]
+  },
+  "harbour_doll_hair_mid": {
+   "kind": "light",
+   "Rain night": [
+    "#2a2230"
+   ]
+  },
+  "harbour_doll_hair_light": {
+   "kind": "light",
+   "Rain night": [
+    "#4a3a48"
+   ]
+  },
+  "harbour_doll_hair_line": {
+   "kind": "light",
+   "Rain night": [
+    "#caa25a"
+   ]
+  },
+  "harbour_paper_deep": {
+   "kind": "light",
+   "Rain night": [
+    "#a9a296"
+   ]
+  },
+  "harbour_paper_mid": {
+   "kind": "light",
+   "Rain night": [
+    "#d8d1c3"
+   ]
+  },
+  "harbour_paper_light": {
+   "kind": "light",
+   "Rain night": [
+    "#fffaf0"
+   ]
+  },
+  "harbour_paper_line": {
+   "kind": "light",
+   "Rain night": [
+    "#7e776c"
+   ]
+  },
+  "harbour_cyan_lit": {
+   "kind": "light",
+   "Rain night": [
+    "#a9f3f2"
+   ]
+  },
+  "harbour_cyan_line": {
+   "kind": "light",
+   "Rain night": [
+    "#8fe3e6"
+   ]
+  },
+  "harbour_glass_box": {
+   "kind": "clear",
+   "Rain night": [
+    "#bff3f41c"
+   ]
+  },
+  "harbour_beam": {
+   "kind": "clear",
+   "Rain night": [
+    "#38c8d61e"
+   ]
+  },
+  "harbour_beam_thread": {
+   "kind": "clear",
+   "Rain night": [
+    "#8ff0f050"
+   ]
+  },
+  "harbour_mark_board": {
+   "Rain night": [
+    "#141c28",
+    "#101721",
+    "#0a1018",
+    "#05090f"
+   ]
+  },
+  "harbour_mark_side": {
+   "Rain night": [
+    "#2b3646",
+    "#1d2633",
+    "#121924",
+    "#05090f"
+   ]
+  },
+  "harbour_mark_a": {
+   "kind": "light",
+   "Rain night": [
+    "#9df2f0"
+   ]
+  },
+  "harbour_mark_b": {
+   "kind": "light",
+   "Rain night": [
+    "#4fc3cd"
+   ]
+  },
+  "harbour_mark_c": {
+   "kind": "light",
+   "Rain night": [
+    "#24899a"
+   ]
+  },
+  "harbour_leaf": {
+   "Rain night": [
+    "#2b5449",
+    "#1e3d38",
+    "#12282a",
+    "#061210"
+   ]
+  },
+  "harbour_leaf_b": {
+   "Rain night": [
+    "#1a3a35",
+    "#142c2b",
+    "#0e2022",
+    "#061210"
+   ]
+  },
+  "harbour_bark": {
+   "Rain night": [
+    "#4a4038",
+    "#332d2b",
+    "#1c1a1c",
+    "#0a0b0e"
+   ]
+  },
+  "harbour_tub": {
+   "Rain night": [
+    "#4b5262",
+    "#343a49",
+    "#1a202c",
+    "#070b11"
+   ]
+  },
+  "harbour_soil": {
+   "Rain night": [
+    "#241f20",
+    "#1a1718",
+    "#120f12",
+    "#070b11"
+   ]
+  },
+  "harbour_bench": {
+   "Rain night": [
+    "#6b5240",
+    "#493a31",
+    "#241e1e",
+    "#0b0a0c"
+   ]
+  },
+  "harbour_bench_top": {
+   "Rain night": [
+    "#8f7053",
+    "#634f3f",
+    "#2a2422",
+    "#0b0a0c"
+   ]
+  },
+  "harbour_band": {
+   "kind": "light",
+   "Rain night": [
+    "#c79a68"
+   ]
+  },
+  "harbour_band_low": {
+   "kind": "light",
+   "Rain night": [
+    "#6a5143"
+   ]
+  },
+  "harbour_band_top": {
+   "kind": "light",
+   "Rain night": [
+    "#94745a"
+   ]
+  },
+  "harbour_folk_near": {
+   "Rain night": [
+    "#0b0003",
+    "#0b0003",
+    "#0b0003",
+    "#000000"
+   ]
+  },
+  "harbour_folk_near_b": {
+   "Rain night": [
+    "#1a0707",
+    "#1a0707",
+    "#1a0707",
+    "#000000"
+   ]
+  },
+  "harbour_folk_dark": {
+   "kind": "light",
+   "Rain night": [
+    "#231f2e"
+   ]
+  },
+  "harbour_folk_scarf": {
+   "kind": "light",
+   "Rain night": [
+    "#7a3b3c"
+   ]
+  },
+  "harbour_folk_bag": {
+   "kind": "light",
+   "Rain night": [
+    "#4a4150"
+   ]
+  },
+  "harbour_folk_dark_b": {
+   "kind": "light",
+   "Rain night": [
+    "#2d2431"
+   ]
+  },
+  "harbour_coral_patch": {
+   "kind": "clear",
+   "Rain night": [
+    "#ff866a58"
+   ]
+  },
+  "harbour_sign_board": {
+   "kind": "light",
+   "Rain night": [
+    "#101823"
+   ]
+  },
+  "harbour_plinth": {
+   "Rain night": [
+    "#2c3442",
+    "#212834",
+    "#10151e",
+    "#070b11"
+   ]
+  },
+  "harbour_plinth_top": {
+   "Rain night": [
+    "#47526a",
+    "#323b4d",
+    "#141a24",
+    "#070b11"
+   ]
+  },
+  "harbour_mast": {
+   "Rain night": [
+    "#1d2735",
+    "#151d29",
+    "#0d131c",
+    "#05090f"
+   ]
+  },
+  "harbour_glint": {
+   "kind": "clear",
+   "Rain night": [
+    "#bcd8e40d"
+   ]
+  },
+  "harbour_office": {
+   "Rain night": [
+    "#2b3848",
+    "#1f2936",
+    "#111822",
+    "#070b11"
+   ]
+  },
+  "harbour_office_out": {
+   "Rain night": [
+    "#26313f",
+    "#1c2531",
+    "#0f151e",
+    "#070b11"
+   ]
+  },
+  "harbour_office_bar": {
+   "Rain night": [
+    "#1a222e",
+    "#131a24",
+    "#0b1018",
+    "#05090f"
+   ]
+  },
+  "harbour_in_shape_near": {
+   "kind": "light",
+   "Rain night": [
+    "#4b463f"
+   ]
+  },
+  "harbour_door_glass": {
+   "Rain night": [
+    "#16202c",
+    "#111923",
+    "#0a1018",
+    "#05090f"
+   ]
+  },
+  "harbour_shut_plate": {
+   "kind": "light",
+   "Rain night": [
+    "#7c4a42"
+   ]
+  },
+  "harbour_shutter": {
+   "Rain night": [
+    "#323b49",
+    "#252c38",
+    "#12171f",
+    "#070b11"
+   ]
+  },
+  "harbour_lift": {
+   "Rain night": [
+    "#3f5064",
+    "#2b394b",
+    "#141c28",
+    "#070b11"
+   ]
+  },
+  "harbour_lift_dark": {
+   "Rain night": [
+    "#222d3b",
+    "#19212c",
+    "#0d131c",
+    "#05090f"
+   ]
+  },
+  "harbour_lift_floor": {
+   "Rain night": [
+    "#5a6a7e",
+    "#3f4d60",
+    "#1a2230",
+    "#070b11"
+   ]
+  },
+  "harbour_lift_glass": {
+   "kind": "clear",
+   "Rain night": [
+    "#a6dbe616"
+   ]
+  },
+  "harbour_lift_glass_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#a6dbe60b"
+   ]
+  },
+  "harbour_lift_glow": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffe2ae1c"
+   ]
+  },
+  "harbour_rail_dark": {
+   "Rain night": [
+    "#1a2331",
+    "#141b27",
+    "#0b1018",
+    "#05090f"
+   ]
+  },
+  "harbour_roof_glow": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffcf944c"
+   ]
+  },
+  "harbour_roof_dim": {
+   "kind": "clear",
+   "Rain night": [
+    "#0c1a2c38"
+   ]
+  },
+  "harbour_beam_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#38c8d614"
+   ]
+  },
+  "harbour_beam_c": {
+   "kind": "clear",
+   "Rain night": [
+    "#38c8d60e"
+   ]
+  },
+  "harbour_beam_d": {
+   "kind": "clear",
+   "Rain night": [
+    "#38c8d607"
+   ]
+  },
+  "harbour_spot_plate": {
+   "kind": "light",
+   "Rain night": [
+    "#1e3347"
+   ]
+  },
+  "harbour_lantern": {
+   "kind": "light",
+   "Rain night": [
+    "#ffdca0"
+   ]
+  },
+  "harbour_lantern_b": {
+   "kind": "light",
+   "Rain night": [
+    "#f0b474"
+   ]
+  },
+  "harbour_lamp_cap": {
+   "Rain night": [
+    "#2a2a30",
+    "#1e1f26",
+    "#101116",
+    "#05090f"
+   ]
+  },
+  "harbour_quay": {
+   "kind": "wet",
+   "Rain night": [
+    "#465266",
+    "#333f53",
+    "#18222f",
+    "#0a0e16"
+   ]
+  },
+  "harbour_tyre": {
+   "Rain night": [
+    "#1b212b",
+    "#13181f",
+    "#0a0e14",
+    "#04070b"
+   ]
+  },
+  "harbour_crate": {
+   "Rain night": [
+    "#59503f",
+    "#3e3930",
+    "#1f1d1b",
+    "#0b0a0c"
+   ]
+  },
+  "harbour_crate_b": {
+   "Rain night": [
+    "#6a5e48",
+    "#4a4336",
+    "#24211e",
+    "#0b0a0c"
+   ]
+  },
+  "harbour_crate_top": {
+   "Rain night": [
+    "#7d7056",
+    "#564e3f",
+    "#24211e",
+    "#0b0a0c"
+   ]
+  },
+  "harbour_wall_off": {
+   "kind": "painted",
+   "Rain night": [
+    "#182230"
+   ]
+  },
+  "harbour_wall_paint": {
+   "kind": "painted",
+   "Rain night": [
+    "#2a4954"
+   ]
+  },
+  "harbour_wall_paint_b": {
+   "kind": "painted",
+   "Rain night": [
+    "#243f4b"
+   ]
+  },
+  "harbour_wall_paint_c": {
+   "kind": "painted",
+   "Rain night": [
+    "#1f3541"
+   ]
+  },
+  "harbour_cloth": {
+   "Rain night": [
+    "#a99c86",
+    "#736b62",
+    "#2c2a2c",
+    "#0b0a0c"
+   ]
+  },
+  "harbour_cloth_side": {
+   "Rain night": [
+    "#7f7567",
+    "#5a544f",
+    "#262527",
+    "#0b0a0c"
+   ]
+  },
+  "harbour_cloth_rim": {
+   "Rain night": [
+    "#d8cdb8",
+    "#9d9486",
+    "#3a383a",
+    "#0b0a0c"
+   ]
+  },
+  "harbour_cloth_b": {
+   "kind": "painted",
+   "Rain night": [
+    "#8c463e"
+   ]
+  },
+  "harbour_lamp_dim": {
+   "kind": "light",
+   "Rain night": [
+    "#7d7566"
+   ]
+  },
+  "harbour_mark_low": {
+   "kind": "light",
+   "Rain night": [
+    "#1f5b68"
+   ]
+  },
+  "harbour_crate_ink": {
+   "kind": "painted",
+   "Rain night": [
+    "#262320"
+   ]
+  },
+  "harbour_waybill": {
+   "kind": "painted",
+   "Rain night": [
+    "#b7ab91"
+   ]
+  },
+  "harbour_timetable": {
+   "kind": "light",
+   "Rain night": [
+    "#cfe6dd"
+   ]
+  },
+  "harbour_table_ink": {
+   "kind": "light",
+   "Rain night": [
+    "#2f5560"
+   ]
+  },
+  "harbour_warm_glass": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc98a24"
+   ]
+  },
+  "harbour_lamp_pool": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffd08e30"
+   ]
+  },
+  "harbour_lamp_cone": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffd9a214"
+   ]
+  },
+  "harbour_boat": {
+   "Rain night": [
+    "#192b42",
+    "#0b1529",
+    "#000007",
+    "#000000"
+   ]
+  },
+  "harbour_boat_low": {
+   "Rain night": [
+    "#040917",
+    "#000008",
+    "#000000",
+    "#000000"
+   ]
+  },
+  "harbour_boat_dark": {
+   "Rain night": [
+    "#101628",
+    "#060814",
+    "#000000",
+    "#000000"
+   ]
+  },
+  "harbour_boat_deck": {
+   "Rain night": [
+    "#303e53",
+    "#1c2536",
+    "#02040f",
+    "#000000"
+   ]
+  },
+  "harbour_boat_cabin": {
+   "Rain night": [
+    "#243348",
+    "#131c2f",
+    "#000009",
+    "#000000"
+   ]
+  },
+  "harbour_boat_cabin_b": {
+   "Rain night": [
+    "#162032",
+    "#0a0f1e",
+    "#000005",
+    "#000000"
+   ]
+  },
+  "harbour_boat_roof": {
+   "Rain night": [
+    "#405069",
+    "#242f43",
+    "#02040f",
+    "#000000"
+   ]
+  },
+  "harbour_boat_glass": {
+   "Rain night": [
+    "#0a192a",
+    "#020d1b",
+    "#000006",
+    "#000000"
+   ]
+  },
+  "harbour_boat_glass_b": {
+   "Rain night": [
+    "#020b1b",
+    "#00020e",
+    "#000001",
+    "#000000"
+   ]
+  },
+  "harbour_boat_red": {
+   "Rain night": [
+    "#c93422",
+    "#932013",
+    "#570a01",
+    "#000000"
+   ]
+  },
+  "harbour_boat_line": {
+   "Rain night": [
+    "#8397aa",
+    "#5c6d81",
+    "#283242",
+    "#000000"
+   ]
+  },
+  "harbour_boat_line_b": {
+   "Rain night": [
+    "#455466",
+    "#2b3444",
+    "#0c101b",
+    "#000000"
+   ]
+  },
+  "harbour_bus_hot": {
+   "kind": "light",
+   "Rain night": [
+    "#ffcb88"
+   ]
+  },
+  "harbour_bus_in": {
+   "kind": "light",
+   "Rain night": [
+    "#eca765"
+   ]
+  },
+  "harbour_bus_dim": {
+   "kind": "light",
+   "Rain night": [
+    "#976849"
+   ]
+  },
+  "harbour_bus_seat": {
+   "kind": "light",
+   "Rain night": [
+    "#5a4944"
+   ]
+  },
+  "harbour_bus_folk": {
+   "kind": "light",
+   "Rain night": [
+    "#1f191f"
+   ]
+  },
+  "harbour_glow": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc98c2e"
+   ]
+  },
+  "harbour_glow_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc98c14"
+   ]
+  },
+  "harbour_glow_c": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc98c0c"
+   ]
+  },
+  "harbour_glass": {
+   "kind": "clear",
+   "Rain night": [
+    "#9fb9c42e"
+   ]
+  },
+  "harbour_hot": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffe6b4ff"
+   ]
+  },
+  "harbour_warm_air": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc8902c"
+   ]
+  },
+  "harbour_lamp_wet": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffe2acc8"
+   ]
+  },
+  "harbour_warm_wet": {
+   "kind": "clear",
+   "Rain night": [
+    "#f0b78558"
+   ]
+  },
+  "harbour_pale_wet": {
+   "kind": "clear",
+   "Rain night": [
+    "#a9d8e63c"
+   ]
+  },
+  "harbour_coral_wet": {
+   "kind": "clear",
+   "Rain night": [
+    "#f58f7c50"
+   ]
+  },
+  "harbour_water_shade": {
+   "kind": "clear",
+   "Rain night": [
+    "#0a1522a0"
+   ]
+  },
+  "harbour_water_shade_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#07101a50"
+   ]
+  },
+  "harbour_lamp_wall": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffe2acb0"
+   ]
+  },
+  "harbour_deck_hot": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc890d0"
+   ]
+  },
+  "harbour_deck_warm": {
+   "kind": "clear",
+   "Rain night": [
+    "#f3b47c90"
+   ]
+  },
+  "harbour_deck_coral": {
+   "kind": "clear",
+   "Rain night": [
+    "#f58a72a0"
+   ]
+  },
+  "harbour_deck_pale": {
+   "kind": "clear",
+   "Rain night": [
+    "#8fd0e696"
+   ]
+  },
+  "harbour_coral_edge": {
+   "kind": "clear",
+   "Rain night": [
+    "#ff957ad0"
+   ]
+  },
+  "harbour_coral_wash": {
+   "kind": "clear",
+   "Rain night": [
+    "#f07f6c26"
+   ]
+  },
+  "harbour_pale_edge": {
+   "kind": "clear",
+   "Rain night": [
+    "#8fc6e6a0"
+   ]
+  },
+  "harbour_blue_air": {
+   "kind": "clear",
+   "Rain night": [
+    "#5cb6e607"
+   ]
+  },
+  "harbour_cyan_air": {
+   "kind": "clear",
+   "Rain night": [
+    "#2fb4cc06"
+   ]
+  },
+  "harbour_cyan_column": {
+   "kind": "clear",
+   "Rain night": [
+    "#37c3d60b"
+   ]
+  },
+  "harbour_cyan_streak": {
+   "kind": "clear",
+   "Rain night": [
+    "#6fe0ea1c"
+   ]
   }
  }
 }

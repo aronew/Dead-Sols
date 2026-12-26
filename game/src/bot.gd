@@ -260,6 +260,7 @@ func _travel(pad: Pad, h: Hero) -> void:
 	var how: Array = ways[r.name].get("%d,%d" % [x, y], [])
 	if x >= r.w - 1:                                    # through the door
 		pad.x = 1.0
+		going = 1.0
 	elif how.is_empty() and lift:                       # it has brought her: out. Or it stood in the way of a fall: down with it
 		pad.x = (out_to if out_to != 0.0 else going) if lift.been else 0.0
 		going = pad.x if pad.x != 0.0 else going

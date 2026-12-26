@@ -12,6 +12,7 @@ const WAIT := 26                      ## ticks from her step onto it until it le
 const PAUSE := 100                    ## and so long it stands at a floor between the two while she stands still: long enough to see what is there
 const HEARS := 9.0                    ## so far away it notices her
 
+var works := true                     ## or it is out of order, and stands at its lower floor for good
 var x0 := 0                           ## its first and its last column
 var x1 := 0
 var top := 0.0                        ## the rows of its two floors
@@ -116,7 +117,7 @@ func tick(her: Hero) -> void:
 
 
 func _stand(her: Hero) -> void:
-	if her.state == Hero.S.DEAD:
+	if her.state == Hero.S.DEAD or not works:
 		return
 	if on:
 		var ends := y == top or y == foot

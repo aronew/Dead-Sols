@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """crane.py [OUT.json]: the paper crane of the harbour as a folded body.
 
-How it is thought: the owner's picture is taken as a pure side view of an upright crane whose two halves are alike. Seen from the side both
+How it is thought: the reference picture is taken as a pure side view of an upright crane whose two halves are alike. Seen from the side both
 raised wings lie over each other (the one big wing of the picture), and so do both sides of body, tail, neck and head; every line of the
 picture gets a natural meaning. x and z of every corner are read from the picture (pixels of the crop work/crane4.png), only the depth
 (how far a corner stands out to each side) is ours. Every face is exactly flat, and a fan of triangles from its first corner fills it."""

@@ -776,7 +776,7 @@ func _cam_goal() -> Vector2:
 		y += 4.5
 	if hero.grounded:                                          # at the edge of a deep hole the picture shows more of what lies below
 		var r := level.rooms[here]
-		for q: Array in r.data.get("peek", []):                # [from column, to column, row, so many rows]
+		for q: Array in r.data.get("peek", []):                # [from column, to column, row, so many rows]. With a 1 behind them only in the room as it is drawn, not turned round
 			if hero.pos.x > r.at.x + q[0] and hero.pos.x < r.at.x + q[1] and absf(hero.pos.y - r.at.y - q[2]) < 0.3:
 				y += q[3]
 	if level.folds(hero.pos.x) and hero.pos.y > ground_y + 0.2 and hero.vel.y > 0.0 and not hero.grounded:      # a long way down: the picture is at the landing before she is

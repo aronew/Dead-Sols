@@ -1131,6 +1131,3182 @@
    "Last light": [
     "#ffb66a3a"
    ]
+  },
+  "oldtown_wall": {
+   "Lamps": [
+    "#ab8a68",
+    "#6a5643",
+    "#4a3d32",
+    "#17120f"
+   ]
+  },
+  "oldtown_wall_flake": {
+   "Lamps": [
+    "#7f5f4a",
+    "#53402f",
+    "#3c2f26",
+    "#17120f"
+   ]
+  },
+  "oldtown_wall_drip": {
+   "kind": "painted",
+   "Lamps": [
+    "#745f46",
+    "#4c3f31",
+    "#3a3027",
+    "#17120f"
+   ]
+  },
+  "oldtown_plaster": {
+   "Lamps": [
+    "#c49c76",
+    "#7a6550",
+    "#54453a",
+    "#17120f"
+   ]
+  },
+  "oldtown_plaster_flake": {
+   "Lamps": [
+    "#96543f",
+    "#5f3a2f",
+    "#452b24",
+    "#17120f"
+   ]
+  },
+  "oldtown_plaster_off": {
+   "kind": "painted",
+   "Lamps": [
+    "#8a5543",
+    "#58392f",
+    "#432b24",
+    "#17120f"
+   ]
+  },
+  "oldtown_wall_off": {
+   "kind": "painted",
+   "Lamps": [
+    "#7b5d49",
+    "#503e30",
+    "#3b2e26",
+    "#17120f"
+   ]
+  },
+  "oldtown_plaster_drip": {
+   "kind": "painted",
+   "Lamps": [
+    "#8f7253",
+    "#5a4a3a",
+    "#43382e",
+    "#17120f"
+   ]
+  },
+  "oldtown_plaster_dirt": {
+   "kind": "painted",
+   "Lamps": [
+    "#b38d69",
+    "#6c5845",
+    "#4d3f34",
+    "#17120f"
+   ]
+  },
+  "oldtown_foot": {
+   "Lamps": [
+    "#7b6649",
+    "#4d4231",
+    "#353026",
+    "#17120f"
+   ]
+  },
+  "oldtown_foot_flake": {
+   "Lamps": [
+    "#5b4f3a",
+    "#3d3529",
+    "#2d2820",
+    "#17120f"
+   ]
+  },
+  "oldtown_foot_drip": {
+   "kind": "painted",
+   "Lamps": [
+    "#4d4a30",
+    "#353423",
+    "#28281d",
+    "#17120f"
+   ]
+  },
+  "oldtown_moss": {
+   "kind": "painted",
+   "Lamps": [
+    "#4b5828",
+    "#343e1e",
+    "#28301a",
+    "#17120f"
+   ]
+  },
+  "oldtown_moss_dark": {
+   "kind": "painted",
+   "Lamps": [
+    "#353f22",
+    "#2a331c",
+    "#202617",
+    "#17120f"
+   ]
+  },
+  "oldtown_side": {
+   "Lamps": [
+    "#474233",
+    "#322f25",
+    "#25231e",
+    "#100e0c"
+   ]
+  },
+  "oldtown_side_low": {
+   "Lamps": [
+    "#7f6e5b",
+    "#4e4539",
+    "#352f28",
+    "#17120f"
+   ]
+  },
+  "oldtown_side_drip": {
+   "kind": "painted",
+   "Lamps": [
+    "#3a352c",
+    "#2a2722",
+    "#1e1c18",
+    "#17120f"
+   ]
+  },
+  "oldtown_block": {
+   "Lamps": [
+    "#575347",
+    "#3b3932",
+    "#282823",
+    "#100f0d"
+   ]
+  },
+  "oldtown_block_dark": {
+   "Lamps": [
+    "#2a2f2a",
+    "#1f2425",
+    "#16191a",
+    "#0a0b0c"
+   ]
+  },
+  "oldtown_block_drip": {
+   "kind": "painted",
+   "Lamps": [
+    "#3f3c33",
+    "#2c2b26",
+    "#201f1c",
+    "#17120f"
+   ]
+  },
+  "oldtown_tin": {
+   "Lamps": [
+    "#8b7b70",
+    "#594d45",
+    "#3c322d",
+    "#190f0c"
+   ]
+  },
+  "oldtown_tin_b": {
+   "Lamps": [
+    "#7c6b5f",
+    "#50443c",
+    "#372d28",
+    "#190f0c"
+   ]
+  },
+  "oldtown_tin_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#8f8077",
+    "#5b5048",
+    "#3e3530",
+    "#17120f"
+   ]
+  },
+  "oldtown_rust": {
+   "Lamps": [
+    "#814d3b",
+    "#54342a",
+    "#402720",
+    "#190f0c"
+   ]
+  },
+  "oldtown_rust_b": {
+   "Lamps": [
+    "#74432f",
+    "#4b2d24",
+    "#37221c",
+    "#190f0c"
+   ]
+  },
+  "oldtown_rust_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#834d3b",
+    "#583429",
+    "#3f261f",
+    "#17120f"
+   ]
+  },
+  "oldtown_rust_q": {
+   "kind": "painted",
+   "Lamps": [
+    "#6d3f2f",
+    "#472b23",
+    "#34211b",
+    "#17120f"
+   ]
+  },
+  "oldtown_plaster_rim": {
+   "kind": "painted",
+   "Lamps": [
+    "#4a3128",
+    "#33241e",
+    "#281d19",
+    "#17120f"
+   ]
+  },
+  "oldtown_eave": {
+   "kind": "painted",
+   "Lamps": [
+    "#5a4a39",
+    "#3f352a",
+    "#2b2620",
+    "#17120f"
+   ]
+  },
+  "oldtown_post_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#6f5636",
+    "#4a3a26",
+    "#33281b",
+    "#17120f"
+   ]
+  },
+  "oldtown_bowl_line": {
+   "kind": "painted",
+   "Lamps": [
+    "#3a281a",
+    "#3a281a",
+    "#3a281a",
+    "#17120f"
+   ]
+  },
+  "oldtown_roof_end": {
+   "Lamps": [
+    "#37302a",
+    "#28231f",
+    "#1f1b18",
+    "#120c09"
+   ]
+  },
+  "oldtown_tin_seam": {
+   "kind": "painted",
+   "Lamps": [
+    "#a8968a",
+    "#6c5e55",
+    "#483d37",
+    "#17120f"
+   ]
+  },
+  "oldtown_tin_edge": {
+   "Lamps": [
+    "#a67a5e",
+    "#7d5a46",
+    "#47332a",
+    "#190f0c"
+   ]
+  },
+  "oldtown_tin_dark": {
+   "Lamps": [
+    "#33261f",
+    "#241b17",
+    "#1c1613",
+    "#0f0a08"
+   ]
+  },
+  "oldtown_shutter_wet": {
+   "kind": "painted",
+   "Lamps": [
+    "#22362a",
+    "#19271f",
+    "#131d17",
+    "#0c1410"
+   ]
+  },
+  "oldtown_shutter": {
+   "Lamps": [
+    "#2a4132",
+    "#1c2b22",
+    "#17231c",
+    "#0c1410"
+   ]
+  },
+  "oldtown_shutter_edge": {
+   "kind": "painted",
+   "Lamps": [
+    "#4d6a52",
+    "#314536",
+    "#233127",
+    "#0c1410"
+   ]
+  },
+  "oldtown_shutter_dark": {
+   "kind": "painted",
+   "Lamps": [
+    "#1b2a20",
+    "#16211a",
+    "#111914",
+    "#0c1410"
+   ]
+  },
+  "oldtown_shutter_rust": {
+   "kind": "painted",
+   "Lamps": [
+    "#705434",
+    "#4d3c28",
+    "#382d20",
+    "#0c1410"
+   ]
+  },
+  "oldtown_shutter_side": {
+   "Lamps": [
+    "#3d4d3c",
+    "#29352a",
+    "#1d261f",
+    "#0c1410"
+   ]
+  },
+  "oldtown_steel": {
+   "Lamps": [
+    "#3c4032",
+    "#292c24",
+    "#1d1f1a",
+    "#0d0e0b"
+   ]
+  },
+  "oldtown_steel_edge": {
+   "kind": "painted",
+   "Lamps": [
+    "#636650",
+    "#40423a",
+    "#2b2c27",
+    "#0d0e0b"
+   ]
+  },
+  "oldtown_ledge": {
+   "Lamps": [
+    "#77705c",
+    "#4d493d",
+    "#33312a",
+    "#100f0d"
+   ]
+  },
+  "oldtown_lip": {
+   "Lamps": [
+    "#d6b48f",
+    "#94806c",
+    "#54483e",
+    "#17130f"
+   ]
+  },
+  "oldtown_kerb_chip": {
+   "kind": "painted",
+   "Lamps": [
+    "#6b5f4e",
+    "#474033",
+    "#2f2b24",
+    "#17130f"
+   ]
+  },
+  "oldtown_kerb": {
+   "Lamps": [
+    "#4f4a3e",
+    "#36332b",
+    "#272520",
+    "#0f0e0c"
+   ]
+  },
+  "oldtown_kerb_flake": {
+   "Lamps": [
+    "#3b382f",
+    "#2a2822",
+    "#1f1d1a",
+    "#0f0e0c"
+   ]
+  },
+  "oldtown_kerb_drip": {
+   "kind": "painted",
+   "Lamps": [
+    "#3a3827",
+    "#29281d",
+    "#1f1e17",
+    "#17120f"
+   ]
+  },
+  "oldtown_dam": {
+   "Lamps": [
+    "#343329",
+    "#262620",
+    "#1c1c19",
+    "#0b0b0a"
+   ]
+  },
+  "oldtown_dam_light": {
+   "kind": "painted",
+   "Lamps": [
+    "#3b392d",
+    "#2b2a23",
+    "#201f1b",
+    "#0b0b0a"
+   ]
+  },
+  "oldtown_dam_edge": {
+   "kind": "painted",
+   "Lamps": [
+    "#49463a",
+    "#35332b",
+    "#26251f",
+    "#0b0b0a"
+   ]
+  },
+  "oldtown_dam_moss": {
+   "kind": "painted",
+   "Lamps": [
+    "#333a20",
+    "#252a19",
+    "#1c2014",
+    "#0b0b0a"
+   ]
+  },
+  "oldtown_dam_rust": {
+   "kind": "painted",
+   "Lamps": [
+    "#403025",
+    "#2d231c",
+    "#271d18",
+    "#0b0b0a"
+   ]
+  },
+  "oldtown_dam_drip": {
+   "kind": "painted",
+   "Lamps": [
+    "#262822",
+    "#1b1c19",
+    "#151614",
+    "#0b0b0a"
+   ]
+  },
+  "oldtown_dam_panel": {
+   "kind": "painted",
+   "Lamps": [
+    "#2b2b25",
+    "#1f1f1b",
+    "#181815",
+    "#0b0b0a"
+   ]
+  },
+  "oldtown_drain": {
+   "Lamps": [
+    "#5a4439",
+    "#3b2e28",
+    "#2a211e",
+    "#0f0b09"
+   ]
+  },
+  "oldtown_hole": {
+   "Lamps": [
+    "#141413",
+    "#0f0f0e",
+    "#0c0c0b",
+    "#080807"
+   ]
+  },
+  "oldtown_pipe_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#8a7666",
+    "#574a40",
+    "#3a312b",
+    "#17120f"
+   ]
+  },
+  "oldtown_pipe_red_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#7d5c4e",
+    "#4f3a33",
+    "#35281f",
+    "#17120f"
+   ]
+  },
+  "oldtown_pipe": {
+   "Lamps": [
+    "#4b4138",
+    "#302a26",
+    "#2a2422",
+    "#100c0a"
+   ]
+  },
+  "oldtown_pipe_red": {
+   "Lamps": [
+    "#5d4238",
+    "#3b2b26",
+    "#2b201d",
+    "#100c0a"
+   ]
+  },
+  "oldtown_post": {
+   "Lamps": [
+    "#6f5636",
+    "#4a3a26",
+    "#33281b",
+    "#150e08"
+   ]
+  },
+  "oldtown_plank": {
+   "Lamps": [
+    "#40321f",
+    "#2b2217",
+    "#1f1912",
+    "#120c07"
+   ]
+  },
+  "oldtown_counter": {
+   "Lamps": [
+    "#3f3126",
+    "#2b221b",
+    "#1e1814",
+    "#120c08"
+   ]
+  },
+  "oldtown_counter_edge": {
+   "Lamps": [
+    "#8a5632",
+    "#5a3a25",
+    "#3c281b",
+    "#150d07"
+   ]
+  },
+  "oldtown_stool": {
+   "Lamps": [
+    "#865233",
+    "#563626",
+    "#3b271d",
+    "#150d08"
+   ]
+  },
+  "oldtown_room": {
+   "Lamps": [
+    "#2f2005",
+    "#1a1000",
+    "#0c0500",
+    "#120c06"
+   ]
+  },
+  "oldtown_room_b": {
+   "Lamps": [
+    "#52360e",
+    "#2e1d01",
+    "#1a0f00",
+    "#120c06"
+   ]
+  },
+  "oldtown_room_c": {
+   "Lamps": [
+    "#7b5319",
+    "#483009",
+    "#2c1c00",
+    "#120c06"
+   ]
+  },
+  "oldtown_cabinet": {
+   "Lamps": [
+    "#f9ab42",
+    "#ae7424",
+    "#7a4f16",
+    "#2a1a0a"
+   ]
+  },
+  "oldtown_cabinet_b": {
+   "Lamps": [
+    "#d48b33",
+    "#905e1c",
+    "#66400f",
+    "#2a1a0a"
+   ]
+  },
+  "oldtown_paper": {
+   "Lamps": [
+    "#cf8f43",
+    "#8d6230",
+    "#6b4a26",
+    "#2a1a0a"
+   ]
+  },
+  "oldtown_cloth": {
+   "Lamps": [
+    "#8f3930",
+    "#642925",
+    "#481f1c",
+    "#1c0b09"
+   ]
+  },
+  "oldtown_cloth_fold": {
+   "kind": "painted",
+   "Lamps": [
+    "#73302b",
+    "#52231f",
+    "#3e1b19",
+    "#1c0b09"
+   ]
+  },
+  "oldtown_cloth_hot": {
+   "kind": "painted",
+   "Lamps": [
+    "#b2432b",
+    "#7a3022",
+    "#54221a",
+    "#1c0b09"
+   ]
+  },
+  "oldtown_frame": {
+   "Lamps": [
+    "#34352f",
+    "#23241f",
+    "#191a17",
+    "#0c0c0a"
+   ]
+  },
+  "oldtown_ribs": {
+   "kind": "light",
+   "Lamps": [
+    "#ee5a30",
+    "#ee5a30",
+    "#ee5a30",
+    "#a8361c"
+   ]
+  },
+  "oldtown_room_d": {
+   "Lamps": [
+    "#241800",
+    "#130b00",
+    "#090300",
+    "#120c06"
+   ]
+  },
+  "oldtown_stool_top": {
+   "Lamps": [
+    "#a86c40",
+    "#6d4630",
+    "#482f22",
+    "#150d08"
+   ]
+  },
+  "oldtown_gold_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#e2a350",
+    "#a87436",
+    "#7a5528",
+    "#150d07"
+   ]
+  },
+  "oldtown_holder": {
+   "Lamps": [
+    "#7a5226",
+    "#4d351d",
+    "#362616",
+    "#140d06"
+   ]
+  },
+  "oldtown_tassel": {
+   "Lamps": [
+    "#c4552e",
+    "#7d3820",
+    "#542718",
+    "#100b08"
+   ]
+  },
+  "oldtown_cap": {
+   "Lamps": [
+    "#3a2e24",
+    "#281f19",
+    "#1c1612",
+    "#100b08"
+   ]
+  },
+  "oldtown_lantern": {
+   "kind": "light",
+   "Lamps": [
+    "#ee5a30",
+    "#ee5a30",
+    "#ee5a30",
+    "#2a1609"
+   ]
+  },
+  "oldtown_bowl_white": {
+   "kind": "light",
+   "Lamps": [
+    "#eadabb",
+    "#eadabb",
+    "#eadabb",
+    "#2a1609"
+   ]
+  },
+  "oldtown_stick": {
+   "kind": "light",
+   "Lamps": [
+    "#d9a35c",
+    "#d9a35c",
+    "#d9a35c",
+    "#2a1609"
+   ]
+  },
+  "oldtown_gold": {
+   "kind": "light",
+   "Lamps": [
+    "#e2a350",
+    "#e2a350",
+    "#e2a350",
+    "#2a1609"
+   ]
+  },
+  "oldtown_bowl_shade": {
+   "kind": "painted",
+   "Lamps": [
+    "#a88a63",
+    "#a88a63",
+    "#a88a63",
+    "#17120f"
+   ]
+  },
+  "oldtown_gold_dim": {
+   "kind": "light",
+   "Lamps": [
+    "#a87436"
+   ]
+  },
+  "oldtown_lantern_b": {
+   "kind": "light",
+   "Lamps": [
+    "#f2683a"
+   ]
+  },
+  "oldtown_lantern_c": {
+   "kind": "light",
+   "Lamps": [
+    "#fb9b4c"
+   ]
+  },
+  "oldtown_lantern_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#f87f40"
+   ]
+  },
+  "oldtown_lantern_hot": {
+   "kind": "light",
+   "Lamps": [
+    "#ffc069"
+   ]
+  },
+  "oldtown_tube": {
+   "kind": "light",
+   "Lamps": [
+    "#fff0b4"
+   ]
+  },
+  "oldtown_tube_edge": {
+   "kind": "light",
+   "Lamps": [
+    "#ffc861"
+   ]
+  },
+  "oldtown_hand_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#8d745e"
+   ]
+  },
+  "oldtown_hand_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#dcb58c"
+   ]
+  },
+  "oldtown_hand_light": {
+   "kind": "light",
+   "Lamps": [
+    "#fff0cc"
+   ]
+  },
+  "oldtown_hand_line": {
+   "kind": "light",
+   "Lamps": [
+    "#2b1c12"
+   ]
+  },
+  "oldtown_pot_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#6f5536"
+   ]
+  },
+  "oldtown_pot_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#a98452"
+   ]
+  },
+  "oldtown_pot_light": {
+   "kind": "light",
+   "Lamps": [
+    "#f0cb86"
+   ]
+  },
+  "oldtown_figure_line": {
+   "kind": "light",
+   "Lamps": [
+    "#21160d"
+   ]
+  },
+  "oldtown_shirt_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#bd865b"
+   ]
+  },
+  "oldtown_shirt_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#deae74"
+   ]
+  },
+  "oldtown_shirt_light": {
+   "kind": "light",
+   "Lamps": [
+    "#f4d3a2"
+   ]
+  },
+  "oldtown_apron_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#463b2e"
+   ]
+  },
+  "oldtown_apron_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#5a5040"
+   ]
+  },
+  "oldtown_apron_light": {
+   "kind": "light",
+   "Lamps": [
+    "#786b52"
+   ]
+  },
+  "oldtown_skin_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#a4583a"
+   ]
+  },
+  "oldtown_skin_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#c8764a"
+   ]
+  },
+  "oldtown_skin_light": {
+   "kind": "light",
+   "Lamps": [
+    "#e0905c"
+   ]
+  },
+  "oldtown_hair": {
+   "kind": "light",
+   "Lamps": [
+    "#26201d"
+   ]
+  },
+  "oldtown_band": {
+   "kind": "light",
+   "Lamps": [
+    "#eadcc0"
+   ]
+  },
+  "oldtown_bowl_print": {
+   "kind": "light",
+   "Lamps": [
+    "#dcae86"
+   ]
+  },
+  "oldtown_amber_a": {
+   "kind": "light",
+   "Lamps": [
+    "#503613"
+   ]
+  },
+  "oldtown_amber_b": {
+   "kind": "light",
+   "Lamps": [
+    "#77511a"
+   ]
+  },
+  "oldtown_amber_c": {
+   "kind": "light",
+   "Lamps": [
+    "#996526"
+   ]
+  },
+  "oldtown_amber_d": {
+   "kind": "light",
+   "Lamps": [
+    "#b97e2d"
+   ]
+  },
+  "oldtown_amber_e": {
+   "kind": "light",
+   "Lamps": [
+    "#ea9e37"
+   ]
+  },
+  "oldtown_amber_f": {
+   "kind": "light",
+   "Lamps": [
+    "#ffc75a"
+   ]
+  },
+  "oldtown_screen_dark": {
+   "kind": "light",
+   "Lamps": [
+    "#17352a"
+   ]
+  },
+  "oldtown_screen_text": {
+   "kind": "light",
+   "Lamps": [
+    "#7df0a8"
+   ]
+  },
+  "oldtown_arm": {
+   "kind": "light",
+   "Lamps": [
+    "#733a34"
+   ]
+  },
+  "oldtown_sign_print": {
+   "kind": "light",
+   "Lamps": [
+    "#d0a880"
+   ]
+  },
+  "oldtown_android_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#4c5878"
+   ]
+  },
+  "oldtown_android_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#a5e0c2"
+   ]
+  },
+  "oldtown_android_light": {
+   "kind": "light",
+   "Lamps": [
+    "#c3c0d0"
+   ]
+  },
+  "oldtown_android_line": {
+   "kind": "light",
+   "Lamps": [
+    "#d6ffe2"
+   ]
+  },
+  "oldtown_small_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#b892ad"
+   ]
+  },
+  "oldtown_small_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#d9b9ce"
+   ]
+  },
+  "oldtown_small_light": {
+   "kind": "light",
+   "Lamps": [
+    "#e6cddd"
+   ]
+  },
+  "oldtown_small_line": {
+   "kind": "light",
+   "Lamps": [
+    "#f6e4f0"
+   ]
+  },
+  "oldtown_rail_lamp": {
+   "kind": "light",
+   "Lamps": [
+    "#ffc862"
+   ]
+  },
+  "oldtown_unit": {
+   "Lamps": [
+    "#b5a08a",
+    "#6d6154",
+    "#4c443c",
+    "#17120f"
+   ]
+  },
+  "oldtown_unit_side": {
+   "Lamps": [
+    "#877766",
+    "#574c41",
+    "#3e372f",
+    "#17120f"
+   ]
+  },
+  "oldtown_grille": {
+   "kind": "painted",
+   "Lamps": [
+    "#8d8071",
+    "#5c5248",
+    "#443d35",
+    "#17120f"
+   ]
+  },
+  "oldtown_unit_dark": {
+   "Lamps": [
+    "#4b4840",
+    "#33312c",
+    "#242320",
+    "#17120f"
+   ]
+  },
+  "oldtown_sign": {
+   "Lamps": [
+    "#d0a880",
+    "#8b7258",
+    "#5c4c3c",
+    "#17120f"
+   ]
+  },
+  "oldtown_sign_drip": {
+   "kind": "painted",
+   "Lamps": [
+    "#b38d69",
+    "#7a644e",
+    "#54463a",
+    "#17120f"
+   ]
+  },
+  "oldtown_sign_frame": {
+   "Lamps": [
+    "#7a4c3a",
+    "#4d3228",
+    "#38261f",
+    "#170d0a"
+   ]
+  },
+  "oldtown_crt": {
+   "Lamps": [
+    "#b6a68c",
+    "#7a6d5a",
+    "#544b40",
+    "#17120d"
+   ]
+  },
+  "oldtown_crt_side": {
+   "Lamps": [
+    "#6b5d49",
+    "#483f33",
+    "#342d26",
+    "#17120d"
+   ]
+  },
+  "oldtown_glass": {
+   "Lamps": [
+    "#22281f",
+    "#1a1f19",
+    "#141812",
+    "#0b0d0a"
+   ]
+  },
+  "oldtown_dark_room": {
+   "Lamps": [
+    "#27250e",
+    "#171603",
+    "#0a0a00",
+    "#0e0d09"
+   ]
+  },
+  "oldtown_shelf": {
+   "Lamps": [
+    "#64471a",
+    "#3a290a",
+    "#221700",
+    "#130e08"
+   ]
+  },
+  "oldtown_cupboard": {
+   "Lamps": [
+    "#414338",
+    "#2d2f28",
+    "#20211d",
+    "#0d0e0b"
+   ]
+  },
+  "oldtown_girder": {
+   "Lamps": [
+    "#181a13",
+    "#090c08",
+    "#060802",
+    "#0a0a0b"
+   ]
+  },
+  "oldtown_girder_dark": {
+   "Lamps": [
+    "#10130f",
+    "#030602",
+    "#000100",
+    "#0a0a0b"
+   ]
+  },
+  "oldtown_girder_drip": {
+   "kind": "painted",
+   "Lamps": [
+    "#0c0f08",
+    "#050802",
+    "#000000",
+    "#0a0a0b"
+   ]
+  },
+  "oldtown_under": {
+   "Lamps": [
+    "#090901",
+    "#020400",
+    "#0d0c03",
+    "#0a0a0b"
+   ]
+  },
+  "oldtown_under_deep": {
+   "Lamps": [
+    "#000000",
+    "#000000",
+    "#000000",
+    "#0a0a0b"
+   ]
+  },
+  "oldtown_near": {
+   "Lamps": [
+    "#3c5062",
+    "#304253",
+    "#273847",
+    "#1f303f"
+   ]
+  },
+  "oldtown_near_dark": {
+   "Lamps": [
+    "#2f4252",
+    "#263746",
+    "#1f2f3d",
+    "#1f303f"
+   ]
+  },
+  "oldtown_near_light": {
+   "Lamps": [
+    "#63758a",
+    "#4f6176",
+    "#3e5062",
+    "#1f303f"
+   ]
+  },
+  "oldtown_near_roof": {
+   "Lamps": [
+    "#526679",
+    "#3d5062",
+    "#2c3e4f",
+    "#1f303f"
+   ]
+  },
+  "oldtown_lit": {
+   "Lamps": [
+    "#294d4e",
+    "#1f3f41",
+    "#193336",
+    "#16282f"
+   ]
+  },
+  "oldtown_lit_dark": {
+   "Lamps": [
+    "#203d3f",
+    "#193133",
+    "#1a2d33",
+    "#16282f"
+   ]
+  },
+  "oldtown_lit_roof": {
+   "Lamps": [
+    "#558c7c",
+    "#3e6160",
+    "#27424b",
+    "#16282f"
+   ]
+  },
+  "oldtown_bridge": {
+   "Lamps": [
+    "#2c3f50",
+    "#233445",
+    "#233344",
+    "#1a2937"
+   ]
+  },
+  "oldtown_bridge_dark": {
+   "Lamps": [
+    "#213242",
+    "#223241",
+    "#1c2a38",
+    "#1a2937"
+   ]
+  },
+  "oldtown_bridge_rim": {
+   "Lamps": [
+    "#5f7288",
+    "#4b5d72",
+    "#38495c",
+    "#1a2937"
+   ]
+  },
+  "oldtown_far_amber": {
+   "kind": "light",
+   "Lamps": [
+    "#f6d59a"
+   ]
+  },
+  "oldtown_far_peach": {
+   "kind": "light",
+   "Lamps": [
+    "#f2b48c"
+   ]
+  },
+  "oldtown_far_green": {
+   "kind": "light",
+   "Lamps": [
+    "#b4f2b4"
+   ]
+  },
+  "oldtown_far_green_b": {
+   "kind": "light",
+   "Lamps": [
+    "#8bdca2"
+   ]
+  },
+  "oldtown_sky_a": {
+   "kind": "light",
+   "Lamps": [
+    "#b88fc0"
+   ]
+  },
+  "oldtown_sky_b": {
+   "kind": "light",
+   "Lamps": [
+    "#a88cc0"
+   ]
+  },
+  "oldtown_sky_c": {
+   "kind": "light",
+   "Lamps": [
+    "#9a90c4"
+   ]
+  },
+  "oldtown_panel": {
+   "kind": "light",
+   "Lamps": [
+    "#94709c"
+   ]
+  },
+  "oldtown_panel_b": {
+   "kind": "light",
+   "Lamps": [
+    "#7c6c98"
+   ]
+  },
+  "oldtown_pink": {
+   "kind": "light",
+   "Lamps": [
+    "#c088b0"
+   ]
+  },
+  "oldtown_glow": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffb65a0b"
+   ]
+  },
+  "oldtown_glow_hot": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffd08a10"
+   ]
+  },
+  "oldtown_glow_red": {
+   "kind": "clear",
+   "Lamps": [
+    "#ff6a3a09"
+   ]
+  },
+  "oldtown_glow_green": {
+   "kind": "clear",
+   "Lamps": [
+    "#8ff0b00a"
+   ]
+  },
+  "oldtown_glow_amber": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffd9a00c"
+   ]
+  },
+  "oldtown_steam_a": {
+   "kind": "clear",
+   "Lamps": [
+    "#cfa67c50"
+   ]
+  },
+  "oldtown_steam_b": {
+   "kind": "clear",
+   "Lamps": [
+    "#d8b089a0"
+   ]
+  },
+  "oldtown_steam_c": {
+   "kind": "clear",
+   "Lamps": [
+    "#e6c096c0"
+   ]
+  },
+  "oldtown_glass_shine": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffe9c012"
+   ]
+  },
+  "oldtown_shade": {
+   "kind": "clear",
+   "Lamps": [
+    "#0d0a0850"
+   ]
+  },
+  "oldtown_shade_soft": {
+   "kind": "clear",
+   "Lamps": [
+    "#0d0a0828"
+   ]
+  },
+  "oldtown_tint": {
+   "kind": "clear",
+   "Lamps": [
+    "#241a1240"
+   ]
+  },
+  "oldtown_wet_gold": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffb54ad0"
+   ]
+  },
+  "oldtown_wet_hot": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffe9a8f0"
+   ]
+  },
+  "oldtown_wet_orange": {
+   "kind": "clear",
+   "Lamps": [
+    "#d9884090"
+   ]
+  },
+  "oldtown_wet_brown": {
+   "kind": "clear",
+   "Lamps": [
+    "#8a56306c"
+   ]
+  },
+  "oldtown_wet_green": {
+   "kind": "clear",
+   "Lamps": [
+    "#a4dcaa88"
+   ]
+  },
+  "oldtown_wet_green_b": {
+   "kind": "clear",
+   "Lamps": [
+    "#7fb89a58"
+   ]
+  },
+  "oldtown_wet_violet": {
+   "kind": "clear",
+   "Lamps": [
+    "#8e84a848"
+   ]
+  },
+  "oldtown_wet_pale": {
+   "kind": "clear",
+   "Lamps": [
+    "#d8c0a83c"
+   ]
+  },
+  "oldtown_wet_dark": {
+   "kind": "clear",
+   "Lamps": [
+    "#4b3c3440"
+   ]
+  },
+  "oldtown_haze": {
+   "kind": "clear",
+   "Lamps": [
+    "#8f8cb82a"
+   ]
+  },
+  "oldtown_haze_green": {
+   "kind": "clear",
+   "Lamps": [
+    "#7fe0a626"
+   ]
+  },
+  "oldtown_dam_stone": {
+   "Lamps": [
+    "#4a463a",
+    "#322f27",
+    "#24221d",
+    "#0d0c0a"
+   ]
+  },
+  "oldtown_tunnel": {
+   "Lamps": [
+    "#1c201c",
+    "#141714",
+    "#0f1210",
+    "#080a08"
+   ]
+  },
+  "oldtown_tunnel_g": {
+   "Lamps": [
+    "#25382c",
+    "#1a271f",
+    "#141d18",
+    "#080a08"
+   ]
+  },
+  "oldtown_tunnel_water": {
+   "kind": "light",
+   "Lamps": [
+    "#1d3a31",
+    "#1d3a31",
+    "#1d3a31",
+    "#0a120e"
+   ]
+  },
+  "oldtown_tunnel_glow": {
+   "kind": "light",
+   "Lamps": [
+    "#8fe6ac"
+   ]
+  },
+  "oldtown_tunnel_glow_b": {
+   "kind": "light",
+   "Lamps": [
+    "#3f7f60"
+   ]
+  },
+  "oldtown_grate": {
+   "Lamps": [
+    "#2b2522",
+    "#1d1917",
+    "#151211",
+    "#080706"
+   ]
+  },
+  "oldtown_rope": {
+   "Lamps": [
+    "#9a8058",
+    "#66543a",
+    "#463a2a",
+    "#17110a"
+   ]
+  },
+  "oldtown_dam_wet": {
+   "kind": "painted",
+   "Lamps": [
+    "#26271f",
+    "#1b1c17",
+    "#141511",
+    "#17120f"
+   ]
+  },
+  "oldtown_dam_salt": {
+   "kind": "painted",
+   "Lamps": [
+    "#5d5a49",
+    "#3d3b31",
+    "#2a2923",
+    "#17120f"
+   ]
+  },
+  "oldtown_frost": {
+   "kind": "light",
+   "Lamps": [
+    "#a8763c",
+    "#a8763c",
+    "#a8763c",
+    "#2a1a0a"
+   ]
+  },
+  "oldtown_frost_b": {
+   "kind": "light",
+   "Lamps": [
+    "#d89c4e"
+   ]
+  },
+  "oldtown_frost_c": {
+   "kind": "light",
+   "Lamps": [
+    "#ffd58c"
+   ]
+  },
+  "oldtown_frost_d": {
+   "kind": "light",
+   "Lamps": [
+    "#6f4a26"
+   ]
+  },
+  "oldtown_foot_low": {
+   "kind": "painted",
+   "Lamps": [
+    "#51462f",
+    "#383021",
+    "#28231a",
+    "#17120f"
+   ]
+  },
+  "oldtown_foot_low2": {
+   "kind": "painted",
+   "Lamps": [
+    "#82694c",
+    "#544433",
+    "#3b3026",
+    "#17120f"
+   ]
+  },
+  "oldtown_tarp": {
+   "Lamps": [
+    "#46584c",
+    "#303d35",
+    "#232c27",
+    "#0e1310"
+   ]
+  },
+  "oldtown_tarp_b": {
+   "Lamps": [
+    "#526657",
+    "#38473d",
+    "#29332c",
+    "#0e1310"
+   ]
+  },
+  "oldtown_tarp_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#35443b",
+    "#27322b",
+    "#1c2420",
+    "#0e1310"
+   ]
+  },
+  "oldtown_lane_wall": {
+   "Lamps": [
+    "#684020",
+    "#3e2406",
+    "#241302",
+    "#160e0a"
+   ]
+  },
+  "oldtown_lane_wall_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#724a27",
+    "#452a10",
+    "#2a1500",
+    "#17120f"
+   ]
+  },
+  "oldtown_lane_wall_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#5d3819",
+    "#361e08",
+    "#1f0e00",
+    "#17120f"
+   ]
+  },
+  "oldtown_lane_wall_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#523013",
+    "#2e1803",
+    "#180900",
+    "#17120f"
+   ]
+  },
+  "oldtown_lane_line": {
+   "kind": "painted",
+   "Lamps": [
+    "#3f220a",
+    "#241000",
+    "#130500",
+    "#17120f"
+   ]
+  },
+  "oldtown_lane_beam": {
+   "Lamps": [
+    "#361e08",
+    "#1d0e00",
+    "#0d0300",
+    "#120b08"
+   ]
+  },
+  "oldtown_lane_edge": {
+   "kind": "painted",
+   "Lamps": [
+    "#8a5c32",
+    "#543719",
+    "#321e08",
+    "#17120f"
+   ]
+  },
+  "oldtown_lane_low": {
+   "kind": "painted",
+   "Lamps": [
+    "#402710",
+    "#241502",
+    "#120800",
+    "#17120f"
+   ]
+  },
+  "oldtown_lane_shade": {
+   "kind": "painted",
+   "Lamps": [
+    "#2b1602",
+    "#180900",
+    "#0a0000",
+    "#17120f"
+   ]
+  },
+  "oldtown_ceil": {
+   "Lamps": [
+    "#1b1311",
+    "#15100e",
+    "#181110",
+    "#090605"
+   ]
+  },
+  "oldtown_joist": {
+   "Lamps": [
+    "#2b1d17",
+    "#20160f",
+    "#3a271d",
+    "#0c0806"
+   ]
+  },
+  "oldtown_joist_b": {
+   "Lamps": [
+    "#33231b",
+    "#251914",
+    "#2c1e17",
+    "#0c0806"
+   ]
+  },
+  "oldtown_lpost": {
+   "Lamps": [
+    "#33251e",
+    "#231a15",
+    "#1b1411",
+    "#0d0806"
+   ]
+  },
+  "oldtown_lpost_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#6a4b37",
+    "#453226",
+    "#2f221a",
+    "#17120f"
+   ]
+  },
+  "oldtown_fascia": {
+   "Lamps": [
+    "#6b4031",
+    "#492c23",
+    "#33201a",
+    "#170c09"
+   ]
+  },
+  "oldtown_fascia_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#784938",
+    "#523227",
+    "#39241c",
+    "#17120f"
+   ]
+  },
+  "oldtown_fascia_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#5e3729",
+    "#40261d",
+    "#2d1b15",
+    "#17120f"
+   ]
+  },
+  "oldtown_fascia_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#3f261d",
+    "#2c1b15",
+    "#20140f",
+    "#17120f"
+   ]
+  },
+  "oldtown_fascia_e": {
+   "kind": "painted",
+   "Lamps": [
+    "#8c5d48",
+    "#5f4032",
+    "#422d24",
+    "#17120f"
+   ]
+  },
+  "oldtown_fascia_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#867268",
+    "#5a4d46",
+    "#3e3530",
+    "#17120f"
+   ]
+  },
+  "oldtown_rust_t": {
+   "Lamps": [
+    "#7d4b39",
+    "#523228",
+    "#3a241d",
+    "#170c09"
+   ]
+  },
+  "oldtown_rust_u": {
+   "Lamps": [
+    "#714231",
+    "#4a2c22",
+    "#352019",
+    "#170c09"
+   ]
+  },
+  "oldtown_tin_t": {
+   "Lamps": [
+    "#82726a",
+    "#554a44",
+    "#3b332f",
+    "#170c09"
+   ]
+  },
+  "oldtown_deck_lip": {
+   "Lamps": [
+    "#dbbb94",
+    "#98836d",
+    "#574a3f",
+    "#17130f"
+   ]
+  },
+  "oldtown_paper_warm": {
+   "kind": "light",
+   "Lamps": [
+    "#f9ac3f"
+   ]
+  },
+  "oldtown_paper_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#ffc356"
+   ]
+  },
+  "oldtown_paper_hot": {
+   "kind": "light",
+   "Lamps": [
+    "#ffe487"
+   ]
+  },
+  "oldtown_paper_dim": {
+   "kind": "light",
+   "Lamps": [
+    "#c07926"
+   ]
+  },
+  "oldtown_shadow_man": {
+   "kind": "light",
+   "Lamps": [
+    "#8a4d0f"
+   ]
+  },
+  "oldtown_noren": {
+   "Lamps": [
+    "#1f3256",
+    "#10223e",
+    "#061327",
+    "#0b0f1a"
+   ]
+  },
+  "oldtown_noren_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#13243f",
+    "#09172b",
+    "#000b19",
+    "#17120f"
+   ]
+  },
+  "oldtown_noren_l": {
+   "kind": "painted",
+   "Lamps": [
+    "#66534e",
+    "#362e32",
+    "#1e191d",
+    "#17120f"
+   ]
+  },
+  "oldtown_noren_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#c1ae87",
+    "#827552",
+    "#534b32",
+    "#17120f"
+   ]
+  },
+  "oldtown_pillar": {
+   "Lamps": [
+    "#3d3c40",
+    "#2a2a2f",
+    "#1f1f23",
+    "#0c0c0e"
+   ]
+  },
+  "oldtown_pillar_b": {
+   "Lamps": [
+    "#2d2d31",
+    "#202024",
+    "#18181b",
+    "#0c0c0e"
+   ]
+  },
+  "oldtown_pillar_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#302f32",
+    "#232327",
+    "#1a1a1d",
+    "#17120f"
+   ]
+  },
+  "oldtown_poster": {
+   "Lamps": [
+    "#dcc8a2",
+    "#9c8d73",
+    "#6f6553",
+    "#1c140d"
+   ]
+  },
+  "oldtown_poster_line": {
+   "kind": "painted",
+   "Lamps": [
+    "#8c785a",
+    "#64563f",
+    "#473d2e",
+    "#17120f"
+   ]
+  },
+  "oldtown_red_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#a5382c",
+    "#74291f",
+    "#521e18",
+    "#17120f"
+   ]
+  },
+  "oldtown_print_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#8a4a24"
+   ]
+  },
+  "oldtown_print_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#c47a3c"
+   ]
+  },
+  "oldtown_print_light": {
+   "kind": "light",
+   "Lamps": [
+    "#d99a58"
+   ]
+  },
+  "oldtown_print_line": {
+   "kind": "light",
+   "Lamps": [
+    "#e6cfa2"
+   ]
+  },
+  "oldtown_tiger_ink": {
+   "kind": "light",
+   "Lamps": [
+    "#1f6a4c"
+   ]
+  },
+  "oldtown_tiger_ink_b": {
+   "kind": "light",
+   "Lamps": [
+    "#2f8a62"
+   ]
+  },
+  "oldtown_tiger_ink_c": {
+   "kind": "light",
+   "Lamps": [
+    "#3f9f72"
+   ]
+  },
+  "oldtown_lantern_g1": {
+   "kind": "light",
+   "Lamps": [
+    "#52b684"
+   ]
+  },
+  "oldtown_lantern_g2": {
+   "kind": "light",
+   "Lamps": [
+    "#7ed6a0"
+   ]
+  },
+  "oldtown_lantern_g3": {
+   "kind": "light",
+   "Lamps": [
+    "#c8ffd2"
+   ]
+  },
+  "oldtown_tassel_g": {
+   "kind": "light",
+   "Lamps": [
+    "#3f9a6c"
+   ]
+  },
+  "oldtown_coat_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#25324f"
+   ]
+  },
+  "oldtown_coat_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#3a4b73"
+   ]
+  },
+  "oldtown_coat_light": {
+   "kind": "light",
+   "Lamps": [
+    "#5c70a0"
+   ]
+  },
+  "oldtown_coat_fold": {
+   "kind": "light",
+   "Lamps": [
+    "#1a243b"
+   ]
+  },
+  "oldtown_white_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#a39c94"
+   ]
+  },
+  "oldtown_white_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#e2dccf"
+   ]
+  },
+  "oldtown_lantern_g": {
+   "kind": "light",
+   "Lamps": [
+    "#3c9a6e",
+    "#3c9a6e",
+    "#3c9a6e",
+    "#0e2a1d"
+   ]
+  },
+  "oldtown_ribs_g": {
+   "kind": "light",
+   "Lamps": [
+    "#2f8a60",
+    "#2f8a60",
+    "#2f8a60",
+    "#1d6646"
+   ]
+  },
+  "oldtown_stall": {
+   "Lamps": [
+    "#59392a",
+    "#3c271e",
+    "#2b1c16",
+    "#130b08"
+   ]
+  },
+  "oldtown_stall_b": {
+   "Lamps": [
+    "#442b1f",
+    "#2f1e17",
+    "#221610",
+    "#130b08"
+   ]
+  },
+  "oldtown_stall_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#4d3224",
+    "#36231a",
+    "#271913",
+    "#17120f"
+   ]
+  },
+  "oldtown_stall_e": {
+   "Lamps": [
+    "#97643c",
+    "#634329",
+    "#442f1e",
+    "#150d08"
+   ]
+  },
+  "oldtown_lane_pool": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffa64c30"
+   ]
+  },
+  "oldtown_lane_pool_b": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffca7a3c"
+   ]
+  },
+  "oldtown_glow_green2": {
+   "kind": "clear",
+   "Lamps": [
+    "#8ff0b009"
+   ]
+  },
+  "oldtown_red_paint": {
+   "kind": "painted",
+   "Lamps": [
+    "#a53527",
+    "#74261d",
+    "#521c16",
+    "#17120f"
+   ]
+  },
+  "oldtown_crate": {
+   "Lamps": [
+    "#7d5637",
+    "#573a26",
+    "#3a281b",
+    "#160d07"
+   ]
+  },
+  "oldtown_crate_b": {
+   "Lamps": [
+    "#94693f",
+    "#64472b",
+    "#43301e",
+    "#160d07"
+   ]
+  },
+  "oldtown_crate_s": {
+   "Lamps": [
+    "#573a26",
+    "#3e2a1c",
+    "#2b1e14",
+    "#160d07"
+   ]
+  },
+  "oldtown_crate_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#5a3d27",
+    "#40291a",
+    "#2b1d13",
+    "#17120f"
+   ]
+  },
+  "oldtown_crate_ink": {
+   "kind": "painted",
+   "Lamps": [
+    "#3f2a1c",
+    "#2d1e14",
+    "#20160f",
+    "#17120f"
+   ]
+  },
+  "oldtown_tarp_e": {
+   "Lamps": [
+    "#4c6158",
+    "#34443e",
+    "#26312d",
+    "#0e1412"
+   ]
+  },
+  "oldtown_tarp_t": {
+   "Lamps": [
+    "#5f766b",
+    "#40514a",
+    "#2c3833",
+    "#0e1412"
+   ]
+  },
+  "oldtown_tarp_f": {
+   "kind": "painted",
+   "Lamps": [
+    "#3a4c45",
+    "#293732",
+    "#1e2825",
+    "#17120f"
+   ]
+  },
+  "oldtown_box": {
+   "Lamps": [
+    "#47685e",
+    "#304a42",
+    "#22352f",
+    "#0c1613"
+   ]
+  },
+  "oldtown_box_f": {
+   "Lamps": [
+    "#527569",
+    "#37534a",
+    "#263b34",
+    "#0c1613"
+   ]
+  },
+  "oldtown_box_s": {
+   "Lamps": [
+    "#33504a",
+    "#253a35",
+    "#1b2b27",
+    "#0c1613"
+   ]
+  },
+  "oldtown_box_t": {
+   "Lamps": [
+    "#5f8577",
+    "#41605a",
+    "#2b403a",
+    "#0c1613"
+   ]
+  },
+  "oldtown_box_r": {
+   "kind": "painted",
+   "Lamps": [
+    "#8a4f3c",
+    "#5b372b",
+    "#40271f",
+    "#17120f"
+   ]
+  },
+  "oldtown_box_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#33504a",
+    "#253a35",
+    "#1b2b27",
+    "#17120f"
+   ]
+  },
+  "oldtown_board": {
+   "Lamps": [
+    "#c49a6a",
+    "#836849",
+    "#564531",
+    "#1c120a"
+   ]
+  },
+  "oldtown_board_b": {
+   "Lamps": [
+    "#b48b5d",
+    "#785e41",
+    "#4f3f2c",
+    "#1c120a"
+   ]
+  },
+  "oldtown_board_d": {
+   "Lamps": [
+    "#8e6440",
+    "#60442d",
+    "#402e1f",
+    "#1c120a"
+   ]
+  },
+  "oldtown_board_s": {
+   "Lamps": [
+    "#5d4029",
+    "#402d1e",
+    "#2c2016",
+    "#150d07"
+   ]
+  },
+  "oldtown_board_u": {
+   "Lamps": [
+    "#3a2a1e",
+    "#2a1f17",
+    "#241a13",
+    "#150d07"
+   ]
+  },
+  "oldtown_cloth_red": {
+   "Lamps": [
+    "#b23530",
+    "#7b2623",
+    "#571c1b",
+    "#1f0b0a"
+   ]
+  },
+  "oldtown_cloth_red_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#8c2825",
+    "#601d1c",
+    "#451616",
+    "#17120f"
+   ]
+  },
+  "oldtown_lamp_beam": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffd68c14"
+   ]
+  },
+  "oldtown_lamp_pool": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffdf9c38"
+   ]
+  },
+  "oldtown_leg": {
+   "Lamps": [
+    "#6a4a44",
+    "#48332f",
+    "#332523",
+    "#130c0b"
+   ]
+  },
+  "oldtown_leg_s": {
+   "Lamps": [
+    "#4f3733",
+    "#372725",
+    "#281d1b",
+    "#130c0b"
+   ]
+  },
+  "oldtown_leg_b": {
+   "Lamps": [
+    "#46332f",
+    "#312423",
+    "#251b1b",
+    "#130c0b"
+   ]
+  },
+  "oldtown_leg_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#8a665c",
+    "#5c443e",
+    "#3f302c",
+    "#17120f"
+   ]
+  },
+  "oldtown_leg_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#4a322d",
+    "#342421",
+    "#251a18",
+    "#17120f"
+   ]
+  },
+  "oldtown_mesh": {
+   "kind": "clear",
+   "Lamps": [
+    "#221e20d8",
+    "#221e20d8",
+    "#221e20d8",
+    "#7d6a62"
+   ]
+  },
+  "oldtown_chain": {
+   "Lamps": [
+    "#a89a86",
+    "#70675a",
+    "#4a453d",
+    "#15120e"
+   ]
+  },
+  "oldtown_lock": {
+   "Lamps": [
+    "#c9964a",
+    "#866432",
+    "#584323",
+    "#1a1208"
+   ]
+  },
+  "oldtown_disc": {
+   "Lamps": [
+    "#e6d6b8",
+    "#a3967f",
+    "#6f675a",
+    "#1c1310"
+   ]
+  },
+  "oldtown_disc_red": {
+   "kind": "painted",
+   "Lamps": [
+    "#b2342c",
+    "#7a2620",
+    "#561c19",
+    "#17120f"
+   ]
+  },
+  "oldtown_disc_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#e6d6b8",
+    "#a3967f",
+    "#6f675a",
+    "#17120f"
+   ]
+  },
+  "oldtown_disc_rust": {
+   "kind": "painted",
+   "Lamps": [
+    "#7a4030",
+    "#552e23",
+    "#3c211a",
+    "#17120f"
+   ]
+  },
+  "oldtown_loft": {
+   "Lamps": [
+    "#7a5638",
+    "#523a28",
+    "#39291d",
+    "#150d08"
+   ]
+  },
+  "oldtown_loft_s": {
+   "Lamps": [
+    "#573c28",
+    "#3c2a1d",
+    "#2a1e15",
+    "#150d08"
+   ]
+  },
+  "oldtown_loft_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#6e4c31",
+    "#4a3423",
+    "#33251a",
+    "#17120f"
+   ]
+  },
+  "oldtown_loft_d": {
+   "Lamps": [
+    "#8a603e",
+    "#5d412b",
+    "#402d1e",
+    "#150d08"
+   ]
+  },
+  "oldtown_loft_in": {
+   "kind": "light",
+   "Lamps": [
+    "#6b5233",
+    "#6b5233",
+    "#6b5233",
+    "#17120f"
+   ]
+  },
+  "oldtown_wash_a": {
+   "Lamps": [
+    "#cfc6c2",
+    "#8f8890",
+    "#645f68",
+    "#1c181a"
+   ]
+  },
+  "oldtown_wash_ad": {
+   "kind": "painted",
+   "Lamps": [
+    "#a49a9a",
+    "#747078",
+    "#53505a",
+    "#17120f"
+   ]
+  },
+  "oldtown_wash_b": {
+   "Lamps": [
+    "#5f7f96",
+    "#435a70",
+    "#2f4052",
+    "#12181e"
+   ]
+  },
+  "oldtown_wash_bd": {
+   "kind": "painted",
+   "Lamps": [
+    "#4a6478",
+    "#354759",
+    "#253341",
+    "#17120f"
+   ]
+  },
+  "oldtown_wash_c": {
+   "Lamps": [
+    "#b98a78",
+    "#806058",
+    "#594441",
+    "#1c1210"
+   ]
+  },
+  "oldtown_wash_cd": {
+   "kind": "painted",
+   "Lamps": [
+    "#946a5c",
+    "#684b46",
+    "#4a3634",
+    "#17120f"
+   ]
+  },
+  "oldtown_plaster_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#c49c76",
+    "#7a6550",
+    "#54453a",
+    "#17120f"
+   ]
+  },
+  "oldtown_loft_bird": {
+   "kind": "light",
+   "Lamps": [
+    "#2f2720"
+   ]
+  },
+  "oldtown_pane_d": {
+   "Lamps": [
+    "#252c38",
+    "#1c222c",
+    "#161a22",
+    "#17120f"
+   ]
+  },
+  "oldtown_plaster_b": {
+   "Lamps": [
+    "#a9866a",
+    "#6d5949",
+    "#4b3f36",
+    "#17120f"
+   ]
+  },
+  "oldtown_tile": {
+   "Lamps": [
+    "#7f4a39",
+    "#56342a",
+    "#3b251f",
+    "#1a0f0b"
+   ]
+  },
+  "oldtown_tile_s": {
+   "Lamps": [
+    "#5c372c",
+    "#402820",
+    "#2c1d18",
+    "#1a0f0b"
+   ]
+  },
+  "oldtown_tile_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#8f5743",
+    "#603c30",
+    "#422a23",
+    "#17120f"
+   ]
+  },
+  "oldtown_tile_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#703f31",
+    "#4c2d25",
+    "#34211b",
+    "#17120f"
+   ]
+  },
+  "oldtown_tile_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#5a3429",
+    "#3e251e",
+    "#2b1b17",
+    "#17120f"
+   ]
+  },
+  "oldtown_white_paint": {
+   "kind": "painted",
+   "Lamps": [
+    "#d8c6a4",
+    "#978a73",
+    "#665e50",
+    "#17120f"
+   ]
+  },
+  "oldtown_iron": {
+   "Lamps": [
+    "#574b47",
+    "#3b3331",
+    "#2a2524",
+    "#0e0b0b"
+   ]
+  },
+  "oldtown_iron_s": {
+   "Lamps": [
+    "#443a38",
+    "#2f2928",
+    "#22201f",
+    "#0e0b0b"
+   ]
+  },
+  "oldtown_iron_u": {
+   "Lamps": [
+    "#1c1a1b",
+    "#171516",
+    "#19171a",
+    "#0a0809"
+   ]
+  },
+  "oldtown_iron_b": {
+   "Lamps": [
+    "#2b2728",
+    "#1f1c1d",
+    "#252226",
+    "#0a0809"
+   ]
+  },
+  "oldtown_iron_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#75655f",
+    "#4c4340",
+    "#35302f",
+    "#17120f"
+   ]
+  },
+  "oldtown_iron_r": {
+   "kind": "painted",
+   "Lamps": [
+    "#7d4a3a",
+    "#523229",
+    "#39241e",
+    "#17120f"
+   ]
+  },
+  "oldtown_iron_r2": {
+   "Lamps": [
+    "#8a5a46",
+    "#5c3d31",
+    "#402c24",
+    "#150b08"
+   ]
+  },
+  "oldtown_iron_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#3f3533",
+    "#2b2524",
+    "#1f1b1b",
+    "#17120f"
+   ]
+  },
+  "oldtown_deck_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#9c7f63",
+    "#6b594a",
+    "#463a31",
+    "#17120f"
+   ]
+  },
+  "oldtown_bed": {
+   "Lamps": [
+    "#6b5b51",
+    "#49403b",
+    "#332d2b",
+    "#120d0b"
+   ]
+  },
+  "oldtown_sleeper": {
+   "kind": "painted",
+   "Lamps": [
+    "#4b392e",
+    "#352923",
+    "#261e1a",
+    "#17120f"
+   ]
+  },
+  "oldtown_sleeper_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#554134",
+    "#3c2e27",
+    "#2a221d",
+    "#17120f"
+   ]
+  },
+  "oldtown_rail": {
+   "Lamps": [
+    "#c39a7a",
+    "#866c59",
+    "#5b4a3f",
+    "#150d0a"
+   ]
+  },
+  "oldtown_rail_s": {
+   "Lamps": [
+    "#7d5a49",
+    "#553e34",
+    "#3a2b26",
+    "#150d0a"
+   ]
+  },
+  "oldtown_beam": {
+   "Lamps": [
+    "#6f4d35",
+    "#4b3526",
+    "#33251c",
+    "#150d08"
+   ]
+  },
+  "oldtown_beam_b": {
+   "Lamps": [
+    "#5f412d",
+    "#402d20",
+    "#2c2018",
+    "#150d08"
+   ]
+  },
+  "oldtown_beam_s": {
+   "Lamps": [
+    "#42301f",
+    "#2e2217",
+    "#211912",
+    "#150d08"
+   ]
+  },
+  "oldtown_beam_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#4a3324",
+    "#33241a",
+    "#241a13",
+    "#17120f"
+   ]
+  },
+  "oldtown_machine": {
+   "Lamps": [
+    "#5d6a66",
+    "#3f4a47",
+    "#2c3432",
+    "#0c1110"
+   ]
+  },
+  "oldtown_machine_d": {
+   "Lamps": [
+    "#36403e",
+    "#272f2e",
+    "#1c2222",
+    "#0c1110"
+   ]
+  },
+  "oldtown_machine_e": {
+   "Lamps": [
+    "#28302f",
+    "#1e2424",
+    "#171b1b",
+    "#0c1110"
+   ]
+  },
+  "oldtown_machine_l": {
+   "Lamps": [
+    "#8b9691",
+    "#5d6865",
+    "#3f4846",
+    "#0c1110"
+   ]
+  },
+  "oldtown_film": {
+   "Lamps": [
+    "#3a4442",
+    "#2a3130",
+    "#1f2423",
+    "#0c1110"
+   ]
+  },
+  "oldtown_glass_g": {
+   "kind": "light",
+   "Lamps": [
+    "#a6f7c0"
+   ]
+  },
+  "oldtown_glass_t": {
+   "kind": "light",
+   "Lamps": [
+    "#6fd99a",
+    "#6fd99a",
+    "#6fd99a",
+    "#0f3022"
+   ]
+  },
+  "oldtown_glass_s": {
+   "kind": "light",
+   "Lamps": [
+    "#3a9168"
+   ]
+  },
+  "oldtown_glass_hot": {
+   "kind": "light",
+   "Lamps": [
+    "#dcffe4"
+   ]
+  },
+  "oldtown_beam_g": {
+   "kind": "clear",
+   "Lamps": [
+    "#a0ffc013"
+   ]
+  },
+  "oldtown_pool_g": {
+   "kind": "clear",
+   "Lamps": [
+    "#9dffbf30"
+   ]
+  },
+  "oldtown_rug": {
+   "Lamps": [
+    "#7f3a35",
+    "#572a27",
+    "#3c1e1c",
+    "#160a09"
+   ]
+  },
+  "oldtown_rug_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#94504a",
+    "#653835",
+    "#472826",
+    "#17120f"
+   ]
+  },
+  "oldtown_fur_ink": {
+   "kind": "light",
+   "Lamps": [
+    "#2a1510"
+   ]
+  },
+  "oldtown_fur_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#7c3c20"
+   ]
+  },
+  "oldtown_fur_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#c86f34"
+   ]
+  },
+  "oldtown_fur_light": {
+   "kind": "light",
+   "Lamps": [
+    "#ef9f52"
+   ]
+  },
+  "oldtown_fur_line": {
+   "kind": "light",
+   "Lamps": [
+    "#ffdca4"
+   ]
+  },
+  "oldtown_wagon": {
+   "Lamps": [
+    "#6a4536",
+    "#482f26",
+    "#32221c",
+    "#140b08"
+   ]
+  },
+  "oldtown_wagon_s": {
+   "Lamps": [
+    "#4e3227",
+    "#36241d",
+    "#271b16",
+    "#140b08"
+   ]
+  },
+  "oldtown_wagon_t": {
+   "Lamps": [
+    "#8a6a50",
+    "#5e4a3b",
+    "#41352c",
+    "#140b08"
+   ]
+  },
+  "oldtown_wagon_u": {
+   "Lamps": [
+    "#7b5d46",
+    "#544133",
+    "#3a2f27",
+    "#140b08"
+   ]
+  },
+  "oldtown_wagon_r": {
+   "kind": "painted",
+   "Lamps": [
+    "#8d5443",
+    "#603b30",
+    "#432b24",
+    "#17120f"
+   ]
+  },
+  "oldtown_lamp_dead": {
+   "Lamps": [
+    "#6e4a3a",
+    "#4b342a",
+    "#35251f",
+    "#140b08"
+   ]
+  },
+  "oldtown_sign_red_s": {
+   "Lamps": [
+    "#7f2622",
+    "#571c1a",
+    "#3d1514",
+    "#1f0b0a"
+   ]
+  },
+  "oldtown_chain_red": {
+   "Lamps": [
+    "#c0403a",
+    "#c0403a",
+    "#8a2c28",
+    "#2a0d0c"
+   ]
+  },
+  "oldtown_lift_y": {
+   "Lamps": [
+    "#c0913c",
+    "#83642d",
+    "#594521",
+    "#191006"
+   ]
+  },
+  "oldtown_lift_k": {
+   "kind": "painted",
+   "Lamps": [
+    "#2f2a26",
+    "#231f1c",
+    "#1a1715",
+    "#17120f"
+   ]
+  },
+  "oldtown_pass": {
+   "Lamps": [
+    "#c0803f",
+    "#8a5c30",
+    "#5e4023",
+    "#1a0f07"
+   ]
+  },
+  "oldtown_pass_d": {
+   "Lamps": [
+    "#7a4e2c",
+    "#553720",
+    "#3b2718",
+    "#1a0f07"
+   ]
+  },
+  "oldtown_pass_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#8f5f31",
+    "#654325",
+    "#452f1b",
+    "#17120f"
+   ]
+  },
+  "oldtown_tram": {
+   "Lamps": [
+    "#4f5a80",
+    "#434c6d",
+    "#343b56",
+    "#262b42"
+   ]
+  },
+  "oldtown_tram_e": {
+   "kind": "painted",
+   "Lamps": [
+    "#2f3654",
+    "#2f3654",
+    "#2f3654",
+    "#17120f"
+   ]
+  },
+  "oldtown_tram_r": {
+   "kind": "painted",
+   "Lamps": [
+    "#8a5a72",
+    "#8a5a72",
+    "#8a5a72",
+    "#17120f"
+   ]
+  },
+  "oldtown_tile_sb": {
+   "kind": "painted",
+   "Lamps": [
+    "#5d3027",
+    "#4b2820",
+    "#3a1f19",
+    "#17120f"
+   ]
+  },
+  "oldtown_tile_sc": {
+   "kind": "painted",
+   "Lamps": [
+    "#4d2620",
+    "#40211b",
+    "#321915",
+    "#17120f"
+   ]
+  },
+  "oldtown_tile_sd": {
+   "kind": "painted",
+   "Lamps": [
+    "#4a2a22",
+    "#3b221c",
+    "#2e1a15",
+    "#17120f"
+   ]
+  },
+  "oldtown_rail_rust": {
+   "kind": "painted",
+   "Lamps": [
+    "#6d4634",
+    "#5a3a2c",
+    "#45291f",
+    "#17120f"
+   ]
+  },
+  "oldtown_bird_a": {
+   "Lamps": [
+    "#c9bda6",
+    "#a99d8a",
+    "#887e70",
+    "#20201f"
+   ]
+  },
+  "oldtown_bird_b": {
+   "Lamps": [
+    "#647672",
+    "#52625f",
+    "#414e4c",
+    "#17201f"
+   ]
+  },
+  "oldtown_room_lit": {
+   "kind": "light",
+   "Lamps": [
+    "#f0a94e"
+   ]
+  },
+  "oldtown_room_lit_b": {
+   "kind": "light",
+   "Lamps": [
+    "#d98a3c"
+   ]
+  },
+  "oldtown_room_cloth": {
+   "kind": "light",
+   "Lamps": [
+    "#a8552e"
+   ]
+  },
+  "oldtown_room_dark": {
+   "kind": "light",
+   "Lamps": [
+    "#5b3018"
+   ]
+  },
+  "oldtown_sign_red_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#8a2c28",
+    "#8a2c28",
+    "#6d2320",
+    "#17120f"
+   ]
+  },
+  "oldtown_boat": {
+   "Lamps": [
+    "#3f6a62",
+    "#2c4a46",
+    "#1f3533",
+    "#0b1513"
+   ]
+  },
+  "oldtown_boat_s": {
+   "Lamps": [
+    "#2f4f4a",
+    "#213835",
+    "#182927",
+    "#0b1513"
+   ]
+  },
+  "oldtown_boat_i": {
+   "Lamps": [
+    "#4a3a2e",
+    "#33281f",
+    "#251d17",
+    "#0f0a07"
+   ]
+  },
+  "oldtown_boat_w": {
+   "Lamps": [
+    "#8a5a3c",
+    "#5e3e2a",
+    "#40291c",
+    "#160c07"
+   ]
+  },
+  "oldtown_boat_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#2f514b",
+    "#213935",
+    "#182a27",
+    "#17120f"
+   ]
+  },
+  "oldtown_tyre": {
+   "Lamps": [
+    "#35323a",
+    "#26242a",
+    "#1b1a1f",
+    "#09090b"
+   ]
+  },
+  "oldtown_tyre_s": {
+   "Lamps": [
+    "#28262c",
+    "#1d1c21",
+    "#151418",
+    "#09090b"
+   ]
+  },
+  "oldtown_tyre_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#5a5560",
+    "#3f3b43",
+    "#2c2930",
+    "#17120f"
+   ]
+  },
+  "oldtown_stone_w": {
+   "Lamps": [
+    "#4d4a4c",
+    "#363438",
+    "#28272a",
+    "#0d0c0d"
+   ]
+  },
+  "oldtown_stone_t": {
+   "Lamps": [
+    "#77706c",
+    "#524d4d",
+    "#3a3738",
+    "#0d0c0d"
+   ]
+  },
+  "oldtown_rail_e": {
+   "Lamps": [
+    "#a07c64",
+    "#6b5444",
+    "#493a31",
+    "#140d0a"
+   ]
+  },
+  "oldtown_gate": {
+   "Lamps": [
+    "#8d7f70",
+    "#60564d",
+    "#433c37",
+    "#120e0c"
+   ]
+  },
+  "oldtown_gate_b": {
+   "Lamps": [
+    "#6f6358",
+    "#4b433c",
+    "#352f2b",
+    "#120e0c"
+   ]
+  },
+  "oldtown_glow_soft": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffd08a06"
+   ]
   }
  }
 }
