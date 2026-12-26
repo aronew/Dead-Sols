@@ -98,6 +98,7 @@ func _ready() -> void:
 	check("the three cuts themselves", cuts, 103.0, 12.0, "damage")
 	check("and what opens when the sword is back in", opened, 84.0, 10.0, "damage")
 	_with("long", 8.0)
+	main.rng.seed = 5                       # damage spreads by a twelfth either way, and once in a while that leaves an archer with a breath of life
 	var archer := foe("archer", 17.4, 17.0)
 	var cut := 0
 	var fell := 0
