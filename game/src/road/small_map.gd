@@ -16,6 +16,8 @@ const FAT := 1.9                      ## there everything is drawn so much thick
 const LARGE_AT := 0.45                ## its middle is so far down the picture
 const THUMBS := Vector2(60, 690)      ## on a phone at least so much of the picture belongs to the thumbs, on the left and on the right,
 const BUTTONS := 262.0                ## for the buttons are so wide, in pixels of the page (web/index.html): on a small phone that is more of it
+const REST := 140.0                   ## and so far from the left edge of the page the stick reaches, beside the words under the map
+const WORDS := 345.0                  ## half as long as the longest line of these, in pixels of the picture
 const ROUND := 30.0                   ## half as large as a round picture (a little smaller where the map itself is small),
 const MARK := Vector2(6.5, 11.5)      ## as a teleporter in the corner, in the middle it is larger (_large),
 const RING := Vector2(9.7, 14.7)      ## and as the ring round the one that is chosen
@@ -97,6 +99,16 @@ func _box(hud: Hud, u: float) -> Rect2:
 ## The middle of the large one: the middle of the picture, on a phone that of what the thumbs leave free.
 func middle(hud: Hud) -> float:
 	return hud.size.x * 0.5 if Pad.holding != "touch" else (thumbs.x + hud.size.x - thumbs.y) * 0.5
+
+
+## The middle of the words under it: on a small phone they stand a little further to the right, or else they would lie on the stick.
+func under(hud: Hud) -> float:
+	return middle(hud) if Pad.holding != "touch" else maxf(middle(hud), _page(hud, REST) + WORDS)
+
+
+## Pixels of the page as pixels of the picture: the smaller the phone, the more of it they are.
+static func _page(hud: Hud, px: float) -> float:
+	return px * 1080.0 * DisplayServer.screen_get_scale() / maxf(hud.get_window().size.y, 1.0)
 
 
 ## What the words over it and under it, and the thumbs, leave free for it.
@@ -209,7 +221,7 @@ func suits(hud: Hud) -> bool:
 ## The place behind that door gives it, as over the door itself. And the tag that says where she is.
 func arrange(hud: Hud) -> void:
 	made_for = _now(hud)
-	thumbs.y = clampf(BUTTONS * 1080.0 * DisplayServer.screen_get_scale() / maxf(hud.get_window().size.y, 1.0), THUMBS.y, hud.size.x * 0.38)
+	thumbs.y = clampf(_page(hud, BUTTONS), THUMBS.y, hud.size.x * 0.38)
 	var b := _box(hud, 1.0)
 	half = ROUND * clampf(b.size.x / cells.x / 4.0, 0.8, 1.0)
 	var far := _stub(b, 1.0)

@@ -21,7 +21,7 @@ var newest := 0.0       ## the direction that was pressed last
 static var holding := "keys"
 
 const KEYS := {
-	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],
+	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP, KEY_I], "down": [KEY_S, KEY_DOWN],      # I is the stick of the page: W and the arrow make her jump as well
 	"jump": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP], "attack": [KEY_J, KEY_X], "dodge": [KEY_K, KEY_SHIFT, KEY_C], "heal": [KEY_F, KEY_Q], "restart": [KEY_R],
 	"shoot": [KEY_L, KEY_V, KEY_E], "take": [KEY_E],
 }

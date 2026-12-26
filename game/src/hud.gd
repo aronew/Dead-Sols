@@ -347,6 +347,8 @@ func _teleporter(p: Ports.Port, e: float) -> void:
 		_use(at + Vector2(0, 144), "open the map", e)
 
 
+const UNDER := [Vector2(850, 66), Vector2(892, 31), Vector2(978, 31)]      ## the words under the open map: how far down, and how large. A name, what there is, what to do
+const TAP := "tap a teleporter to go there, or beside the map to stay"
 var words := []                       ## what the open map says about it
 
 ## The map in the middle of the picture, and the teleporter she would go to.
@@ -362,13 +364,14 @@ func _where_to(e: float) -> void:
 	_text(Art.title_font, Vector2(half, 150), "WHERE TO?", 92, Color(Art.CREAM, shown), true, 0)
 	if ports.choosing or words.is_empty():                               # while it closes they stay as they were
 		words = ports.about(ports.chosen)
-	_text(Art.title_font, Vector2(half, 850), words[0], 66, Color(Art.CREAM, shown), true, 0)
-	_text(Art.ui_bold, Vector2(half, 892), words[1], 31, Color(Art.CREAM, shown), true, 0)
+	var low := plan.under(self)
+	_text(Art.title_font, Vector2(low, UNDER[0].x), words[0], int(UNDER[0].y), Color(Art.CREAM, shown), true, 0)
+	_text(Art.ui_bold, Vector2(low, UNDER[1].x), words[1], int(UNDER[1].y), Color(Art.CREAM, shown), true, 0)
 	var row: Array = {"keys": [["W", "A", "S", "D", "choose"], ["E", "go there"], ["K", "stay here"]], "pad": [["STICK", "choose"], ["A", "go there"], ["B", "stay here"]], "touch": []}[Pad.holding]
 	if row:
-		_row(row, half, 978.0, shown)
+		_row(row, low, UNDER[2].x, shown)
 	else:
-		_text(Art.ui_bold, Vector2(half, 978), "tap a teleporter to go there, or beside the map to stay", 31, Color(Art.CREAM, shown), true, 0)
+		_text(Art.ui_bold, Vector2(low, UNDER[2].x), TAP, int(UNDER[2].y), Color(Art.CREAM, shown), true, 0)
 
 
 

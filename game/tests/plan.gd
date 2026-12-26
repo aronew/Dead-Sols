@@ -1,14 +1,17 @@
 extends Node
 ## The open map of every district, as she knows it at every stage: nothing on it lies over anything else, all of it is in the picture, a tap
 ## finds what is drawn there, and with the keys she gets from every teleporter to every other. For a wide and a narrow window with keys, and for three
-## phones, where nothing may lie under a button of the page either. She stands in another teleporter each time, or in each of them in turn with --all,
+## phones, where nothing may lie under a button of the page either, and no word under its stick. She stands in another teleporter each time, or in each of them in turn with --all,
 ## which takes six times as long. And every piece that a crossing is put together from has its picture, both ways round.
 ##   godot --headless --path game --fixed-fps 60 res://tests/plan.tscn -- --map=new [--all] [--windows=0,2]
-const WINDOWS := [["keys", 1920, 1080], ["keys", 2560, 1080], ["touch", 640, 360], ["touch", 844, 390], ["touch", 667, 331]]      ## [what she is played with, the window]
+const WINDOWS := [["keys", 1920, 1080], ["keys", 2560, 1080], ["touch", 640, 360], ["touch", 844, 390, 47], ["touch", 667, 331]]      ## [what she is played with, the window, how wide the notch at its left is]
 const BUTTONS := {"Shoot": [188, 102, 74], "Strike": [104, 86, 74], "Use": [112, 170, 58], "Drink": [178, 26, 58]}      ## web/index.html: so far from the right and from below, so large
+const STICK := Vector3(92, 96, 58)                               ## its middle, from the left and from below, and how far it reaches
 var game: Node
 var seen := 0
 var wrong := {}                                                  ## what is wrong: how often, and the first place where
+var notch := 0.0
+var wide := {}                                                   ## how wide a line of words is
 
 
 func _ready() -> void:
@@ -28,12 +31,13 @@ func _ready() -> void:
 		var w: Array = WINDOWS[i]
 		Pad.holding = w[0]
 		get_window().size = Vector2i(w[1], w[2])
+		notch = w[3] if w.size() > 3 else 0.0
 		game._fit()
 		for k in 3:
 			await get_tree().process_frame
 		for m: Dictionary in maps.maps:
 			_lay(m)
-			_look(int(m.id), "%s, %d x %d" % w)
+			_look(int(m.id), "%s, %d x %d" % w.slice(0, 3))
 	print("%d open maps" % seen)
 	for w: String in wrong:
 		print("FAIL  %s: %d times, first %s" % [w, wrong[w][0], wrong[w][1]])
@@ -162,6 +166,22 @@ func _check(where: String) -> void:
 			for at: Vector2 in ports.others(ports.here).map(func(p: Ports.Port) -> Vector2: return plan.spot(hud, p.at)) + rounds + [plan.train_spot(hud)]:
 				if ((page - hud.size * scale) * 0.5 + at * scale).distance_to(mid) < one[2] * 0.5:
 					_note("something lies under %s" % b, where)
+		var stick := Vector2(maxf(STICK.x, notch + 78.0), page.y - STICK.y)
+		for p in ports.others(ports.here):
+			var said := ports.about(p) + [Hud.TAP]
+			for i in 3:
+				var at: Vector2 = Hud.UNDER[i]
+				if not wide.has([said[i], i]):
+					wide[[said[i], i]] = hud._wide(Art.title_font if i == 0 else Art.ui_bold, said[i], int(at.y))
+				var long: float = wide[[said[i], i]]
+				var line := Rect2((page - hud.size * scale) * 0.5 + Vector2(plan.under(hud) - long * 0.5, at.x - at.y * 0.72) * scale, Vector2(long, at.y * 0.78) * scale)
+				if stick.clamp(line.position, line.end).distance_to(stick) < STICK.z:
+					_note("words lie under the stick", "%s: %s" % [where, said[i]])
+				for b: String in BUTTONS:
+					var one: Array = BUTTONS[b]
+					var mid: Vector2 = page - Vector2(one[0], one[1]) - Vector2.ONE * one[2] * 0.5
+					if mid.clamp(line.position, line.end).distance_to(mid) < one[2] * 0.5:
+						_note("words lie under %s" % b, "%s: %s" % [where, said[i]])
 	if not free.encloses(you):
 		_note("the tag is not in the free part of the picture", "%s: %s" % [where, you])
 	if SmallMap._off(you, plan.train_spot(hud), plan.train_spot(hud)) < 26.0:

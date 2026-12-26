@@ -192,9 +192,9 @@ func _steam(p: Port, much := 1.0) -> void:
 		game.fx.cloud(p.at + Vector2(way * 1.20, 0), way, 0.85 * much, 0.25 * much, 15, STEAM, STEAM_SHADE)
 
 
-## Can she use the one she stands in? Then the picture says what it does, and the key does it.
+## Can she use the one she stands in? Then the picture says what it does, and the key does it. Not once a new run is on its way.
 func usable() -> bool:
-	return at_hand != null and stood >= STOOD and rest == 0 and t < 0 and game.hero.state == Hero.S.MOVE and game.hero.grounded
+	return at_hand != null and stood >= STOOD and rest == 0 and t < 0 and game.hero.state == Hero.S.MOVE and game.hero.grounded and game.ending == 0
 
 
 ## Where else she can get to from there.

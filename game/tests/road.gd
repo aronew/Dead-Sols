@@ -117,6 +117,14 @@ func _stick(v: float) -> void:
 	Input.flush_buffered_events()
 
 
+func _key(k: Key, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = k
+	e.pressed = down
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
 ## As if she had been to these teleporters.
 func _wakes(a: Ports.Port, b: Ports.Port) -> void:
 	for p: Ports.Port in [a, b]:
@@ -465,11 +473,27 @@ func _ready() -> void:
 			was = road.ports.chosen
 		went.append(n)
 	truth("one push of the stick is one step on the open map, also for a hand that trembles %s" % [went], went == [1, 1])
+	# ---- the stick of the page: pushed up it presses I, which leads up on the map and is nothing to her elsewhere
+	var low: Ports.Port = road.ports.others(some).reduce(func(a: Ports.Port, b: Ports.Port) -> Ports.Port: return a if a.at.y > b.at.y else b)
+	road.ports.choose(low)
+	_key(KEY_I, true)
+	step(2)
+	truth("the stick of the page goes up on the open map: from %s to %s" % [low.room.name, road.ports.chosen.room.name], road.ports.chosen.at.y < low.at.y)
+	_key(KEY_I, false)
+	step()
 	game.bot = hands
 	Pad.holding = held
 	step(2)
 	hands.dodge = true
 	step(20)
+	var stood := hero.pos
+	game.bot = null
+	_key(KEY_I, true)
+	step(12)
+	truth("and she does not jump for it", hero.grounded and hero.pos.distance_to(stood) < 0.01 and hero.state == Hero.S.MOVE and not road.ports.choosing)
+	_key(KEY_I, false)
+	step()
+	game.bot = hands
 	# ---- a key that goes down right after the map has closed shoots nothing
 	hero.take_up("smg")
 	truth("she has the red gun again", await holds(1, "smg"))
@@ -577,6 +601,24 @@ func _ready() -> void:
 				break
 		seen(30)
 		truth("  and a new run begins in the light, with her in it", game.ending == 0 and hero.visible and not road.ports.busy() and not road.ports.choosing and game.hud.iris > 0.4 and game.frozen == 0 and game.here == 0 and road.ports.all.all(func(q: Ports.Port) -> bool: return q.t < 0))
+	# ---- once a new run is on its way the key opens no map any more
+	alone()
+	var last: Ports.Port = road.ports.all.filter(func(q: Ports.Port) -> bool: return q.home != null)[0]
+	_wakes(last, last.home)
+	hero.stand_at(last.at)
+	step(12)
+	var asked_before := road.ports.usable()
+	game.ending = game.SHUT
+	var opened_late := false
+	for i in 160:
+		hands.take = i % 3 == 2
+		seen()
+		opened_late = opened_late or road.ports.choosing
+		if game.ending == 0:
+			break
+	hands.take = false
+	seen(30)
+	truth("once a new run is on its way the key opens no map any more", asked_before and not opened_late and game.ending == 0 and hero.visible and not road.ports.choosing)
 	# ---- dying
 	hero.hp = 1.0
 	while hero.state != Hero.S.DEAD:

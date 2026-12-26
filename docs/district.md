@@ -136,7 +136,7 @@ Whoever takes a side way comes back with something, but does not walk back throu
 - One sleeps until she comes near for the first time. Then its two halves spring apart, and it is awake for the rest of the district. In a dead end the case before it opens first. At a crossing it wakes as soon as she comes in, even on the other side of the shaft: whoever comes in there sees both sides at once, the teleporter and the sign of the side way too (`Level.kept_in`).
 - **E, Y on a gamepad, or Use on a phone,** the same key as for a case. It counts once she stands in it or walks through slowly: whoever runs past is not asked anything. Beside one the key never fires her gun. Where a case stands close by, the key is for whichever of the two she is nearer to.
 - As long as she has not found a second one, the words over it say so, and shake their head when she presses the key.
-- On the map W, A, S and D, or the stick, go to the next one in that direction, rather on the same line than nearer on another. E, J or A goes there, K or B stays. A mouse and a finger can take one directly, or the round picture beside it, or the train for the one that stands before it, and beside the map they stay. Time stands still as long as the map is open.
+- On the map W, A, S and D, or the stick of a gamepad or of the page on a phone, go to the next one in that direction, rather on the same line than nearer on another. E, J or A goes there, K or B stays. A mouse and a finger can take one directly, or the round picture beside it, or the train for the one that stands before it, and beside the map they stay. Time stands still as long as the map is open.
 - What it offers first, at a crossing or before the train, is the nearest one with a side way she has not followed to its end, or else the one that is furthest along the road. There the key pressed twice by mistake sends her nowhere: it has to come a quarter of a second after the map has opened, and a finger half a second.
 - The map leaves, she steps into the middle, it slams shut round her, and at the other one it springs open again. That takes about a second. Nobody can hurt her on the way, nor for a moment after it.
 
@@ -172,7 +172,7 @@ This one takes every find, goes with every teleporter, back from the dead ends a
 godot --headless --path game --fixed-fps 60 res://tests/plan.tscn -- --map=new
 ```
 
-Opens the large map of all hundred districts at every stage of finding, in two windows with keys and on three phones: nothing lies over anything else or under a button of the page, a tap finds what is drawn there, and from every teleporter the four directions lead to every other. It also looks whether every piece of the crossings has its picture, for a missing one is simply not drawn. A minute and a half, `--windows=0,2` does only the first and the third of the five. With `--all` she stands in every teleporter in turn.
+Opens the large map of all hundred districts at every stage of finding, in two windows with keys and on three phones: nothing lies over anything else or under a button of the page, no word under its stick, a tap finds what is drawn there, and from every teleporter the four directions lead to every other. It also looks whether every piece of the crossings has its picture, for a missing one is simply not drawn. A minute and a half, `--windows=0,2` does only the first and the third of the five. With `--all` she stands in every teleporter in turn.
 
 ```bash
 godot --headless --path game --fixed-fps 60 res://tests/sight.tscn -- --map=new --maps=1-100
