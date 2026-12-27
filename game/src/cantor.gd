@@ -39,6 +39,7 @@ const ACTS := {
 const ATTACKS := ["windup", "strike", "sweep", "bash", "slam", "throw", "reel", "kick", "draw", "shoot", "rod", "charge", "brake", "thrust", "recover"]
 
 var whom: Mob                        ## of whom the pictures are. None: Hollow Techs that nobody ever was
+var sung := false                    ## there was somebody when it began. He may be gone by now
 var lures: Array[Lure] = [null, null]        ## the one on the left, and the one on the right
 var side := 1.0                      ## on which side of her it hangs, if there is nobody it could hide behind
 var perch := Vector2.ZERO            ## where to, its tip
@@ -101,6 +102,11 @@ func think() -> void:
 	call = maxi(call - 1, 0)
 	call_wait = maxi(call_wait - 1, 0)
 	flare = lerpf(flare, 0.0, 0.10)
+	if sung and not is_instance_valid(whom):             # he whom it sang is no more
+		whom = null
+		sung = false
+		if sings():
+			_shuts()
 	under = under + 1 if absf(hero.pos.x - pos.x) < 1.3 and hero.pos.y > pos.y + 1.0 else maxi(under - 3, 0)
 	match state:
 		"": go("hover", "idle")
@@ -136,7 +142,7 @@ func think() -> void:
 		"sing":
 			_hangs()
 			_conducts()
-			if st >= SINGS or (st > 20 and lures.all(func(l: Lure) -> bool: return not is_instance_valid(l) or l.torn > 0)) or (whom and not _there(whom)):
+			if st >= SINGS or (st > 20 and lures.all(func(l) -> bool: return not is_instance_valid(l) or l.torn > 0)) or (whom and not _there(whom)):
 				_shuts()
 		"shut":
 			_hangs()
@@ -260,8 +266,8 @@ func _point(n: String) -> Vector2:
 
 
 # ------------------------------------------------------------------ whom it sings
-## Can he still be sung: is he alive, near, and in sight?
-func _there(m: Mob) -> bool:
+## Can he still be sung: is he alive, and near? He may have been taken out of the game since, so nothing is said here about what m is.
+func _there(m) -> bool:
 	return is_instance_valid(m) and m.alive() and m in game.mobs and m.pos.distance_to(pos) < REACH + 3.0
 
 
@@ -284,6 +290,7 @@ func _may_sing() -> bool:
 		return false
 	var a := _nearest()
 	whom = a if _known(a) else null
+	sung = whom != null
 	return _spot(-1.0) != Vector2.INF or _spot(1.0) != Vector2.INF
 
 
@@ -360,7 +367,7 @@ func _conducts() -> void:
 		if is_instance_valid(l) and l.lost > 24 and l.torn == 0:
 			l.fold()
 			_cast(k)
-	var ready_: Array = lures.filter(func(l: Lure) -> bool: return is_instance_valid(l) and l.whole() and l.act_.is_empty())
+	var ready_: Array = lures.filter(func(l) -> bool: return is_instance_valid(l) and l.whole() and l.act_.is_empty())
 	if not _there(whom):
 		if call_wait == 0 and whom == null:
 			var near := ready_.filter(func(l: Lure) -> bool: return absf(l.pos.x - hero.pos.x) < 3.2)

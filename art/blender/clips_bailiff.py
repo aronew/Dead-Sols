@@ -263,28 +263,28 @@ def _turn():
 turn = _turn()
 
 # ------------------------------------------------------------------ the blow
-UP = dict(hx=.04, hz=1.20, hyaw=60, hpitch=-3, syaw=20, spitch=-13, sroll=-4, nx=-.60, nz=3.30, nrot=33, nyaw=168, ny=-.62, nel=192, nely=-.95)
+UP = dict(hx=.04, hz=1.20, hyaw=60, hpitch=-3, syaw=20, spitch=-13, sroll=-4, nx=-.12, nz=3.16, nrot=158, nyaw=160, ny=-.62, nel=192, nely=-.95)
 windup = Track(GUARD, [
     # first he goes down and takes a run: the shield sinks on his head
     (6, dict(hx=.20, hz=1.08, hpitch=6, spitch=13, syaw=-7, nx=.93, nz=2.70, nrot=88, nyaw=150, ny=-.58), "land 1.7"), (8, dict(nel=205, nely=-1.6)), (0, dict(loose=1.0)), (8, dict(loose=1.0)),
-    # then the hips throw it up and back
-    (13, dict(hx=.06, hz=1.23, hpitch=-3)), (17, dict(syaw=21, spitch=-15, sroll=-4)), (15, dict(nx=-.05, nz=3.36, nrot=60, nyaw=160, nel=180, nely=-.8), "soft 1.8"), (21, dict(nx=-.70, nz=3.26, nrot=22, nyaw=170, ny=-.62, nel=192, nely=-.95), "land 1.8"),
+    # then the hips throw it up: upright it stands over his head, as high again as he is
+    (13, dict(hx=.06, hz=1.23, hpitch=-3)), (17, dict(syaw=21, spitch=-15, sroll=-4)), (15, dict(nx=.30, nz=3.06, nrot=118, nyaw=154, nel=186, nely=-1.1), "soft 1.8"), (21, dict(nx=-.16, nz=3.20, nrot=166, nyaw=161, ny=-.62, nel=192, nely=-.95), "land 1.8"),
     (27, dict(UP)), (12, dict(loose=.25)), (30, dict(loose=.25)),
     (13, dict(fx=1.17, frot=0, fz=1.95)), (22, dict(foot_at("f", 1.17, 0, -2.5))),
     # there he hangs and coils
-    (35, dict(hx=.00, hz=1.17, syaw=25, spitch=-17, nx=-.70, nz=3.27, nrot=28)),
+    (35, dict(hx=.00, hz=1.17, syaw=25, spitch=-17, nx=-.24, nz=3.10, nrot=149)),
     # the far foot goes up and stamps, the hips are on their way, the shield still falls back
     (31, dict(ffx=.50, ffz=0, ffa=0)), (36, dict(ffx=.62, ffz=.20, ffa=-12)), (41, dict(ffx=.90, ffz=0, ffa=0), "fall 1.7"), (34, dict(nfa=0)), (43, dict(nfa=15, nfx=-.70)),
-    (43, dict(hx=.27, hz=1.08, hyaw=48, hpitch=4), "fall 1.7"), (44, dict(syaw=20, spitch=-15, nx=-.66, nz=3.30, nrot=20)), (48, dict(syaw=20)),
+    (43, dict(hx=.27, hz=1.08, hyaw=48, hpitch=4), "fall 1.7"), (44, dict(syaw=20, spitch=-15, nx=-.20, nz=3.18, nrot=146)), (48, dict(syaw=20)),
     (0, dict(eye="open")), (9, dict(eye="wide")), (24, dict(eye="wide", lamp="hot")), (0, dict(lamp="lamp")),
 ])
 # where it ends: the shield in the floor, he over it
 STUCK = dict(GUARD, hx=.42, hz=.93, hyaw=25, hpitch=17, hroll=0, syaw=-16, spitch=33, sroll=3, nfx=-.80, nfz=0, nfa=36, nfy=-.34, nfw=58, ffx=.90, ffz=0, ffa=0, ffy=.30, ffw=40,
              **foot_at("n", 2.93, -.13, -41), ny=-.66, nyaw=97, nel=95, nely=-.5, **foot_at("f", 1.02, 0, -7), fy=.66, fyaw=52, fel=150, fely=.9, eye="open", lamp="lamp", loose=0.0)
 slam = Track(dict(windup(44), loose=0.0), [
-    (0, dict(hx=.30, hz=1.10, nx=-.30, nz=3.42, nrot=52, nel=170, nely=-.5, nyaw=160, syaw=14, spitch=-10)),
-    (1, dict(hx=.38, hz=1.08, hyaw=38, syaw=0, spitch=2, nx=.42, nz=3.42, nrot=118, nyaw=132, nel=150, nely=-.7, nlong=1.05), "flat"),
-    (2, dict(hx=.45, hz=1.03, hyaw=30, syaw=-10, hpitch=10, spitch=17, nx=1.20, nz=2.88, nrot=206, nyaw=112, nel=125, nely=-.8, nlong=1.13), "flat"),
+    (0, dict(hx=.30, hz=1.10, nx=.02, nz=3.34, nrot=164, nel=170, nely=-.5, nyaw=160, syaw=14, spitch=-10)),
+    (1, dict(hx=.38, hz=1.08, hyaw=38, syaw=0, spitch=2, nx=.52, nz=3.30, nrot=196, nyaw=132, nel=150, nely=-.7, nlong=1.05), "flat"),
+    (2, dict(hx=.45, hz=1.03, hyaw=30, syaw=-10, hpitch=10, spitch=17, nx=1.20, nz=2.80, nrot=238, nyaw=112, nel=125, nely=-.8, nlong=1.13), "flat"),
     (3, dict(hx=.48, hz=.95, hyaw=26, syaw=-17, hpitch=16, spitch=33, nx=1.68, nz=2.02, nrot=281, nyaw=100, nel=105, nely=-.7, nlong=1.15), "flat"),
     (0, dict(nfa=20, nfx=-.74)), (3, dict(nfa=32, nfx=-.80, ffx=.90, ffz=0)),
     (0, dict(fx=1.17, fy=-.66, fz=1.95, frot=-2.5, fel=-70, fely=.6)), (1, dict(foot_at("f", 1.14, .02, -6), fy=-.66, fyaw=60, fel=-70, fely=.6), "flat"), (2, dict(foot_at("f", 1.10, .06, -10), fy=.60, fyaw=54, fel=150, fely=.9), "flat"), (3, dict(foot_at("f", 1.06, .10, -13), fy=.66, fyaw=52), "flat"),

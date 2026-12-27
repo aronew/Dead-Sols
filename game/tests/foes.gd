@@ -210,34 +210,45 @@ func _names() -> void:
 		step(30)
 
 
-## The first of a new kind she meets has nobody near it, whichever way the room stands, and later one comes in company.
+## The first of a new kind she meets has nobody near it, whichever way the room stands, and later one comes in company. Only a Cantor that comes
+## first has somebody with it, one: whom else should it sing?
 func _spots() -> void:
 	for q: Array in [["towers", "orb"], ["oldtown", "spare"], ["harbour", "runner"], ["oldtown", "thug"], ["harbour", "after"], ["towers", "bailiff"], ["harbour", "cantor"]]:
+		var both := 0
 		for flip: String in ["", "~"]:
 			var r := Room.new(q[0] + "_01" + flip)
+			var first: Dictionary = {}
+			var pair := true
+			for e: Dictionary in r.data.spots:
+				if q[1] in e.who and (first.is_empty() or (pair and e.has("alone"))):
+					first = e
+					pair = not e.has("alone")
 			var alone := 99.0
 			var many := 0
 			var with := 99
 			var in_air := 0
+			var company := [99, 0]
 			var names := {}
 			for s in 40:
 				var run := Run.new()
 				run.begin(s)
 				var all := run.foes(r, s % 3 * 3)
 				many = maxi(many, all.size())
+				var near := 0
 				for e: Dictionary in all:
 					names[e.kind] = names.get(e.kind, 0) + 1
 					in_air += int(not e.kind in Run.AIR and absf(_floor(r, e.x, e.y) - float(e.y)) > 0.05)
-				var mine := all.filter(func(e: Dictionary) -> bool: return e.kind == q[1])
-				var first: Dictionary = {}
-				for e: Dictionary in r.data.spots:
-					if e.has("alone") and q[1] in e.who:
-						first = e
-				for e: Dictionary in all:
-					if e.x != first.x or e.y != first.y:
-						alone = minf(alone, Vector2(float(e.x) - first.x, (float(e.y) - first.y) * 2.0).length())
-				with = mini(with, mine.size())
-			truth("%-8s%1s  %-6s at least %d in the room, the first one alone for %.0f cells; up to %d in all, nobody in the air (%d): %s" % [q[0], flip, q[1], with, alone, many, in_air, names], with >= 2 and alone >= 12.0 and in_air == 0)
+					if (e.x != first.x or e.y != first.y) and absf(float(e.y) - first.y) < first.get("rows", 7.0) and not (pair and e.y < first.y - 1.0):      # the Cantor hangs under the ceiling: whoever stands higher has a floor between
+						var far := Vector2(float(e.x) - first.x, (float(e.y) - first.y) * 2.0).length()
+						alone = minf(alone, far)
+						near += int(far < 12.0)
+				company = [mini(company[0], near), maxi(company[1], near)]
+				with = mini(with, all.filter(func(e: Dictionary) -> bool: return e.kind == q[1]).size())
+			both += with
+			var how := "the first one with %s beside it" % [company] if pair else "the first one alone for %.0f cells" % alone
+			truth("%-8s%1s  %-6s at least %d in the room, %s; up to %d in all, nobody in the air (%d): %s" % [q[0], flip, q[1], with, how, many, in_air, names],
+				with >= 1 and in_air == 0 and (alone >= 12.0 if not pair else q[1] == "cantor" and company == [1, 1]))
+		truth("%-8s   %-6s %d of them, both ways together" % [q[0], q[1], both], both >= 3)
 
 
 func _floor(r: Room, x: float, y: float) -> float:
@@ -596,7 +607,7 @@ func _runner() -> void:
 ## Whoever meets a kind for the first time gets to see its blow, and can answer it as ever.
 func _first() -> void:
 	print("\n-- the first one")
-	for q: Array in [["orb", 17.5, 22.5, "aim", "fire"], ["spare", 19.0, 27.0, "spread", "leap"], ["runner", 19.0, 27.0, "windup", "charge"]]:
+	for q: Array in [["orb", 17.5, 22.5, "aim", "fire"], ["spare", 19.0, 27.0, "spread", "leap"], ["runner", 19.0, 27.0, "windup", "charge"], ["after", 18.5, 27.0, "windup", "thrust"], ["thug", 18.5, 27.0, "back", "punch"]]:
 		var let := 0
 		for hard: bool in [false, true]:                     # untouched, and struck as soon as it begins
 			fresh(12.5, 27.0)
@@ -618,7 +629,9 @@ func _first() -> void:
 				if m.state == q[4]:
 					let += 1
 					break
-			truth("%-7s begins %d ticks after she is there%s, and lets go" % [q[0], began, ", is struck twice" if hard else ""], began >= 0 and began < 75 and m.state == q[4] and not m.debut())
+			var goes: bool = m.state == q[4]
+			step(6)                                              # with some of them the blade is there a few ticks later
+			truth("%-7s begins %d ticks after she is there%s, and lets go" % [q[0], began, ", is struck twice" if hard else ""], began >= 0 and began < 75 and goes and not m.debut())
 	var ok := 0
 	var other := ""
 	for way: float in [1.0, -1.0]:
@@ -1095,6 +1108,20 @@ func _bailiff() -> void:
 				_rolls(t, m, 32)
 				_cuts_back(t, m, 48), sword)
 			truth("bailiff    %+.0f %-7s rolls through, then into his back: %3.0f in %d blows%s, and he costs her %.0f" % [way, sword, o.his, o.cuts, " and he goes down" if o.down else "", o.lost], o.his >= 50.0 and o.lost == 0.0)
+	for way: float in [1.0, -1.0]:                            # behind him at once, and cutting while he still lifts his shield: her blows do not carry her out in front of him
+		for sword: String in Arm.SWORDS:
+			var least := 999.0
+			var lost := []
+			for from: int in [18, 24, 30, 36, 5]:             # 5: straight out of the dodge
+				var o := _under_shield(way, 1.8, func(t: int, m: Mob) -> void:
+					_rolls(t, m, 12)
+					if t >= from and (h.state in [Hero.S.MOVE, Hero.S.ATTACK] or from == 5 and h.state == Hero.S.DODGE) and (h.pos.x - m.pos.x) * m.dir < 0.0:
+						pad.x = m.dir                         # and she presses on
+						pad.attack = t % 4 == 0
+						pad.attack_held = true, sword)
+				least = minf(least, o.his)
+				lost.append(o.lost)
+			truth("bailiff    %+.0f %-7s cuts into his back before the shield falls: %3.0f at least, and he costs her %s" % [way, sword, least, lost], least >= 40.0 and lost.max() == 0.0)
 	for sword: String in Arm.SWORDS:
 		var o := _under_shield(1.0, 2.0, func(t: int, m: Mob) -> void:
 			_rolls(t, m, 43)
@@ -1252,6 +1279,25 @@ func _bailiff_places() -> void:
 				ends.append(m.pos.x)
 			h.pos = Vector2(m.pos.x - 2.0, m.pos.y)
 			truth("bailiff    towers%-1s at %4.1f,%2.0f he comes as far as %.1f and %.1f, and climbs %.2f" % [flip, e.x, e.y, ends[1], ends[0], worst], worst < 1.05 and ends[0] - ends[1] > 5.0)
+		if flip == "":
+			continue
+		var gap := 65.4                                        # she comes over the gap between the two roofs: he is not there, and does not push her down
+		fresh(12.5, 27.0)
+		var b := foe("bailiff", gap - 7.0, 10.0) as Bailiff
+		b.level = l
+		b.dir = 1.0
+		var near := 99.0
+		var shoves := 0
+		for i in 900:
+			h.pos = Vector2(gap + 2.0 if i < 500 else gap - 0.8, 10.6)
+			h.last = h.pos
+			h.grounded = i >= 500
+			h.safe = 9
+			b.threat = 9.0
+			step()
+			near = minf(near, absf(b.pos.x - gap))
+			shoves += int(b.state == "shove")
+		truth("bailiff    towers%-1s at the gap he stops %.1f before it and never shoves her (%d)" % [flip, near, shoves], near > 3.0 and shoves == 0)
 	fresh(12.5, 27.0)
 
 
@@ -1441,6 +1487,41 @@ func _cantor_struck() -> void:
 		c.whom.pos.x = c.lures[0].pos.x + 0.5
 		step()
 	truth("where the real one winds up a picture steps back: %.2f of its strength" % c.lures[0].dim, c.lures[0].dim < 0.45)
+	for kind: String in ["tech", "after"]:                       # he whom it sang is dead and taken out of the game, and so are its pictures
+		for hit_first: bool in [true, false]:
+			c = _sung(kind, 1.0)
+			var gone: Array = [c.whom]
+			gone.append_array(c.lures)
+			if hit_first:
+				c.take(12.0, 1.0, 0.1, 0.0, false, false)
+				step(2)
+			else:
+				c.whom.hp = 1.0
+			c.whom.take(1e6, 1.0, 0.0, 0.0, false, true)
+			step(26)
+			for q in gone:
+				if is_instance_valid(q):
+					main.mobs.erase(q)
+					main.pictures.all.erase(q)
+					q.free()
+			var was := c.st
+			var how := c.state
+			step(6)
+			var goes_on: bool = c.state != how or c.st > was or main.frozen > 0
+			var begins := c.sings()
+			c.take(50.0, 1.0, 0.0, 0.0, false, true)
+			truth("its %-5s is taken out of the game%s: it lives on (%s, %s), sings for nobody (%s), and one blow of 50 ends it (%d)" % [kind, " after a first blow" if hit_first else "", goes_on, c.state, not begins, c.hp], goes_on and not begins and c.dead)
+			step(2)
+	c = _sung("tech", 1.0)                                       # one picture is torn and gone: it sings on with the other
+	one = c.lures[0]
+	one.tear(1.0)
+	step(24)
+	if is_instance_valid(one):
+		main.pictures.all.erase(one)
+		one.free()
+	var on := c.st
+	step(10)
+	truth("one picture gone for good: it sings on with the other (%s, %d ticks)" % [c.state, c.st - on], c.state == "sing" and c.st == on + 10)
 	main.pictures.clear()
 	fresh(12.5, 27.0)
 	var two: Array[Cantor] = [foe("cantor", 16.0, 23.7) as Cantor, foe("cantor", 9.0, 23.7) as Cantor]

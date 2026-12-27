@@ -7,13 +7,14 @@ const BLOW := 45                ## ticks from the picture leaving him to his own
 const SET := 20                 ## only now he settles where he will strike: glint and warning
 const HOLDS := 14               ## from here on nothing makes him flinch
 const STEADY := 60.0            ## so much in his warning breaks him,
-const FIRST := 85.0             ## and the first one of his kind takes this much
+const FIRST := 100.0            ## and the first one of his kind takes this much
 const LEAD := 4                 ## the leap begins this many ticks before the blade is there
 const SLIDE := 1.8
 const ARM := 1.9                ## and ends this far in front of her: he does not slide into anybody
 const LOW := Rect2(0.3, -1.35, 4.1, 0.95)
 const ROLLS := 0.23              ## so far she comes in a tick while she rolls
 const NEAR := 3.6               ## from here on he begins
+const NEAR_FIRST := 4.8         ## the first one of his kind already here: before she can cut into it
 const STAYS := 30               ## so long he stays in the thrust,
 const UP := 12                  ## and so long he needs to stand again
 const ROOM := 2.5               ## nearer than this he lets himself slide back while the picture goes ahead: nobody has to look for his blade behind her
@@ -36,8 +37,8 @@ func _init() -> void:
 	kind = "after"
 	half = 0.38
 	tall = 1.95
-	hp = 90.0
-	hp_max = 90.0
+	hp = 105.0
+	hp_max = 105.0
 	heavy = 0.9
 	breach_at = STEADY
 	walk = 0.034
@@ -69,7 +70,7 @@ func winding_up() -> bool:
 
 
 func armoured() -> bool:
-	return (state == "windup" and (st > HOLDS or debut())) or (state == "thrust" and st <= LEAD)
+	return (state == "windup" and st > HOLDS) or (state == "thrust" and st <= LEAD) or (debut() and state in ["notice", "chase", "windup"])
 
 
 ## Before he has settled he only says when. After that also where.
@@ -84,7 +85,7 @@ func danger() -> Array:
 # ------------------------------------------------------------------ the attack
 func begin() -> bool:
 	var gap := absf(hero.pos.x - pos.x)
-	if gap > NEAR or absf(hero.pos.y - pos.y) > 1.2 or _rides(pos) or _rides(hero.pos):
+	if gap > (NEAR_FIRST if debut() else NEAR) or absf(hero.pos.y - pos.y) > 1.2 or _rides(pos) or _rides(hero.pos):
 		return false
 	breach_at = FIRST if debut() else STEADY                     # the first one she meets gets to show what he does
 	wind("windup", "windup", LOW)

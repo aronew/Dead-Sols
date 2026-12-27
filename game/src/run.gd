@@ -259,7 +259,8 @@ func far(r: Room) -> int:
 ## Who waits in a room. i: its place in the run.
 ## The room says where somebody may stand and who suits the spot. How many of the spots are taken grows a little on the way;
 ## what really grows is how strong they are. A spot with "must" is always taken, beyond the numbers of those who strike from afar and of those who
-## fly. One with "alone" keeps everybody else so many columns away: there she meets a kind for the first time. One with "turned" is only there when
+## fly. One with "alone" keeps everybody else so many columns away: there she meets a kind for the first time ("rows": so many
+## rows above and below count as there, 7 if it does not say). One with "turned" is only there when
 ## the room stands the other way round (true), or only as it was drawn (false). "post": the column of somebody whom that one protects.
 func foes(r: Room, i: int) -> Array:
 	var spots: Array = r.data.get("spots", []).filter(func(e: Dictionary) -> bool: return i == 0 or not _at_the_door(r, e))
@@ -274,7 +275,7 @@ func foes(r: Room, i: int) -> Array:
 	for e: Dictionary in order:
 		if out.size() >= many:
 			break
-		if alone.any(func(a: Dictionary) -> bool: return a != e and absf(float(a.x) - float(e.x)) < a.alone and absf(float(a.y) - float(e.y)) < 7.0):
+		if alone.any(func(a: Dictionary) -> bool: return a != e and absf(float(a.x) - float(e.x)) < a.alone and absf(float(a.y) - float(e.y)) < float(a.get("rows", 7.0))):
 			continue
 		var sure: bool = e.has("must")
 		var who: Array = (e.who as Array).filter(func(k: String) -> bool: return sure or (not (k in RANGED and ranged <= 0) and not (k in AIR and air <= 0)))

@@ -8,10 +8,13 @@ const WIND := 44                ## ticks from the first dip to the fall of the s
 const FALL := 4                 ## and so many until it is down
 const STUCK := 58               ## it stands in the floor
 const LIFT := 14
-const BLOW := Rect2(0.2, -3.2, 3.5, 3.3)
+const BLOW := Rect2(1.2, -3.2, 2.5, 3.3)     ## where the shield comes down: whoever is beside his feet or behind him is not under it
 const PUSH := Rect2(0.3, -2.0, 2.3, 2.0)
 const PUSH_AT := 24
 const CLOSE := 2.15             ## she stands at his shield,
+const OFF := 3.5                ## so far from where the floor ends he stops: whoever comes over a gap has a place to land,
+const NO_PUSH := 4.0            ## and nobody is pushed off who has less floor than this behind her
+const HER_SIDE := 0.6           ## her blows carry her this near to him from behind while he strikes, and no nearer
 const PATIENCE := 40            ## and so long he bears it
 const BREAK := 130.0            ## so much into his back while he is stuck, and he goes down
 const FACE := 1.36              ## the front shield, seen from his feet,
@@ -111,6 +114,7 @@ func think() -> void:
 	elif state == "rise" and st == 18:
 		_tears_out()
 	_stands_in_the_way()
+	_holds_her_back()
 	_is_a_roof()
 
 
@@ -132,14 +136,14 @@ func follow() -> void:
 	else:
 		close_for = maxi(close_for - 1, 0)
 	if clean():
-		if close_for >= PATIENCE and not pushed and global_cd < 34 and grounded and hero.state != Hero.S.DEAD and game.may_strike(self) and reaches(PUSH):
+		if close_for >= PATIENCE and not pushed and global_cd < 34 and grounded and hero.state != Hero.S.DEAD and game.may_strike(self) and _may_shove():
 			_shoves()
 			return
 		if ready_to_strike() and begin():
 			return
 	var at := 2.0 if not game.company(self) or game.steps_up(self) else keep
 	going = gap > at + (0.0 if going else 0.5) or (going and not clean() and gap > 1.92)
-	going = going and not edge_ahead()                      # he stops before he gets there, not a hair's breadth at a time over it
+	going = going and not edge_ahead() and not _drops(OFF)  # he stops before he gets there, not a hair's breadth at a time over it
 	if going and rung == 0:
 		want = chase
 
@@ -153,7 +157,7 @@ func begin() -> bool:
 	if not reaches(BLOW):
 		return false
 	if not _room_for_it():
-		if reaches(PUSH):
+		if _may_shove():
 			_shoves()
 			return true
 		return false
@@ -175,9 +179,28 @@ func _room_for_it() -> bool:
 	return level.goes_on(pos, x) and not level.solid(floori(x), floori(pos.y - 0.6)) and not level.solid(floori(pos.x + dir * 2.0), floori(pos.y - 0.6))
 
 
+## Does the floor end within so many cells from him? A wall is no such end.
+func _drops(far: float, way := 1.0) -> bool:
+	var at := pos
+	while absf(at.x - pos.x) < far:
+		var x := at.x + dir * way * 0.5
+		var y := level.path(at, x, 0.52)
+		if y == INF:
+			return not level.solid(floori(x), floori(at.y - 0.6))
+		at = Vector2(x, y)
+	return false
+
+
+## Is she within reach, and does she land on a floor?
+func _may_shove() -> bool:
+	return reaches(PUSH) and not _drops(absf(hero.pos.x - pos.x) + NO_PUSH)
+
+
 ## Where something hangs so low that nobody gets over him, he does not go. Nor into the shaft of a lift.
 func edge_ahead(way := 1.0) -> bool:
 	if super(way):
+		return true
+	if state == "patrol" and _drops(OFF, way) and not _drops(OFF, -way):
 		return true
 	var x := pos.x + dir * way * (half + 0.25)
 	return grounded and (_shaft(x) or (_low(x + dir * way * 0.5) and not _low(pos.x)))
@@ -226,8 +249,8 @@ func _cue(s: String, clip: String) -> void:
 
 func _winds() -> void:
 	if st in [11, 15, 19]:                                  # the pumps let go of their steam
-		game.fx.puff(pos + sprite.anchor("pack", Vector2(-dir * 0.3, -1.9)), 0.075, Vector2(-dir * 0.035, -0.020), 24)
-	if st == WIND + FALL - warn - 4:
+		game.fx.puff(pos + sprite.anchor("pack", Vector2(-dir * 0.3, -1.9)), 0.075, Vector2(-dir * 0.006, -0.050), 26)
+	if st == WIND + FALL - warn - 4:                        # high over him, on the edge that will come down
 		signal_blow("tip", 1.35)
 	if st == 41:                                            # one step, and all of him behind it
 		game.fx.kick_up(pos + Vector2(sprite.anchor("footF").x, 0), dir, 0.8)
@@ -247,7 +270,7 @@ func _strikes() -> void:
 	sprite.squash = Vector2.ONE
 	sway_v = 0.0
 	if met_her and hero.state in [Hero.S.HURT, Hero.S.DEAD]:
-		hero.bump = Vector2(signf(hero.pos.x - pos.x) * 0.25, -0.15)
+		hero.bump = Vector2(signf(hero.pos.x - pos.x) * (0.06 if _drops(absf(hero.pos.x - pos.x) + NO_PUSH) else 0.25), -0.15)
 	var at := pos + Vector2(dir * INTO, 0)
 	game.fx.quake(at, 2.2, true)
 	_dust(at, 2.6, 0.36, 50)
@@ -366,6 +389,16 @@ func _stands_in_the_way() -> void:
 	if d < 0.0 or d > room or hero.pos.y < pos.y - high or hero.pos.y > pos.y + 0.6:
 		return
 	hero.step_x(side * minf(room - d, 0.13))
+
+
+## While he strikes her own blows do not carry her through him from behind, out to where the shield falls. Not even the rush out of a dodge.
+func _holds_her_back() -> void:
+	if hero.state != Hero.S.ATTACK or not state in ["windup", "slam", "stuck"] or absf(hero.pos.y - pos.y) > 2.0:
+		return
+	var was := (hero.last.x - pos.x) * dir
+	var d := (hero.pos.x - pos.x) * dir
+	if was < 0.0 and d > maxf(was, -HER_SIDE):
+		hero.step_x(dir * (maxf(was, -HER_SIDE) - d))
 
 
 ## Whoever comes down on the roof with all of her weight is thrown off it, over his back.
