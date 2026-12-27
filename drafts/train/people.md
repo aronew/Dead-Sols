@@ -16,6 +16,12 @@ Tansu, the old woman with drawers, is dropped (27 Dec). The job stays: takes sol
 Clean cel-shaded anime film character: a tall slim mysterious adult man, about 35 years old, handsome sharp face, long black hair tied low at the back, calm half-closed eyes, a very long heavy black coat with a high collar reaching almost to the floor, one hand holds the front of the coat wide open toward us so that its blossom-pink lining is seen, in the lining hang three neat rows of small round glass suns, some lit warm gold and some empty and dark, his hands and neck are smooth black lacquer, plain dark clothes under the coat, plain black boots, one blossom-pink colour accent on the coat lining. Full body, strict side view facing right, standing upright. Thin dark outlines, flat colours, two hard-edged shadow tones, mostly black, charcoal and blossom pink. Plain grey background, no text, no floor shadow, no glow.
 ```
 
+**Prompt for Momo:**
+
+```
+Clean cel-shaded anime film character: a cool cheeky adult woman engineer, about 26 years old, athletic and attractive, big confident grin, one eyebrow raised, short wild spiky bright pink hair standing up in all directions, round brass goggles pushed up on her forehead, a black oil smudge on her cheek, fitted black tank top, loose dark work overalls worn at the waist with the empty sleeves tied around her hips, wide tool belt, heavy black work boots, her far arm is human with the hand resting on her hip, her near arm is a huge heavy machine arm of dark worn iron from the shoulder down, almost as long as she is tall, with a big three-fingered iron hand held open in front of her, clear of her body, and one small round glass window in the forearm with a single warm gold light inside, one bright pink colour accent on the hair and one broad painted band on the machine arm. Full body, strict side view facing right, standing with her feet apart. Thin dark outlines, flat colours, two hard-edged shadow tones, mostly dark iron grey, black and bright pink. Plain grey background, no text, no floor shadow, no glow.
+```
+
 ## Kuri
 
 Other names: Burr, Hari.
