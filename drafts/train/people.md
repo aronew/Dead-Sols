@@ -52,24 +52,24 @@ Clean cel-shaded anime film character: a big gentle young weapon smith with a so
 
 ## Nagi
 
-Other names: Mitsu, Heron.
+Other names: Mitsu, Aoi.
 
-**Job.** She holds out three cups and you drink one: each is a mutation or buff for this run.
+**Job.** She runs the bar on the train. She sets out three drinks and you take one: each is a mutation or buff for this run.
 
-**Takes.** Nothing. The price is the choice: one cup, and the other two are gone.
+**Takes.** Nothing. The price is the choice: one drink, and the other two are gone.
 
-**Gives.** One of three powers until the run ends. A small picture on the screen shows what each cup does; the cups themselves stay plain.
+**Gives.** One of three powers until the run ends. A small picture on the screen shows what each drink does.
 
-**When.** On the first three rides, because the hero can wear three. What she does on later rides is open (see notes).
+**When.** On the first three rides. What she does on later rides is open.
 
-**Character.** Calm, curious and a little cheeky. She lowers her head to look you in the eye, tilts it and waits. She never says which cup is best.
+**Character.** Calm, teasing and sure of herself. She remembers how you died last time and pours before you ask. She never says which drink is best.
 
-**Look.** A slim woman who kneels upright. Her neck is as long as the rest of her: smooth white porcelain with only three broad blue bands, in one curve like the neck of a heron. A small human face with closed, smiling eyes, silver hair in one round knot on top. Human hands, a plain kimono with narrow sleeves. Her colour is clear sky blue: kimono and neck bands. About 2.8 cells high with the neck up.
+**Look.** A tall, beautiful grown woman of about 27 with very long bright sky-blue hair, sharp eyes and a half smile. Fitted black bartender's waistcoat over a white shirt, sleeves rolled up, long slim dark trousers, heeled boots. Her forearms and hands are smooth white porcelain with one blue band each: her share of being half thing. Bright long hair keeps her apart from the hero, whose hair is short and dark.
 
-**Line.** "Three cups. One of them is you today."
+**Line.** "Three glasses. One of them is you today."
 
 **Prompt for the picture:**
 
 ```
-Clean cel-shaded anime film character: a calm slim woman with a very long smooth neck like a heron, in one gentle S-curve, as long as the rest of her body, small friendly human face with closed smiling eyes, silver hair in one tight round knot on top of the head, plain closed kimono with narrow sleeves and a plain dark belt, human hands, smooth white porcelain neck with exactly three broad bands, heavy cotton, holding a small flat dark tray straight out in front of her with both hands, three plain white cups side by side on it, one sky-blue colour accent on the kimono and the three neck bands. Full body, strict side view facing right, kneeling upright on the floor. Thin dark outlines, flat colours, two hard-edged shadow tones, mostly sky blue, white and charcoal. Plain grey background, no text, no floor shadow, no glow.
+Clean cel-shaded anime film character: a strikingly beautiful confident adult woman, about 27 years old, tall and elegant with a graceful figure, very long straight bright sky-blue hair down to her waist with a clean blunt fringe, sharp calm blue eyes, a small teasing half smile, a stylish bartender on a night train, fitted black waistcoat over a crisp white shirt with a neat collar and rolled-up sleeves, slim high-waisted dark trousers, black heeled boots, her forearms and hands are smooth white porcelain with exactly one broad blue band on each, holding a small flat dark tray with three plain small glasses in front of her in one hand, clear of her body, the other hand on her hip, one sky-blue colour accent on the hair and the two bands. Full body, strict side view facing right, standing. Thin dark outlines, flat colours, two hard-edged shadow tones, mostly sky blue, white and black. Plain grey background, no text, no floor shadow, no glow.
 ```
