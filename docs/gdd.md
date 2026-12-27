@@ -111,14 +111,14 @@ The idea is clear. How it works in detail is still being talked through, and not
 | buys | things for **this run**: a weapon at a stand, upgrades on the train | things that **stay**, as cells do in Dead Cells |
 | at death | gone | unspent sols are gone, what was bought stays |
 
+- **An upgrade stays on the weapon it was paid for, AGREED:** a new find is a real choice between the strong old one and the new one.
 - **What sols buy, WANTED:** from Momo weapons, skills, mutations and outfits, once she has found their blueprint; more healing drinks, a backpack, recycling, some gold that outlives her. After a boss, better weapons, from Momo or a blacksmith (OPEN).
 - **Why:** people should *want* to fight, and at a weapon stand they should have to choose.
 
-**OPEN:** how much each enemy drops, all prices, whether an upgrade stays on the weapon or moves along when she swaps, and whether gold also comes from purses and bosses. Two proposals exist, an older one with more rules in [run.md](run.md#sols-and-gold) and this newer, simpler one:
+**OPEN:** how much each enemy drops, all prices, and whether gold also comes from purses and bosses. Two proposals exist, an older one with more rules in [run.md](run.md#sols-and-gold) and this newer, simpler one:
 
 - gold: 5 to 30 for each enemy, about 880 in a district; a weapon 200; upgrades 300, then 600
 - sols: 1 to 3 for each enemy, about 100 in a district
-- an upgrade stays on the weapon
 
 ## The hero
 
@@ -240,5 +240,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | The game saves, and has secret places | every game of this kind should |
 | 27 Dec | The station changes with how far she has got | the start of Dead Cells changes a lot between the first run and later ones |
 | 27 Dec | Saving works as in Dead Cells | one can stop in the middle of a run, but dying ends it |
+| 27 Dec | A gold upgrade stays on the weapon | taking a new weapon should be a real choice |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
