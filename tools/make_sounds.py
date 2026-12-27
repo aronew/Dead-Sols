@@ -193,8 +193,8 @@ SOUNDS = dict(
                            sweep(0.55, 120, 30, 0.4) * env(int(.55 * SR), .001, .15) * 1.5,
                            moving_band(noise(0.70), 6200, 700, 1.8, 0.6) * env(int(.70 * SR), .002, .19) * 1.1), 1.2, 0.22),
     # the red SMG: one shot of many, the magazine out and in, and nothing left in it
-    shot=lambda: room(pad(high(noise(0.03), 1200) * env(int(.03 * SR), .0002, .0040) * 1.5, band(noise(0.10), 350, 3000) * env(int(.10 * SR), .0004, .016) * 1.5,
-                          sweep(0.09, 260, 62, 0.4) * env(int(.09 * SR), .0004, .022) * 1.3, at(bell(0.06, 2900, STEEL, 0.008) * 0.16, 0.020)), 0.35, 0.12),
+    shot=lambda: room(np.tanh(pad(high(noise(0.03), 1400) * env(int(.03 * SR), .0002, .0050) * 1.7, band(noise(0.16), 280, 2400) * env(int(.16 * SR), .0004, .030) * 2.6,
+                          sweep(0.16, 230, 58, 0.4) * env(int(.16 * SR), .0004, .042) * 1.9, at(pad(bell(0.06, 2300, STEEL, 0.010) * 0.30, band(noise(0.02), 1500, 6000) * env(int(.02 * SR), .0003, .004) * 0.7), 0.034)) * 1.25), 0.35, 0.16, 3200),
     mag_out=lambda: room(pad(bell(0.10, 1650, STEEL, 0.010) * 0.5, band(noise(0.02), 1200, 6000) * env(int(.02 * SR), .0003, .003), at(moving_band(noise(0.10), 1400, 3200, 2.0) * env(int(.10 * SR), .02, .03) * 1.0, 0.02)), 0.4, 0.10),
     mag_in=lambda: room(pad(moving_band(noise(0.07), 2800, 1100, 2.0) * env(int(.07 * SR), .02, .02) * 0.9, at(pad(low(noise(0.05), 700) * env(int(.05 * SR), .0004, .010) * 2.4, bell(0.14, 1180, STEEL, 0.016) * 0.55,
                             band(noise(0.025), 900, 5600) * env(int(.025 * SR), .0003, .004) * 1.2), 0.05), at(pad(bell(0.10, 2050, STEEL, 0.010) * 0.42, band(noise(0.02), 1800, 7000) * env(int(.02 * SR), .0003, .003) * 0.8), 0.19)), 0.4, 0.10),

@@ -25,6 +25,7 @@ var cooldown := 0
 var global_cd := 0              ## one second between any two attacks
 var breach := 0.0
 var breach_at := 100.0          ## this much damage during a wind-up breaks it
+var jerk := 0                   ## ticks it is still shaken by a small shot
 var micro := 0                  ## ticks of hit stun
 var flash := 0                  ## ticks left of the flat flash after a blow
 var bar := 0                    ## ticks the life bar stays up
@@ -144,6 +145,7 @@ func tick() -> void:
 	hp_shown = lerpf(hp_shown, hp, 0.10)
 	shake = 0.0
 	sawed = maxi(sawed - 1, 0)
+	jerk = maxi(jerk - 1, 0)
 	if held > 0:
 		held -= 1
 		st -= 1
@@ -434,19 +436,24 @@ func pricked(force: float, side: float, at: Vector2, way: float, push: float, cr
 	hp -= force
 	threat += force
 	holes += 1
-	sprite.squash = Vector2(0.965, 1.025)                      # no flash: twelve of them a second would only flicker
-	game.fx.prick(at, way, 0.30, crit)
+	sprite.squash = Vector2(0.94, 1.045)                       # no flash: twelve of them a second would only flicker
+	jerk = 3
+	game.fx.prick(at, way, 1.05 if crit else (0.50 if holes % 3 else 0.72), true)
+	game.fx.star(at, 0.46 if crit else 0.27)
+	game.fx.shower(at, way + PI, 0.50, 2, 0.30, 0.8)
 	if hp <= 0.0:
 		die(side, at, way)
 		return true
 	game.gore.prick(at, way, machine)
-	if machine and holes % 2 == 0:
-		game.fx.shards(at, -side, 1, chips, 0.07)
+	if machine:
+		game.fx.shards(at, -side, 1 + holes % 2, chips, 0.085)
 	if holes % 3 == 1:
-		_cut_open(at, way + randf_range(-0.5, 0.5), 0.34)
+		_cut_open(at, way + randf_range(-0.5, 0.5), 0.42)
 	bump.x += side * push / heavy
-	sway_v += side * 0.016 / maxf(heavy, 0.8)
-	Sfx.play("hit%d" % randi_range(1, 2), -14.0, randf_range(1.35, 1.6))
+	sway_v += side * 0.034 / maxf(heavy, 0.8)
+	Sfx.play("hit%d" % randi_range(1, 2), -9.0, randf_range(1.18, 1.38))
+	if holes % 3 == 1:
+		Sfx.play("clank" if machine else "gash", -14.0, randf_range(1.15, 1.35))
 	if winding_up():
 		breach += force
 	pricks += force
@@ -513,6 +520,8 @@ func place(alpha: float) -> void:
 	super(alpha)
 	if sawed > 0 and alive():
 		position += Vector2(randf_range(-2.6, 2.6), randf_range(-1.2, 1.2))
+	elif jerk > 0 and alive():
+		position += Vector2((2.6 if jerk % 2 else -2.6), randf_range(-0.8, 0.8))
 	elif shake > 0.0 and game.frozen > 0:
 		position.x += (3.5 if game.frozen % 2 == 0 else -3.5)
 

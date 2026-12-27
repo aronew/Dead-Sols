@@ -139,6 +139,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 ## Weapons
 
 - **IN THE GAME:** she carries one sword and one gun. Swords: katana, giant sword, twin blades, long katana, whip sword, motor sword. Guns: laser cannon, red SMG, double-barrel. For now every weapon can be taken at any time with a key. How they were designed: [the weapon drawings](concepts/weapons/README.md).
+- **TEST PAGE:** a stronger red SMG: big flames and bolts, a shaking picture, a fuller sound, and enemies that jerk and spray. A shot does 9 instead of 6.5. The other two guns shake longer.
 - **TEST PAGE:** weapons lie in cases at the ends of side ways, free of charge.
 - **AGREED:** weapons are found or bought, not picked with a key.
 

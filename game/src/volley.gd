@@ -1,11 +1,13 @@
 class_name Volley
 extends Node2D
-## What a gun has fired and is still on its way. Every shot is a row of three short bright dashes, about two cells long together.
+## What a gun has fired and is still on its way. Every shot is one glowing bolt, white hot at the tip and gold behind, with two sparks after it.
 ## It ends in the first one it meets, or in a wall, and its tail runs in after it.
 
 const C := Art.CELL
 const SPEED := 1.9                                           ## cells per tick
-const DASHES := [[0.0, 0.50], [0.80, 0.40], [1.50, 0.28]]    ## how far behind the tip each begins, and how long it is
+const LONG := 1.35                                           ## how long the bolt is,
+const THICK := 0.105                                         ## and how thick, where it is thickest
+const TAILS := [[1.55, 0.34], [2.10, 0.20]]                  ## the sparks: how far behind the tip each begins, and how long it is
 
 class Round:
 	var from: Vector2                ## where it came out,
@@ -38,7 +40,7 @@ func fire(from: Vector2, way: Vector2, far: float, body: float, crit: bool) -> v
 func tick(crit: bool) -> void:
 	for r in rounds:
 		_fly(r, r.gone, r.gone + SPEED, crit)
-	rounds = rounds.filter(func(r: Round) -> bool: return r.gone < r.far + 1.8)
+	rounds = rounds.filter(func(r: Round) -> bool: return r.gone < r.far + 2.3)
 	visible = not rounds.is_empty()
 	queue_redraw()
 
@@ -59,24 +61,45 @@ func _fly(r: Round, a: float, b: float, crit: bool) -> void:
 	elif wall < INF:
 		r.far = maxf(to, 0.0)
 		r.over = true
-		game.fx.prick(r.from + r.way * to, r.way.angle(), 0.26)
-		if game.fx.rng.randf() < 0.35:
-			game.fx.shards(r.from + r.way * to, -signf(r.way.x), 1, game.fx.dust_light, 0.055)
+		var at := r.from + r.way * to
+		game.fx.prick(at, r.way.angle(), 0.46, true)
+		game.fx.shower(at, r.way.angle() + PI, 0.55, 3, 0.26, 0.8)
+		game.fx.shards(at, -signf(r.way.x), 2 if game.fx.rng.randf() < 0.5 else 1, game.fx.dust_light, 0.08)
+		if game.fx.rng.randf() < 0.5:
+			game.fx.puff(at - r.way * 0.1, 0.10, -r.way * 0.03, 22)
 	elif b >= r.far:
 		r.over = true
 
 
 func _draw() -> void:
 	for r in rounds:
-		var up := Vector2(-r.way.y, r.way.x) * C
-		for d: Array in DASHES:
-			var tip: float = minf(r.gone - d[0], r.far)
-			var tail := maxf(r.gone - d[0] - d[1], 0.0)
-			if tip - tail < 0.06:
-				continue
-			var p := (r.from + r.way * tail) * C
-			var q := (r.from + r.way * tip) * C
-			var w := 0.032 if d[0] == 0.0 else 0.026
-			var on := r.way * 2.2
-			Pen.band(self, PackedVector2Array([p - on + up * (w + 0.024), q + on + up * (w + 0.024)]), PackedVector2Array([p - on - up * (w + 0.024), q + on - up * (w + 0.024)]), Fx.INK)
-			Pen.band(self, PackedVector2Array([p + up * w, q + up * w]), PackedVector2Array([p - up * w, q - up * w]), Fx.FOAM)
+		for d: Array in TAILS:
+			_bolt(r, d[0], d[1], THICK * 0.42, Fx.HOT)
+		_bolt(r, 0.0, LONG, THICK, Fx.HOT)
+		_bolt(r, 0.0, LONG * 0.62, THICK * 0.52, Fx.FOAM, false)
+
+
+## One drop of light: blunt in front, drawn out to nothing behind. after: how far behind the tip it begins.
+func _bolt(r: Round, after: float, long: float, thick: float, col: Color, inked := true) -> void:
+	var tip := minf(r.gone - after, r.far)
+	var tail := maxf(r.gone - after - long, 0.0)
+	if tip - tail < 0.08:
+		return
+	var p := (r.from + r.way * tail) * C
+	var q := (r.from + r.way * tip) * C
+	var up := Vector2(-r.way.y, r.way.x) * C * thick
+	var a := PackedVector2Array()
+	var b := PackedVector2Array()
+	var a2 := PackedVector2Array()
+	var b2 := PackedVector2Array()
+	for s: Array in [[0.0, 0.0], [0.45, 0.42], [0.80, 0.92], [0.92, 1.0], [0.98, 0.72], [1.0, 0.0]]:
+		var at := p.lerp(q, s[0])
+		var w: Vector2 = up * s[1]
+		var rim := up.normalized() * 2.2
+		a.append(at + w)
+		b.append(at - w)
+		a2.append(at + w + rim)
+		b2.append(at - w - rim)
+	if inked:
+		Pen.band(self, a2, b2, Fx.INK)
+	Pen.band(self, a, b, col)

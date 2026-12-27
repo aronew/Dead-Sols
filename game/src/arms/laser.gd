@@ -173,6 +173,7 @@ func _goes_off() -> void:
 	if lit >= 4:
 		Sfx.play("slam", -13.0 + 2.0 * lit, 1.15)
 	game.kick(Vector2(-d * 0.045 * lit, 0.012 * lit))
+	game.rattle(0.012 * lit, 6 + 3 * lit)
 	game.punch(0.008 * lit, hero.pos + Vector2(d * 2.0, -1.3))
 	game.birds.scare(hero.pos, 5.0 + 3.0 * lit)
 	game.rumble(0.2 * lit, 0.2 * lit, 0.05 * lit)

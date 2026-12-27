@@ -1,12 +1,17 @@
 extends Arm
-## The red SMG. Every shot is weak and there are many of them, and it is the only gun that fires while she does whatever else she does:
+## The red SMG. One shot is not much and there are many of them, every one with a flame, a jolt and a brass case. It is the only gun that fires while she does whatever else she does:
 ## she runs and jumps with the trigger down. A dodge with the trigger down is a slide on both knees, the second jump a somersault that fires
 ## on the way round, and whoever follows her while she runs is shot at over her shoulder.
 ## After thirty shots the magazine drops out by itself and a new one goes in, whatever she does meanwhile.
 
 const RATE := 5                  ## ticks between two shots
 const BURST := 3                 ## a short pull gives that many
-const POWER := 6.5
+const POWER := 9.0
+const PUSH := 0.030              ## how far a shot shoves whoever it hits
+const WARM := 10                 ## shots in a row until it shakes with its full weight
+const JOLT := 0.052              ## how hard a shot knocks the picture back,
+const RATTLES := 0.040           ## and how far it throws it up or down
+const FLAMES := 4                ## ticks the flame is seen
 const MAGAZINE := 30
 const RELOAD := 51               ## ticks of the reload:
 const OUT := 3                   ## the old magazine drops out,
@@ -20,7 +25,6 @@ const HELP := 0.24               ## how far a shot bends towards somebody who st
 const FOLLOWS := 9.0             ## how near somebody behind her must be
 const LOOKS := 18                ## ticks the gun goes on pointing back after that
 const HOLDS := 16                ## and up, after the last shot
-const FLAME := Color("fff2bd")
 
 var rounds := MAGAZINE
 var loading := -1                ## ticks into the reload; -1: it is ready
@@ -30,6 +34,8 @@ var firing := 0
 var back := 0                    ## the gun points behind her for so long
 var since := 99                  ## ticks since the last shot
 var fired := 0
+var row := 0                     ## shots since the trigger went down
+var heat := 0.0                  ## 0 to 1: a long burst makes the barrel smoke
 var idle := 0
 var tucked := 0
 var way := Vector2.RIGHT         ## of the last shot
@@ -57,6 +63,7 @@ func given_to(h: Hero) -> void:
 	shots.game = game
 	shots.by = self
 	shots.power = POWER
+	shots.push = PUSH
 	game.fx.add_child(shots)
 	flare.material = Pen.FLAT
 	flare.draw.connect(_draw_flare)
@@ -83,6 +90,8 @@ func rested() -> void:
 	firing = 0
 	back = 0
 	tucked = 0
+	row = 0
+	heat = 0.0
 
 
 func blows(_s: Dictionary) -> Array:
@@ -137,6 +146,11 @@ func carried() -> void:
 	wait = maxi(wait - 1, 0)
 	firing = maxi(firing - 1, 0)
 	back = maxi(back - 1, 0)
+	if since > RATE + 2:
+		row = 0
+		heat = maxf(heat - 0.012, 0.0)
+		if heat > 0.25 and since % 6 == 0 and loading < 0:
+			game.fx.puff(_at("muzzle"), 0.05 + 0.07 * heat, Vector2(0.003 * hero.dir, -0.022), 30)
 	shots.tick(hero.edge > 0)
 	var can := hero.state == Hero.S.MOVE or hero.state == Hero.S.DODGE
 	if not can:
@@ -157,8 +171,8 @@ func carried() -> void:
 	if s.clip.name == "shoot":                                  # the knock belongs to the shot, not to the drawing's own time
 		s.seek((fired % 2) * RATE + mini(since, RATE - 1))
 	s.turn = 1 if loading >= OUT and loading < IN else 0
-	s.jolt = Vector2(-signf(way.x) * [2.4, 1.6, 0.8][since], 0.0) if since < 3 else Vector2.ZERO
-	flare.visible = since < 3
+	s.jolt = Vector2(-signf(way.x) * [5.0, 3.4, 1.6][since], 0.0) if since < 3 else Vector2.ZERO
+	flare.visible = since < FLAMES
 	flare.queue_redraw()
 	if s.clip.name == "slide" and hero.grounded and s.time in [3, 6, 9, 12, 15]:
 		game.fx.kick_up(hero.pos + Vector2(-hero.dir * 0.55, 0), -hero.dir, 0.95 - 0.03 * s.time)
@@ -206,16 +220,21 @@ func _shot() -> void:
 	way = _aim(from, (from - _at("breech")).normalized())
 	rounds -= 1
 	fired += 1
+	row += 1
+	heat = minf(heat + 0.045, 1.0)
 	pull = maxi(pull - 1, 0)
 	since = 0
 	wait = RATE
 	var edge: float = game.cam.x + game.view.x + 1.0 if way.x > 0.0 else game.cam.x - 1.0
 	var far := minf(FAR, maxf((edge - from.x) / (way.x if absf(way.x) > 0.05 else 0.05 * signf(way.x)), 2.0))
 	shots.fire(from, way, far, maxf((from.x - hero.pos.x) * signf(way.x), 0.0) if hero.sprite.clip.name != "flip_fire" else 0.7, hero.edge > 0)
-	Sfx.play("shot", -13.0, randf_range(0.98, 1.10))
-	game.fx.drop("casing", _at("breech"), Vector2(-hero.dir * randf_range(0.03, 0.09), -randf_range(0.11, 0.17)), randf() * TAU, 90)
-	game.kick(Vector2(-signf(way.x) * 0.010, randf_range(-0.004, 0.004)))
-	game.rumble(0.12, 0.0, 0.05)
+	var k := lerpf(0.62, 1.0, minf(float(row) / WARM, 1.0))         # a tap barks, a long burst roars
+	Sfx.play("shot", -14.5 + 2.0 * k, randf_range(0.95, 1.06))
+	game.fx.drop("casing", _at("breech"), Vector2(-hero.dir * randf_range(0.05, 0.12), -randf_range(0.14, 0.22)), randf() * TAU, 90)
+	game.kick(Vector2(-way.x * JOLT, -way.y * JOLT + (1.0 if fired % 2 else -1.0) * randf_range(0.4, 1.0) * RATTLES) * k)
+	game.rumble(0.35 * k, 0.22 * k, 0.07)
+	if fired % 2 == 0:
+		game.fx.puff(from + way * randf_range(0.2, 0.5), randf_range(0.07, 0.12), way * 0.06 + Vector2(0, -0.012), 20)
 	if fired % 4 == 1:
 		game.birds.scare(hero.pos, 7.0)
 	if rounds == 0:
@@ -264,19 +283,31 @@ func _at(point: String) -> Vector2:
 	return hero.pos + hero.sprite.anchor(point, Vector2(hero.dir * 1.0, -1.5))
 
 
-## The flame at the muzzle: long ahead, short to the sides, and never the same twice.
+## The flame at the muzzle, gold outside and white inside, as big as her head. Three kinds take turns, so that a burst flickers and never
+## looks like one drawing that is switched on and off: a long tongue, a fork, and a wide star.
 func _draw_flare() -> void:
 	var c := Art.CELL
-	var at := hero.sprite.anchor("muzzle") * c + hero.sprite.jolt + way * 2.0
+	var at := hero.sprite.anchor("muzzle") * c + hero.sprite.jolt - way * 2.0
 	var roll := RandomNumberGenerator.new()
 	roll.seed = fired * 977 + since / 2
-	var k: float = [1.0, 1.0, 0.62][mini(since, 2)] * c
+	var big: float = [1.0, 1.12, 0.74, 0.40][clampi(since, 0, FLAMES - 1)] * roll.randf_range(0.92, 1.10) * c
+	var kind := fired % 3
+	Pen.shape(flare, _flame(at, roll, big, kind), at + way * 0.10 * big, Fx.HOT, 2.4)
+	if since < 3:
+		Pen.shape(flare, _flame(at + way * 0.03 * c, roll, big * 0.58, kind), at + way * 0.08 * big, Fx.FOAM, 1.6)
+
+
+func _flame(at: Vector2, roll: RandomNumberGenerator, size: float, kind: int) -> PackedVector2Array:
 	var pts := PackedVector2Array()
-	for i in 14:
-		var a := TAU * (i + roll.randf_range(-0.24, 0.24)) / 14.0
-		var ahead := cos(a)
-		var out := (0.17 + 0.09 * roll.randf() + 0.30 * pow(maxf(ahead, 0.0), 2.4)) if i % 2 == 0 else 0.085 + 0.035 * maxf(ahead, 0.0)
-		if i == 0:
-			out = roll.randf_range(0.50, 0.64)
-		pts.append(at + way.rotated(a if i else 0.0) * out * k)
-	Pen.shape(flare, pts, at, FLAME)
+	var long: float = [1.30, 0.92, 0.80][kind]                   # straight ahead,
+	var wide: float = [0.20, 0.30, 0.44][kind]                   # and to the sides
+	for i in 18:
+		var a := TAU * (i + (roll.randf_range(-0.20, 0.20) if i else 0.0)) / 18.0
+		var ahead := maxf(cos(a), 0.0)
+		var out := wide * roll.randf_range(0.8, 1.2) + long * pow(ahead, 5.0 if kind == 0 else 3.0)
+		if kind == 1 and i in [2, 16]:                           # the two teeth of the fork
+			out = 1.05 * roll.randf_range(0.9, 1.1)
+		if i % 2 == 1:
+			out = wide * 0.52 + 0.34 * pow(ahead, 2.0)
+		pts.append(at + way.rotated(a) * out * size)
+	return pts

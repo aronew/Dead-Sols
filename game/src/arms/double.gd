@@ -186,6 +186,7 @@ func _fire(down: bool) -> void:
 	var n := game.ticks as int
 	Sfx.play("boom", -1.5, (1.0 if loaded == 1 else 0.92) + 0.03 * sin(n))
 	game.kick(Vector2(-way.x * 0.20, 0.06 - way.y * 0.18))
+	game.rattle(0.060, 14)
 	game.punch(0.05 if hard > 0 else 0.035, spot)
 	game.rumble(1.0, 1.0, 0.2)
 	game.freeze(9 if hard > 0 else 3)

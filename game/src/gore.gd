@@ -213,8 +213,9 @@ func sawn(at: Vector2, side: float, mess: float, oil: bool) -> void:
 ## A small shot goes in: a thin jet the way it flew, a little mist, and now and then a spot on the wall behind.
 func prick(at: Vector2, way: float, oil: bool) -> void:
 	var out := _out(way)
-	ribbon(at, out + rng.randf_range(-0.30, 0.30), rng.randf_range(0.30, 0.52), 6, rng.randf_range(0.030, 0.054), oil, rng.randf_range(-0.6, 0.6))
-	spray(at, out, 0.40, 5, 0.52, 0.036, oil)
+	for i in 2:
+		ribbon(at, out + rng.randf_range(-0.34, 0.34), rng.randf_range(0.34, 0.62), 7, rng.randf_range(0.040, 0.074), oil, rng.randf_range(-0.6, 0.6))
+	spray(at, out, 0.40, 9, 0.58, 0.044, oil)
 	if rng.randf() < 0.25:
 		later.append([4, at + Vector2.from_angle(out) * 0.5, way, 0.24, oil])
 

@@ -49,6 +49,9 @@ var falling := 0.0                    ## how fast she drops below the last floor
 var gaze := 0                         ## ticks she has stood still with down held: then the picture shows what lies below
 var kick_at := Vector2.ZERO
 var kick_v := Vector2.ZERO
+var rattle_left := 0                 ## ticks it still shakes,
+var rattle_from := 1                 ## out of so many,
+var rattle_k := 0.0                  ## and how hard, in cells
 var zoom := 1.0                       ## punches in on a heavy blow
 var zoom_last := 1.0
 var focus := Vector2.ZERO
@@ -412,6 +415,13 @@ func kick(v: Vector2) -> void:
 	kick_v += v * (0.35 if steady else 1.0)
 
 
+## The picture goes on shaking after a big shot, less with every tick. n: for how many.
+func rattle(amount: float, n: int) -> void:
+	rattle_left = maxi(rattle_left, n)
+	rattle_from = rattle_left
+	rattle_k = maxf(rattle_k if rattle_left > n else 0.0, amount)
+
+
 ## The camera jumps in a little and eases back out.
 func punch(k: float, at: Vector2) -> void:
 	if 1.0 + k > zoom:
@@ -517,6 +527,9 @@ func _physics_process(_d: float) -> void:
 		note("is at %.2f, %.2f in room %d" % [hero.pos.x - level.rooms[here].at.x, hero.pos.y - level.rooms[here].at.y, here])
 		for m in mobs:
 			note("%s waits at %.1f, %.1f, %s, threat %.1f" % [m.kind, m.pos.x, m.pos.y, m.state, m.threat])
+	if rattle_left > 0:
+		rattle_left -= 1
+		kick(Vector2(randf_range(-0.6, 0.6), 1.0 if rattle_left % 4 < 2 else -1.0) * rattle_k * float(rattle_left) / rattle_from)
 	kick_v += -kick_at * 0.30 - kick_v * 0.30
 	kick_at += kick_v
 	hurt_flash = maxf(hurt_flash - 0.045, 0.0)
