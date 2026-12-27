@@ -111,7 +111,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 | buys | things for **this run**: a weapon at a stand, upgrades on the train | things that **stay**, as cells do in Dead Cells |
 | at death | gone | unspent sols are gone, what was bought stays |
 
-- **What sols buy, WANTED:** from the Collector weapons, skills, mutations and outfits, once she has found their blueprint; more healing drinks, a backpack, recycling, some gold that outlives her. From the Blacksmith better weapons.
+- **What sols buy, WANTED:** from Momo weapons, skills, mutations and outfits, once she has found their blueprint; more healing drinks, a backpack, recycling, some gold that outlives her. After a boss, better weapons, from Momo or a blacksmith (OPEN).
 - **Why:** people should *want* to fight, and at a weapon stand they should have to choose.
 
 **OPEN:** how much each enemy drops, all prices, whether an upgrade stays on the weapon or moves along when she swaps, and whether gold also comes from purses and bosses. Two proposals exist, an older one with more rules in [run.md](run.md#sols-and-gold) and this newer, simpler one:
