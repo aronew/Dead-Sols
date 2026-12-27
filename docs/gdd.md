@@ -184,7 +184,11 @@ WANTED. The aim: people should ask where they can get the soundtrack, as they di
 
 ## Saving
 
-AGREED: the game has to save. OPEN: what exactly, when, and what happens when one stops in the middle of a run. Today nothing is saved.
+AGREED: the game has to save. Today nothing is saved.
+
+- **Stays for good, WANTED as in Dead Cells:** what was bought with sols, and how far she has ever got.
+- **The start changes with it, WANTED:** the station she begins in looks different the further she has got, so the first run and a late one do not begin alike. How it changes is OPEN.
+- **Stopping in the middle of a run, OPEN:** a proposal is that leaving pauses the run and "Continue" goes on with it, while dying still ends it.
 
 ## The story
 
@@ -234,5 +238,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | The river village gets built | its night version is the favourite |
 | 27 Dec | Nagi becomes a bartender with long blue hair. Tansu, the old woman with drawers, is dropped for Momo | the people on the train should look cool |
 | 27 Dec | The game saves, and has secret places | every game of this kind should |
+| 27 Dec | The station changes with how far she has got | the start of Dead Cells changes a lot between the first run and later ones |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
