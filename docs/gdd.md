@@ -133,7 +133,11 @@ The idea is clear. How it works in detail is still being talked through, and not
 | | Status |
 |---|---|
 | **A super** that fills with kills and clears a crowd: *One Cut*, *Dead Sun* or *Red Storm* ([pictures](../drafts/supers)) | WANTED. Which one first? |
-| **New moves earned for good**, on top of all she can do today. Each one opens ways and districts that were closed before, as runes do in Dead Cells. Which moves: OPEN | AGREED |
+| **New moves earned for good**, on top of all she can do today. Each one opens ways and districts that were closed before, as runes do in Dead Cells | AGREED |
+| **Knee Slide**: a fast, low slide. Opens low holes in walls | AGREED |
+| **Red Line**: she throws her sash. It pulls light enemies to her, and her to heavy ones and to hooks. Opens hatches with a hook | AGREED |
+| **Wall Run**: she runs up a wall and kicks off it. Opens high doors | AGREED |
+| From whom she earns each move, which buttons they use and where the closed ways are: [proposal](../drafts/moves/plan.md) | OPEN |
 | **Skills** besides sword and gun | OPEN. The author once chose two, not confirmed since |
 | **How she grows** during a run | OPEN, a proposal with lamps of life stands in [run.md](run.md#a-district) |
 | **Parry:** a well-timed block that throws the enemy off balance | LATER. Fights are designed so that they work without it |
@@ -247,5 +251,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | A gold upgrade stays on the weapon | taking a new weapon should be a real choice |
 | 27 Dec | The same weapon can turn up with a power of its own, such as bleeding | finds stay exciting, and people can plan their pair of weapons |
 | 27 Dec | She earns new moves for good, and they open new ways | that is the Metroidvania half of a roguevania |
+| 27 Dec | The three moves are Knee Slide, Red Line and Wall Run | each opens one kind of closed way: low, hooked, high |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |

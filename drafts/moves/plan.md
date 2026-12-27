@@ -1,6 +1,6 @@
 # New moves, Momo's shop and the station
 
-A proposal. Agreed so far: she keeps every move she has, and earns new ones for good that open closed ways (docs/gdd.md). Which moves, what the shop sells and every price are open. Nothing of it is in the game.
+A proposal. Agreed so far: she keeps every move she has, and earns new ones for good that open closed ways (docs/gdd.md). Agreed on 27 Dec: the three moves are Knee Slide, Red Line and Wall Run. How she earns them, the buttons, what the shop sells and every price are open. Nothing of it is in the game.
 
 ## Moves
 
