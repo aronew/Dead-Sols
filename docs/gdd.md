@@ -112,11 +112,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 | at death | gone | unspent sols are gone, what was bought stays |
 
 - **An upgrade stays on the weapon it was paid for, AGREED:** a new find is a real choice between the strong old one and the new one.
-- **Weapons with a power of their own, WANTED:** the same katana can turn up with something extra, as the Blood Sword does in Dead Cells. It looks almost the same, is stronger in its own way, and works with other weapons. Bleeding is wanted for certain. A proposal for the first four, each using something the game already shows:
-  - **Bleeding:** whoever is hit goes on losing life for a few seconds. Machines lose oil instead.
-  - **Fire:** burns, and lights oil on the floor.
-  - **Shock:** jumps to the next enemy, and further through puddles and rain.
-  - **Hunter:** hits much harder against whoever is already bleeding, burning or shocked. It pays to choose a sword and a gun that belong together.
+- **Weapons with a power of their own, WANTED:** the same katana can turn up with something extra, as the Blood Sword does in Dead Cells. It looks almost the same, is stronger in its own way, and works with other weapons. Bleeding is wanted for certain. A proposal with a rule for each weapon, six powers and six builds: [the weapon plan](../drafts/weapons/plan.md).
 - **What sols buy, WANTED:** from Momo weapons, skills, mutations and outfits, once she has found their blueprint; more healing drinks, a backpack, recycling, some gold that outlives her. After a boss, better weapons, from Momo or a blacksmith (OPEN).
 - **Why:** people should *want* to fight, and at a weapon stand they should have to choose.
 
