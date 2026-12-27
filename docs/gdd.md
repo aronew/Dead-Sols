@@ -112,6 +112,11 @@ The idea is clear. How it works in detail is still being talked through, and not
 | at death | gone | unspent sols are gone, what was bought stays |
 
 - **An upgrade stays on the weapon it was paid for, AGREED:** a new find is a real choice between the strong old one and the new one.
+- **Weapons with a power of their own, WANTED:** the same katana can turn up with something extra, as the Blood Sword does in Dead Cells. It looks almost the same, is stronger in its own way, and works with other weapons. Bleeding is wanted for certain. A proposal for the first four, each using something the game already shows:
+  - **Bleeding:** whoever is hit goes on losing life for a few seconds. Machines lose oil instead.
+  - **Fire:** burns, and lights oil on the floor.
+  - **Shock:** jumps to the next enemy, and further through puddles and rain.
+  - **Hunter:** hits much harder against whoever is already bleeding, burning or shocked. It pays to choose a sword and a gun that belong together.
 - **What sols buy, WANTED:** from Momo weapons, skills, mutations and outfits, once she has found their blueprint; more healing drinks, a backpack, recycling, some gold that outlives her. After a boss, better weapons, from Momo or a blacksmith (OPEN).
 - **Why:** people should *want* to fight, and at a weapon stand they should have to choose.
 
@@ -241,5 +246,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | The station changes with how far she has got | the start of Dead Cells changes a lot between the first run and later ones |
 | 27 Dec | Saving works as in Dead Cells | one can stop in the middle of a run, but dying ends it |
 | 27 Dec | A gold upgrade stays on the weapon | taking a new weapon should be a real choice |
+| 27 Dec | The same weapon can turn up with a power of its own, such as bleeding | finds stay exciting, and people can plan their pair of weapons |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
