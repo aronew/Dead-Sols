@@ -38,7 +38,7 @@ The short list. Everything here is explained further down.
 | Three bosses | AGREED. The author has pictures, we look at them together later |
 | Every level of every district. Each new one has one place so far | AGREED |
 | The river village | AGREED, its first place gets built next |
-| Saving | AGREED, what is saved and when is OPEN |
+| Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued |
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird comes first |
 | The inside of the train, with people who sell things | AGREED as the room between districts; what they sell is WANTED |
@@ -186,9 +186,9 @@ WANTED. The aim: people should ask where they can get the soundtrack, as they di
 
 AGREED: the game has to save. Today nothing is saved.
 
-- **Stays for good, WANTED as in Dead Cells:** what was bought with sols, and how far she has ever got.
+- **Stays for good, AGREED as in Dead Cells:** what was bought with sols, and how far she has ever got.
 - **The start changes with it, WANTED:** the station she begins in looks different the further she has got, so the first run and a late one do not begin alike. How it changes is OPEN.
-- **Stopping in the middle of a run, OPEN:** a proposal is that leaving pauses the run and "Continue" goes on with it, while dying still ends it.
+- **Stopping in the middle of a run, AGREED as in Dead Cells:** one can leave a run and go on with it later with "Continue". It is a pause, not a save to go back to: dying still ends the run.
 
 ## The story
 
@@ -239,5 +239,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | Nagi becomes a bartender with long blue hair. Tansu, the old woman with drawers, is dropped for Momo | the people on the train should look cool |
 | 27 Dec | The game saves, and has secret places | every game of this kind should |
 | 27 Dec | The station changes with how far she has got | the start of Dead Cells changes a lot between the first run and later ones |
+| 27 Dec | Saving works as in Dead Cells | one can stop in the middle of a run, but dying ends it |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
