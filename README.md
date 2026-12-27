@@ -126,6 +126,13 @@ godot --headless --path game --fixed-fps 60 res://tests/wild.tscn -- --rooms=sta
 This presses keys at random from many places, with enemies around her, and fails if she gets stuck, sinks into the ground or falls out of the world.
 
 ```bash
+godot --headless --path game --fixed-fps 60 res://tests/foes.tscn
+godot --headless --path game --fixed-fps 60 res://tests/turns.tscn -- --fights=5
+```
+
+The first checks what the enemies share: blows that travel, marks on the floor, whose turn it is. The second lets groups of them fight her and counts their blows in ten seconds.
+
+```bash
 godot --path game -- --bot
 ```
 

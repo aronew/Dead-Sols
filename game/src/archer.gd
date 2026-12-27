@@ -26,6 +26,7 @@ func _init() -> void:
 	turn_time = 12
 	stride = 0.0345
 	rest_time = 14
+	quick = ROD_AT
 
 
 func _ready() -> void:
@@ -76,13 +77,15 @@ func follow() -> void:
 		Sfx.play("jump", -13.0, 1.1)
 		return
 	if not ready_to_strike():
+		if turn == 0 and game.company(self):
+			prowl(gap, clampf(gap, 5.0, 11.0))
 		return
 	if reaches(ROD):
-		wind("rod", "strike", ROD, 40)
+		wind("rod", "strike", ROD)
 	elif gap < 16.0 and (gap > 2.4 or not even) and level.sees(_bow(), _heart()):
 		aim = _aim()
 		low = aim.y > 0.30
-		wind("draw", "drawlow" if low else "draw", Rect2(), 50)
+		wind("draw", "drawlow" if low else "draw", Rect2())
 		Sfx.play("draw", -9.0)
 
 

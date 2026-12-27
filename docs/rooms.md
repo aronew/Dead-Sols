@@ -97,6 +97,8 @@ A small room has only one door, `left`, and its last three columns are solid. Ev
    ```
 
 6. **Fill it.** Add about fifteen `spots` for enemies, and ten groups of `birds`. `leaves` lets a few leaves come down from a tree: its x, the row of its crown, how wide it is, and how many at a time.
+
+   A spot says where, and `who` suits it. Three more words help to introduce an enemy that only this place has: `"must": true` always fills the spot, `"alone": 13` keeps everybody else thirteen columns away, and `"turned": false` uses the spot only when the room is not turned round (`true`: only when it is). The first one she meets should be alone.
 7. **Press everything.** This one presses keys at random all over the room, with enemies around her, and tells where she gets stuck or into the ground:
 
    ```bash

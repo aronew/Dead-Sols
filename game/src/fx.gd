@@ -63,6 +63,7 @@ var scenery: Scenery
 var rng := RandomNumberGenerator.new()
 var mark_at := Vector2.INF               ## over somebody who can be cut straight through
 var mark_left := 0.0
+var mark_size := 1.0
 var mark_t := 0
 var dust_light := Color("d9dccb")
 var dust_shade := Color("9fada3")
@@ -168,11 +169,12 @@ func spray(tip: Vector2, dir: float) -> void:
 		b.ground = level.floor_below(tip.x, tip.y - 0.5)
 
 
-## pos: INF for nobody. left: how much time there is for it, 1 to 0.
-func mark(pos: Vector2, left: float) -> void:
+## pos: INF for nobody. left: how much time there is for it, 1 to 0. size: smaller on somebody small, or nothing of him would be seen.
+func mark(pos: Vector2, left: float, size := 1.0) -> void:
 	mark_t = mark_t + 1 if pos != Vector2.INF else 0
 	mark_at = pos
 	mark_left = left
+	mark_size = size
 
 
 func star(pos: Vector2, size: float, hot := false) -> void:
@@ -294,6 +296,68 @@ func kick_up(pos: Vector2, dir: float, force := 0.6) -> void:
 		splash(pos, force, dir)
 		return
 	cloud(pos, signf(dir) if absf(dir) > 0.1 else 0.0, 0.25 + 0.65 * force, 0.075 + 0.105 * force, 14 + int(force * 9.0))
+
+
+## What a wheel throws up behind it that turns faster than it rolls, or runs very fast. way: which side it flies to. force: 0 to 1.
+func thrown(pos: Vector2, way: float, force: float) -> void:
+	if not level.wet(pos):
+		cloud(pos, way, 0.4 + 0.8 * force, 0.08 + 0.12 * force, 12 + int(force * 9.0))
+		return
+	scenery.ring(pos, rng.randf_range(-0.1, 0.2))
+	for k in 3 + int(force * 7.0):
+		var far := rng.randf()
+		var up := rng.randf()
+		var b := _bit("drop", pos + Vector2(way * rng.randf_range(0.0, 0.3), -0.04), rng.randi_range(10, 24), 0.012 + 0.030 * pow(rng.randf(), 2.2) * (0.6 + 0.6 * force), Color("eaf6ea"),
+			Vector2(way * (0.05 + 0.20 * far) * (0.5 + 0.7 * force), -(0.03 + 0.15 * up * (1.1 - 0.5 * far)) * (0.6 + 0.6 * force)))
+		b.grav = 0.0115
+		b.drag = 0.972
+		b.ground = level.floor_below(pos.x, pos.y - 0.5)
+
+
+## Water torn up by something that stays at it: a wing of tongues, inked. They rise at the front, lean back, run along it and sink at its end.
+## at: a point of the thing it is drawn on. way: where it flies to. long, high: in cells. flow: how many tongues have come so far.
+static func wing(on: CanvasItem, at: Vector2, way: float, long: float, high: float, flow: float) -> void:
+	if long * C < 8.0:
+		return
+	var n := 4
+	var line := PackedVector2Array([Vector2(-0.08 * long, 0.02), Vector2(-0.02 * long, -0.06 * high)])
+	var white: Array[PackedVector2Array] = []
+	var pale: Array[PackedVector2Array] = []
+	for i in n:
+		var u := (fposmod(flow, 1.0) + i) / n
+		var k := hash(int(floorf(flow)) - i) % 1000 / 1000.0            # every tongue keeps its own shape as long as it lives
+		var up := sin(PI * pow(u, 0.62)) * (0.72 + 0.42 * k)
+		var from := line[-1]
+		var tip := Vector2(maxf((u * 0.90 + 0.17 + 0.16 * u + 0.09 * k) * long, from.x + 0.05), -high * maxf(up, 0.06))
+		var next := Vector2(maxf((u + 0.13) * 0.86 * long, from.x + 0.03), -high * maxf(up * (0.34 + 0.10 * k), 0.03))
+		var tongue := PackedVector2Array([Vector2(from.x, 0.02), from])
+		_curve(tongue, from, Vector2(lerpf(from.x, tip.x, 0.36), lerpf(from.y, tip.y, 0.80)), tip)
+		_curve(tongue, tip, Vector2(lerpf(tip.x, next.x, 0.95), lerpf(tip.y, next.y, 0.42)), next)
+		line.append_array(tongue.slice(2))
+		tongue.append(Vector2(next.x, 0.02))
+		white.append(tongue)
+	line.append(Vector2(maxf(long, line[-1].x + 0.06), 0.02))
+	white.append(PackedVector2Array([line[-2], line[-1], Vector2(line[-2].x, 0.02)]))
+	for w in white:
+		for p in w.size():
+			var q := w[p]
+			w[p] = at + Vector2(q.x * way, q.y) * C
+			if p == 0: pale.append(PackedVector2Array())
+			pale[-1].append(at + Vector2((q.x * 0.90 + 0.02 * long) * way, q.y * 0.46) * C)
+	for p in line.size():
+		line[p] = at + Vector2(line[p].x * way, line[p].y) * C
+	for tone: Array in [[white, Color("eaf6ea")], [pale, PALE]]:
+		for poly: PackedVector2Array in tone[0]:
+			var idx := Geometry2D.triangulate_polygon(poly)
+			if not idx.is_empty():
+				RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), idx, poly, PackedColorArray([tone[1]]))
+	on.draw_polyline(line, INK, LINE, true)
+
+
+static func _curve(line: PackedVector2Array, a: Vector2, by: Vector2, b: Vector2) -> void:
+	for i in range(1, 7):
+		var u := i / 6.0
+		line.append(a.lerp(by, u).lerp(by.lerp(b, u), u))
 
 
 func land(pos: Vector2, force: float) -> void:
@@ -713,7 +777,7 @@ func _flash(b: Bit) -> void:
 func _mark() -> void:
 	var c := mark_at * C
 	var grow := 1.0 + 0.7 * pow(maxf(1.0 - mark_t / 9.0, 0.0), 2.0)
-	var r := 0.62 * C * grow
+	var r := 0.62 * C * grow * mark_size
 	var turn := TAU * clampf(mark_left, 0.0, 1.0)
 	draw_arc(c, r, -PI * 0.5, -PI * 0.5 + turn, 48, INK, 6.4, true)
 	draw_arc(c, r, -PI * 0.5, -PI * 0.5 + turn, 48, HOT, 3.0, true)

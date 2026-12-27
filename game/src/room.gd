@@ -37,8 +37,10 @@ func _init(room_name := "", given := {}) -> void:
 	name = room_name
 	data = (given if given else Art.read_json("res://rooms/%s.json" % name.trim_suffix("~"))).duplicate(true)      # its own copy: it may be turned round
 	data.get_or_add("place", "")
-	if name.ends_with("~"):
+	var flip := name.ends_with("~")
+	if flip:
 		_turn_round()
+	data.spots = data.get("spots", []).filter(func(e: Dictionary) -> bool: return e.get("turned", flip) == flip)      # some are only taken one way round
 	_fill()
 	folded = folded or not data.get("lifts", []).is_empty()      # where a lift goes there are two floors
 
@@ -189,6 +191,7 @@ func _turn_round() -> void:
 	data.right = l
 	data.dry = data.get("dry", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	data.lifts = data.get("lifts", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
+	data.no_ghosts = data.get("no_ghosts", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	data.erase("lifts_off")                                    # what is out of order there is the way here
 	data.peek = data.get("peek", []).filter(func(q: Array) -> bool: return q.size() < 5).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0], q[2], q[3]])
 	for what: String in ["find", "port", "train"]:
@@ -202,3 +205,5 @@ func _turn_round() -> void:
 		e.x = wide - 1 - float(e.x)
 		if e.has("dir"):
 			e.dir = -float(e.dir)
+		if e.has("post"):
+			e.post = wide - 1 - float(e.post)

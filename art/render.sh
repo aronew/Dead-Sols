@@ -5,21 +5,30 @@
 #   REBUILD=1 art/render.sh hero       first makes art/source/hero.blend again from the scripts in art/blender. Whatever
 #                                      you changed in that file by hand is lost, except for one backup, hero.blend1.
 # Then: python3 art/ink/pack.py hero
+# A machine that is never drawn over (spare) is inked in between: python3 art/ink/machine.py spare
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . art/find_tools.sh
-who=${1:?who to render: hero, tech, drone, riot, wire, press or archer}
+who=${1:?who to render: hero, tech, drone, riot, wire, press, archer, orb, spare, runner, bailiff, cantor, thug or after}
 paper=
 case $who in                         # the part of the world that is rendered, in cells: left, bottom, right, top
   hero_*) win=-1.75,-0.55,1.75,2.95; paper=-3.5,-1.5,3.5,4.4 ;;      # her body, and room for the weapon that is laid in
   tech)   win=-2.6,-0.6,3.3,4.0 ;;
   drone)  win=-1.4,-1.3,1.4,1.1 ;;
+  orb)    win=-1.7,-1.7,1.7,1.7 ;;
   riot)   win=-2.3,-0.6,2.7,3.6 ;;
   wire)   win=-2.2,-0.6,2.3,3.1 ;;
   press)  win=-2.9,-0.6,3.1,4.5 ;;
   archer) win=-2.3,-0.6,2.6,3.5 ;;
+  spare)  win=-1.75,-0.60,1.75,2.20 ;;
+  runner) win=-2.2,-0.5,2.2,2.4 ;;      # inked straight from the model: art/ink/exact.py, then art/ink/pack.py
+  bailiff) win=-2.3,-0.3,3.9,5.7 ;;    # his blow goes far up and far out
+  cantor) win=-2.4,-0.9,2.4,3.7 ;;
+  thug)   win=-2.0,-0.3,2.9,2.8 ;;
+  after)  win=-2.3,-0.4,3.0,3.4 ;;
   *)      win=-3.0,-0.9,3.0,3.4 ;;
 esac
+win=${WIN:-$win}
 out=build/raw/$who; file=art/source/$who.blend; mkdir -p "$out"
 if [ -n "${REBUILD:-}" ] || [ ! -f "$file" ]; then
   "$BLENDER" -b --factory-startup -P art/blender/render_sprites.py -- "$who" --blend "$file" > "$out/rebuild.log" 2>&1

@@ -9,6 +9,7 @@ const C := Art.CELL
 const AWAKE := 30.0                   ## enemies of other rooms do nothing while the hero is further away than this
 const NEAR_ROWS := 16.0               ## and those on another floor when that one is further away than this
 const SHUT := 35                      ## so many ticks before a new run the picture begins to close
+const APART := Hero.DODGE_TICKS + Hero.DODGE_WAIT      ## so many ticks lie between two of her rolls, and at least as many between the blows of two enemies
 
 var rng := RandomNumberGenerator.new()
 var scenery := Scenery.new()
@@ -21,6 +22,8 @@ var world := Node2D.new()
 var actors := Node2D.new()
 var shade := Node2D.new()
 var fx := Fx.new()
+var marks := Marks.new()              ## what lies on the floor and says where it will hurt
+var pictures := Decoy.Sheet.new()     ## people made of light, behind those who are really there
 var gore := Gore.new()
 var birds := Birds.new()
 var leaves := Leaves.new()
@@ -74,9 +77,14 @@ var cleared := {}                     ## the rooms with nobody left in them
 var ending := 0
 var goes_on := false                  ## the picture closes because she walks on into another district (Run.stops)
 var to_open: Array = []               ## what of that one has not been opened yet: [name, what the game calls it]
+var beat := 0                         ## the ticks of the world: they stand still when it does
+var striker: Mob                      ## whose turn it is to strike, or whose it was last
+var lands := -APART                   ## the beat of the last blow, or of one that is on its way,
+var lands_by: Mob                     ## and whose it is
 var clear_time := 0
 var fought := false                   ## there was somebody here to beat
 var ticks := 0
+var met := {}                         ## the kinds of whom she has seen a blow in this run (Mob.debut)
 var calm := true                      ## nobody notices the hero until the player makes a first move
 var here := 0                         ## the room the hero is in
 var due: Array = []                   ## enemies of the rooms ahead that still have to be made, one at a time: [room, plan]
@@ -85,10 +93,12 @@ var shots: Array[int] = []
 var shot_dir := ""
 var film := Vector2i(-1, -1)
 var film_dir := ""
+var film_step := 1                   ## only every so many frames of it (--film=folder:120-480/3)
 var trace := false                    ## print what happens, for checking balance without a screen
 var start_at := Vector2.ZERO          ## for captures: begin somewhere else
 var only: PackedStringArray = []      ## for captures: only these kinds of enemies
 var stand: PackedStringArray = []     ## for captures: enemies next to her who only stand there
+var fight: PackedStringArray = []     ## for captures: enemies next to her who begin at once
 var seed_ := 0                        ## for captures: always the same run
 var arms: PackedStringArray = []
 var thrown := 0                       ## the number the next run begins with, if it has been asked for already
@@ -119,10 +129,12 @@ func _ready() -> void:
 	add_child(stage)
 	stage.add_child(world)
 	scenery.show_film(stage.get_texture())
-	for n: Node2D in [shade, fx.trail, birds, leaves, gore.behind, actors, fx, gore]:
+	pictures.open(self)
+	for n: Node2D in [shade, marks, fx.trail, birds, leaves, gore.behind, actors, fx, gore]:
 		world.add_child(n)
 	shade.draw.connect(_draw_shadows)
 	shade.material = Pen.FLAT
+	marks.game = self
 	fx.level = level
 	birds.level = level
 	leaves.level = level
@@ -196,15 +208,17 @@ func _read_args() -> void:
 			"--at": start_at = Vector2(float(what.get_slice(",", 0)), float(what.get_slice(",", 1)))
 			"--only": only = what.split(",")                # --only=tech,drone   or --only=none
 			"--stand": stand = what.split(",")              # --stand=press:2.6,tech:-3   next to her, and they never strike
+			"--fight": fight = what.split(",")              # --fight=tech:5,drone:-4   the same, but these come at her at once. --only=none keeps the others away
 			"--shots":                                      # --shots=folder:90,150,240   saves those frames, then quits
 				var part := what.rsplit(":", true, 1)
 				shot_dir = part[0]
 				for n in part[1].split(","):
 					shots.append(int(n))
-			"--film":                                       # --film=folder:120-480   saves every frame in that span as JPG, then quits
+			"--film":                                       # --film=folder:120-480   saves every frame in that span as JPG, then quits. 120-480/3: every third
 				var part := what.rsplit(":", true, 1)
 				film_dir = part[0]
-				film = Vector2i(int(part[1].get_slice("-", 0)), int(part[1].get_slice("-", 1)))
+				film = Vector2i(int(part[1].get_slice("-", 0)), int(part[1].get_slice("-", 1).get_slice("/", 0)))
+				film_step = maxi(int(part[1].get_slice("/", 1)), 1) if "/" in part[1] else 1
 				RenderingServer.render_loop_enabled = false
 
 
@@ -239,7 +253,11 @@ func start(on := false) -> void:
 	for s in shots_in_air:
 		s.queue_free()
 	shots_in_air.clear()
+	striker = null
+	lands = beat - APART
 	cuts.clear()
+	marks.wipe()
+	pictures.clear()
 	fx.clear()
 	gore.clear()
 	birds.birds.clear()
@@ -250,6 +268,8 @@ func start(on := false) -> void:
 	train.begin()
 	farthest = 0
 	cleared.clear()
+	if not on:
+		met.clear()
 	for q: Array in to_open:                                       # asked for a new run in the dark between two districts
 		scenery.prepare(q[0], q[1])
 	to_open.clear()
@@ -264,19 +284,21 @@ func start(on := false) -> void:
 		_build(dice, on)
 	while run.layout.is_empty() and level.rooms.size() < 3 and _add_room():
 		pass
+	Art.call_for(due.map(func(q: Array) -> String: return q[1].kind), true, true)
 	while not due.is_empty() and level.rooms[due[0][0]].step < 1.0:      # in a district the others come while she is on her way
 		_next_due()
 	hero.spawn(level.rooms[0].begin() if start_at == Vector2.ZERO or on else start_at)
 	here = level.room_at(hero.pos)
 	if road:
 		road.enters(level.rooms[here])
-	for s in stand:
+	for s in stand + fight:
 		var at := hero.pos + Vector2(float(s.get_slice(":", 1)), 0)
-		var m := make(s.get_slice(":", 0), Vector2(at.x, level.floor_below(at.x, at.y - 1.0)))
+		var kind := s.get_slice(":", 0)
+		var m := make(kind, at - Vector2(0, 3.5) if kind in Run.AIR else Vector2(at.x, level.floor_below(at.x, at.y - 1.0)))
 		m.dir = -signf(at.x - hero.pos.x)
-		m.meek = true
+		m.meek = s in stand
 	clear_time = 0
-	calm = start_at == Vector2.ZERO
+	calm = start_at == Vector2.ZERO and fight.is_empty()
 	_picture_to_her()
 	frozen = 0
 	slow_left = 0
@@ -348,17 +370,21 @@ func _add_room() -> bool:
 	leaves.settle(r)
 	for e: Dictionary in run.foes(r, i):
 		due.append([i, e])
+	Art.call_for(due.map(func(q: Array) -> String: return q[1].kind))
 	return true
 
 
-## Makes one enemy that is waiting to be made.
+## Makes one enemy that is waiting to be made. Whose drawings are not there yet waits a little longer.
 func _next_due() -> void:
 	var one: Array = due.pop_front()
 	var e: Dictionary = one[1]
+	if not Art.here(e.kind):
+		due.append(one)
+		return
 	if only.size() > 0 and not only.has(e.kind):
 		return
 	var at := level.rooms[one[0]].out(float(e.x) + 0.5, e.y)
-	if e.kind != "drone":
+	if not e.kind in Run.AIR:
 		at.y = level.floor_below(at.x, at.y - 1.0)             # on stairs the floor lies between two rows
 	var m := make(e.kind, at)
 	if m == null:
@@ -369,11 +395,15 @@ func _next_due() -> void:
 	m.hp_max = m.hp
 	m.hp_shown = m.hp
 	m.dir = float(e.get("dir", -1))
+	m.news = e.kind in Art.FOES                             # the older ones have nothing to show
+	if e.has("post"):
+		m.set("post", level.rooms[one[0]].out(float(e.post) + 0.5, e.y).x)
 
 
 func make(kind: String, at: Vector2) -> Mob:
 	var m: Mob = null
-	if Art.sets.has(kind):
+	if kind in Art.WHO + Art.FOES and kind != "hero":
+		Art.call_for([] if Art.here(kind) else [kind], true)
 		m = (load("res://src/%s.gd" % kind) as GDScript).new()
 		m.game = self
 		m.level = level
@@ -571,6 +601,8 @@ func _physics_process(_d: float) -> void:
 
 
 func _world_tick() -> void:
+	beat += 1
+	marks.wipe()
 	cam_last = cam
 	hero.last = hero.pos
 	for m in mobs:
@@ -594,11 +626,14 @@ func _world_tick() -> void:
 		calm = false
 	if not rides and level.room_at(hero.pos) != here:
 		_enter(level.room_at(hero.pos))
+	Art.more()
 	if not due.is_empty() and ticks % 4 == 0:
 		_next_due()
 	for m in mobs:
 		if not m.dead and awake(m):
 			m.tick()
+	_turns()
+	pictures.tick()
 	for s in shots_in_air.duplicate():
 		s.tick()
 	shots_in_air = shots_in_air.filter(func(s: Shot) -> bool: return not s.is_queued_for_deletion())
@@ -735,7 +770,7 @@ func _spread() -> void:
 		if room_left < 0.0:
 			var s := (1.0 if d >= 0.0 else -1.0) * minf(-room_left * 0.10, 0.05)
 			hero.step_x(s)
-			m.step_x(-s * (0.0 if m.armoured() else 0.8 / m.heavy))
+			m.step_x(-s * (0.0 if m.armoured() or m.carries() else 0.8 / m.heavy))
 
 
 func _fit() -> void:
@@ -841,9 +876,11 @@ func _save_shots() -> void:
 func _film() -> void:
 	if film.x < 0 or ticks < film.x - 1:
 		return
-	RenderingServer.render_loop_enabled = true
 	var n := ticks
-	if n < film.x:
+	RenderingServer.render_loop_enabled = film_step == 1 or posmod(n - film.x, film_step) in [0, film_step - 1]
+	if n < film.x or (n - film.x) % film_step != 0:
+		if n >= film.y:
+			get_tree().quit()
 		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg("%s/%05d.jpg" % [film_dir, n], 0.96)
@@ -873,6 +910,7 @@ func _process(delta: float) -> void:
 	at = focus - (focus - at) / k                     # the focus of a punch stays where it is on screen
 	world.scale = Vector2.ONE * k
 	world.position = -at * C * k
+	pictures.show_at(alpha)
 	for l in lifts:
 		l.shown = lerpf(l.last, l.y, alpha)
 	if to_open.is_empty():                             # else it is dark, and the next district is only half there
@@ -930,12 +968,14 @@ func _shadow(at: Vector2, p: Vector2, wide: float, on: Level, rides := 0.0) -> v
 # ------------------------------------------------------------------ fighting
 ## Hits every enemy touching the box once. angle: the way the blade travels, in degrees. Returns how many were hit this tick.
 func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary, angle := 0.0, crit := false, big := false, by: Arm = null) -> int:
+	pictures.touched(area, dir)
 	return _hit(mobs.filter(func(m: Mob) -> bool: return area.intersects(m.box())), area, power, dir, push, done, angle, crit, big, by)
 
 
 ## The same for everybody on a straight line from a to b. thick: how wide it is.
 func pierce(a: Vector2, b: Vector2, thick: float, power: float, push: float, done: Dictionary, crit := false, big := false, by: Arm = null) -> int:
 	var d := b - a
+	pictures.touched(Rect2(), signf(d.x), a, b)
 	var on_it := in_line(a, b, thick)
 	for m: Mob in on_it:                                  # each of them is hit where the line crosses him
 		m.met_at = a + d * clampf((m.middle() - a).dot(d) / maxf(d.length_squared(), 0.01), 0.0, 1.0)
@@ -948,6 +988,7 @@ func pierce(a: Vector2, b: Vector2, thick: float, power: float, push: float, don
 ## A single small shot on its way from a to b: it ends in the first one it meets. Returns how far it came, or INF if nobody was there.
 func shot(a: Vector2, b: Vector2, power: float, push: float, crit: bool, by: Arm) -> float:
 	var d := b - a
+	pictures.touched(Rect2(), signf(d.x), a, b)
 	for m: Mob in in_line(a, b, 0.14):
 		var at := a + d * clampf((m.middle() - a).dot(d) / maxf(d.length_squared(), 0.01), 0.0, 1.0)
 		at -= d.normalized() * m.half * 0.4
@@ -1012,6 +1053,7 @@ func _hit(them: Array[Mob], area: Rect2, power: float, dir: float, push: float, 
 func saw(area: Rect2, power: float, dir: float, mess: float, by: Arm) -> int:
 	var n := 0
 	gore.stir(area, dir)
+	pictures.touched(area, dir)
 	for m in mobs:
 		if m.dead or not area.intersects(m.box()):
 			continue
@@ -1101,11 +1143,80 @@ func inside_mob(b: Rect2) -> bool:
 	return false
 
 
-## Neighbours hold back, so a pack takes turns instead of swinging together.
-func stagger_pack(who: Mob, wait: int) -> void:
-	for m in mobs:
-		if m != who and m.pos.distance_to(who.pos) < 9.0:
-			m.cooldown = maxi(m.cooldown, wait if m.kind == who.kind else wait / 2)
+# ------------------------------------------------------------------ one at a time
+## Only one enemy strikes at a time. It has the turn from its warning to its last blow. The next one may begin when its blow falls so late that
+## she can roll again (APART). Flying ones, shots in the air and marks on the floor count like everybody else (Mob.strikes, book).
+## Whoever has waited much longer goes first, if he is near enough and does not take too long.
+func may_strike(m: Mob) -> bool:
+	if (striker != m and _striking()) or (lands_by != m and beat + m.quick < lands + APART):
+		return false
+	return beat > lands + APART + 40 or not mobs.any(func(q: Mob) -> bool: return q.since > m.since + 90 and _waits(q))
+
+
+## It begins. Nobody who has begun is ever cut off.
+func takes_turn(m: Mob) -> void:
+	striker = m
+	if m is Walker and m.get_index() < hero.get_index() - 1:      # in front of the others, or nobody sees who it is that will come
+		actors.move_child(m, hero.get_index() - 1)
+
+
+## Something falls in so many ticks, whatever the one it belongs to does meanwhile: an arrow, a wave, a mark on the floor.
+func book(by: Mob, wait: int) -> void:
+	if beat + wait >= lands:
+		lands = beat + wait
+		lands_by = by
+
+
+func _striking() -> bool:
+	return is_instance_valid(striker) and striker in mobs and awake(striker) and striker.strikes()
+
+
+func _turns() -> void:
+	if _striking():
+		book(striker, 0)
+		if mobs[-1] != striker:                               # whoever has struck is the last to be asked again
+			mobs.erase(striker)
+			mobs.append(striker)
+	for s: Shot in shots_in_air:
+		if s.lands_in() < 999:
+			book(s.by if is_instance_valid(s.by) else null, s.lands_in())
+
+
+## Is anybody else fighting her here?
+func company(m: Mob) -> bool:
+	return mobs.any(func(q: Mob) -> bool: return q != m and _fights(q))
+
+
+func _fights(m: Mob) -> bool:
+	return m.alive() and not m.meek and m.aware() and m.pos.distance_to(hero.pos) < 14.0
+
+
+## How many of those who wait on the same side of her stand nearer to her than this one: then nobody hides behind anybody.
+func ahead_of(m: Mob) -> int:
+	var n := 0
+	var d := m.pos.x - hero.pos.x
+	for q in mobs:
+		var e := q.pos.x - hero.pos.x
+		if q != m and q is Walker and e * d > 0.0 and (absf(e) < absf(d) or (e == d and q.get_index() < m.get_index())) and absf(q.pos.y - m.pos.y) < 1.6 and _fights(q):
+			n += 1
+	return n
+
+
+## Of all who could strike soon, is it this one who steps up to her? Whoever is near, and whoever has waited long.
+func steps_up(m: Mob) -> bool:
+	if (striker != m and _striking() and striker.danger()[0] > 16) or not m.nearly_ready():
+		return false
+	var best := _eager(m)
+	return not mobs.any(func(q: Mob) -> bool: return q != m and q is Walker and _waits(q) and _eager(q) < best)
+
+
+## Could this one strike her in a moment?
+func _waits(m: Mob) -> bool:
+	return m.nearly_ready() and _fights(m) and (not m is Walker or (absf(m.pos.x - hero.pos.x) < (m as Walker).keep + 1.5 and absf(m.pos.y - hero.pos.y) < 1.6))
+
+
+func _eager(m: Mob) -> float:
+	return absf(m.pos.x - hero.pos.x) - 0.02 * minf(m.since, 300.0)
 
 
 func note(what: String) -> void:

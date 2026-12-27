@@ -53,7 +53,9 @@ elif simple:
         c = clips[n]
         for i in range(c["n"]):
             model.pose(obs, f + i, **c["f"](i))
-        meta[n] = dict(start=f, count=c["n"], loop=c["loop"], events={}, anchors=[dict(t=i * c["dur"], dur=c["dur"]) for i in range(c["n"])])
+        holds = c["dur"] if isinstance(c["dur"], (list, tuple)) else [c["dur"]] * c["n"]                    # one number, or one for every drawing
+        named = getattr(model, "points", lambda **k: {})                                                   # places the game wants to know
+        meta[n] = dict(start=f, count=c["n"], loop=c["loop"], events=c.get("events", {}), anchors=[dict(t=sum(holds[:i]), dur=holds[i], **named(**c["f"](i))) for i in range(c["n"])])
         bpy.context.scene.timeline_markers.new(n, frame=f)
         f += c["n"] + 2
     bpy.context.scene["clip_index"] = json.dumps(meta)
@@ -80,8 +82,8 @@ def anchors_now():
     """Where the scarf knot, the hand, the tip of the blade and so on are in this frame. Read from the bones, so they
     follow any pose made by hand."""
     arm = next((o for o in bpy.context.scene.objects if o.type == "ARMATURE" and "weapon" in o.pose.bones), None)
-    if arm is None:
-        return {}
+    if arm is None:                                    # a machine without bones: every empty called at_NAME is a place the game may ask for
+        return {o.name[3:]: [round(o.matrix_world.translation.x, 4), round(o.matrix_world.translation.z, 4)] for o in bpy.context.scene.objects if o.type == "EMPTY" and o.name.startswith("at_")}
     at = lambda b, y=0.0, x=0.0, z=0.0: arm.matrix_world @ arm.pose.bones[b].matrix @ Vector((x, y, z))
     pts = dict(neck=at("neck", 0.03), head=at("head", 0.18), hips=at("hips"), hand=at("weapon"), tip=at("weapon", bpy.context.scene["blade"]),
                footN=at("footN"), footF=at("footF"))

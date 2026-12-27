@@ -10,6 +10,9 @@ var origin := Vector2.ZERO       ## her feet this tick; it is drawn from there
 var a := Vector2.ZERO            ## the mouth it comes out of
 var b := Vector2.ZERO            ## where it ends
 var thick := 0.3                 ## in cells
+var rim: Color = Fx.PALE         ## its two colours: outside,
+var heart: Color = Fx.FOAM       ## and inside. The heart is also the air it tears along and the stars at its ends
+var spark := 1.0                 ## how large the star is where it comes out
 var life := 0
 var t := 1
 var meets := false               ## there is ground at its end
@@ -58,8 +61,8 @@ func _draw() -> void:
 	var up := Vector2(-way.y, way.x)
 	var long := a.distance_to(b) * C
 	_bar(from, way, up, long, w + LINE * 2.6, Fx.INK)
-	_bar(from, way, up, long, w, Fx.PALE)
-	_bar(from, way, up, long, w * 0.64, Fx.FOAM)
+	_bar(from, way, up, long, w, rim)
+	_bar(from, way, up, long, w * 0.64, heart)
 	var roll := RandomNumberGenerator.new()
 	roll.seed = beat * 77 + life
 	for k in 6 + int(thick * 14.0):                                  # the air next to it is torn along
@@ -68,8 +71,8 @@ func _draw() -> void:
 		var one := (0.5 + 1.5 * roll.randf()) * C
 		if x + one < long:
 			var p := from + way * x + up * off
-			Pen.stroke(self, PackedVector2Array([p, p + way * one * 0.7, p + way * one]), 2.6, Fx.FOAM, 0.7)
-	_star(from + way * w * 0.10, w * 1.35 + 0.10 * C, roll, way)
+			Pen.stroke(self, PackedVector2Array([p, p + way * one * 0.7, p + way * one]), 2.6, heart, 0.7)
+	_star(from + way * w * 0.10, (w * 1.35 + 0.10 * C) * spark, roll, way)
 	if meets:
 		_star(from + way * long, w * 1.55 + 0.12 * C, roll, -way)
 
@@ -101,6 +104,6 @@ func _star(c: Vector2, r: float, roll: RandomNumberGenerator, way: Vector2) -> v
 	fan.append_array(pts)
 	for i in 18:
 		idx.append_array([0, i + 1, (i + 1) % 18 + 1])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, fan, PackedColorArray([Fx.FOAM]))
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, fan, PackedColorArray([heart]))
 	pts.append(pts[0])
 	draw_polyline(pts, Fx.INK, LINE, true)

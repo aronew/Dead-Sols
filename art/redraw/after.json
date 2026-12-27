@@ -1,0 +1,80 @@
+{
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. The knife and the lamp are exact shapes and laid on by fit.py; the sheets show an empty fist and an empty socket. packed: no grid, how many poses stand in each row ([]: whatever makes the figures largest). Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
+ "sheets": {
+  "walk": "walk:0-9,thrust:1-4",
+  "turn": "walk:10-15,turn,recover:1,windup:2-5",
+  "light": "high,stagger,stunned",
+  "stand": "idle,windup:0-1,hurt:1,hurt2:1,thrust:0,recover:0,hurt:0,hurt2:0"
+ },
+ "packed": {
+  "walk": [5, 5, 4],
+  "turn": [5, 5, 4],
+  "light": [5, 4, 5],
+  "stand": [4, 4, 4]
+ },
+ "margin": 24,
+ "words": {
+  "looks": "correct anatomy of a slim, long-limbed swordsman of porcelain and black metal; the head is a pale porcelain mask with a pointed chin, a thin dark line that splits the brow, narrow slanted black eye slits with a small red glint, no mouth, and a thin coral burn mark on the cheek; black hair in a few long pointed locks that stream in the direction they have in image 1; an open slate-blue coat with a stiff turned-up collar, wide square sleeves that end at the elbow, and a long skirt whose pointed corners fly or hang exactly where they are in image 1; the coat is dark inside, and coral only where an edge turns over; under it a black suit with pale porcelain plates on breast and belly; a brown belt with a pale buckle; wide dark plum trousers that end under the knee, heavy dark boots with a turned cuff; a few long straight folds that follow the movement.",
+  "props": "The two arms are different, and stay so in every drawing. The arm FARTHER from the viewer, on the far side of the chest, has the only bare forearm: pale porcelain with a wide pale wrist band, and a dark gloved fist closed around a very short dark grip. This is the knife hand, always. The arm NEARER to the viewer is black from shoulder to fingertips, with a black wrist cuff, and ends in an open black claw with long pointed fingers; it is always empty. The knife itself is left out: no blade and no guard anywhere, only the short grip in the fist, although image 2 shows a knife. The lamp is left out too: in the middle of the breast plate sits an empty, flat black round socket exactly where it is in image 1, with a thin bronze wire running down to it from behind the ear; nothing glows in it, although image 2 shows a lamp there.",
+  "motion": {
+   "walk": "move like water, low and long, never upright. The ten figures of the first and second row are ten moments of ONE long gliding walk: the knees stay bent, the chest leans forward, the empty black claw swings behind him, the fist is held low in front, and the coat skirt and the hair trail behind him to the left. The four figures of the last row are one very low thrust: in the first he leaps, both feet just off the floor, the fist on its way forward; in the second he is at full stretch, one long line from the heel of the back foot to the fist, the bare porcelain arm straight, the coat skirt flying out behind him over the back leg; in the third he is at his lowest; in the last he holds the open lunge, the head up",
+   "turn": "move like water, low and long. The five figures of the first row and the first figure of the second row are six moments of ONE long gliding walk. The next three of the second row turn round in a low wide stance and are seen from the front with the whole breast open to the viewer: there the first looks at the viewer, the second and the third look to the LEFT, and in the third the bare porcelain forearm crosses in front of him, so that the fist is on the left; their hair falls to the right. The last figure of the second row stands in his wide fighting stance and looks to the right. The four figures of the last row coil for a thrust: deep down on the bent back leg, the front leg stretched far out, the fist drawn back to the belt, the empty black claw raised behind him; in the last one the claw is up beside the head",
+   "light": "strike from above and break down. The five figures of the first row raise the fist: from low in front, where the corner of the coat hides it, out, straight up, then far back over the head, and in the fifth he begins to bring it down with the front foot off the floor. The four of the second row bring it down in a deep lunge until the fist is low over the floor in front of him, and the last of them gets up again. In the last row the first is thrown back by a heavy blow: both arms flung up, the head back, the front foot off the floor. The other four are down on the near knee, broken: the fist hangs in front of him over the front foot, the empty black claw hangs down, the head hangs, and tilts to one side and to the other",
+   "stand": "stand, are hit, and leap. The four figures of the first row are four moments of the same still, wide fighting stance: body, arms, legs and face are the same in all four, only the hair and the coat skirt move in a slow wind. In the second row the first rises out of the stance with the fist lifted in front, the second sinks back with the fist low in front, the third and the fourth find their stance again after a blow, the fourth still bent forward. In the last row the first leaps forward out of a crouch with the fist still drawn back to the belly and both feet leaving the floor, the second gets up from a deep lunge, the third is hit in the face and thrown back with the fist flung up and the front foot off the floor, the fourth is folded over by a low blow with the head down"
+  },
+  "rough": "mannequin poses of one figure"
+ },
+ "ground": "#a6b3ab",
+ "ink": ["#0b0c0f", "#0c0f12"],
+ "exact": {
+  "ring": {
+   "colour": "#5e4741",
+   "line": 1.2,
+   "over": 0.05
+  },
+  "lamp": {
+   "colour": "#fa7856",
+   "line": 0,
+   "over": 0.06
+  },
+  "blade": {
+   "colour": "#fb8e65",
+   "line": 1.5,
+   "over": 0.1
+  },
+  "spine": {
+   "colour": "#9a5b42",
+   "line": 0,
+   "over": 0.12
+  },
+  "guard": {
+   "colour": "#be7850",
+   "line": 1.5,
+   "over": 0.12
+  }
+ },
+ "stuck": ["stunned"],
+ "fine": ["skin", "skin_shade", "bronze", "belt", "red", "mark", "glint"],
+ "loose": ["hair"],
+ "mend": "mend_after",
+ "bolder": { "walk": 1, "light": 1 },
+ "seen": {
+  "stand": { "coat": "#494859", "cloth": "#474149" }
+ },
+ "colours": {
+  "coat": ["#46465f", "#40406a", [ "coat", "coatF", "sleeve", "collar" ], 0.16],
+  "lining": ["#dd6954", "#e06c55", [ "lining", "fold" ], 0.16],
+  "lining_shade": ["#a34a42", "#a44b45", [ "lining", "fold" ], 0.1],
+  "cloth": ["#443f4a", "#403949", [ "cloth", "clothF", "boot", "bootF", "cuff", "cuffF", "shin", "shinF" ], 0.12],
+  "hair": ["#423a46", "#3c3444", [ "hair" ], 0.3],
+  "hair_shade": ["#201e29", "#201e2a", [ "hair" ], 0.25],
+  "dark": ["#201e29", "#201e2a", [ "coat", "coatF", "sleeve", "collar", "cloth", "clothF", "boot", "bootF", "cuff", "cuffF", "shin", "shinF", "suit", "glove", "inside", "socket", "eye" ], 0.22],
+  "skin": ["#d8bea7", "#e0c6ac", [ "skin", "plate", "mask", "buckle" ], 0.08],
+  "skin_shade": ["#a38574", "#a58673", [ "skin", "plate", "mask", "buckle" ], 0.08],
+  "bronze": ["#a36146", "#ad6847", [ "bronze" ], 0.06],
+  "belt": ["#6b5047", "#6b5047", [ "belt" ], 0.08],
+  "red": ["#c8503f", "#d2513f", [ "red" ], 0.05],
+  "glint": ["#e8604a", "#fb7a58", [ "hot" ], 0.03],
+  "mark": ["#e08468", "#e4866a", [ "scar" ], 0.04]
+ }
+}

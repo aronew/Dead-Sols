@@ -13,6 +13,7 @@ art/chunks/<who>.json lists the pieces from the back to the front. Each one name
           what is drawn there, with "rim": with an ink line all around, with "soft": with rounded corners
   lines   ink lines drawn by hand
   on      the two joints it hangs on: the first gives its place, the way to the second its turn. None: it stays where it is drawn
+  round   it rolls: true, or its radius in cells where it has a hole
   stuff   "flesh", "metal", or "thing" for what has no inside: a shield, a hat, a bow
 """
 import argparse
@@ -305,7 +306,7 @@ def cut_out(who, name, spec, poses, k):
     crop = (crop + 0.5).astype(np.uint8)
     # numbers for the game: everything in cells, measured from the middle of the piece
     clip, i = spec["from"].rsplit("_", 1)
-    pose = poses[clip]
+    pose = poses.get(clip) or poses["idle"]                                  # pieces that were drawn for this alone are as large as every other clip
     win, px = pose["window"], pose["px"]
     yy, xx = np.nonzero(small_a > 0.5)
     mid = np.array([xx.mean(), yy.mean()]) + 0.5
@@ -325,7 +326,7 @@ def cut_out(who, name, spec, poses, k):
     d["area"] = round(len(xx) / px / px, 3)
     d["stuff"] = kind
     if spec.get("round"):
-        d["round"] = round(math.sqrt(len(xx) / math.pi) / px, 3)
+        d["round"] = round(math.sqrt(len(xx) / math.pi) / px if spec["round"] is True else spec["round"], 3)
     # the ways it can lie: an edge of its outline under its middle
     rest = []
     h = np.array(d["hull"])

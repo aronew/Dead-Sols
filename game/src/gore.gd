@@ -10,6 +10,10 @@ const FAR := Scenery.FAR
 const MOST := Liquid.MOST            ## drops in the air
 const MOST_PIECES := 84
 const WEIGHT := 0.0145              ## gravity, cells per tick and tick
+const LIES := 0.20                 ## a ring on the floor, seen from a little above: so high for its width
+const TIPS := 24                   ## ticks it takes to fall over,
+const RATTLES := 50                ## and to come to rest
+const RIM := 0.15                  ## how thick it is, in cells
 const FRONT := 1.35                 ## the front edge of the floors
 const BLOOD := Color("a4141f")
 const BLOOD_DARK := Color("6a0c17")
@@ -52,8 +56,14 @@ class Piece:
 	var span := Vector2.ZERO         ## how far it reaches to the left and to the right of its middle
 	var bleed := 0
 	var lain := 0                    ## ticks on the floor
+	var stands := 1.0                ## a ring: 1 upright, near 0 flat on the floor,
+	var last_stands := 1.0
+	var tips := 0                    ## ticks since it began to tip over,
+	var rock := 0.0                  ## and which way it rocks while it rattles
+	var last_rock := 0.0
 	var hops := 0                    ## how often it has bounced; a bow would never stop
 	var still := false
+	var twitch := 0                  ## so often it still jerks after it has come to rest
 	var t := 0
 
 var behind := Node2D.new()           ## the pieces, and half of the liquid: behind everybody who still stands
@@ -359,6 +369,7 @@ func burst(m: Mob, side: float, through: Vector2, blade: float, power := 1.0) ->
 	var tip := m.sprite.rotation
 	var out := Vector2.from_angle(way)
 	var order := 0
+	var hoops := 0
 	var list: Array = Art.chunks.get(m.kind, [])
 	for c: Art.Chunk in list:
 		var p := Piece.new()
@@ -392,6 +403,12 @@ func burst(m: Mob, side: float, through: Vector2, blade: float, power := 1.0) ->
 		p.spin = side * rng.randf_range(0.03, 0.17) * light * (1.0 if rng.randf() < 0.8 else -0.7)
 		p.deep_v = (lerpf(-0.45, 0.85, float(order) / maxf(list.size() - 1.0, 1.0)) + rng.randf_range(-0.2, 0.2)) / 32.0
 		p.bleed = 0 if c.bleeds.is_empty() else rng.randi_range(45, 80)
+		if c.hoop:                                           # two rings roll out of it, each its own way
+			hoops += 1
+			var to := side if hoops % 2 == 1 else -side
+			p.vel = Vector2(to * rng.randf_range(0.14, 0.18) + side * 0.015, -rng.randf_range(0.11, 0.19))
+			p.spin = p.vel.x / c.ball
+			p.deep_v = (0.10 if hoops % 2 == 1 else -0.35) / 32.0
 		pieces.append(p)
 		order += 1
 	while pieces.size() > MOST_PIECES:
@@ -421,7 +438,7 @@ func burst(m: Mob, side: float, through: Vector2, blade: float, power := 1.0) ->
 ## The lowest point of its outline and how wide it is, the way it is turned now.
 func _foot(p: Piece) -> void:
 	if p.chunk.ball > 0.0:
-		p.low = Vector2(0, p.chunk.ball)
+		p.low = Vector2(0, p.chunk.ball * p.stands)
 		p.span = Vector2(-p.chunk.ball, p.chunk.ball)
 		return
 	var co := cos(p.rot)
@@ -451,9 +468,13 @@ func body_tick() -> void:
 		p.last = p.pos
 		p.last_rot = p.rot
 		p.last_deep = p.deep
+		p.last_stands = p.stands
+		p.last_rock = p.rock
 		p.t += 1
 		if p.bleed > 0:
 			_bleed(p)
+		if p.still and p.twitch > 0 and rng.randf() < 0.07:
+			_jerk(p)
 		if not p.still:
 			_fly(p)
 
@@ -493,7 +514,7 @@ func _fly(p: Piece) -> void:
 		p.vel.x += tilt * (0.011 if p.chunk.ball > 0.0 else 0.003)
 	if hard > 0.075 and p.hops < 5:
 		p.hops += 1
-		p.vel = Vector2(p.vel.x * 0.62, -hard * 0.33)
+		p.vel = Vector2(p.vel.x * (0.84 if p.chunk.hoop else 0.62), -hard * 0.33)
 		p.spin = clampf(lerpf(p.spin, p.vel.x / maxf(p.low.y, 0.12), 0.4) - p.low.x * hard * 4.5, -0.34, 0.34)
 		p.deep_v *= 0.5
 		if hard > 0.14 and p.bleed > 0:
@@ -502,8 +523,11 @@ func _fly(p: Piece) -> void:
 		return
 	p.vel.y = 0.0
 	p.deep_v = 0.0
+	if p.chunk.hoop and tilt == 0.0 and (p.tips > 0 or absf(p.vel.x) < 0.050 or p.lain > 220):
+		_tips_over(p, g)
+		return
 	if p.chunk.ball > 0.0:
-		p.vel.x *= 0.982
+		p.vel.x *= 0.970 if p.chunk.hoop else 0.982
 		p.spin = p.vel.x / p.chunk.ball
 		if absf(p.vel.x) < 0.003 and tilt == 0.0:
 			p.still = true
@@ -520,6 +544,36 @@ func _fly(p: Piece) -> void:
 		_foot(p)
 		p.pos.y = g - p.low.y
 		p.still = true
+
+
+## A ring that has rolled out: it leans, goes over faster and faster, and rattles on its rim until it lies there.
+func _tips_over(p: Piece, g: float) -> void:
+	p.tips += 1
+	p.vel.x *= 0.955
+	p.spin = p.vel.x / p.chunk.ball
+	if p.tips <= TIPS:
+		p.stands = maxf(cos(PI * 0.5 * pow(float(p.tips) / TIPS, 2.3)), LIES)
+		p.rock = 0.10 * sin(p.tips * 0.30) * (1.0 - float(p.tips) / TIPS)
+		if p.tips == TIPS:                                   # flat on the floor, and up again
+			Sfx.play("clank", -7.0, 0.92)
+			fx.kick_up(Vector2(p.pos.x - 0.5, g), -1.0, 0.4)
+			fx.kick_up(Vector2(p.pos.x + 0.5, g), 1.0, 0.4)
+			if level.wet(Vector2(p.pos.x, g)):
+				fx.splash(Vector2(p.pos.x, g), 0.7)
+	else:
+		var k := p.tips - TIPS
+		var turn := 0.34 * k + 0.0062 * k * k                    # faster and faster, less and less
+		var high := 0.30 * exp(-k / 15.0)
+		p.stands = LIES + high * absf(sin(turn))
+		p.rock = 0.55 * high * cos(turn)
+		if floori(turn / PI) != floori((turn - 0.34 - 0.0124 * k) / PI):
+			Sfx.play("clank", -13.0 - k * 0.24, 1.05 + k * 0.012)
+		if k >= RATTLES:
+			p.stands = LIES
+			p.rock = 0.0
+			p.still = true
+	p.low = Vector2(0, p.chunk.ball * p.stands)
+	p.pos.y = g - p.low.y
 
 
 func _flesh(p: Piece) -> bool:
@@ -552,6 +606,19 @@ func _bleed(p: Piece) -> void:
 	if p.chunk.metal and not p.chunk.bleeds.is_empty() and rng.randf() < 0.10:
 		var w: Array = p.chunk.bleeds[0]
 		fx.sparks(p.pos + Vector2(w[0].x * p.mirror, w[0].y).rotated(p.rot), rng.randf_range(-1.0, 1.0), 2, 0.22, Fx.HOT if rng.randf() < 0.6 else Fx.FOAM)
+
+
+## What still had power in it: a small hop, and it lies again.
+func _jerk(p: Piece) -> void:
+	p.twitch -= 1
+	p.still = false
+	p.lain = 1
+	p.hops = 3
+	p.vel = Vector2(rng.randf_range(-0.012, 0.012), -rng.randf_range(0.035, 0.065))
+	p.spin = rng.randf_range(0.05, 0.11) * (1.0 if p.twitch % 2 == 0 else -1.0)
+	p.deep_v = 0.0
+	if p.twitch % 3 == 0 and not p.chunk.bleeds.is_empty():
+		fx.sparks(p.pos, rng.randf_range(-1.0, 1.0), 2, 0.20, Fx.HOT)
 
 
 ## A blow that also catches what lies about.
@@ -638,9 +705,24 @@ func _draw_pieces() -> void:
 		var at := seen(p.last.lerp(p.pos, _alpha), lerpf(p.last_deep, p.deep, _alpha))
 		if absf(at.x - eye.x) > 18.0 or absf(at.y - eye.y) > 11.0:
 			continue
+		if p.tips > 0:
+			_draw_hoop(p, at)
+			continue
 		litter.draw_set_transform(at * C, lerp_angle(p.last_rot, p.rot, _alpha), Vector2(p.mirror, 1.0))
 		litter.draw_texture_rect_region(p.chunk.tex, p.chunk.dst, p.chunk.src)
 	litter.draw_set_transform(Vector2.ZERO)
+
+
+## One that tips over: squashed to the ring one sees from a little above, and the wall of its rim under it.
+func _draw_hoop(p: Piece, at: Vector2) -> void:
+	var s := lerpf(p.last_stands, p.stands, _alpha)
+	var own := Transform2D(lerp_angle(p.last_rot, p.rot, _alpha), Vector2(p.mirror, 1.0), 0.0, Vector2.ZERO)
+	var lean := Transform2D(lerpf(p.last_rock, p.rock, _alpha), Vector2(1.0, s), 0.0, Vector2.ZERO)
+	var wall := RIM * sqrt(maxf(1.0 - s * s, 0.0)) * C
+	var n := ceili(wall / 1.5)
+	for i in range(n, -1, -1):
+		litter.draw_set_transform_matrix(Transform2D(0.0, at * C + Vector2(0, wall * (float(i) / maxi(n, 1) - 0.5))) * lean * own)
+		litter.draw_texture_rect_region(p.chunk.tex, p.chunk.dst, p.chunk.src, Color.WHITE if i == 0 else (Color(0.06, 0.07, 0.10) if i == n else Color(0.55, 0.55, 0.62)))
 
 
 ## Their shadows, on the same sheet as everybody else's.

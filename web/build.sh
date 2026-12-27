@@ -59,6 +59,12 @@ stays = pieces - of_maps - bits(every - rooms) if laid else (pieces - bits(every
 if laid:
     stays |= {r for r in every if r not in laid} | {r + "_flip" for r in every if r + "~" not in laid}
 PLACES |= pieces
+# an enemy who only lives in some districts (art.gd: FOES) stays at home when none of the page's rooms has a spot for him
+foes = set(re.findall(r'"([a-z]+)"', re.search(r"const FOES := \[(.*?)\]", open(f"{g}/src/art.gd").read())[1]))
+who = lambda d: {k for e in d.get("spots", []) for k in ([e["who"]] if isinstance(e["who"], str) else e["who"])}
+met = set() if market else {k for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json") for k in who(json.load(open(f)))}
+stays |= foes - met
+print("enemies of single districts:", ", ".join(sorted(foes & met)) or "none")
 silent = {"coin.wav", "chest.wav"} | ({"rumble.wav"} if not laid and not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
 print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
 # the colours and the far city of an area stay at home when none of its rooms is on the page
@@ -85,7 +91,7 @@ for pat in ("icon.png", "sound/*.wav", "sound/*.ogg", "fonts/*.woff"):
         shutil.copyfile(f, dst)
 
 
-# Her other weapons are read in the middle of the game, so their sheets are cut into strips that take only a moment each (Art.Half).
+# Her other weapons and the enemies of single districts are read in the middle of the game, so their sheets are cut into strips that take only a moment each (Art.Half).
 STRIP = 512
 
 
@@ -96,7 +102,7 @@ def squeeze(f):
     if im.mode not in ("RGB", "RGBA"):
         im = im.convert("RGBA" if "transparency" in im.info or "A" in im.mode else "RGB")
     parts = {f"{dst}.webp": im}
-    if "/hero_" in os.path.dirname(f):
+    if "/hero_" in os.path.dirname(f) or os.path.basename(os.path.dirname(f)) in foes:
         parts = {f"{dst}.{i}.webp": im.crop((0, y, im.width, min(y + STRIP, im.height))) for i, y in enumerate(range(0, im.height, STRIP))}
     for name, part in parts.items():
         part.save(name, "WEBP", lossless=True, quality=100, method=5, exact=True)

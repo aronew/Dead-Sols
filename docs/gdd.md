@@ -31,8 +31,8 @@ The short list. Everything here is explained further down.
 
 | | Status |
 |---|---|
-| The sixteen new enemies, four for each new district | BEING BUILT |
-| A strict rule that only one enemy of a group strikes at a time | BEING BUILT |
+| The sixteen new enemies, four for each new district | seven on a TEST PAGE, nine BEING BUILT |
+| A strict rule that only one enemy of a group strikes at a time | TEST PAGE |
 | Bring over from the test pages: winding districts with lifts and teleporters, weapons in cases, train rides, six more city places, three new districts | TEST PAGE, waits for approval |
 | A whole run: 3 districts, boss, 2 districts, boss, 1 district, last boss | AGREED |
 | Three bosses | AGREED. The author has pictures, we look at them together later |
@@ -149,7 +149,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 
 **IN THE GAME:** Riot Shell, Wire Jack, Press Walker, Reed Archer, Hollow Tech, Lens Drone.
 
-**BEING BUILT:** sixteen more, four for each new district. None of them is playable yet. Pictures and how each one fights: [drafts/enemies](../drafts/enemies).
+**TEST PAGE:** Sparehand and Socket Thug in Old Town, Prism Orb and Gate Bailiff in White Towers, Sweep Runner, Afterimage and Relay Cantor in the Harbour of Light. **BEING BUILT:** the other nine of the sixteen. Pictures and how each one fights: [drafts/enemies](../drafts/enemies).
 
 | District | Name on the author's sheet | Enemies (last one: elite) | What they are about |
 |---|---|---|---|
@@ -166,7 +166,9 @@ The river village's four can be made now, but they need the village before anybo
 - Light alone never hurts. Whatever hurts shows it first.
 - White Towers: the Bailiff controls how she comes closer, the Orb makes her move. There is always a way out within reach.
 - Old Town: the Thug protects the Patch Vendor, so one has to choose whom to strike first. A Sparehand joins later, against players who stand still.
-- One enemy of a group strikes at a time. This is our addition, not the author's, and has to be judged when it is played. Today neighbours only hold back a little.
+- One enemy of a group strikes at a time. This is our addition, not the author's, and has to be judged when it is played. **TEST PAGE**
+- The first one of a kind she meets in a run always gets to show its blow: it notices her sooner and is harder to interrupt. Our addition. **TEST PAGE**
+- Small shots do less from far away, and less to some of the new enemies while they are on their feet. Our addition. **TEST PAGE**
 
 **OPEN**
 

@@ -18,10 +18,15 @@ func _init() -> void:
 	hp = 120.0
 	hp_max = 120.0
 	heavy = 1.25
+	quick = WIND
 
 
 func winding_up() -> bool:
 	return state == "windup" or (state == "sweep" and st < 20)
+
+
+func strikes() -> bool:
+	return super() or (state == "strike" and second and st <= 20)
 
 
 func armoured() -> bool:
@@ -42,7 +47,7 @@ func begin() -> bool:
 	if not reaches(CHOP):
 		return false
 	second = game.rng.randf() < 0.45
-	wind("windup", "windup", CHOP, 60)
+	wind("windup", "windup", CHOP)
 	return true
 
 

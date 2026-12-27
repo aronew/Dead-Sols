@@ -125,7 +125,7 @@ def main():
     a = ap.parse_args()
     os.chdir(ROOT)
     a.raw, a.out, opts = a.raw or f"build/raw/{a.name}", a.out or f"game/art/{a.name}", ROUGH
-    clips = list(poses(a.name, a.raw).values())
+    clips = [c for c in poses(a.name, a.raw).values() if c["name"] != "parts"]      # "parts" only feeds chunks.py
     if not clips:
         raise SystemExit(f"Nothing in {a.raw} yet. Run: art/render.sh {a.name}")
     jobs, where = [], []

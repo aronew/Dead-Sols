@@ -1,0 +1,64 @@
+{
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells. A \"/\" in a sheet begins its second row (layout.py packs it closely). seen: sheets on which a colour came back a little different, and how far from its part it may appear there. The steel arm is not taken from the drawings: it is inked from the 3D model (steel, in fit.py), so that the fist never changes its size.",
+ "mirror": false,
+ "px_per_cell": 300,
+ "sheets": {
+  "stride": "idle:0,idle:1,notice:0,spent:6,idle:2,walk:15,walk:0-1 / walk:2-8",
+  "swing": "walk:9-14,hurt / turn,hurt2,notice:1",
+  "blow": "turned,back:0-4 / back:5-6,punch",
+  "fall": "spent:0-4 / spent:5,stagger,stunned,rise"
+ },
+ "words": {
+  "rough": "mannequin poses of one man with a heavy mechanical right arm",
+  "looks": "correct anatomy of a stocky, broad-shouldered young street fighter with an angry face, in clean profile or turned as far as in image 1: heavy brow, small nose, clenched teeth, a scar on the cheek, one ear, wild short spiky dark brown hair; a cropped rust-red jacket with an upright collar, open over a pale sand-coloured shirt, its near sleeve torn off at the shoulder, its far sleeve pushed up to the elbow; very wide dark plum trousers, gathered above the ankles, a pale square patch on the near thigh, a loose pale end of a belt hanging at the front; heavy dark lace-up boots with thick soles; a few sharp folds that follow the movement.",
+  "props": "His right arm, the one nearer to the viewer, is a machine as in image 2: a big round cream disc with a brown centre at the shoulder, a short dark upper arm with one amber piston along it, a boxy cream forearm of three plates, and a huge square cream fist of plates with four blocky fingers and a thumb. In every drawing this arm keeps exactly the outline, the size, the place and the angle it has in image 1; the fist has the same size in all of them. The other arm is a normal arm of skin and muscle with a red sleeve and a dark fingerless glove, the fingers spread like claws; where it is hidden behind the body in image 1 it stays hidden. He holds nothing. There is no steam, no smoke and no spark.",
+  "motion": {
+   "stride": "stand and walk. Top row: the first three stand with bent knees and wide apart feet, the steel fist hanging behind the back, breathing slowly; the next three are drawings of a heavy, swaggering walk. Bottom row: seven more drawings of the same walk, one after the other, in which the steel fist swings from far behind him to the front of his hip",
+   "swing": "walk, turn round and are struck. Top row: the first six are drawings of one heavy, swaggering walk, one after the other, with the steel fist swinging in front of the hip; the seventh is thrown backwards by a blow, head back and left arm flung out, the eighth recovers from it. Bottom row: the first three turn round on the spot: in the first the body is seen half from the front, in the second the body is seen from the front and the head already looks to the left, in the third, and only there, body, head and feet face left and the steel fist swings behind him to the right; the fourth and the fifth are folded over by a low blow; the last leans forward, chin up, and beckons with his raised left hand",
+   "blow": "strike one tremendous blow with the steel fist. Top row: the first stops with the fist swung out in front of him, the second dips forward, the third and fourth swing the steel arm up and back behind the shoulder, the last two hold it there, coiled like a spring, left hand stretched out ahead. Bottom row: the first two are coiled even further and lower, and the last two are the punch: a very long lunge, the steel arm shot out straight ahead at full length, the back leg stretched, the open jacket and the end of the belt streaming out behind him, the left hand far back",
+   "fall": "are dragged down by the weight of the steel arm and get up again. Top row: the first still flies forward along the outstretched arm, the back foot off the ground; the second tumbles over the fist, which strikes the ground; the next three hang bent over the steel arm, the knuckles on the ground, and pant. Bottom row: the first hauls the arm up again; the second is thrown backwards by a hard blow, the steel arm flung up behind him, one foot in the air; the next three kneel stunned on one knee, propped on the steel fist: in the third the head hangs, in the fourth it is raised, in the fifth it lolls sideways with the face half turned to the viewer; the sixth pushes himself up from the fist, and the seventh, the last, stands up and pulls it after him"
+  }
+ },
+ "ground": "#a6b3ab",
+ "ink": ["#0b0c0f", "#0c1016"],
+ "exact": {},
+ "specks": {"*": 14, "jacket": 30, "jacket_shade": 75, "jacket_deep": 110, "shirt_shade": 30, "cloth": 30, "cloth_shade": 40},
+ "mends": {"walk_00": [["*", "jacket", [[324.7, 125.0], [356.0, 149.3], [350.7, 153.3], [344.7, 162.0], [336.7, 167.3], [334.0, 172.0], [326.7, 181.7], [311.7, 186.7], [295.0, 190.0], [288.3, 170.0], [295.0, 163.3], [308.3, 160.0], [320.0, 153.3], [326.7, 141.7]]], ["*", "ink", [[322.7, 122.3], [357.3, 148.7], [356.0, 151.0], [321.3, 125.3]]], ["*", "jacket_shade", [[336.7, 159.3], [348.3, 153.3], [344.7, 162.0], [336.0, 170.0], [331.7, 167.3]]]], "stagger_00": [["cloth", "skin_shade", [[322, 143], [341, 129], [342.5, 137], [322, 152]]], ["cloth", "skin_shade", [[200, 134], [221, 133], [220, 150], [201, 148]]], ["hair", "skin_shade", [[200, 134], [221, 133], [220, 150], [201, 148]]], ["cloth_shade", "skin_shade", [[200, 134], [221, 133], [220, 150], [201, 148]]], ["cream_shade", "skin_shade", [[200, 134], [221, 133], [220, 150], [201, 148]]], ["shirt_shade", "skin_shade", [[200, 134], [221, 133], [220, 150], [201, 148]]]], "turn_01": [["cloth", "skin_shade", [[296, 122], [315, 116], [326, 120], [326, 149], [297, 143]]], ["hair", "skin_shade", [[296, 122], [315, 116], [326, 120], [326, 149], [297, 143]]], ["cloth_shade", "skin_shade", [[296, 122], [315, 116], [326, 120], [326, 149], [297, 143]]], ["cream_shade", "skin_shade", [[296, 122], [315, 116], [326, 120], [326, 149], [297, 143]]], ["shirt_shade", "skin_shade", [[296, 122], [315, 116], [326, 120], [326, 149], [297, 143]]]], "hurt2_00": [["*", "none", [[342, 167], [347, 166], [359, 183], [356, 187], [349, 182]]]], "punch_00": [["cloth", "skin_shade", [[263, 218], [274, 208], [285, 227], [267, 232]]]], "punch_01": [["cloth", "skin_shade", [[296.5, 232], [304.5, 225], [313, 242], [302, 246]]]], "hurt_00": [["cloth", "skin_shade", [[336, 150], [357.5, 140], [357.5, 150], [338, 159]]]], "stagger_01": [["cloth", "skin_shade", [[374, 209], [379.5, 210], [378, 231], [370, 230]]], ["hair", "skin_shade", [[374, 209], [379.5, 210], [378, 231], [370, 230]]], ["cloth_shade", "skin_shade", [[374, 209], [379.5, 210], [378, 231], [370, 230]]], ["cream_shade", "skin_shade", [[374, 209], [379.5, 210], [378, 231], [370, 230]]], ["shirt_shade", "skin_shade", [[374, 209], [379.5, 210], [378, 231], [370, 230]]]]},
+ "patches": {"rows": ["strap", "shirt", "shirt_shade", "shirt_deep", "skin", "skin_shade", "cream", "cream_shade"], "on": ["jacket", "jacket_pale", "jacket_shade", "jacket_deep"], "big": 0.05},
+ "fine": ["skin", "skin_shade", "strap", "white"],
+ "loose": ["spike", "hair"],
+ "steel": {
+  "rows": ["cream", "cream_shade", "amber", "amber_shade", "dark"],
+  "clear": 0.09,
+  "like": ["cloth", "cloth_shade"],
+  "parts": {
+   "cream_*": ["#e8d3b4", "#a08a70"],
+   "hole": ["#a88468", "#6f5546"],
+   "dark": ["#4b4450", "#25222b"],
+   "amber": ["#f0a03c", "#b06f2e"]
+  }
+ },
+ "seen": {"stride": {"jacket_pale": ["#8f5446", 0.14], "jacket_shade": ["#432c28", 0.14], "jacket_deep": ["#1f1716", 0.14]}},
+ "colours": {
+  "jacket": ["#87413a", "#a8463a", ["jacket", "jacketF", "collar", "yoke", "stand"], 0.14],
+  "jacket_pale": ["#8f5446", "#a8463a", ["jacket", "jacketF", "collar", "yoke", "stand"], 0.0001],
+  "jacket_shade": ["#3a2022", "#5e2829", ["jacket", "jacketF", "collar", "yoke", "stand"], 0.14],
+  "jacket_deep": ["#281c1b", "#35202a", ["jacket", "jacketF", "collar", "yoke", "stand"], 0.14],
+  "shirt": ["#d2b799", "#dcc4a2", ["shirt"], 0.10],
+  "shirt_shade": ["#917862", "#957e69", ["shirt"], 0.10],
+  "shirt_deep": ["#6c5b52", "#957e69", ["shirt"], 0.10],
+  "skin": ["#c9906d", "#d39a72", ["skin", "skinF", "ear", "nose", "fingers"], 0.10],
+  "skin_shade": ["#8a5a45", "#95624a", ["skin", "skinF", "ear", "nose", "fingers"], 0.10],
+  "hair": ["#4f4144", "#463b46", ["hair", "spike"], 0.20],
+  "hair_shade": ["#241e20", "#221d26", ["hair", "spike"], 0.20],
+  "cloth": ["#554547", "#4d4350", ["cloth", "clothF", "boot", "bootF", "glove"], 0.12],
+  "cloth_shade": ["#272121", "#25212b", ["cloth", "clothF", "boot", "bootF", "glove"], 0.12],
+  "strap": ["#ab8775", "#b08f70", ["patch", "patch2", "tail", "hole"], 0.09],
+  "cream": ["#d5b79f", "#e8d3b4", ["cream_*"], 0.12],
+  "cream_shade": ["#8d7561", "#a08a70", ["cream_*"], 0.12],
+  "amber": ["#e49740", "#f0a03c", ["amber"], 0.08],
+  "amber_shade": ["#a67449", "#b06f2e", ["amber"], 0.08],
+  "dark": ["#4a3e43", "#4b4450", ["dark"], 0.08],
+  "white": ["#efe6d8", "#f0e9dd", ["white"], 0.05]
+ }
+}

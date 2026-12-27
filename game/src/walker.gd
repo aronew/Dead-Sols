@@ -10,14 +10,21 @@ var stride := 0.0277            ## how far one tick of the walk drawings carries
 var rest_time := 18
 var stun_time := 84
 var warn := 19                  ## the red glint comes 0.32 s before every blow
+var keep := 3.9                 ## so far from her he waits while it is somebody else's turn
+var steps := 0                  ## ticks he still goes on as he does while he waits,
+var steps_to := 0.0             ## and which way: 1 to her, -1 away from her, 0 he stops for a moment
 var turn := 0
 var speed := 0.0
 var want := 0.0                 ## how fast it wants to go, ahead
 var pace := 1.0                 ## how fast the drawings of an attack go by
+var ran := -1                   ## the beat of the last tick in which a blow travelled with him
+var met := false                ## this blow has touched her: it does so once
+var stopped := ""               ## what ended its way when it last asked (clear_run): "", "wall" or "edge"
 
 
 func go(s: String, clip := "", restart := true) -> void:
 	pace = 1.0
+	met = false
 	super(s, clip, restart)
 
 
@@ -36,7 +43,7 @@ func think() -> void:
 				threat = maxf(threat, 4.0)
 				Sfx.play("notice", -9.0)
 		"notice":
-			if st >= 14:
+			if st >= (7 if debut() else 14):
 				go("chase", "walk")
 		"chase":
 			if not aware():
@@ -87,12 +94,27 @@ func follow() -> void:
 			turn_round()
 	elif ready_to_strike() and begin():
 		pass
+	elif turn == 0 and game.company(self) and not game.steps_up(self):
+		prowl(absf(d))
 	elif turn == 0 and absf(d) > half + 0.8:
 		want = chase
 
 
+## Waits until it is his turn: out of reach, one behind the other, always on his feet. A few steps to her, a few back, a short stop.
+func prowl(gap: float, at: float = keep + 1.3 * game.ahead_of(self)) -> void:
+	var off := gap - at                                     # how much too far away he is
+	if off > 1.0:
+		want = chase
+		return
+	steps -= 1
+	if steps <= 0 or (steps_to != 0.0 and (off * steps_to < -0.5 or wall != 0 or edge_ahead(steps_to))):
+		steps_to = 0.0 if steps_to != 0.0 and game.rng.randf() < 0.35 else signf(off + game.rng.randf_range(-0.6, 0.6))
+		steps = game.rng.randi_range(8, 16) if steps_to == 0.0 else game.rng.randi_range(22, 44)
+	want = maxf(walk, chase * 0.5) * steps_to * (1.5 if off < -0.9 else 1.0)
+
+
 func ready_to_strike() -> bool:
-	return cooldown == 0 and global_cd == 0 and micro == 0 and grounded and hero.state != Hero.S.DEAD
+	return cooldown == 0 and global_cd == 0 and micro == 0 and grounded and hero.state != Hero.S.DEAD and game.may_strike(self)
 
 
 ## Starts an attack if one fits. Returns whether it did.
@@ -121,7 +143,7 @@ func legs() -> void:
 			sprite.play("idle")
 		else:
 			sprite.play("walk")
-			sprite.rate = clampf(moving / stride, 0.6, 2.4)
+			sprite.rate = clampf(moving / stride, 0.6, 2.4) * (-1.0 if (pos.x - last.x) * dir < 0.0 and speed < 0.0 else 1.0)      # backwards: the same steps the other way round
 	else:
 		sprite.rate = pace
 
@@ -143,12 +165,12 @@ func reaches(r: Rect2) -> bool:
 
 
 ## Starts winding up. The place where it will hit is fixed now; stepping out of it always works.
-func wind(s: String, clip: String, r: Rect2, pack_wait := 60) -> void:
+func wind(s: String, clip: String, r: Rect2) -> void:
 	strike_at = ahead(r)
 	go(s, clip)
 	sprite.squash = Vector2(1.05, 0.95)                     # it gathers itself first
 	Sfx.play("raise", -10.0)
-	game.stagger_pack(self, pack_wait)
+	game.takes_turn(self)
 
 
 func signal_blow(at := "tip", size := 1.0) -> void:
@@ -160,12 +182,80 @@ func signal_blow(at := "tip", size := 1.0) -> void:
 func hit(damage: float, area := strike_at) -> bool:
 	sway_v += dir * 0.07
 	sprite.squash = Vector2(1.07, 0.94)
-	if not area.intersects(hero.box()):
-		return false
+	return area.intersects(hero.box()) and _lands(damage)
+
+
+## It meets her. Returns whether it hurts.
+func _lands(damage: float) -> bool:
 	if hero.invulnerable():
 		hero.slipped(self)
 		return false
 	return hero.hurt(damage * power, signf(hero.pos.x - pos.x) if hero.pos.x != pos.x else dir, hero.pos + Vector2(0, -1.0))
+
+
+## One tick of a blow that travels with the body, to be called from act() for as long as its state lasts: it runs on by so many cells, up and
+## down slopes, and the box goes along in front of it. Whoever it touches is hit once. Returns "" while it is on its way, "over" after so many
+## ticks of this state, "wall" when it stands against something, "edge" where the floor ends or a lift shaft begins. Then it stands
+## still: what comes of it is up to the kind. short: how far from an edge it stops.
+func carried(r: Rect2, fast: float, ticks: int, damage: float, short := 0.25) -> String:
+	want = 0.0
+	speed = 0.0
+	vel.x = 0.0
+	ran = game.beat
+	var from := ahead(r)
+	var on := clear_run(dir, fast, short)
+	step_x(dir * on)
+	var area := from.merge(ahead(r))                        # nobody slips through between two ticks
+	if not met and hero.state != Hero.S.DEAD and area.intersects(hero.box()):
+		met = true
+		_lands(damage)
+	if stopped:
+		return stopped
+	return "over" if st >= ticks else ""
+
+
+func carries() -> bool:
+	return ran == game.beat
+
+
+## So far it can run along the floor before a wall, an edge or a lift shaft stops it (stopped says which). way: 1 or -1. short: how far from
+## an edge its front foot stays. It tries the way with its own body, so a mark on the floor and the blow that follows end at the same spot.
+func clear_run(way: float, far: float, short := 0.25) -> float:
+	var was := [pos, grounded, wall]
+	var d := 0.0
+	stopped = ""
+	grounded = true
+	while d < far - 0.0001:
+		var s := minf(0.2, far - d)
+		var x := pos.x
+		if _ends(way, s, short):                              # right up to it, by halves
+			stopped = "edge"
+			for k in 5:
+				s *= 0.5
+				if not _ends(way, s, short):
+					step_x(way * s)
+			s = 0.0
+		step_x(way * s)
+		d += absf(pos.x - x)
+		if s > 0.0 and wall != 0:                           # it can only be met by going there
+			stopped = "wall"
+		if stopped:
+			break
+	pos = was[0]
+	grounded = was[1]
+	wall = was[2]
+	return d
+
+
+## Is there no more floor under its front foot after s more cells, or a lift shaft?
+func _ends(way: float, s: float, short: float) -> bool:
+	return not level.goes_on(pos, pos.x + way * (s + half + short)) or _shaft(pos.x + way * (s + half))
+
+
+## Is there a lift going up and down at x, and it does not stand in its shaft itself?
+func _shaft(x: float) -> bool:
+	return game.lifts.any(func(l: Lift) -> bool:
+		return x > l.x0 and x < l.x1 + 1.0 and not (pos.x > l.x0 and pos.x < l.x1 + 1.0) and pos.y > l.top - 0.1 and pos.y < l.foot + 0.1)
 
 
 func rest(wait := 63) -> void:

@@ -15,7 +15,7 @@ var flip := false:
 		if v != flip:
 			flip = v
 			queue_redraw()
-var rate := 1.0         ## playback speed (run speed matches ground speed)
+var rate := 1.0         ## playback speed (run speed matches ground speed); less than 0: backwards
 var _acc := 0.0
 var squash := Vector2.ONE
 var lean := 0.0         ## slant of the whole drawing, sideways per cell of height
@@ -46,6 +46,10 @@ func setup(set_name: String, first := "idle") -> void:
 func play(n: String, restart := false) -> void:
 	if clip and clip.name == n and not restart:
 		return
+	if not clips.has(n):
+		if not who in Art.FOES:
+			push_error("%s has no clip %s" % [who, n])
+		clips[n] = Art.same(clips["idle"], n)               # not drawn yet
 	clip = clips[n]
 	index = 0
 	time = 0
@@ -97,6 +101,14 @@ func tick() -> void:
 				left = 1
 				continue
 			left = clip.frames[index].ticks
+			queue_redraw()
+	while _acc <= -1.0:                         # backwards: somebody who walks away from what he looks at
+		_acc += 1.0
+		time = maxi(time - 1, 0)
+		left += 1
+		if left > clip.frames[index].ticks:
+			index = posmod(index - 1, clip.frames.size()) if clip.loop else maxi(index - 1, 0)
+			left = 1
 			queue_redraw()
 	if squash != Vector2.ONE:
 		squash = squash.lerp(Vector2.ONE, 0.22)

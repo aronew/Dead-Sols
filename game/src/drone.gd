@@ -25,6 +25,7 @@ func _init() -> void:
 	heavy = 0.7
 	flies = true
 	shadow = 0.42
+	quick = CHARGE
 
 
 func _ready() -> void:
@@ -62,11 +63,11 @@ func think() -> void:
 			perch.x = clampf(perch.x, 1.0, level.w - 1.0)
 			want = (perch - pos) * 0.055
 			dir = signf(hero.pos.x - pos.x) if absf(hero.pos.x - pos.x) > 0.3 else dir
-			if pos.distance_to(perch) < 1.6 and cooldown == 0 and global_cd == 0 and micro == 0 and st > 20 and level.sees(middle(), _heart()):
+			if pos.distance_to(perch) < 1.6 and cooldown == 0 and global_cd == 0 and micro == 0 and st > 20 and game.may_strike(self) and level.sees(middle(), _heart()):
 				aim = (_heart() - middle()).normalized()
 				go("charge", "charge")
 				Sfx.play("wisp", -8.0)
-				game.stagger_pack(self, 44)
+				game.takes_turn(self)
 		"charge":
 			want = -aim * 0.022
 			if st == CHARGE - 19:

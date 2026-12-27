@@ -8,7 +8,8 @@
 const HIGH = 54, ROOFS = 15, STREET = 34, BELOW = 47;
 const DOORS = [BELOW, STREET, ROOFS];            // the rows of the floors in the doors. Height 0 is below, 1 the street, 2 the roofs
 const WALL = 2, DOOR = 4, APRON = 6;             // the wall on a joint is WALL cells thick on each side; APRON cells stay level behind it
-const KINDS = ['riot', 'press', 'archer', 'wire', 'tech', 'drone'];
+const KINDS = ['riot', 'press', 'archer', 'wire', 'tech', 'drone', 'orb', 'spare', 'runner', 'bailiff', 'thug', 'after', 'cantor'];
+const AIR = ['drone', 'orb', 'cantor'];                    // those who fly
 
 class Sheet {
   constructor(name, wide) {
@@ -84,7 +85,7 @@ class Sheet {
   /** A lift that goes by itself between two floors, in rows top and foot, columns x0 to x1. It comes when she is near one of them, and leaves when
    *  she has stepped on it. Its shaft has to be free, and there have to be floors to step off next to both ends. */
   lift(x0, x1, top, foot) { this._box(x0, top, x1, foot, 'a lift'); this.lifts.push([x0, x1, top, foot]); return this; }
-  /** Somebody may wait here. who: the kinds that suit the place. y: the row of the floor; for a drone, where it hangs in the air. */
+  /** Somebody may wait here. who: the kinds that suit the place. y: the row of the floor; for one who flies (AIR), where it hangs in the air. */
   spot(x, y, who, dir = 0) { this._in(x, y, 'a spot'); who = [].concat(who); for (const k of who) if (!KINDS.includes(k)) throw Error(`${this.name}: nobody is called ${k}`); this.spots.push({ x, y, who, ...(dir ? { dir } : {}) }); return this; }
   /** A chest may stand here, on the floor in row y. It is two cells wide: x is its left one. */
   chest(x, y) { this._in(x, y, 'a chest'); this._in(x + 1, y, 'a chest'); this.chests.push([x, y]); return this; }
@@ -105,4 +106,4 @@ function drawn(room, v, flip = false) {
   }
   return m;
 }
-module.exports = { Sheet, drawn, HIGH, ROOFS, STREET, BELOW, DOORS, WALL, DOOR, APRON, KINDS };
+module.exports = { Sheet, drawn, HIGH, ROOFS, STREET, BELOW, DOORS, WALL, DOOR, APRON, KINDS, AIR };

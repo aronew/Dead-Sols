@@ -359,9 +359,9 @@ func _ready() -> void:
 	check("run speed after two quick kills", (h.pos.x - x0) * 5.0, 12.8, 0.3, "cells/s")
 
 	print("\n-- whoever falls, falls apart")
-	for kind: String in ["riot", "wire", "archer", "tech", "press", "drone"]:
+	for kind: String in ["riot", "wire", "archer", "tech", "press", "drone", "orb", "thug"]:
 		fresh(14.0)
-		var m := foe(kind, 16.0, 15.4 if kind == "drone" else 17.0)
+		var m := foe(kind, 16.0, 15.4 if kind in Run.AIR else 17.0)
 		_asleep(m)
 		m.sure = true
 		step(2)

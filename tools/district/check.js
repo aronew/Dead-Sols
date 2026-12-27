@@ -6,10 +6,10 @@
 // It says how long she needs from each door to each other one, and complains about whatever breaks a rule. Exit code 1: something has to be mended.
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const { explore, slanted, Hero, STEP, TALL } = require('../ways.js');
-const { drawn, HIGH, DOORS, WALL, DOOR, APRON, ROOFS } = require('./kit.js');
+const { drawn, HIGH, DOORS, WALL, DOOR, APRON, ROOFS, AIR } = require('./kit.js');
 const NAMES = ['below', 'street', 'roofs'], SHORT = 'bsr';
 const RIDE = far => Math.round(30 + 5 * far + 24);        // ticks a lift needs: it waits, goes, and slows down
-const ROOM = { riot: 5, press: 7, archer: 3, wire: 4, tech: 5 };      // how much level floor everybody wants
+const ROOM = { riot: 5, press: 7, archer: 3, wire: 4, tech: 5, spare: 5, runner: 12 };      // how much level floor everybody wants
 
 /** Rooms side by side. doors[i] is what is open on the joint left of room i: for every height 0 shut, 1 open, 2 a shutter (from: 1 opens from the right).
  *  Without doors everything is open, and one room stands alone. */
@@ -141,7 +141,7 @@ function study(m) {
   const count = [0, 0, 0];
   for (const e of m.spots) {
     const l = e.y > 36 + 1 ? 0 : e.y > 20 ? 1 : 2; count[l]++;
-    if (e.who.includes('drone')) { if (e.who.length > 1) wrong.push(`the spot at ${e.x},${e.y}: a drone hangs in the air, nobody else does`); if (r.cells[e.y][e.x] || !free(e.x, e.y, 2)) wrong.push(`the drone at ${e.x},${e.y} has no air`); continue; }
+    if (e.who.some(k => AIR.includes(k))) { if (!e.who.every(k => AIR.includes(k))) wrong.push(`the spot at ${e.x},${e.y}: some of them fly, the others do not`); if (r.cells[e.y][e.x] || !free(e.x, e.y, 2)) wrong.push(`the ${e.who[0]} at ${e.x},${e.y} has no air`); continue; }
     if (!r.cells[e.y][e.x] || r.cells[e.y - 1][e.x] === 1) { wrong.push(`the spot at ${e.x},${e.y} is not on a floor`); continue; }
     if (!free(e.x, e.y, 3)) wrong.push(`the spot at ${e.x},${e.y} needs three free rows over it`);
     for (const k of e.who) if (wide(e.x, e.y) < ROOM[k]) wrong.push(`the spot at ${e.x},${e.y}: a ${k} wants ${ROOM[k]} columns of level floor, there are ${wide(e.x, e.y)}`);

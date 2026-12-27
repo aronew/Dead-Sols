@@ -25,6 +25,7 @@ func _init() -> void:
 	chase = 0.050
 	turn_time = 27
 	stride = 0.0262
+	quick = PUSH_AT
 
 
 func guards(from: float, _big: bool) -> bool:
@@ -59,10 +60,10 @@ func think() -> void:
 func begin() -> bool:
 	var close := absf(hero.pos.x - pos.x) < 1.9
 	if reaches(PUSH) and game.rng.randf() < (0.6 if close else 0.25):
-		wind("bash", "bash", PUSH, 50)
+		wind("bash", "bash", PUSH)
 		return true
 	if reaches(BLOW):
-		wind("windup", "windup", BLOW, 60)
+		wind("windup", "windup", BLOW)
 		return true
 	return false
 
@@ -100,7 +101,7 @@ func act() -> void:
 		"block":
 			if st >= 15:
 				if ready_to_strike() and reaches(PUSH) and game.rng.randf() < 0.5:
-					wind("bash", "bash", PUSH, 50)
+					wind("bash", "bash", PUSH)
 				else:
 					go("chase", "walk")
 

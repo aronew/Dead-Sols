@@ -27,10 +27,17 @@ func _init() -> void:
 	turn_time = 9
 	stride = 0.066
 	rest_time = 10
+	quick = KICK_AT
+	keep = 5.4
 
 
 func winding_up() -> bool:
 	return state == "windup" or (state == "kick" and st < KICK_AT)
+
+
+## The hook, the pull and the boot are one blow.
+func strikes() -> bool:
+	return super() or state == "throw" or (state == "reel" and caught)
 
 
 func armoured() -> bool:
@@ -65,9 +72,11 @@ func follow() -> void:
 			return
 		if gap > 2.6 and gap < FAR - 0.4 and absf(_heart().y - _hand().y) < 2.2 and level.sees(middle(), _heart()):
 			aim = _aim()
-			wind("windup", "windup", Rect2(), 46)
+			wind("windup", "windup", Rect2())
 			return
-	if turn == 0 and gap > 6.2:
+	if turn == 0 and game.company(self):
+		prowl(gap)
+	elif turn == 0 and gap > 6.2:
 		want = chase
 	elif turn == 0 and gap > 4.6 and cooldown > 20:
 		want = chase * 0.5
@@ -131,7 +140,7 @@ func _hop() -> void:
 
 
 func _kick() -> void:
-	wind("kick", "kick", KICK, 40)
+	wind("kick", "kick", KICK)
 
 
 func _room_behind(n: int) -> bool:

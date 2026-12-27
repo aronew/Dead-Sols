@@ -6,6 +6,9 @@
 Every pose keeps its own place on the sheet. art/redraw/fit.py uses that to put the finished drawings back on the animation,
 so the timing, the feet and the reach of the blade stay exactly as they play.
 
+Wide poses waste a lot of a grid. A sheet whose poses are written with a "/" between the rows ("walk:0-6 / walk:7,turn") is packed closely instead:
+every pose gets as much room as it is wide, and all of a row stand on one floor.
+
 A figure that is turned as a whole, as in a somersault, is laid out upright, and poses that differ only in that turn share one
 place: they are drawn once and turned back afterwards.
 """
@@ -39,7 +42,7 @@ def spec_of(who):
 def poses(who, spec):
     """'atk1,atk2:0-3' -> [(clip, number)]"""
     out = []
-    for part in spec.split(","):
+    for part in spec.replace("/", ",").replace(" ", "").split(","):
         clip, _, span = part.partition(":")
         n = json.load(open(f"{ROOT}/build/raw/{who}/{clip}.json"))["count"]
         a, _, b = span.partition("-")
@@ -104,14 +107,36 @@ def cropped(job):
     return im[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1], xs[0], ys[0]
 
 
+def in_rows(crops, counts, size, px, most, gap=36):
+    """Where every pose of a closely packed sheet goes: [(cell, x, y)], and the scale. crops: (width, height, height of the floor in it), in pixels of the render."""
+    (W, H), rows, k = size, [], 0
+    for n in counts:
+        rows.append(crops[k:k + n])
+        k += n
+    tall = [(max(c[2] for c in r), max(c[1] - c[2] for c in r)) for r in rows]
+    s = min([(W - gap * (len(r) + 1)) / sum(c[0] for c in r) for r in rows] + [(H - gap * (len(rows) + 1)) / sum(a + b for a, b in tall), 1.0, most / px if most else 1.0])
+    out, air = [], (H - sum(a + b for a, b in tall) * s) / (len(rows) + 1)
+    y = air
+    for r, (up, down) in zip(rows, tall):
+        g = (W - sum(c[0] for c in r) * s) / (len(r) + 1)
+        x, top, foot = g, round(y - air / 2), round(y + (up + down) * s + air / 2)
+        for c in r:
+            a, b = round(x - g / 2), round(x + c[0] * s + g / 2)
+            out.append(([a, top, b - a, foot - top], round(x), round(y + (up - c[2]) * s)))
+            x += c[0] * s + g
+        y += (up + down) * s + air
+    return out, s
+
+
 def lay_out(who, name, spec, cols=5, rows=2, size=(3840, 2160), margin=34, mirror=False, most=0.0):
     W, H = size
     cw, ch = W // cols, H // rows
     groups = {}
+    name_of = lambda c, i: meta(who, c)["anchors"][i].get("pose", {}).get("key", f"{c}{i}")
     for clip, i in poses(who, spec):
-        key = meta(who, clip)["anchors"][i].get("pose", {}).get("key", f"{clip}{i}")
-        groups.setdefault(key, []).append((clip, i))
-    if len(groups) > cols * rows:
+        groups.setdefault(name_of(clip, i), []).append((clip, i))
+    close = [len({name_of(*q) for q in poses(who, r.strip(" ,"))}) for r in spec.split("/")] if "/" in spec else None
+    if not close and len(groups) > cols * rows:
         sys.exit(f"{name}: {len(groups)} poses do not fit on {cols} x {rows}")
     with ProcessPoolExecutor(min(4, os.cpu_count() or 4)) as ex:
         crops = [(same, *found) for same, found in zip(groups.values(), ex.map(cropped, [(who, *same[0]) for same in groups.values()]))]
@@ -119,6 +144,9 @@ def lay_out(who, name, spec, cols=5, rows=2, size=(3840, 2160), margin=34, mirro
     px = px["px"] * px["ss"]
     s = min(min((cw - 2 * margin) / c[1].shape[1], (ch - 2 * margin) / c[1].shape[0]) for c in crops)
     s = min(s, 1.0, most / px if most else 1.0)
+    if close:
+        high = meta(who, crops[0][0][0][0])["window"][3]
+        spots, s = in_rows([(c[1].shape[1], c[1].shape[0], high * px - c[3]) for c in crops], close, size, px, most)
     sheet = np.ones((H, W, 3), np.float32) * np.array(GROUND, np.float32) / 255
     cells = []
     for k, (same, im, x0, y0) in enumerate(crops):
@@ -128,6 +156,8 @@ def lay_out(who, name, spec, cols=5, rows=2, size=(3840, 2160), margin=34, mirro
             pm = pm[:, ::-1]
         cx, cy = (k % cols) * cw, (k // cols) * ch
         ox, oy = cx + (cw - w) // 2, cy + (ch - h) // 2
+        if close:
+            (cx, cy, cw, ch), ox, oy = spots[k]
         at = sheet[oy:oy + h, ox:ox + w]
         at[:] = pm[..., :3] + at * (1 - pm[..., 3:])
         cells.append(dict(poses=[[c, i] for c, i in same], cell=[cx, cy, cw, ch], at=[ox, oy, w, h], src=[int(x0), int(y0), im.shape[1], im.shape[0]]))

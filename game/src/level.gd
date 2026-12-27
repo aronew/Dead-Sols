@@ -377,6 +377,11 @@ func reaches(from: Vector2, way: Vector2, far: float) -> float:
 	return INF
 
 
+## The first spot where something straight meets the ground, or the end of its way if nothing stops it. way: its direction, length 1.
+func first_solid(from: Vector2, way: Vector2, far := 40.0) -> Vector2:
+	return from + way * minf(reaches(from, way, far), far)
+
+
 ## Is there water on the floor at this spot? It is wet everywhere but in the doors, and where a room says "dry": from x, to x, and if it
 ## matters, from row, to row.
 func wet(spot: Vector2) -> bool:

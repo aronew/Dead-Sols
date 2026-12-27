@@ -8,7 +8,7 @@ const ROOMS := ["yard", "steps", "canal", "roofs", "bridge", "market", "decks"]
 const PART := 4                       ## after so many rooms everybody is one step stronger, and she is healed
 const RANGED := ["archer", "wire"]    ## those who strike from afar: only a few at once
 const CALLED := {"harbour": "HARBOUR OF LIGHT", "towers": "WHITE TOWERS", "oldtown": "OLD TOWN"}
-const AIR := ["drone"]
+const AIR := ["drone", "orb", "cantor"]         ## those who fly
 
 var rng := RandomNumberGenerator.new()
 var bag: PackedStringArray = []       ## the rooms that still come before any of them comes again
@@ -258,7 +258,9 @@ func far(r: Room) -> int:
 
 ## Who waits in a room. i: its place in the run.
 ## The room says where somebody may stand and who suits the spot. How many of the spots are taken grows a little on the way;
-## what really grows is how strong they are.
+## what really grows is how strong they are. A spot with "must" is always taken, beyond the numbers of those who strike from afar and of those who
+## fly. One with "alone" keeps everybody else so many columns away: there she meets a kind for the first time. One with "turned" is only there when
+## the room stands the other way round (true), or only as it was drawn (false). "post": the column of somebody whom that one protects.
 func foes(r: Room, i: int) -> Array:
 	var spots: Array = r.data.get("spots", []).filter(func(e: Dictionary) -> bool: return i == 0 or not _at_the_door(r, e))
 	var many := clampi(roundi(r.worth() * lerpf(0.60, 0.95, minf(i / 12.0, 1.0))), mini(4, spots.size()), spots.size())
@@ -268,19 +270,25 @@ func foes(r: Room, i: int) -> Array:
 	var had := {}
 	var order: Array = spots.filter(func(e: Dictionary) -> bool: return e.has("must"))
 	order.append_array(_shuffled(spots.filter(func(e: Dictionary) -> bool: return not e.has("must"))))
+	var alone := order.filter(func(e: Dictionary) -> bool: return e.has("alone"))
 	for e: Dictionary in order:
 		if out.size() >= many:
 			break
-		var who: Array = (e.who as Array).filter(func(k: String) -> bool: return not (k in RANGED and ranged <= 0) and not (k in AIR and air <= 0))
+		if alone.any(func(a: Dictionary) -> bool: return a != e and absf(float(a.x) - float(e.x)) < a.alone and absf(float(a.y) - float(e.y)) < 7.0):
+			continue
+		var sure: bool = e.has("must")
+		var who: Array = (e.who as Array).filter(func(k: String) -> bool: return sure or (not (k in RANGED and ranged <= 0) and not (k in AIR and air <= 0)))
 		if who.is_empty():
 			continue
 		who = _shuffled(who)                           # whoever is not there yet comes first, so a room is never full of one kind
 		who.sort_custom(func(a: String, b: String) -> bool: return had.get(a, 0) < had.get(b, 0))
 		var kind: String = who[0]
 		had[kind] = had.get(kind, 0) + 1
-		ranged -= 1 if kind in RANGED else 0
-		air -= 1 if kind in AIR else 0
+		ranged -= 1 if kind in RANGED and not sure else 0
+		air -= 1 if kind in AIR and not sure else 0
 		out.append({"kind": kind, "x": e.x, "y": e.y, "dir": e.get("dir", -1), "tier": float(i) / PART})
+		if e.has("post"):                              # the column of somebody he stands guard over
+			out[-1].post = e.post
 	return out
 
 

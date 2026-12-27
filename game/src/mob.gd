@@ -25,6 +25,8 @@ var cooldown := 0
 var global_cd := 0              ## one second between any two attacks
 var breach := 0.0
 var breach_at := 100.0          ## this much damage during a wind-up breaks it
+var quick := 30                 ## so many ticks lie at least between the beginning of its warning and its blow
+var since := 0                  ## ticks since it last struck
 var jerk := 0                   ## ticks it is still shaken by a small shot
 var micro := 0                  ## ticks of hit stun
 var flash := 0                  ## ticks left of the flat flash after a blow
@@ -40,11 +42,13 @@ var home := Vector2.ZERO
 var held := 0                   ## cut, and does not know it yet: it stands as it stood
 var sawed := 0                  ## something eats its way through it: it shakes from head to foot for that many ticks
 var meek := false               ## for captures and tests: it only stands there and never strikes
+var news := false               ## it waits in a room, and she may be meeting its kind for the first time (debut)
 var sure := false               ## the next blow goes past every guard, and brings it to its knees
 var past := false               ## it is hit by something no guard can stop
 var met_at := Vector2.INF       ## where a shot meets it. INF: it is a blade
 var torn := false               ## it is hit by a load of shot: many small holes instead of one cut
 var spent := false              ## one cut straight through for every time it loses its balance
+var cut_size := 1.0             ## how large the sign on it is that says so
 var shake := 0.0                ## trembles while the world stands still
 var sway := 0.0                 ## how far the whole figure leans: a spring from the feet up
 var sway_v := 0.0
@@ -75,6 +79,8 @@ func _ready() -> void:
 	over.material = Pen.FLAT
 	shining.material = Pen.FLAT
 	shining.add_to_group("shines")
+	if not Art.sets.has(kind):
+		Art.sets[kind] = Art.stand_in(half, tall)
 	sprite.setup(kind)
 	if machine:
 		(sprite.material as ShaderMaterial).set_shader_parameter("wound_wet", Gore.OIL)
@@ -109,6 +115,11 @@ func middle() -> Vector2:
 	return pos + Vector2(0, -tall * 0.5)
 
 
+## Where that sign is.
+func cut_here() -> Vector2:
+	return middle()
+
+
 func alive() -> bool:
 	return not dead
 
@@ -117,9 +128,45 @@ func winding_up() -> bool:
 	return false
 
 
+## Nobody of its kind has let go of a blow yet in this run. The first one gets to it: it notices her sooner, begins at once, and it takes more
+## to stop it. Those who know how use it (orb.gd, spare.gd, runner.gd) and say so when it is done (shows).
+func debut() -> bool:
+	return news and not game.met.has(kind)
+
+
+func shows() -> void:
+	game.met[kind] = true
+
+
+## How much of a small shot gets through what it hits: 1 is all of it, and less than that glances off with sparks. side: the way the shot flies.
+func soaks(_side: float) -> float:
+	return 1.0
+
+
+## Small shots lose their force on a long way.
+func thinned() -> float:
+	return remap(clampf(pos.distance_to(hero.pos), 9.0, 15.0), 9.0, 15.0, 1.0, 0.45)
+
+
+## Is it its turn? True from the first tick of its warning to the last one in which its body can hurt her. As long as it is, nobody else begins
+## (main.may_strike). What it has sent off or put down by then is booked (main.book).
+func strikes() -> bool:
+	return winding_up() or danger()[0] < 999
+
+
+## Could it strike in a moment, if it were its turn?
+func nearly_ready() -> bool:
+	return maxi(cooldown, global_cd) < 16 and (grounded or flies) and state in ["chase", "hunt"]
+
+
 ## Off balance: it can be cut straight through.
 func open() -> bool:
 	return state == "stagger" and not spent
+
+
+## Is its body on its way with a blow (Walker.carried)? Then she does not hold it up.
+func carries() -> bool:
+	return false
 
 
 ## Does not flinch.
@@ -153,6 +200,7 @@ func tick() -> void:
 		_blow()
 		queue_redraw()
 		return
+	since = 0 if strikes() else since + 1
 	cooldown = maxi(cooldown - 1, 0) if not meek else 30
 	global_cd = maxi(global_cd - 1, 0) if not meek else 30
 	if meek:
@@ -265,11 +313,16 @@ func _sway() -> void:
 
 ## Threat rises 3 a second while the hero is in view; at 1.0 the enemy commits. So about a third of a second of notice.
 func look(ahead := 15.0, behind := 7.0, up := 4.5, down := 2.5) -> bool:
+	if debut():                                                 # nobody gets past the first one unseen
+		ahead = maxf(ahead, 17.0)
+		behind = maxf(behind, 12.0)
+		up = maxf(up, 6.0)
+		down = maxf(down, 5.0)
 	var d := hero.pos - pos
 	var f := d.x * dir
 	var seen: bool = not game.calm and hero.state != Hero.S.DEAD and f < ahead and f > -behind and d.y > -up and d.y < down \
 		and level.sees(middle(), hero.pos + Vector2(0, -1.0))
-	threat = minf(threat + 3.0 / 60.0, 25.0) if seen else maxf(threat - 16.0 / 60.0 * 0.12, 0.0)
+	threat = minf(threat + (0.2 if debut() else 3.0 / 60.0), 25.0) if seen else maxf(threat - 16.0 / 60.0 * 0.12, 0.0)
 	if hero.state == Hero.S.DEAD:
 		threat = 0.0
 	return seen
@@ -433,11 +486,22 @@ func pricked(force: float, side: float, at: Vector2, way: float, push: float, cr
 		dinged(force, side, Vector2(pos.x + dir * (half + 0.30), at.y))
 		return false
 	at.x = clampf(at.x, pos.x - half, pos.x + half)
+	var through := 1.0 if past else soaks(side)
+	force *= through
 	hp -= force
 	threat += force
 	holes += 1
 	sprite.squash = Vector2(0.94, 1.045)                       # no flash: twelve of them a second would only flicker
 	jerk = 3
+	if through < 0.7 and hp > 0.0:                             # most of it glances off: sparks fly back, no hole, a light ring of metal
+		if holes % 2 == 1:
+			game.fx.prick(at, PI if side > 0.0 else 0.0, 0.40, false)
+			Sfx.play("block", -15.0, randf_range(1.3, 1.55))
+		game.fx.sparks(at, -side, 3, 0.36, Fx.HOT)
+		bump.x += side * push * through / heavy
+		sway_v += side * 0.02 / maxf(heavy, 0.8)
+		_punched(force)
+		return true
 	game.fx.prick(at, way, 1.05 if crit else (0.50 if holes % 3 else 0.72), true)
 	game.fx.star(at, 0.46 if crit else 0.27)
 	game.fx.shower(at, way + PI, 0.50, 2, 0.30, 0.8)
@@ -454,6 +518,12 @@ func pricked(force: float, side: float, at: Vector2, way: float, push: float, cr
 	Sfx.play("hit%d" % randi_range(1, 2), -9.0, randf_range(1.18, 1.38))
 	if holes % 3 == 1:
 		Sfx.play("clank" if machine else "gash", -14.0, randf_range(1.15, 1.35))
+	_punched(force)
+	return true
+
+
+## What a small shot does to its balance.
+func _punched(force: float) -> void:
 	if winding_up():
 		breach += force
 	pricks += force
@@ -466,7 +536,6 @@ func pricked(force: float, side: float, at: Vector2, way: float, push: float, cr
 		if not grounded and not flies:
 			vel.y = minf(vel.y, -0.04)
 		flinch()
-	return true
 
 
 ## A small shot that does not get through its guard.

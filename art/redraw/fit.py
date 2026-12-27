@@ -6,6 +6,7 @@ For every pose: cuts the drawing out, lines it up with the 3D pose, turns it int
 draws exactly (the blade), and saves it as art/paintover/<who>/<clip>_<nn>.png. art/ink/pack.py takes it from there.
 """
 import argparse
+import importlib
 import json
 import os
 import sys
@@ -18,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path[:0] = [f"{ROOT}/art/ink", f"{ROOT}/art/weapons"]
 import arm  # noqa: E402
 import ink  # noqa: E402
-from layout import meta as clip_meta, poses, spec_of, upright  # noqa: E402
+from layout import LINE, meta as clip_meta, poses, spec_of, upright  # noqa: E402
 
 FINE = 4                                               # work this many times finer than the finished sprite
 CAMERA = 60.0                                          # how far the camera of the renders stands from the character
@@ -117,6 +118,55 @@ def calm(lb, part, shade, lit):
     return lb
 
 
+def patches(lb, rows, on, big):
+    """Small islands of the colours `rows` that lie wholly within the colours `on` are slips of the image model: they and their outline go."""
+    n, comp, stat, _ = cv2.connectedComponentsWithStats(np.isin(lb, rows).astype(np.uint8), connectivity=8)
+    for k in np.nonzero(stat[:, 4] < big)[0]:
+        if k == 0 or stat[k, 4] < 12:
+            continue
+        x, y, w, h = stat[k, :4]
+        r = 14
+        s = (slice(max(y - r, 0), y + h + r), slice(max(x - r, 0), x + w + r))
+        own, here = (comp[s] == k).astype(np.uint8), lb[s]
+        ring = (cv2.dilate(own, disc(10)) > 0) & (own == 0)
+        others = ring & (here != 1)
+        if others.sum() < 0.12 * ring.sum() or np.isin(here[others], on).mean() < 0.86:
+            continue
+        hole = (own > 0) | ring & (here == 1) & (cv2.dilate(own, disc(7)) > 0)
+        good = np.isin(here, on)
+        _, near = cv2.distanceTransformWithLabels((~good).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        to = np.zeros(near.max() + 1, np.uint8)
+        to[near[good]] = here[good]
+        here[hole] = to[near[hole]]
+    return lb
+
+
+def mend(out, spec, name, px):
+    """Slips of the image model. "specks": islands of a colour smaller than so many finished pixels take the colour around them. "mends", for one drawing:
+    [colours or *, colour, points of an outline in finished pixels]; the colour "ink" is the line, "none" is nothing."""
+    number = {"none": 0, "ink": 1} | {c: 2 + j for j, c in enumerate(spec["colours"])}
+    every = [n for c, n in number.items()]
+    for was, to, points in spec.get("mends", {}).get(name, []):
+        m = np.zeros(out.shape, np.uint8)
+        cv2.fillPoly(m, [np.round(np.array(points, np.float64) * FINE * 16).astype(np.int32)], 1, shift=4)
+        out[(m > 0) & np.isin(out, every if was == "*" else [number[c] for c in ([was] if isinstance(was, str) else was)])] = number[to]
+    if "specks" in spec:
+        bad = np.zeros(out.shape, bool)
+        for k in np.unique(out[out > 1]):
+            if list(spec["colours"])[k - 2] in ("white", "amber"):
+                continue
+            n, comp, stat, _ = cv2.connectedComponentsWithStats((out == k).astype(np.uint8), connectivity=4)
+            small = stat[:, 4] < spec["specks"].get(list(spec["colours"])[k - 2], spec["specks"]["*"]) * FINE * FINE
+            small[0] = False
+            bad |= small[comp]
+        good = ~bad & (out > 1)
+        _, near = cv2.distanceTransformWithLabels((~good).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        to = np.zeros(near.max() + 1, np.uint8)
+        to[near[good]] = out[good]
+        out[bad] = to[near[bad]]
+    return out
+
+
 def line_up(drawn, model):
     """Scale and shift that lay the drawing on the pose: a search for the largest overlap. Both are masks of one size."""
     k = 0.25
@@ -183,6 +233,61 @@ def draw_exact(under, parts, spec, win, px, body, raw, low=None, front=False):
     return under
 
 
+def steel_of(who, clip, i, names, look, spec, px, ss):
+    """The parts of the 3D model that must never change their size, such as a steel arm, inked just as they are: a picture, and where it counts."""
+    p = ink.read_passes(f"{ROOT}/build/raw/{who}/{clip}_{i:02d}.exr")
+    solid = p["A"] > 0.5
+    flat = (ink.to_srgb(p["flat"]) * 255 + 0.5).astype(np.int32)
+    linear = lambda h: np.where(rgb(h) <= 0.04045, rgb(h) / 12.92, ((rgb(h) + 0.055) / 1.055) ** 2.4)
+    mine = np.zeros(solid.shape, bool)
+    f, sh = p["flat"].copy(), p["shade"].copy()
+    for part, (lit, dark) in look["parts"].items():        # the names of parts may end in *
+        for n in [n for n in names if n == part or part.endswith("*") and n.startswith(part[:-1])]:
+            m = solid & (np.abs(flat - np.array(names[n])).sum(-1) < 7)
+            mine |= m
+            f[m], sh[m] = linear(lit), linear(dark)
+    p["flat"], p["shade"] = f, sh
+    half = LINE * px / 2
+    pic = ink.ink(p, ss, ink_rgb=tuple(rgb(spec["ink"][1]) * 255), w_out=half, w_form=half * 0.8, w_crease=half * 0.5, color_lines=0, noise=0)
+    # Its outline lies half outside. That half counts too, except on a thing that is in front of it.
+    r = round(half * ss)
+    z = np.where(mine, p["Z"], 1e3).astype(np.float32)
+    counts = mine | (cv2.dilate(mine.astype(np.uint8), disc(r)) > 0) & (~solid | (p["Z"] > cv2.erode(z, disc(r)) - 0.01))
+    beside = cv2.dilate((solid & ~mine).astype(np.uint8), disc(round(0.035 * px * ss))) > 0       # where another part of the figure is
+    return pic, counts, beside
+
+
+def lay_steel(out, table, pic, counts, beside, look, spec, px):
+    """Puts that picture over the finished drawing. Whatever the drawing shows of the same part beside it is painted over with what lies behind."""
+    fh, fw = out.shape
+    here = cv2.resize(counts.astype(np.uint8), (fw, fh), interpolation=cv2.INTER_NEAREST)
+    k = px * FINE
+    rows = list(spec["colours"])
+    own = [2 + rows.index(c) for c in look["rows"]]
+    alike = own + [2 + rows.index(c) for c in look.get("like", [])]          # colours of the figure that its dark parts may be taken for
+    ring = (cv2.dilate(here, disc(round(look.get("clear", 0.07) * k))) > 0) & (here == 0)
+    line = round(LINE * k)
+    drawn = cv2.dilate((np.isin(out, own) & (ring | (here > 0))).astype(np.uint8), disc(round(line * 1.3))) > 0
+    lone = ring & (cv2.resize(beside.astype(np.uint8), (fw, fh), interpolation=cv2.INTER_NEAREST) == 0)      # nothing but air here
+    stays = cv2.dilate((lone & (out > 1) & ~np.isin(out, alike)).astype(np.uint8), disc(round(line * 1.1))) > 0      # but for hair and cloth that fly further
+    out = np.where(lone & ~stays, 0, out).astype(np.uint8)
+    slip = drawn & ring & ~(lone & ~stays)
+    if slip.any():
+        good = ~slip & (here == 0) & (out != 1) & ~np.isin(out, own)
+        _, near = cv2.distanceTransformWithLabels((~good).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        to = np.zeros(near.max() + 1, np.uint8)
+        to[near[good]] = out[good]
+        out = out.copy()
+        out[slip] = to[near[slip]]
+        edge = cv2.dilate((out == 0).astype(np.uint8), disc(line // 2)) & cv2.dilate((out > 1).astype(np.uint8), disc(line // 2))
+        out[slip & (edge > 0)] = 1                          # the outline of what lies behind goes on
+    done = ink.down(table[out], (out > 0).astype(np.float32), FINE)
+    h, w = done.shape[:2]
+    a = pic[:h, :w, 3:] * cv2.resize(counts.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA)[..., None]
+    al = a + done[..., 3:] * (1 - a)
+    return np.dstack([(pic[:h, :w, :3] * a + done[..., :3] * done[..., 3:] * (1 - a)) / np.maximum(al, 1e-5), al])
+
+
 def one(job):
     who, c, cell, lay_scale, mirror, spec = job
     clip, i = c["poses"][0]
@@ -224,6 +329,10 @@ def one(job):
         if len(own) > 1:                                   # lit first, then its shade
             lb = calm(lb, m, own[1], own[0])
         lb = wipe(lb, m, own)
+    if "patches" in spec:
+        number = {c: 2 + j for j, c in enumerate(spec["colours"])}
+        q = spec["patches"]
+        lb = patches(lb, [number[c] for c in q["rows"]], [number[c] for c in q["on"]], q["big"] * reach * reach)
     away = [n + 2 for n, r in enumerate(spec["colours"].values()) if set(r[2]) & set(loose)]
     drawn = (lb > 1) & ~np.isin(lb, away)
     s, dx, dy, fit = line_up(cv2.morphologyEx(drawn.astype(np.uint8), cv2.MORPH_CLOSE, disc(4)), bald)
@@ -250,6 +359,8 @@ def one(job):
             out[t], score[t] = j, m[t]
         if spec.get("bolder"):
             out[cv2.dilate((out == 1).astype(np.uint8), disc(spec["bolder"])) > 0] = 1
+        if "mend" in spec:                                     # slips of the image model that only this character has
+            out = importlib.import_module(spec["mend"]).mend(out, clip, i, mt["anchors"][i], win, px * FINE, list(spec["colours"]))
         if spec["only_body"]:
             arm.keep(f"{ROOT}/art/paintover/{who}/body", f"{clip}_{i:02d}", out, win)
             continue
@@ -257,7 +368,15 @@ def one(job):
             arm.keep(f"{ROOT}/art/paintover/{who}/body", f"{clip}_{i:02d}", out, win)
             arm.dress((who, clip, i))
             continue
-        done = ink.down(table[out], (out > 0).astype(np.float32), FINE)
+        if "steel" in spec:
+            kept = f"{ROOT}/build/redraw/{who}/labels/{clip}_{i:02d}.npz"      # so that art/redraw/mend.py need not do all this again
+            os.makedirs(os.path.dirname(kept), exist_ok=True)
+            steel = steel_of(who, clip, i, names, spec["steel"], spec, px, mt["ss"])
+            np.savez_compressed(kept, out=out, pic=steel[0].astype(np.float16), counts=steel[1], beside=steel[2])
+            out = mend(out, spec, f"{clip}_{i:02d}", px)
+            done = lay_steel(out, table, *steel, spec["steel"], spec, px)
+        else:
+            done = ink.down(table[out], (out > 0).astype(np.float32), FINE)
         # the parts the game draws itself go on top where the pose shows them
         parts = mt["anchors"][i].get("exact")
         if parts and (clip, i) not in spec["bare"]:
@@ -278,7 +397,15 @@ def main():
     lay = json.load(open(f"{ROOT}/build/redraw/{a.who}/{a.name}.json"))
     spec = spec_of(a.who)
     spec["only_body"] = bool(a.body)
+    for c, (seen, far) in spec.get("seen", {}).get(a.name, {}).items():      # on this sheet that colour came back a little different
+        spec["colours"][c][0], spec["colours"][c][3] = seen, far
     spec["model"] = {k: [int(v[i:i + 2], 16) for i in (1, 3, 5)] for k, v in json.load(open(f"{ROOT}/build/raw/{a.who}/colours.txt")).items()}
+    for row in spec["colours"].values():                   # "cream_*": every part whose name begins like that
+        row[2] = [n for part in row[2] for n in ([m for m in spec["model"] if m.startswith(part[:-1])] if part.endswith("*") else [part])]
+    for name, seen in spec.get("seen", {}).get(a.name, {}).items():        # on this sheet that colour came out differently
+        spec["colours"][name][0] = seen
+    if isinstance(spec.get("bolder"), dict):               # nor are the lines of all sheets equally thick
+        spec["bolder"] = spec["bolder"].get(a.name)
     spec["bare"] = [x for part in spec.get("no_blade", []) for x in poses(a.who, part)]
     im = cv2.cvtColor(cv2.imread(a.picture), cv2.COLOR_BGR2RGB)
     k = lay["size"][0] / im.shape[1]

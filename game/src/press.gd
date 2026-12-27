@@ -22,6 +22,7 @@ func _init() -> void:
 	turn_time = 40
 	stride = 0.0196
 	breach_at = 80.0
+	quick = BACK_AT
 	shadow = 1.05
 
 
@@ -54,7 +55,7 @@ func follow() -> void:
 		strike_at = Rect2(pos.x - 2.5, pos.y - 2.7, 5.0, 2.7)
 		go("sweep", "sweep")
 		Sfx.play("raise", -9.0, 0.8)
-		game.stagger_pack(self, 50)
+		game.takes_turn(self)
 		return
 	super()
 
@@ -63,7 +64,7 @@ func begin() -> bool:
 	var up := along(hero.pos.x) - hero.pos.y                 # how far above the floor that leads from here to there, on stairs too
 	if absf(hero.pos.x - pos.x) > 6.4 or up < -0.6 or up > 2.6:
 		return false
-	wind("windup", "windup", SLAM, 70)
+	wind("windup", "windup", SLAM)
 	Sfx.play("steam", -10.0)
 	return true
 

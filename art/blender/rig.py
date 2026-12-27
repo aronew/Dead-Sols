@@ -225,8 +225,8 @@ def rest_frames(D):
         T["foot" + tag] = frame((0, y, hz - D["thigh"] - D["shin"]), fw, lat)
     h = T["hand" + D.get("armed", "N")].translation + dn * D["hand"] * 0.6
     T["weapon"] = frame(h, fw, lat)
-    for name in D.get("more", {}):
-        T[name] = frame(h, up, lat)
+    for name in D.get("more", {}):                            # `lay`: where such a bone lies in the straight figure, if cloth hangs between it and the body
+        T[name] = D["lay"][name](T) if name in D.get("lay", {}) else frame(h, up, lat)
     for name, anc, outw, _ in D.get("tails", TAILS):
         p = Vector((anc[0], anc[1], D["hip"] + anc[2]))
         for i in range(3):

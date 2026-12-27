@@ -27,19 +27,27 @@ Drawing: one crisp, even, near-black ink line, as thick as the lines in image 1 
 Background: one completely flat pale grey-green colour, #aab8af. No ground line, no shadows on the ground, no text, no labels, no frames, no speed lines, no extra figures."""
 
 
+def rows_of(cells):
+    """How many stand in every row: [7, 6]"""
+    tops = [q["cell"][1] for q in cells]
+    return [tops.count(y) for y in sorted(set(tops))]
+
+
 def told(c, cells, cols):
     """What the figures do, row by row, from the words the file has for every move."""
     moves, out = c["words"]["moves"], []
-    for r in range(0, len(cells), cols):
+    at = 0
+    for r, wide in enumerate(rows_of(cells)):
         line, k = [], 0
-        row = [q["poses"][0][0] for q in cells[r:r + cols]]
+        row = [q["poses"][0][0] for q in cells[at:at + wide]]
+        at += wide
         while k < len(row):
             n = 1
             while k + n < len(row) and row[k + n] == row[k]:
                 n += 1
             line.append(f"{NUMBER[n]} moment{'s' if n > 1 else ''} of {moves[row[k]]}")
             k += n
-        out.append(f"Row {r // cols + 1}, from the left: {'; then '.join(line)}.")
+        out.append(f"Row {r + 1}, from the left: {'; then '.join(line)}.")
     return " ".join(out)
 
 
@@ -54,6 +62,9 @@ def words(who, sheet, cells):
         rows = f"{NUMBER[cols]} in the top row and {NUMBER[count - cols]} in the bottom row"
     else:
         rows = f"in {NUMBER[full + (rest > 0)]} rows of {NUMBER[cols]}" + (f", only {NUMBER[rest]} in the last row" if rest else "")
+    if any(n not in (cols, rest) for n in rows_of(cells)):             # packed closely (layout.py)
+        ns = [NUMBER[n] for n in rows_of(cells)]
+        rows = f"{ns[0]} in the top row and {ns[1]} in the bottom row" if len(ns) == 2 else f"in {NUMBER[len(ns)]} rows, from the top: {', '.join(ns)}"
     motion = w["motion"][sheet] if sheet in w.get("motion", {}) else "show moments of fast movement. " + told(c, cells, cols)
     return FRAME.format(n=NUMBER[count], rows=rows, way="left" if c.get("mirror") else "right",
                         rough=w.get("rough", "mannequin poses of one figure"), one=w.get("one", "mannequin"),

@@ -1,6 +1,7 @@
 extends Node
 ## Takes pictures of a room from inside the game, with her in it, as the player sees them one after the other:
 ##   godot --path game --fixed-fps 60 res://tests/tour.tscn -- --rooms=decks,yard --only=none --still --hour=13 --weather=1 --out=folder "--spots=3,25,1;40,27,-1"
+## With --marks a red strip and two dark shadows lie on the floor next to her (src/marks.gd).
 ## spots: x and row of the level, and which way she looks. In the shaft of a lift the lift comes along, in any row of its way. Everything else is an option of the game itself.
 
 const SETTLE := 40                       ## ticks she stands there before the picture is taken
@@ -8,11 +9,14 @@ var game: Node
 var spots: Array[Vector3] = []
 var out := "."
 var n := 0
+var marks := false
 var t := -70                             ## the picture opens first
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
+		if a == "--marks":
+			marks = true
 		if a.begins_with("--out="):
 			out = a.get_slice("=", 1)
 		if a.begins_with("--spots="):
@@ -48,9 +52,23 @@ func _physics_process(_delta: float) -> void:
 	game.cam_last = game.cam
 
 
+## So far before her on the floor, or behind her.
+func _by(s: Vector3, by: float) -> Vector2:
+	var l: PackedVector2Array = game.marks.line(Vector2(s.x, s.y), by * s.z)
+	return l[-1]
+
+
 func _process(_delta: float) -> void:
 	RenderingServer.render_loop_enabled = t >= SETTLE - 2 or t < -66      # nothing is drawn in between, so it is quick
-	if t < SETTLE or n >= spots.size():
+	if n >= spots.size():
+		return
+	if marks:
+		var s := spots[n]
+		game.marks.wipe()
+		game.marks.runs(null, _by(s, 1.6), 9.0 * s.z, true, 0)
+		game.marks.falls(null, _by(s, -2.2), 0.62, 1.0, 0)
+		game.marks.falls(null, _by(s, -4.2), 0.62, 0.0, 0)
+	if t < SETTLE:
 		return
 	t = -1
 	var i := n

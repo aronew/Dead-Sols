@@ -285,7 +285,7 @@ func tick() -> void:
 		S.CUT: _cut()
 		S.DEAD: physics()
 	target = prey() if state != S.CUT else null
-	game.fx.mark(target.middle() if target else Vector2.INF, edge / 75.0 if edge > 0 else 1.0)
+	game.fx.mark(target.cut_here() if target else Vector2.INF, edge / 75.0 if edge > 0 else 1.0, target.cut_size if target else 1.0)
 	air_time = 0 if grounded else air_time + 1
 	if grounded:
 		coyote = COYOTE

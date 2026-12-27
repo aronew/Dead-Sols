@@ -9,6 +9,7 @@ var bed: AudioStreamPlayer
 var weather: AudioStreamPlayer
 var held := {}                    ## sounds that go on for as long as something does: [player, how loud, ticks since it was asked for]
 var quiet := 0                   ## ticks for which the world holds its breath
+var depth := -26.0                ## and how far rain and music drop, in decibels
 var hushed := 0.0
 
 
@@ -23,7 +24,9 @@ func _ready() -> void:
 	for n in ["swing1", "swing2", "swing3", "axe", "hit1", "hit2", "hit3", "crit", "die", "jump", "jump2", "land", "step", "dodge", "perfect", "slam",
 			"hurt", "warn", "raise", "notice", "breach", "wisp", "dash", "drink", "block", "deflect", "splash", "wet", "bow", "draw", "wire", "reel", "stomp",
 			"steam", "tick", "cutdown", "sheath", "iai", "sever", "flap", "burst", "thud", "clank", "gash", "click", "rattle", "crack", "clack", "hook", "motor_on",
-			"lamp", "laser", "shot", "mag_out", "mag_in", "dry", "boom", "unlock", "brass", "shut", "port_open", "port_shut"]:
+			"lamp", "laser", "shot", "mag_out", "mag_in", "dry", "boom", "unlock", "brass", "shut", "port_open", "port_shut",
+			"fins", "ray", "fan", "finger", "knuckles", "bite", "let_go", "skid", "ratchet", "notch", "pressure", "ram",
+			"tear", "parted", "lunge", "gutter", "unfold", "sung", "heave", "gate", "wrench", "toll"]:
 		streams[n] = Art.sound("res://sound/%s.wav" % n)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
@@ -65,6 +68,14 @@ func hold(n: String, db := -10.0, pitch := 1.0) -> void:
 	h[2] = 0
 
 
+## Such a sound breaks off in the middle.
+func cut(n: String) -> void:
+	if held.has(n):
+		var p: AudioStreamPlayer = held[n][0]
+		p.stop()
+		p.volume_db = -60.0
+
+
 func _hold_on() -> void:
 	for h: Array in held.values():
 		var p: AudioStreamPlayer = h[0]
@@ -80,8 +91,9 @@ func _hold_on() -> void:
 
 
 ## Rain and music drop away for a moment, and come back on their own.
-func hush(n: int) -> void:
-	quiet = n
+func hush(n: int, deep := -26.0) -> void:
+	depth = minf(deep, depth) if quiet > 0 else deep      # a small one does not lift a deep one
+	quiet = maxi(n, quiet) if deep > -26.0 else n
 
 
 func _physics_process(_d: float) -> void:
@@ -89,7 +101,7 @@ func _physics_process(_d: float) -> void:
 	if quiet == 0 and hushed == 0.0:
 		return
 	quiet = maxi(quiet - 1, 0)
-	hushed = move_toward(hushed, -26.0 if quiet > 0 else 0.0, 6.0 if quiet > 0 else 1.5)
+	hushed = move_toward(hushed, depth if quiet > 0 else 0.0, 6.0 if quiet > 0 else 1.5)
 	if bed:
 		bed.volume_db = -9.0 + hushed
 

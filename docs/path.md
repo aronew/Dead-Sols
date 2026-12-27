@@ -40,6 +40,14 @@ A new enemy is the same, plus one model sheet and a small file of behaviour in `
 
 It also needs its pieces. `art/chunks/<name>.json` says which drawing each piece is cut out of and where it was severed, `python3 art/ink/chunks.py <name> --look pieces.png` cuts them, paints the cut faces and shows them all on one sheet. Flesh bleeds, metal loses oil.
 
+An enemy of a single district also stands in `FOES` in `game/src/art.gd`. Then its drawings are fetched only when a room on the way needs them, and `web/build.sh` leaves them out of pages where it cannot appear. Until they exist, it is a plain box.
+
+What enemies share, so that no file has to do it again:
+
+- **Whose turn it is.** Only one of them strikes at a time, and she can always roll again before the next blow. `may_strike` and `takes_turn` in `game/src/main.gd`; `wind` in `game/src/walker.gd` asks by itself.
+- **A blow that travels with the body:** `carried` in `game/src/walker.gd`, and `clear_run`, which says beforehand how far it will get.
+- **Marks on the floor:** `game/src/marks.gd`. A dark shadow means something falls here, a red strip means something runs along here.
+
 ## A new weapon
 
 Her body is drawn without the weapon: she closes her fists on a short plain rod. The weapon comes in afterwards, always from the same picture. So it is exactly the same in every drawing, and it can be changed, turned or made longer without drawing her again.

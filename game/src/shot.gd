@@ -53,6 +53,14 @@ func danger() -> Rect2:
 	return box().expand(pos + vel * 8.0)
 
 
+## So many ticks until it reaches her, as far as one can tell from how it flies; 999: it will not.
+func lands_in() -> int:
+	var gap: float = game.hero.pos.x - pos.x
+	if not foe or back or holds or stuck > 0 or gap * vel.x <= 0.0:
+		return 999
+	return ceili(gap / vel.x) if absf(gap / vel.x) < 60.0 else 999
+
+
 func tick() -> void:
 	t += 1
 	last = pos

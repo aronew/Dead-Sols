@@ -3,6 +3,7 @@ extends Node
 
 const CELL := 72.0
 const WHO := ["hero", "tech", "drone", "riot", "wire", "press", "archer"]        ## read at the start. Her other weapons come when they are needed (fetch)
+const FOES := ["orb", "spare", "runner", "bailiff", "thug", "after", "cantor"]      ## enemies of single districts: read when a room comes in which one of them waits (call). web/build.sh reads this line too
 const INK := Color("12201d")
 const CREAM := Color("f6ecd6")
 const RED := Color("b9433a")
@@ -92,6 +93,7 @@ class Chunk:
 	var area := 0.1
 	var metal := false
 	var ball := 0.0                         ## a radius, if it rolls
+	var hoop := false                       ## a ring: when it has rolled out it tips over, and rattles until it lies flat
 	var rest := PackedVector2Array()        ## the ways it can lie: angle, height of its middle over the floor
 
 ## The way a blade travels through a clip, read from its drawings: where the hand is and where the tip is, at any moment between them.
@@ -153,6 +155,7 @@ class Blade:
 
 var sets := {}
 var half := {}                              ## sets that are being read (Half)
+var called: Array[String] = []              ## enemies whose drawings are on their way
 var joints := {}                            ## for every enemy: the names of its joints and their places in Frame.joints
 var chunks := {}                            ## for every enemy: the pieces it falls into, the ones at the back first
 var blades := {}
@@ -166,7 +169,7 @@ func _enter_tree() -> void:
 		if ResourceLoader.exists("res://art/%s/%s.json" % [who, who]):
 			sets[who] = _read_set(who)
 		if ResourceLoader.exists("res://art/%s/%s_chunks.json" % [who, who]):
-			chunks[who] = _read_chunks(who)
+			chunks[who] = _read_chunks(who, picture("res://art/%s/%s_chunks.png" % [who, who]))
 	title_font = font("res://fonts/SairaCondensed-800.woff")
 	ui_font = font("res://fonts/SairaCondensed-500.woff")
 	ui_bold = font("res://fonts/SairaCondensed-600.woff")
@@ -241,23 +244,88 @@ static func read_json(path: String) -> Variant:
 	return (load(path) as JSON).data
 
 
-## The drawings of one of her weapons, bit by bit, so that nothing stands still meanwhile. Returns whether they are all there.
+## The drawings of one of her weapons, or of an enemy, bit by bit, so that nothing stands still meanwhile. Returns whether they are all there.
 func fetch(who: String) -> bool:
 	if sets.has(who):
 		return true
 	var dir := "res://art/%s/" % who
+	var falls := ResourceLoader.exists(dir + who + "_chunks.json")      # the pieces an enemy falls into are one page more
 	if not half.has(who):
-		half[who] = Half.new(dir, read_json(dir + who + ".json"))
+		var j: Dictionary = (read_json(dir + who + ".json") as Dictionary).duplicate()
+		if falls:
+			j.pages = j.pages + [who + "_chunks.png"]
+		half[who] = Half.new(dir, j)
 		return false
 	if not (half[who] as Half).more():
 		return false
 	var h: Half = half[who]
 	half.erase(who)
 	sets[who] = _read_set(who, h.j, h.pages)
-	for n: String in sets["hero"]:                          # what has not been drawn with it yet, she does with the katana
-		if not sets[who].has(n):
-			sets[who][n] = sets["hero"][n]
+	if falls:
+		chunks[who] = _read_chunks(who, h.pages[-1])
+	if who.begins_with("hero_"):
+		for n: String in sets["hero"]:                      # what has not been drawn with it yet, she does with the katana
+			if not sets[who].has(n):
+				sets[who][n] = sets["hero"][n]
 	return true
+
+
+# ------------------------------------------------------------------ enemies of single districts
+## These kinds are coming: their drawings are read, bit by bit (more), or at_once. Those of all others may go if only is set.
+func call_for(kinds: Array, at_once := false, only := false) -> void:
+	if only:
+		for who: String in FOES:
+			if not who in kinds:
+				called.erase(who)
+				half.erase(who)
+				chunks.erase(who)
+				drop(who)
+	for who: String in kinds:
+		if who in FOES and not who in called and not here(who):
+			called.append(who)
+	while at_once and not more():
+		pass
+
+
+## A little more of what has been called for, once a tick. Returns whether everything is there.
+func more() -> bool:
+	if not called.is_empty() and fetch(called[0]):
+		called.pop_front()
+	return called.is_empty()
+
+
+## Can somebody of this kind come? One without a pack has no drawings yet: he comes as a plain box (stand_in).
+func here(who: String) -> bool:
+	return sets.has(who) or not ResourceLoader.exists("res://art/%s/%s.json" % [who, who])
+
+
+## A plain box as large as the body, for whoever has no drawings yet. Every clip is that box (InkSprite.play).
+func stand_in(half_wide: float, tall: float) -> Dictionary:
+	var im := Image.create_empty(maxi(int(half_wide * 2.0 * CELL), 8), maxi(int(tall * CELL), 8), false, Image.FORMAT_RGBA8)
+	im.fill(INK)
+	im.fill_rect(Rect2i(3, 3, im.get_width() - 6, im.get_height() - 6), CREAM)
+	im.fill_rect(Rect2i(im.get_width() - 14, 10, 8, 8), RED)                       # this way it looks
+	var f := Frame.new()
+	f.tex = ImageTexture.create_from_image(im)
+	f.src = Rect2(Vector2.ZERO, im.get_size())
+	f.dst = Rect2(Vector2(-im.get_width() * 0.5, -im.get_height()), im.get_size())
+	f.ticks = 20
+	var c := Clip.new()
+	c.name = "idle"
+	c.loop = true
+	c.frames.append(f)
+	c.total = 20
+	return {"idle": c}
+
+
+## A clip nobody has drawn yet: the figure stands as in the first one, so many ticks, and then it is over.
+func same(as_: Clip, n: String) -> Clip:
+	var c := Clip.new()
+	c.name = n
+	c.loop = n in ["walk", "scuttle", "roll", "move", "back"]
+	c.frames = [as_.frames[0]]
+	c.total = as_.frames[0].ticks
+	return c
 
 
 ## Nobody waits for it any more.
@@ -308,10 +376,8 @@ func _read_set(who: String, j: Dictionary = {}, pages: Array[Texture2D] = []) ->
 	return out
 
 
-func _read_chunks(who: String) -> Array[Chunk]:
-	var dir := "res://art/%s/" % who
-	var j: Dictionary = read_json(dir + who + "_chunks.json")
-	var tex := picture(dir + who + "_chunks.png")
+func _read_chunks(who: String, tex: Texture2D) -> Array[Chunk]:
+	var j: Dictionary = read_json("res://art/%s/%s_chunks.json" % [who, who])
 	var k: float = CELL / float(j.px)
 	var out: Array[Chunk] = []
 	for p: Dictionary in j.pieces:
@@ -332,6 +398,7 @@ func _read_chunks(who: String) -> Array[Chunk]:
 		c.area = p.area
 		c.metal = p.stuff == "metal" or (p.stuff == "thing" and j.stuff == "metal")
 		c.ball = p.get("round", 0.0)
+		c.hoop = c.ball > 0.0 and c.name.begins_with("ring")
 		for q: Array in p.rest:
 			if q[1] < 1.6 * float(p.rest[0][1]) + 0.03:          # it does not stay standing on its edge
 				c.rest.append(Vector2(q[0], q[1]))

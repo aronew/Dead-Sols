@@ -60,9 +60,9 @@ func _ready() -> void:
 			var far := 0
 			for e: Dictionary in foes:
 				far += 1 if e.kind in RANGED else 0
-				unknown += 0 if Art.sets.has(e.kind) else 1
+				unknown += 0 if e.kind in Art.WHO + Art.FOES else 1
 				var at := Vector2(r.at) + Vector2(float(e.x) + 0.5, e.y)             # on level ground, on boards, or on stairs
-				if e.kind != "drone" and (absf(level.floor_below(at.x, at.y - 0.3) - at.y) > 0.05 or level.inside(at - Vector2(0, 0.6)) or level.inside(at - Vector2(0, 1.9))):
+				if not e.kind in Run.AIR and (absf(level.floor_below(at.x, at.y - 0.3) - at.y) > 0.05 or level.inside(at - Vector2(0, 0.6)) or level.inside(at - Vector2(0, 1.9))):
 					in_air["%s at %s, %s" % [r.name, e.x, e.y]] = true
 				if i > 0 and e.x < 8 and absf(float(e.y) - r.left) < 4.0:
 					at_door += 1
