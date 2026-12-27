@@ -125,7 +125,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 
 **IN THE GAME**
 
-- **Moves:** run, two jumps, ledge pull-up, long leap, slam, roll. The knee slide is on a test page.
+- **Moves:** run, two jumps, ledge pull-up, long leap, slam, roll. The knee slide is AGREED and stays: tried on a test page, and sliding is fun for its own sake.
 - **A roll at the last moment** slows time, and the next cut goes straight through.
 - **Fighting pays a little already:** striking back quickly wins back lost life, and a kill makes her faster.
 - **Also:** swords strike arrows and hooks out of the air; healing drinks.
@@ -134,7 +134,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 |---|---|
 | **A super** that fills with kills and clears a crowd: *One Cut*, *Dead Sun* or *Red Storm* ([pictures](../drafts/supers)) | WANTED. Which one first? |
 | **New moves earned for good**, on top of all she can do today. Each one opens ways and districts that were closed before, as runes do in Dead Cells | AGREED |
-| **Knee Slide**: a fast, low slide. Opens low holes in walls | TEST PAGE, rough: the slide alone, with every weapon, to see whether it is fun. She has it from the start there, and there are no holes yet |
+| **Knee Slide**: a fast, low slide. Opens low holes in walls | The slide itself is AGREED (27 Dec): tried on the test page with every weapon, and it is fun. Next: the first low holes, and how she earns it. Pictures first. On the test page she has it from the start |
 | **Red Line**: she throws her sash. It pulls light enemies to her, and her to heavy ones and to hooks. Opens hatches with a hook | AGREED |
 | **Wall Run**: she runs up a wall and kicks off it. Opens high doors | AGREED |
 | From whom she earns each move, which buttons they use and where the closed ways are: [proposal](../drafts/moves/plan.md) | OPEN |
@@ -252,5 +252,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | The same weapon can turn up with a power of its own, such as bleeding | finds stay exciting, and people can plan their pair of weapons |
 | 27 Dec | She earns new moves for good, and they open new ways | that is the Metroidvania half of a roguevania |
 | 27 Dec | The three moves are Knee Slide, Red Line and Wall Run | each opens one kind of closed way: low, hooked, high |
+| 27 Dec | The knee slide stays as it is | tried on the test page: sliding is fun, even with nobody to fight |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
