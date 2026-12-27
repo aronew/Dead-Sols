@@ -28,6 +28,8 @@ var pool := INF                         ## how high its open water stands, if it
 var port_at := Vector2(1e6, 0.0)        ## where a teleporter stands on its floor: x and height in the level
 
 static var area := "station"            ## the area this run is in: everything that was painted in the colours of the station wears its colours
+static var her := Vector2(-1e6, 0)     ## where her feet are, in cells, up is positive: some drawings wait for her (figure.gd)
+static var run := 0                    ## how often she has begun: then they wait again
 
 const SEEN := 1                         ## the layer of what the camera sees
 const DEEP := 2                         ## and of what open water sees
@@ -53,7 +55,12 @@ func open(what: String) -> void:
 		falls.set_shader_parameter("fall", (head.rows as Array).find("fall"))
 		falls.set_shader_parameter("fall_stroke", (head.rows as Array).find("fall_shade"))
 	var far := is_far(what)                             # open water shows these too
+	var calm := float(head.get("calm", 1.0))            # still water shows everything that is there, its lines too
+	var both := SEEN | DEEP if head.has("pool") and calm < 1.0 else SEEN
 	var all := _fill(part, "solid", solid)
+	if all:
+		all.layers = both
+	_fill(part, "air_solid", solid)                     # what water does not show
 	if all:
 		var box := all.mesh.get_aabb()
 		lowest = box.position.y
@@ -63,7 +70,7 @@ func open(what: String) -> void:
 	if part.has("sky_pos") and not far:                 # light that lies on walls and hangs in the air, under the ink
 		var glow := _look("glow.gdshader")
 		glow.render_priority = -1
-		_fill(part, "sky", glow)
+		_fill(part, "sky", glow).layers = both
 	elif part.has("sky_pos"):
 		var up := _look("cloud.gdshader")
 		var moon: Array = head.get("moon", [0, 0, 0])
@@ -80,18 +87,34 @@ func open(what: String) -> void:
 		wet.set_shader_parameter("drops", float(head.get("drops", 1.0)))
 		wet.set_shader_parameter("river", (head.rows as Array).find("water"))
 		_fill(part, "wet", wet)
-	_ink(part, "back", 0)
-	_ink(part, "front", 20)
+	_ink(part, "back", 0, self, both)
+	_ink(part, "front", 20, self, both)
+	_ink(part, "air_back", 0)
+	_ink(part, "air_front", 20)
+	_ink(part, "pool_back", 0, self, DEEP)
+	_mist(part, "haze", -1, both)                       # soft mist, glows
+	_mist(part, "air_haze", -1, SEEN)
+	_mist(part, "pool_haze", -1, DEEP)
+	for heap: String in ["air_sky", "pool_sky"]:
+		if part.has(heap + "_pos"):
+			var glow := _look("glow.gdshader")
+			glow.render_priority = -1
+			_fill(part, heap, glow).layers = DEEP if heap.begins_with("pool") else SEEN
 	_water(part, "runs_back", 4)
 	_water(part, "runs_front", 15)
 	var order: Dictionary = head.get("order", {})       # with light in the air: the lines and patches of light behind it come before it
 	for heap: String in order:
-		if heap.begins_with("back"):
-			_ink(part, heap, int(order[heap]))
-		elif heap.begins_with("sky"):
+		if not part.has(heap + "_pos"):
+			continue
+		var where := DEEP if heap.begins_with("pool_") else SEEN if heap.begins_with("air_") else both
+		if heap.contains("haze"):
+			_mist(part, heap, int(order[heap]), where)
+		elif heap.contains("back"):
+			_ink(part, heap, int(order[heap]), self, where)
+		elif heap.contains("sky") and not heap.begins_with("wheel"):
 			var glow := _look("glow.gdshader")
 			glow.render_priority = int(order[heap])
-			_fill(part, heap, glow)
+			_fill(part, heap, glow).layers = where
 	for t: Array in head.get("turns", []):
 		var hub := Node3D.new()
 		hub.position = Vector3(t[0], t[2], -t[1])
@@ -234,16 +257,24 @@ static func over_all(m: ShaderMaterial, order: int) -> MeshInstance3D:
 ## Open water: its surface, and what is seen in it (scenery.gd): this place without its smallest things and without its ink.
 func _open_water(head: Dictionary, part: Dictionary) -> void:
 	pool = head.pool[2]
-	_fill(part, "pool", walls).layers = DEEP
-	for w: Array in wheels:
-		(w[0].get_child(0) as MeshInstance3D).layers = SEEN | DEEP
+	var calm := float(head.get("calm", 1.0))
+	var under_it := _fill(part, "pool", walls)
+	if under_it:
+		under_it.layers = DEEP
+	var whose: Array = head.get("turns_only", [])
+	for i in wheels.size():
+		var only: String = whose[i] if whose else ""
+		for k in wheels[i][0].get_child_count():
+			if k == 0 or calm < 1.0 or only:
+				(wheels[i][0].get_child(k) as MeshInstance3D).layers = DEEP if only == "water" else SEEN if only == "air" else SEEN | DEEP
 	water = _look("water.gdshader")
 	water.set_shader_parameter("drops", float(head.get("drops", 1.0)))
 	water.set_shader_parameter("river", (head.rows as Array).find("water"))
+	water.set_shader_parameter("calm", calm)
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	var p := PackedVector3Array()
-	for q: Vector2 in [Vector2(-float(head.pool[3]), 0), Vector2(0, 4), Vector2(4, 11)]:       # behind the hero, in front of her, and far in front (see tucked() in look.gdshaderinc)
+	for q: Vector2 in [Vector2(-float(head.pool[3]), 0), Vector2(0, 4), Vector2(4, 11 if calm == 1.0 else 14)]:       # behind the hero, in front of her, and far in front (see tucked() in look.gdshaderinc)
 		p.append_array([Vector3(-90, pool, q.x), Vector3(210, pool, q.x), Vector3(-90, pool, q.y), Vector3(210, pool, q.x), Vector3(210, pool, q.y), Vector3(-90, pool, q.y)])
 	a[Mesh.ARRAY_VERTEX] = p
 	_mesh(a, 0, water, self)
@@ -265,7 +296,7 @@ func _fill(part: Dictionary, kind: String, m: ShaderMaterial, hub: Node3D = self
 	return _mesh(a, 0, m, hub)
 
 
-func _ink(part: Dictionary, kind: String, order: int, hub: Node3D = self) -> void:
+func _ink(part: Dictionary, kind: String, order: int, hub: Node3D = self, where := SEEN) -> void:
 	if not part.has(kind + "_pos"):
 		return
 	var a := []
@@ -278,7 +309,25 @@ func _ink(part: Dictionary, kind: String, order: int, hub: Node3D = self) -> voi
 	var rgba := Mesh.ARRAY_CUSTOM_RGBA_FLOAT
 	var m := _look("line.gdshader")
 	m.render_priority = order
-	_mesh(a, (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT), m, hub)
+	_mesh(a, (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT), m, hub).layers = where
+
+
+## Sheets of mist, glows, clouds (mist.gdshader).
+func _mist(part: Dictionary, kind: String, order: int, where: int) -> void:
+	if not part.has(kind + "_pos"):
+		return
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = (part[kind + "_pos"] as PackedByteArray).to_vector3_array()
+	a[Mesh.ARRAY_TEX_UV] = (part[kind + "_uv"] as PackedByteArray).to_vector2_array()
+	for i in 2:
+		a[Mesh.ARRAY_CUSTOM0 + i] = (part["%s_c%d" % [kind, i]] as PackedByteArray).to_float32_array()
+	a[Mesh.ARRAY_INDEX] = _squares(a[Mesh.ARRAY_VERTEX].size() / 4)
+	var m := _look("mist.gdshader")
+	m.render_priority = order
+	runs.append(m)                                      # it glides, so it gets the clock
+	var rgba := Mesh.ARRAY_CUSTOM_RGBA_FLOAT
+	_mesh(a, (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT), m, self).layers = where
 
 
 func _water(part: Dictionary, kind: String, order: int) -> void:
@@ -392,7 +441,11 @@ func look(delta: float, clock: float) -> void:
 		w[0].rotation.z = fposmod(clock * w[1], TAU)
 		if w.size() > 2 and w[4] < 0.0:
 			var n := int(-w[4]) - 1
-			if n < room_lifts.size():        # a hair over the floors and before their edge, so it shows there. For a still it stays where it was built
+			if w.size() > 5:                 # it stays where it is: a drum that goes round with the lift, or the rope that hangs from it and gets shorter
+				var up := room_lifts[n].foot - room_lifts[n].shown if n < room_lifts.size() else 0.0
+				w[0].rotation.z = fposmod(up * w[1], TAU)
+				w[0].scale.y = maxf(0.02, 1.0 - up / w[5]) if w[5] > 0.0 else 1.0
+			elif n < room_lifts.size():      # a hair over the floors and before their edge, so it shows there. For a still it stays where it was built
 				w[0].position = w[2] + Vector3(0, room_lifts[n].foot - room_lifts[n].shown + 0.02, 0.01)
 		elif w.size() > 5:              # one way, and then it is gone for a while
 			var t := on_its_way(clock, w[4], w[5], w[6])

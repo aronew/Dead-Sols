@@ -1,0 +1,5418 @@
+{
+ "about": "The river village: a still night after rain, houses on stilts over black water. Deep blue, dark wood, dull red lanterns. What is warm is in the water.",
+ "hours": [
+  {
+   "name": "Still night",
+   "take": "Rain night",
+   "like": {
+    "light": [
+     "#20304e",
+     0.3,
+     -0.1,
+     0.9
+    ],
+    "shade": [
+     "#141d38",
+     0.34,
+     -0.24,
+     0.9
+    ],
+    "far": [
+     "#4a657e",
+     0.8,
+     -0.05,
+     0.9
+    ],
+    "lamps": [
+     "#ffb464",
+     0.25,
+     -0.04,
+     1.0
+    ],
+    "ink": [
+     "#0c0a10",
+     0.75,
+     0,
+     1
+    ]
+   },
+   "own": {
+    "floor": [
+     "#7e6b6e",
+     "#57474b",
+     "#2b232a",
+     "#0c0a10"
+    ],
+    "deck": [
+     "#7e6b6e",
+     "#57474b",
+     "#2b232a",
+     "#0c0a10"
+    ],
+    "wood": [
+     "#7e6b6e",
+     "#57474b",
+     "#2b232a",
+     "#0c0a10"
+    ],
+    "wood_top": [
+     "#7e6b6e",
+     "#57474b",
+     "#2b232a",
+     "#0c0a10"
+    ],
+    "asphalt": [
+     "#6b6a73",
+     "#4b4c56",
+     "#22262c",
+     "#0c0a10"
+    ],
+    "dam": [
+     "#6b6a73",
+     "#4b4c56",
+     "#22262c",
+     "#0c0a10"
+    ],
+    "lip": [
+     "#b09ba0",
+     "#7e6b70",
+     "#3d333d",
+     "#0c0a10"
+    ],
+    "deck_lip": [
+     "#b09ba0",
+     "#7e6b70",
+     "#3d333d",
+     "#0c0a10"
+    ],
+    "lab_lip": [
+     "#b09ba0",
+     "#7e6b70",
+     "#3d333d",
+     "#0c0a10"
+    ],
+    "wood_lip": [
+     "#b09ba0",
+     "#7e6b70",
+     "#3d333d",
+     "#0c0a10"
+    ],
+    "coping": [
+     "#8b8894",
+     "#5c5b66",
+     "#33363f",
+     "#0c0a10"
+    ],
+    "edge": [
+     "#463b43",
+     "#332a32",
+     "#1e1920",
+     "#0c0a10"
+    ],
+    "edge_flake": [
+     "#3a3138",
+     "#2a232a",
+     "#1a161b",
+     "#0c0a10"
+    ],
+    "edge_drip": [
+     "#3a3138",
+     "#2a232a",
+     "#1a161b",
+     "#0c0a10"
+    ],
+    "under": [
+     "#221d24",
+     "#16131a",
+     "#100e14",
+     "#0c0a10"
+    ],
+    "under_drip": [
+     "#221d24",
+     "#16131a",
+     "#100e14",
+     "#0c0a10"
+    ],
+    "deck_low": [
+     "#221d24",
+     "#16131a",
+     "#100e14",
+     "#0c0a10"
+    ],
+    "wood_dark": [
+     "#221d24",
+     "#16131a",
+     "#100e14",
+     "#0c0a10"
+    ],
+    "wall": [
+     "#46363f",
+     "#2d242c",
+     "#1b161c",
+     "#0c0a10"
+    ],
+    "wood_drip": [
+     "#46363f",
+     "#2d242c",
+     "#1b161c",
+     "#0c0a10"
+    ],
+    "wall_flake": [
+     "#57434c",
+     "#362b33",
+     "#221b22",
+     "#0c0a10"
+    ],
+    "wood_flake": [
+     "#57434c",
+     "#362b33",
+     "#221b22",
+     "#0c0a10"
+    ],
+    "wall_drip": [
+     "#382c34",
+     "#251e25",
+     "#17131a",
+     "#0c0a10"
+    ],
+    "plaster": [
+     "#807f8a",
+     "#56566a",
+     "#3a3b4a",
+     "#0c0a10"
+    ],
+    "plaster_flake": [
+     "#605e68",
+     "#454552",
+     "#2f303c",
+     "#0c0a10"
+    ],
+    "plaster_drip": [
+     "#6a6975",
+     "#494a5a",
+     "#323340",
+     "#0c0a10"
+    ],
+    "stone": [
+     "#5e5e68",
+     "#3f434c",
+     "#24282e",
+     "#0c0a10"
+    ],
+    "stone_flake": [
+     "#6e6c73",
+     "#4a4d55",
+     "#2b2f35",
+     "#0c0a10"
+    ],
+    "stone_drip": [
+     "#4a4d50",
+     "#343a3c",
+     "#1f2427",
+     "#0c0a10"
+    ],
+    "frame": [
+     "#2a232c",
+     "#1d1820",
+     "#131017",
+     "#0c0a10"
+    ],
+    "fascia": [
+     "#2a232c",
+     "#1d1820",
+     "#131017",
+     "#0c0a10"
+    ],
+    "roof": [
+     "#4e5970",
+     "#333a4b",
+     "#1c212d",
+     "#0c0a10"
+    ],
+    "tile": [
+     "#4e5970",
+     "#333a4b",
+     "#1c212d",
+     "#0c0a10"
+    ],
+    "roof_flake": [
+     "#5c6880",
+     "#3c4457",
+     "#232936",
+     "#0c0a10"
+    ],
+    "tile_flake": [
+     "#5c6880",
+     "#3c4457",
+     "#232936",
+     "#0c0a10"
+    ],
+    "tile_edge": [
+     "#838b9f",
+     "#565e72",
+     "#2f3543",
+     "#0c0a10"
+    ],
+    "ceil": [
+     "#2d252e",
+     "#1e191f",
+     "#141017",
+     "#0c0a10"
+    ],
+    "navy": [
+     "#2b3f74",
+     "#1d2b52",
+     "#14203e",
+     "#0a1022"
+    ],
+    "rail": [
+     "#604b55",
+     "#41333b",
+     "#2a2127",
+     "#0c0a10"
+    ],
+    "pipe": [
+     "#6a574e",
+     "#46393a",
+     "#2c2528",
+     "#0c0a10"
+    ],
+    "flange": [
+     "#4f4340",
+     "#352d2f",
+     "#221d21",
+     "#0c0a10"
+    ],
+    "far_a": [
+     "#3f556c",
+     "#34485e",
+     "#2c3e52",
+     "#26374a"
+    ],
+    "far_b": [
+     "#4b6076",
+     "#3d5268",
+     "#34475b",
+     "#2b3c4f"
+    ],
+    "far_flake": [
+     "#606d84",
+     "#4b5a70",
+     "#3c4a5e",
+     "#2b3c4f"
+    ],
+    "far_drip": [
+     "#34485e",
+     "#2c3e52",
+     "#273849",
+     "#223143"
+    ],
+    "far_rail": [
+     "#34485e",
+     "#2c3e52",
+     "#273849",
+     "#223143"
+    ],
+    "tower_a": [
+     "#34485e",
+     "#2d3f54",
+     "#283a4d",
+     "#223143"
+    ],
+    "tower_b": [
+     "#425971",
+     "#374d64",
+     "#30455a",
+     "#2b3c4f"
+    ],
+    "tower_c": [
+     "#526a85",
+     "#465d76",
+     "#3e546c",
+     "#374b61"
+    ],
+    "hill_a": [
+     "#1b3343",
+     "#1b3343",
+     "#172c3a",
+     "#12242f"
+    ],
+    "hill_b": [
+     "#2b4559",
+     "#2b4559",
+     "#263e50",
+     "#1e3342"
+    ],
+    "hill_c": [
+     "#37526c",
+     "#37526c",
+     "#304a62",
+     "#283f54"
+    ],
+    "hill_tree": [
+     "#294757",
+     "#203a4a",
+     "#1b3343",
+     "#172c3a"
+    ],
+    "mist_a": [
+     "#5e7793"
+    ],
+    "mist_b": [
+     "#546f8c"
+    ],
+    "mist_c": [
+     "#465b73"
+    ],
+    "rock": [
+     "#4b4e58",
+     "#33383f",
+     "#20252a",
+     "#0c0a10"
+    ],
+    "rock_b": [
+     "#40434c",
+     "#2b3036",
+     "#1b2024",
+     "#0c0a10"
+    ],
+    "water": [
+     "#0b1e2b",
+     "#0b1e2b",
+     "#081721",
+     "#081319"
+    ],
+    "fall": [
+     "#a9bccb",
+     "#7e95ab",
+     "#64809a",
+     "#2f4659"
+    ],
+    "fall_shade": [
+     "#7e95ab",
+     "#64809a",
+     "#546f8c",
+     "#2f4659"
+    ],
+    "lamp": [
+     "#ffd48e",
+     "#ffd48e",
+     "#ffd48e",
+     "#3a2315"
+    ],
+    "warm": [
+     "#d98f52",
+     "#d98f52",
+     "#a8683c",
+     "#3a2315"
+    ],
+    "warm_floor": [
+     "#e0a066",
+     "#e0a066",
+     "#b57748",
+     "#3a2315"
+    ],
+    "warm_glare": [
+     "#ffe2a8",
+     "#ffe2a8",
+     "#ffe2a8",
+     "#3a2315"
+    ],
+    "window": [
+     "#e8a555",
+     "#e8a555",
+     "#c17f43",
+     "#3a2315"
+    ],
+    "pane_lit": [
+     "#e8a555",
+     "#e8a555",
+     "#c17f43",
+     "#3a2315"
+    ],
+    "pane_dim": [
+     "#b58765",
+     "#b58765",
+     "#8a6148",
+     "#2a1a12"
+    ],
+    "pane": [
+     "#282933",
+     "#1b1e27",
+     "#12141b",
+     "#0c0a10"
+    ],
+    "eve_a": [
+     "#e8a555",
+     "#e8a555",
+     "#e8a555",
+     "#3a2315"
+    ],
+    "eve_b": [
+     "#dd9549",
+     "#dd9549",
+     "#dd9549",
+     "#3a2315"
+    ],
+    "eve_c": [
+     "#f3bd72",
+     "#f3bd72",
+     "#f3bd72",
+     "#3a2315"
+    ],
+    "eve_d": [
+     "#cf8648",
+     "#cf8648",
+     "#cf8648",
+     "#3a2315"
+    ],
+    "eve_e": [
+     "#b58765",
+     "#b58765",
+     "#b58765",
+     "#3a2315"
+    ],
+    "eve_f": [
+     "#e8a555",
+     "#e8a555",
+     "#e8a555",
+     "#3a2315"
+    ],
+    "far_eve_a": [
+     "#d9a066"
+    ],
+    "far_eve_b": [
+     "#c98d5a"
+    ],
+    "far_eve_c": [
+     "#e2b27c"
+    ],
+    "far_eve_d": [
+     "#c4804f"
+    ],
+    "far_eve_e": [
+     "#b58765"
+    ],
+    "far_eve_f": [
+     "#dba56c"
+    ],
+    "neon_a": [
+     "#e8a555"
+    ],
+    "neon_c": [
+     "#e8a555"
+    ],
+    "neon_b": [
+     "#c74f43"
+    ],
+    "lantern": [
+     "#c74f43",
+     "#8d4349",
+     "#7d3840",
+     "#2a1014"
+    ],
+    "lantern_b": [
+     "#fea072",
+     "#de644c",
+     "#c35449",
+     "#2a1014"
+    ],
+    "sign": [
+     "#8a8792",
+     "#5e5c66",
+     "#3a3b46",
+     "#0c0a10"
+    ],
+    "unit": [
+     "#4e4a52",
+     "#363239",
+     "#232026",
+     "#0c0a10"
+    ],
+    "shutter": [
+     "#4e4a52",
+     "#363239",
+     "#232026",
+     "#0c0a10"
+    ],
+    "blind": [
+     "#857065",
+     "#6a574e",
+     "#4f413a",
+     "#0c0a10"
+    ],
+    "bush": [
+     "#526648",
+     "#313d35",
+     "#1f2b26",
+     "#111d1a"
+    ],
+    "leaf": [
+     "#526648",
+     "#313d35",
+     "#1f2b26",
+     "#111d1a"
+    ],
+    "bush_dark": [
+     "#3a4a3b",
+     "#25322c",
+     "#18221f",
+     "#111d1a"
+    ],
+    "cloud_far": [
+     "#5e7b9e00"
+    ],
+    "cloud": [
+     "#6b86a900"
+    ],
+    "cloud_shade": [
+     "#607c9f00"
+    ],
+    "streak": [
+     "#6b86a900"
+    ]
+   },
+   "sky": [
+    "#293c53",
+    "#334863",
+    "#3d5570",
+    "#3a5069"
+   ],
+   "tint": "#c6cfe4",
+   "stark": [
+    "#c9d6e8",
+    "#405f7a",
+    "#0c0a10",
+    "#ffb27a"
+   ]
+  },
+  {
+   "name": "Misty day",
+   "take": "Rain",
+   "like": {
+    "light": [
+     "#d9b89c",
+     0.22,
+     0,
+     0.9
+    ],
+    "shade": [
+     "#6f5a50",
+     0.22,
+     -0.1,
+     0.9
+    ],
+    "far": [
+     "#9db6bb",
+     0.8,
+     0.05,
+     0.8
+    ],
+    "lamps": [
+     "#ffd9a0",
+     0.25,
+     0,
+     0.8
+    ],
+    "ink": [
+     "#161311",
+     0.75,
+     0,
+     1
+    ]
+   },
+   "own": {
+    "floor": [
+     "#ba9078",
+     "#8a6753",
+     "#3c2d28",
+     "#161311"
+    ],
+    "deck": [
+     "#ba9078",
+     "#8a6753",
+     "#3c2d28",
+     "#161311"
+    ],
+    "wood": [
+     "#ba9078",
+     "#8a6753",
+     "#3c2d28",
+     "#161311"
+    ],
+    "wood_top": [
+     "#ba9078",
+     "#8a6753",
+     "#3c2d28",
+     "#161311"
+    ],
+    "asphalt": [
+     "#ab907b",
+     "#7b6a57",
+     "#302e24",
+     "#161311"
+    ],
+    "dam": [
+     "#ab907b",
+     "#7b6a57",
+     "#302e24",
+     "#161311"
+    ],
+    "lip": [
+     "#dcb89c",
+     "#ad8468",
+     "#5a443d",
+     "#161311"
+    ],
+    "deck_lip": [
+     "#dcb89c",
+     "#ad8468",
+     "#5a443d",
+     "#161311"
+    ],
+    "lab_lip": [
+     "#dcb89c",
+     "#ad8468",
+     "#5a443d",
+     "#161311"
+    ],
+    "wood_lip": [
+     "#dcb89c",
+     "#ad8468",
+     "#5a443d",
+     "#161311"
+    ],
+    "coping": [
+     "#d5b8a1",
+     "#99806c",
+     "#5f5841",
+     "#161311"
+    ],
+    "edge": [
+     "#644c45",
+     "#46352f",
+     "#2b201c",
+     "#161311"
+    ],
+    "edge_flake": [
+     "#54403a",
+     "#3a2c27",
+     "#241b18",
+     "#161311"
+    ],
+    "edge_drip": [
+     "#54403a",
+     "#3a2c27",
+     "#241b18",
+     "#161311"
+    ],
+    "under": [
+     "#392d2a",
+     "#241c19",
+     "#191412",
+     "#161311"
+    ],
+    "under_drip": [
+     "#392d2a",
+     "#241c19",
+     "#191412",
+     "#161311"
+    ],
+    "deck_low": [
+     "#392d2a",
+     "#241c19",
+     "#191412",
+     "#161311"
+    ],
+    "wood_dark": [
+     "#392d2a",
+     "#241c19",
+     "#191412",
+     "#161311"
+    ],
+    "wall": [
+     "#68473d",
+     "#453029",
+     "#2a1d1a",
+     "#161311"
+    ],
+    "wood_drip": [
+     "#68473d",
+     "#453029",
+     "#2a1d1a",
+     "#161311"
+    ],
+    "wall_flake": [
+     "#7b5448",
+     "#523831",
+     "#33231f",
+     "#161311"
+    ],
+    "wood_flake": [
+     "#7b5448",
+     "#523831",
+     "#33231f",
+     "#161311"
+    ],
+    "wall_drip": [
+     "#553b33",
+     "#392823",
+     "#241916",
+     "#161311"
+    ],
+    "plaster": [
+     "#e0c5a9",
+     "#a98d75",
+     "#7a6656",
+     "#161311"
+    ],
+    "plaster_flake": [
+     "#b99a80",
+     "#8a705c",
+     "#635043",
+     "#161311"
+    ],
+    "plaster_drip": [
+     "#c4a88d",
+     "#957a65",
+     "#6c594b",
+     "#161311"
+    ],
+    "stone": [
+     "#a08a74",
+     "#6e6250",
+     "#36322a",
+     "#161311"
+    ],
+    "stone_flake": [
+     "#b79c84",
+     "#7f6f5a",
+     "#443f33",
+     "#161311"
+    ],
+    "stone_drip": [
+     "#7d7158",
+     "#5a5440",
+     "#2f2d23",
+     "#161311"
+    ],
+    "frame": [
+     "#41312d",
+     "#2b201d",
+     "#1c1513",
+     "#161311"
+    ],
+    "fascia": [
+     "#41312d",
+     "#2b201d",
+     "#1c1513",
+     "#161311"
+    ],
+    "roof": [
+     "#838586",
+     "#595757",
+     "#2f2d2c",
+     "#161311"
+    ],
+    "tile": [
+     "#838586",
+     "#595757",
+     "#2f2d2c",
+     "#161311"
+    ],
+    "roof_flake": [
+     "#9a9c9b",
+     "#6a6868",
+     "#3a3837",
+     "#161311"
+    ],
+    "tile_flake": [
+     "#9a9c9b",
+     "#6a6868",
+     "#3a3837",
+     "#161311"
+    ],
+    "tile_edge": [
+     "#c6c3bd",
+     "#8c8984",
+     "#4c4947",
+     "#161311"
+    ],
+    "ceil": [
+     "#4d3a34",
+     "#332622",
+     "#211815",
+     "#161311"
+    ],
+    "navy": [
+     "#3a5590",
+     "#28406f",
+     "#1b2d50",
+     "#101a30"
+    ],
+    "rail": [
+     "#9d6d5e",
+     "#6b4a3f",
+     "#44302a",
+     "#161311"
+    ],
+    "pipe": [
+     "#a17c5b",
+     "#6f543f",
+     "#46362b",
+     "#161311"
+    ],
+    "flange": [
+     "#7d5f43",
+     "#56422f",
+     "#362a20",
+     "#161311"
+    ],
+    "far_a": [
+     "#7e8e98",
+     "#6f808a",
+     "#64747e",
+     "#5b6b75"
+    ],
+    "far_b": [
+     "#98a7af",
+     "#84949c",
+     "#76868f",
+     "#687982"
+    ],
+    "far_flake": [
+     "#b2b5b7",
+     "#9aa0a5",
+     "#86909a",
+     "#687982"
+    ],
+    "far_drip": [
+     "#6f808a",
+     "#64747e",
+     "#5a6a74",
+     "#52626c"
+    ],
+    "far_rail": [
+     "#6f808a",
+     "#64747e",
+     "#5a6a74",
+     "#52626c"
+    ],
+    "tower_a": [
+     "#7e8e98",
+     "#6f808a",
+     "#65757f",
+     "#5b6b75"
+    ],
+    "tower_b": [
+     "#94a5ad",
+     "#84949c",
+     "#76868f",
+     "#687982"
+    ],
+    "tower_c": [
+     "#aebfc4",
+     "#9dafb5",
+     "#8d9fa6",
+     "#7d9097"
+    ],
+    "hill_a": [
+     "#749189",
+     "#658383",
+     "#5b7877",
+     "#4d6968"
+    ],
+    "hill_b": [
+     "#8ea9a8",
+     "#819da1",
+     "#759297",
+     "#67858a"
+    ],
+    "hill_c": [
+     "#9db6bb",
+     "#96b1b5",
+     "#8ca8ad",
+     "#7f9ba1"
+    ],
+    "hill_tree": [
+     "#7f9b90",
+     "#6f8c86",
+     "#638079",
+     "#54706b"
+    ],
+    "mist_a": [
+     "#b0c4c9"
+    ],
+    "mist_b": [
+     "#a0b6ba"
+    ],
+    "mist_c": [
+     "#90a9ae"
+    ],
+    "rock": [
+     "#8d7a66",
+     "#5f5841",
+     "#35322a",
+     "#161311"
+    ],
+    "rock_b": [
+     "#7b6a57",
+     "#524b39",
+     "#2c2a22",
+     "#161311"
+    ],
+    "water": [
+     "#5c7f77",
+     "#46675f",
+     "#28453a",
+     "#17291f"
+    ],
+    "fall": [
+     "#dbe8e6",
+     "#b8ccca",
+     "#9fb9b8",
+     "#567873"
+    ],
+    "fall_shade": [
+     "#b8ccca",
+     "#9fb9b8",
+     "#8ea9a8",
+     "#567873"
+    ],
+    "lamp": [
+     "#ffd48e",
+     "#ffd48e",
+     "#ffd48e",
+     "#3a2315"
+    ],
+    "warm": [
+     "#d98f52",
+     "#d98f52",
+     "#a8683c",
+     "#3a2315"
+    ],
+    "warm_floor": [
+     "#e0a066",
+     "#e0a066",
+     "#b57748",
+     "#3a2315"
+    ],
+    "warm_glare": [
+     "#ffe2a8",
+     "#ffe2a8",
+     "#ffe2a8",
+     "#3a2315"
+    ],
+    "window": [
+     "#c9a27a",
+     "#c9a27a",
+     "#a17c5b",
+     "#3a2315"
+    ],
+    "pane_lit": [
+     "#c9a27a",
+     "#c9a27a",
+     "#a17c5b",
+     "#3a2315"
+    ],
+    "pane_dim": [
+     "#8d7159",
+     "#8d7159",
+     "#6f5847",
+     "#2a1a12"
+    ],
+    "pane": [
+     "#696966",
+     "#4b4a47",
+     "#2f2d2b",
+     "#161311"
+    ],
+    "eve_a": [
+     "#696966",
+     "#4b4a47",
+     "#2f2d2b",
+     "#161311"
+    ],
+    "eve_b": [
+     "#696966",
+     "#4b4a47",
+     "#2f2d2b",
+     "#161311"
+    ],
+    "eve_c": [
+     "#696966",
+     "#4b4a47",
+     "#2f2d2b",
+     "#161311"
+    ],
+    "eve_d": [
+     "#696966",
+     "#4b4a47",
+     "#2f2d2b",
+     "#161311"
+    ],
+    "eve_e": [
+     "#696966",
+     "#4b4a47",
+     "#2f2d2b",
+     "#161311"
+    ],
+    "eve_f": [
+     "#696966",
+     "#4b4a47",
+     "#2f2d2b",
+     "#161311"
+    ],
+    "far_eve_a": [
+     "#9aa0a5"
+    ],
+    "far_eve_b": [
+     "#9aa0a5"
+    ],
+    "far_eve_c": [
+     "#9aa0a5"
+    ],
+    "far_eve_d": [
+     "#9aa0a5"
+    ],
+    "far_eve_e": [
+     "#9aa0a5"
+    ],
+    "far_eve_f": [
+     "#9aa0a5"
+    ],
+    "neon_a": [
+     "#e8a555"
+    ],
+    "neon_c": [
+     "#e8a555"
+    ],
+    "neon_b": [
+     "#c74f43"
+    ],
+    "lantern": [
+     "#d04f4d",
+     "#b44c48",
+     "#9f3c3b",
+     "#2a1312"
+    ],
+    "lantern_b": [
+     "#ffb48a",
+     "#e0705a",
+     "#c74b45",
+     "#2a1312"
+    ],
+    "sign": [
+     "#e0c5a9",
+     "#ab907b",
+     "#6a6353",
+     "#161311"
+    ],
+    "unit": [
+     "#7d6a5e",
+     "#574941",
+     "#382f2a",
+     "#161311"
+    ],
+    "shutter": [
+     "#7d6a5e",
+     "#574941",
+     "#382f2a",
+     "#161311"
+    ],
+    "blind": [
+     "#c29a76",
+     "#a17c5b",
+     "#7d5f43",
+     "#161311"
+    ],
+    "bush": [
+     "#8fa353",
+     "#5f6b3f",
+     "#3f4a30",
+     "#2d3525"
+    ],
+    "leaf": [
+     "#8fa353",
+     "#5f6b3f",
+     "#3f4a30",
+     "#2d3525"
+    ],
+    "bush_dark": [
+     "#6a7a45",
+     "#475337",
+     "#2f3a28",
+     "#232a1d"
+    ],
+    "cloud_far": [
+     "#c4d6d4"
+    ],
+    "cloud": [
+     "#cddcd9"
+    ],
+    "cloud_shade": [
+     "#c2d3d1"
+    ],
+    "streak": [
+     "#cddcd9"
+    ]
+   },
+   "sky": [
+    "#bbcfcd",
+    "#bed0cf",
+    "#c1d2d1",
+    "#c5d5d3"
+   ],
+   "tint": "#fbf3ea",
+   "stark": [
+    "#f3ead9",
+    "#96b1b5",
+    "#161311",
+    "#ffd9a0"
+   ]
+  }
+ ],
+ "day": {
+  "clear": [
+   [
+    0,
+    "Still night"
+   ],
+   [
+    5,
+    "Still night"
+   ],
+   [
+    8,
+    "Misty day"
+   ],
+   [
+    16,
+    "Misty day"
+   ],
+   [
+    19.5,
+    "Still night"
+   ],
+   [
+    24,
+    "Still night"
+   ]
+  ],
+  "cloudy": [
+   [
+    0,
+    "Still night"
+   ],
+   [
+    5,
+    "Still night"
+   ],
+   [
+    8,
+    "Misty day"
+   ],
+   [
+    16,
+    "Misty day"
+   ],
+   [
+    19.5,
+    "Still night"
+   ],
+   [
+    24,
+    "Still night"
+   ]
+  ]
+ },
+ "stay": {
+  "from": 21.0,
+  "to": 1.0,
+  "minutes": 12,
+  "weather": 0
+ },
+ "sun": 0,
+ "rows": {
+  "village_moss": {
+   "Still night": [
+    "#4a5540",
+    "#323a2f",
+    "#20261f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#837959",
+    "#5f5e3c",
+    "#413c2a",
+    "#161311"
+   ]
+  },
+  "village_wet": {
+   "kind": "soaks",
+   "Still night": [
+    "#6b5c62",
+    "#4a3d44",
+    "#282027",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#a57c66",
+    "#725b4f",
+    "#3c2d28",
+    "#161311"
+   ]
+  },
+  "village_indigo": {
+   "Still night": [
+    "#33498a",
+    "#22325f",
+    "#182548",
+    "#0a1022"
+   ],
+   "Misty day": [
+    "#4a66a6",
+    "#334b80",
+    "#223560",
+    "#101a30"
+   ]
+  },
+  "village_indigo_mark": {
+   "kind": "painted",
+   "Still night": [
+    "#aebbd8",
+    "#7f8db0",
+    "#55618a",
+    "#0a1022"
+   ],
+   "Misty day": [
+    "#e9e6da",
+    "#bdbcb8",
+    "#8e93a2",
+    "#101a30"
+   ]
+  },
+  "village_sandstone": {
+   "Still night": [
+    "#94493b",
+    "#623434",
+    "#372327",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b0705a",
+    "#7f5043",
+    "#4c322b",
+    "#161311"
+   ]
+  },
+  "village_red": {
+   "Still night": [
+    "#943c40",
+    "#6b2d33",
+    "#4a2027",
+    "#1c0a0e"
+   ],
+   "Misty day": [
+    "#c34843",
+    "#8c3634",
+    "#602726",
+    "#2a1312"
+   ]
+  },
+  "village_straw": {
+   "Still night": [
+    "#a58a66",
+    "#6f5c49",
+    "#463b36",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#d9b183",
+    "#a17c5b",
+    "#6d543f",
+    "#161311"
+   ]
+  },
+  "village_maize": {
+   "Still night": [
+    "#8a6a45",
+    "#5c4738",
+    "#3a2e29",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c99a55",
+    "#8d6b3e",
+    "#5c462c",
+    "#161311"
+   ]
+  },
+  "village_moon": {
+   "kind": "light",
+   "Still night": [
+    "#fbfcfd"
+   ],
+   "Misty day": [
+    "#eef2f5"
+   ]
+  },
+  "village_moon_mark": {
+   "kind": "clear",
+   "Still night": [
+    "#9fb2c866"
+   ],
+   "Misty day": [
+    "#c3d0dc66"
+   ]
+  },
+  "village_moonlight": {
+   "kind": "clear",
+   "Still night": [
+    "#a9c4e238"
+   ],
+   "Misty day": [
+    "#fdf3df30"
+   ]
+  },
+  "village_then_lit": {
+   "kind": "light",
+   "Still night": [
+    "#ffc05c"
+   ],
+   "Misty day": [
+    "#ffd9a0"
+   ]
+  },
+  "village_then_hot": {
+   "kind": "light",
+   "Still night": [
+    "#ffe6a4"
+   ],
+   "Misty day": [
+    "#fff0cc"
+   ]
+  },
+  "village_then_wall": {
+   "kind": "light",
+   "Still night": [
+    "#f1dcae"
+   ],
+   "Misty day": [
+    "#f3e3c6"
+   ]
+  },
+  "village_then_wall_b": {
+   "kind": "light",
+   "Still night": [
+    "#cfae80"
+   ],
+   "Misty day": [
+    "#d3b08a"
+   ]
+  },
+  "village_then_roof": {
+   "kind": "light",
+   "Still night": [
+    "#31405c"
+   ],
+   "Misty day": [
+    "#74767c"
+   ]
+  },
+  "village_then_roof_b": {
+   "kind": "light",
+   "Still night": [
+    "#33323f"
+   ],
+   "Misty day": [
+    "#5f5b59"
+   ]
+  },
+  "village_then_red": {
+   "kind": "light",
+   "Still night": [
+    "#ff6e4c"
+   ],
+   "Misty day": [
+    "#e8604c"
+   ]
+  },
+  "village_then_wood": {
+   "kind": "light",
+   "Still night": [
+    "#7a4a34"
+   ],
+   "Misty day": [
+    "#8d5c44"
+   ]
+  },
+  "village_then_coat": {
+   "kind": "light",
+   "Still night": [
+    "#d8c7a4"
+   ],
+   "Misty day": [
+    "#eadcc0"
+   ]
+  },
+  "village_then_coat_b": {
+   "kind": "light",
+   "Still night": [
+    "#8b98c4"
+   ],
+   "Misty day": [
+    "#9aa7cc"
+   ]
+  },
+  "village_then_dark": {
+   "kind": "light",
+   "Still night": [
+    "#2c1f28"
+   ],
+   "Misty day": [
+    "#4a3a36"
+   ]
+  },
+  "village_then_skin": {
+   "kind": "light",
+   "Still night": [
+    "#e0a87c"
+   ],
+   "Misty day": [
+    "#e6b48c"
+   ]
+  },
+  "village_then_hat": {
+   "kind": "light",
+   "Still night": [
+    "#f0c674"
+   ],
+   "Misty day": [
+    "#f0cf8a"
+   ]
+  },
+  "village_below": {
+   "kind": "clear",
+   "Still night": [
+    "#ffa24a4c"
+   ],
+   "Misty day": [
+    "#ffd9a000"
+   ]
+  },
+  "village_below_b": {
+   "kind": "clear",
+   "Still night": [
+    "#ffb8601e"
+   ],
+   "Misty day": [
+    "#ffd9a000"
+   ]
+  },
+  "village_shade": {
+   "kind": "clear",
+   "Still night": [
+    "#0a0c1466"
+   ],
+   "Misty day": [
+    "#1a161440"
+   ]
+  },
+  "village_mist_a": {
+   "kind": "clear",
+   "Still night": [
+    "#5e779399"
+   ],
+   "Misty day": [
+    "#c3d2d499"
+   ]
+  },
+  "village_mist_b": {
+   "kind": "clear",
+   "Still night": [
+    "#5e77937a"
+   ],
+   "Misty day": [
+    "#c3d2d47a"
+   ]
+  },
+  "village_mist_c": {
+   "kind": "clear",
+   "Still night": [
+    "#5e77935c"
+   ],
+   "Misty day": [
+    "#c3d2d45c"
+   ]
+  },
+  "village_mist_d": {
+   "kind": "clear",
+   "Still night": [
+    "#5e779340"
+   ],
+   "Misty day": [
+    "#c3d2d440"
+   ]
+  },
+  "village_mist_e": {
+   "kind": "clear",
+   "Still night": [
+    "#5e779328"
+   ],
+   "Misty day": [
+    "#c3d2d428"
+   ]
+  },
+  "village_mist_f": {
+   "kind": "clear",
+   "Still night": [
+    "#5e779314"
+   ],
+   "Misty day": [
+    "#c3d2d414"
+   ]
+  },
+  "village_beam": {
+   "Still night": [
+    "#54414a",
+    "#3a2d34",
+    "#281e25",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#7d554d",
+    "#583c37",
+    "#3e2927",
+    "#161311"
+   ]
+  },
+  "village_beam_b": {
+   "Still night": [
+    "#5e4a53",
+    "#43343c",
+    "#2c2228",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#8b6156",
+    "#65453f",
+    "#442e2a",
+    "#161311"
+   ]
+  },
+  "village_beam_d": {
+   "Still night": [
+    "#463740",
+    "#312730",
+    "#201920",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#694943",
+    "#4b3532",
+    "#332322",
+    "#161311"
+   ]
+  },
+  "village_beam_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#78626a",
+    "#52424a",
+    "#372b32",
+    "#52424a"
+   ],
+   "Misty day": [
+    "#b07f6e",
+    "#7a574d",
+    "#543a35",
+    "#7a574d"
+   ]
+  },
+  "village_grain": {
+   "kind": "painted",
+   "Still night": [
+    "#33272e",
+    "#261d23",
+    "#1b151a",
+    "#261d23"
+   ],
+   "Misty day": [
+    "#4e3530",
+    "#3b2825",
+    "#2c1e1c",
+    "#3b2825"
+   ]
+  },
+  "village_board_a": {
+   "kind": "painted",
+   "Still night": [
+    "#3c3139",
+    "#2a2229",
+    "#1c171c",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#5b413c",
+    "#412e2b",
+    "#2d201e",
+    "#161311"
+   ]
+  },
+  "village_board_b": {
+   "kind": "painted",
+   "Still night": [
+    "#44373f",
+    "#30262d",
+    "#1f191e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#664942",
+    "#4a332f",
+    "#322320",
+    "#161311"
+   ]
+  },
+  "village_board_c": {
+   "kind": "painted",
+   "Still night": [
+    "#342a32",
+    "#252028",
+    "#19151a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#4f3835",
+    "#3a2c2a",
+    "#291e1c",
+    "#161311"
+   ]
+  },
+  "village_board_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#55464f",
+    "#3c3138",
+    "#2a2228",
+    "#3c3138"
+   ],
+   "Misty day": [
+    "#7e5c52",
+    "#5b413b",
+    "#412e2a",
+    "#5b413b"
+   ]
+  },
+  "village_plank_a": {
+   "Still night": [
+    "#7e6b6e",
+    "#57474b",
+    "#2b232a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b88a72",
+    "#815d4e",
+    "#43302c",
+    "#161311"
+   ]
+  },
+  "village_plank_b": {
+   "Still night": [
+    "#87747a",
+    "#5e4e52",
+    "#2b232a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c5967e",
+    "#8b6655",
+    "#43302c",
+    "#161311"
+   ]
+  },
+  "village_plank_c": {
+   "Still night": [
+    "#746166",
+    "#4f4146",
+    "#2b232a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#aa7e6a",
+    "#765549",
+    "#43302c",
+    "#161311"
+   ]
+  },
+  "village_front": {
+   "Still night": [
+    "#574750",
+    "#3f333b",
+    "#241d24",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#815d53",
+    "#5f443e",
+    "#392826",
+    "#161311"
+   ]
+  },
+  "village_front_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#a8949a",
+    "#7a686d",
+    "#3d333d",
+    "#7a686d"
+   ],
+   "Misty day": [
+    "#f4be9f",
+    "#b38771",
+    "#5c4440",
+    "#b38771"
+   ]
+  },
+  "village_black": {
+   "Still night": [
+    "#15121a",
+    "#100e15",
+    "#0d0b11",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#231a1c",
+    "#1c1517",
+    "#181113",
+    "#161311"
+   ]
+  },
+  "village_gloom": {
+   "Still night": [
+    "#1d1921",
+    "#15121a",
+    "#100e14",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#2f2323",
+    "#231a1c",
+    "#1c1516",
+    "#161311"
+   ]
+  },
+  "village_joint": {
+   "Still night": [
+    "#14181c",
+    "#101317",
+    "#0d0f13",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#22221e",
+    "#1c1b19",
+    "#181615",
+    "#161311"
+   ]
+  },
+  "village_block_a": {
+   "kind": "painted",
+   "Still night": [
+    "#595963",
+    "#3b3f48",
+    "#24282e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#847466",
+    "#59534b",
+    "#393630",
+    "#161311"
+   ]
+  },
+  "village_block_b": {
+   "kind": "painted",
+   "Still night": [
+    "#62616b",
+    "#43464f",
+    "#24282e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#917e6f",
+    "#655c52",
+    "#393630",
+    "#161311"
+   ]
+  },
+  "village_block_c": {
+   "kind": "painted",
+   "Still night": [
+    "#4d4f58",
+    "#353942",
+    "#24282e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#73675b",
+    "#514b45",
+    "#393630",
+    "#161311"
+   ]
+  },
+  "village_block_d": {
+   "kind": "painted",
+   "Still night": [
+    "#434750",
+    "#2f343c",
+    "#24282e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#655d53",
+    "#48453f",
+    "#393630",
+    "#161311"
+   ]
+  },
+  "village_board_d": {
+   "kind": "painted",
+   "Still night": [
+    "#2e262d",
+    "#231e25",
+    "#18141a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#47332f",
+    "#372927",
+    "#281d1c",
+    "#161311"
+   ]
+  },
+  "village_wetwood": {
+   "kind": "painted",
+   "Still night": [
+    "#48383f",
+    "#33282d",
+    "#221a1f",
+    "#33282d"
+   ],
+   "Misty day": [
+    "#6c4a42",
+    "#4e362f",
+    "#362421",
+    "#4e362f"
+   ]
+  },
+  "village_plank_worn": {
+   "kind": "painted",
+   "Still night": [
+    "#96848a",
+    "#6b5b60",
+    "#3d333d",
+    "#6b5b60"
+   ],
+   "Misty day": [
+    "#dbaa8e",
+    "#9d7663",
+    "#5c4440",
+    "#9d7663"
+   ]
+  },
+  "village_block_e": {
+   "kind": "painted",
+   "Still night": [
+    "#262b34",
+    "#1c2129",
+    "#14181f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#3b3a37",
+    "#2d2d2b",
+    "#222221",
+    "#161311"
+   ]
+  },
+  "village_plank_grain": {
+   "kind": "painted",
+   "Still night": [
+    "#5b4a50",
+    "#43373d",
+    "#2b232a",
+    "#43373d"
+   ],
+   "Misty day": [
+    "#876153",
+    "#654940",
+    "#43302c",
+    "#654940"
+   ]
+  },
+  "village_block_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#7d7b85",
+    "#565963",
+    "#33383f",
+    "#565963"
+   ],
+   "Misty day": [
+    "#b79e89",
+    "#807466",
+    "#4e4a42",
+    "#807466"
+   ]
+  },
+  "village_block_sh": {
+   "kind": "painted",
+   "Still night": [
+    "#434650",
+    "#2f333b",
+    "#1d2126",
+    "#2f333b"
+   ],
+   "Misty day": [
+    "#655c53",
+    "#48443e",
+    "#2f2d28",
+    "#48443e"
+   ]
+  },
+  "village_step": {
+   "Still night": [
+    "#77757f",
+    "#53555f",
+    "#2b2f35",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ae9783",
+    "#7b6f62",
+    "#433f38",
+    "#161311"
+   ]
+  },
+  "village_step_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#a5a3aa",
+    "#747580",
+    "#3f434b",
+    "#747580"
+   ],
+   "Misty day": [
+    "#f0d1af",
+    "#aa9784",
+    "#5f584e",
+    "#aa9784"
+   ]
+  },
+  "village_moss_a": {
+   "kind": "painted",
+   "Still night": [
+    "#424d38",
+    "#2e372c",
+    "#1f2620",
+    "#2e372c"
+   ],
+   "Misty day": [
+    "#63653b",
+    "#47492e",
+    "#323322",
+    "#47492e"
+   ]
+  },
+  "village_moss_b": {
+   "kind": "painted",
+   "Still night": [
+    "#5b6644",
+    "#3d4735",
+    "#283026",
+    "#3d4735"
+   ],
+   "Misty day": [
+    "#878447",
+    "#5c5d38",
+    "#3e4028",
+    "#5c5d38"
+   ]
+  },
+  "village_moss_c": {
+   "kind": "painted",
+   "Still night": [
+    "#2d3630",
+    "#212924",
+    "#171d1a",
+    "#212924"
+   ],
+   "Misty day": [
+    "#454832",
+    "#343726",
+    "#26281c",
+    "#343726"
+   ]
+  },
+  "village_leaf_a": {
+   "kind": "painted",
+   "Still night": [
+    "#4c6245",
+    "#344438",
+    "#212c26",
+    "#101815"
+   ],
+   "Misty day": [
+    "#717f48",
+    "#4f593b",
+    "#343b28",
+    "#1c2217"
+   ]
+  },
+  "village_leaf_b": {
+   "kind": "painted",
+   "Still night": [
+    "#6d8456",
+    "#475a42",
+    "#2b392e",
+    "#101815"
+   ],
+   "Misty day": [
+    "#a0aa59",
+    "#6a7545",
+    "#434b30",
+    "#1c2217"
+   ]
+  },
+  "village_leaf_c": {
+   "kind": "painted",
+   "Still night": [
+    "#2b3a33",
+    "#202c28",
+    "#16201d",
+    "#101815"
+   ],
+   "Misty day": [
+    "#434d36",
+    "#333b2a",
+    "#252c1f",
+    "#1c2217"
+   ]
+  },
+  "village_tile_a": {
+   "kind": "painted",
+   "Still night": [
+    "#4e5970",
+    "#343c4e",
+    "#1c212d",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#747474",
+    "#4f4f51",
+    "#2d2d2f",
+    "#161311"
+   ]
+  },
+  "village_tile_b": {
+   "kind": "painted",
+   "Still night": [
+    "#5a667f",
+    "#3b4456",
+    "#20262f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#858483",
+    "#595959",
+    "#333331",
+    "#161311"
+   ]
+  },
+  "village_tile_c": {
+   "kind": "painted",
+   "Still night": [
+    "#434d63",
+    "#2d3444",
+    "#191e29",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#656566",
+    "#454547",
+    "#29292b",
+    "#161311"
+   ]
+  },
+  "village_tile_sh": {
+   "kind": "painted",
+   "Still night": [
+    "#38415a",
+    "#262d3d",
+    "#171b25",
+    "#262d3d"
+   ],
+   "Misty day": [
+    "#55555d",
+    "#3b3c40",
+    "#262627",
+    "#3b3c40"
+   ]
+  },
+  "village_tile_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#717d96",
+    "#4a5469",
+    "#2a303d",
+    "#4a5469"
+   ],
+   "Misty day": [
+    "#a6a19b",
+    "#6f6d6d",
+    "#414040",
+    "#6f6d6d"
+   ]
+  },
+  "village_tile_gap": {
+   "kind": "painted",
+   "Still night": [
+    "#1a1f2b",
+    "#141822",
+    "#0f121a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#2a2b2d",
+    "#222224",
+    "#1b1a1c",
+    "#161311"
+   ]
+  },
+  "village_ridge": {
+   "Still night": [
+    "#7d8599",
+    "#565d70",
+    "#2d3341",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b7ab9e",
+    "#807974",
+    "#454444",
+    "#161311"
+   ]
+  },
+  "village_ridge_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#a5adbf",
+    "#737b8f",
+    "#3b4252",
+    "#737b8f"
+   ],
+   "Misty day": [
+    "#f0ddc4",
+    "#a99e93",
+    "#595755",
+    "#a99e93"
+   ]
+  },
+  "village_plaster": {
+   "Still night": [
+    "#7c7b86",
+    "#565664",
+    "#3a3b4a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b69e8a",
+    "#807068",
+    "#584e4d",
+    "#161311"
+   ]
+  },
+  "village_plaster_b": {
+   "kind": "painted",
+   "Still night": [
+    "#73727d",
+    "#504f5d",
+    "#363746",
+    "#504f5d"
+   ],
+   "Misty day": [
+    "#a99381",
+    "#776760",
+    "#524949",
+    "#776760"
+   ]
+  },
+  "village_plaster_c": {
+   "kind": "painted",
+   "Still night": [
+    "#4e4d58",
+    "#393945",
+    "#292a34",
+    "#393945"
+   ],
+   "Misty day": [
+    "#74655b",
+    "#564b48",
+    "#403837",
+    "#564b48"
+   ]
+  },
+  "village_pane": {
+   "kind": "painted",
+   "Still night": [
+    "#1f222c",
+    "#171a22",
+    "#10131a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#322e2e",
+    "#262424",
+    "#1c1b1c",
+    "#161311"
+   ]
+  },
+  "village_pane_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#313846",
+    "#242a35",
+    "#181c24",
+    "#242a35"
+   ],
+   "Misty day": [
+    "#4b4a49",
+    "#393838",
+    "#282726",
+    "#393838"
+   ]
+  },
+  "village_lit": {
+   "kind": "light",
+   "Still night": [
+    "#ffb450",
+    "#ffb450",
+    "#c97e3c",
+    "#3a2315"
+   ],
+   "Misty day": [
+    "#ffb450",
+    "#ffb450",
+    "#c97e3c",
+    "#583017"
+   ]
+  },
+  "village_lit_hot": {
+   "kind": "light",
+   "Still night": [
+    "#ffd48e",
+    "#ffd48e",
+    "#ffd48e",
+    "#3a2315"
+   ],
+   "Misty day": [
+    "#ffd48e",
+    "#ffd48e",
+    "#ffd48e",
+    "#583017"
+   ]
+  },
+  "village_blind_a": {
+   "kind": "painted",
+   "Still night": [
+    "#8a7568",
+    "#64554d",
+    "#40362f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c9976c",
+    "#946f50",
+    "#604831",
+    "#161311"
+   ]
+  },
+  "village_blind_b": {
+   "kind": "painted",
+   "Still night": [
+    "#5d4e47",
+    "#453a35",
+    "#2b2421",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#8a664a",
+    "#674d38",
+    "#433123",
+    "#161311"
+   ]
+  },
+  "village_lan": {
+   "kind": "light",
+   "Still night": [
+    "#93393c",
+    "#93393c",
+    "#7a2f34",
+    "#1c0a0e"
+   ],
+   "Misty day": [
+    "#d64b3f",
+    "#d64b3f",
+    "#b33f37",
+    "#2d1010"
+   ]
+  },
+  "village_lan_hot": {
+   "kind": "painted",
+   "Still night": [
+    "#bd4c42",
+    "#bd4c42",
+    "#9f3f3a",
+    "#1c0a0e"
+   ],
+   "Misty day": [
+    "#ff6345",
+    "#ff6345",
+    "#e7533d",
+    "#2d1010"
+   ]
+  },
+  "village_lan_warm": {
+   "kind": "painted",
+   "Still night": [
+    "#df6a50",
+    "#df6a50",
+    "#b85544",
+    "#1c0a0e"
+   ],
+   "Misty day": [
+    "#df6a50",
+    "#df6a50",
+    "#ff6f47",
+    "#2d1010"
+   ]
+  },
+  "village_lan_core": {
+   "kind": "painted",
+   "Still night": [
+    "#ff9e68",
+    "#ff9e68",
+    "#e0805a",
+    "#1c0a0e"
+   ],
+   "Misty day": [
+    "#ff9e68",
+    "#ff9e68",
+    "#e0805a",
+    "#2d1010"
+   ]
+  },
+  "village_lan_rib": {
+   "kind": "painted",
+   "Still night": [
+    "#6b2a30",
+    "#6b2a30",
+    "#55232a",
+    "#1c0a0e"
+   ],
+   "Misty day": [
+    "#9d3832",
+    "#9d3832",
+    "#7e302c",
+    "#2d1010"
+   ]
+  },
+  "village_lan_glow": {
+   "kind": "light",
+   "Still night": [
+    "#ff7a4a"
+   ],
+   "Misty day": [
+    "#ff7a4a"
+   ]
+  },
+  "village_hill_a": {
+   "kind": "light",
+   "Still night": [
+    "#1b3343"
+   ],
+   "Misty day": [
+    "#2c4446"
+   ]
+  },
+  "village_hill_a_in": {
+   "kind": "light",
+   "Still night": [
+    "#213d4c"
+   ],
+   "Misty day": [
+    "#34504f"
+   ]
+  },
+  "village_hill_a_hi": {
+   "kind": "light",
+   "Still night": [
+    "#2b4b5c"
+   ],
+   "Misty day": [
+    "#43625f"
+   ]
+  },
+  "village_hill_b": {
+   "kind": "light",
+   "Still night": [
+    "#223e50"
+   ],
+   "Misty day": [
+    "#365253"
+   ]
+  },
+  "village_hill_b_in": {
+   "kind": "light",
+   "Still night": [
+    "#284557"
+   ],
+   "Misty day": [
+    "#3e5a5a"
+   ]
+  },
+  "village_hill_b_hi": {
+   "kind": "light",
+   "Still night": [
+    "#315164"
+   ],
+   "Misty day": [
+    "#4b6a68"
+   ]
+  },
+  "village_hill_c": {
+   "kind": "light",
+   "Still night": [
+    "#2b4559"
+   ],
+   "Misty day": [
+    "#435a5c"
+   ]
+  },
+  "village_hill_c_in": {
+   "kind": "light",
+   "Still night": [
+    "#304b5f"
+   ],
+   "Misty day": [
+    "#4a6262"
+   ]
+  },
+  "village_hill_c_hi": {
+   "kind": "light",
+   "Still night": [
+    "#375469"
+   ],
+   "Misty day": [
+    "#546d6d"
+   ]
+  },
+  "village_hill_d": {
+   "kind": "light",
+   "Still night": [
+    "#37526c"
+   ],
+   "Misty day": [
+    "#546b70"
+   ]
+  },
+  "village_hill_d_in": {
+   "kind": "light",
+   "Still night": [
+    "#3b5771"
+   ],
+   "Misty day": [
+    "#597175"
+   ]
+  },
+  "village_hill_d_hi": {
+   "kind": "light",
+   "Still night": [
+    "#436079"
+   ],
+   "Misty day": [
+    "#657c7d"
+   ]
+  },
+  "village_fog_a": {
+   "kind": "light",
+   "Still night": [
+    "#5a7691"
+   ],
+   "Misty day": [
+    "#859895"
+   ]
+  },
+  "village_fog_b": {
+   "kind": "light",
+   "Still night": [
+    "#6885a3"
+   ],
+   "Misty day": [
+    "#99aba8"
+   ]
+  },
+  "village_fog_c": {
+   "kind": "light",
+   "Still night": [
+    "#5a7692"
+   ],
+   "Misty day": [
+    "#859896"
+   ]
+  },
+  "village_fog_d": {
+   "kind": "light",
+   "Still night": [
+    "#4a6682"
+   ],
+   "Misty day": [
+    "#6f8486"
+   ]
+  },
+  "village_fog_e": {
+   "kind": "light",
+   "Still night": [
+    "#4c6784"
+   ],
+   "Misty day": [
+    "#718588"
+   ]
+  },
+  "village_fog_f": {
+   "kind": "light",
+   "Still night": [
+    "#64819d"
+   ],
+   "Misty day": [
+    "#94a6a2"
+   ]
+  },
+  "village_cloud_a": {
+   "kind": "light",
+   "Still night": [
+    "#4a6584"
+   ],
+   "Misty day": [
+    "#6f8388"
+   ]
+  },
+  "village_cloud_b": {
+   "kind": "light",
+   "Still night": [
+    "#546d8b"
+   ],
+   "Misty day": [
+    "#7d8d8f"
+   ]
+  },
+  "village_cloud_c": {
+   "kind": "light",
+   "Still night": [
+    "#2a3f58"
+   ],
+   "Misty day": [
+    "#41535b"
+   ]
+  },
+  "village_moon_glow": {
+   "kind": "light",
+   "Still night": [
+    "#b9cbe4"
+   ],
+   "Misty day": [
+    "#ffffea"
+   ]
+  },
+  "village_glow": {
+   "kind": "light",
+   "Still night": [
+    "#ffa45a"
+   ],
+   "Misty day": [
+    "#ffa45a"
+   ]
+  },
+  "village_boat": {
+   "Still night": [
+    "#41353a",
+    "#2d252a",
+    "#1c171b",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#62463d",
+    "#45322c",
+    "#2d201d",
+    "#161311"
+   ]
+  },
+  "village_boat_b": {
+   "Still night": [
+    "#594850",
+    "#3e323a",
+    "#292127",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#845e53",
+    "#5e433d",
+    "#402d29",
+    "#161311"
+   ]
+  },
+  "village_boat_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#85727a",
+    "#5c4d55",
+    "#3a3036",
+    "#5c4d55"
+   ],
+   "Misty day": [
+    "#c2937e",
+    "#886558",
+    "#584039",
+    "#886558"
+   ]
+  },
+  "village_man_coat": {
+   "kind": "light",
+   "Still night": [
+    "#4f62a8",
+    "#4f62a8",
+    "#4f62a8",
+    "#14101a"
+   ],
+   "Misty day": [
+    "#767fad",
+    "#767fad",
+    "#767fad",
+    "#22181c"
+   ]
+  },
+  "village_man_coat_l": {
+   "kind": "light",
+   "Still night": [
+    "#8fa0d8",
+    "#8fa0d8",
+    "#8fa0d8",
+    "#14101a"
+   ],
+   "Misty day": [
+    "#d1cdde",
+    "#d1cdde",
+    "#d1cdde",
+    "#22181c"
+   ]
+  },
+  "village_man_sash": {
+   "kind": "light",
+   "Still night": [
+    "#d0503c",
+    "#d0503c",
+    "#d0503c",
+    "#14101a"
+   ],
+   "Misty day": [
+    "#d0503c",
+    "#d0503c",
+    "#d0503c",
+    "#22181c"
+   ]
+  },
+  "village_man_leg": {
+   "kind": "light",
+   "Still night": [
+    "#3a3444",
+    "#3a3444",
+    "#3a3444",
+    "#14101a"
+   ],
+   "Misty day": [
+    "#584547",
+    "#584547",
+    "#584547",
+    "#22181c"
+   ]
+  },
+  "village_man_skin": {
+   "kind": "light",
+   "Still night": [
+    "#dca070",
+    "#dca070",
+    "#dca070",
+    "#14101a"
+   ],
+   "Misty day": [
+    "#dca070",
+    "#dca070",
+    "#dca070",
+    "#22181c"
+   ]
+  },
+  "village_man_hat": {
+   "kind": "light",
+   "Still night": [
+    "#e8c47c",
+    "#e8c47c",
+    "#e8c47c",
+    "#14101a"
+   ],
+   "Misty day": [
+    "#e8c47c",
+    "#e8c47c",
+    "#e8c47c",
+    "#22181c"
+   ]
+  },
+  "village_man_hat_d": {
+   "kind": "light",
+   "Still night": [
+    "#a87c42",
+    "#a87c42",
+    "#a87c42",
+    "#14101a"
+   ],
+   "Misty day": [
+    "#f4a045",
+    "#f4a045",
+    "#f4a045",
+    "#22181c"
+   ]
+  },
+  "village_man_beard": {
+   "kind": "light",
+   "Still night": [
+    "#b4b1b8",
+    "#b4b1b8",
+    "#b4b1b8",
+    "#14101a"
+   ],
+   "Misty day": [
+    "#ffe3bd",
+    "#ffe3bd",
+    "#ffe3bd",
+    "#22181c"
+   ]
+  },
+  "village_man_pole": {
+   "kind": "light",
+   "Still night": [
+    "#f0cd86",
+    "#f0cd86",
+    "#f0cd86",
+    "#14101a"
+   ],
+   "Misty day": [
+    "#f0cd86",
+    "#f0cd86",
+    "#f0cd86",
+    "#22181c"
+   ]
+  },
+  "village_line": {
+   "kind": "painted",
+   "Still night": [
+    "#0c0a10",
+    "#0c0a10",
+    "#0c0a10",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#161311",
+    "#161311",
+    "#161311",
+    "#161311"
+   ]
+  },
+  "village_blind_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#988273",
+    "#6e5c54",
+    "#463b34",
+    "#6e5c54"
+   ],
+   "Misty day": [
+    "#dda777",
+    "#a27757",
+    "#694e37",
+    "#a27757"
+   ]
+  },
+  "village_crack": {
+   "kind": "painted",
+   "Still night": [
+    "#17131b",
+    "#110e15",
+    "#0d0b11",
+    "#17131b"
+   ],
+   "Misty day": [
+    "#261b1d",
+    "#1e1517",
+    "#181113",
+    "#261b1d"
+   ]
+  },
+  "village_step_b": {
+   "Still night": [
+    "#6c6a74",
+    "#4a4c56",
+    "#282c32",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#9f8978",
+    "#6f6359",
+    "#3e3b35",
+    "#161311"
+   ]
+  },
+  "village_plaster_s": {
+   "kind": "painted",
+   "Still night": [
+    "#626170",
+    "#484755",
+    "#32333f",
+    "#484755"
+   ],
+   "Misty day": [
+    "#917e74",
+    "#6c5d58",
+    "#4d4442",
+    "#6c5d58"
+   ]
+  },
+  "village_brick": {
+   "kind": "painted",
+   "Still night": [
+    "#3b3740",
+    "#2a272f",
+    "#1e1b22",
+    "#2a272f"
+   ],
+   "Misty day": [
+    "#594943",
+    "#413531",
+    "#302624",
+    "#413531"
+   ]
+  },
+  "village_bank_a": {
+   "kind": "painted",
+   "Still night": [
+    "#313c48",
+    "#27313c",
+    "#161d25",
+    "#161d25"
+   ],
+   "Misty day": [
+    "#4b4f4b",
+    "#3d413f",
+    "#252827",
+    "#252827"
+   ]
+  },
+  "village_bank_b": {
+   "kind": "painted",
+   "Still night": [
+    "#2b3541",
+    "#222b35",
+    "#161d25",
+    "#161d25"
+   ],
+   "Misty day": [
+    "#434644",
+    "#363a38",
+    "#252827",
+    "#252827"
+   ]
+  },
+  "village_bank_c": {
+   "kind": "painted",
+   "Still night": [
+    "#394552",
+    "#2c3743",
+    "#161d25",
+    "#161d25"
+   ],
+   "Misty day": [
+    "#565a55",
+    "#444946",
+    "#252827",
+    "#252827"
+   ]
+  },
+  "village_bank_d": {
+   "kind": "painted",
+   "Still night": [
+    "#252e39",
+    "#1d252e",
+    "#161d25",
+    "#161d25"
+   ],
+   "Misty day": [
+    "#3a3d3c",
+    "#2f3230",
+    "#252827",
+    "#252827"
+   ]
+  },
+  "village_bank_j": {
+   "kind": "painted",
+   "Still night": [
+    "#1a2129",
+    "#161c23",
+    "#10151b",
+    "#161c23"
+   ],
+   "Misty day": [
+    "#2a2d2b",
+    "#252725",
+    "#1c1e1d",
+    "#252725"
+   ]
+  },
+  "village_bank_moss": {
+   "kind": "painted",
+   "Still night": [
+    "#2f3e35",
+    "#27342e",
+    "#1c2622",
+    "#27342e"
+   ],
+   "Misty day": [
+    "#485238",
+    "#3d4530",
+    "#2d3324",
+    "#3d4530"
+   ]
+  },
+  "village_wheel": {
+   "Still night": [
+    "#434b5b",
+    "#2f3644",
+    "#232934",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#65625e",
+    "#484847",
+    "#373737",
+    "#161311"
+   ]
+  },
+  "village_wheel_b": {
+   "Still night": [
+    "#323947",
+    "#252b37",
+    "#1c212b",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#4d4b4a",
+    "#3a3a3a",
+    "#2d2d2d",
+    "#161311"
+   ]
+  },
+  "village_wheel_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#6d7990",
+    "#4c566a",
+    "#2f3644",
+    "#4c566a"
+   ],
+   "Misty day": [
+    "#a09c94",
+    "#71706e",
+    "#484847",
+    "#71706e"
+   ]
+  },
+  "village_drop": {
+   "kind": "light",
+   "Still night": [
+    "#a9bdd4"
+   ],
+   "Misty day": [
+    "#f5f2da"
+   ]
+  },
+  "village_net": {
+   "kind": "light",
+   "Still night": [
+    "#d08c46"
+   ],
+   "Misty day": [
+    "#8d6f52"
+   ]
+  },
+  "village_net_b": {
+   "kind": "light",
+   "Still night": [
+    "#8a5630"
+   ],
+   "Misty day": [
+    "#6b5444"
+   ]
+  },
+  "village_net_glow": {
+   "kind": "clear",
+   "Still night": [
+    "#dc82361f"
+   ],
+   "Misty day": [
+    "#ffd9a000"
+   ]
+  },
+  "village_rope": {
+   "kind": "painted",
+   "Still night": [
+    "#cdab7c",
+    "#94785a",
+    "#5d4b3c",
+    "#94785a"
+   ],
+   "Misty day": [
+    "#cdab7c",
+    "#d89b5d",
+    "#8a623f",
+    "#d89b5d"
+   ]
+  },
+  "village_tar": {
+   "Still night": [
+    "#332d38",
+    "#231f29",
+    "#131118",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#4e3c3b",
+    "#372b2b",
+    "#20191a",
+    "#161311"
+   ]
+  },
+  "village_band_straw": {
+   "kind": "painted",
+   "Still night": [
+    "#8f7758",
+    "#6c5a46",
+    "#463a30",
+    "#6c5a46"
+   ],
+   "Misty day": [
+    "#d1995b",
+    "#9f7549",
+    "#694d32",
+    "#9f7549"
+   ]
+  },
+  "village_bracket": {
+   "Still night": [
+    "#6c6a74",
+    "#373a44",
+    "#4c4d58",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#9f8978",
+    "#544d47",
+    "#71655b",
+    "#161311"
+   ]
+  },
+  "village_wash_sh": {
+   "kind": "painted",
+   "Still night": [
+    "#6b737d",
+    "#474f59",
+    "#2a3038",
+    "#474f59"
+   ],
+   "Misty day": [
+    "#9d9481",
+    "#6a675c",
+    "#41403b",
+    "#6a675c"
+   ]
+  },
+  "village_tar_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#8a94a6",
+    "#59616f",
+    "#333843",
+    "#59616f"
+   ],
+   "Misty day": [
+    "#c9beab",
+    "#847e73",
+    "#4e4a46",
+    "#847e73"
+   ]
+  },
+  "village_tar_b": {
+   "kind": "painted",
+   "Still night": [
+    "#4a414d",
+    "#332d38",
+    "#1d1a22",
+    "#2c2731"
+   ],
+   "Misty day": [
+    "#6f5550",
+    "#4e3c3b",
+    "#2f2424",
+    "#443533"
+   ]
+  },
+  "village_wash_a": {
+   "Still night": [
+    "#7b848d",
+    "#535b65",
+    "#2a3038",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b4aa91",
+    "#7b7669",
+    "#41403b",
+    "#161311"
+   ]
+  },
+  "village_wash_b": {
+   "Still night": [
+    "#89919a",
+    "#5d656f",
+    "#2a3038",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c8ba9f",
+    "#8a8373",
+    "#41403b",
+    "#161311"
+   ]
+  },
+  "village_wash_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#bcc4cb",
+    "#828b95",
+    "#4a525c",
+    "#828b95"
+   ],
+   "Misty day": [
+    "#fffad1",
+    "#beb399",
+    "#6f6b5f",
+    "#beb399"
+   ]
+  },
+  "village_white": {
+   "kind": "light",
+   "Still night": [
+    "#e9e6da"
+   ],
+   "Misty day": [
+    "#f3efe2"
+   ]
+  },
+  "village_iron": {
+   "Still night": [
+    "#3b3c46",
+    "#2a2b33",
+    "#1b1c22",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#594f49",
+    "#413a36",
+    "#2c2724",
+    "#161311"
+   ]
+  },
+  "village_warm": {
+   "Still night": [
+    "#a8846c",
+    "#755b50",
+    "#3a2c2a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#f4aa70",
+    "#ac7653",
+    "#583b2c",
+    "#161311"
+   ]
+  },
+  "village_warm_front": {
+   "Still night": [
+    "#7d5f50",
+    "#57433e",
+    "#2c2324",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b77b53",
+    "#815841",
+    "#443026",
+    "#161311"
+   ]
+  },
+  "village_warm_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#efcfa6",
+    "#b09070",
+    "#5a463a",
+    "#b09070"
+   ],
+   "Misty day": [
+    "#efcfa6",
+    "#ffb974",
+    "#855c3d",
+    "#ffb974"
+   ]
+  },
+  "village_joint_b": {
+   "kind": "painted",
+   "Still night": [
+    "#14181c",
+    "#101317",
+    "#0d0f13",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#22221e",
+    "#1c1b19",
+    "#181615",
+    "#161311"
+   ]
+  },
+  "village_stone_d": {
+   "Still night": [
+    "#3b3f4a",
+    "#2a2e37",
+    "#1f232a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#59534d",
+    "#413d3a",
+    "#32302c",
+    "#161311"
+   ]
+  },
+  "village_under_a": {
+   "Still night": [
+    "#1f191f",
+    "#1f191f",
+    "#1f191f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#322321",
+    "#322321",
+    "#322321",
+    "#161311"
+   ]
+  },
+  "village_under_b": {
+   "Still night": [
+    "#2f252d",
+    "#261d24",
+    "#2b2129",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#48322f",
+    "#3b2826",
+    "#432d2b",
+    "#161311"
+   ]
+  },
+  "village_pole_b": {
+   "Still night": [
+    "#33303a",
+    "#28262e",
+    "#1c1a20",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#4e403d",
+    "#3e3330",
+    "#2d2422",
+    "#161311"
+   ]
+  },
+  "village_board_dark": {
+   "Still night": [
+    "#30252c",
+    "#241c22",
+    "#1a151a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#4a322e",
+    "#392724",
+    "#2a1e1c",
+    "#161311"
+   ]
+  },
+  "village_low": {
+   "kind": "clear",
+   "Still night": [
+    "#d0803a70"
+   ],
+   "Misty day": [
+    "#ffd9a030"
+   ]
+  },
+  "village_low_hot": {
+   "kind": "clear",
+   "Still night": [
+    "#ffb65a66"
+   ],
+   "Misty day": [
+    "#ffe0a840"
+   ]
+  },
+  "village_haze": {
+   "kind": "light",
+   "Still night": [
+    "#6f6a70"
+   ],
+   "Misty day": [
+    "#c3c8c0"
+   ]
+  },
+  "village_mk_0": {
+   "kind": "painted",
+   "Still night": [
+    "#96714c",
+    "#634a32",
+    "#3f2f1f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#db924f",
+    "#926135",
+    "#5f3f21",
+    "#161311"
+   ]
+  },
+  "village_mk_0_d": {
+   "kind": "painted",
+   "Still night": [
+    "#5f4630",
+    "#3e2e1f",
+    "#271d14",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#8c5c32",
+    "#5e3d21",
+    "#3d2816",
+    "#161311"
+   ]
+  },
+  "village_mk_0_l": {
+   "kind": "painted",
+   "Still night": [
+    "#c5976a",
+    "#826345",
+    "#523f2c",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c5976a",
+    "#be8048",
+    "#7a532e",
+    "#161311"
+   ]
+  },
+  "village_mk_1": {
+   "kind": "painted",
+   "Still night": [
+    "#7e3431",
+    "#532220",
+    "#341514",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b84533",
+    "#7b2e22",
+    "#4f1e16",
+    "#161311"
+   ]
+  },
+  "village_mk_1_d": {
+   "kind": "painted",
+   "Still night": [
+    "#4e2022",
+    "#331516",
+    "#200d0e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#742c24",
+    "#4e1e18",
+    "#331410",
+    "#161311"
+   ]
+  },
+  "village_mk_1_l": {
+   "kind": "painted",
+   "Still night": [
+    "#a74d49",
+    "#6e3230",
+    "#46201e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#f3654c",
+    "#a24332",
+    "#692c20",
+    "#161311"
+   ]
+  },
+  "village_mk_2": {
+   "kind": "painted",
+   "Still night": [
+    "#b9ac92",
+    "#7a7160",
+    "#4d483d",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ffdc96",
+    "#b39263",
+    "#735e40",
+    "#161311"
+   ]
+  },
+  "village_mk_2_d": {
+   "kind": "painted",
+   "Still night": [
+    "#80745e",
+    "#544c3e",
+    "#353027",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#bb9661",
+    "#7d6341",
+    "#514029",
+    "#161311"
+   ]
+  },
+  "village_mk_2_l": {
+   "kind": "painted",
+   "Still night": [
+    "#efdfc0",
+    "#9d937e",
+    "#645d50",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ffffc5",
+    "#e4bd82",
+    "#947953",
+    "#161311"
+   ]
+  },
+  "village_mk_3": {
+   "kind": "painted",
+   "Still night": [
+    "#4c5f50",
+    "#323e34",
+    "#1f2721",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#717b53",
+    "#4d5237",
+    "#323523",
+    "#161311"
+   ]
+  },
+  "village_mk_3_d": {
+   "kind": "painted",
+   "Still night": [
+    "#2f3d36",
+    "#1f2823",
+    "#131916",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#485039",
+    "#323625",
+    "#202318",
+    "#161311"
+   ]
+  },
+  "village_mk_3_l": {
+   "kind": "painted",
+   "Still night": [
+    "#6a816f",
+    "#455549",
+    "#2c362e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#9ca673",
+    "#676f4c",
+    "#444830",
+    "#161311"
+   ]
+  },
+  "village_mk_4": {
+   "kind": "painted",
+   "Still night": [
+    "#34313c",
+    "#222027",
+    "#151419",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#4f413f",
+    "#362c29",
+    "#231d1b",
+    "#161311"
+   ]
+  },
+  "village_mk_4_d": {
+   "kind": "painted",
+   "Still night": [
+    "#1f1d26",
+    "#141319",
+    "#0d0c0f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#322828",
+    "#221b1b",
+    "#181311",
+    "#161311"
+   ]
+  },
+  "village_mk_4_l": {
+   "kind": "painted",
+   "Still night": [
+    "#4d4957",
+    "#323039",
+    "#201e24",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#735f5a",
+    "#4d403c",
+    "#332926",
+    "#161311"
+   ]
+  },
+  "village_mk_5": {
+   "kind": "painted",
+   "Still night": [
+    "#a5803f",
+    "#6c5429",
+    "#45351a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#f0a542",
+    "#9f6d2b",
+    "#67461c",
+    "#161311"
+   ]
+  },
+  "village_mk_5_d": {
+   "kind": "painted",
+   "Still night": [
+    "#6d5229",
+    "#47361b",
+    "#2d2211",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#a06b2b",
+    "#6a481d",
+    "#452e13",
+    "#161311"
+   ]
+  },
+  "village_mk_5_l": {
+   "kind": "painted",
+   "Still night": [
+    "#d7aa5a",
+    "#8d703b",
+    "#5a4725",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#d7aa5a",
+    "#ce913e",
+    "#855d27",
+    "#161311"
+   ]
+  },
+  "village_mk_6": {
+   "kind": "painted",
+   "Still night": [
+    "#6e6a78",
+    "#48454f",
+    "#2e2c32",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#a2897c",
+    "#6c5a52",
+    "#473b35",
+    "#161311"
+   ]
+  },
+  "village_mk_6_d": {
+   "kind": "painted",
+   "Still night": [
+    "#46434f",
+    "#2e2c34",
+    "#1d1c21",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#695852",
+    "#473b37",
+    "#2f2723",
+    "#161311"
+   ]
+  },
+  "village_mk_6_l": {
+   "kind": "painted",
+   "Still night": [
+    "#948fa0",
+    "#615e69",
+    "#3e3c43",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#d8b8a5",
+    "#8f7a6d",
+    "#5e4f46",
+    "#161311"
+   ]
+  },
+  "village_mk_7": {
+   "kind": "painted",
+   "Still night": [
+    "#8a4a34",
+    "#5b3022",
+    "#391f15",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c96137",
+    "#874024",
+    "#562b17",
+    "#161311"
+   ]
+  },
+  "village_mk_7_d": {
+   "kind": "painted",
+   "Still night": [
+    "#583024",
+    "#3a1f17",
+    "#24140f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#824026",
+    "#582b19",
+    "#391d11",
+    "#161311"
+   ]
+  },
+  "village_mk_7_l": {
+   "kind": "painted",
+   "Still night": [
+    "#b6684d",
+    "#784432",
+    "#4c2b20",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ff8750",
+    "#b05935",
+    "#713a22",
+    "#161311"
+   ]
+  },
+  "village_mk_8": {
+   "kind": "painted",
+   "Still night": [
+    "#c2b8a4",
+    "#80796c",
+    "#514d44",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ffeba9",
+    "#bb9c70",
+    "#796547",
+    "#161311"
+   ]
+  },
+  "village_mk_8_d": {
+   "kind": "painted",
+   "Still night": [
+    "#8b8272",
+    "#5b554b",
+    "#3a362f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#cba776",
+    "#876f4e",
+    "#584831",
+    "#161311"
+   ]
+  },
+  "village_mk_8_l": {
+   "kind": "painted",
+   "Still night": [
+    "#faeed6",
+    "#a59d8d",
+    "#696359",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ffffdc",
+    "#f0c991",
+    "#9b805c",
+    "#161311"
+   ]
+  },
+  "village_mk_9": {
+   "kind": "painted",
+   "Still night": [
+    "#737a52",
+    "#4b5036",
+    "#303322",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#a99d55",
+    "#706839",
+    "#4a4424",
+    "#161311"
+   ]
+  },
+  "village_mk_9_d": {
+   "kind": "painted",
+   "Still night": [
+    "#474d35",
+    "#2e3222",
+    "#1d2016",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#6a6538",
+    "#474324",
+    "#2f2c18",
+    "#161311"
+   ]
+  },
+  "village_mk_9_l": {
+   "kind": "painted",
+   "Still night": [
+    "#9aa272",
+    "#656a4b",
+    "#40442f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#e0d076",
+    "#95894e",
+    "#605931",
+    "#161311"
+   ]
+  },
+  "village_mk_10": {
+   "kind": "painted",
+   "Still night": [
+    "#6b5138",
+    "#463524",
+    "#2c2217",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#9d6a3b",
+    "#694626",
+    "#442e19",
+    "#161311"
+   ]
+  },
+  "village_mk_10_d": {
+   "kind": "painted",
+   "Still night": [
+    "#443324",
+    "#2c2117",
+    "#1c150f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#664426",
+    "#442d19",
+    "#2d1e11",
+    "#161311"
+   ]
+  },
+  "village_mk_10_l": {
+   "kind": "painted",
+   "Still night": [
+    "#907052",
+    "#5f4936",
+    "#3c2f22",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#d29155",
+    "#8c5f39",
+    "#5b3f24",
+    "#161311"
+   ]
+  },
+  "village_mk_11": {
+   "kind": "painted",
+   "Still night": [
+    "#3e5270",
+    "#283649",
+    "#1a222f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#5e6b74",
+    "#3e484c",
+    "#2a2e31",
+    "#161311"
+   ]
+  },
+  "village_mk_11_d": {
+   "kind": "painted",
+   "Still night": [
+    "#28364d",
+    "#1a2332",
+    "#101620",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#3e4850",
+    "#2a3035",
+    "#1c1f22",
+    "#161311"
+   ]
+  },
+  "village_mk_11_l": {
+   "kind": "painted",
+   "Still night": [
+    "#597296",
+    "#3a4b63",
+    "#252f3f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#84939b",
+    "#586266",
+    "#3a3f42",
+    "#161311"
+   ]
+  },
+  "village_mk_hole": {
+   "kind": "painted",
+   "Still night": [
+    "#08070b",
+    "#050407",
+    "#030204",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#110c0d",
+    "#0d0909",
+    "#0a0606",
+    "#161311"
+   ]
+  },
+  "village_mk_bone": {
+   "kind": "painted",
+   "Still night": [
+    "#d8cdb0",
+    "#8e8774",
+    "#5a5649",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ffffb5",
+    "#cfae78",
+    "#85704c",
+    "#161311"
+   ]
+  },
+  "village_mk_bone_d": {
+   "kind": "painted",
+   "Still night": [
+    "#a08a66",
+    "#695b43",
+    "#43392a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#e9b16a",
+    "#9b7646",
+    "#654b2c",
+    "#161311"
+   ]
+  },
+  "village_mk_gold": {
+   "kind": "painted",
+   "Still night": [
+    "#c9a24e",
+    "#846a33",
+    "#544420",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c9a24e",
+    "#c18936",
+    "#7d5922",
+    "#161311"
+   ]
+  },
+  "village_mk_hair": {
+   "kind": "painted",
+   "Still night": [
+    "#6e5a44",
+    "#483b2c",
+    "#2e251c",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#a27547",
+    "#6c4e2e",
+    "#47321e",
+    "#161311"
+   ]
+  },
+  "village_mk_beard": {
+   "kind": "painted",
+   "Still night": [
+    "#b9b09c",
+    "#7a7466",
+    "#4d4941",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ffe1a1",
+    "#b3966a",
+    "#735f44",
+    "#161311"
+   ]
+  },
+  "village_mk_dark": {
+   "kind": "painted",
+   "Still night": [
+    "#1f1c22",
+    "#141216",
+    "#0d0b0e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#322724",
+    "#221a18",
+    "#181110",
+    "#161311"
+   ]
+  },
+  "village_mk_leaf": {
+   "kind": "painted",
+   "Still night": [
+    "#4a5c46",
+    "#303c2e",
+    "#1f261d",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#6f7749",
+    "#4a4f30",
+    "#32331f",
+    "#161311"
+   ]
+  },
+  "village_mk_steel": {
+   "kind": "painted",
+   "Still night": [
+    "#a9b0bd",
+    "#6f747c",
+    "#46494f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#f5e1c2",
+    "#a39680",
+    "#695f52",
+    "#161311"
+   ]
+  },
+  "village_mk_straw": {
+   "kind": "painted",
+   "Still night": [
+    "#a58a66",
+    "#6c5b43",
+    "#45392a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#f0b16a",
+    "#9f7646",
+    "#674b2c",
+    "#161311"
+   ]
+  },
+  "village_mk_pale": {
+   "kind": "painted",
+   "Still night": [
+    "#6f5f67",
+    "#493e43",
+    "#2e272b",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#a37b6b",
+    "#6d5246",
+    "#47352d",
+    "#161311"
+   ]
+  },
+  "village_mk_dust": {
+   "kind": "painted",
+   "Still night": [
+    "#54464e",
+    "#372e33",
+    "#231d20",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#7d5c51",
+    "#543d36",
+    "#372822",
+    "#161311"
+   ]
+  },
+  "village_mk_jar": {
+   "kind": "painted",
+   "Still night": [
+    "#5a4a54",
+    "#3b3037",
+    "#251f23",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#856157",
+    "#59403a",
+    "#3a2b25",
+    "#161311"
+   ]
+  },
+  "village_mk_jar_b": {
+   "kind": "painted",
+   "Still night": [
+    "#47505e",
+    "#2e343e",
+    "#1d2127",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#6a6861",
+    "#474541",
+    "#2f2d29",
+    "#161311"
+   ]
+  },
+  "village_mk_jar_l": {
+   "kind": "painted",
+   "Still night": [
+    "#7a6872",
+    "#50444b",
+    "#332b2f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b38776",
+    "#77594e",
+    "#4e3a31",
+    "#161311"
+   ]
+  },
+  "village_cope": {
+   "Still night": [
+    "#69738a",
+    "#4a5267",
+    "#2a303e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#9b948e",
+    "#6f6b6b",
+    "#414041",
+    "#161311"
+   ]
+  },
+  "village_cope_l": {
+   "kind": "painted",
+   "Still night": [
+    "#a5adbf",
+    "#737b8f",
+    "#3b4252",
+    "#737b8f"
+   ],
+   "Misty day": [
+    "#f0ddc4",
+    "#a99e93",
+    "#595755",
+    "#a99e93"
+   ]
+  },
+  "village_stone_edge": {
+   "Still night": [
+    "#4d4f58",
+    "#353942",
+    "#1f2329",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#73675b",
+    "#514b45",
+    "#32302b",
+    "#161311"
+   ]
+  },
+  "village_plaster_r": {
+   "kind": "painted",
+   "Still night": [
+    "#6d6c78",
+    "#4b4a58",
+    "#333441",
+    "#4b4a58"
+   ],
+   "Misty day": [
+    "#a08c7c",
+    "#70615b",
+    "#4e4544",
+    "#70615b"
+   ]
+  },
+  "village_bamboo": {
+   "Still night": [
+    "#857065",
+    "#594a43",
+    "#342c2a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c29169",
+    "#846146",
+    "#4f3b2c",
+    "#161311"
+   ]
+  },
+  "village_bamboo_l": {
+   "kind": "painted",
+   "Still night": [
+    "#a89184",
+    "#6f5d55",
+    "#403633",
+    "#6f5d55"
+   ],
+   "Misty day": [
+    "#f4ba88",
+    "#a37958",
+    "#604836",
+    "#a37958"
+   ]
+  },
+  "village_plank_d": {
+   "Still night": [
+    "#5d4e53",
+    "#41363c",
+    "#231d22",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#8a6656",
+    "#62483f",
+    "#372824",
+    "#161311"
+   ]
+  },
+  "village_plank_e": {
+   "Still night": [
+    "#66565b",
+    "#483c42",
+    "#231d22",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#96705e",
+    "#6c4f45",
+    "#372824",
+    "#161311"
+   ]
+  },
+  "village_mk_cloth": {
+   "kind": "painted",
+   "Still night": [
+    "#2a3f7c",
+    "#1b2951",
+    "#111a34",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#415380",
+    "#2c3754",
+    "#1e2437",
+    "#161311"
+   ]
+  },
+  "village_mk_cloth_b": {
+   "kind": "painted",
+   "Still night": [
+    "#263972",
+    "#19254b",
+    "#0f172f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#3b4b76",
+    "#29324e",
+    "#1b2031",
+    "#161311"
+   ]
+  },
+  "village_mk_cloth_d": {
+   "kind": "painted",
+   "Still night": [
+    "#1d2b5a",
+    "#131c3b",
+    "#0c1225",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#2f3a5d",
+    "#20273e",
+    "#171a27",
+    "#161311"
+   ]
+  },
+  "village_mk_cloth_l": {
+   "kind": "painted",
+   "Still night": [
+    "#3a5194",
+    "#263561",
+    "#18223e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#586a98",
+    "#3b4664",
+    "#282e41",
+    "#161311"
+   ]
+  },
+  "village_mk_mark": {
+   "kind": "painted",
+   "Still night": [
+    "#8796c0",
+    "#59637e",
+    "#383f50",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c5c1c5",
+    "#848082",
+    "#555353",
+    "#161311"
+   ]
+  },
+  "village_mk_ink": {
+   "kind": "painted",
+   "Still night": [
+    "#0a0c18",
+    "#0a0c18",
+    "#0a0c18",
+    "#0a0c18"
+   ],
+   "Misty day": [
+    "#14131a",
+    "#14131a",
+    "#14131a",
+    "#14131a"
+   ]
+  },
+  "village_mk_shade": {
+   "kind": "clear",
+   "Still night": [
+    "#08070c50"
+   ],
+   "Misty day": [
+    "#1a161430"
+   ]
+  },
+  "village_mk_walker": {
+   "kind": "clear",
+   "Still night": [
+    "#080d24b0"
+   ],
+   "Misty day": [
+    "#1a203898"
+   ]
+  },
+  "village_paper_a": {
+   "kind": "painted",
+   "Still night": [
+    "#474350",
+    "#34313d",
+    "#24222b",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#6a5853",
+    "#4f4140",
+    "#392e2d",
+    "#161311"
+   ]
+  },
+  "village_paper_b": {
+   "kind": "painted",
+   "Still night": [
+    "#514d5b",
+    "#3c3945",
+    "#2a2831",
+    "#3c3945"
+   ],
+   "Misty day": [
+    "#79655e",
+    "#5b4b48",
+    "#413633",
+    "#5b4b48"
+   ]
+  },
+  "village_paper_c": {
+   "kind": "painted",
+   "Still night": [
+    "#3a3f54",
+    "#2a2e40",
+    "#1e212d",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#585357",
+    "#413d43",
+    "#302d2f",
+    "#161311"
+   ]
+  },
+  "village_paper_d": {
+   "kind": "painted",
+   "Still night": [
+    "#454b63",
+    "#32374b",
+    "#242836",
+    "#32374b"
+   ],
+   "Misty day": [
+    "#676266",
+    "#4d494e",
+    "#393639",
+    "#4d494e"
+   ]
+  },
+  "village_sheet": {
+   "kind": "painted",
+   "Still night": [
+    "#8d8472",
+    "#675f57",
+    "#45403d",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ceaa76",
+    "#987b5a",
+    "#675440",
+    "#161311"
+   ]
+  },
+  "village_ware_a": {
+   "kind": "painted",
+   "Still night": [
+    "#7f93ad",
+    "#56657b",
+    "#353f4e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#babdb2",
+    "#80837f",
+    "#515351",
+    "#161311"
+   ]
+  },
+  "village_ware_b": {
+   "kind": "painted",
+   "Still night": [
+    "#a7b4c4",
+    "#717c8c",
+    "#454d59",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#f3e6c9",
+    "#a6a090",
+    "#67655c",
+    "#161311"
+   ]
+  },
+  "village_ware_c": {
+   "kind": "painted",
+   "Still night": [
+    "#8f5a4e",
+    "#633f3a",
+    "#3f2a2a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#d17551",
+    "#92533d",
+    "#5f382c",
+    "#161311"
+   ]
+  },
+  "village_ware_d": {
+   "kind": "painted",
+   "Still night": [
+    "#7b8a6a",
+    "#56614c",
+    "#363d32",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b4b16e",
+    "#807e4f",
+    "#525035",
+    "#161311"
+   ]
+  },
+  "village_moonpane": {
+   "kind": "light",
+   "Still night": [
+    "#5f7ea4",
+    "#5f7ea4",
+    "#5f7ea4",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#8ca2a9",
+    "#8ca2a9",
+    "#8ca2a9",
+    "#161311"
+   ]
+  },
+  "village_moonfloor": {
+   "kind": "clear",
+   "Still night": [
+    "#a9c4e252"
+   ],
+   "Misty day": [
+    "#fdf3df30"
+   ]
+  },
+  "village_steam": {
+   "kind": "clear",
+   "Still night": [
+    "#cfd9e68c"
+   ],
+   "Misty day": [
+    "#f3f0ea8c"
+   ]
+  },
+  "village_lan_out": {
+   "Still night": [
+    "#5e2c34",
+    "#43222a",
+    "#2b1920",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#8b3b37",
+    "#652e2c",
+    "#432322",
+    "#161311"
+   ]
+  },
+  "village_then_band": {
+   "kind": "light",
+   "Still night": [
+    "#e08a4a"
+   ],
+   "Misty day": [
+    "#d9996a"
+   ]
+  },
+  "village_then_door": {
+   "kind": "light",
+   "Still night": [
+    "#ffb45a"
+   ],
+   "Misty day": [
+    "#ffcf94"
+   ]
+  },
+  "village_then_core": {
+   "kind": "light",
+   "Still night": [
+    "#fff6da"
+   ],
+   "Misty day": [
+    "#fff8e8"
+   ]
+  },
+  "village_then_win": {
+   "kind": "light",
+   "Still night": [
+    "#ffc060"
+   ],
+   "Misty day": [
+    "#ffd9a0"
+   ]
+  },
+  "village_then_ink": {
+   "kind": "light",
+   "Still night": [
+    "#5d4436"
+   ],
+   "Misty day": [
+    "#7a5c4a"
+   ]
+  },
+  "village_then_rail": {
+   "kind": "light",
+   "Still night": [
+    "#9a6a4c"
+   ],
+   "Misty day": [
+    "#a87c5e"
+   ]
+  },
+  "village_then_roof_l": {
+   "kind": "light",
+   "Still night": [
+    "#4a5b7c"
+   ],
+   "Misty day": [
+    "#8d93a0"
+   ]
+  },
+  "village_then_rim": {
+   "kind": "light",
+   "Still night": [
+    "#171d2e"
+   ],
+   "Misty day": [
+    "#4a4a52"
+   ]
+  },
+  "village_then_eave": {
+   "kind": "light",
+   "Still night": [
+    "#c4cede"
+   ],
+   "Misty day": [
+    "#e6e6e2"
+   ]
+  },
+  "village_under_c": {
+   "Still night": [
+    "#3a2d33",
+    "#2d2329",
+    "#1f191f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#583c36",
+    "#45302b",
+    "#322321",
+    "#161311"
+   ]
+  },
+  "village_under_d": {
+   "Still night": [
+    "#33272d",
+    "#281f25",
+    "#1b161b",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#4e352f",
+    "#3e2b27",
+    "#2c1f1d",
+    "#161311"
+   ]
+  },
+  "village_then_deep": {
+   "kind": "light",
+   "Still night": [
+    "#6a4430"
+   ],
+   "Misty day": [
+    "#a98a70"
+   ]
+  },
+  "village_sand_a": {
+   "kind": "painted",
+   "Still night": [
+    "#94493b",
+    "#643029",
+    "#3c2020",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ab6a56",
+    "#7b4c40",
+    "#4a302a",
+    "#161311"
+   ]
+  },
+  "village_sand_b": {
+   "kind": "painted",
+   "Still night": [
+    "#874135",
+    "#5b2b26",
+    "#371e1e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#a0614e",
+    "#734539",
+    "#452c27",
+    "#161311"
+   ]
+  },
+  "village_sand_c": {
+   "kind": "painted",
+   "Still night": [
+    "#7a3a31",
+    "#532722",
+    "#321b1c",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#945946",
+    "#6a4035",
+    "#402924",
+    "#161311"
+   ]
+  },
+  "village_sand_side": {
+   "kind": "painted",
+   "Still night": [
+    "#5e2c28",
+    "#44211f",
+    "#2c1819",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#7d4d40",
+    "#5e3a31",
+    "#3a2622",
+    "#161311"
+   ]
+  },
+  "village_sand_joint": {
+   "kind": "painted",
+   "Still night": [
+    "#3a1c1b",
+    "#2a1516",
+    "#1d1012",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#59382f",
+    "#432a25",
+    "#2e1e1b",
+    "#161311"
+   ]
+  },
+  "village_sand_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#b65c49",
+    "#7d3d34",
+    "#4a2625",
+    "#7d3d34"
+   ],
+   "Misty day": [
+    "#c4856f",
+    "#8e5d4e",
+    "#573a32",
+    "#8e5d4e"
+   ]
+  },
+  "village_sand_sh": {
+   "kind": "painted",
+   "Still night": [
+    "#6d342c",
+    "#4a2420",
+    "#2f1a1a",
+    "#4a2420"
+   ],
+   "Misty day": [
+    "#8a5243",
+    "#633b31",
+    "#3c2723",
+    "#633b31"
+   ]
+  },
+  "village_ring_a": {
+   "Still night": [
+    "#b9705a",
+    "#80493d",
+    "#4c2c29",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#cc9a84",
+    "#946e5f",
+    "#5a4138",
+    "#161311"
+   ]
+  },
+  "village_ring_b": {
+   "Still night": [
+    "#aa644f",
+    "#764236",
+    "#462825",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#bf8d77",
+    "#896456",
+    "#533b33",
+    "#161311"
+   ]
+  },
+  "village_ring_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#d99379",
+    "#965a4b",
+    "#5a3631",
+    "#965a4b"
+   ],
+   "Misty day": [
+    "#e6bfa9",
+    "#aa8371",
+    "#6a4d43",
+    "#aa8371"
+   ]
+  },
+  "village_band": {
+   "Still night": [
+    "#a8604e",
+    "#743e35",
+    "#452625",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#bd8a75",
+    "#886153",
+    "#523a33",
+    "#161311"
+   ]
+  },
+  "village_tablet": {
+   "Still night": [
+    "#5a2c26",
+    "#42201d",
+    "#2b1717",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#76493d",
+    "#593730",
+    "#392521",
+    "#161311"
+   ]
+  },
+  "village_carved": {
+   "Still night": [
+    "#c98468",
+    "#8b5647",
+    "#54342f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#dcae96",
+    "#a07b69",
+    "#614840",
+    "#161311"
+   ]
+  },
+  "village_vault_a": {
+   "kind": "light",
+   "Still night": [
+    "#d8864c",
+    "#d8864c",
+    "#d8864c",
+    "#3a1a14"
+   ],
+   "Misty day": [
+    "#d8864c",
+    "#d8864c",
+    "#d8864c",
+    "#582416"
+   ]
+  },
+  "village_vault_b": {
+   "kind": "light",
+   "Still night": [
+    "#c5743f",
+    "#c5743f",
+    "#c5743f",
+    "#3a1a14"
+   ],
+   "Misty day": [
+    "#c5743f",
+    "#c5743f",
+    "#c5743f",
+    "#582416"
+   ]
+  },
+  "village_vault_c": {
+   "kind": "light",
+   "Still night": [
+    "#aa5f37",
+    "#aa5f37",
+    "#aa5f37",
+    "#3a1a14"
+   ],
+   "Misty day": [
+    "#f77b3a",
+    "#f77b3a",
+    "#f77b3a",
+    "#582416"
+   ]
+  },
+  "village_vault_d": {
+   "kind": "light",
+   "Still night": [
+    "#8a4a30",
+    "#8a4a30",
+    "#8a4a30",
+    "#3a1a14"
+   ],
+   "Misty day": [
+    "#c96132",
+    "#c96132",
+    "#c96132",
+    "#582416"
+   ]
+  },
+  "village_lane_floor": {
+   "kind": "light",
+   "Still night": [
+    "#a87a66",
+    "#a87a66",
+    "#a87a66",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#f49d6a",
+    "#f49d6a",
+    "#f49d6a",
+    "#411d14"
+   ]
+  },
+  "village_lane_floor_b": {
+   "kind": "light",
+   "Still night": [
+    "#9a6c58",
+    "#9a6c58",
+    "#9a6c58",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#e08c5b",
+    "#e08c5b",
+    "#e08c5b",
+    "#411d14"
+   ]
+  },
+  "village_lane_joint": {
+   "kind": "light",
+   "Still night": [
+    "#6e4a40",
+    "#6e4a40",
+    "#6e4a40",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#a26143",
+    "#a26143",
+    "#a26143",
+    "#411d14"
+   ]
+  },
+  "village_lane_wall": {
+   "kind": "light",
+   "Still night": [
+    "#7a483c",
+    "#7a483c",
+    "#7a483c",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#b35e3f",
+    "#b35e3f",
+    "#b35e3f",
+    "#411d14"
+   ]
+  },
+  "village_lane_wall_b": {
+   "kind": "light",
+   "Still night": [
+    "#6a3e38",
+    "#6a3e38",
+    "#6a3e38",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#9c523b",
+    "#9c523b",
+    "#9c523b",
+    "#411d14"
+   ]
+  },
+  "village_lane_wall_hl": {
+   "kind": "light",
+   "Still night": [
+    "#93594a",
+    "#93594a",
+    "#93594a",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#d6744d",
+    "#d6744d",
+    "#d6744d",
+    "#411d14"
+   ]
+  },
+  "village_lane_back": {
+   "kind": "light",
+   "Still night": [
+    "#8a5644",
+    "#8a5644",
+    "#8a5644",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#c97047",
+    "#c97047",
+    "#c97047",
+    "#411d14"
+   ]
+  },
+  "village_lane_far": {
+   "kind": "light",
+   "Still night": [
+    "#4a2f34",
+    "#4a2f34",
+    "#4a2f34",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#6f3f37",
+    "#6f3f37",
+    "#6f3f37",
+    "#411d14"
+   ]
+  },
+  "village_lane_step": {
+   "kind": "light",
+   "Still night": [
+    "#a8745c",
+    "#a8745c",
+    "#a8745c",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#f4965f",
+    "#f4965f",
+    "#f4965f",
+    "#411d14"
+   ]
+  },
+  "village_lane_step_b": {
+   "kind": "light",
+   "Still night": [
+    "#93624e",
+    "#93624e",
+    "#93624e",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#d67f51",
+    "#d67f51",
+    "#d67f51",
+    "#411d14"
+   ]
+  },
+  "village_lane_step_hl": {
+   "kind": "light",
+   "Still night": [
+    "#dca27c",
+    "#dca27c",
+    "#dca27c",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#dca27c",
+    "#dca27c",
+    "#dca27c",
+    "#411d14"
+   ]
+  },
+  "village_lane_wood": {
+   "kind": "light",
+   "Still night": [
+    "#4a2822",
+    "#4a2822",
+    "#4a2822",
+    "#2a1412"
+   ],
+   "Misty day": [
+    "#6f3624",
+    "#6f3624",
+    "#6f3624",
+    "#411d14"
+   ]
+  },
+  "village_lane_glow": {
+   "kind": "light",
+   "Still night": [
+    "#ff9a50"
+   ],
+   "Misty day": [
+    "#ff9a50"
+   ]
+  },
+  "village_ford_a": {
+   "Still night": [
+    "#8e969e",
+    "#656d78",
+    "#353d48",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#cfc1a3",
+    "#958d7c",
+    "#51504b",
+    "#161311"
+   ]
+  },
+  "village_ford_b": {
+   "Still night": [
+    "#7f8892",
+    "#5a636f",
+    "#303843",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#baaf96",
+    "#858073",
+    "#4a4a46",
+    "#161311"
+   ]
+  },
+  "village_ford_c": {
+   "Still night": [
+    "#99a1a7",
+    "#6d757f",
+    "#39414b",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#dfceac",
+    "#a09783",
+    "#56554e",
+    "#161311"
+   ]
+  },
+  "village_ford_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#c3cad0",
+    "#8a939d",
+    "#4b545f",
+    "#8a939d"
+   ],
+   "Misty day": [
+    "#ffffd6",
+    "#c9bda2",
+    "#706d62",
+    "#c9bda2"
+   ]
+  },
+  "village_ford_hl_b": {
+   "kind": "painted",
+   "Still night": [
+    "#a4acb4",
+    "#737c87",
+    "#414a55",
+    "#737c87"
+   ],
+   "Misty day": [
+    "#eedcb9",
+    "#a9a08b",
+    "#626158",
+    "#a9a08b"
+   ]
+  },
+  "village_ford_sh": {
+   "kind": "painted",
+   "Still night": [
+    "#737c86",
+    "#525b67",
+    "#2c343f",
+    "#525b67"
+   ],
+   "Misty day": [
+    "#a9a08a",
+    "#7a766b",
+    "#444542",
+    "#7a766b"
+   ]
+  },
+  "village_ford_side": {
+   "Still night": [
+    "#3a4350",
+    "#2b3340",
+    "#1a212b",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#585853",
+    "#434443",
+    "#2a2d2d",
+    "#161311"
+   ]
+  },
+  "village_walk_dark": {
+   "kind": "light",
+   "Still night": [
+    "#2c2230"
+   ],
+   "Misty day": [
+    "#442e32"
+   ]
+  },
+  "village_walk_light": {
+   "kind": "light",
+   "Still night": [
+    "#e6b07e"
+   ],
+   "Misty day": [
+    "#e6b07e"
+   ]
+  },
+  "village_walk_a": {
+   "kind": "light",
+   "Still night": [
+    "#a5664a"
+   ],
+   "Misty day": [
+    "#f0844d"
+   ]
+  },
+  "village_walk_a_d": {
+   "kind": "light",
+   "Still night": [
+    "#623a30"
+   ],
+   "Misty day": [
+    "#914d32"
+   ]
+  },
+  "village_walk_b": {
+   "kind": "light",
+   "Still night": [
+    "#7a6f8c"
+   ],
+   "Misty day": [
+    "#b38f90"
+   ]
+  },
+  "village_walk_b_d": {
+   "kind": "light",
+   "Still night": [
+    "#494460"
+   ],
+   "Misty day": [
+    "#6d5963"
+   ]
+  },
+  "village_walk_c": {
+   "kind": "light",
+   "Still night": [
+    "#8a7a56"
+   ],
+   "Misty day": [
+    "#c99d59"
+   ]
+  },
+  "village_walk_c_d": {
+   "kind": "light",
+   "Still night": [
+    "#574a38"
+   ],
+   "Misty day": [
+    "#81613b"
+   ]
+  },
+  "village_wash_coat": {
+   "kind": "light",
+   "Still night": [
+    "#8a7365"
+   ],
+   "Misty day": [
+    "#c99469"
+   ]
+  },
+  "village_wash_coat_d": {
+   "kind": "light",
+   "Still night": [
+    "#5d4c46"
+   ],
+   "Misty day": [
+    "#8a6349"
+   ]
+  },
+  "village_wash_skirt": {
+   "kind": "light",
+   "Still night": [
+    "#40384a"
+   ],
+   "Misty day": [
+    "#604a4d"
+   ]
+  },
+  "village_wash_blue": {
+   "kind": "light",
+   "Still night": [
+    "#3d5596"
+   ],
+   "Misty day": [
+    "#5c6f9b"
+   ]
+  },
+  "village_wash_white": {
+   "kind": "light",
+   "Still night": [
+    "#c8d4e6"
+   ],
+   "Misty day": [
+    "#ffffec"
+   ]
+  },
+  "village_road_lamp_deep": {
+   "kind": "clear",
+   "Still night": [
+    "#e8703ce6"
+   ],
+   "Misty day": [
+    "#e8703ce6"
+   ]
+  },
+  "village_road_lamp_mid": {
+   "kind": "clear",
+   "Still night": [
+    "#ffb056f2"
+   ],
+   "Misty day": [
+    "#ffb056f2"
+   ]
+  },
+  "village_road_lamp_light": {
+   "kind": "clear",
+   "Still night": [
+    "#ffe6acff"
+   ],
+   "Misty day": [
+    "#ffe6acff"
+   ]
+  },
+  "village_road_lamp_line": {
+   "kind": "clear",
+   "Still night": [
+    "#7a2c1cff"
+   ],
+   "Misty day": [
+    "#7a2c1cff"
+   ]
+  },
+  "village_road_lamp_ring": {
+   "kind": "clear",
+   "Still night": [
+    "#ffb05600"
+   ],
+   "Misty day": [
+    "#ffb05600"
+   ]
+  },
+  "village_road_lamp_halo": {
+   "kind": "clear",
+   "Still night": [
+    "#ff9a4aa0"
+   ],
+   "Misty day": [
+    "#ff9a4aa0"
+   ]
+  },
+  "village_road_lamp_dark": {
+   "kind": "clear",
+   "Still night": [
+    "#5a2420ff"
+   ],
+   "Misty day": [
+    "#5a2420ff"
+   ]
+  }
+ }
+}

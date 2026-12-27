@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . art/find_tools.sh
-who=${1:?who to render: hero, tech, drone, riot, wire, press, archer, orb, spare, runner, bailiff, cantor, thug, after, ronin, duelist, rack, rackhand, marshal or clerk}
+who=${1:?who to render: hero, tech, drone, riot, wire, press, archer, orb, spare, runner, bailiff, cantor, thug, after, ronin, duelist, rack, rackhand, marshal, clerk, porter or widow}
 paper=
 case $who in                         # the part of the world that is rendered, in cells: left, bottom, right, top
   hero_*) win=-1.75,-0.55,1.75,2.95; paper=-3.5,-1.5,3.5,4.4 ;;      # her body, and room for the weapon that is laid in
@@ -30,8 +30,10 @@ case $who in                         # the part of the world that is rendered, i
   duelist) win=-1.8,-0.3,2.5,3.2 ;;     # the rapier: far behind her, far ahead, straight up
   rack)   win=-2.7,-0.4,3.7,4.4 ;;      # the bar goes far up and far out
   rackhand) win=-1.35,-1.35,1.35,1.35 ;;   # the hands on her back: art/ink/machine.py, then art/ink/pack.py
+  porter) win=-2.3,-0.4,2.3,4.6 ;;     # both hands over his crate
   marshal) win=-2.5,-0.4,3.35,5.1 ;;
   clerk)  win=-1.8,-0.3,1.9,3.2 ;;
+  widow)  win=-1.35,-0.30,1.35,2.25 ;;   # inked straight from the model; what she holds of the beam is drawn too
   *)      win=-3.0,-0.9,3.0,3.4 ;;
 esac
 win=${WIN:-$win}

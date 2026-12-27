@@ -3,7 +3,7 @@ extends Node
 
 const CELL := 72.0
 const WHO := ["hero", "tech", "drone", "riot", "wire", "press", "archer"]        ## read at the start. Her other weapons come when they are needed (fetch)
-const FOES := ["orb", "spare", "runner", "bailiff", "thug", "after", "cantor", "ronin", "duelist", "rack", "marshal", "clerk"]      ## enemies of single districts: read when a room comes in which one of them waits (call). web/build.sh reads this line too
+const FOES := ["orb", "spare", "runner", "bailiff", "thug", "after", "cantor", "ronin", "duelist", "rack", "marshal", "clerk", "porter", "widow"]      ## enemies of single districts: read when a room comes in which one of them waits (call). web/build.sh reads this line too
 const WITH := {"rack": "rackhand"}                ## a layer that belongs to an enemy and is read, and put away, with him. web/build.sh reads this line too
 const INK := Color("12201d")
 const CREAM := Color("f6ecd6")

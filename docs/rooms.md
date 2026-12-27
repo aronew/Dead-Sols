@@ -47,6 +47,12 @@ In most rooms the way leads from one side to the other. In the car park (`game/r
 
 Write `"folded": true` into the file of such a room. Then a slope only matters to those who are near it, the picture stays inside the room at both ends, and on a long fall it is at the landing before she is.
 
+**Roofs of tiles** in such a room fall away to the front. Seen from below everybody up there would be drawn at the front edge of the floor and hang in the air. `"ridge": [[24, 50, 9, 18]]` (from column, to column, from row, to row) says where that is so: there they stand on the middle of the roof.
+
+### A gate of its own
+
+`"own_gate": 1` for the left end, 2 for the right one, 3 for both: the thick wall of the city does not stand on that joint, the place closes itself. It is seen as far as 2.25 cells beyond its last column, measured on the plane 1.5 before her. So let a post or a corner stand there, its front on that plane, its end just inside the cut, 98.2 in a room 96 wide: then it closes the place for every eye. Give `None` for that end to `S.doors()`. Pigeons keep away from such a joint by themselves. In a district, at a crossing, the field does nothing.
+
 ### Lifts
 
 A lift goes by itself between two floors. It comes when she is near, waits until she stands on it, and takes her along, twelve cells a second. She can step off on the way, drop through it, or jump into the shaft while it is still coming. Only she uses it: for everybody else the shaft is an edge like any other.
@@ -71,7 +77,7 @@ In a district ([docs/district.md](district.md)) places lie above each other too,
 | `crossing` | It is a shaft with doors at different heights. The picture stands still in its middle while she goes up or down |
 | `pieces` | Pictures it is put together from: `[["park_foot", 29], ["park_lift", 29, 0, 0]]`. A piece's name, the row of its floor, the column it begins in, and the number of the lift it goes along with |
 | `roofs` | Edges over the shaft that the rain runs off: `[0, 8, 11, -8, 12]` is from column, to column, row, from how deep, to how deep |
-| `peek` | At the edge of a deep hole one sees more of what lies below: from column, to column, row, and how many rows. With a 1 behind them only in the room as it is drawn, not turned round |
+| `peek` | At the edge of a deep hole one sees more of what lies below: from column, to column, row, and how many rows. With a 1 behind them only in the room as it is drawn, not turned round. When she leaps from there, the picture stays down and does not come up again |
 | `find` | Where the case with a weapon stands: `[17.3, 10]`, its column and the row of its floor. In the great find two cases stand beside this spot |
 | `port` | Where a teleporter stands: `[23, 10]`, its middle and the row of its floor. It needs 3.4 free columns, 2 on the side of a wall, and is 3.8 high. Every dead end has one at its very end, past the find ([docs/district.md](district.md#the-teleporters)) |
 | `train` | The columns in which she counts as aboard: `[30, 48]`. Such a room is the last one of its district, and over the passage that leads to it hangs a sign with a train |
@@ -99,6 +105,8 @@ A small room has only one door, `left`, and its last three columns are solid. Ev
 6. **Fill it.** Add about fifteen `spots` for enemies, and ten groups of `birds`. `leaves` lets a few leaves come down from a tree: its x, the row of its crown, how wide it is, and how many at a time.
 
    A spot says where, and `who` suits it. Three more words help to introduce an enemy that only this place has: `"must": true` always fills the spot, `"alone": 13` keeps everybody else thirteen columns away (within seven rows above and below; `"rows": 4` makes that four), and `"turned": false` uses the spot only when the room is not turned round (`true`: only when it is). The first one she meets should be alone. `"guest": true` is for somebody who belongs to one who is met alone, and may stand near him all the same. Without `"stay"` whoever waits walks up and down his whole floor long before she comes: `"stay": 3` keeps him within three cells of the spot, so the picture you had in mind is still there when she arrives.
+
+   The Eave Widow hangs: write the row of the *floor*, and she looks for the ground above it by herself. It has to be solid, four to eight rows over the floor and at least three columns long, and there has to be room to step aside. She never drops over a lift, at an edge or within two columns of a door.
 7. **Press everything.** This one presses keys at random all over the room, with enemies around her, and tells where she gets stuck or into the ground:
 
    ```bash
@@ -117,6 +125,9 @@ A small room has only one door, `left`, and its last three columns are solid. Ev
 - **The pale rim is a promise.** `slab` and `ground` give every floor one, and `boards` paints one on wood. Nothing else in front may have a pale edge. With `rim=` a floor keeps it only along its front, and its sides get that other colour: a pale line that runs into the picture looks like a ramp.
 - **The rain falls everywhere.** Say `S.dry(x0, x1, height, deep0, deep1)` for every roof. Below it the floor stays dry, and with `edge=` the water runs off its edge. Leave out what can be stood on: water runs off that by itself. `S.spout(p, x, y, z)` puts a short pipe into the edge of a floor, and the water runs off in a string there, and only drops fall from the other edges. Where a room lies open below a floor in the rain, say `S.says["still"] = [[x0, x1, low, high]]`: nothing drips from the edges in that box.
 - **Open water** is one line, `S.pool(x0, x1, height, deep)`. The game draws the surface and everything mirrored in it. Build the banks a little deeper than the water, and end it before 75 cells: the far city begins at 82.
+- **Still water**: `S.pool(…, calm=0.3)`. An upright edge stays one gentle wave, and the water shows the ink lines, the small things and the mist too (the file gets smaller: nothing is stored twice). Without `calm`, or with 1, the water is as it always was.
+- **What only the water shows**: `S.part(…, only="water")`, also for `S.figure`, `S.hologram`, `S.shine`, `S.mist`. Build it upright at its true place; above the water there is nothing, it throws no shadow. `only="air"` is the other way round: it stands there and the water does not know it.
+- **Soft air** (`game/src/mist.gdshader`): `S.mist(depth, foot, top, row, much)` a drifting sheet of mist, `S.shine(x, y, z, r, row, much)` a glow, `S.clouds(depth, x0, x1, low, top, row, much)` long flat clouds (three rows of the palette). Things behind a sheet are drawn before it, their lines too. `S.veils(depth, …)` does the same for sheets one builds oneself.
 - **Things that move:** `turn=` makes a part go round like a wheel, `ride=` sends it there and back like a cable car, `goes=` one way only, like a ferry. `lift=` makes it follow a lift of the room.
 - **A wall that floors run up to** gets `tuck=1`. Its ends then count as standing behind her, as every floor does. Without it the wall covers the last bit of the floor's edge.
 - **The ends of a room** go on into the wall between two rooms. The game draws a place only as far as the outer side of that wall (`between` in `look.gdshaderinc`), so let floors and walls run on for two cells: what is too long is not seen, what is too short leaves a gap.

@@ -8,7 +8,7 @@
 const HIGH = 54, ROOFS = 15, STREET = 34, BELOW = 47;
 const DOORS = [BELOW, STREET, ROOFS];            // the rows of the floors in the doors. Height 0 is below, 1 the street, 2 the roofs
 const WALL = 2, DOOR = 4, APRON = 6;             // the wall on a joint is WALL cells thick on each side; APRON cells stay level behind it
-const KINDS = ['riot', 'press', 'archer', 'wire', 'tech', 'drone', 'orb', 'spare', 'runner', 'bailiff', 'thug', 'after', 'cantor', 'ronin', 'duelist', 'rack', 'marshal', 'clerk'];
+const KINDS = ['riot', 'press', 'archer', 'wire', 'tech', 'drone', 'orb', 'spare', 'runner', 'bailiff', 'thug', 'after', 'cantor', 'ronin', 'duelist', 'rack', 'marshal', 'clerk', 'porter', 'widow'];
 const AIR = ['drone', 'orb', 'cantor'];                    // those who fly
 
 class Sheet {

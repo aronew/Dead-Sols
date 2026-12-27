@@ -10,6 +10,7 @@ uniform float pool = -1000.0;               // how high the water stands in the 
 uniform float clock = 0.0;
 uniform int river = 0;                      // the row of the palette that is water
 uniform float drops = 1.0;                  // 0 under a roof: no rain falls on it
+uniform float calm = 1.0;                   // 1: torn into strokes. Below 1 it lies still, and an upright edge stays one gentle wave (S.pool in place_kit.py)
 uniform vec4 steps[8];                      // rings where something stepped or fell: x, depth, height, age in seconds
 const float AWAY = 16.0;                    // from the camera to where the hero runs
 varying vec3 at;
@@ -41,6 +42,24 @@ vec2 sway(float stroke) {
 	return vec2(0.085 * wave + (hash(vec2(stroke, 7.0)) > 0.86 ? 0.26 * a : 0.0), 0.05 * b);
 }
 
+// Still water: the strokes swing together and flow into each other, and only one in thirty breaks out a little. n: strokes() as it is, not floored
+vec2 rest(float n, float away) {
+	float t = floor(clock * 6.0) / 6.0, s = floor(n), f = fract(n);
+	f = f * f * (3.0 - 2.0 * f);
+	vec2 w;
+	for (int i = 0; i < 2; i++) {
+		float q = s + float(i);
+		w[i] = sin(q * 0.62 + t * 0.9 + 3.0 * soft(vec2(q * 0.21, 2.0))) * (0.35 + 0.65 * soft(vec2(q * 0.13 - t * 0.14, 9.0)));
+	}
+	float much = calm * (0.67 + 0.67 * clamp((away - 9.0) / 30.0, 0.0, 1.0));
+	float out_ = hash(vec2(s, 7.0)) > 0.965 ? 0.09 * (hash(vec2(s, 3.0)) * 2.0 - 1.0) : 0.0;
+	return vec2((0.085 * mix(w.x, w.y, f) + out_) * much, 0.05 * calm * calm * (hash(vec2(s, 5.0)) * 2.0 - 1.0));
+}
+
+vec2 swing(float n, float away) {
+	return calm < 1.0 ? rest(n, away) : sway(floor(n));
+}
+
 float bright(vec3 c) {
 	return dot(c, vec3(0.3, 0.6, 0.1));
 }
@@ -48,6 +67,13 @@ float bright(vec3 c) {
 // A colour as the water gives it back: bright things keep their strength, dark ones sink into the colour of the water
 vec3 wash(vec3 c, vec3 w, float stroke, vec3 eye) {
 	vec3 base = tone(river * 4);
+	if (calm < 1.0) {                                             // black and clear: darkest right before us
+		base *= 0.62 + 0.38 * clamp((w.z - 10.0) / 22.0, 0.0, 1.0);
+		float keep = 0.62 + 0.34 * clamp((bright(c) - bright(base) + 0.04) / 0.24, 0.0, 1.0);
+		keep *= hash(vec2(stroke, 11.0)) < 0.04 ? 0.82 : 1.0;
+		keep *= (1.0 - 0.22 * clamp(((eye.y - pool) / w.z - 0.15) / 0.45, 0.0, 1.0)) * (0.72 + 0.28 * clamp((w.z - 10.0) / 12.0, 0.0, 1.0));
+		return mix(base, c, keep * (1.0 - stark));
+	}
 	float much = mix(0.62, 0.88, smoothstep(-0.10, 0.12, bright(c) - bright(base)));
 	much *= hash(vec2(stroke, 11.0)) < 0.07 ? 0.45 : 1.0;                    // a stroke left dry
 	much *= mix(1.0, 0.72, smoothstep(0.15, 0.6, (eye.y - pool) / w.z));      // the steeper one looks into it, the less it mirrors
@@ -55,13 +81,14 @@ vec3 wash(vec3 c, vec3 w, float stroke, vec3 eye) {
 }
 
 // What the water sees at this point of the picture
-vec3 mirrored(vec2 uv, vec3 w, float stroke) {
+vec3 mirrored(vec2 uv, vec3 w, float n) {
+	float stroke = floor(n);
 	float k = (0.25 + 0.05 * w.z / (1.0 + w.z / 55.0)) * AWAY / w.z;
-	vec2 up = vec2(uv.x, 1.0 - uv.y) - sway(stroke) * k / view;
+	vec2 up = vec2(uv.x, 1.0 - uv.y) - swing(n, w.z) * k / view;
 	vec3 c = textureLod(deep, up, 0.0).rgb;
 	float dark = 1.0 - smoothstep(0.24, 0.42, bright(heaven(0.9)));
 	if (dark > 0.0) {                                             // at night it pulls lights into long broken columns
-		float pull = (hash(vec2(stroke, 23.0)) - 0.55) * 1.7 * (0.55 + 0.018 * w.z) * AWAY / w.z;
+		float pull = (hash(vec2(stroke, 23.0)) - 0.55) * (calm < 1.0 ? 1.0 * calm : 1.7) * (0.55 + 0.018 * w.z) * AWAY / w.z;
 		vec3 l = textureLod(deep, up + vec2(0.0, pull / view.y), 0.0).rgb;
 		c = mix(c, l, dark * smoothstep(0.16, 0.22, bright(l) - bright(c)));
 	}
@@ -95,12 +122,12 @@ void fragment() {
 	vec3 w = vec3(at.x, at.z, eye.z - at.z);
 	float n = strokes(w);
 	float stroke = floor(n);
-	vec3 c = wash(mirrored(SCREEN_UV, w, stroke), w, stroke, eye);
+	vec3 c = wash(mirrored(SCREEN_UV, w, n), w, stroke, eye);
 	if (abs(at.z) < 5.0) {
 		c = clouds(c, at.xz, fwidth(at.x));
 	}
 	if (at.z > 0.0) {                                             // what stands on her sheet, from her feet downwards
-		vec2 s = vec2((at.x - eye.x) * AWAY / w.z, (eye.y - pool) * at.z / w.z + pool - eye.y) - sway(stroke) * 1.05;
+		vec2 s = vec2((at.x - eye.x) * AWAY / w.z, (eye.y - pool) * at.z / w.z + pool - eye.y) - swing(n, w.z) * 1.05;
 		vec4 who = textureLod(stage, vec2(s.x / view.x + 0.5, 0.5 - s.y / view.y), 0.0);
 		c = mix(c, wash(who.rgb / max(who.a, 0.001), w, stroke, eye), who.a);
 	}
@@ -109,8 +136,13 @@ void fragment() {
 	float g = at.x * 5.4 / w.z + r1 * 9.0 + floor(clock * 6.0) * 0.010 * (0.5 + r2);
 	float here = hash(vec2(floor(g), stroke) + 40.0);
 	float lie = fract(g), across = fract(n);
-	if (here > 0.86 && lie > here - 0.80 && lie < here - 0.80 + 0.5 * r2 + 0.10 && across > 0.25 && across < 0.70) {
-		c = mix(c, pale, 0.42);
+	if (here > (calm < 1.0 ? 0.93 : 0.86) && lie > here - 0.80 && lie < here - 0.80 + 0.5 * r2 + 0.10 && across > 0.25 && across < 0.70) {
+		c = mix(c, pale, calm < 1.0 ? 0.24 : 0.42);
+	}
+	if (calm < 1.0) {                                             // close to us long lens-shaped strokes of the sky, gliding slowly
+		vec2 q = vec2(at.x * 0.36 + floor(clock * 6.0) * 0.006, at.z * 2.1);
+		float swell = 0.72 * soft(q + 3.0) + 0.28 * soft(q * vec2(2.3, 1.7) + 21.0);
+		c = mix(c, mix(tone(river * 4), pale, 0.30), smoothstep(0.715, 0.735, swell) * clamp((19.0 - w.z) / 5.0, 0.0, 1.0) * 0.62);
 	}
 	float near = 1.0 - smoothstep(22.0, 40.0, w.z);
 	if (near > 0.0) {                                             // rings of the rain: few, wide, thin

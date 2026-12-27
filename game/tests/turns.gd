@@ -8,7 +8,7 @@ extends "res://tests/feel.gd"
 const GROUPS := ["tech", "tech+tech+riot", "riot+tech+drone", "press+tech+archer", "wire+riot+tech", "drone+drone+tech", "tech+riot+tech+riot", "press+riot+archer+drone"]
 const AT := [5.0, 7.5, -6.0, -8.5]              ## where they begin, seen from her
 const PLACE := Vector2(12.5, 27.0)              ## the first floor of the harbour: 24 cells without a step
-const BROKEN := ["flinch", "stagger", "rise", "patrol", "notice", "chase", "hunt", "hover", "rest", ""]
+const BROKEN := ["flinch", "fall", "stagger", "rise", "patrol", "notice", "chase", "hunt", "hover", "rest", ""]
 
 var fights := 6
 var out := {}                                   ## what is counted in one group
@@ -67,6 +67,8 @@ func _part(n: int) -> float:
 
 func _fight(group: String, seed_: int, plays: bool) -> void:
 	fresh(PLACE.x, PLACE.y)
+	for x in range(3, 23) if "widow" in group else []:    # she needs a beam over the floor, five cells up
+		main.level.stands[Vector2i(x, int(PLACE.y) - 6)] = true
 	seed(seed_)
 	main.rng.seed = seed_ * 31
 	if main.get("lands") != null:

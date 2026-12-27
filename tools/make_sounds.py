@@ -176,7 +176,27 @@ def chain(d, rate, bite=0.0):
     return x
 
 
-LOOPS = ["rumble", "drag", "ratchet", "motor", "motor_rev", "motor_cut", "charge", "gaze", "rings", "racing", "choir"]                                       # these are cut to loop: no fade at their end
+LOOPS = ["rumble", "drag", "ratchet", "motor", "motor_rev", "motor_cut", "charge", "gaze", "rings", "racing", "choir", "rasp", "gouge"]                                       # these are cut to loop: no fade at their end
+
+WOOD = [(1, 1, 1, 0), (1.62, .7, .7, 1), (2.41, .5, .45, 2), (3.88, .35, .3, .5), (5.6, .2, .2, 1)]
+
+
+def woodrub(d, strokes, weight, tone):
+    """A claw drawn over dry wood again and again: it does not glide, it catches and lets go, a few dozen times a stroke."""
+    t = T(d)
+    u = (t * strokes / d) % 1.0
+    draw = np.sin(np.pi * np.clip(u / 0.78, 0, 1)) ** 0.7
+    rate = np.interp(u, [0, 0.4, 0.78, 1], [34, 78, 46, 34])
+    ph = np.cumsum(rate) / SR
+    teeth = np.exp(-((ph % 1.0) * 5.5)) * (0.65 + 0.35 * np.sin(np.floor(ph) * 12.9898))
+    x = band(noise(d), tone * 0.45, tone * 2.6) * 1.1 + band(noise(d), tone * 2.0, 7200) * 0.45 + band(noise(d), 210, 520) * 0.9
+    return x * draw * (0.22 + teeth) * weight
+
+
+def fibres(d, n):
+    """Wood that tears: small dry snaps without any order."""
+    return pad(np.zeros(int(d * SR)), *[at(band(noise(0.012), 1300, 7000) * env(int(.012 * SR), .0002, .002) * rng.uniform(0.3, 1.3), rng.uniform(0.0, d - 0.02)) for _ in range(n)])
+
 
 def choir(d, notes=(220.0, 329.6, 440.0, 554.4)):
     """Voices that are none: every note three times, a hair apart, its overtones as strong as a mouth on "oo" lets them through. Whole waves only, so
@@ -228,6 +248,26 @@ def hum(d):
     x *= 1.0 + 0.22 * n(12)
     x += (n(1470) + 0.8 * n(1482)) * 0.075 * (1.0 + 0.6 * n(24)) + (n(2940) + n(2952)) * 0.020
     return x + band(noise(d), 1500, 5200) * 0.035 * (1.0 + 0.8 * n(49))
+
+
+def creak(d, slow, fast, tone, wet=0.4):
+    """A strap or a board under load: it sticks and lets go, a few dozen times a second, faster the harder it is pulled."""
+    ph = np.cumsum(slow + (fast - slow) * (T(d) / d) ** 1.4 * (1 + 0.16 * np.sin(2 * np.pi * 7.3 * T(d)))) / SR
+    teeth = np.exp(-(ph % 1.0) * 5.0) * (0.6 + 0.4 * np.sin(np.floor(ph) * 7.13))
+    body = sum(a * np.sin(2 * np.pi * tone * r * T(d) * (1 + 0.10 * T(d) / d)) for r, a in ((1, 1.0), (2.31, .55), (3.87, .30), (6.2, .16)))
+    return teeth * (body * 0.8 + band(noise(d), tone * 1.5, tone * 9) * wet)
+
+
+def knock(f, hard=1.0):
+    """One wet board that hits its beam."""
+    return pad(bell(0.16, f, [(1, 1, 1, 0), (1.62, .7, .7, 1), (2.41, .5, .45, 2), (3.88, .35, .3, .5)], 0.024) * hard, band(noise(0.03), 700, 5200) * env(int(.03 * SR), .0003, .005) * 0.8 * hard, low(noise(0.07), 420) * env(int(.07 * SR), .0006, .015) * 1.5 * hard)
+
+
+def pouring(d, n, lo=1100, hi=7200):
+    """Water that falls on boards out of something large: a rush, and single gulps in it."""
+    rush = band(noise(d), lo, hi) * (0.75 + 0.25 * low(np.abs(noise(d)), 14) * 3)
+    gulps = [at(sweep(0.05, f, f * 1.9) * env(int(.05 * SR), .003, .012) * rng.uniform(0.2, 0.6), rng.uniform(0.0, d * 0.85)) for f in rng.uniform(300, 1100, n)]
+    return pad(rush * 0.55, *gulps)[:int(d * SR)]
 
 
 SOUNDS = dict(
@@ -438,6 +478,16 @@ SOUNDS = dict(
                             *[at(band(noise(0.007), 2600, 9000) * env(int(.007 * SR), .0002, .0016) * 0.30, 0.012 * k + 0.002 * (k * 5 % 7)) for k in range(12)]), 1.0, 0.26),
     lunge=lambda: room(pad(moving_band(noise(0.30), 1500, 5200, 2.6, 0.5) * env(int(.30 * SR), .050, .050) * 1.5, moving_band(noise(0.42), 4200, 1500, 1.5, 0.6) * env(int(.42 * SR), .004, .075) * 0.75,
                            sweep(0.20, 190, 64, 0.4) * env(int(.20 * SR), .001, .035) * 0.75, at(bell(0.30, 1760, STEEL, 0.045) * 0.15, 0.060), patter(9, 0.05, 0.36, 0.22)), 0.6, 0.14),
+    # the Eave Widow: claws that go along a beam, soft, one after the other; claws that dig into it, wood that tears in fibres; one claw that bites; all of
+    # them letting go at once; and three wooden shells and six legs on the boards
+    rasp=lambda: loop(woodrub(1.92, 5, 0.55, 900)),
+    gouge=lambda: loop(pad(woodrub(1.32, 13, 1.0, 1500), band(noise(1.32), 90, 420) * (0.55 + 0.45 * np.abs(np.sin(np.pi * 13 * T(1.32) / 1.32))) * 1.5, fibres(1.32, 60))),
+    peg=lambda: room(pad(band(noise(0.03), 700, 4200) * env(int(.03 * SR), .0003, .0035) * 1.2, bell(0.12, 610, WOOD, 0.013) * 0.9, low(noise(0.05), 340) * env(int(.05 * SR), .0005, .010) * 1.8), 0.35, 0.10, 3000),
+    unhook=lambda: room(pad(*[at(pad(band(noise(0.05), 800, 5600) * env(int(.05 * SR), .0002, .006) * 1.7, bell(0.16, f, WOOD, 0.018) * 0.8) * g, t) for t, f, g in ((0.0, 520, 1.0), (0.018, 700, .7), (0.030, 430, .9), (0.052, 810, .5))],
+        fibres(0.22, 22) * 1.2, at(moving_band(noise(0.34), 700, 2600, 1.8, 0.8) * env(int(.34 * SR), .09, .08) * 1.3, 0.03)), 0.5, 0.14),
+    shingles=lambda: room(np.tanh(pad(sweep(0.34, 118, 38, 0.4) * env(int(.34 * SR), .0008, .085) * 1.9, low(noise(0.20), 360) * env(int(.20 * SR), .0006, .045) * 2.2, band(noise(0.09), 500, 4200) * env(int(.09 * SR), .0003, .013) * 1.8,
+        *[at(pad(bell(0.24, f, WOOD, 0.030) * 1.1, band(noise(0.03), 700, 5000) * env(int(.03 * SR), .0003, .004)) * g, t)
+          for t, f, g in ((0.004, 372, .9), (0.017, 451, .8), (0.031, 318, .8), (0.060, 512, .5), (0.105, 402, .45), (0.118, 640, .30), (0.185, 356, .32), (0.262, 480, .20), (0.350, 560, .12))]) * 1.1), 0.8, 0.18, 3600),
     # the Continuity Clerk: one thin lacquered panel that finds its place, the wall that shuts like a stamp on a table, and all of them coming down
     panel=lambda: room(pad(bell(0.16, 2140, [(1, 1, 1, 0), (1.72, .6, .6, 1), (3.1, .35, .4, 2), (5.2, .2, .25, 0)], 0.022) * 0.6, band(noise(0.03), 2200, 7600) * env(int(.03 * SR), .0004, .004) * 0.7,
         bell(0.10, 640, [(1, 1, 1, 0), (2.4, .4, .5, 1)], 0.018) * 0.5), 0.35, 0.10, 5200),
@@ -459,6 +509,19 @@ SOUNDS = dict(
                                     sweep(0.22, 4200, 1300, 0.4) * env(int(.22 * SR), .001, .040) * 0.30, at(pad(bell(1.7, 2489, STEEL, 0.42) * 0.22, bell(1.7, 2503, STEEL, 0.38) * 0.18, bell(1.7, 3729, CHIME, 0.24) * 0.07) * np.interp(T(1.7), [0, .10, 1.7], [0, 1, 1]), 0.05)) * 1.1), 1.8, 0.30),
     home=lambda: room(pad(moving_band(noise(0.47), 3000, 1250, 2.8, 0.7) * np.interp(T(0.47), [0, .03, .20, .44, .47], [0, .55, .42, .62, 0]) * 0.75, (bell(0.47, 1480, STEEL, 0.5) * 0.06) * np.interp(T(0.47), [0, .05, .44, .47], [0, 1, .4, 0]),
                           at(pad(band(noise(0.03), 700, 4600) * env(int(.03 * SR), .0004, .0045) * 1.7, sweep(0.09, 300, 120) * env(int(.09 * SR), .0004, .018) * 1.5, bell(0.30, 1240, STEEL, 0.030) * 0.45), 0.455)), 0.6, 0.15),
+    # the Drowned Porter: wet leather that takes a hundredweight; all the water that was in the crate; both hands through the floor, and the boards that run away
+    # from it to both sides, clapping; one hand that lets go of the boards; and the crate itself, when it bursts
+    strap=lambda: room(pad(creak(0.66, 17, 58, 176) * np.interp(T(0.66), [0, .05, .40, .60, .66], [0, .7, 1.0, .55, 0]) * 0.9, at(creak(0.34, 34, 21, 262, 0.7) * np.interp(T(0.34), [0, .03, .2, .34], [0, .5, .35, 0]), 0.24),
+                           low(noise(0.60), 170) * np.interp(T(0.60), [0, .2, .45, .6], [0, .9, .7, 0]) * 1.1), 0.7, 0.16, 3000),
+    downpour=lambda: room(pad(pouring(0.95, 34) * np.interp(T(0.95), [0, .03, .12, .40, .95], [0, .8, 1.0, .42, 0]) * 1.3, low(noise(0.5), 340) * env(int(.5 * SR), .02, .11) * 1.4, patter(34, 0.20, 1.35, 0.55)), 1.0, 0.18),
+    boards=lambda: room(np.tanh(pad(sweep(0.9, 128, 29, 0.36) * env(int(.9 * SR), .0008, .19) * 1.9, low(noise(0.45), 520) * env(int(.45 * SR), .0006, .065) * 3.2, band(noise(0.09), 700, 5200) * env(int(.09 * SR), .0003, .013) * 1.9,
+                              at(knock(142, 1.3), 0.004), at(knock(187, 1.0), 0.016), at(creak(0.22, 60, 28, 210) * env(int(.22 * SR), .004, .06) * 0.8, 0.03), at(pouring(0.6, 16) * env(int(.6 * SR), .01, .15) * 1.0, 0.03),
+                              *[at(knock(f * 1.0, g), t) for t, f, g in ((.07, 236, .80), (.105, 262, .74), (.14, 228, .66), (.175, 291, .58), (.21, 255, .50), (.245, 318, .42), (.28, 274, .34), (.315, 339, .26), (.35, 301, .18))])), 1.2, 0.22, 3600),
+    prise=lambda: room(pad(creak(0.13, 48, 96, 240, 0.8) * env(int(.13 * SR), .02, .09) * 0.9, at(pad(squelch(0.18, 0.8, 0.5) * 0.9, sweep(0.07, 150, 420, 0.7) * env(int(.07 * SR), .001, .018) * 1.2, knock(205, 1.0), band(noise(0.05), 1600, 8000) * env(int(.05 * SR), .0002, .006) * 1.2), 0.11),
+                           patter(10, 0.18, 0.55, 0.35)), 0.6, 0.15),
+    crate=lambda: room(np.tanh(pad(high(noise(0.06), 1500) * env(int(.06 * SR), .0002, .009) * 1.9, low(noise(0.3), 460) * env(int(.3 * SR), .0006, .06) * 2.6, creak(0.12, 120, 60, 310, 1.0) * env(int(.12 * SR), .002, .04) * 1.2,
+                             *[at(knock(f, g), t) for t, f, g in ((.0, 176, 1.2), (.03, 312, .8), (.075, 248, .9), (.13, 392, .55), (.20, 281, .6), (.27, 436, .4), (.36, 334, .42), (.47, 261, .30), (.60, 372, .22), (.74, 305, .14))],
+                             at(pouring(0.7, 22) * env(int(.7 * SR), .03, .20) * 0.9, 0.02))), 1.0, 0.20),
 )
 
 

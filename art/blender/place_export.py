@@ -38,7 +38,7 @@ def write(name, path, says, known):
             figures.append(dict(name=ob.name, figure=ob["figure"], at=at[:], high=float(ob.get("high", 1.0)) * size.z, fog=float(ob.get("fog", 0.0)),
                                 reads=int(ob.get("reads", 0)), front=int(ob.get("front", 0)), colours=ob.get("colours", ""), goes=[float(q) for q in ob.get("goes", [])],
                                 spin=float(ob["spin"]) if "spin" in ob else None, angle=float(ob.get("angle", 0.0)), rings=int(ob.get("rings", 1)), column=[float(q) for q in ob["column"]] if "column" in ob else None,
-                                rows={t: ob[t] for t in ("dark", "deep", "mid", "light", "line") if t in ob}))
+                                rows={t: ob[t] for t in ("dark", "deep", "mid", "light", "line") if t in ob}, **({"only": ob["only"]} if ob.get("only") else {}), **{k: ob[k] if k not in ("near", "starts") else [float(q) for q in ob[k]] for k in ("when", "near", "soft", "starts") if k in ob}))
             continue
         if ob.type not in ("MESH", "CURVE", "SURFACE", "FONT", "META") or ob.hide_render:
             continue
@@ -79,7 +79,7 @@ def write(name, path, says, known):
             EF.append((lf[0] if lf else -1, lf[1] if len(lf) == 2 else (-1 if len(lf) < 2 else lf[-1])))
         objects.append(dict(name=ob.name, fog=float(ob.get("fog", 0.0)), line=float(ob.get("line", 1.0)), sun=int(ob.get("sun", 1)),
                             cast=int(ob.get("cast", 1)), floor=int(ob.get("floor", 0)), tuck=int(ob.get("tuck", 0)), draw=int(ob.get("draw", 1)), reads=int(ob.get("reads", 0)), when=int(ob.get("when", 0)),
-                            turn=[float(q) for q in ob.get("turn", [])]))
+                            turn=[float(q) for q in ob.get("turn", [])], **({"only": ob["only"]} if ob.get("only") else {})))      # only: what only open water shows, or only the air
         bm.free(); ev.to_mesh_clear()
     used = {names[m] for m in mat}                    # parts that are only lines have no material
     extra = {k: v for k, v in extra.items() if k in used}

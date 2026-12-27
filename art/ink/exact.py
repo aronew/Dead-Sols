@@ -21,7 +21,8 @@ import ink  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LINE = dict(ink_rgb=(0x0c, 0x10, 0x16), w_out=1.60, w_form=1.05, w_crease=0.72, color_lines=0.0, noise=0.0, crease_deg=24, depth_jump=0.09)
 # where a machine has its own: more and smaller parts want a finer line inside
-OWN = dict(runner=dict(ink_rgb=(0x0c, 0x0e, 0x15), w_out=1.50, w_form=.88, w_crease=.62, crease_deg=20, depth_jump=.07))
+OWN = dict(runner=dict(ink_rgb=(0x0c, 0x0e, 0x15), w_out=1.50, w_form=.88, w_crease=.62, crease_deg=20, depth_jump=.07),
+           porter=dict(w_out=1.45, w_form=.88, w_crease=.62))
 SPECK = 14                                               # crumbs of colour smaller than this, in pixels, fall away
 
 

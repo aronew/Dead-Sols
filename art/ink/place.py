@@ -319,7 +319,10 @@ def main():
     pal = json.load(open(f"game/art/{says['palette']}/palette.json"))
     rows = list(pal["colours"]) + list(info["extra"])
     r_ = random.Random(into)
-    order = figures.Order(info.get("figures", []))       # light in the air is drawn between the lines behind it and those before it
+    air = [q[:4] for q in says.pop("air", []) if len(q) < 5 or q[4] != (1 if a.flip else 2)]
+    info["figures"] = [f for f in info.get("figures", []) if f.get("when", 0) != (1 if a.flip else 2)]
+    # mist, glows, clouds: soft, and drawn by a shader of their own (mist.gdshader)
+    order = figures.Order(info.get("figures", []), [*says.get("veils", ()), *(q[1][2] for q in air if q[0] != "shine")])       # light in the air is drawn between the lines behind it and those before it
     # boards, stone and steel are wet where somebody walks on them, but not on tables or window sills, and not under a roof
     soaks = set(pal.get("soaks", [])) if "mirror" in says else set()
     painted = set(pal.get("painted_on", []))           # stains, stripes: patches without an outline
@@ -350,7 +353,11 @@ def main():
         n, B = N[i], basis(N[i])
         d = float(np.mean([p @ n for p in np.concatenate([loops[j] for j in ids])]))
         ps = [Polygon(loops[j] @ B) for j in ids]
-        g = ps[0] if len(ps) == 1 else shapely.union_all(np.array(ps), grid_size=1e-5)
+        try:
+            g = ps[0] if len(ps) == 1 else shapely.union_all(np.array(ps), grid_size=1e-5)
+        except shapely.errors.GEOSException:               # a face whose outline crosses itself
+            print(f"crossed outline in '{obs[owner[i]].get('name', owner[i])}', {names[mat[i]]}", flush=True)
+            g = shapely.union_all(np.array([p if p.is_valid else p.buffer(0) for p in ps]))
         if not g.is_valid:
             g = g.buffer(0)
         if g.is_empty:
@@ -368,7 +375,7 @@ def main():
                     surfaces.append(dict(one, poly=part, soaked=soaked))
             continue
         surfaces.append(one)
-    cast = [i for i in np.nonzero(good)[0] if here[owner[i]] and obs[owner[i]]["cast"] and obs[owner[i]]["sun"] and N[i] @ SUN < -0.01 and names[mat[i]] not in painted]
+    cast = [i for i in np.nonzero(good)[0] if here[owner[i]] and obs[owner[i]]["cast"] and obs[owner[i]]["sun"] and obs[owner[i]].get("only") != "water" and N[i] @ SUN < -0.01 and names[mat[i]] not in painted]
     casters = [loops[i] for i in cast]
     shapes = np.array([Polygon(p @ VIEW2) for p in casters], dtype=object) if casters else []
     D.update(surfaces=surfaces, casters=casters, tree=STRtree(shapes) if casters else None,
@@ -385,7 +392,7 @@ def main():
     game = lambda p: np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1).astype(np.float32)          # x, up, towards the viewer
     wet = {rows.index(k) for k in pal.get("wet", [])}
     sky = {rows.index(k) for k, c in pal["colours"].items() if len(c[0]) == 9}           # see-through at some hours: clouds, the moon
-    fills = {"solid": ([], []), "wet": ([], []), "sky": ([], [])}
+    fills = {"solid": ([], []), "wet": ([], []), "sky": ([], []), "air_solid": ([], [])}
     turns = [o for o, ob in enumerate(obs) if ob["turn"] and here[o]]                    # what goes round like a wheel is kept apart
     hub = {o: np.array((obs[o]["turn"][0], obs[o]["turn"][1], obs[o]["turn"][2])) for o in turns}
     wheel = {o: f"wheel{i}" for i, o in enumerate(turns)}
@@ -393,6 +400,7 @@ def main():
     lit = {o: wheel[o] + "_sky" for o in turns if obs[o]["turn"][6:] and obs[o]["turn"][6] < 0}      # the light in the cabin of a lift goes along with it
     fills.update({k: ([], []) for k in lit.values()})
     pool, deep, shore = says.get("pool"), ([], []), []   # open water, what it shows (all but the small things and the floors), and where it ends
+    still = bool(pool) and says.get("calm", 1) < 1        # calm water shows everything that is there, lines too: then only what is not in both needs a heap of its own
     for r, parts in zip(surfaces, res):
         wide = 0.0
         if pool and r["owner"] not in hub:
@@ -404,19 +412,23 @@ def main():
         for tone, pts, tri, near in parts:
             t = 0 if r["light"] else tone
             o = r["owner"]
+            only = r["ob"].get("only", "")
             if o in hub:
                 pts = pts - hub[o]
             elif pool:
                 cut, cuts = above(pts[tri], pool[2])
                 pts, tri = cut.reshape(-1, 3), np.arange(3 * len(cut)).reshape(-1, 3)
-                shore += [(*q, r["ob"]["fog"]) for q in joined(cuts, r["n"]) if r["n"][2] < 0.9]
-                if wide > 0.05 and len(cut):
+                shore += [(*q, r["ob"]["fog"]) for q in joined(cuts, r["n"]) if r["n"][2] < 0.9 and only != "water" and (not still or r["ob"]["line"] > 0)]
+                if only != "air" and (only or not still and wide > 0.05) and len(cut) and not (only and r["mat"] in sky):
                     deep[0].append(pts[tri[:, ::-1].ravel()]); deep[1].append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"])), (tri.size, 1)))
-            patch = "sky"
+            if only == "water" and o not in hub and r["mat"] not in sky:
+                continue
+            whose = "" if o in hub else "pool_" if only == "water" else "air_" if only and still else ""      # seen in the water, or above it, and not in both
+            patch = whose + "sky"
             if order.at and r["mat"] in sky and len(pts):
-                patch = order.name("sky", pts[:, 1].mean(), 2)
-                fills.setdefault(patch, ([], []))
-            P, A = fills[lit[o] if o in lit and r["mat"] in sky else wheel[o] if o in hub else patch if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "solid"]
+                patch = order.name(patch, pts[:, 1].mean(), 2)
+            fills.setdefault(patch, ([], []))
+            P, A = fills[lit[o] if o in lit and r["mat"] in sky else wheel[o] if o in hub else patch if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "air_solid" if whose else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
             A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + 4 * r["soaked"])), (tri.size, 1)))
     # ---- lines. Those in front of the hero are kept apart, they are drawn after the characters.
@@ -464,7 +476,9 @@ def main():
         for a0, b0 in bits:
             side = "front" if not ob["floor"] and a0[1] + b0[1] < -1e-6 else "back"
             near = 2 if ob["floor"] == 2 and a0[1] + b0[1] < -1e-6 else 0
-            if order.at and side == "back":
+            only = ob.get("only", "")
+            side = "pool_back" if only == "water" else "air_" + side if only and still else side
+            if order.at and side.endswith("back"):
                 side = order.name(side, (a0[1] + b0[1]) / 2, 1)
             lines.setdefault(side, []).append((*a0, *b0, *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"] + near))
     for p, q, fog in shore:                              # a thin pale line runs round everything that stands in open water
@@ -476,6 +490,8 @@ def main():
     if info["extra"]:
         bake(pal, f"game/art/{into}/palette.bin", info["extra"])
     head, body = dict(rows=rows, own=info["extra"], parts=[], turns=[obs[o]["turn"] for o in turns], **says), []
+    if any(obs[o].get("only") for o in turns):
+        head["turns_only"] = [obs[o].get("only", "") for o in turns]
 
     def put(name, arr):
         b = arr.astype("<i4" if name.endswith("_idx") else "<f4").tobytes()
@@ -488,6 +504,8 @@ def main():
         head.update(more, order=order.given)
         if glow is not None:
             cv2.imwrite(f"game/art/{into}/glow.png", glow)
+    if order.at and not info.get("figures"):
+        head["order"] = order.given
     if pool:
         fills["pool"] = deep
     for kind, (P, A) in fills.items():
@@ -507,6 +525,10 @@ def main():
             put(f"{layer}_c0", np.c_[other, side])
             put(f"{layer}_c1", np.c_[np.repeat(n1, 4, 0), np.repeat(weight, 4)])
             put(f"{layer}_c2", np.c_[np.repeat(n2, 4, 0), np.repeat(kind, 4)])
+    for name, arrs in soft_air(air, rows, order, says.get("wide", 0) if a.flip else None, pool, still).items():
+        for k, arr in arrs.items():
+            put(f"{name}_{k}", arr)
+        nt += len(arrs["pos"]) // 2
     if info.get("figures"):
         for name, arr in drawn:
             put(name, arr)
@@ -540,6 +562,30 @@ def main():
             solid = solid[0] + [p for p, _ in dry], solid[1] + [q for _, q in dry]
         mirror(f"game/art/{into}/mirror.png", solid, says["mirror"], far_city(says["palette"]), lights, alike(pal))
     print(f"{out}: {nt} triangles, {nl} lines, {os.path.getsize(out) / 1e6:.2f} MB")
+
+
+def soft_air(air, rows, order, wide, pool, still):
+    """Sheets of mist, round glows and clouds as squares, those that are drawn together in one heap. wide: the place is turned round."""
+    out = {}
+    for kind, q, row, only in air:
+        if kind == "shine":
+            x, y, z, r, much, flat = q
+            x = wide - x if wide is not None else x
+            x0, x1, low, top = x - r, x + r, z - r * flat, z + r * flat
+            c0, c1 = [(-1, -1, 0, 0), (1, -1, 0, 0), (-1, 1, 0, 0), (1, 1, 0, 0)], (0, 0, 0, 1)
+        else:
+            x0, x1, y, low, top, much, seed, cut = q
+            foot, high = low, top
+            if kind == "mist":                             # it hangs a little lower and higher than that
+                low, top = low - min(2.2 * (top - low), 1.1), top + 0.5 * (top - low)
+            if wide is not None:
+                x0, x1 = wide - x1, wide - x0
+            c0, c1 = [(0, x1 - x0, low, seed), (x1 - x0, 0, low, seed), (0, x1 - x0, top, seed), (x1 - x0, 0, top, seed)], (foot, high, cut, 0 if kind == "mist" else 2)
+        name = order.name(("pool_" if only == "water" else "air_" if only == "air" or pool and not still and only else "") + "haze", y, 2)
+        h = out.setdefault(name, dict(pos=[], uv=[], c0=[], c1=[]))
+        h["pos"].append(np.float32([(x0, low, -y), (x1, low, -y), (x0, top, -y), (x1, top, -y)]))
+        h["uv"].append(np.tile(np.float32((rows.index(row) * 4, much)), (4, 1))); h["c0"].append(np.float32(c0)); h["c1"].append(np.tile(np.float32(c1), (4, 1)))
+    return {n: {k: np.concatenate(v) for k, v in h.items()} for n, h in out.items()}
 
 
 def turn_round(V, owner, L, S, obs, says):

@@ -64,7 +64,8 @@ func add(r: Room) -> void:
 		r.join(r.door(0), rooms.size() - 1)
 		b.wall(true)
 		r.wall(false)
-		gates.append(Gate.new("gate_on" if r.data.has("train") else "gate", w, r.at.y + r.left))      # over the way to a train there is one on the sign
+		if not (built(b, 1) or built(r, 0)):
+			gates.append(Gate.new("gate_on" if r.data.has("train") else "gate", w, r.at.y + r.left))      # over the way to a train there is one on the sign
 	put(r)
 	for cx in r.w:
 		owner.append(rooms.size() - 1)
@@ -106,6 +107,12 @@ func bake() -> void:
 					y -= 1
 	_gates()
 	_signs()
+
+
+## Has this room a gate of its own at this end (0 left, 1 right), as part of its place? "own_gate" in its file: 1 left, 2 right. Then the wall of the
+## city does not stand there, and the place goes on as far as that wall would have. Only in a plain row of rooms, not at a crossing.
+func built(r: Room, side: int) -> bool:
+	return not tall and int(r.data.get("own_gate", 0)) & (2 if side == 1 else 1) != 0
 
 
 ## The walls on the joints of a district. Where doors lie over each other the wall of the lower one goes up to the sill of the upper one.
@@ -190,10 +197,19 @@ func folds(x: float) -> bool:
 ## Where floors lie over each other one looks up at those over the middle of the picture: their front edge hides whatever is behind it.
 ## So all who are up there are drawn at that edge. x, y: where they are, eye: the row in the middle of the picture.
 func drawn_at(x: float, y: float, eye: float) -> float:
-	if y >= eye:
+	if y >= eye or _tiled(x, y):
 		return y
 	var storeys := folds(x) if grid.is_empty() else grid[clampi(int(floorf(y - 0.1)), 0, rows - 1) * w + clampi(int(floorf(x)), 0, w - 1)] & STOREY > 0
 	return minf(y, eye + (y - eye) * EDGE) if storeys else y
+
+
+## A roof of tiles ("ridge" in the room's file) falls away to the front: whoever stands on it stands on its middle, also seen from below.
+func _tiled(x: float, y: float) -> bool:
+	for r in rooms:
+		for q: Array in r.data.get("ridge", []):
+			if x > r.at.x + q[0] and x < r.at.x + q[1] and y > r.at.y + q[2] and y < r.at.y + q[3]:
+				return true
+	return false
 
 
 func room_at(p: Vector2) -> int:

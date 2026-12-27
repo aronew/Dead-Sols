@@ -94,6 +94,12 @@ func _ready() -> void:
 		await get_tree().process_frame
 	if one in ["", "clerk", "clerk_group"]:
 		_clerk_group()
+	if one in ["", "porter"]:
+		_porter()
+		await get_tree().process_frame
+	if one in ["", "widow"]:
+		_widow()
+		await get_tree().process_frame
 	print("all good" if fails == 0 else "%d FAILED" % fails)
 	get_tree().quit(1 if fails else 0)
 
@@ -269,7 +275,7 @@ func _stays() -> void:
 ## The first of a new kind she meets has nobody near it, whichever way the room stands, and later one comes in company. Only a Cantor that comes
 ## first has somebody with it, one: whom else should it sing? And a Clerk is never alone: he has one with him who strikes, and there is one of him.
 func _spots() -> void:
-	for q: Array in [["towers", "orb"], ["oldtown", "spare"], ["harbour", "runner"], ["oldtown", "thug"], ["harbour", "after"], ["towers", "bailiff"], ["harbour", "cantor"], ["oldtown", "ronin"], ["towers", "duelist"], ["oldtown", "rack"], ["harbour", "marshal"], ["towers", "clerk"]]:
+	for q: Array in [["towers", "orb"], ["oldtown", "spare"], ["harbour", "runner"], ["oldtown", "thug"], ["harbour", "after"], ["towers", "bailiff"], ["harbour", "cantor"], ["oldtown", "ronin"], ["towers", "duelist"], ["oldtown", "rack"], ["harbour", "marshal"], ["towers", "clerk"], ["village", "porter"], ["village", "widow"]]:
 		var both := 0
 		for flip: String in ["", "~"]:
 			var r := Room.new(q[0] + "_01" + flip)
@@ -306,7 +312,7 @@ func _spots() -> void:
 			var how := "the first one with %s beside it" % [company] if pair else "the first one alone for %.0f cells" % alone
 			truth("%-8s%1s  %-6s at least %d in the room, %s; up to %d in all, nobody in the air (%d): %s" % [q[0], flip, q[1], with, how, many, in_air, names],
 				with >= 1 and in_air == 0 and (alone >= 12.0 if not pair else q[1] in ["cantor", "clerk"] and company == [1, 1]))
-		truth("%-8s   %-6s %d of them, both ways together" % [q[0], q[1], both], both >= (3 if not q[1] in ["rack", "marshal", "clerk", "runner", "ronin"] else 2))      # of the big ones one a room is enough, the Runner wants a long roof to himself, and the Ronin gives way to nobody: one stage each way
+		truth("%-8s   %-6s %d of them, both ways together" % [q[0], q[1], both], both >= (3 if not q[1] in ["rack", "marshal", "clerk", "runner", "ronin", "porter"] else 2))      # of the big ones one a room is enough, the Runner wants a long roof to himself, and the Ronin gives way to nobody: one stage each way
 
 
 func _floor(r: Room, x: float, y: float) -> float:
@@ -724,8 +730,9 @@ func _runner_struck_first() -> void:
 ## Whoever meets a kind for the first time gets to see its blow, and can answer it as ever.
 func _first() -> void:
 	print("\n-- the first one")
-	for q: Array in [["orb", 17.5, 22.5, "aim", "fire"], ["spare", 19.0, 27.0, "spread", "leap"], ["runner", 19.0, 27.0, "windup", "charge"], ["after", 18.5, 27.0, "windup", "thrust"], ["thug", 18.5, 27.0, "back", "punch"], ["ronin", 18.5, 27.0, "sink", "cut"], ["duelist", 18.5, 27.0, "aim", "lunge"], ["rack", 16.4, 27.0, "raise", "grab"], ["marshal", 16.0, 27.0, "windup", "down"], ["clerk", 19.0, 27.0, "call", "shut"]]:
+	for q: Array in [["orb", 17.5, 22.5, "aim", "fire"], ["spare", 19.0, 27.0, "spread", "leap"], ["runner", 19.0, 27.0, "windup", "charge"], ["after", 18.5, 27.0, "windup", "thrust"], ["thug", 18.5, 27.0, "back", "punch"], ["ronin", 18.5, 27.0, "sink", "cut"], ["duelist", 18.5, 27.0, "aim", "lunge"], ["rack", 16.4, 27.0, "raise", "grab"], ["marshal", 16.0, 27.0, "windup", "down"], ["clerk", 19.0, 27.0, "call", "shut"], ["porter", 17.5, 27.0, "windup", "slam"], ["widow", 14.5, 27.0, "scrape", "drop"]]:
 		var let := 0
+		_beamed(5.0 if q[0] == "widow" else 0.0)
 		for hard: bool in [false, true]:                     # untouched, and struck as soon as it begins
 			fresh(12.5, 27.0)
 			main.met.clear()
@@ -749,6 +756,7 @@ func _first() -> void:
 			var goes: bool = m.state == q[4]
 			step(6)                                              # with some of them the blade is there a few ticks later
 			truth("%-7s begins %d ticks after she is there%s, and lets go" % [q[0], began, ", is struck twice" if hard else ""], began >= 0 and began < 75 and goes and not m.debut())
+	_beamed()
 	var ok := 0
 	var other := ""
 	for way: float in [1.0, -1.0]:
@@ -2663,6 +2671,7 @@ func _duelist_first() -> void:
 		truth("duelist    (%+d) a wall shuts while she aims (%s): she sticks in it (%s, %s), before it at %.1f of %.1f" % [way, begun, d.state, d.into_wall, d.pos.x, at + 0.5], begun and d.state == "stuck" and d.into_wall and (at + 0.5 - d.pos.x) * way > 0.0)
 	fresh(12.5, 27.0)
 	main.hud.moved = false
+	main.hud.began = h.pos.x                                    # parts that ran before may have left her somewhere else
 	main.hud._process(0.02)
 	var still: bool = main.hud.moved
 	var m := foe("duelist", 18.0, 27.0)
@@ -3579,3 +3588,745 @@ func _clerk_group() -> void:
 		truth("with a %-7s forty seconds: %d calls, %d blows of the other, both at once %d, at most %d walls, one stands %d %% of the time, between her and the other %d %%, somebody inside %d" % [with[0], calls, theirs, both, most, up / 24, split / 24, stuck],
 			calls >= 5 and theirs >= 4 and both == 0 and most <= 2 and stuck == 0 and split < 120)
 	fresh(12.5, 27.0)
+
+
+# ------------------------------------------------------------------ Drowned Porter
+## He raises himself so far beside her. way: the side of him she stands on; he looks to her, or away from her. she: what she does at each tick, counted
+## from the dip before he comes up. first: the first one of a run.
+func _raised(gap: float, way: float, she: Callable, long := 200, away := false, first := false, x := 14.0, y := 27.0) -> Dictionary:
+	fresh(x + way * gap, y)
+	main.rng.seed = 5
+	main.lands = -999
+	h.dir = -way
+	var m := foe("porter", x, main.level.floor_below(x, y - 0.3)) as Porter
+	m.news = first
+	if first:
+		main.met.erase("porter")
+	m.dir = -way if away else way
+	m.threat = 9.0
+	m.go("chase", "idle")
+	step()
+	m.cooldown = 0
+	m.global_cd = 0
+	var out := {began = m.begin(), lost = 0.0, hits = [], landed = [], taken = 0.0, broke = -1, fell = -1, up = -1, again = -1, dead = -1, perfect = false, m = m}
+	var hp := h.hp
+	var his := m.hp
+	var t := 0
+	for i in 700:
+		if main.frozen <= 0:
+			t += 1
+			if t > long:
+				break
+			pad.x = 0.0
+			she.call(t, m)
+		var was := m.state
+		step()
+		out.perfect = out.perfect or h.edge > 0
+		if h.hp < hp:
+			out.hits.append(t)
+			out.lost += hp - h.hp
+			hp = h.hp
+		if m.dead:
+			out.dead = t
+			break
+		if m.hp < his - 0.01:
+			out.landed.append(t)
+			out.taken += his - m.hp
+			his = m.hp
+		if was != m.state:
+			match m.state:
+				"stagger": out.broke = t
+				"stuck": out.fell = t
+				"lift": out.up = t
+				"windup": out.again = t
+	pad.clear()
+	return out
+
+
+## Held until she comes down again.
+func _leaps(t: int, at: int, long := 26) -> void:
+	pad.jump = t == at
+	pad.jump_held = t >= at and t < at + long
+
+
+## To him, and at him.
+func _at_him(t: int, m: Mob, near := 2.9) -> void:
+	var d := m.pos.x - h.pos.x
+	pad.x = signf(d) if absf(d) > near or h.dir != signf(d) else 0.0
+	pad.attack = t % 5 == 0 and absf(d) < near + 1.0
+	pad.attack_held = pad.attack
+
+
+func _porter() -> void:
+	print("\n-- Drowned Porter")
+	h.take_up("katana", true)
+	var still := func(_t: int, _m: Mob) -> void: pass
+	for way: float in [1.0, -1.0]:
+		for away: bool in [false, true]:
+			var side := "to his face" if not away else "behind him "
+			for q: Array in [[0.6, 22.0], [1.6, 22.0], [2.6, 14.0], [4.0, 14.0], [4.9, 14.0]]:
+				var o := _raised(q[0], way, still, 180, away)
+				truth("porter %+.1f  %s, standing still: hit at %s for %.0f, he is stuck from %d to %d" % [way * q[0], side, o.hits, o.lost, o.fell, o.up],
+					o.began and o.hits.size() == 1 and o.lost == q[1] and o.fell in [48, 49] and absi(o.up - o.fell - Porter.HELD) <= 1 and o.hits[0] <= 66)
+			for gap: float in [2.4, 3.0, 4.0, 4.9]:
+				var tried := []
+				for at: int in [36, 41, 46]:
+					tried.append(_raised(gap, way, func(t: int, _m: Mob) -> void: _leaps(t, at), 100, away).lost)
+				truth("porter %+.1f  %s, she jumps at 36, 41, 46: %s" % [way * gap, side, tried], tried == [0.0, 0.0, 0.0])
+				var o := _raised(gap, way, func(t: int, _m: Mob) -> void: _leaps(t, 6, 14), 100, away)
+				truth("porter %+.1f  %s, a jump at 6 is long over: she loses %.0f" % [way * gap, side, o.lost], o.lost == 14.0)
+			for gap: float in [1.4, 3.0, 4.6]:
+				var tried := []
+				for at: int in [38, 44]:
+					tried.append(_raised(gap, way, func(t: int, _m: Mob) -> void:
+						pad.dodge = t == at
+						pad.x = -way if t >= at and t < at + 4 else 0.0, 100, away).lost)
+				truth("porter %+.1f  %s, she rolls through at 38, 44: %s" % [way * gap, side, tried], tried == [0.0, 0.0])
+		var o := _raised(6.3, way, still, 100)
+		truth("porter %+.1f  too far away for his short wave: he does not even begin (%s)" % [way * 6.3, o.began], not o.began)
+		o = _raised(3.0, way, func(t: int, _m: Mob) -> void: pad.x = way if t >= 30 and t < 70 else 0.0, 100)
+		truth("porter %+.1f  running away at 30: the wave is short (%.0f)" % [way * 3.0, o.lost], o.lost == 0.0)
+		o = _raised(3.0, way, func(t: int, _m: Mob) -> void: pad.x = way if t >= 50 and t < 90 else 0.0, 100)
+		truth("porter %+.1f  running away at 50 is too late (%.0f)" % [way * 3.0, o.lost], o.lost == 14.0)
+	_porter_punished()
+	_porter_broken()
+	_porter_first()
+	_porter_shot()
+	_porter_places()
+
+
+## Over the wave and at him while his hands are in the boards.
+func _porter_punished() -> void:
+	for way: float in [1.0, -1.0]:
+		for gap: float in [2.6, 4.0]:
+			var o := _raised(gap, way, func(t: int, m: Mob) -> void:
+				_leaps(t, 41, 22)
+				if t > 48:
+					_at_him(t, m), 109)
+			truth("porter %+.1f  she jumps at 41 and goes at him: blows at %s, %.0f, she loses %.0f" % [way * gap, o.landed, o.taken, o.lost], o.landed.size() >= 3 and o.lost == 0.0)
+	for sword: String in Arm.SWORDS:
+		h.take_up(sword, true)
+		var o := _raised(3.0, 1.0, func(t: int, m: Mob) -> void:
+			_leaps(t, 41, 22)
+			if t > 48:
+				_at_him(t, m), 109)
+		truth("porter       with the %-7s: blows at %s, %.0f before his hands are out, she loses %.0f" % [sword, o.landed, o.taken, o.lost], o.taken >= 45.0 and o.lost == 0.0)
+	h.take_up("katana", true)
+	var again := _raised(3.0, 1.0, func(t: int, _m: Mob) -> void: _leaps(t, 41, 22), 240)
+	truth("porter       left alone he comes up again %d ticks after his hands are out" % [again.again - again.up], again.again - again.up >= 34 and again.again - again.up <= 44)
+
+
+## Only while his body is up there can he be broken, and nothing else holds him up.
+func _porter_broken() -> void:
+	fresh(18.0, 27.0)
+	var heavy := foe("porter", 14.0, 27.0) as Porter
+	heavy.threat = 9.0
+	heavy.go("chase", "idle")
+	step()
+	heavy.begin()
+	var at := heavy.pos.x
+	for i in 90:
+		if i % 5 == 0:
+			heavy.pricked(1.0, -1.0, heavy.middle(), 0.0, 0.03, false)
+			heavy.take(1.0, -1.0, 0.2, 0.0, false, true)
+		step()
+	truth("porter       struck and shot at while he strikes he does not move from the spot (%.3f)" % absf(heavy.pos.x - at), absf(heavy.pos.x - at) < 0.02)
+	for way: float in [1.0, -1.0]:
+		var o := _raised(2.2, way, func(t: int, m: Mob) -> void:
+			if t >= 15:
+				_at_him(t, m), 100)
+		truth("porter %+.1f  three blows into the raised body: blows at %s, broken at %d, no wave (%d), she loses %.0f" % [way * 2.2, o.landed, o.broke, o.fell, o.lost], o.broke > 15 and o.broke < 45 and o.fell < 0 and o.lost == 0.0)
+		o = _raised(2.2, way, func(t: int, m: Mob) -> void:
+			if t >= 32:
+				_at_him(t, m), 100)
+		truth("porter %+.1f  the same begun at 32: he comes down all the same (%d), she loses %.0f" % [way * 2.2, o.fell, o.lost], o.broke < 0 and o.fell > 0 and o.lost >= 14.0)
+	fresh(12.0, 27.0)
+	var m := foe("porter", 14.0, 27.0) as Porter
+	m.threat = 9.0
+	m.go("chase", "idle")
+	step()
+	m.begin()
+	step(4)
+	for i in 3:
+		m.take(26.0, 1.0, 0.0, 0.0, false, false)
+	truth("porter       his hands are still on the boards: three blows then do not shake him (%s, %.0f)" % [m.state, m.breach], m.state == "windup")
+	step(60)
+	truth("porter       and he comes down (%s)" % m.state, m.state == "stuck")
+	var states := {}
+	for i in 5:
+		m.take(20.0, 1.0, 0.0, 0.0, false, i == 3)
+		step(7)
+		states[m.state] = true
+	truth("porter       struck five times while he hangs there: %s, %.0f left" % [states.keys(), m.hp], states.keys() == ["stuck"])
+	m.hp = 900.0
+	m.go("chase", "idle")
+	m.cooldown = 90
+	states.clear()
+	for i in 6:
+		m.take(20.0, 1.0, 0.0, 0.0, false, i == 3)
+		m.pricked(60.0, 1.0, m.middle(), 0.0, 0.0, false)
+		step(7)
+		states[m.state] = true
+	truth("porter       and on his hands and feet: %s" % [states.keys()], states.keys() == ["chase"])
+	m.breach = 0.0
+	m.go("windup", "windup")
+	while m.st < 30:
+		step()
+	m.take(80.0, 1.0, 0.0, 0.0, false, true)
+	var down := m.state
+	var least := 99.0
+	while m.st < 26:
+		step()
+		least = minf(least, -m.sprite.anchor("handN").y)
+	truth("porter       broken he goes down on his hands (%s, lowest hand %.2f up) and can be cut through (%s)" % [down, least, m.open()], down == "stagger" and least < 0.4 and m.open())
+	m.go("stuck", "stuck")
+	step(20)
+	m.sure = true
+	m.take(95.0, 1.0, 0.0, 0.0, false, true)
+	m.sure = false
+	truth("porter       cut through while his hands are in the boards he does not come up first (%s, drawing %d)" % [m.state, m.sprite.index], m.state == "stagger" and m.sprite.index >= 8)
+	m.hp = 5.0
+	m.take(50.0, 1.0, 0.0, 0.0, false, true)
+	step(2)
+	truth("porter       cut down he leaves %d pieces" % main.gore.pieces.size(), m.dead and main.gore.pieces.size() >= Art.chunks["porter"].size())
+
+
+## The first one sleeps, wakes, and has come down once before anything can kill or break him.
+func _porter_first() -> void:
+	fresh(2.5, 27.0)
+	main.met.erase("porter")
+	var m := foe("porter", 14.0, 27.0) as Porter
+	m.news = true
+	step(120)
+	truth("porter       eleven cells away he sleeps (%s), and nobody counts him in (%s)" % [m.state, m.aware()], m.state == "asleep" and not m.aware())
+	h.pos.x = 5.0
+	step(3)
+	truth("porter       at nine he wakes up (%s)" % m.state, m.state == "wake")
+	for sword: String in Arm.SWORDS + ["smg", "double"]:
+		var gun: bool = not sword in Arm.SWORDS
+		h.take_up(sword if not gun else "katana", true)
+		if gun:
+			h.take_up(sword, true)
+		fresh(6.0, 27.0)
+		main.met.erase("porter")
+		main.lands = -999
+		main.rng.seed = 5
+		m = foe("porter", 14.0, 27.0) as Porter
+		m.news = true
+		var came := -1
+		var up := -1
+		var least := 999.0
+		for i in 600:
+			h.safe = 9
+			var d := m.pos.x - h.pos.x
+			pad.clear()
+			if gun:
+				pad.x = signf(d) if absf(d) > 6.0 else 0.0
+				pad.shoot = i % 8 == 0
+				pad.shoot_held = true
+			else:
+				_at_him(i, m, 2.6)
+			step()
+			if m.state == "windup" and up < 0:
+				up = i
+			least = minf(least, m.hp)
+			if m.state == "stuck" or m.dead or m.state == "stagger":
+				came = i
+				break
+		pad.clear()
+		truth("porter       the first one against the %-7s from the door on: up after %d, down after %d with %.0f of his life (%s)" % [sword, up, came, least, m.state], m.state == "stuck" and came < 420 and least >= Porter.KEEPS - 0.1 and not m.debut())
+	h.take_up("katana", true)
+
+
+## Nobody shoots him for nothing.
+func _porter_shot() -> void:
+	for q: Array in [["chase", Porter.SHELL], ["ducks", Porter.DUCKED], ["stuck", 1.0], ["slam", 1.0], ["stagger", 1.0]]:
+		fresh(8.0, 27.0)
+		var m := foe("porter", 14.0, 27.0) as Porter
+		m.dir = -1.0
+		m.go(q[0], "idle")
+		var was := m.hp
+		m.pricked(10.0, 1.0, m.middle(), 0.0, 0.0, false)
+		truth("porter       %-7s a small shot of 10 does %.1f" % [q[0], was - m.hp], absf(was - m.hp - 10.0 * float(q[1])) < 0.01)
+	h.take_up("smg", true)
+	fresh(4.0, 27.0)
+	main.lands = -999
+	var m := foe("porter", 14.0, 27.0) as Porter
+	m.dir = -1.0
+	m.threat = 9.0
+	m.go("chase", "idle")
+	var began := -1
+	for i in 600:
+		pad.shoot = i % 8 == 0
+		pad.shoot_held = true
+		step()
+		if m.state == "windup":
+			began = i
+			break
+	truth("porter       shot at from ten cells he is there after %d ticks, with %.0f left" % [began, m.hp], began > 0 and began < 190 and m.hp > m.hp_max * 0.6)
+	pad.clear()
+	fresh(12.0, 27.0)                                        # she stands high over him
+	for x in range(8, 13):
+		main.level.stands[Vector2i(x, 22)] = true
+	h.pos = Vector2(10.5, 22.0)
+	h.last = h.pos
+	m = foe("porter", 15.0, 27.0) as Porter
+	m.dir = -1.0
+	m.threat = 9.0
+	m.go("chase", "idle")
+	var ducked := -1
+	for i in 260:
+		m.threat = 9.0
+		if i % 5 == 0 and i > 20:
+			m.pricked(9.0, 1.0, m.middle(), 0.0, 0.0, false)
+		step()
+		if m.state == "ducks" and ducked < 0:
+			ducked = i
+	truth("porter       shot at from a roof five cells up he pulls his head in after %d ticks, and has %.0f of %.0f left after 48 shots" % [ducked, m.hp, m.hp_max], ducked > 0 and ducked < 80 and m.hp > m.hp_max * 0.65)
+	h.pos = Vector2(8.0, 27.0)
+	h.last = h.pos
+	step(60)
+	truth("porter       and comes up again when she is down (%s)" % m.state, m.state in ["wake", "chase", "windup", "notice"])
+	for x in range(8, 13):
+		main.level.stands.erase(Vector2i(x, 22))
+	h.take_up("katana", true)
+
+
+## Boards one can jump up through, in a room that has none there (2), and away again (0).
+func _hood(from: int, to: int, y: int, what: int) -> void:
+	for x in range(from, to):
+		var r: Room = main.level.of(x, y)
+		r.cells[(y - r.at.y) * r.w + x - r.at.x] = what
+
+
+func _porter_places() -> void:
+	var level: Level = main.level                            # a step on his right, one row high, and a wall on his left
+	for x in range(17, 24):
+		level.stands[Vector2i(x, 26)] = true
+	var o := _raised(4.0, 1.0, func(_t: int, _m: Mob) -> void: pass, 100, false, false, 14.0, 27.0)
+	truth("porter       a step one row high ends the wave: she stands on it, and he does not begin (%s, %.0f)" % [o.began, o.lost], not o.began or o.lost == 0.0)
+	for x in range(17, 24):
+		level.stands.erase(Vector2i(x, 26))
+	for way: float in [1.0, -1.0]:                            # she stands on a hood two rows over his floor, and cuts at him from there
+		fresh(16.0, 27.0)
+		_hood(15, 18, 25, 2)
+		var under := foe("porter", 16.0 + way * 3.6, 27.0) as Porter
+		under.dir = -way
+		under.threat = 9.0
+		under.go("chase", "idle")
+		h.pos = Vector2(16.0 + way * 1.2, 25.0)
+		h.last = h.pos
+		h.dir = way
+		var cuts := 0
+		var left := under.hp
+		for i in 400:
+			h.dir = way
+			pad.attack = i % 14 == 0
+			under.threat = 9.0
+			step()
+			cuts += int(under.hp < left - 0.1)
+			left = under.hp
+		pad.clear()
+		truth("porter %+.0f    cut at from a hood two rows up he goes out of her reach: %d blows in 400 ticks, %.1f from her (%s)" % [way, cuts, absf(under.pos.x - h.pos.x), under.state], cuts <= 4 and absf(under.pos.x - h.pos.x) > 3.6)
+		_hood(15, 18, 25, 0)
+	h.take_up("smg", true)                                   # between them a hood he cannot get under, and she shoots past it
+	fresh(8.0, 27.0)
+	main.lands = -999
+	h.dir = 1.0
+	_hood(10, 13, 25, 2)
+	var behind := foe("porter", 14.6, 27.0) as Porter
+	behind.dir = -1.0
+	behind.threat = 9.0
+	behind.go("chase", "idle")
+	for i in 400:
+		behind.threat = 9.0
+		pad.shoot = i % 8 == 0
+		pad.shoot_held = true
+		step()
+	pad.clear()
+	h.take_up("katana", true)
+	truth("porter       shot at past a hood he cannot get under: %s, %.0f of %.0f left after 400 ticks of it" % [behind.state, behind.hp, behind.hp_max], behind.state == "ducks" and behind.hp > behind.hp_max * 0.6)
+	_hood(10, 13, 25, 0)
+	fresh(4.0, 27.0)                                         # a low ceiling
+	for x in range(3, 10):
+		level.stands[Vector2i(x, 23)] = true
+	h.pos.x = 4.0
+	var m := foe("porter", 14.0, 27.0) as Porter
+	m.dir = -1.0
+	m.threat = 9.0
+	m.go("chase", "idle")
+	var least := 99.0
+	for i in 900:
+		h.safe = 9
+		h.pos.x = 4.0
+		m.threat = 9.0
+		m.shot_at = 20
+		step()
+		least = minf(least, m.pos.x)
+	truth("porter       he does not go in where he could not stand up (%.1f)" % least, least > 10.4)
+	for x in range(3, 10):
+		level.stands.erase(Vector2i(x, 23))
+	fresh(20.0, 27.0)                                        # she is gone: he goes home and sleeps
+	m = foe("porter", 10.0, 27.0) as Porter
+	m.news = true
+	step(2)
+	m.go("chase", "walk")
+	m.pos.x = 12.5
+	m.threat = 0.0
+	for i in 900:
+		h.pos = Vector2(24.0, 19.0)
+		h.vel = Vector2.ZERO
+		m.threat = 0.0
+		step()
+	truth("porter       when she is gone he goes back to his place and sleeps (%s, %.2f from it)" % [m.state, absf(m.pos.x - 10.0)], m.state == "asleep" and absf(m.pos.x - 10.0) < 0.6)
+	fresh(12.5, 27.0)
+
+
+# ------------------------------------------------------------------ Eave Widow
+## A beam over the floor of the first long street: its underside so many cells up. Without a number it is taken away.
+func _beamed(up := 0.0, from := 3, to := 22) -> void:
+	for c: Vector2i in main.level.stands.keys():
+		main.level.stands.erase(c)
+	for x in range(from, to + 1) if up > 0.0 else []:
+		main.level.stands[Vector2i(x, 27 - int(up) - 1)] = true
+
+
+## One Widow under a beam, somewhere beside the hero, who stands there until the claws dig in. she: what she does at each tick from then on.
+## before: what she does until then. Returns what came of it.
+func _hung(up: float, gap: float, she: Callable, long := 200, before := Callable(), news := false) -> Dictionary:
+	_beamed(up)
+	fresh(12.5, 27.0)
+	main.met.clear()
+	if not news:
+		main.met["widow"] = true
+	main.rng.seed = 5
+	main.lands = -999
+	var m := foe("widow", 12.5 + gap, 27.0) as Widow
+	m.news = news
+	m.threat = 9.0
+	var out := {lost = 0.0, hits = 0, perfect = false, dug = -1, at = -1, off = 0.0, moved = 0.0, dead = -1, taken = 0.0, landed = [], fell = -1, floor = -1, up = -1, m = m, pale = 0.0, dark = 0.0, soft = true}
+	var t := 0
+	for i in 900:
+		if m.state == "scrape":
+			break
+		out.pale = maxf(out.pale, m.dark)
+		out.soft = out.soft and not m.hard
+		m.threat = 9.0
+		h.safe = 9
+		if before.is_valid() and main.frozen <= 0:
+			if i < 75 and not news:                        # it is somebody else's turn
+				main.lands = main.beat + 40
+			before.call(i, m)
+		step()
+		if m.state in ["fall", "stagger"] or m.dead:
+			break
+	pad.clear()
+	h.safe = 0
+	out.off = m.pos.x - h.pos.x
+	out.dug = 1 if m.state == "scrape" else -1
+	var from := m.pos.x
+	var hp := h.hp
+	var hers := m.hp
+	var was := m.state
+	for i in 900:
+		if main.frozen <= 0:
+			t += 1
+			if t > long:
+				break
+			pad.x = 0.0
+			she.call(t, m)
+		step()
+		out.dark = maxf(out.dark, m.dark)
+		out.perfect = out.perfect or h.edge > 0
+		if h.hp < hp:
+			out.hits += 1
+			out.lost += hp - h.hp
+			hp = h.hp
+		if m.dead:
+			out.dead = t
+			break
+		if m.hp < hers:
+			out.landed.append(t)
+			out.taken += hers - m.hp
+			hers = m.hp
+		if m.state in ["scrape", "drop"]:
+			out.moved = maxf(out.moved, absf(m.pos.x - from))
+		if m.state != was:
+			if m.state == "land":
+				out.at = t
+			elif m.state == "fall":
+				out.fell = t
+			elif m.state == "stagger":
+				out.floor = t
+			elif m.state == "rise" and out.floor >= 0:
+				out.up = t - out.floor
+			was = m.state
+	pad.clear()
+	return out
+
+
+func _widow() -> void:
+	print("\n-- Eave Widow")
+	h.take_up("katana", true)
+	var still := func(_t: int, _m: Mob) -> void: pass
+	for up: float in [4.0, 5.0, 7.0, 8.0]:
+		var over_ := []
+		var at_ := []
+		var good := true
+		for gap: float in [0.0, 0.7, -1.5, 3.0, -5.0, 8.0]:
+			var o := _hung(up, gap, still, 70)
+			over_.append(snappedf(o.off, 0.01))
+			at_.append(o.at)
+			good = good and o.dug > 0 and o.hits == 1 and o.lost == 15.0 and absf(o.off) <= Widow.OVER + 0.01 and o.at >= Widow.WARNS - 1 and o.moved < 0.001 and o.soft and o.pale < 0.4 and o.dark > 0.8
+		truth("widow      beam %.0f up: from six places she comes to be over her (%s), falls on her after %s ticks, straight down, once, for 15; her shadow is pale before and dark then" % [up, over_, at_], good)
+	_widow_steps_out()
+	_widow_lies()
+	_widow_brought_down()
+	_widow_first()
+	_widow_shuts()
+	_widow_two()
+	_widow_goes_on()
+	_widow_places()
+	_beamed()
+	h.take_up("katana", true)
+	fresh(12.5, 27.0)
+
+
+## Out of the shadow, to either side, from a stand and out of a run the wrong way; and too late.
+func _widow_steps_out() -> void:
+	for up: float in [4.0, 5.0, 8.0]:
+		for way: float in [1.0, -1.0]:
+			var lost := []
+			for q: Array in [[16, 0.0], [Widow.GLINT + 15, 0.0], [Widow.GLINT + 15, -way]]:
+				var o := _hung(up, -2.0 * way, func(t: int, _m: Mob) -> void:
+					if t == q[0] and q[1] != 0.0: h.vel.x = 0.163 * q[1]
+					pad.x = way if t >= q[0] and t < 75 else 0.0, 90)
+				lost.append(o.lost)
+			truth("widow      beam %.0f up, she walks %+.0f: when the scraping begins, at the glint, at the glint out of a full run the other way: %s" % [up, way, lost], lost == [0.0, 0.0, 0.0])
+	for ago: int in [6, 10]:
+		var o := _hung(5.0, 3.0, func(t: int, _m: Mob) -> void: pad.x = 1.0 if t >= Widow.WARNS - ago else 0.0, 90)
+		truth("widow      she only walks %d ticks before it lands: %.0f" % [ago, o.lost], o.lost == 15.0)
+	var rolls := []
+	for at: int in [16, 26, 34, 38, 44]:
+		var o := _hung(5.0, 3.0, func(t: int, _m: Mob) -> void:
+			pad.dodge = t == at
+			pad.x = -1.0 if t >= at and t < at + 4 else 0.0, 90)
+		rolls.append([at, o.lost, o.perfect])
+	truth("widow      a roll at any of these ticks saves her, and in the last moment it is a perfect one: %s" % [rolls], rolls.all(func(q: Array) -> bool: return q[1] == 0.0) and rolls[-1][2])
+	var up_ := _hung(7.0, 3.0, func(t: int, m: Mob) -> void:                    # a jump is no way out of a shadow
+		pad.jump = t == 34
+		pad.jump_held = t >= 34 and t < 60, 90)
+	truth("widow      she only jumps, straight up into her: %.0f, %d time" % [up_.lost, up_.hits], up_.lost == 15.0 and up_.hits == 1)
+	var back := _hung(5.0, 3.0, func(t: int, _m: Mob) -> void: pad.x = 1.0 if t >= 14 and t < 26 else (-1.0 if t >= 26 and t < 38 else 0.0), 90)
+	truth("widow      out of the shadow and back into it costs her %.0f" % back.lost, back.lost == 15.0)
+
+
+## Spread out on the floor she is open to everything, for 48 ticks; then she runs, and hurts nobody.
+func _widow_lies() -> void:
+	for sword: String in Arm.SWORDS:
+		h.take_up(sword, true)
+		var o := _hung(5.0, 2.0, func(t: int, m: Mob) -> void:
+			var d := m.pos.x - h.pos.x
+			if t >= 16 and t < 34:
+				pad.x = 1.0
+			elif t >= Widow.WARNS + 10 and m.grounded:
+				pad.x = signf(d) if absf(d) > 2.2 or h.dir != signf(d) else 0.0
+				pad.attack = t % 6 == 0 and absf(d) < 3.2
+				pad.attack_held = pad.attack, 150)
+		truth("widow      with the %-7s: out of the shadow, back, and at her: blows at %s, gone at %d (she lies until %d), lost %.0f" % [sword, o.landed, o.dead, Widow.WARNS + 4 + Widow.LIES, o.lost], (o.dead > 0 and o.dead <= Widow.WARNS + 4 + Widow.LIES) and o.lost == 0.0)
+	h.take_up("katana", true)
+	var o := _hung(5.0, 2.0, func(t: int, m: Mob) -> void:                      # she stands in her way wherever she goes
+		if t >= 16 and t < 34:
+			pad.x = 1.0
+		elif m.state in ["about", "run", "leap"] and t > Widow.WARNS:
+			h.pos.x = m.pos.x + 0.3 * m.dir, 175)
+	truth("widow      on the floor and on her way up she hurts nobody (%.0f), and then she hangs again (%s)" % [o.lost, o.m.state], o.lost == 0.0 and (o.m as Widow).under_beam())
+	o = _hung(5.0, 2.0, func(t: int, _m: Mob) -> void: pad.x = 1.0 if t >= 16 and t < 34 else 0.0, 420)
+	truth("widow      whoever leaves her alone and stands is asked again: %d time in seven seconds" % o.hits, o.hits >= 1)
+
+
+## Any shot, or a blow out of the second jump, brings her down before she comes.
+func _widow_brought_down() -> void:
+	for up: float in [5.0, 7.0, 8.0]:
+		for sword: String in ["katana", "giant"]:
+			h.take_up(sword, true)
+			var o := _hung(up, 1.4, func(t: int, m: Mob) -> void: pad.attack = m.state == "stagger" and t % 4 == 0, 200, func(i: int, m: Mob) -> void:
+				var g := i - 40
+				pad.jump = g == 0 or (g > 6 and h.vel.y > -0.02 and h.air_jumps > 0 and not h.grounded)
+				pad.jump_held = g >= 0
+				pad.attack = g > 12 and h.pos.y < 27.0 - up + 4.6 and i % 3 == 0)
+			truth("widow      beam %.0f up, %-6s out of the second jump: she falls (dug in: %d), no blow (%.0f), the cut goes straight through her (gone at %d)" % [up, sword, o.dug, o.lost, o.dead], o.dug < 0 and o.lost == 0.0 and o.dead >= 0)
+	h.take_up("katana", true)
+	h.take_up("smg", true, true)
+	for q: Array in [[4.0, 5.5], [5.0, 5.5], [6.0, 6.0]]:
+		var o := _hung(q[0], q[1], func(_t: int, _m: Mob) -> void: pass, 80, func(i: int, m: Mob) -> void:
+			h.dir = signf(m.pos.x - h.pos.x)
+			pad.jump = i == 30 or (i == 50 and q[0] > 5.0)
+			pad.jump_held = i >= 30 and i < 80
+			pad.shoot = i % 4 == 0 and i > 34
+			pad.shoot_held = i > 34 and i < 85)
+		truth("widow      beam %.0f up, the SMG out of a jump: a shot brings her down (dug in: %d, %.0f life left), and nothing falls on anybody (%.0f)" % [q[0], o.dug, o.m.hp, o.lost], o.dug < 0 and o.lost == 0.0 and (o.m.dead or o.floor > 0))
+	for how: String in ["a beam", "a load of shot"]:
+		var o := _hung(5.0, 2.0, func(t: int, m: Mob) -> void:
+			if t == 20:
+				main.pierce(Vector2(m.pos.x - 6.0, m.middle().y), Vector2(m.pos.x + 6.0, m.middle().y), 0.14, 22.0, 0.1, {}, false, how != "a beam"), 150)
+		truth("widow      %s through her brings her down (at %d), no blow (%.0f)" % [how, o.fell, o.lost], o.fell == 20 and o.lost == 0.0)
+	h.take_up("smg", true, true)
+	h.take_up("katana", true)
+	for at: int in [5, 20, 34, 42]:
+		var o := _hung(5.0, 2.0, func(t: int, m: Mob) -> void:
+			if t == at: m.take(12.0, 1.0, 0.05, 0.0, false, false), 150)
+		truth("widow      struck %2d ticks after her claws dug in: over she goes (at %d), lies on her back for %d, no blow (%.0f)" % [at, o.fell, o.up, o.lost], o.fell == at and o.lost == 0.0 and (o.up == Widow.ON_BACK or o.up < 0))
+
+
+## The first one of a run: held triggers and the heaviest sword do not stop her before she has shown it; and whoever runs in sees her come down.
+func _widow_first() -> void:
+	for how: String in ["smg", "blows"]:
+		var o := _hung(5.0, 5.0, func(t: int, m: Mob) -> void:
+			if how == "blows" and t % 11 == 0 and m.state in ["scrape", "drop"]: m.take(60.0, 1.0, 0.1, 0.0, false, true)
+			if how == "smg" and t % 5 == 0 and m.state in ["scrape", "drop"]: m.pricked(9.0, 1.0, m.middle(), 0.0, 0.03, false)
+			, 70, func(i: int, m: Mob) -> void:
+				if how == "blows" and i % 11 == 0: m.take(60.0, 1.0, 0.1, 0.0, false, true)
+				if how == "smg" and i % 5 == 0: m.pricked(9.0, 1.0, m.middle(), 0.0, 0.03, false), true)
+		truth("widow      the first one under %-5s all the time: digs in all the same, and lands at %d (%.0f left of her)" % [how, o.at, o.m.hp], o.dug > 0 and o.at > 0 and o.m.hp >= Widow.KEEPS - 0.1 and o.lost == 15.0)
+	for way: float in [1.0, -1.0]:
+		_beamed(5.0, 3, 22)
+		fresh(12.5 - 9.5 * way, 27.0)
+		h.pos = Vector2(12.5 - 9.5 * way, 27.0)
+		main.met.clear()
+		main.lands = -999
+		var m := foe("widow", 12.5 + 1.0 * way, 27.0) as Widow
+		m.news = true
+		var hp := h.hp
+		var dug := -1
+		var lands := Vector2.INF
+		for i in 200:
+			pad.x = way
+			step()
+			if m.state == "scrape" and dug < 0:
+				dug = i
+			if m.state == "land" and lands == Vector2.INF:
+				lands = Vector2(m.pos.x - h.pos.x, i)
+				break
+		truth("widow      she runs in at full speed %+.0f: the first one digs in at %d and lands %.1f cells in front of her at %.0f (she loses %.0f)" % [way, dug, lands.x * way, lands.y, hp - h.hp], dug > 0 and lands != Vector2.INF and lands.x * way > -1.6 and lands.x * way < 4.0)
+	pad.clear()
+
+
+## Whoever she cannot come to cannot shoot her for nothing: she pulls her shells together and goes.
+func _widow_shuts() -> void:
+	_beamed(5.0, 12, 30)
+	fresh(8.0, 27.0)
+	main.met["widow"] = true
+	var m := foe("widow", 15.0, 27.0) as Widow
+	m.threat = 9.0
+	for i in 160:
+		h.pos = Vector2(8.0, 27.0)
+		m.threat = 9.0
+		step()
+	var near := m.pos.x
+	var under := m.under_beam()
+	for i in 90:
+		h.pos = Vector2(8.0, 27.0)
+		if i % 5 == 0:
+			m.pricked(9.0, 1.0, m.middle(), 0.0, 0.03, false)
+		if i == 40:
+			m.take(60.0, 1.0, 0.1, 0.0, false, true)
+		step()
+	truth("widow      she stands outside, the Widow waits at %.1f under her beam (%s); shots glance off (%.0f left) and she draws back to %.1f" % [near, under, m.hp, m.pos.x], under and near > 12.0 and m.hp == 55.0 and m.pos.x > near + 2.0 and m.under_beam())
+
+
+## Two of them: one comes, the other only creeps.
+func _widow_two() -> void:
+	_beamed(5.0)
+	fresh(12.5, 27.0)
+	main.met["widow"] = true
+	var a := foe("widow", 8.0, 27.0) as Widow
+	var b := foe("widow", 17.0, 27.0) as Widow
+	var both := 0
+	var falls := 0
+	var by := {}
+	for i in 1800:
+		h.safe = 9
+		h.pos = Vector2(12.5, 27.0)
+		for m: Widow in [a, b]:
+			m.threat = 9.0
+			if m.state == "land" and m.st == 1:
+				falls += 1
+				by[m] = by.get(m, 0) + 1
+		step()
+		both += int(a.state in ["scrape", "drop", "land", "lie"] and b.state in ["scrape", "drop", "land", "lie"])
+	truth("widow      two of them for half a minute: %d falls, by both (%s), never both at once (%d)" % [falls, by.values(), both], falls >= 6 and by.size() == 2 and both == 0)
+
+
+## She runs to and fro under her as it comes, for a minute: the Widow never hangs in one thing for good.
+func _widow_goes_on() -> void:
+	_beamed(5.0)
+	fresh(12.5, 27.0)
+	main.met["widow"] = true
+	main.rng.seed = 11
+	var m := foe("widow", 12.5, 27.0) as Widow
+	var most := {}
+	var falls := 0
+	var way := 1.0
+	for i in 3600:
+		h.safe = 9
+		m.threat = 9.0
+		if i % 37 == 0:
+			way = [1.0, -1.0, 0.0, 0.0][main.rng.randi() % 4]
+		pad.x = way if h.pos.x > 5.0 and h.pos.x < 20.0 else signf(12.5 - h.pos.x)
+		step()
+		falls += int(m.state == "land" and m.st == 1)
+		most[m.state] = maxi(most.get(m.state, 0), m.st)
+	pad.clear()
+	truth("widow      she runs to and fro under her for a minute: %d falls, and she is never stuck: %s" % [falls, most], falls >= 5 and most.turnup < 30 and most.creep < 900 and most.catch < 30 and most.get("run", 0) < 125)
+
+
+## In her own place: where she may come down, both ways round; that she never leaves her beam; and what is left of her.
+func _widow_places() -> void:
+	_beamed()
+	for q: Array in [["village", 1.0], ["village~", -1.0]]:
+		main.run.fixed = PackedStringArray([q[0]])
+		main.start()
+		main.frozen = 0
+		var wide: int = main.level.rooms[0].w
+		for spot: Array in [[36.5, 28.0], [37.8, 19.0]]:
+			var x: float = spot[0] if q[1] > 0.0 else wide - spot[0]
+			h.pos = Vector2(x, spot[1])
+			for m: Mob in main.mobs:
+				m.queue_free()
+			main.mobs.clear()
+			var m := foe("widow", x, spot[1]) as Widow
+			m.roams = 7.0
+			step()
+			var bad := 0
+			for s in m.spots:
+				var off: float = main.level.floor_below(s.x, m.beam + 1.0) - s.y
+				bad += int(absf(off) > 0.01 or main.lifts.any(func(l: Lift) -> bool: return s.x > l.x0 - 0.9 and s.x < l.x1 + 1.9))
+			var from: float = m.spots[0].x if m.spots else 0.0
+			var to: float = m.spots[-1].x if m.spots else 0.0
+			var out_ := 0
+			var lands := 0
+			main.met["widow"] = true
+			for i in 1500:                                     # she goes up and down under her, and she comes after her
+				h.safe = 9
+				h.vel = Vector2.ZERO
+				var u := clampf(0.5 + 0.7 * sin(i * 0.004), 0.0, 1.0)
+				h.pos = Vector2(lerpf(from, to, u), 0.0)
+				h.pos.y = main.level.floor_below(h.pos.x, m.beam + 1.0)
+				h.last = h.pos
+				m.threat = 9.0
+				step()
+				lands += int(m.state == "land" and m.st == 1)
+				out_ += int(m.under_beam() and (m.pos.x < m.from_x - 0.1 or m.pos.x > m.to_x + 0.1 or main.level.inside(m.pos + Vector2(0, -0.3))))
+			truth("widow      %-8s beam at row %.0f from %.1f to %.1f, she drops between %.1f and %.1f, none of it at an edge or a lift (%d); %d falls in 25 seconds, never beside her beam (%d)" % [q[0], m.beam, m.from_x, m.to_x, from, to, bad, lands, out_],
+				m.has_beam and m.spots.size() > 20 and bad == 0 and lands >= 3 and out_ == 0)
+	main.run.fixed = PackedStringArray(["harbour"])
+	main.start()
+	_beamed(5.0)
+	fresh(12.5, 27.0)
+	var m := foe("widow", 13.0, 27.0) as Widow
+	step(3)
+	m.hp = 5.0
+	m.take(20.0, 1.0, 0.2, 0.0, false, true)
+	step(2)
+	truth("widow      cut down she leaves %d pieces, and nothing of her shadow" % main.gore.pieces.size(), m.dead and main.gore.pieces.size() >= Art.chunks["widow"].size())

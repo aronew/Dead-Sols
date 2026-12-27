@@ -31,13 +31,13 @@ The short list. Everything here is explained further down.
 
 | | Status |
 |---|---|
-| The sixteen new enemies, four for each new district | twelve on a TEST PAGE, the four of the river village BEING BUILT |
+| The sixteen new enemies, four for each new district | twelve on a TEST PAGE. Of the river village's four, Porter and Widow are finished, Ferryman and Lantern Keeper BEING BUILT |
 | A strict rule that only one enemy of a group strikes at a time | TEST PAGE |
 | Bring over from the test pages: winding districts with lifts and teleporters, weapons in cases, train rides, six more city places, three new districts | TEST PAGE, waits for approval |
 | A whole run: 3 districts, boss, 2 districts, boss, 1 district, last boss | AGREED |
 | Three bosses | AGREED. The author has pictures, we look at them together later |
 | Every level of every district. Each new one has one place so far | AGREED |
-| The river village | AGREED, its first place gets built next |
+| The river village | BEING BUILT: its first place is finished and comes to the test page with its enemies |
 | Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued |
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird comes first |
@@ -81,7 +81,7 @@ The short list. Everything here is explained further down.
 | **Harbour of Light** | the first one | TEST PAGE |
 | **White Towers** | the first one | TEST PAGE |
 | **Old Town** | the first one | TEST PAGE |
-| **River village** at night, inspired by the stilt houses of Fenghuang | none. Ground, colours and a picture are [planned](../drafts/village/plan.md) | AGREED, its first place gets built next |
+| **River village** at night, inspired by the stilt houses of Fenghuang | the first one ([plan](../drafts/village/plan.md)) | BEING BUILT: finished, comes to the test page next |
 | Snow mountain, bamboo forest, neon city, highway market | ideas with pictures | OPEN |
 
 - **Light and colours of its own:** every new district has them, TEST PAGE. How that is done: [look.md](look.md#another-area).
@@ -162,7 +162,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 | Harbour of Light | Hologram Concourse | Afterimage, Sweep Runner, Relay Cantor, **Signal Marshal** | deception and moving attack lanes |
 | River village | Fenghuang: The Hushed River | Pole Ferryman, Eave Widow, Drowned Porter, **Lantern Keeper** | reach, ambush, uneasy stillness |
 
-The river village's four can be made now, but they need the village before anybody can meet them there.
+In the river village the Porter sleeps in the mask workshop and the Widow hangs over the washing stones. Ferryman and Lantern Keeper follow.
 
 **How they are put together**
 

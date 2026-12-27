@@ -93,6 +93,7 @@ func settle(room: Room, far_from := Vector2.INF) -> void:
 		if home.distance_to(far_from) < 15.0:
 			continue
 		var n := int(f[2])
+		home.x = _off_gates(home.x, 2.6 + maxf(n * 0.40, 0.8))
 		for i in n:
 			var b := Bird.new()
 			b.span = maxf(n * 0.40, 0.8)
@@ -102,7 +103,22 @@ func settle(room: Room, far_from := Vector2.INF) -> void:
 			b.dir = 1.0 if rng.randf() < 0.5 else -1.0
 			b.left = rng.randi_range(5, 130)
 			b.coat = [0, 0, 0, 0, 1, 1, 1, 2][rng.randi_range(0, 7)]
+			var floor_y := level.floor_below(b.pos.x, home.y - 0.32)
+			if absf(floor_y - home.y) > 0.32:                    # beside the floor it was sent to
+				continue
+			b.pos.y = floor_y
+			b.last = b.pos
 			birds.append(b)
+
+
+## Where one of the places has its own gate, one cuts off what the other shows, a bird too: so a flock keeps this far away from the joint.
+func _off_gates(x: float, least: float) -> float:
+	for r in level.rooms:
+		for side in 2:
+			var from := x - r.at.x - r.w * side
+			if level.built(r, side) and absf(from) < least:
+				return x - from + (least if from > 0.0 else -least)
+	return x
 
 
 ## Those left far behind are no longer looked after.

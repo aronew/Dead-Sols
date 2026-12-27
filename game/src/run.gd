@@ -7,7 +7,7 @@ const FIRST := "station_01"
 const ROOMS := ["yard", "steps", "canal", "roofs", "bridge", "market", "decks"]
 const PART := 4                       ## after so many rooms everybody is one step stronger, and she is healed
 const RANGED := ["archer", "wire"]    ## those who strike from afar: only a few at once
-const CALLED := {"harbour": "HARBOUR OF LIGHT", "towers": "WHITE TOWERS", "oldtown": "OLD TOWN"}
+const CALLED := {"harbour": "HARBOUR OF LIGHT", "towers": "WHITE TOWERS", "oldtown": "OLD TOWN", "village": "RIVER VILLAGE"}
 const AIR := ["drone", "orb", "cantor"]         ## those who fly
 
 var rng := RandomNumberGenerator.new()

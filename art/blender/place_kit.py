@@ -461,7 +461,7 @@ class Place:
         """How wide the room is. With it, art/place.sh also makes the same place the other way round: <name>_flip."""
         self.says["wide"] = cells
 
-    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None, tuck=0):
+    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None, tuck=0, only="", hang=0.0):
         """fog: 0 to 1, how far it sinks into the sky colour. line: weight of its outlines. sun=0: indoors, lit from above.
         cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it.
         floor=2: you can jump up through it, so all of it is drawn behind the hero.
@@ -473,8 +473,13 @@ class Place:
         ride=(to the right, up, seconds): it goes that far and back again, and waits a while at both ends.
         goes=(to the right, up, seconds, rest, start): it goes that far, one way only. Then it is gone for rest seconds and comes again from
         where you built it. start: so many seconds of that are over when the game begins. Let it begin and end where nobody sees it.
+        only="water": nobody sees it but the open water: it is in the mirror, and above the water there is nothing. Build it upright at its true
+        place, the game turns it over. It throws no shadow. only="air": the other way round, it is there and the water does not show it.
         lift=0: it belongs to the first lift in the room's file (1 to the second) and goes up and down with it. Build it where the lift
-        stands at its lower floor, its plate as high as the floor there. It counts as floor=1 and never gets wet. Light one can see through goes along with it."""
+        stands at its lower floor, its plate as high as the floor there. It counts as floor=1 and never gets wet. Light one can see through goes along with it.
+        lift=0 and turn=(x, depth, height, speed): it does not ride along, but goes round that point while the lift moves, speed in degrees for
+        every cell the lift rises. With hang= as well it is a rope, so many cells long, that hangs from that point down to the lift: it gets
+        shorter as the lift comes up."""
         how = dict(fog=fog, line=line, sun=sun, cast=cast, floor=floor, tuck=tuck, draw=draw, reads=reads, when=when)
         if turn:
             how.update(turn=[float(q) for q in turn], cast=0, sun=0)
@@ -482,9 +487,17 @@ class Place:
             how.update(turn=[0.0] * 4 + [float(q) for q in ride], cast=0, sun=0)
         if goes:
             how.update(turn=[0.0] * 4 + self._way(goes), cast=0, sun=0)
+        if only:
+            how.update(only=self._only(name, only))
         if lift is not None:
-            how.update(turn=[0.0] * 6 + [-1.0 - lift], cast=0, sun=0, floor=floor or 1)
+            how.update(turn=([float(q) for q in turn] + [0.0, 0.0] if turn else [0.0] * 6) + [-1.0 - lift] + ([float(hang)] if turn else []), cast=0, sun=0, floor=floor or 1)
         return Part(self, name, **how)
+
+    @staticmethod
+    def _only(name, only):
+        if only not in ("water", "air"):
+            raise SystemExit(f"{name}: only= is \"water\" or \"air\"")
+        return only
 
     @staticmethod
     def _way(goes):
@@ -494,7 +507,7 @@ class Place:
             raise SystemExit(f"goes={list(goes)}: it takes [to the right, up, seconds, rest, start]")
         return q + [0.0] * (5 - len(q))
 
-    def hologram(self, name, figure, x, y, z, high, colours, front=False, fog=0.0, reads=0, goes=None, rings=True, column=None, spin=None, angle=0, seen_from=None):
+    def hologram(self, name, figure, x, y, z, high, colours, front=False, fog=0.0, reads=0, goes=None, rings=True, column=None, spin=None, angle=0, seen_from=None, only="", when=0):
         """Light one can see through, standing in the air: the drawing art/source/holo/<figure>.json (docs/rooms.md says what is in it).
         x: its middle. y: how deep in the picture. z: its foot. high: how many cells it is high where it stands; at the depth y it is drawn
         16 / (16 + y) as large. colours: a word such as "coral". The palette then has the rows coral_deep, coral_mid, coral_light, coral_line,
@@ -505,7 +518,7 @@ class Place:
         spin: seconds in which a solid turns once round, 0: it stands still, below 0: the other way round; left out: as its file says. angle:
         how far it is turned to begin with, in degrees, seen from above against the clock. seen_from: the x of the picture's middle from which
         a solid shows the outline it was drawn with; from elsewhere one sees it a little from the side.
-        fog, reads, goes: as for a part. Wet floors and open water show it. It throws no shadow, and nobody can stand on it."""
+        fog, reads, goes, only: as for a part. Wet floors and open water show it. It throws no shadow, and nobody can stand on it."""
         if front and y >= 0:
             raise SystemExit(f"{name}: front=True is for light in front of the hero, so its y has to be below 0")
         if seen_from is not None:
@@ -513,14 +526,20 @@ class Place:
         tones = [t for t in ("dark", "deep", "mid", "light", "line", "ring", "halo") if t != "dark" or f"{colours}_dark" in self.palette["colours"]]
         self._stand(name, figure, x, y, z, high, {t: f"{colours}_{t}" for t in tones},
                     dict(fog=fog, reads=reads, goes=goes, colours=colours, front=int(front), rings=int(rings), column=[0.0] * 3 if column is False else column and [float(q) for q in column],
-                         spin=spin if spin is None else float(spin), angle=float(angle)))
+                         spin=spin if spin is None else float(spin), angle=float(angle), only=only or None, when=when or None))
 
-    def figure(self, name, figure, x, y, z, high, rows, fog=0.0, reads=0, goes=None):
+    def figure(self, name, figure, x, y, z, high, rows, fog=0.0, reads=0, goes=None, only="", when=0, near=None, soft=0, starts=None):
         """The same kind of drawing as solid flat paint: signs, posters, people. rows: the row of the palette for each of its tones,
         {"deep": …, "mid": …, "light": …, "line": …}, and "dark" if it has that; those it does not use can be left out. It has no sun and no shadow of its own, so give it
         rows that suit the place it hangs in. A row one can see through (steam, smoke) stays so. Everything else as for S.hologram, but it has
-        no glow, no rings, no column and no foot that dissolves."""
-        self._stand(name, figure, x, y, z, high, dict(rows), dict(fog=fog, reads=reads, goes=goes, **{t: rows[t] for t in rows}))
+        no glow, no rings, no column and no foot that dissolves. only="water": somebody whom only the water shows. when: 1 only in the room as
+        it is drawn, 2 only in the one turned round. near=(from x, to x): its drawings begin when the hero is there, it holds the last one, and goes
+        back when she is gone. soft=1: with goes= it comes and goes little by little, in strokes, instead of at once.
+        starts=(from x, to x, from height, to height), with goes: nobody sees it until her feet are in this box for the first time. Then it goes its way once,
+        softly, and is gone until the next run."""
+        if starts and not goes:
+            raise SystemExit(f"{name}: starts= only makes sense with goes=")
+        self._stand(name, figure, x, y, z, high, dict(rows), dict(fog=fog, reads=reads, goes=goes, only=only or None, when=when or None, near=near and [float(q) for q in near], soft=soft or None, starts=starts and [float(q) for q in starts], **{t: rows[t] for t in rows}))
 
     def _stand(self, name, figure, x, y, z, high, rows, how):
         """Puts a drawing into the .blend, to be seen and moved there. The game gets it from its file (art/ink/figures.py), not from these faces."""
@@ -552,6 +571,8 @@ class Place:
         ob = bpy.data.objects.new(name, me)
         ob.location = (x, y, z)
         how = dict(how, figure=figure, high=float(high))
+        if how.get("only"):
+            self._only(name, how["only"])
         if how["goes"]:
             how["goes"] = self._way(how["goes"])
         for k, q in how.items():
@@ -614,10 +635,39 @@ class Place:
         """What the wet floors reflect: this part of the wall behind them, which stands at the depth deep."""
         self.says["mirror"] = [x0, x1, z0, z1, px, deep]
 
-    def pool(self, x0, x1, height, deep):
+    def pool(self, x0, x1, height, deep, calm=None):
         """Open water between two banks, from x0 to x1, that runs into the picture for so many cells. In front of the banks it is as wide as
-        the picture. It mirrors everything above it. Build nothing that shows its surface: the game draws it."""
+        the picture. It mirrors everything above it. Build nothing that shows its surface: the game draws it.
+        calm: how much the mirror is torn into strokes, 1 as everywhere. Below 1 (0.3: a still night) an upright edge stays one gentle wave, and
+        the water shows the ink lines, the small things and the light one can see through as well."""
+        if calm is not None and calm < 1:
+            self.says["calm"] = float(calm)
         self.says["pool"] = [x0, x1, height, deep]
+
+    def mist(self, y, low, top, row, much, x0=-120.0, x1=220.0, seed=1, cut=0.35, only=""):
+        """A soft sheet of mist at the depth y, thick at its foot (height low) and gone at about top, in the colour of a row of the palette. much: how
+        dense, 0 to 1. cut: how torn it is, 0 to 0.5. At x0 and x1 it fades. It drifts slowly. What stands behind it, lines too, is drawn before it."""
+        self._air("mist", [x0, x1, y, low, top, much, seed, cut], row, only)
+
+    def shine(self, x, y, z, r, row, much, only="", flat=1.0, when=0):
+        """A soft round glow in the air, r cells wide to each side, in the middle as strong as much says (0 to 1)."""
+        self._air("shine", [x, y, z, r, much, flat], row, only)
+        if when:                                                  # 1: only in the room as it is drawn, 2: only in the one turned round
+            self.says["air"][-1].append(when)
+
+    def clouds(self, y, x0, x1, low, top, row, much=1.0, seed=1):
+        """Long flat clouds that glide, on one sheet far away. Three rows of the palette, one after the other: thin pale ones, the brightest, dark ones."""
+        self._air("clouds", [x0, x1, y, low, top, much, seed, 0.0], row, "")
+
+    def _air(self, kind, size, row, only):
+        if row not in self.palette["colours"]:
+            raise SystemExit(f"{kind}: no colour called '{row}'")
+        self.says.setdefault("air", []).append([kind, [float(q) for q in size], row, self._only(kind, only) if only else ""])
+
+    def veils(self, *deep):
+        """Sheets of mist one can see through (rows with eight digits) hang at these depths. Everything behind such a sheet is then drawn before
+        it, its lines too, so the mist lies over them. Without this the lines of far things are drawn over all mist."""
+        self.says["veils"] = [float(q) for q in deep]
 
     def clock(self, x, deep, height, r):
         """A clock face. The game draws its hands."""
@@ -680,6 +730,7 @@ Custom properties of an object (Object Properties, Custom Properties). All are o
   floor  1: its top is walked on, so feet are drawn over it. 2: you can jump up through it
   tuck   1: its left and right ends count as standing behind the hero, as floors do. For walls that floors run up to
   draw   0: nobody sees it, only its shadow
+  only   water: it is only seen in open water. air: everywhere but there
   reads  1: a sign with writing, which stays readable when the place is turned the other way round
   when   1: not there when the place is turned round. 2: only there then
   turn   four numbers, x, depth, height, speed: it goes round that point like a wheel, speed in degrees a second

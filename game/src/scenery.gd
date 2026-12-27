@@ -71,7 +71,7 @@ func _init() -> void:
 
 ## Draws once, unseen, with everything that only some rooms need: see Main._warm_up.
 func warm_up() -> void:
-	for q: String in ["water.gdshader", "glow.gdshader", "holo.gdshader", "holo_depth.gdshader", "paint.gdshader"]:
+	for q: String in ["water.gdshader", "glow.gdshader", "holo.gdshader", "holo_depth.gdshader", "paint.gdshader", "mist.gdshader"]:
 		var n := Place.over_all(Place.painted(q), 0)
 		add_child(n)
 		get_tree().create_timer(1.0).timeout.connect(n.queue_free)
@@ -188,7 +188,7 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 	in_use.clear()
 	theirs.clear()
 	for r in level.rooms:
-		var strip := Vector2(_strip(r.at.x, view.x) if _ends(r, 0) else -9.0, _strip(r.at.x + r.w, view.x) if _ends(r, 1) else 9.0)
+		var strip := Vector2(_strip(r.at.x + _past(r, 0), view.x) if _ends(r, 0) else -9.0, _strip(r.at.x + r.w + _past(r, 1), view.x) if _ends(r, 1) else 9.0)
 		if strip.x >= 1.0 or strip.y <= 0.0:
 			continue
 		if level.tall:
@@ -217,7 +217,7 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 				p.under(port if its else Vector2(1e6, 0.0))
 				own.append(p)
 		theirs[r.index] = own
-		var ends := Vector2(r.at.x + PIER - 0.05 if strip.x > -9.0 else -1e6, r.at.x + r.w - PIER + 0.05 if strip.y < 9.0 else 1e6)
+		var ends := Vector2(r.at.x + PIER - 0.05 if strip.x > -9.0 and not level.built(r, 0) else -1e6, r.at.x + r.w - PIER + 0.05 if strip.y < 9.0 and not level.built(r, 1) else 1e6)
 		for p in own:
 			p.only(strip, ends)
 			here.append(p)
@@ -271,6 +271,15 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 ## Has this room a wall at its end? Otherwise its picture goes on there.
 func _ends(r: Room, side: int) -> bool:
 	return (r.walled & (2 if side == 1 else 1)) != 0
+
+
+## How far beside its joint a place ends: one with a gate of its own goes on to where the wall of the city would end.
+func _past(r: Room, side: int) -> float:
+	var out := 1.0 if side == 1 else -1.0
+	var next := r.index + int(out)
+	if level.built(r, side):
+		return PIER * out
+	return -PIER * out if next >= 0 and next < level.rooms.size() and level.built(level.rooms[next], 1 - side) else 0.0
 
 
 ## One of the things that can stand in the picture several times. The second of a kind is opened when it is needed for the first time.

@@ -47,6 +47,7 @@ var near := 1.0                      ## films may stand closer (--near)
 var cam := Vector2.ZERO               ## top left corner of the picture, in cells
 var cam_last := Vector2.ZERO
 var ground_y := 0.0
+var held := -INF                     ## how far down the picture was at the edge of a deep hole: on the way into it, it does not come up again
 var slope := 0.0                     ## how far the picture goes ahead of her on stairs, up or down
 var lead := 0.0
 var climb := 0.0                      ## the speed of the camera, up and down
@@ -825,6 +826,7 @@ func _cam_goal() -> Vector2:
 	var foot := Vector2(hero.pos.x, maxf(hero.pos.y, ground_y))      # a jump is not another floor
 	var ends := level.limits(foot)
 	var y := ground_y
+	var peeks := false
 	falling = lerpf(falling, maxf(hero.vel.y, 0.0) if hero.pos.y > ground_y + 0.2 and not hero.grounded else 0.0, 0.20)
 	gaze = gaze + 1 if pad.y > 0.5 and hero.grounded and absf(hero.pos.x - hero.last.x) < 0.01 else 0
 	if hero.pos.y > ground_y:
@@ -839,13 +841,21 @@ func _cam_goal() -> Vector2:
 	y += slope
 	if gaze > 16:
 		y += 4.5
-	if hero.grounded:                                          # at the edge of a deep hole the picture shows more of what lies below
+	if hero.grounded or hero.pos.y < ground_y + 0.2:           # at the edge of a deep hole the picture shows more of what lies below. A jump there does not lift it
+		var on := hero.pos.y if hero.grounded else ground_y
 		var r := level.rooms[here]
 		for q: Array in r.data.get("peek", []):                # [from column, to column, row, so many rows]. With a 1 behind them only in the room as it is drawn, not turned round
-			if hero.pos.x > r.at.x + q[0] and hero.pos.x < r.at.x + q[1] and absf(hero.pos.y - r.at.y - q[2]) < 0.3:
+			if hero.pos.x > r.at.x + q[0] and hero.pos.x < r.at.x + q[1] and absf(on - r.at.y - q[2]) < 0.3:
 				y += q[3]
+				peeks = true
 	if level.folds(hero.pos.x) and hero.pos.y > ground_y + 0.2 and hero.vel.y > 0.0 and not hero.grounded:      # a long way down: the picture is at the landing before she is
 		y = minf(maxf(_landing(6), hero.pos.y), hero.pos.y + (14.0 if hero.state == Hero.S.SLAM else falling * 31.0))
+	if peeks:
+		held = y
+	elif hero.grounded or held <= y:
+		held = -INF
+	if held > y or peeks:                                      # she fell, or leapt off: until she has passed what it showed, it stays there. Nor does a jump take her out at the top
+		y = minf(held, maxf(hero.pos.y + FEET * view.y - 2.5, ground_y))
 	if hero.vel.y > 0.1 and not hero.grounded:                 # on a long way down the door at the landing counts, not the height she is passing
 		foot.y = maxf(foot.y, _landing(6))
 	return Vector2(clampf(level.kept_in(hero.pos.x + lead - view.x * 0.5, view.x, foot), 0.0, level.w - view.x),
@@ -931,6 +941,7 @@ func _process(delta: float) -> void:
 	for l in lifts:
 		l.shown = lerpf(l.last, l.y, alpha)
 	if to_open.is_empty():                             # else it is dark, and the next district is only half there
+		Place.her = Vector2(hero.pos.x, Scenery.ZERO - hero.pos.y)
 		scenery.look(at, seen, delta * (0.0 if frozen > 0 else rate))
 	gore.stains.lake = scenery.water_row
 	scenery.stark(0 if stark <= 0 else (2 if stark > stark_dark else 1))
@@ -1272,7 +1283,7 @@ func steps_up(m: Mob) -> bool:
 
 ## Could this one strike her in a moment?
 func _waits(m: Mob) -> bool:
-	return m.nearly_ready() and _fights(m) and (not m is Walker or (absf(m.pos.x - hero.pos.x) < (m as Walker).keep + 1.5 and absf(m.pos.y - hero.pos.y) < 1.6))
+	return m.nearly_ready() and _fights(m) and (not m is Walker or (absf(m.pos.x - hero.pos.x) < (m as Walker).keep + 1.5 and (absf(m.pos.y - hero.pos.y) < 1.6 or m is Widow)))
 
 
 func _eager(m: Mob) -> float:
@@ -1311,4 +1322,5 @@ func hero_died() -> void:
 
 ## The day goes on where it was.
 func restart() -> void:
+	Place.run += 1
 	start()

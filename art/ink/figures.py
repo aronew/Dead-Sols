@@ -29,8 +29,9 @@ class Order:
     between two of them the lines and the patches of light that stand there. Nearer than the last one everything is as in any other place."""
     RUNG = 6
 
-    def __init__(self, figures):
-        self.at = sorted((f["at"][1] for f in figures if f["colours"] and not f["front"]), reverse=True)[-16:]
+    def __init__(self, figures, veils=()):
+        """veils: how deep sheets of mist hang. They are treated like lights: what stands behind them is drawn before them."""
+        self.at = sorted({round(d, 3) for d in [f["at"][1] for f in figures if f["colours"] and not f["front"]] + [d + 0.01 for d in veils]}, reverse=True)[-16:]
         self.given = {}
 
     def rank(self, y):
@@ -426,6 +427,8 @@ def build(figures, says, rows, order, flip, through=()):
         if flip:                                        # with writing on it, it only changes its place
             x = says["wide"] - x - (0 if turn else sum(across(f)) * fig["high"])
             goes = [-goes[0], *goes[1:]] if goes else []
+            fig = dict(fig, near=[says["wide"] - q for q in fig["near"][::-1]]) if fig.get("near") else fig
+            fig = dict(fig, starts=[says["wide"] - fig["starts"][1], says["wide"] - fig["starts"][0], *fig["starts"][2:]]) if fig.get("starts") else fig
         f = mirrored(f) if turn else f
         ids, wears = [0] * len(TONES), {t: f"{fig['colours']}_{t}" for t in TONES} if light else fig["rows"]
         for i, t in enumerate(TONES):
@@ -435,7 +438,7 @@ def build(figures, says, rows, order, flip, through=()):
             ids[i] = rows.index(r) * 4 if r else 0
         clear = () if light else tuple(t for t in TONES if t in fig["rows"] and ids[TONES.index(t)] // 4 in through)
         many = len(f["pages"]) if len(f["pages"]) > 1 else 0
-        if not (light or f["solid"] or goes or f.get("bends") or many):      # paint that never moves is one shape for the whole place
+        if not (light or f["solid"] or goes or f.get("bends") or many or fig.get("only")):      # paint that never moves is one shape for the whole place
             h = shapes(f, light, None, clear)
             for heap, to in ((h["faces"], still), (h["over"], lines.setdefault(order.rung(y, 1) or -1, Heap()))):
                 to.take(heap, fig["high"], (x, z, -y), ids, fig["fog"])
@@ -447,7 +450,7 @@ def build(figures, says, rows, order, flip, through=()):
         one = dict(mesh=mesh, light=int(light), solid=int(f["solid"]), at=num(x, z, -y), high=num(fig["high"])[0], ids=ids)
         for k, v in dict(fog=num(fig["fog"])[0], front=fig["front"], goes=num(*goes), foot=num(f.get("foot", 0))[0] if light else 0, net=f.get("net", 0.115 if f["solid"] else 0.0215) if light else 0, rim=f.get("rim", 0) if light and f["solid"] else 0, spin=f["spin"] if f["solid"] else 0,
                          angle=round(math.radians(f["angle"]), 5) if f["solid"] else 0,
-                         poses=many, beat=f.get("beat", 6) if many else 0,
+                         poses=many, beat=f.get("beat", 6) if many else 0, only=fig.get("only"), near=fig.get("near"), soft=fig.get("soft"), starts=fig.get("starts"),
                          bends=[num(*b["at"], *(np.array(b["way"]) / np.hypot(*b["way"])), b["long"], math.radians(b["degrees"]), b["seconds"], b.get("late", 0)) for b in f.get("bends", [])]).items():
             if v:
                 one[k] = v
@@ -472,6 +475,6 @@ def build(figures, says, rows, order, flip, through=()):
     for rung, h in lines.items():
         parts += h.parts(f"still{rung}")
     # the largest lights in the picture are those that a wet floor shows
-    big = sorted((h for h in heads if h["light"] and not h.get("front")), key=lambda h: -h["high"] / (16 - h["at"][2]))[:FLOORS]
+    big = sorted((h for h in heads if h["light"] and not h.get("front") and h.get("only") != "water"), key=lambda h: -h["high"] / (16 - h["at"][2]))[:FLOORS]
     head = dict(figures=heads, still=[r for r in sorted(lines) if lines[r].n], lights=[[heads.index(h), *(num(*glows[h["mesh"]][0])), *(num(*glows[h["mesh"]][1]))] for h in big])
     return parts, head, sheet, dry, [-h["at"][2] for h in big]

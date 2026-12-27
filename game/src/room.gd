@@ -189,6 +189,8 @@ func _turn_round() -> void:
 	var l: Variant = data.get("left", -1)
 	data.left = data.get("right", -1)
 	data.right = l
+	data.own_gate = [0, 2, 1, 3][int(data.get("own_gate", 0))]
+	data.ridge = data.get("ridge", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	data.dry = data.get("dry", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	data.lifts = data.get("lifts", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
 	data.no_ghosts = data.get("no_ghosts", []).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0]] + q.slice(2))
