@@ -22,7 +22,8 @@ A 2D action roguevania. One hero, a new run every time, death sends her back to 
 4. **Places feel real.** A place first, a level second. The road winds and splits like an adventure, inside and outside, and one always knows the direction.
 5. **Weapons become favourites.** Each one moves and fights in its own way, not just with other numbers.
 6. **Fighting pays.** There is always something to earn, to choose and to come back for.
-7. **It is our own.** World, characters, names and art are original.
+7. **It sounds as good as it looks.** Music people want to own as a soundtrack, and effects that make every blow feel big.
+8. **It is our own.** World, characters, names and art are original.
 
 ## What is still missing
 
@@ -34,8 +35,12 @@ The short list. Everything here is explained further down.
 | A strict rule that only one enemy of a group strikes at a time | BEING BUILT |
 | Bring over from the test pages: winding districts with lifts and teleporters, weapons in cases, train rides, six more city places, three new districts | TEST PAGE, waits for approval |
 | A whole run: 3 districts, boss, 2 districts, boss, 1 district, last boss | AGREED |
-| Three bosses | AGREED, waits for the author's pictures |
-| More places for each new district. Each has one so far | AGREED |
+| Three bosses | AGREED. The author has pictures, we look at them together later |
+| Every level of every district. Each new one has one place so far | AGREED |
+| The river village | AGREED, its first place gets built next |
+| Saving | AGREED, what is saved and when is OPEN |
+| Music and sound effects at the level of a big game | WANTED |
+| Secret places in every district | WANTED, how one finds them is OPEN |
 | The inside of the train, with people who sell things | AGREED as the room between districts; what they sell is WANTED |
 | Enemies drop gold and sols | WANTED |
 | Weapon stands cost gold, and she chooses sword **or** gun | WANTED |
@@ -43,13 +48,14 @@ The short list. Everything here is explained further down.
 | Things bought with sols that stay for good | WANTED |
 | Mutations and buffs | WANTED |
 | A super that clears a crowd | WANTED, three pictures to choose from |
-| The river village | WANTED, planned, not released for building |
 | Two skills besides sword and gun | OPEN, chosen once, not confirmed |
 | How she grows during a run | OPEN |
 | Four more district ideas: snow mountain, bamboo forest, neon city, highway market | OPEN |
 | A parry | LATER |
 
 ## One run
+
+**A run** is how far she gets before she dies. It begins at the station and ends with her death, or with the last boss beaten.
 
 **Now, IN THE GAME:** the station, then hand-built rooms in a new order every run, without an end. Enemies slowly get stronger. A cleared room gives a drink back, and every four rooms she is healed. No gold, no choices, no goal, nothing kept.
 
@@ -59,6 +65,7 @@ The short list. Everything here is explained further down.
 - **Maze-like, not a real maze, AGREED:** the road winds, splits and turns back, but one always knows the direction. Only a clear way would be boring, a real maze confusing.
 - **Nobody walks back, AGREED:** a dead end, or a long way back, ends in a teleporter. She always chooses on the map where to go. **TEST PAGE**
 - **Up and down:** jumps, long drops and ways that turn back are IN THE GAME, lifts on a TEST PAGE. No ladders, few stairs.
+- **Secret places, WANTED:** every district hides some. How one finds them is OPEN.
 - **Platforms** are easy to notice, but never shout.
 - **Two districts to choose from** at some stops, as in Dead Cells: WANTED.
 - **What she starts with:** only the katana, everything else found or bought. OPEN, a proposal.
@@ -74,7 +81,7 @@ The short list. Everything here is explained further down.
 | **Harbour of Light** | the first one | TEST PAGE |
 | **White Towers** | the first one | TEST PAGE |
 | **Old Town** | the first one | TEST PAGE |
-| **River village** at night, inspired by the stilt houses of Fenghuang | none. Ground, colours and a picture are [planned](../drafts/village/plan.md) | WANTED: may its first place be built? |
+| **River village** at night, inspired by the stilt houses of Fenghuang | none. Ground, colours and a picture are [planned](../drafts/village/plan.md) | AGREED, its first place gets built next |
 | Snow mountain, bamboo forest, neon city, highway market | ideas with pictures | OPEN |
 
 - **Light and colours of its own:** every new district has them, TEST PAGE. How that is done: [look.md](look.md#another-area).
@@ -92,7 +99,7 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 | **Shop** | takes gold, makes the sword or gun in her hand stronger for this run | WANTED |
 | **Mutations and buffs** | powers to choose for this run | WANTED, a proposal stands in [run.md](run.md#the-train) |
 
-**Who these people are:** the author said they would design them, like the bosses. Not confirmed since. Nobody else invents them until then. A sheet with what their pictures need is still owed.
+**Who these people are:** we work out names, uses and what an image model has to be told; the author makes the pictures.
 
 ## Gold and sols
 
@@ -166,16 +173,27 @@ The river village's four can be made now, but they need the village before anybo
 
 ## Bosses
 
-Three, AGREED. Their pictures come from the author; then each fight is planned. What such a picture needs stands in [run.md](run.md#the-bosses).
+Three, AGREED. The author has made first pictures of them. We look at them together, then each fight is planned. What such a picture needs stands in [run.md](run.md#the-bosses).
+
+## Music and sound
+
+WANTED. The aim: people should ask where they can get the soundtrack, as they did with Hollow Knight. The music belongs to this game and makes it feel complete. The effects are just as important: everything should feel and sound like a big production.
+
+**Today, IN THE GAME:** one piece of music of 53 seconds for everything, rain, and 71 effects. All of it is made by a program, as a placeholder.
+
+## Saving
+
+AGREED: the game has to save. OPEN: what exactly, when, and what happens when one stops in the middle of a run. Today nothing is saved.
+
+## The story
+
+The author is thinking about the story and the ending. Nobody else writes them.
 
 ## Not talked about yet
 
 Nobody has decided these, and a finished game needs them:
 
-- the story: who she is, what a sol is, why she goes back, how it ends
-- keeping progress between visits, and leaving a run in the middle
 - title screen, pause, settings, choosing one's own keys. Today only sound and flash frames can be switched off
-- music for each district, the train and the bosses. Today there is one piece for everything
 - where the finished game will be sold or played. Today it runs in the browser and in Godot, with keys, gamepad or touch
 - the final name; Dead Sols is a working title
 
@@ -212,4 +230,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 26 Dec | Gold for the run, sols for good. Details still open | people should want to fight, and have to choose |
 | 27 Dec | All sixteen new enemies get built | every district needs its own |
 | 27 Dec | The parry waits | not sure yet whether the game needs it |
+| 27 Dec | The river village gets built | its night version is the favourite |
+| 27 Dec | The game saves, and has secret places | every game of this kind should |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
