@@ -40,7 +40,7 @@ The short list. Everything here is explained further down.
 | The river village | AGREED, its first place gets built next |
 | Saving | AGREED, what is saved and when is OPEN |
 | Music and sound effects at the level of a big game | WANTED |
-| Secret places in every district | WANTED, how one finds them is OPEN |
+| Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird comes first |
 | The inside of the train, with people who sell things | AGREED as the room between districts; what they sell is WANTED |
 | Enemies drop gold and sols | WANTED |
 | Weapon stands cost gold, and she chooses sword **or** gun | WANTED |
@@ -65,7 +65,7 @@ The short list. Everything here is explained further down.
 - **Maze-like, not a real maze, AGREED:** the road winds, splits and turns back, but one always knows the direction. Only a clear way would be boring, a real maze confusing.
 - **Nobody walks back, AGREED:** a dead end, or a long way back, ends in a teleporter. She always chooses on the map where to go. **TEST PAGE**
 - **Up and down:** jumps, long drops and ways that turn back are IN THE GAME, lifts on a TEST PAGE. No ladders, few stairs.
-- **Secret places, WANTED:** every district hides some. How one finds them is OPEN.
+- **Secret places, AGREED:** every district hides some. Five ways lead to them: a white bird that flies into a wall, a floor where the lift does not stop, a missing voice in the music, water that runs into a crack, and a mirror that shows a lamp nobody sees. [secrets.md](secrets.md) has each of them. How many there are and what lies inside is still a proposal.
 - **Platforms** are easy to notice, but never shout.
 - **Two districts to choose from** at some stops, as in Dead Cells: WANTED.
 - **What she starts with:** only the katana, everything else found or bought. OPEN, a proposal.
@@ -234,4 +234,5 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | The river village gets built | its night version is the favourite |
 | 27 Dec | Nagi becomes a bartender with long blue hair. Tansu, the old woman with drawers, is dropped for Momo | the people on the train should look cool |
 | 27 Dec | The game saves, and has secret places | every game of this kind should |
+| 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |

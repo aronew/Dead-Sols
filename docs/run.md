@@ -48,7 +48,7 @@ By the rules of the roguevania generator, with its four types and three sizes. D
 
 - It starts on a platform and ends on one, where the train waits. No guard and no lock at the end. Running past enemies stays allowed.
 - **Nobody walks back.** A dead end, or anything that takes more than about ten seconds to walk back through, ends in a teleporter, and from every teleporter she chooses on the map which of the others she wants to go to ([district.md](district.md#the-teleporters)). This is decided, and the test page of one district has it.
-- **In the corners:** a white bird sits beside everything worth finding.
+- **In the corners:** a white bird leads to a secret place, and only to that ([secrets.md](secrets.md)).
 - **A lamp:** one more lamp of life (+20) and 10% more damage, with every weapon. One on the way, one in a corner. 11 in a run.
 - **A weapon** in a parcel locker, and two purses of gold.
 - **A strong one:** one of the six enemies in a colour of its own, with twice the life, always off the way. (In a district with its own enemies, their elite could take this place.) It carries a blueprint, or a weapon once there are no blueprints left.
