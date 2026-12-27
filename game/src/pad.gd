@@ -4,6 +4,8 @@ extends RefCounted
 
 var x := 0.0
 var y := 0.0
+var deep := 0.0         ## how far down the stick is, from its middle. y only begins a third of the way out
+var slant := false      ## the thumb on the page's stick only drifted down there: that takes stairs and drops through boards, but it is no pull (web/index.html)
 var jump_held := false
 var jump := false
 var attack := false
@@ -23,12 +25,12 @@ static var holding := "keys"
 const KEYS := {
 	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP, KEY_I], "down": [KEY_S, KEY_DOWN],      # I is the stick of the page: W and the arrow make her jump as well
 	"jump": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP], "attack": [KEY_J, KEY_X], "dodge": [KEY_K, KEY_SHIFT, KEY_C], "heal": [KEY_F, KEY_Q], "restart": [KEY_R],
-	"shoot": [KEY_L, KEY_V, KEY_E], "take": [KEY_E],
+	"shoot": [KEY_L, KEY_V, KEY_E], "take": [KEY_E], "slant": [KEY_G],
 }
 const BUTTONS := {
 	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "up": [JOY_BUTTON_DPAD_UP], "down": [JOY_BUTTON_DPAD_DOWN],
 	"jump": [JOY_BUTTON_A], "attack": [JOY_BUTTON_X], "dodge": [JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER], "heal": [JOY_BUTTON_LEFT_SHOULDER],
-	"restart": [JOY_BUTTON_BACK], "shoot": [JOY_BUTTON_Y], "take": [JOY_BUTTON_Y],
+	"restart": [JOY_BUTTON_BACK], "shoot": [JOY_BUTTON_Y], "take": [JOY_BUTTON_Y], "slant": [],
 }
 const STICK := {"left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0], "up": [JOY_AXIS_LEFT_Y, -1.0], "down": [JOY_AXIS_LEFT_Y, 1.0],
 	"shoot": [JOY_AXIS_TRIGGER_RIGHT, 1.0]}       # a finger of its own: guns are held while the thumb jumps and rolls
@@ -77,6 +79,8 @@ func read() -> void:
 	if Input.is_action_pressed("left") and Input.is_action_pressed("right"):
 		x = newest                    # on a quick turn both keys are down for a moment: the last one wins, he never stops dead
 	y = Input.get_axis("up", "down")
+	deep = Input.get_action_raw_strength("down")
+	slant = Input.is_action_pressed("slant")
 	jump_held = Input.is_action_pressed("jump")
 	jump = Input.is_action_just_pressed("jump")
 	attack = Input.is_action_just_pressed("attack")
@@ -92,6 +96,7 @@ func read() -> void:
 func clear() -> void:
 	x = 0.0
 	y = 0.0
+	deep = 0.0
 	jump = false
 	jump_held = false
 	attack = false

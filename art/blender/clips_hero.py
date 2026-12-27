@@ -164,6 +164,24 @@ def _roll(t):
 
 add(Clip("roll", [], frames(3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3), func=_roll))
 
+# ================================================================== the knee slide: down on both knees, leaning back, one arm far out ahead of her
+# Her body is the one from the red SMG (clips_hero_smg.py), number for number: seven drawings that every weapon shares. The arm that is stretched
+# out is her far one until she gets up again (`other`). The middle three go round for as long as she slides, the last two are the rise.
+_knees = {**DEFAULT, **dict(hx=-0.10, hz=0.395, hyaw=30, syaw=20, hpitch=-26, spitch=-12, sroll=10, kpitch=1, kyaw=16, nfz=0.115, nfa=168, nfy=-0.13, nk=-4, ffx=-0.06, ffz=0.115, ffa=168, ffy=0.13, fk=2,
+          nhx=-0.36, nhz=-0.48, nhy=-0.14, nel=150, fhx=0.6127, fhz=0.0713, fhy=0.08, fel=-80, other=1, wa=17)}
+add(Clip("slide", [
+    (0, {**DEFAULT, **dict(hz=0.62, hyaw=4, syaw=4, hpitch=6, spitch=8, kpitch=4, kyaw=12, nfx=-0.30, nfz=0.195, nfa=42, nfy=-0.12, nk=-20, ffx=0.36, ffz=0.14, ffa=-10, ffy=0.10, fk=10,
+         nhx=0.20, nhz=-0.34, nhy=-0.20, nel=-140, fhx=0.5471, fhz=-0.055, fhy=0.06, fel=-90, other=1, wa=-38)}),
+    (2, {**_knees, **dict(hz=0.44, hpitch=-14, spitch=-6, nfz=0.13, nfa=140, ffz=0.14, ffa=130, nhx=-0.20, nhz=-0.52, fhx=0.6082, fhz=0.0331, sqx=1.04, sqz=0.97, wa=2)}),
+    (5, _knees),
+    (9, {**_knees, **dict(hz=0.39, hpitch=-29, spitch=-13, kpitch=-1, nhx=-0.38, nhz=-0.47, fhz=0.0823, wa=15)}),
+    (13, {**_knees, **dict(hpitch=-27, kpitch=2, nhx=-0.35, nhz=-0.49, fhx=0.6091, fhz=0.0738, wa=16.5)}),
+    (17, {**DEFAULT, **dict(hx=-0.02, hz=0.53, hyaw=16, syaw=12, hpitch=2, spitch=6, kpitch=4, kyaw=14, nfx=-0.36, nfz=0.236, nfa=62, nfy=-0.13, nk=-60, ffx=0.36, ffy=0.10, fk=36,
+          nhx=-0.20, nhy=-0.18, nel=170, fhx=0.5473, fhz=0.0211, fhy=0.06, fel=-90, other=1, wa=6)}),
+    (20, {**DEFAULT, **dict(hz=0.70, hyaw=-14, syaw=-6, hpitch=18, spitch=14, kpitch=6, kyaw=8, nfx=-0.50, nfz=0.205, nfa=46, nfy=-0.10, ffx=0.30, ffy=0.08,
+          nhx=0.5253, nhz=-0.016, nhy=-0.05, nel=-100, fhx=0.10, fhz=-0.40, fhy=0.14, fel=-140, wa=-24)}),
+], frames(2, 3, 4, 4, 4, 3, 4)))
+
 # ================================================================== the ground chain: down, up, round, and the big one
 # 1: from high behind the shoulder down to the far hip
 _wrap = dict(hz=0.74, hyaw=-36, syaw=-34, hpitch=20, spitch=20, kpitch=7, kyaw=6, nfx=0.56, nfa=0, ffx=-0.60, ffz=0.15, ffa=34, nhx=0.04, nhz=-0.45, nhy=0.16, nel=-110, wa=-160, wy=-14,

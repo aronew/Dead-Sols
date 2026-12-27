@@ -30,6 +30,7 @@ var leap: Array = []         ## the jump it is in the middle of
 var leap_t := 0
 var going := 1.0             ## the way it walked last
 var pulling := 0             ## ticks it has held the trigger
+var low := 0                 ## ticks it still holds down
 var off_at := 0.0            ## the row in which it steps off the lift in mid-ride
 var off_to := 0.0            ## and on which side. 0: it stays on until the lift stops
 var out_to := 0.0            ## and the side on which it goes on from there. 0: the way says it by itself
@@ -466,6 +467,9 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 	if pull > 0:
 		pull -= 1
 		pad.shoot_held = true
+	if low > 0:
+		low -= 1
+		pad.y = 1.0
 	if step >= list.size():
 		return
 	var s: Array = list[step]
@@ -496,6 +500,9 @@ func _play_list(pad: Pad, h: Hero, list: Array) -> void:
 			pad.attack = true
 			hold_on = int(s[4])
 			grips = s[3] == "grip"
+		"slide":                                              # down, for as long as it says
+			pad.y = 1.0
+			low = int(s[4]) if s.size() > 4 else 8
 		"slam":
 			pad.y = 1.0
 			pad.attack = true

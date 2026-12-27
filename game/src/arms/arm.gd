@@ -25,6 +25,7 @@ var on_the_move := false          ## a gun that fires whatever else she does: it
 var stands_for := {}              ## drawings of its own that it sometimes shows for a move everybody has: their name -> the name of that move
 var run := 1.0                    ## how fast she runs with it
 var firm := false                 ## a swing that has begun cannot be knocked out of her
+var sweeps_by := true             ## it changes sides when she goes down on her knees, and the eye wants to see how (Hero.swings_by)
 var sure := false                 ## goes through every guard
 var flick := true                 ## one hand is enough to shake the rain off it
 var rise := 16                    ## after a cut straight through she comes up as she does out of the rush, from this tick on. -1: that move has its own end

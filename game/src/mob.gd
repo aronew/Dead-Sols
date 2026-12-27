@@ -4,6 +4,7 @@ extends Body
 ## nobody lies down, they burst into pieces (gore.gd).
 
 ## The parts of a body a cut can be on, and how much further away each one counts than it is.
+const TRIP := 10.0             ## what it costs to be in the way of her knees
 const BONES := [["waist", "chest", 0.0], ["chest", "neck", 0.12], ["hipN", "kneeN", 0.16], ["shoulderN", "elbowN", 0.22], ["kneeN", "ankleN", 0.40]]
 const WOUNDS := 3
 const BLEED := 1.4              ## what an open small cut costs, every twelve ticks
@@ -168,6 +169,41 @@ func open() -> bool:
 ## Is its body on its way with a blow (Walker.carried)? Then she does not hold it up.
 func carries() -> bool:
 	return false
+
+
+## She comes along the floor on her knees. Does she get no further here? Heavy ones do not move, and neither does a shield held against her.
+func stops_her(way: float) -> bool:
+	return grounded and not flies and (heavy >= 1.4 or guards(way, false))
+
+
+## Her knees take its feet away. It costs little, and it staggers as it always does, but this is no opening for the cut straight through:
+## that one belongs to the roll. Nobody winds up for a blow without his feet; only one that is already on its way goes on, and the first one
+## she meets of a kind, who has to show what he does.
+func trip(way: float) -> void:
+	var loose: bool = (not armoured() or (winding_up() and not debut())) and game.beat >= steady and state != "stagger"
+	met_at = Vector2(pos.x, pos.y - 0.35)
+	sure = loose
+	var through := take(TRIP, way, 0.03, 0.12, false, false)
+	sure = false
+	met_at = Vector2.INF
+	if not through:
+		return
+	hero.won(false, TRIP)
+	game.fx.kick_up(pos, way, 0.8)
+	Sfx.play("thud", -8.0, 1.25)
+	if alive() and loose and state == "stagger":
+		spent = true
+		if grounded:                                        # head over heels over her, and down again behind her
+			vel.y = -clampf(0.23 / heavy, 0.15, 0.23)
+			bump.x = -way * 0.075
+			grounded = false
+
+
+## A blow from below lifts it, if it is light, and then it can be kept up there.
+func lifted() -> void:
+	if alive() and grounded and not flies and heavy < 1.4 and held == 0 and not armoured() and game.beat >= steady:
+		vel.y = -clampf(0.31 / heavy, 0.20, 0.29)
+		grounded = false
 
 
 ## Does not flinch.

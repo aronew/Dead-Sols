@@ -26,9 +26,10 @@ Install [Godot 4.7](https://godotengine.org), open `game/project.godot` and pres
 | Run | A D or arrows | Left stick |
 | Jump, twice | Space, W, Up or Z | A |
 | Drop through a platform | S + Space | Down + A |
+| Slide on her knees, while she runs | S | Down |
 | Strike (hold to keep swinging) | J, X or left mouse | X |
 | Roll through a blow | K, Shift, C or right mouse | B |
-| Long leap | Roll, then jump | B, then A |
+| Long leap | Roll or slide, then jump | B or Down, then A |
 | Cut straight through | Roll at the last moment, then strike | B, then X |
 | Slam, in the air | S + J | Down + X |
 | Shoot, or hold it | L, V or E | Right trigger or Y |
@@ -40,7 +41,7 @@ Install [Godot 4.7](https://godotengine.org), open `game/project.godot` and pres
 
 Roll at the last moment and time slows down. Strike while the enemy is marked, and the hero cuts straight through it.
 
-On a phone there are buttons on the screen, and a tap on one of the two weapon cards takes the next sword or gun.
+On a phone there are buttons on the screen, a quick pull down on the stick while she runs is the slide, and a tap on one of the two weapon cards takes the next sword or gun.
 
 ## Weapons
 

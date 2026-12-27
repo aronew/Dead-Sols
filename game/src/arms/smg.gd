@@ -152,7 +152,7 @@ func carried() -> void:
 		if heat > 0.25 and since % 6 == 0 and loading < 0:
 			game.fx.puff(_at("muzzle"), 0.05 + 0.07 * heat, Vector2(0.003 * hero.dir, -0.022), 30)
 	shots.tick(hero.edge > 0)
-	var can := hero.state == Hero.S.MOVE or hero.state == Hero.S.DODGE
+	var can: bool = hero.state in [Hero.S.MOVE, Hero.S.DODGE, Hero.S.SLIDE]
 	if not can:
 		pull = 0
 	if can and _pulled() and _ready():
@@ -174,7 +174,7 @@ func carried() -> void:
 	s.jolt = Vector2(-signf(way.x) * [5.0, 3.4, 1.6][since], 0.0) if since < 3 else Vector2.ZERO
 	flare.visible = since < FLAMES
 	flare.queue_redraw()
-	if s.clip.name == "slide" and hero.grounded and s.time in [3, 6, 9, 12, 15]:
+	if s.clip.name == "slide" and hero.state == Hero.S.DODGE and hero.grounded and s.time in [3, 6, 9, 12, 15]:
 		game.fx.kick_up(hero.pos + Vector2(-hero.dir * 0.55, 0), -hero.dir, 0.95 - 0.03 * s.time)
 
 
@@ -196,7 +196,7 @@ func _points() -> bool:
 	var n := hero.sprite.clip.name
 	if n in ["roll", "flip", "mantle", "heal", "hurt"]:
 		return false
-	var d := (_at("muzzle") - _at("breech")).normalized()
+	var d := (_at("muzzle") - _at("breech")).normalized().rotated(-hero.sprite.tilt)      # down a slope it points down the slope
 	if n == "flip_fire":
 		return hero.sprite.time >= 2
 	return d.x * hero.dir < -0.9 if n == "run_back" else d.x * hero.dir > 0.9

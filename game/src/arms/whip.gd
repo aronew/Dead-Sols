@@ -53,6 +53,7 @@ func _init() -> void:
 	tells = "hits far and on all sides, and pulls the light ones in"
 	art = "hero_whip"
 	flick = false
+	sweeps_by = false                 # the point of it is in the chain (carried)
 	rise = -1
 	swings = {
 		"atk1": {hit = 7, next = 16, free = 18, power = 30.0, reach = Rect2(-0.2, -2.1, 5.0, 1.9), lunge = 0.18, stop = 4, kick = 0.10, cut = 4.0,
@@ -221,6 +222,10 @@ func carried() -> void:
 	chain_.level = hero.level
 	chain_.light_side = -hero.dir if n in ["atk2", "slam_land"] else hero.dir
 	chain_.hot = hero.edge > 0
+	if (n == "slide") != (seen[0] == "slide") and n in ["slide", "run", "jump", "apex"] and chain_.shut() > 0.8:      # to her other side as one blade, not through the floor
+		var from := chain_.tip()
+		chain_.lay(root, way)
+		hero.swings_by(from - hero.pos, chain_.tip() - hero.pos)
 	var goal := PackedVector2Array()
 	var sides := PackedFloat32Array()
 	var hard := 1.0
@@ -269,7 +274,7 @@ func carried() -> void:
 				goal = _rest()
 				hard = 0.09
 				chain_.quick = 0.09
-			"run", "run_start", "turn", "roll", "flip", "mantle", "iai", "heal":
+			"run", "run_start", "turn", "roll", "slide", "flip", "mantle", "iai", "heal":
 				chain_.want = Chain.SHUT
 				chain_.quick = 0.30
 			"jump", "apex", "fall":

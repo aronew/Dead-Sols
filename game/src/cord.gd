@@ -14,6 +14,7 @@ var b := Vector2.ZERO
 var over := Vector2.INF             ## a hand it runs through after the first end, INF for none
 var m := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 var v := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
+var level: Level = null             ## it lies on the floor of it instead of hanging through. None: there is no floor near
 var link := 0.95                    ## a third of its length, as far as it is let out
 
 
@@ -46,6 +47,14 @@ func tick(at_feet: Vector2, from: Vector2, to: Vector2, hand := Vector2.INF, sla
 		var fix := d * ((l - link) / l) * 0.5     # the two keep their distance both ways: the loop stays open
 		m[0] += fix
 		m[1] -= fix
+	if level:
+		var under := 0.0
+		var steep := level.steep(at_feet)
+		for i in range(4, 25, 2):
+			var p := start.bezier_interpolate(m[0], m[1], b, i / 28.0)
+			under = maxf(under, p.y + thick - at_feet.y - steep * (p.x - at_feet.x))
+		for i in 2:
+			m[i].y -= under / 0.75                # so much the line moves less than the two that pull at it
 	for i in 2:
 		v[i] = m[i] - was[i]
 	queue_redraw()

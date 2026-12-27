@@ -384,9 +384,9 @@ func _title(half: float, e: float) -> void:
 	draw_rect(Rect2(x - w * 0.5 - 2, 350 + up, w + 4, 11), Color(Art.INK, e))
 	draw_rect(Rect2(x - w * 0.5, 352 + up, w, 7), Color(RED, e))
 	var rows: Array = {
-		"keys": [[["A", "D", "run"], ["SPACE", "jump, twice"], ["K", "dodge through"], ["F", "drink"]],
+		"keys": [[["A", "D", "run"], ["SPACE", "jump, twice"], ["S", "slide, while you run"], ["K", "dodge through"], ["F", "drink"]],
 			[["J", "strike"], ["S", "J", "slam, in the air"], ["L", "shoot"], ["1 – 9", "another weapon"]]],
-		"pad": [[["STICK", "run"], ["A", "jump, twice"], ["B", "dodge through"], ["LB", "drink"]],
+		"pad": [[["STICK", "run"], ["A", "jump, twice"], ["DOWN", "slide, while you run"], ["B", "dodge through"], ["LB", "drink"]],
 			[["X", "strike"], ["DOWN", "X", "slam, in the air"], ["RT", "shoot"], ["LT", "another sword"], ["R3", "another gun"]]],
 		"touch": [],
 	}[Pad.holding]

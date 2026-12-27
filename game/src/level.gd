@@ -421,17 +421,22 @@ func first_solid(from: Vector2, way: Vector2, far := 40.0) -> Vector2:
 	return from + way * minf(reaches(from, way, far), far)
 
 
-## Is there water on the floor at this spot? It is wet everywhere but in the doors, and where a room says "dry": from x, to x, and if it
-## matters, from row, to row.
+## Is there water on the floor at this spot? It is wet everywhere but under a roof. A room whose drawn floors tell it otherwise says "bare":
+## where no water lies, whatever is over it.
 func wet(spot: Vector2) -> bool:
+	return not sheltered(spot, "bare" if rooms[room_at(spot)].data.has("bare") else "dry")
+
+
+## Is there a roof over this spot? In the doors, and where a room says "dry": from x, to x, and if it matters, from row, to row.
+func sheltered(spot: Vector2, by := "dry") -> bool:
 	var r := rooms[room_at(spot)]
 	var p := spot - Vector2(r.at)
 	if (r.walled & 1 and p.x < WALL + 0.25) or (r.walled & 2 and p.x > r.w - WALL - 0.25):
-		return false
-	for q: Array in r.data.get("dry", []):
+		return true
+	for q: Array in r.data.get(by, []):
 		if p.x >= q[0] and p.x < q[1] and (q.size() < 4 or (p.y >= q[2] - 0.1 and p.y <= q[3] + 0.1)):
-			return false
-	return not r.crossing
+			return true
+	return r.crossing
 
 
 ## The first and the last row the picture may show at this spot. Between two rooms they pass from the one to the other.

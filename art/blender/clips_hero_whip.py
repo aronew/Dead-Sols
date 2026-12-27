@@ -194,6 +194,7 @@ add(drawn("slam_land", [
 # ================================================================== what is the same with every weapon: the blade shut, close to her
 _b = dict(wy=0, wr=180)
 add(shared("roll", D, dict(_b, way=200)))
+add(shared("slide", D, *[dict(wy=0, wr=0, wz=-0.15, way=w) for w in (-34, 0, 12, 10, 11, 4, -22)]))      # shut, the point first, the handle behind her arm
 add(shared("flip", D, dict(_b, way=205)))
 add(shared("mantle", D, dict(_b, way=250), dict(_b, way=236), dict(_b, way=212), dict(_b, way=206), dict(_b, way=202)))
 add(shared("heal", D, dict(wy=0, wr=0, way=-56)))

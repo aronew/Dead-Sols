@@ -176,7 +176,7 @@ def chain(d, rate, bite=0.0):
     return x
 
 
-LOOPS = ["rumble", "drag", "ratchet", "motor", "motor_rev", "motor_cut", "charge", "gaze", "rings", "racing", "choir", "rasp", "gouge"]                                       # these are cut to loop: no fade at their end
+LOOPS = ["rumble", "drag", "ratchet", "motor", "motor_rev", "motor_cut", "charge", "gaze", "rings", "racing", "choir", "rasp", "gouge", "slide_wet", "slide_dry"]                                       # these are cut to loop: no fade at their end
 
 WOOD = [(1, 1, 1, 0), (1.62, .7, .7, 1), (2.41, .5, .45, 2), (3.88, .35, .3, .5), (5.6, .2, .2, 1)]
 
@@ -238,6 +238,24 @@ def racing(d):
     beat = 0.72 + 0.28 * n(23)
     x = (n(330) * 0.5 + n(495, 1) * 0.36 + n(662, 2) * 0.24 + n(990) * 0.15 + n(1324, 1) * 0.08) * beat
     return x + band(noise(d), 1800, 7000) * (0.10 + 0.16 * (0.5 + 0.5 * n(46)) ** 3) + low(noise(d), 180) * 0.7
+
+
+def on_her_knees(d, wet):
+    """What a knee slide sounds like for as long as it lasts. Wet: a broad hiss, the water that is pushed aside, and drops that fall back into it.
+    Dry: cloth and leather over stone, darker, with a grain in it that comes from the joints between the slabs."""
+    t = T(d)
+    n = lambda f, p=0.0: np.sin(2 * np.pi * np.round(f * d) / d * t + p)            # whole waves, so the loop has no seam
+    if wet:
+        swell = 0.80 + 0.13 * n(7.1) + 0.07 * n(11.3, 1)
+        x = band(noise(d), 1500, 7600) * 0.50 * swell + band(noise(d), 480, 1500) * 0.42 * (0.85 + 0.15 * n(17, 2)) + low(noise(d), 260) * 0.55
+        for k in range(int(d * 34)):
+            f, at_, long = rng.uniform(900, 2600), rng.uniform(0, d - 0.06), rng.uniform(0.012, 0.030)
+            i, drop = int(at_ * SR), sweep(0.05, f, f * 1.5) * env(int(.05 * SR), .002, long * 0.5) * rng.uniform(0.05, 0.20)
+            x[i:i + len(drop)] += drop
+        return x
+    grain = 0.62 + 0.38 * np.abs(n(19)) ** 3
+    x = band(noise(d), 260, 1300) * 0.95 * grain + band(noise(d), 1500, 4600) * 0.26 * (0.7 + 0.3 * n(38, 1)) + low(noise(d), 190) * 0.95
+    return x + band(noise(d), 2600, 3400) * 0.07 * (0.5 + 0.5 * n(9)) ** 2
 
 
 def hum(d):
@@ -522,6 +540,14 @@ SOUNDS = dict(
     crate=lambda: room(np.tanh(pad(high(noise(0.06), 1500) * env(int(.06 * SR), .0002, .009) * 1.9, low(noise(0.3), 460) * env(int(.3 * SR), .0006, .06) * 2.6, creak(0.12, 120, 60, 310, 1.0) * env(int(.12 * SR), .002, .04) * 1.2,
                              *[at(knock(f, g), t) for t, f, g in ((.0, 176, 1.2), (.03, 312, .8), (.075, 248, .9), (.13, 392, .55), (.20, 281, .6), (.27, 436, .4), (.36, 334, .42), (.47, 261, .30), (.60, 372, .22), (.74, 305, .14))],
                              at(pouring(0.7, 22) * env(int(.7 * SR), .03, .20) * 0.9, 0.02))), 1.0, 0.20),
+    # the knee slide: she drops onto her knees, on wet ground or on dry; and what goes on under them for as long as she slides
+    knees_wet=lambda: room(pad(low(noise(0.16), 240) * env(int(.16 * SR), .0008, .030) * 3.2, sweep(0.16, 132, 58, 0.5) * env(int(.16 * SR), .001, .040) * 0.9,
+                               band(noise(0.34), 800, 6800) * env(int(.34 * SR), .010, .075) * 0.95, moving_band(noise(0.38), 900, 3600, 1.5, 0.6) * env(int(.38 * SR), .016, .085) * 1.1,
+                               *[at(sweep(0.05, 760 + 230 * k, 1360 + 300 * k) * env(int(.05 * SR), .003, .012) * 0.16, 0.07 + 0.029 * k) for k in range(5)]), 0.4, 0.09),
+    knees_dry=lambda: room(pad(low(noise(0.16), 280) * env(int(.16 * SR), .0008, .032) * 3.2, sweep(0.16, 138, 60, 0.5) * env(int(.16 * SR), .001, .042) * 1.0,
+                               band(noise(0.32), 300, 1900) * env(int(.32 * SR), .008, .070) * 1.15, band(noise(0.10), 1800, 5200) * env(int(.10 * SR), .002, .018) * 0.45), 0.4, 0.09),
+    slide_wet=lambda: loop(on_her_knees(1.52, True)),
+    slide_dry=lambda: loop(on_her_knees(1.52, False)),
 )
 
 

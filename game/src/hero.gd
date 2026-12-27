@@ -3,7 +3,7 @@ extends Body
 ## The player. Speeds and timings come from the roguevania kit, converted from 30 Hz steps to 60 Hz ticks.
 ## Rule for everything here: the player's last press always wins as early as it can without breaking the drawing.
 
-enum S { MOVE, ATTACK, DODGE, SLAM, SLAM_LAND, MANTLE, HURT, HEAL, DEAD, CUT }
+enum S { MOVE, ATTACK, DODGE, SLAM, SLAM_LAND, MANTLE, HURT, HEAL, DEAD, CUT, SLIDE }
 
 const RUN := 0.0743             # per tick; with friction this settles at 9.86 cells per second
 const RAMP := 0.078
@@ -39,6 +39,31 @@ const CUT_POWER := 95.0
 const CUT_OPENS := 13           ## how long after he has passed the cut opens,
 const CUT_NEXT := 22            ## and when he can strike or walk again. He can roll or jump out of it sooner
 const LONG_FALL := 4.9          # from this high the landing is a moment of its own
+
+const RUNS := 0.1643            ## the run itself: cells per tick
+const SLIDE_BUFFER := 9         ## down just before she lands, or just before a swing lets her go, still counts
+const SLIDE_LONGER := 18        ## in a swing it counts for so long if it stays down
+const SLIDE_FROM := 0.10        ## as fast as this she has to be. Down alone does nothing
+const SLIDE_PUSH := 0.22        ## the knee slide begins a third faster than the run,
+const SLIDE_HOLD := 8           ## holds that for so many ticks before it fades. So it does with what it has won on a slope, on the flat below
+const SLIDE_FADE := 0.13        ## fast at first, and slowly after
+const SLIDE_MOST := 0.26        ## It gets no faster than this on the way down a slope,
+const SLIDE_ROLLS := 0.185      ## where she soon goes at least so fast, however slowly she came to its edge,
+const SLIDE_GAIN := 0.010       ## and wins so much with every tick, times how steep it is
+const SLIDE_OVER := 0.135       ## and is over when it is a little slower than the run: 5.5 cells and half a second on the flat
+const SLIDE_WAIT := 45          ## so soon after the last one there is no new push, only what speed she has
+const SLIDE_RISE := 7           ## the last ticks of it: she comes up
+const SLIDE_LOW := 0.78         ## so high she is on her knees. What flies higher passes over her
+const SLIDE_FULL := 10          ## A jump out of it carries her as far as one out of a roll once she has slid so long. Before that less: or down and jump at
+                                ## every landing would be the fastest way to get about
+const SLIDE_LEAP := 0.2357      ## a jump out of it goes as fast as one out of a roll, never faster: the levels rely on it
+const DOWN := 0.6               ## the stick is down so far,
+const LEVEL := 0.2              ## and here it is not down at all.
+const FLICK := 8                ## From the one to the other in so many ticks, or it is no press but a thumb that slants while she runs
+const SHY := 10                 ## a stick that is thrown over to the other side comes past the bottom: so soon after it she turns, and slides no further
+const LETS_GO := 4              ## so many ticks after a swing she need not run yet to go down,
+const RECALLS := 8              ## and so many ticks after it a press still counts although she stands
+const DROPS := 6                ## down and jump go through boards if they come so close together. Later the jump leads out of the slide
 
 var game: Node
 var pad: Pad
@@ -95,6 +120,28 @@ var target: Mob = null          ## who a strike would cut straight through right
 var cuts_done := 0              ## how often that has been done: the first few times the key is shown
 var wet_blade := false          ## something was cut down: once it is quiet, the blade is flicked clean
 var speed_last := 0.0
+var slide := 0.0                ## how fast she slides
+var slide_buf := 0
+var slid := 99                  ## ticks since she last slid
+var rising := 0                 ## ticks into the end of a slide; 0: she is still down
+var among := 0                  ## ticks it goes on only because somebody lies on top of her
+var tripped := {}               ## whose feet this slide has had
+var lifts := false              ## this swing came out of a slide: it takes the light ones off the floor
+var ran := 99                   ## ticks since she last really ran, or flew that fast
+var went := 0.0                 ## how far the last tick took her
+var pressed := 99               ## ticks since down was pressed afresh,
+var straight := 99              ## since the stick was not down at all,
+var steers := 99                ## and since it went over to the other side
+var side := 0.0
+var was_down := false
+var left := 99                  ## ticks since she did something else than run and slide
+var fresh := 0                  ## ticks the slide still holds its speed
+var keeps := 0                  ## ticks it goes on fast because she has just taken somebody's feet away
+var stopper: Mob = null         ## who does not let her through
+var recoil := 0                 ## ticks she is still thrown back by him
+var poses: Array = []           ## how she comes off her knees in the air: one drawing a tick (RISES, SPRINGS),
+var poses_to := ""              ## and what comes after them. "": she does nothing of the kind
+var wake := Wake.new()          ## the water or the dust behind her
 
 
 func _init() -> void:
@@ -103,6 +150,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	add_child(wake)
 	add_child(worn)
 	add_child(behind)
 	add_child(sash)
@@ -110,6 +158,7 @@ func _ready() -> void:
 	add_child(before)
 	sprite.setup("hero")
 	sword.given_to(self)
+	wake.hero = self
 
 
 func spawn(at: Vector2) -> void:
@@ -150,7 +199,16 @@ func stand_at(at: Vector2) -> void:
 	speed_last = 0.0
 	rival = null
 	sprite.lean = 0.0
+	sprite.tilt = 0.0
 	_go(S.MOVE)
+	slid = 99
+	ran = 99
+	went = 0.0
+	left = 99
+	fresh = 0
+	poses_to = ""
+	wake.gone()
+	sprite.bent = Vector3.ZERO
 	sprite.play("idle", true)
 	sash.reset(pos + Vector2(-0.2, -1.05))
 
@@ -162,9 +220,19 @@ func forget_keys() -> void:
 	shoot_buf = 0
 	dodge_buf = 0
 	heal_buf = 0
+	slide_buf = 0
+	straight = 99
 
 
 func _go(s: S) -> void:
+	if state == S.SLIDE and s != S.SLIDE:
+		slid = 0
+		rising = 0
+		wake.ends()
+	if s == S.MOVE and state not in [S.MOVE, S.SLIDE]:
+		left = 0
+	lifts = false
+	recoil = 0
 	state = s
 	st = 0
 
@@ -217,7 +285,12 @@ func _take(k: int, in_hand := true) -> void:
 func carried_by(d: float) -> void:
 	pad.clear()
 	if state != S.MOVE:
+		if state == S.SLIDE:                                    # the doors have shut while she was on her knees
+			sprite.play("idle", true)
 		_go(S.MOVE)
+	poses_to = ""
+	wake.gone()
+	sash.lies = 0.0
 	vel = Vector2.ZERO
 	_animate()
 	sprite.tick()
@@ -232,7 +305,7 @@ func carried_by(d: float) -> void:
 
 ## Is she done with what she had in her hands?
 func _hands_free() -> bool:
-	return state == S.MOVE or state == S.ATTACK and st >= int(arm.swings[swing].free)
+	return state in [S.MOVE, S.SLIDE] or state == S.ATTACK and st >= int(arm.swings[swing].free)
 
 
 ## Changes hands: the drawings change with the weapon, the movement goes on.
@@ -247,7 +320,7 @@ func draw_arm(a: Arm) -> void:
 
 ## On the way through somebody: bodies do not push each other apart.
 func passing() -> bool:
-	return tumble > 0 or state == S.CUT or _within("through")
+	return tumble > 0 or state in [S.CUT, S.SLIDE] or _within("through")
 
 
 ## Is it that part of a swing right now?
@@ -259,7 +332,7 @@ func _within(what: String) -> bool:
 
 
 func box() -> Rect2:
-	var high: float = arm.swings[swing].low[2] if _within("low") else tall
+	var high: float = arm.swings[swing].low[2] if _within("low") else (SLIDE_LOW if state == S.SLIDE and rising < 4 else tall)
 	return Rect2(pos.x - half, pos.y - high, half * 2.0, high)
 
 
@@ -283,6 +356,7 @@ func tick() -> void:
 		S.HURT: _hurt()
 		S.HEAL: _heal()
 		S.CUT: _cut()
+		S.SLIDE: _slide()
 		S.DEAD: physics()
 	target = prey() if state != S.CUT else null
 	game.fx.mark(target.cut_here() if target else Vector2.INF, edge / 75.0 if edge > 0 else 1.0, target.cut_size if target else 1.0)
@@ -291,11 +365,18 @@ func tick() -> void:
 		coyote = COYOTE
 		air_jumps = 1
 		air_swings = 0
+	went = pos.x - last.x
+	ran = 0 if absf(went) >= SLIDE_FROM and pad.x == signf(went) else ran + 1
+	slid = 0 if state == S.SLIDE else slid + 1
+	left += 1
+	recoil = maxi(recoil - 1, 0)
 	_animate()
 	sprite.flip = dir < 0.0
 	sprite.tick()
 	_lean()
+	_tilt()
 	sash.tick(pos, pos + _knot(), dir, pos - last)
+	wake.tick()
 	rally_wait = maxi(rally_wait - 1, 0)
 	if rally_wait == 0:
 		rally = maxf(rally - RALLY_FADE, hp)
@@ -346,7 +427,41 @@ func _lean() -> void:
 	sprite.lean = lerpf(sprite.lean, push, 0.30)
 
 
+## On her knees she lies along the slope. On her feet she stands up straight, whatever is under them.
+func _tilt() -> void:
+	var to := atan(level.steep(pos)) if state == S.SLIDE and rising < 4 else 0.0
+	sprite.tilt = lerpf(sprite.tilt, to, 0.38) if absf(sprite.tilt - to) > 0.004 else to
+	sash.lies = lerpf(sash.lies, 1.0 if state == S.SLIDE and rising == 0 else 0.0, 0.25)
+	sash.slope = steep_behind(1.0) if grounded else INF
+
+
+## How steep the floor is on the way to a place so far behind her. At the foot of a slope that is not what is under her feet.
+func steep_behind(far: float) -> float:
+	var x := pos.x - dir * far
+	var y := level.floor_below(x, pos.y - 1.2)
+	return (pos.y - y) / (pos.x - x) if absf(pos.y - y) < far and level.steep(Vector2(x, y)) != 0.0 else level.steep(pos)
+
+
+## Down counts when it is pressed, not while it is held: a stick has to come down all at once. Called once for every tick, also while
+## time stands still.
+func _feel_down() -> void:
+	var deep := 0.0 if pad.slant else maxf(pad.y, pad.deep)
+	straight = 0 if deep < LEVEL else straight + 1
+	steers = steers + 1 if pad.x == side else 0
+	side = pad.x
+	pressed += 1
+	var is_down := deep > DOWN
+	if is_down and not was_down and straight <= FLICK and (deep > 0.98 or steers > FLICK or side == 0.0):      # a stick that is thrown over to the other side often lands on a slant
+		pressed = 0
+		if state != S.MOVE or not grounded or absf(went) > 0.05 or (left <= RECALLS and pad.x != 0.0):      # not from standing, however soon she runs after it. But a swing that has just let her go is not standing
+			slide_buf = SLIDE_BUFFER
+	was_down = is_down
+
+
 func _remember() -> void:
+	_feel_down()
+	if pressed > 0:
+		slide_buf = maxi(slide_buf - 1, 1 if state == S.ATTACK and was_down and pressed < SLIDE_LONGER else 0)
 	jump_buf = JUMP_BUFFER if pad.jump else maxi(jump_buf - 1, 0)
 	attack_buf = ATTACK_BUFFER if pad.attack else maxi(attack_buf - 1, 0)
 	shoot_buf = SHOOT_BUFFER if pad.shoot else maxi(shoot_buf - 1, 0)
@@ -364,6 +479,7 @@ func _remember() -> void:
 
 ## While time is stopped the buttons still count, so nothing pressed during a hit is lost.
 func remember_only() -> void:
+	_feel_down()
 	if pad.jump:
 		jump_buf = JUMP_BUFFER
 	if pad.attack:
@@ -380,6 +496,7 @@ func _run(control := 1.0) -> void:
 	if pad.x != 0.0:
 		if signf(pad.x) != dir:
 			ramp = 0.0
+			ran = 99
 			dir = signf(pad.x)
 			if grounded and state == S.MOVE and absf(pos.x - last.x) > 0.07:      # a skid, while the legs already push the other way
 				sprite.play("turn", true)
@@ -393,13 +510,16 @@ func _run(control := 1.0) -> void:
 	if leap > 0.0:                                          # the air hardly takes it, the ground and a turn do
 		leap = maxf(leap * 0.996 - (0.028 if grounded else 0.0) - (0.06 if pad.x * dir <= 0.0 or ramp < 0.5 or wall != 0 else 0.0), 0.0)
 		if not grounded and leap > 0.2 and game.ticks % 6 == 0:
-			game.fx.ghost(sprite, pos, Color("4f8f8a"), 9)
+			game.fx.ghost(sprite, last, Color("4f8f8a"), 9)
 
 
 func _move() -> void:
 	if _try_dodge() or _try_heal() or _try_attack() or _try_shoot():
 		return
 	_try_jump()
+	if _try_slide(left <= LETS_GO and pad.x != 0.0 and steers > 2):
+		_slide()
+		return
 	if hold > 0:
 		if pad.jump_held:
 			vel.y -= JUMP_HOLD
@@ -407,8 +527,11 @@ func _move() -> void:
 		else:
 			hold = 0
 	physics()
+	if landed > 0.0 and _try_slide():                       # out of the landing: no roll and no crouch in between
+		_touches(minf(landed, 9.0))
+		return
 	_landing()
-	_run()
+	_run(0.0 if recoil > 0 and pad.x == dir else 1.0)
 	if wall != 0 and _try_mantle():
 		return
 
@@ -420,13 +543,7 @@ func _landing() -> void:
 	if landed <= 0.4:
 		return
 	var f := clampf(landed, 0.0, 9.0)
-	game.fx.land(pos, f * 0.8)
-	sprite.squash = Vector2(1.10 + f * 0.012, 0.90 - f * 0.012)
-	Sfx.play("land", -9.0 + f * 0.9)
-	if level.wet(pos):
-		Sfx.play("splash", -15.0 + f, randf_range(0.9, 1.1))
-	if f > LONG_FALL:
-		game.kick(Vector2(0, 0.06 + 0.012 * f))
+	_touches(f)
 	if state != S.MOVE:
 		return
 	if f > LONG_FALL and pad.x != 0.0:              # momentum is never lost: it goes into a roll
@@ -442,32 +559,56 @@ func _landing() -> void:
 		sprite.play("land", true)
 
 
+## What a landing does to the floor, and to the ear. f: from how high.
+func _touches(f: float) -> void:
+	game.fx.land(pos, f * 0.8)
+	sprite.squash = Vector2(1.10 + f * 0.012, 0.90 - f * 0.012)
+	Sfx.play("land", -9.0 + f * 0.9)
+	if level.wet(pos):
+		Sfx.play("splash", -15.0 + f, randf_range(0.9, 1.1))
+	if f > LONG_FALL:
+		game.kick(Vector2(0, 0.06 + 0.012 * f))
+
+
+## Down and jump: through the boards she stands on. Returns whether they are any.
+func _try_drop() -> bool:
+	var cy := int(roundf(pos.y))
+	var stair := level.on_boards(pos)
+	var on_wood := stair
+	for cx in range(int(floorf(pos.x - half + 0.01)), int(floorf(pos.x + half - 0.01)) + 1):
+		if level.solid(cx, cy):
+			on_wood = false
+			break
+		on_wood = on_wood or level.one_way(cx, cy)
+	if not on_wood:
+		return false
+	jump_buf = 0
+	drop_y = pos.y + 1.0 if stair else float(cy)
+	grounded = false
+	coyote = 0
+	vel.y = 0.06
+	poses_to = ""
+	sprite.play("fall", true)
+	return true
+
+
 func _try_jump() -> bool:
 	if jump_buf <= 0:
 		return false
-	if grounded and pad.y > 0.5:
-		var cy := int(roundf(pos.y))
-		var stair := level.on_boards(pos)
-		var on_wood := stair
-		for cx in range(int(floorf(pos.x - half + 0.01)), int(floorf(pos.x + half - 0.01)) + 1):
-			if level.solid(cx, cy):
-				on_wood = false
-				break
-			on_wood = on_wood or level.one_way(cx, cy)
-		if on_wood:
-			jump_buf = 0
-			drop_y = pos.y + 1.0 if stair else float(cy)
-			grounded = false
-			coyote = 0
-			vel.y = 0.06
-			sprite.play("fall", true)
-			return true
+	if grounded and pad.y > 0.5 and state != S.SLIDE and not (slid < 12 and pressed > slid + DROPS) and _try_drop():      # a jump that comes a moment after the end of a slide is still the jump out of it
+		return true
 	tumble = 0
+	var kneels := state == S.SLIDE or poses_to != ""
+	poses_to = ""
 	if grounded or coyote > 0:
 		vel.y = -JUMP
 		hold = HOLD_TICKS
 		game.fx.kick_up(pos, -pad.x, 0.75)
-		sprite.play("jump", true)
+		if kneels and sprite.clip.name == "slide":              # she pushes herself off: the jump is already on its way while her knees leave the floor
+			poses = SPRINGS.slice(0 if sprite.index in [2, 3, 4] else 1)
+			poses_to = "jump"
+		else:
+			sprite.play("jump", true)
 		Sfx.play("jump", -10.0)
 	elif air_jumps > 0:
 		air_jumps -= 1
@@ -544,7 +685,7 @@ func _mantle() -> void:
 
 
 # ------------------------------------------------------------------ sword
-func _try_attack(out_of_dodge := false) -> bool:
+func _try_attack(out_of_dodge := false, way := 0.0) -> bool:
 	if attack_buf <= 0:
 		return false
 	tumble = 0
@@ -560,8 +701,8 @@ func _try_attack(out_of_dodge := false) -> bool:
 	if open:
 		_cut_through(open)
 		return true
-	if pad.x != 0.0:
-		dir = signf(pad.x)
+	if way != 0.0 or pad.x != 0.0:
+		dir = way if way != 0.0 else signf(pad.x)
 	var running := grounded and _doing() == "run"
 	_swing(arm.choose(out_of_dodge))
 	if running and arm.swings[swing].has("from_run"):          # the run itself was the wind-up
@@ -634,6 +775,9 @@ func _attack() -> void:
 	if st >= a.free and (pad.x != 0.0 or not grounded):
 		_advance()
 		_go(S.MOVE)
+		if slide_buf > 0 and pad.x != 0.0 and grounded:
+			dir = signf(pad.x)
+			_try_slide(true)
 		return
 	if sprite.finished():
 		_advance()
@@ -708,14 +852,14 @@ func _lunge(power: float) -> void:
 ## The trigger. The gun comes into her hands by itself, and the next strike brings the sword back. Returns whether the shot is a move of
 ## its own: some guns fire while she goes on with whatever she does.
 func _try_shoot() -> bool:
-	if gun == null or (shoot_buf <= 0 and not (gun.on_the_move and arm != gun and pad.shoot_held and state == S.MOVE)):
+	if gun == null or (shoot_buf <= 0 and not (gun.on_the_move and arm != gun and pad.shoot_held and state in [S.MOVE, S.SLIDE])):
 		return false
 	shoot_buf = 0
 	draw_arm(gun)
 	if gun.shoot():
 		tumble = 0
 		return true
-	if state == S.MOVE or state == S.DODGE:
+	if state in [S.MOVE, S.DODGE, S.SLIDE]:
 		return false
 	_go(S.MOVE)                                                # but not with a swing: that belongs to the sword
 	return true
@@ -900,6 +1044,274 @@ func slipped(by: Mob = null) -> void:
 		Sfx.play("perfect", -5.0)
 
 
+# ------------------------------------------------------------------ the knee slide: down while she runs
+## The seven drawings of it: down with 0 and 1, held with 2 to 4, up with 5 and 6. Between two of them lies up to half a cell, so for a tick
+## or two her upper body is turned and moved on its way (InkSprite.bent): [drawing, degrees to the front, how far to the front, how far down].
+const SINKS := [[0, 0.0, 0.0, 0.0], [0, -14.0, -0.04, 0.09], [1, 9.0, 0.02, -0.05], [1, 3.0, 0.0, -0.01], [1, 0.0, 0.0, 0.0]]
+const RISES := [[4, 12.0, 0.02, -0.04], [4, 27.0, 0.05, -0.10], [5, -8.0, -0.02, 0.04], [5, 5.0, 0.01, -0.05], [6, -9.0, -0.01, 0.08], [6, -3.0, 0.0, 0.02], [6, 0.0, 0.0, -0.05]]
+const SPRINGS := [[4, 17.0, 0.03, -0.07], [5, -4.0, -0.01, 0.0], [6, -6.0, 0.0, -0.09]]      ## the way into a jump is shorter
+
+
+## Every room is better with it. It costs nothing and it is worth nothing, but the ground flies by. let_go: a swing has just let her go, so
+## she need not run yet.
+func _try_slide(let_go := false) -> bool:
+	if slide_buf <= 0 or not grounded or not (let_go or (ran <= 4 and pad.x * dir >= 0.0)):
+		return false
+	slide_buf = 0
+	if let_go:
+		dir = signf(pad.x)
+	if _stopped_in() < 0.4 or wall == int(dir):            # right in front of somebody she cannot get past
+		return false
+	var now := absf(went)
+	var k := _pace()
+	slide = clampf(now, 0.93 * RUNS * k, SLIDE_MOST)
+	fresh = 0
+	if slid > SLIDE_WAIT:
+		slide = maxf(slide, minf(SLIDE_PUSH * k, SLIDE_MOST))
+		fresh = SLIDE_HOLD
+	hold = 0
+	tumble = 0
+	leap = 0.0
+	bump.x = 0.0
+	among = 0
+	keeps = 0
+	tripped.clear()
+	_go(S.SLIDE)
+	rising = 0
+	sprite.squash = Vector2(1.10, 0.92)
+	wake.begins(slide > now + 0.01)
+	return true
+
+
+## Her own speed on foot: what she carries and how much she has just won.
+func _pace() -> float:
+	return arm.run * (1.0 + FLOW_SPEED * minf(flow * 1.6, 1.0))
+
+
+func _slide() -> void:
+	if _try_dodge():
+		return
+	if st < SHY and pad.x == -dir:                          # no slide was meant, only a turn
+		vel.x = dir * minf(slide, RUNS) * FRICTION
+		_go(S.MOVE)
+		slid = 99
+		_run()
+		return
+	if jump_buf > 0:
+		var share := clampf(float(st) / SLIDE_FULL, 0.0, 1.0)
+		vel.x = dir * minf(slide, SLIDE_LEAP)
+		if pressed <= DROPS and pad.y > 0.5 and _try_drop():
+			_go(S.MOVE)
+			_move()
+			return
+		if _try_jump():
+			ramp = 1.0
+			leap = LEAP * share
+			if pad.x == 0.0:                                # the stick points straight down: some of it carries her all the same
+				bump.x = dir * 0.5 * slide
+			game.fx.wind(pos + Vector2(0, -0.2), dir, 6, 1.7, 3.0)
+			Sfx.play("dodge", -13.0, 1.35)
+			_move()
+			return
+	if attack_buf > 0 and st >= 3:
+		vel.x = dir * slide
+		var way := -dir if _behind_her() else 0.0
+		_go(S.MOVE)
+		_try_attack(true, way)
+		lifts = state == S.ATTACK
+		return
+	vel.x = dir * slide
+	if _try_shoot():
+		return
+	if heal_buf > 0:                                        # she drinks when she is up again
+		heal_buf = HEAL_BUFFER
+	_speed()
+	var gap := _stopped_in()
+	vel.x = dir * minf(slide, maxf(gap, 0.0))
+	vel.y = 0.0
+	physics()
+	_trip()
+	if wall != 0 and _try_mantle():
+		return
+	if not grounded:
+		_flies_on()
+		return
+	if (wall == int(dir) or gap < slide) and slide > 0.0:
+		_clangs(stopper if gap < slide else null)
+		return
+	if rising >= SLIDE_RISE or (rising >= 3 and pad.x == -dir) or (slide < SLIDE_OVER * _pace() and pad.x == dir and rising > 0 and among == 0 and slide > 0.0):
+		vel.x = dir * slide * FRICTION
+		ramp = clampf(slide / (RUNS * _pace()) - 0.07, 0.0, 0.9) if pad.x == dir else 0.0      # what she has won she pays back here: running stays the way to get on
+		_go(S.MOVE)
+		_run()
+
+
+## On the flat it holds its speed for a moment and then fades, less with every tick. Downhill she wins speed for as long as it goes down,
+## uphill it is soon gone.
+func _speed() -> void:
+	if st == 0:                                             # the first step is the push itself
+		return
+	var k := _pace()
+	var down := level.steep(pos) * dir
+	var ends := SLIDE_OVER * k
+	if rising > 0:
+		rising += 1
+	if down > 0.05 and rising == 0:
+		fresh = SLIDE_HOLD
+		if slide < SLIDE_ROLLS:
+			slide = minf(slide + 0.008, SLIDE_ROLLS)
+		slide = maxf(slide, minf(slide + SLIDE_GAIN * down, SLIDE_MOST))
+		if pad.x == -dir:
+			slide -= 0.020
+	elif rising > 0 and pad.x != dir:                       # nobody pushes: she comes to rest on the spot
+		slide *= 0.80
+	elif fresh > 0 and down > -0.05 and pad.x != -dir:
+		fresh -= 1
+	else:
+		var fade := 0.0004 + SLIDE_FADE * (1.0 if down > -0.05 else 0.4) * maxf(slide / k - SLIDE_OVER, 0.0) + 0.006 * maxf(-down, 0.0)
+		slide = maxf(slide - fade * k - (0.012 if pad.x == -dir else 0.0), 0.0)
+	if keeps > 0:
+		keeps -= 1
+		slide = maxf(slide, 0.19 * k)
+	var over := slide <= (ends + (0.007 if pad.x == dir else 0.004) * k)
+	if not over or rising > 0:
+		return
+	var room := Rect2(pos.x - half, pos.y - tall, half * 2.0, tall).grow_side(SIDE_RIGHT if dir > 0.0 else SIDE_LEFT, ends * SLIDE_RISE)
+	if among < 24 and game.inside_mob(room):                # she never gets up inside of somebody, and she does not creep out from under him
+		among += 1
+		slide = maxf(slide, 0.17 * k)
+		return
+	among = 0
+	rising = 1
+	wake.ends()
+
+
+## The floor is gone from under her knees: on through the air, as fast as she was, and on the way she comes up.
+func _flies_on() -> void:
+	var fast := slide
+	var up := mini(rising, RISES.size() - 1)
+	_go(S.MOVE)
+	if sprite.clip.name == "slide":
+		poses = RISES.slice(up)
+		poses_to = "apex"
+	if pad.x == dir:
+		ramp = 1.0
+		leap = clampf(fast / (RUNS * _pace()) - 1.0, 0.0, LEAP)
+		_run()
+	else:
+		vel.x = 0.0
+		bump.x = dir * fast * 0.9
+	game.fx.wind(pos + Vector2(0, -0.1), dir, 3, 0.9, 2.2)
+
+
+## How far she can go before she meets somebody who does not let her through (stopper).
+func _stopped_in() -> float:
+	var best := INF
+	for m: Mob in game.mobs:
+		var d := (m.pos.x - pos.x) * dir
+		if d > 0.0 and d < 4.0 and m.alive() and absf(m.pos.y - pos.y) < 1.2 and m.stops_her(dir) and d - m.half - 0.62 < best:
+			best = d - m.half - 0.62
+			stopper = m
+	return best
+
+
+## There the slide ends with a clang: she is thrown back onto her feet, half a cell. She can do everything at once but push on. m: who it is,
+## null: a wall.
+func _clangs(m: Mob) -> void:
+	var k := clampf(slide / SLIDE_PUSH, 0.4, 1.0)
+	var at := Vector2(pos.x + dir * (half + 0.1), pos.y - 0.70)
+	if m:
+		at = Vector2(m.pos.x - dir * (m.half + 0.10), pos.y - 0.95)
+		game.freeze(3)
+		game.fx.star(at, 0.62 * k)
+		game.fx.ring(at, 0.85 * k, Fx.FOAM, 0.85, 9)
+		game.fx.sparks(at, -dir, 11, 0.40, Fx.HOT)
+		m.sway_v += dir * 0.05 / maxf(m.heavy, 0.8)
+		m.shake = 1.0
+		Sfx.play("block", -4.0, randf_range(0.86, 0.94))
+	else:
+		game.fx.sparks(at, -dir, 4, 0.30)
+	wake.hits(wall != 0)
+	slide = 0.0
+	_go(S.MOVE)
+	vel = Vector2.ZERO
+	ramp = 0.0
+	recoil = 10 if m else 6
+	bump.x = -dir * (0.066 if m else 0.030) * k
+	sprite.play("run_stop", true)
+	sprite.squash = Vector2(0.90, 1.08)
+
+
+## Somebody whose feet she has just had, and she is already past him: a strike goes that way, not into thin air.
+func _behind_her() -> bool:
+	var near := false
+	for m: Mob in game.mobs:
+		var d := (m.pos.x - pos.x) * dir
+		if not m.alive() or absf(m.pos.y - pos.y) > 2.0:
+			continue
+		if tripped.has(m) and d < 0.5:                          # that near the cut would begin beyond him
+			near = near or d > -1.6
+		elif d > 0.0 and d < 3.2:                               # somebody is ahead of her
+			return false
+	return near
+
+
+## Whoever is light goes over her, once. She only gets faster by it.
+func _trip() -> void:
+	if rising > 3:
+		return
+	var way := box().merge(Rect2(last.x - half, last.y - SLIDE_LOW, half * 2.0, SLIDE_LOW)).grow_side(SIDE_RIGHT if dir > 0.0 else SIDE_LEFT, 0.2)
+	for m: Mob in game.mobs:
+		if m.alive() and not tripped.has(m) and m.grounded and not m.flies and m.held == 0 and way.intersects(m.box()) and not m.stops_her(dir):
+			if tripped.is_empty():
+				game.freeze(3)
+			tripped[m] = true
+			keeps = 6
+			m.trip(dir)
+
+
+## Shows one drawing of the slide, bent.
+func _pose(p: Array) -> void:
+	var t := 0
+	for k in int(p[0]):
+		t += sprite.clip.frames[k].ticks
+	sprite.rate = 0.0
+	sprite.seek(t)
+	sprite.bent = Vector3(deg_to_rad(p[1]), p[2], p[3])
+
+
+## Down, held for as long as it lasts, and up again. Which drawing it is follows from where she is in it.
+func _kneel() -> void:
+	if sprite.clip.name != "slide":
+		var tip := sprite.anchor("tip", Vector2.ZERO)
+		sprite.bent = Vector3.ZERO
+		sprite.play("slide", true)
+		if arm.sweeps_by:
+			swings_by(tip, sprite.anchor("tip", Vector2.ZERO))
+	if rising > 0:
+		_pose(RISES[mini(rising, SLIDE_RISE) - 1])
+	elif st < SINKS.size():
+		_pose(SINKS[st])
+	else:                                                   # the ground shakes her: she leans back into it, the faster the further, and rides it
+		var t := st - SINKS.size()
+		var much := minf(t / 10.0, 1.0)
+		var wild := inverse_lerp(SLIDE_OVER, SLIDE_MOST, slide)
+		var rides := sin(t * 0.17) * 3.4 + sin(t * 0.41 + 1.0) * 1.5
+		var jolts := sin(t * 2.1) * sin(t * 0.77 + 0.6)
+		_pose([2 + t / 4 % 3, much * (rides - 5.0 * wild + jolts * 1.3), 0.0, much * jolts * (0.016 + 0.014 * wild)])
+
+
+## Some blades are behind her when she runs and ahead of her on her knees, with no drawing in between: for a moment a thin light shows the
+## way the point took, low past her side. a, b: from her feet.
+func swings_by(a: Vector2, b: Vector2) -> void:
+	var wide := absf(b.x - a.x)
+	if a.x * b.x > 0.0 or wide < 1.0:
+		return
+	var deep := clampf((-0.12 - (a.y + b.y) * 0.5) / wide, 0.0, 0.17)      # not through the floor
+	var down := b.x * dir > 0.0
+	game.fx.slash(pos + a, pos + b, deep * signf(b.x - a.x), 0.070 if down else 0.050, 8 if down else 6)
+
+
 # ------------------------------------------------------------------ slam: down + strike in the air
 ## full: it comes out of a leap, with all the weight, from however low.
 func _begin_slam(full: bool) -> void:
@@ -907,6 +1319,7 @@ func _begin_slam(full: bool) -> void:
 	slam_from = pos.y
 	slam_full = full
 	hold = 0
+	slide_buf = 0                                           # down belongs to the blow
 	sprite.play("slam_fall", true)
 	Sfx.play("swing3", -7.0, 0.8)
 
@@ -1070,9 +1483,25 @@ func _animate() -> void:
 		flat = Color(Fx.HOT, 0.16 + 0.12 * sin(edge * 0.6))
 	sprite.set_flash(flat, flat.a)
 	sash.flat = flat
-	if state == S.MOVE and tumble <= 0:
+	if state != S.SLIDE:
+		sprite.bent = Vector3.ZERO
+	if state != S.MOVE or grounded:
+		poses_to = ""
+	if state == S.SLIDE:
+		_kneel()
+	elif poses_to != "" and not poses.is_empty():
+		_pose(poses.pop_front())
+	elif poses_to != "":
+		var tip := sprite.anchor("tip", Vector2.ZERO)
+		_show(poses_to, true)
+		poses_to = ""
+		if arm.sweeps_by:
+			swings_by(tip, sprite.anchor("tip", Vector2.ZERO))
+	elif state == S.MOVE and recoil > 0:                        # thrown back onto her feet
+		sprite.bent = Vector3(-0.030 * recoil, -0.010 * recoil, 0.0)
+	elif state == S.MOVE and tumble <= 0:
 		_moves()
-	if state == S.MOVE or state == S.DODGE:                    # over to other drawings of the same move, at the same point of it
+	if (state == S.MOVE and poses_to == "") or state == S.DODGE:                    # over to other drawings of the same move, at the same point of it
 		var n := _doing()
 		var own := arm.clip(n, false)
 		if own != sprite.clip.name:
@@ -1083,6 +1512,8 @@ func _animate() -> void:
 
 ## Which of the moves that everybody has she is in: a weapon can show it with drawings of its own.
 func _doing() -> String:
+	if state == S.SLIDE:                                       # whatever drawings that is
+		return "slide"
 	return arm.stands_for.get(sprite.clip.name, sprite.clip.name)
 
 
@@ -1095,8 +1526,11 @@ func _moves() -> void:
 	if grounded:
 		var speed := absf(pos.x - last.x) * 60.0 / 9.86
 		if pad.x != 0.0 and wall == 0:
-			if n == "roll" or n == "mantle":
+			if n == "roll" or n == "mantle" or (slid <= 1 and n == "slide"):
+				var tip := sprite.anchor("tip", Vector2.ZERO)
 				_run_from(2)
+				if n == "slide" and arm.sweeps_by:
+					swings_by(tip, sprite.anchor("tip", Vector2.ZERO))
 			elif n == "land":                         # one held drawing, then straight into the stride
 				if sprite.time >= 3:
 					_run_from(1)
@@ -1116,7 +1550,7 @@ func _moves() -> void:
 			if n == "run" or n == "turn":
 				sprite.play("run_stop")
 				game.fx.kick_up(pos + Vector2(dir * 0.5, 0), dir, 0.45)
-			elif n in ["run_stop", "land", "land_hard", "mantle", "rush", "flick"]:
+			elif n in ["run_stop", "land", "land_hard", "slide", "mantle", "rush", "flick"]:
 				if n == "flick" and sprite.time == 9:
 					_flick()
 				if sprite.finished():
@@ -1131,7 +1565,7 @@ func _moves() -> void:
 		if vel.y < -0.10:
 			if n not in ["jump", "flip"]:
 				sprite.play("jump")
-		elif vel.y < 0.08:
+		elif vel.y < 0.08 or (n == "apex" and sprite.time < 6):
 			sprite.play("apex")
 		else:
 			sprite.play("fall")

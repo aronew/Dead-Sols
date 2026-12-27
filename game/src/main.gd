@@ -678,7 +678,7 @@ func _world_tick() -> void:
 	_keep_her()
 	if left_in(here) == 0:
 		clear_time += 1
-	outside = lerpf(outside, 0.4 if level.folds(hero.pos.x) and not level.wet(hero.pos + Vector2(0, -1)) else 1.0, 0.035)
+	outside = lerpf(outside, 0.4 if level.folds(hero.pos.x) and level.sheltered(hero.pos + Vector2(0, -1)) else 1.0, 0.035)
 	Sfx.rain(hours.rain * outside)
 	gore.stains.storeys = level.folds(hero.pos.x)
 	gore.stains.rinse(hours.rain / 45.0)                       # in the rain a pool is washed away within two minutes
@@ -822,7 +822,10 @@ func _cam_goal() -> Vector2:
 	elif lifted:                                              # off it, or at the top: the picture comes back to her, also while she is in the air
 		slope *= 0.90
 		lifted = absf(slope) > 0.1
-	lead = lerpf(lead, hero.dir * 1.9 + clampf((hero.pos.x - hero.last.x) * 9.0, -1.7, 1.7), 0.045)
+	var far := 1.7                                              # how much further it looks ahead the faster she is
+	if hero.state == Hero.S.SLIDE:                             # at first she runs away from the picture. Down a slope it catches up, and shows what is coming
+		far = 1.35 if hero.st < 14 else 1.7 + 1.3 * smoothstep(0.20, 0.25, hero.slide)
+	lead = lerpf(lead, hero.dir * 1.9 + clampf((hero.pos.x - hero.last.x) * (9.0 if far < 2.0 else 12.0), -far, far), 0.045)
 	var foot := Vector2(hero.pos.x, maxf(hero.pos.y, ground_y))      # a jump is not another floor
 	var ends := level.limits(foot)
 	var y := ground_y
@@ -1107,6 +1110,8 @@ func _hit(them: Array[Mob], area: Rect2, power: float, dir: float, push: float, 
 		if m.take(power * rng.randf_range(0.92, 1.08), dir, push, deg_to_rad(angle), crit, big):
 			n += 1
 			hero.won(false, power)
+			if hero.lifts:
+				m.lifted()
 			if by:
 				by.struck(m, power)
 		m.past = false
@@ -1131,6 +1136,8 @@ func saw(area: Rect2, power: float, dir: float, mess: float, by: Arm) -> int:
 		if m.sawn(power * rng.randf_range(0.92, 1.08), dir, by.where(m), mess):
 			n += 1
 			hero.won(false, power)
+			if hero.lifts:
+				m.lifted()
 			by.struck(m, power)
 		else:
 			by.stopped(m)

@@ -105,4 +105,5 @@ func carried() -> void:
 	var fist := Vector2.INF
 	if hero.sprite.clip.name == "atk2" and hero.sprite.index >= 1 and hero.sprite.index <= 8:      # one blade flies: the cord runs out through her other hand
 		fist = at + hero.sprite.anchor("fist2", Vector2(0.3, -0.9))
+	cord.level = hero.level if hero.grounded and hero.sprite.clip.name == "slide" else null
 	cord.tick(at, a, b, fist, 2.85 if fist == Vector2.INF else 1.45)

@@ -22,6 +22,8 @@ var tails: Array[Tail] = []
 var clock := 0.0
 var flat := Color(0, 0, 0, 0)       ## washed with one colour for a moment, together with the hero
 var origin := Vector2.ZERO          ## the hero's feet this tick; drawing is relative to them
+var lies := 0.0                     ## 0 to 1: she is down on her knees, and it streams flat behind her,
+var slope := INF                    ## over a floor that is so steep. INF: there is none to lie on
 var breeze := 0.0                   ## the rest of the last movement, so the cloth settles slowly
 
 
@@ -105,6 +107,12 @@ func tick(at_feet: Vector2, at: Vector2, dir: float, move: Vector2) -> void:
 					if i > 2:
 						t.p[i - 2] -= push
 			t.p[0] = at + t.root
+		if lies > 0.01 and slope < INF:                       # never through the floor she slides on
+			for i in range(1, N):                             # at once, or her drop would throw it up and down like a whip
+				var u := float(i) / (N - 1)
+				var to := at + t.root + Vector2(-dir, -dir * slope * 0.9 - 0.10 + 0.16 * u + 0.13 * u * sin(clock * 15.0 - i * 0.85 + t.phase)) * t.seg * i
+				t.p[i] = t.p[i].lerp(to, 0.24 * lies)
+				t.p[i].y = minf(t.p[i].y, at_feet.y + slope * (t.p[i].x - at_feet.x) - 0.07 - 0.03 * (t.phase / 2.3))
 	queue_redraw()
 
 

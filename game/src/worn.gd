@@ -18,6 +18,9 @@ const HANGS := {
 	"smg": [["smg", 95.0, 0.05, 0.62, 0.34, 1.0]],
 	"double": [["double", 98.0, 0.12, 0.66, 0.34, 1.0]],
 }
+const TRAILS := 160.0           ## on her knees it streams out behind her, nearly flat, like the ends of her sash,
+const SLIPS := 0.34             ## and a long one slips back through the strap, so its grip does not end up between her face and what she holds
+const SLIM := ["katana", "twin", "long", "whip"]                  ## their end is narrow
 const SWINGS := {"laser": 0.10, "smg": 0.10, "double": 0.10}      ## how far it swings out behind her when she bends forward; a sword hangs loosely
 
 var hero: Hero
@@ -25,6 +28,7 @@ var what := ""                  ## the weapon that hangs there now
 var turn := 0.0                 ## how far it has turned with her back,
 var turning := 0.0              ## and how fast it still turns
 var dir := 1.0
+var slips := 0.0                ## 0 to 1: how far it has slipped back
 var spec := {}
 var pictures := {}
 var skin := ShaderMaterial.new()
@@ -47,9 +51,13 @@ func tick() -> void:
 		return
 	var back := _back()
 	var lean := atan2(back.x, -back.y)
+	var kneels: bool = hero.sprite.clip.name == "slide" and hero.sprite.index < 5
+	slips = lerpf(slips, 1.0 if kneels else 0.0, 0.30) if kneels or slips > 0.01 else 0.0
 	var fall := clampf((hero.pos.y - hero.last.y) * 1.1, -0.16, 0.30)       # falling, its lower end lifts
 	var goal: float = lean + fall + (SWINGS.get(n, 0.9) if lean > 0.0 else -0.55) * sin(lean) * maxf(cos(lean), 0.0) + clampf(absf(hero.pos.x - hero.last.x) * 0.7, 0.0, 0.12)
-	goal = _over_the_floor(n, back, goal)
+	if kneels:
+		goal = deg_to_rad(TRAILS - HANGS[n][0][1]) + hero.sprite.tilt * hero.dir
+	goal = _along_the_floor(n, back, goal) if kneels else _over_the_floor(n, back, goal)
 	if what == "" or dir != hero.dir:
 		turn = goal
 		turning = 0.0
@@ -59,7 +67,7 @@ func tick() -> void:
 	dir = hero.dir
 	turning = (turning + wrapf(goal - turn, -PI, PI) * 0.34) * 0.60
 	turn = wrapf(turn + turning, -PI, PI)
-	var stops := _over_the_floor(n, back, turn)
+	var stops := _along_the_floor(n, back, turn) if kneels else _over_the_floor(n, back, turn)
 	if absf(wrapf(stops - turn, -PI, PI)) > 0.001:
 		turn = wrapf(stops, -PI, PI)
 		turning = 0.0
@@ -74,13 +82,45 @@ func _over_the_floor(n: String, back: Vector2, goal: float) -> float:
 		return goal
 	var h: Array = HANGS[n][0]
 	var s: Dictionary = spec[h[0]]
-	var long: float = (s.size[0] - s.grip[0]) / s.px - h[2]
+	var long: float = (s.size[0] - s.grip[0]) / s.px - _held(h)
 	var high: float = gap - hero.sprite.anchor("hips", Vector2(0, -1.0)).y - back.y * h[3]
 	var way := wrapf(deg_to_rad(h[1]) + goal, -PI, PI)
 	if long * sin(way) < high - 0.05:
 		return goal
 	var most := asin(clampf((high - 0.05) / long, 0.0, 1.0))
 	return (most if way < PI * 0.5 - 0.15 else PI - most) - deg_to_rad(h[1])
+
+
+## The same in the slide, where her back is so low that every hand's breadth counts: how far behind her back it hangs, how thick its end
+## is, and how steep the floor. It always lies behind her, whichever side it comes from.
+func _along_the_floor(n: String, back: Vector2, goal: float) -> float:
+	var h: Array = HANGS[n][0]
+	var s: Dictionary = spec[h[0]]
+	var long: float = (s.size[0] - s.grip[0]) / s.px - _held(h)
+	var steep: float = hero.steep_behind(long + 0.4) * hero.dir
+	var slope := atan(steep)
+	var at := _strap(h, back)
+	var high := (steep * at.x - at.y - 0.05) * cos(slope)                # from the strap straight to the floor
+	var way := wrapf(deg_to_rad(h[1]) + goal - slope, -PI, PI)
+	var to := way
+	for rim: float in [-s.grip[1], s.size[1] - s.grip[1]]:               # both corners of its end
+		var end := Vector2(long, rim / s.px * h[5] * (0.3 if n in SLIM else 0.8))
+		var most := asin(clampf(high / end.length(), 0.0, 1.0))
+		if absf(way) < PI * 0.5 or end.length() * sin(way + end.angle()) > high:
+			to = maxf(to, PI - most - end.angle())
+	return goal + to - way
+
+
+## Where the strap holds it, from her feet, for a hero who faces right.
+func _strap(h: Array, back: Vector2) -> Vector2:
+	var hips := hero.sprite.anchor("hips", Vector2(0, -1.0))
+	var up := back.normalized()
+	return Vector2(hips.x * hero.dir, hips.y) + back * h[3] + Vector2(up.y, -up.x) * h[4]
+
+
+## And which spot on it that is.
+func _held(h: Array) -> float:
+	return h[2] - (SLIPS * slips if h[3] > 0.9 else 0.0)
 
 
 ## From her hips to her neck, for a hero who faces right.
@@ -93,19 +133,16 @@ func _draw() -> void:
 	if what == "":
 		return
 	var back := _back()
-	var up := back.normalized()
-	var hips := hero.sprite.anchor("hips", Vector2(0, -1.0))
-	hips.x *= hero.dir
 	for h: Array in HANGS[what]:
 		var n: String = h[0]
 		var s: Dictionary = spec[n]
 		if not pictures.has(n):
 			pictures[n] = Art.picture("res://art/arms/%s.png" % n)
-		var at: Vector2 = hips + back * h[3] + Vector2(up.y, -up.x) * h[4]
-		var way := Vector2.from_angle(deg_to_rad(h[1]) + turn)
+		var at := _strap(h, back)
+		var way := Vector2.from_angle(deg_to_rad(lerpf(h[1], minf(HANGS[what][0][1], h[1] + 16.0), slips)) + turn)      # two of them close up
 		var px: float = s.px
 		var x := way * C / px
 		var y: Vector2 = Vector2(-way.y, way.x) * C / px * h[5]
-		var o: Vector2 = at * C - x * (s.grip[0] + h[2] * px) - y * s.grip[1]
+		var o: Vector2 = at * C - x * (s.grip[0] + _held(h) * px) - y * s.grip[1]
 		draw_set_transform_matrix(Transform2D(Vector2(x.x * hero.dir, x.y), Vector2(y.x * hero.dir, y.y), Vector2(o.x * hero.dir, o.y)))
 		draw_texture(pictures[n], Vector2.ZERO)

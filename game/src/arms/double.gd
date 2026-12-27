@@ -48,6 +48,7 @@ func _init() -> void:
 	tells = "two shots up close, and one that lifts her into the air"
 	art = "hero_double"
 	is_gun = true
+	sweeps_by = false                 # too short for that
 	stands_for = {"open": "idle"}
 	for n: String in SWORDS:
 		stands_for["on_" + n] = "idle"

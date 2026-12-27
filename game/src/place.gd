@@ -274,7 +274,7 @@ func _open_water(head: Dictionary, part: Dictionary) -> void:
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	var p := PackedVector3Array()
-	for q: Vector2 in [Vector2(-float(head.pool[3]), 0), Vector2(0, 4), Vector2(4, 11 if calm == 1.0 else 14)]:       # behind the hero, in front of her, and far in front (see tucked() in look.gdshaderinc)
+	for q: Vector2 in [Vector2(-float(head.pool[3]), 0), Vector2(0, 4), Vector2(4, 15.6)]:       # behind the hero, in front of her, and almost to the eye, which often stands low over it (see tucked() in look.gdshaderinc)
 		p.append_array([Vector3(-90, pool, q.x), Vector3(210, pool, q.x), Vector3(-90, pool, q.y), Vector3(210, pool, q.x), Vector3(210, pool, q.y), Vector3(-90, pool, q.y)])
 	a[Mesh.ARRAY_VERTEX] = p
 	_mesh(a, 0, water, self)

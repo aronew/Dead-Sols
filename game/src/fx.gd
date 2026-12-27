@@ -318,7 +318,8 @@ func thrown(pos: Vector2, way: float, force: float) -> void:
 
 ## Water torn up by something that stays at it: a wing of tongues, inked. They rise at the front, lean back, run along it and sink at its end.
 ## at: a point of the thing it is drawn on. way: where it flies to. long, high: in cells. flow: how many tongues have come so far.
-static func wing(on: CanvasItem, at: Vector2, way: float, long: float, high: float, flow: float) -> void:
+## under: how much lower than at the floor is, from its front to its end, in even steps.
+static func wing(on: CanvasItem, at: Vector2, way: float, long: float, high: float, flow: float, under := PackedFloat32Array()) -> void:
 	if long * C < 8.0:
 		return
 	var n := 4
@@ -343,17 +344,46 @@ static func wing(on: CanvasItem, at: Vector2, way: float, long: float, high: flo
 	for w in white:
 		for p in w.size():
 			var q := w[p]
-			w[p] = at + Vector2(q.x * way, q.y) * C
+			w[p] = at + Vector2(q.x * way, q.y + _under(under, q.x / long)) * C
 			if p == 0: pale.append(PackedVector2Array())
-			pale[-1].append(at + Vector2((q.x * 0.90 + 0.02 * long) * way, q.y * 0.46) * C)
+			pale[-1].append(at + Vector2((q.x * 0.90 + 0.02 * long) * way, q.y * 0.46 + _under(under, q.x / long * 0.90 + 0.02)) * C)
 	for p in line.size():
-		line[p] = at + Vector2(line[p].x * way, line[p].y) * C
+		line[p] = at + Vector2(line[p].x * way, line[p].y + _under(under, line[p].x / long)) * C
 	for tone: Array in [[white, Color("eaf6ea")], [pale, PALE]]:
 		for poly: PackedVector2Array in tone[0]:
 			var idx := Geometry2D.triangulate_polygon(poly)
 			if not idx.is_empty():
 				RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), idx, poly, PackedColorArray([tone[1]]))
 	on.draw_polyline(line, INK, LINE, true)
+
+
+## The same out of dust: balls of it roll away behind, swell, and sink into the floor. All that touches is one drawn shape.
+func billow(on: CanvasItem, at: Vector2, way: float, long: float, high: float, flow: float, under := PackedFloat32Array()) -> void:
+	if long * C < 8.0:
+		return
+	var n := 9
+	for pass_ in 3:
+		for i in range(n - 1, -1, -1):
+			var u := (fposmod(flow, 1.0) + i) / n
+			var k := hash(int(floorf(flow)) - i) % 1000 / 1000.0
+			var r := high * 0.31 * (0.22 + 0.78 * sin(PI * pow(u, 0.62))) * (0.72 + 0.56 * k) * (1.0 - smoothstep(0.70, 1.0, u)) * C
+			if r < 3.0:
+				continue
+			var ground := at.y + _under(under, u) * C
+			var p := Vector2(at.x + u * long * way * C, ground - r * 0.55 - high * 0.50 * k * k * sin(PI * pow(u, 0.62)) * C)
+			var rx := r * (1.25 + 0.75 * u)
+			match pass_:
+				0: _lobe(p, rx + LINE * 0.8, r + LINE * 0.8, ground + LINE, INK, 1.4, on)
+				1: _lobe(p, rx, r, ground, dust_shade, 0.0, on)
+				2: _lobe(p + Vector2(0.10 * way * rx, -0.24 * r), rx * 0.80, r * 0.74, ground, dust_light, 0.0, on)
+
+
+static func _under(steps: PackedFloat32Array, u: float) -> float:
+	if steps.size() < 2:
+		return 0.0
+	var t := clampf(u, 0.0, 1.0) * (steps.size() - 1)
+	var k := mini(int(t), steps.size() - 2)
+	return lerpf(steps[k], steps[k + 1], t - k)
 
 
 static func _curve(line: PackedVector2Array, a: Vector2, by: Vector2, b: Vector2) -> void:
@@ -558,20 +588,20 @@ func _draw() -> void:
 		_mark()
 
 
-func fan(pts: PackedVector2Array, centre: Vector2, col: Color) -> void:
+func fan(pts: PackedVector2Array, centre: Vector2, col: Color, on: CanvasItem = self) -> void:
 	var p := PackedVector2Array([centre])
 	p.append_array(pts)
 	var idx := PackedInt32Array()
 	var n := pts.size()
 	for i in n:
 		idx.append_array([0, i + 1, (i + 1) % n + 1])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, p, PackedColorArray([col]))
+	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), idx, p, PackedColorArray([col]))
 
 
-func outline(pts: PackedVector2Array, width := LINE, col := INK) -> void:
+func outline(pts: PackedVector2Array, width := LINE, col := INK, on: CanvasItem = self) -> void:
 	var p := pts.duplicate()
 	p.append(pts[0])
-	draw_polyline(p, col, width, true)
+	on.draw_polyline(p, col, width, true)
 
 
 # ---- the arc of a blade
@@ -900,13 +930,13 @@ func _clouds() -> void:
 					2: _lobe(p + Vector2(-0.14 * rx, -0.24 * ry), rx * 0.80, ry * 0.76, floor_, b.col, 0.0)
 
 
-func _lobe(p: Vector2, rx: float, ry: float, floor_: float, col: Color, rim: float) -> void:
+func _lobe(p: Vector2, rx: float, ry: float, floor_: float, col: Color, rim: float, on: CanvasItem = self) -> void:
 	var pts := PackedVector2Array()
 	for i in 18:
 		var a := TAU * i / 18.0
 		pts.append(Vector2(p.x + cos(a) * rx, minf(p.y + sin(a) * ry, floor_)))
-	fan(pts, Vector2(p.x, minf(p.y, floor_ - 0.5)), col)
-	outline(pts, maxf(rim, 1.0), col)
+	fan(pts, Vector2(p.x, minf(p.y, floor_ - 0.5)), col, on)
+	outline(pts, maxf(rim, 1.0), col, on)
 
 
 func _ring(b: Bit) -> void:

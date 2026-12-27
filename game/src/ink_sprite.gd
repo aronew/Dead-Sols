@@ -19,6 +19,11 @@ var rate := 1.0         ## playback speed (run speed matches ground speed); less
 var _acc := 0.0
 var squash := Vector2.ONE
 var lean := 0.0         ## slant of the whole drawing, sideways per cell of height
+var tilt := 0.0:        ## turned about her feet: she lies along a slope
+	set(v):
+		if v != tilt:
+			tilt = v
+			queue_redraw()
 var breathing := false
 var breath := 0.0
 var turn := 0:          ## which of the pictures that take turns lies on top of it now (Art.Frame.runs)
@@ -31,7 +36,14 @@ var jolt := Vector2.ZERO:                 ## something shakes her: how far off s
 		if v != jolt:
 			jolt = v
 			queue_redraw()
+var bent := Vector3.ZERO:                 ## her upper body turned about her hips, on top of the drawing: by how much, and how far to the front and
+	set(v):                               ## down it moves with that, in cells. For the ticks between two drawings that lie far apart
+		if v != bent:
+			bent = v
+			queue_redraw()
 var _drawn := Vector3.ZERO
+
+const MESH := Vector2i(16, 10)            ## so many pieces a drawing that bends is cut into
 
 
 func setup(set_name: String, first := "idle") -> void:
@@ -139,7 +151,46 @@ func frame() -> Art.Frame:
 ## A named point of the current drawing, in cells from the feet, already mirrored.
 func anchor(n: String, fallback := Vector2(0, -1.2)) -> Vector2:
 	var p: Vector2 = frame().at.get(n, fallback)
-	return Vector2((-p.x if flip else p.x) * squash.x - p.y * squash.y * _drawn.x, p.y * squash.y)
+	if bent != Vector3.ZERO:
+		p = _bends(p)
+	return Vector2((-p.x if flip else p.x) * squash.x - p.y * squash.y * _drawn.x, p.y * squash.y).rotated(tilt)
+
+
+## Where a point of the drawing goes when she bends. Her legs stay where they are, everything over her hips turns about them. What she
+## holds out ahead of her only goes along with her shoulder and points where it pointed. p: from her feet, as if she faced right.
+func _bends(p: Vector2) -> Vector2:
+	var at := frame().at
+	var hips: Vector2 = at.get("hips", Vector2(0, -1.0))
+	var neck: Vector2 = at.get("neck", hips + Vector2(0, -0.55))
+	var far := p - hips
+	var over := maxf(smoothstep(0.0, 0.34, far.dot((neck - hips).normalized())), smoothstep(0.10, 0.36, -far.y))
+	var arm := smoothstep(0.28, 0.66, p.x - neck.x) * smoothstep(0.10, 0.36, -far.y)
+	var held := smoothstep(0.72, 0.95, p.x - neck.x)         # what reaches out further than her knee, also where it hangs lower than her hips
+	if at.has("tip"):                                        # and the blade, ahead of her or behind her
+		var hand: Vector2 = at.hand
+		var rod := (at.tip as Vector2) - hand
+		held = maxf(held, smoothstep(0.0, 0.2, (p - hand).dot(rod) / rod.length_squared()) * (1.0 - smoothstep(0.24, 0.44, absf((p - hand).cross(rod.normalized())))) * smoothstep(0.25, 0.55, absf(far.x)))
+	over = maxf(over, held)
+	arm = maxf(arm, held)
+	var go := (far.rotated(bent.x) - far).lerp((neck - hips).rotated(bent.x) - (neck - hips), arm)
+	return p + (go + Vector2(bent.y, bent.z)) * over
+
+
+## A drawing on a net of small pieces, so that it can bend.
+func _draw_bent(tex: Texture2D, dst: Rect2, src: Rect2) -> void:
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var ids := PackedInt32Array()
+	var size := tex.get_size()
+	for j in MESH.y + 1:
+		for i in MESH.x + 1:
+			var u := Vector2(float(i) / MESH.x, float(j) / MESH.y)
+			pts.append(_bends((dst.position + dst.size * u) / Art.CELL) * Art.CELL)
+			uvs.append((src.position + src.size * u) / size)
+			if i < MESH.x and j < MESH.y:
+				var k := j * (MESH.x + 1) + i
+				ids.append_array([k, k + 1, k + MESH.x + 1, k + 1, k + MESH.x + 2, k + MESH.x + 1])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), ids, pts, PackedColorArray([Color.WHITE]), uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
 func set_flash(c: Color, amount: float) -> void:
@@ -150,8 +201,9 @@ func set_flash(c: Color, amount: float) -> void:
 func _draw() -> void:
 	var f := frame()
 	var high := squash.y * (1.0 + _drawn.y)
-	draw_set_transform_matrix(Transform2D(Vector2(-squash.x if flip else squash.x, 0.0), Vector2(-_drawn.x * high, high), jolt))
-	draw_texture_rect_region(f.tex, f.dst, f.src)
+	draw_set_transform_matrix(Transform2D(tilt, Vector2.ZERO) * Transform2D(Vector2(-squash.x if flip else squash.x, 0.0), Vector2(-_drawn.x * high, high), jolt))
+	var draws: Callable = draw_texture_rect_region if bent == Vector3.ZERO else _draw_bent
+	draws.call(f.tex, f.dst, f.src)
 	if not f.runs.is_empty():
 		var r: Array = f.runs[turn % f.runs.size()]
-		draw_texture_rect_region(r[0], r[2], r[1])
+		draws.call(r[0], r[2], r[1])

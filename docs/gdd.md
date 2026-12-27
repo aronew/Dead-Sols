@@ -31,13 +31,13 @@ The short list. Everything here is explained further down.
 
 | | Status |
 |---|---|
-| The sixteen new enemies, four for each new district | twelve on a TEST PAGE. Of the river village's four, Porter and Widow are finished, Ferryman and Lantern Keeper BEING BUILT |
+| The sixteen new enemies, four for each new district | fourteen on a TEST PAGE. Pole Ferryman and Lantern Keeper BEING BUILT |
 | A strict rule that only one enemy of a group strikes at a time | TEST PAGE |
-| Bring over from the test pages: winding districts with lifts and teleporters, weapons in cases, train rides, six more city places, three new districts | TEST PAGE, waits for approval |
+| Bring over from the test pages: winding districts with lifts and teleporters, weapons in cases, train rides, six more city places, four new districts | TEST PAGE, waits for approval |
 | A whole run: 3 districts, boss, 2 districts, boss, 1 district, last boss | AGREED |
 | Three bosses | AGREED. The author has pictures, we look at them together later |
 | Every level of every district. Each new one has one place so far | AGREED |
-| The river village | BEING BUILT: its first place is finished and comes to the test page with its enemies |
+| The river village | its first place is on a TEST PAGE |
 | Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued |
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird comes first |
@@ -81,7 +81,7 @@ The short list. Everything here is explained further down.
 | **Harbour of Light** | the first one | TEST PAGE |
 | **White Towers** | the first one | TEST PAGE |
 | **Old Town** | the first one | TEST PAGE |
-| **River village** at night, inspired by the stilt houses of Fenghuang | the first one ([plan](../drafts/village/plan.md)) | BEING BUILT: finished, comes to the test page next |
+| **River village** at night, inspired by the stilt houses of Fenghuang | the first one ([plan](../drafts/village/plan.md)) | TEST PAGE |
 | Snow mountain, bamboo forest, neon city, highway market | ideas with pictures | OPEN |
 
 - **Light and colours of its own:** every new district has them, TEST PAGE. How that is done: [look.md](look.md#another-area).
@@ -125,7 +125,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 
 **IN THE GAME**
 
-- **Moves:** run, two jumps, ledge pull-up, long leap, slam, roll.
+- **Moves:** run, two jumps, ledge pull-up, long leap, slam, roll. The knee slide is on a test page.
 - **A roll at the last moment** slows time, and the next cut goes straight through.
 - **Fighting pays a little already:** striking back quickly wins back lost life, and a kill makes her faster.
 - **Also:** swords strike arrows and hooks out of the air; healing drinks.
@@ -134,7 +134,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 |---|---|
 | **A super** that fills with kills and clears a crowd: *One Cut*, *Dead Sun* or *Red Storm* ([pictures](../drafts/supers)) | WANTED. Which one first? |
 | **New moves earned for good**, on top of all she can do today. Each one opens ways and districts that were closed before, as runes do in Dead Cells | AGREED |
-| **Knee Slide**: a fast, low slide. Opens low holes in walls | AGREED |
+| **Knee Slide**: a fast, low slide. Opens low holes in walls | TEST PAGE, rough: the slide alone, with every weapon, to see whether it is fun. She has it from the start there, and there are no holes yet |
 | **Red Line**: she throws her sash. It pulls light enemies to her, and her to heavy ones and to hooks. Opens hatches with a hook | AGREED |
 | **Wall Run**: she runs up a wall and kicks off it. Opens high doors | AGREED |
 | From whom she earns each move, which buttons they use and where the closed ways are: [proposal](../drafts/moves/plan.md) | OPEN |
@@ -153,7 +153,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 
 **IN THE GAME:** Riot Shell, Wire Jack, Press Walker, Reed Archer, Hollow Tech, Lens Drone.
 
-**TEST PAGE:** Sparehand, Socket Thug, Backstreet Ronin and Rackmother in Old Town; Prism Orb, Gate Bailiff, Glass Duelist and Continuity Clerk in White Towers; Sweep Runner, Afterimage, Relay Cantor and Signal Marshal in the Harbour of Light. **BEING BUILT:** the four of the river village. Pictures and how each one fights: [drafts/enemies](../drafts/enemies).
+**TEST PAGE:** Sparehand, Socket Thug, Backstreet Ronin and Rackmother in Old Town; Prism Orb, Gate Bailiff, Glass Duelist and Continuity Clerk in White Towers; Sweep Runner, Afterimage, Relay Cantor and Signal Marshal in the Harbour of Light; Drowned Porter and Eave Widow in the River Village. **BEING BUILT:** Pole Ferryman and Lantern Keeper. Pictures and how each one fights: [drafts/enemies](../drafts/enemies).
 
 | District | Name on the author's sheet | Enemies (last one: elite) | What they are about |
 |---|---|---|---|

@@ -90,6 +90,7 @@ kbd + kbd { margin-left: -4px }
       <li><kbd>K</kbd>roll through a blow</li>
       <li><kbd>K</kbd><kbd>Space</kbd>roll, then leap far</li>
       <li><kbd>K</kbd><kbd>J</kbd>roll late, then cut straight through</li>
+      <li><kbd>S</kbd>slide on your knees, while you run</li>
       <li><kbd>S</kbd><kbd>J</kbd>slam, in the air</li>
       <li><kbd>S</kbd><kbd>Space</kbd>drop through boards and car roofs</li>
       <li><kbd>F</kbd>drink</li>
@@ -97,7 +98,7 @@ kbd + kbd { margin-left: -4px }
       <li><kbd>N</kbd>flash frames</li>
       <li>A gamepad works too.</li>
     </ul>
-    <p class="phone">Best with the phone held sideways. The buttons appear when you start. Tap the two weapon cards for another sword or gun.</p>
+    <p class="phone">Best with the phone held sideways. The buttons appear when you start. While you run, pull the stick down quickly to slide on your knees. Tap the two weapon cards for another sword or gun.</p>
   </div>
 </main>
 <script src="engine.js"></script>
@@ -240,7 +241,7 @@ kbd + kbd { margin-left: -4px }
   };
 
   // ---- thumbs: every button presses a key
-  const KEY = { Space: ' ', KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyK: 'k', KeyL: 'l', KeyF: 'f' };
+  const KEY = { Space: ' ', KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyK: 'k', KeyL: 'l', KeyG: 'g', KeyF: 'f' };
   const down = {};
   const press = (code, on) => {
     if (!!down[code] === on) return;
@@ -254,8 +255,23 @@ kbd + kbd { margin-left: -4px }
   }
   const stick = $('stick'), ring = stick.querySelector('i'), nub = stick.querySelector('b');
   let from = null;
-  const steer = (x, y) => {
+  // Down makes her slide on her knees, and a thumb that only wants to run drifts down all the time. So G is held while down is no pull:
+  // a pull goes 22 px down within 150 ms, more down than sideways. The game reads both (pad.gd: slant).
+  let way = [], pulled = false, lowest = 0;
+  const slants = (x, y, t) => {
+    way.push([t, x, y]);
+    while (way.length > 1 && way[1][0] < t - 150) way.shift();           // the last one before that still counts: a thumb at rest says nothing
+    if (pulled && (y <= 30 || y < lowest - 14)) pulled = false;
+    const top = way.reduce((a, b) => b[2] < a[2] ? b : a), deep = y - top[2];
+    if (!pulled && y > 30 && y > 0.45 * Math.abs(x) && deep >= 22 && Math.abs(x - top[1]) < 1.1 * deep) { pulled = true; lowest = y; way = [[t, x, y]]; }
+    lowest = Math.max(lowest, y);
+    return y > 14 && !pulled;
+  };
+  const steer = (x, y, t) => {
+    const slant = slants(x, y, t);
+    if (slant) press('KeyG', true);                                      // before S comes, and gone only after it
     press('KeyA', x < -14); press('KeyD', x > 14); press('KeyS', y > 30);
+    if (!slant) press('KeyG', false);
     const l = Math.hypot(x, y) || 1, k = Math.min(1, 40 / l);
     nub.style.transform = `translate(${x * k}px, ${y * k}px)`;
   };
@@ -268,6 +284,7 @@ kbd + kbd { margin-left: -4px }
     try { stick.setPointerCapture(e.pointerId); } catch (x) { /* gone */ }
     const box = stick.getBoundingClientRect(), r = ring.getBoundingClientRect();
     const on = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < r.width / 2;      // on the ring itself nothing else is meant
+    way = [[e.timeStamp, 0, 0]];
     from = { id: e.pointerId, x: e.clientX, y: e.clientY, since: e.timeStamp, far: 0, on };
     ring.style.left = e.clientX - box.left + 'px';
     ring.style.bottom = 'auto';
@@ -277,13 +294,14 @@ kbd + kbd { margin-left: -4px }
     if (!from || e.pointerId !== from.id) return;
     const x = e.clientX - from.x, y = e.clientY - from.y;
     from.far = Math.max(from.far, Math.hypot(x, y));
-    steer(x, y);
+    steer(x, y, e.timeStamp);
   });
   for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, e => {
     if (!from || e.pointerId !== from.id) return;
     const { x, y, since, far, on } = from;
     from = null;
-    steer(0, 0);
+    steer(0, 0, e.timeStamp);
+    way = [];
     ring.style.left = ring.style.bottom = ring.style.top = '';          // out of the way, back to its corner
     if (t === 'pointerup' && !on && far < 14 && e.timeStamp - since < 700) tapGame(x, y);
   });
