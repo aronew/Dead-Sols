@@ -1,29 +1,19 @@
 # Train people, a proposal
 
-Nothing here is decided or built. Sols go to Tansu, gold goes to Kuri, Nagi is free. One person per picture; use the first good one as the style reference for the others.
+Nothing here is decided or built. Gold goes to Kuri, Nagi is free, and who takes the sols is open. One person per picture; use the first good one as the style reference for the others.
 
-## Tansu
+## For the sols: open
 
-Other names: Fumi, Hiki.
+Tansu, the old woman with drawers, is dropped (27 Dec). The job stays: takes sols, in parts, and unlocks things for good. Three new ideas, none chosen yet:
 
-**Job.** You give her sols and she unlocks things for good; after a boss she also makes better weapons turn up more often.
+- **Sumi**, a tall quiet man in a long black coat. Inside the coat hang rows of small glass suns, and each one lights up when something is paid off.
+- **Momo**, a grown woman with wild pink hair, goggles and a huge machine arm. She feeds the sols to the train's engine, and it builds things for the hero.
+- **Kippu**, a small white machine fox with a conductor's cap. Every unlock is a ticket, and he bites a hole in it for each payment.
 
-**Takes.** Sols, in parts. Each thing has its own drawer. What you put in stays in, also after death.
-
-**Gives.** For good: weapons, skills, mutations and outfits whose blueprint was found, more healing drinks, the backpack. After a boss she turns her key in the wide bottom drawer: sols put in there make better weapons turn up more often.
-
-**When.** On every train ride. The bottom drawer opens only on the ride right after a boss.
-
-**Character.** Very old, very tidy, never in a hurry. She knows what lies in every drawer and is proud when one is full. She treats the hero like a grandchild who eats too little.
-
-**Look.** From the hips up a small old woman with a round, warm face. From the hips down she is a tall chest of drawers: dark lacquered wood, black iron corners, short iron feet. In both hands she holds one big iron key. Her colour is blossom pink: headscarf and drawer knobs. About 2.4 cells high (the hero is 2.2).
-
-**Line.** "Put in what you have, dear. The drawer remembers the rest."
-
-**Prompt for the picture:**
+**Prompt for Sumi:**
 
 ```
-Clean cel-shaded anime film character: a kind very old woman whose body from the hips down is a tall old Japanese chest of drawers, small upper body with a round smiling face, two human arms in narrow plain sleeves, plain headscarf tied flat without loose ends, dark lacquered wood and black iron, all drawers closed and plain, one very wide drawer at the bottom, short thick iron feet, holding one big simple iron key upright in front of her with both hands, as tall as her upper body and clear of it, one blossom-pink colour accent on the headscarf and drawer knobs. Full body, strict side view facing right, standing, the drawer fronts on the side we see. Thin dark outlines, flat colours, two hard-edged shadow tones, mostly dark brown, black and blossom pink. Plain grey background, no text, no floor shadow, no glow.
+Clean cel-shaded anime film character: a tall slim mysterious adult man, about 35 years old, handsome sharp face, long black hair tied low at the back, calm half-closed eyes, a very long heavy black coat with a high collar reaching almost to the floor, one hand holds the front of the coat wide open toward us so that its blossom-pink lining is seen, in the lining hang three neat rows of small round glass suns, some lit warm gold and some empty and dark, his hands and neck are smooth black lacquer, plain dark clothes under the coat, plain black boots, one blossom-pink colour accent on the coat lining. Full body, strict side view facing right, standing upright. Thin dark outlines, flat colours, two hard-edged shadow tones, mostly black, charcoal and blossom pink. Plain grey background, no text, no floor shadow, no glow.
 ```
 
 ## Kuri
