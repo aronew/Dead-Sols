@@ -94,12 +94,12 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 | Who | What for | Status |
 |---|---|---|
-| **Collector** | takes sols, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | WANTED |
-| **Blacksmith**, after a boss | takes sols, better weapons turn up more often | WANTED |
-| **Shop** | takes gold, makes the sword or gun in her hand stronger for this run | WANTED |
-| **Mutations and buffs** | powers to choose for this run | WANTED, a proposal stands in [run.md](run.md#the-train) |
+| **Momo**, engineer with pink hair and a huge machine arm | takes sols and feeds them to the train's engine, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | picture made, her uses WANTED |
+| **Kuri**, gentle smith with weapons in his iron back | takes gold, makes the sword or gun in her hand stronger for this run, or sells another one | picture made, his uses WANTED |
+| **Nagi**, bartender with long blue hair | free: three drinks, take one, a mutation or buff for this run | picture made, her uses WANTED |
+| Better weapons turn up more often, after a boss | paid in sols: at Momo's, or at a blacksmith of its own? | OPEN |
 
-**Who these people are:** we work out names, uses and what an image model has to be told; the author makes the pictures.
+**Who these people are:** we work out names, uses and what an image model has to be told; the author makes the pictures. The words for each stand in [people.md](../drafts/train/people.md).
 
 ## Gold and sols
 
@@ -232,5 +232,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | All sixteen new enemies get built | every district needs its own |
 | 27 Dec | The parry waits | not sure yet whether the game needs it |
 | 27 Dec | The river village gets built | its night version is the favourite |
+| 27 Dec | Nagi becomes a bartender with long blue hair. Tansu, the old woman with drawers, is dropped for Momo | the people on the train should look cool |
 | 27 Dec | The game saves, and has secret places | every game of this kind should |
 | 27 Dec | This document | to stay true to the plan and see what is missing |

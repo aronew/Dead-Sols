@@ -1,20 +1,14 @@
 # Train people, a proposal
 
-Nothing here is decided or built. Gold goes to Kuri, Nagi is free, and who takes the sols is open. One person per picture; use the first good one as the style reference for the others.
+Nothing here is decided or built. Sols go to Momo, gold goes to Kuri, Nagi is free. Pictures of all three are made. One person per picture; use the first good one as the style reference for the others.
 
-## For the sols: open
+## Momo
 
-Tansu, the old woman with drawers, is dropped (27 Dec). The job stays: takes sols, in parts, and unlocks things for good. Three new ideas, none chosen yet:
+**Job.** She takes sols, in parts, and unlocks things for good. She feeds the sols to the train's engine, and it builds things for the hero.
 
-- **Sumi**, a tall quiet man in a long black coat. Inside the coat hang rows of small glass suns, and each one lights up when something is paid off.
-- **Momo**, a grown woman with wild pink hair, goggles and a huge machine arm. She feeds the sols to the train's engine, and it builds things for the hero.
-- **Kippu**, a small white machine fox with a conductor's cap. Every unlock is a ticket, and he bites a hole in it for each payment.
+**Look.** A grown woman with wild pink hair, goggles and a huge machine arm. The gold light in the arm is a sol burning.
 
-**Prompt for Sumi:**
-
-```
-Clean cel-shaded anime film character: a tall slim mysterious adult man, about 35 years old, handsome sharp face, long black hair tied low at the back, calm half-closed eyes, a very long heavy black coat with a high collar reaching almost to the floor, one hand holds the front of the coat wide open toward us so that its blossom-pink lining is seen, in the lining hang three neat rows of small round glass suns, some lit warm gold and some empty and dark, his hands and neck are smooth black lacquer, plain dark clothes under the coat, plain black boots, one blossom-pink colour accent on the coat lining. Full body, strict side view facing right, standing upright. Thin dark outlines, flat colours, two hard-edged shadow tones, mostly black, charcoal and blossom pink. Plain grey background, no text, no floor shadow, no glow.
-```
+**Line.** "Ooh, shiny. Drop it in. Let's see what she builds today!"
 
 **Prompt for Momo:**
 
@@ -69,3 +63,15 @@ Other names: Mitsu, Aoi.
 ```
 Clean cel-shaded anime film character: a strikingly beautiful confident adult woman, about 27 years old, tall and elegant with a graceful figure, very long straight bright sky-blue hair down to her waist with a clean blunt fringe, sharp calm blue eyes, a small teasing half smile, a stylish bartender on a night train, fitted black waistcoat over a crisp white shirt with a neat collar and rolled-up sleeves, slim high-waisted dark trousers, black heeled boots, her forearms and hands are smooth white porcelain with exactly one broad blue band on each, holding a small flat dark tray with three plain small glasses in front of her in one hand, clear of her body, the other hand on her hip, one sky-blue colour accent on the hair and the two bands. Full body, strict side view facing right, standing. Thin dark outlines, flat colours, two hard-edged shadow tones, mostly sky blue, white and black. Plain grey background, no text, no floor shadow, no glow.
 ```
+
+## Not used
+
+- **Sumi**, a tall quiet man in a long black coat. Inside the coat hang rows of small glass suns, and each one lights up when something is paid off.
+- **Kippu**, a small white machine fox with a conductor's cap. Every unlock is a ticket, and he bites a hole in it for each payment.
+
+**Prompt for Sumi:**
+
+```
+Clean cel-shaded anime film character: a tall slim mysterious adult man, about 35 years old, handsome sharp face, long black hair tied low at the back, calm half-closed eyes, a very long heavy black coat with a high collar reaching almost to the floor, one hand holds the front of the coat wide open toward us so that its blossom-pink lining is seen, in the lining hang three neat rows of small round glass suns, some lit warm gold and some empty and dark, his hands and neck are smooth black lacquer, plain dark clothes under the coat, plain black boots, one blossom-pink colour accent on the coat lining. Full body, strict side view facing right, standing upright. Thin dark outlines, flat colours, two hard-edged shadow tones, mostly black, charcoal and blossom pink. Plain grey background, no text, no floor shadow, no glow.
+```
+
