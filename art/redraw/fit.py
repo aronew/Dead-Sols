@@ -230,8 +230,9 @@ def mend(out, spec, name, px):
     return out
 
 
-def line_up(drawn, model):
-    """Scale and shift that lay the drawing on the pose: a search for the largest overlap. Both are masks of one size."""
+def line_up(drawn, model, hold=None):
+    """Scale and shift that lay the drawing on the pose: a search for the largest overlap. Both are masks of one size.
+    hold: the scale, where it is known ("scale" in the character's file), so that she is equally tall in all drawings."""
     k = 0.25
     a = cv2.resize(drawn.astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
     b = cv2.resize(model.astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
@@ -242,7 +243,7 @@ def line_up(drawn, model):
         M = np.float32([[s, 0, x + (1 - s) * w / 2], [0, s, y + (1 - s) * h / 2]])
         c = cv2.warpAffine(a, M, (w, h))
         return float(np.minimum(c, b).sum() / np.maximum(c, b).sum())
-    step, sstep, at = 4.0, 0.02, (1.0, 0.0, 0.0)
+    step, sstep, at = 4.0, 0.0 if hold else 0.02, (hold or 1.0, 0.0, 0.0)
     best = score(*at)
     while step > 0.2:
         moved = False
@@ -260,15 +261,21 @@ def holding(out, spec, a, body, win, px):
     """A hand that holds one of the exact parts: the drawn fingers lie on it with their own outline, not those of the 3D model. "holds": part: which one, hand:
     where its middle is (beside, along) from the wrist to that part's middle, round: how far around it to look, in cells, rows: the colours of the hand.
     Where something else is in front of the part, the drawn edge of that counts as well, up to `edge` cells from the 3D one.
+    More than one hand: a list of them, and for each also wrist: its joint, model: its material on the 3D model, to: the point that lies in it, where that is not
+    called like the part, and far: further than that from the wrist it does not hold it in this pose.
     -> where the 3D hand is, where the drawn one is, where anything is drawn, that distance"""
+    if isinstance(spec["holds"], list):
+        got = [holding(out, {**spec, "holds": h}, a, body, win, px) for h in spec["holds"]
+               if np.hypot(*(np.array(a[h["to"]], np.float64) - a["joints"][h["wrist"]])[:2]) < h["far"]]
+        return (sum(g[0] for g in got).clip(0, 1), sum(g[1] for g in got).clip(0, 1), *got[0][2:]) if got else None
     h, k = spec["holds"], px * FINE
-    w, to = np.array(a["joints"]["wristN"], np.float64), np.array(a[h["part"]], np.float64)
+    w, to = np.array(a["joints"][h.get("wrist", "wristN")], np.float64)[:2], np.array(a[h.get("to", h["part"])], np.float64)[:2]
     d = (to - w) / max(np.linalg.norm(to - w), 1e-6)
     c = w + d * h["hand"][1] + np.array([-d[1], d[0]]) * h["hand"][0]
     near = np.zeros(out.shape, np.uint8)
     cv2.circle(near, (round((c[0] - win[0]) * k), round((win[3] - c[1]) * k)), round(h["round"] * k), 1, -1)
     flat = (ink.to_srgb(body["flat"]) * 255 + 0.5).astype(np.int32)
-    model = (body["A"] > 0.5) & (np.abs(flat - np.array(spec["model"]["handN"])).sum(-1) < 7)
+    model = (body["A"] > 0.5) & (np.abs(flat - np.array(spec["model"][h.get("model", "handN")])).sum(-1) < 7)
     model = cv2.resize(cv2.dilate(model.astype(np.uint8), np.ones((5, 5), np.uint8)), out.shape[::-1], interpolation=cv2.INTER_NEAREST) & near
     rows = [2 + list(spec["colours"]).index(q) for q in h["rows"]]
     drawn = np.isin(out, rows).astype(np.uint8) & near
@@ -314,7 +321,7 @@ def draw_exact(under, parts, spec, win, px, body, raw, low=None, front=False, he
         seen = cv2.morphologyEx(seen, cv2.MORPH_OPEN, disc(FINE))
         line = cv2.dilate(shape, disc(round(look["line"] * FINE))) & seen
         fill = shape & seen
-        if held is not None and name == spec["holds"]["part"]:       # what is in front of it gets its edge, also where only more of the same cloth was behind
+        if held is not None and name in [h["part"] for h in (spec["holds"] if isinstance(spec["holds"], list) else [spec["holds"]])]:       # what is in front of it gets its edge, also where only more of the same cloth was behind
             line |= cv2.dilate(fill, disc(round(LINE * k * 0.9))) & shape & (seen == 0) & (drawn == 0)
         rgb_ = np.zeros((fh, fw, 3), np.float32)
         rgb_[...] = rgb(spec["ink"][1])
@@ -504,7 +511,7 @@ def one(job):
         lb = patches(lb, [number[c] for c in q["rows"]], [number[c] for c in q["on"]], q["big"] * reach * reach)
     away = [n + 2 for n, r in enumerate(spec["colours"].values()) if set(r[2]) & set(loose)]
     drawn = (lb > 1) & ~np.isin(lb, away)
-    s, dx, dy, fit = line_up(cv2.morphologyEx(drawn.astype(np.uint8), cv2.MORPH_CLOSE, disc(4)), bald)
+    s, dx, dy, fit = line_up(cv2.morphologyEx(drawn.astype(np.uint8), cv2.MORPH_CLOSE, disc(4)), bald, spec.get("scale"))
     B = np.linalg.inv(np.array([[s, 0, dx + (1 - s) * cw / 2], [0, s, dy + (1 - s) * ch / 2], [0, 0, 1]]))
     table = np.stack([np.zeros(3), rgb(spec["ink"][1])] + [rgb(r[1]) for r in spec["colours"].values()]).astype(np.float32)
     n = len(table)

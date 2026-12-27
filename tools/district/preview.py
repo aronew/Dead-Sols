@@ -9,7 +9,7 @@ K = 16                                                      # pixels for one cel
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 f = (lambda n: ImageFont.truetype(FONT, n)) if os.path.exists(FONT) else (lambda n: ImageFont.load_default(n))
 BACK = {"o": "#dfe9ea", "f": "#c6d0d4", "i": "#e6d9bf", "b": "#77838c"}
-WHO = {"riot": ("R", "#b3483f"), "press": ("P", "#8a3d7a"), "archer": ("A", "#3f7a4d"), "wire": ("W", "#a8672f"), "tech": ("T", "#355f8f"), "drone": ("D", "#111111"), "orb": ("O", "#111111"), "spare": ("S", "#7a5b2f"), "runner": ("U", "#d9402f"), "bailiff": ("B", "#5b6b78"), "thug": ("K", "#8c3a2a"), "after": ("F", "#4a5490"), "cantor": ("C", "#c0563f"), "ronin": ("N", "#76424a"), "duelist": ("L", "#9a7a2c"), "rack": ("H", "#954c45"), "marshal": ("M", "#46435f"), "clerk": ("J", "#c9a56a"), "porter": ("G", "#8a7a55"), "widow": ("V", "#6f5a3c")}
+WHO = {"riot": ("R", "#b3483f"), "press": ("P", "#8a3d7a"), "archer": ("A", "#3f7a4d"), "wire": ("W", "#a8672f"), "tech": ("T", "#355f8f"), "drone": ("D", "#111111"), "orb": ("O", "#111111"), "spare": ("S", "#7a5b2f"), "runner": ("U", "#d9402f"), "bailiff": ("B", "#5b6b78"), "thug": ("K", "#8c3a2a"), "after": ("F", "#4a5490"), "cantor": ("C", "#c0563f"), "ronin": ("N", "#76424a"), "duelist": ("L", "#9a7a2c"), "rack": ("H", "#954c45"), "marshal": ("M", "#46435f"), "clerk": ("J", "#c9a56a"), "porter": ("G", "#8a7a55"), "widow": ("V", "#6f5a3c"), "ferryman": ("Y", "#b98d57"), "keeper": ("E", "#7f7a45")}
 AIR = ("drone", "orb", "cantor")
 
 

@@ -83,6 +83,12 @@ def at(x, t):
     return np.concatenate([np.zeros(int(t * SR)), x])
 
 
+def tock(d, f, decay):
+    """A piece of hard dry wood that is struck: a few overtones that do not fit together, and all of them gone at once."""
+    t = T(d)
+    return sum(v * np.sin(2 * np.pi * f * k * t + p) * np.exp(-t / (decay * q)) for k, v, q, p in ((1, 1, 1, 0), (2.57, .55, .6, 1), (4.21, .34, .42, 2), (6.3, .2, .3, .5))) * np.minimum(t / 0.0004, 1)
+
+
 def swing(d, f0, f1, ring, body):
     x = moving_band(noise(d), f0, f1, 1.6, 0.6)
     n = len(x)
@@ -286,6 +292,35 @@ def pouring(d, n, lo=1100, hi=7200):
     rush = band(noise(d), lo, hi) * (0.75 + 0.25 * low(np.abs(noise(d)), 14) * 3)
     gulps = [at(sweep(0.05, f, f * 1.9) * env(int(.05 * SR), .003, .012) * rng.uniform(0.2, 0.6), rng.uniform(0.0, d * 0.85)) for f in rng.uniform(300, 1100, n)]
     return pad(rush * 0.55, *gulps)[:int(d * SR)]
+CANE = [(1, 1, 1, 0), (2.83, .62, .62, 1.1), (4.61, .36, .40, 2.3), (7.2, .20, .25, .4)]
+
+
+def cane(d, slow, fast, tone, wear=0.35):
+    """A hollow bamboo pole that is bent: its fibres stick and let go one after the other, and every one of them rings in the tube."""
+    n = int(d * SR)
+    t, x = 0.0, np.zeros(n + SR // 4)
+    k = 0
+    while t < d - 0.01:
+        f = tone * (1 + 0.16 * t / d) * rng.uniform(0.97, 1.03)
+        y = bell(0.085, f, CANE, 0.016) * (0.55 + 0.45 * np.sin(k * 7.13)) + band(noise(0.085), f * 2.2, f * 14) * env(int(.085 * SR), .0002, .0016) * wear * 2.2
+        i = int(t * SR)
+        x[i:i + len(y)] += y * rng.uniform(0.6, 1.1)
+        t += 1.0 / (slow + (fast - slow) * (t / d) ** 1.3) * rng.uniform(0.72, 1.3)
+        k += 1
+    return x[:n]
+
+
+def tok(f, hard=1.0):
+    """The pole meets something: a dry hollow knock."""
+    return pad(bell(0.20, f, CANE, 0.034) * hard, band(noise(0.02), 1100, 7000) * env(int(.02 * SR), .0002, .003) * 1.1 * hard)
+
+
+def palm(d, f0, f1, grain):
+    """A dry palm that runs along it: the nodes of the cane go by under the skin."""
+    n = int(d * SR)
+    ph = np.cumsum(np.interp(np.arange(n) / n, [0, .35, 1], [grain * 0.6, grain, grain * 0.5])) / SR
+    ribs = 0.45 + 0.75 * np.exp(-((ph % 1.0) * 4.0))
+    return (moving_band(noise(d), f0, f1, 1.5, 0.8) * 1.3 + band(noise(d), 260, 900) * 0.45) * ribs * np.sin(np.pi * np.minimum(np.arange(n) / n, 1) ** 0.6) ** 0.8
 
 
 SOUNDS = dict(
@@ -548,6 +583,31 @@ SOUNDS = dict(
                                band(noise(0.32), 300, 1900) * env(int(.32 * SR), .008, .070) * 1.15, band(noise(0.10), 1800, 5200) * env(int(.10 * SR), .002, .018) * 0.45), 0.4, 0.09),
     slide_wet=lambda: loop(on_her_knees(1.52, True)),
     slide_dry=lambda: loop(on_her_knees(1.52, False)),
+    # the Pole Ferryman: bamboo that is bent, a palm that rasps along it, the whole pole shot forward until its end cracks, the pole that reaps along the
+    # boards, and the pole when it breaks
+    bamboo=lambda: room(pad(cane(0.42, 26, 74, 262) * np.interp(T(0.42), [0, .04, .30, .42], [.3, .75, 1.0, .1]) * 1.1, low(noise(0.40), 210) * np.interp(T(0.40), [0, .15, .30, .4], [0, .8, .7, 0]) * 1.2), 0.5, 0.14, 3400),
+    slides=lambda: room(pad(palm(0.36, 900, 3100, 34) * 1.1, at(cane(0.12, 40, 60, 330, 0.5) * 0.30, 0.03), at(tok(248, 0.55), 0.31)), 0.4, 0.12),
+    pole=lambda: room(np.tanh(pad(moving_band(noise(0.17), 420, 3600, 1.3, 0.55) * env(int(.17 * SR), .012, .055) * 3.0, sweep(0.26, 190, 44, 0.4) * env(int(.26 * SR), .001, .060) * 1.5,
+                              at(pad(high(noise(0.035), 1900) * env(int(.035 * SR), .0002, .005) * 2.1, tok(196, 1.5)), 0.040),
+                              at(bell(0.52, 118, CANE, 0.10) * (1 + 0.8 * np.sin(2 * np.pi * 23 * T(0.52))) * 0.55, 0.05))), 0.8, 0.2, 3600),
+    reaps=lambda: room(np.tanh(pad(moving_band(noise(0.34), 260, 1900, 1.4, 0.7) * np.sin(np.pi * np.minimum(T(0.34) / 0.34, 1) ** 0.5) ** 1.6 * 2.7, low(noise(0.32), 300) * env(int(.32 * SR), .03, .09) * 2.2,
+                               at(cane(0.24, 58, 40, 176, 0.9) * env(int(.24 * SR), .02, .10) * 0.9, 0.05), *[at(tok(f, v), t) for t, f, v in ((.055, 171, .7), (.098, 204, .55), (.145, 158, .45))])), 0.7, 0.18, 3400),
+    snapped=lambda: room(np.tanh(pad(high(noise(0.05), 1500) * env(int(.05 * SR), .0002, .007) * 2.4, tok(158, 1.9), at(tok(232, 1.2), 0.034), at(tok(301, 0.7), 0.075), at(cane(0.20, 150, 48, 390, 1.4) * env(int(.20 * SR), .001, .06) * 1.2, 0.006),
+                                *[at(band(noise(0.012), 1300, 7500) * env(int(.012 * SR), .0002, .002) * v, t) for t, v in ((.05, 1.1), (.082, .8), (.11, .9), (.16, .5), (.19, .7), (.25, .4), (.33, .3))])), 0.8, 0.2),
+    # the Lantern Keeper: two flat pieces of hard wood against each other, dry and near; the light that falls, a blow with no body and a pane of
+    # glass over it, gone at once; the flame that goes out, and the flame that takes; and the wooden joints of a doll that nobody holds any more
+    knock=lambda: room(pad(tock(0.20, 905, 0.021) * 1.0, tock(0.20, 968, 0.017) * 0.7, high(noise(0.012), 2500) * env(int(.012 * SR), .0001, .0016) * 1.2, sweep(0.05, 330, 190) * env(int(.05 * SR), .0003, .010) * 0.6,
+                           at(tock(0.12, 1130, 0.010) * 0.22, 0.013)), 0.55, 0.17, 5200),
+    lightfall=lambda: room(np.tanh(pad(high(noise(0.05), 3000) * env(int(.05 * SR), .0002, .008) * 1.5, sweep(0.60, 190, 36, 0.34) * env(int(.60 * SR), .0006, .13) * 1.9, low(noise(0.28), 700) * env(int(.28 * SR), .0008, .05) * 1.9,
+                                       moving_band(noise(0.55), 9500, 2600, 2.4, 0.5) * env(int(.55 * SR), .0008, .12) * 1.5,
+                                       sum(bell(0.9, f, CHIME, 0.16) * v for f, v in ((784, .34), (1174.7, .26), (1568, .20), (2349, .12))) * np.interp(T(0.9), [0, .13, .16, .9], [1, 1, .35, .1]))) * 1.1, 1.3, 0.24, 6000),
+    snuff=lambda: room(pad(low(noise(0.16), 900) * np.interp(T(0.16), [0, .012, .05, .16], [0, 1, .35, 0]) * 2.2, sweep(0.12, 420, 90, 0.5) * env(int(.12 * SR), .003, .03) * 0.7,
+                           at(high(noise(0.30), 4200) * env(int(.30 * SR), .02, .07) * 0.28, 0.03), at(patter(8, 0.02, 0.24, 0.16), 0.03), at(tock(0.08, 1480, 0.007) * 0.3, 0.004)), 0.5, 0.12),
+    kindle=lambda: room(pad(*[at(high(noise(0.03), 3200) * env(int(.03 * SR), .001, .006) * v, t) for t, v in ((0.0, .5), (0.05, .7))],
+                            at(pad(low(noise(0.34), 640) * np.interp(T(0.34), [0, .05, .13, .34], [0, 1, .45, 0]) * 2.0, sweep(0.22, 110, 310, 0.6) * env(int(.22 * SR), .03, .06) * 0.7), 0.085),
+                            at(pad(bell(0.8, 1174.7, CHIME, 0.17) * 0.20, bell(0.8, 1762, CHIME, 0.12) * 0.10), 0.13)), 0.8, 0.18),
+    clatter=lambda: room(pad(*[at(tock(0.16, f, 0.015) * v, t) for t, f, v in ((.0, 512, 1.0), (.021, 760, .8), (.060, 604, .9), (.088, 905, .6), (.135, 455, .85), (.171, 830, .5), (.232, 540, .6), (.300, 702, .42), (.352, 610, .36),
+                                                                               (.440, 868, .24), (.505, 498, .26), (.61, 742, .15))], low(noise(0.10), 420) * env(int(.10 * SR), .0008, .022) * 1.8), 0.7, 0.17),
 )
 
 

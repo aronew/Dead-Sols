@@ -1,0 +1,59 @@
+{
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. The carrying hook and the two clappers are exact shapes and laid on by fit.py; the sheets show a fist and a hand round nothing. The lantern is in no drawing at all: the game hangs it on the hook (art/blender/keeperlamp.py). Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells. A \"/\" in a sheet begins a new row (layout.py packs it closely). The second picture is the model sheet with the closed robe and without things in her hands.",
+ "mirror": false,
+ "px_per_cell": 360,
+ "sheets": {
+  "glide": "idle,walk:0-4 / walk:5-7,back",
+  "blow": "halt,turn,seek / lift,strike",
+  "fall": "dark,relight:0-1 / relight:2,hurt,hurt2,stagger:0 / stagger:1,stunned,rise"
+ },
+ "words": {
+  "rough": "mannequin poses of one tall thin woman in a long closed robe",
+  "looks": "a very tall, thin, calm, dignified grown woman, drawn exactly as in image 2 and with the SAME face in every drawing: a long pale oval face with a straight narrow nose, a small closed mouth, narrow amber eyes under half-closed lids, thin dark brows, one small ear; black hair combed flat and close to the head from a straight parting, one smooth strand hanging in front of the ear down past the jaw, a round low bun at the back of the head with exactly two thin wooden pins in it. She wears a sober dark red robe with a high stiff collar and two small pale cloth toggles on the breast, one above the other (the dark cross marks there in image 1 are these two toggles, not writing), a narrow ochre sash with a small knot and two hanging ends, wide sleeves with sharp pointed lower corners, the near sleeve in two layers, black inside. The robe is one long closed skirt from the sash down to the floor: it covers both legs completely in every drawing, no leg, no knee, no bare skin below the hands, and at most the dark tip of one shoe peeps out under the hem where image 1 shows it. The open robe and the legs that may still be seen in image 2 are NOT drawn. Where image 1 shows a dark strip on the skirt it is a shadow on closed cloth or the black inside of the hem, never an opening. The hem has exactly the outline it has in image 1; along the hem grows olive-green moss, one flat colour with a ragged upper edge like small tongues, as high as in image 1. Her neck, forearms and hands are pale wood like those of a jointed doll, with one plain ball joint at each wrist and one thin ring beside it; slim hands with five fingers, four fingers and a thumb, never more and never fewer. Few long straight folds, no small wrinkles, no patterns.",
+  "props": "She carries NOTHING. The hand FARTHER from the viewer, the one in front of her, is a closed fist, as if it held a rod: at most a short dark end of it may be seen inside the fist, nothing sticks out of it. No lantern, no light, no hook, no rod, no chain and no cord anywhere, whatever image 2 may show. The hand NEARER to the viewer is half closed as if it held a narrow flat thing that is not there, or open where image 1 shows it open; there is nothing in it and nothing hangs from it: no boards, no sticks, no fan. A hand that is hidden behind the robe or in a sleeve in image 1 stays hidden.",
+  "points": "the head, shoulders, waist, elbows, hands, the corners of the sleeves and the hem of the robe",
+  "motion": {
+   "glide": "stand and glide over the floor without steps, as if they were drawn along on a string. In all seventeen drawings the head, the face, the shoulders, the sash and both hands are nearly the same, and stay at the same height; what changes is the long robe, whose hem follows late and softly in one long slow wave. Top row, from the left: the first three stand quite still and upright; the other five glide forward, leaning ahead a very little, the skirt trailing behind them to the left. Bottom row, from the left: the first three go on with the same glide forward; the last six glide slowly BACKWARDS while she goes on looking to the right, and now the skirt trails in front of her, to the right",
+   "blow": "stop, turn, look, lift one arm and strike down. Top row, from the left: the first two come to a stop, upright, the hem still swinging; the next three turn round on the spot: the first is seen half from the front, the second from the front with the head already turned to the LEFT, the third has face and body turned to the LEFT and the fist held out to the LEFT; the last three look to the right again and bow forward a little, more from one to the next, the chin down, the eyes on the floor ahead, the far fist held out in front at the height of the hip. Bottom row, from the left: the first sinks down for a moment, the far fist low in front; the second swings the far arm up in front of her, the fist at the height of the shoulder; the third stands on tiptoe, stretched as tall as she can, the far arm straight up, the fist high above the head, the wide sleeve fallen back to the elbow, the bare wooden forearm showing; the fourth stands like that and calm, the far fist high up ahead, the near forearm across the body in front of the sash with the hand closed; the last three throw the far arm down in front of them with the whole body behind it: in the first two she is bent far forward, the near arm flung back behind her, the skirt blown to the left behind her; in the third she comes up a little from it",
+   "fall": "search, are struck, kneel and get up. Top row, from the left: the first four are one slow movement: in the first she straightens in surprise, then she bends down lower and lower from the waist, the back round, the head bowed; the far fist stays at the height of the belly in front of her, and the near hand, open, the palm down, the fingers stretched, feels about in front of her like somebody who looks for something small in the dark; in the fifth she is still bent and begins to rise, in the sixth she is almost upright, the head bowed. Middle row, from the left: the first stands upright and calm again; the second is hit in the breast: the upper body thrown backwards, the chin up, the near arm swung back; the third comes back from that with the head bowed; the fourth is hit low: folded forward at the waist, the back round, the head hanging, both arms hanging down; the fifth comes up from it; the sixth is broken by a heavy blow: bent far backwards, the face to the sky, the far fist thrown up above the head, the near arm flung out behind her. Bottom row, from the left: the first sinks down into her robe, the skirt lying on the floor behind her; the next three kneel on the floor with a round back and a hanging head, the robe lying round them in a low heap that hides the legs completely, both hands low in front: in the second of these three the head is lifted a little, in the third it hangs lowest; the fifth gets up, still bent, and the last is almost upright, the head still bowed"
+  }
+ },
+ "ground": "#a6b3ab",
+ "ink": ["#0b0c0f", "#0c1016"],
+ "exact": {
+  "clapB": {"colour": "#cbb9a4", "line": 1.6, "over": 0.02},
+  "clapA": {"colour": "#ddcbb6", "line": 1.6, "over": 0.02},
+  "holeB": {"colour": "#2b2324", "line": 0, "over": 0.02},
+  "holeA": {"colour": "#2b2324", "line": 0, "over": 0.02},
+  "loop": {"colour": "#2b2324", "line": 0, "over": 0.02},
+  "hook": {"colour": "#57494a", "line": 1.5, "over": 0.02},
+  "rod": {"colour": "#57494a", "line": 1.6, "over": 0.02},
+  "ring": {"colour": "#57494a", "line": 1.6, "over": 0.02},
+  "knee": {"colour": "#6b5a58", "line": 1.6, "over": 0.02}
+ },
+ "stuck": ["stunned"],
+ "fine": ["skin", "skin_shade", "wood", "wood_shade", "pin", "toggle", "iris"],
+ "loose": ["hair"],
+ "mend": "mend_keeper",
+ "hairline": 9,
+ "scale": 1.010,
+ "colours": {
+  "robe": ["#784449", "#74414a", ["robe", "sleeve*", "tier", "collar", "chest", "moss"], 0.16],
+  "robe_shade": ["#292224", "#2a2027", ["robe", "sleeve*", "tier", "collar", "chest", "moss", "inside", "shade"], 0.20],
+  "moss": ["#7f7a45", "#7c7a48", ["robe", "moss"], 0.14],
+  "moss_shade": ["#3c3a26", "#3a3a2a", ["robe", "moss", "inside"], 0.14],
+  "belt": ["#8f6b4b", "#8c684a", ["sash", "knot"], 0.10],
+  "belt_shade": ["#564233", "#533f34", ["sash", "knot"], 0.10],
+  "wood": ["#ddc9b4", "#dccab8", ["wood*", "joint*", "hand*"], 0.08],
+  "wood_shade": ["#8e7d70", "#94857a", ["wood*", "joint*", "hand*"], 0.08],
+  "skin": ["#e4d3c0", "#e4d3c2", ["skin", "ear", "neck"], 0.08],
+  "skin_shade": ["#9a887b", "#a08f84", ["skin", "ear", "neck"], 0.08],
+  "hair": ["#3c3a40", "#3a3844", ["hair", "bun", "brow"], 0.14],
+  "hair_shade": ["#201e22", "#1f1d26", ["hair", "bun", "brow"], 0.14],
+  "shoe": ["#4a4240", "#463f42", ["shoe*"], 0.08],
+  "stub": ["#57494a", "#57494a", ["stub"], 0.05],
+  "pin": ["#a98a6b", "#a98a6b", ["pin"], 0.05],
+  "toggle": ["#ddc9b4", "#dccab8", ["toggle"], 0.05],
+  "iris": ["#e9a948", "#eba94a", ["iris", "eye"], 0.04]
+ }
+}

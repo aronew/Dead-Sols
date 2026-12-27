@@ -12,7 +12,7 @@ const HELD := 60                ## his hands are in the boards,
 const FREED := 24               ## and so long he needs until he stands on them again
 const NAPS := 12                ## and then he catches his breath, no longer: whoever has stood beside him till now has to look up again
 const WAKES := 6.5              ## she has to come so near,
-const SPIES := 9.5              ## for the first one of a run not even that
+const SPIES := 9.5              ## for the first one of a run not even that, if nobody else is still up near him
 const BLOW := Rect2(-1.7, -2.2, 3.4, 2.2)
 const HAND := 1.2               ## so far beside his middle his hands go into the floor,
 const FROM := 1.4               ## the two halves of the wave begin,
@@ -147,7 +147,7 @@ func _hears() -> bool:
 	var n: int = game.mobs.filter(func(m: Mob) -> bool: return m != self and m.alive() and not m.flies and absf(m.pos.x - pos.x) < 12.0 and absf(m.pos.y - pos.y) < 2.0).size()
 	var fell := n < company
 	company = n
-	return (absf(d.x) < (SPIES if debut() else WAKES) and absf(d.y) < 3.0) or (fell and absf(d.x) < 14.0 and absf(d.y) < 5.0)
+	return (absf(d.x) < (SPIES if debut() and n == 0 else WAKES) and absf(d.y) < 3.0) or (fell and absf(d.x) < 14.0 and absf(d.y) < 5.0)
 
 
 func _wakes() -> void:

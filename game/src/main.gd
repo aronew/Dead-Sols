@@ -1288,6 +1288,11 @@ func steps_up(m: Mob) -> bool:
 	return not mobs.any(func(q: Mob) -> bool: return q != m and q is Walker and _waits(q) and _eager(q) < best)
 
 
+## She is just meeting somebody else for the first time: whoever is new too, and not close to her, lets the two of them finish.
+func meets_another(m: Mob) -> bool:
+	return absf(m.pos.x - hero.pos.x) > 6.5 and mobs.any(func(q: Mob) -> bool: return q != m and not q.flies and q.alive() and q.aware() and q.debut() and q.pos.distance_to(hero.pos) < minf(10.0, m.pos.distance_to(hero.pos)))
+
+
 ## Could this one strike her in a moment?
 func _waits(m: Mob) -> bool:
 	return m.nearly_ready() and _fights(m) and (not m is Walker or (absf(m.pos.x - hero.pos.x) < (m as Walker).keep + 1.5 and (absf(m.pos.y - hero.pos.y) < 1.6 or m is Widow)))

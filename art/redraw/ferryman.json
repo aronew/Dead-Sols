@@ -1,0 +1,311 @@
+{
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. The bamboo pole is an exact shape and laid on by fit.py; the sheets show fists closed round nothing, and fit.py keeps the drawn fingers of BOTH hands in front of the pole (holds). Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells. A \"/\" in a sheet begins a new row (layout.py packs it closely).",
+ "mirror": false,
+ "px_per_cell": 345,
+ "sheets": {
+  "walk": "walk:0-7 / walk:8-15",
+  "blow": "wind,thrust:0 / thrust:1-2,spent,shift:0-1,sweep:4,rise:1 / shift:2-3,sweep:0-3",
+  "rest": "idle,rest,turn / back,hurt,hurt2:0 / hurt2:1,stagger,stunned,rise:0"
+ },
+ "words": {
+  "rough": "mannequin poses of one lean, barefoot boatman in a short cape",
+  "looks": "correct anatomy of a tall, very lean, sinewy boatman, drawn exactly as in image 2 and with the SAME face in every drawing: a long, narrow, pale face with a straight nose, a small hard mouth, one narrow yellow eye under a thin slanted dark brow, one ear, and a flat black metal plate that covers the whole underside of the jaw and runs up over the near cheek to the ear; black hair pulled back tightly into one round knot high at the back of the head, with a few thin loose strands at the forehead, in front of the ear and at the neck; a long thin neck; a plain short ochre cape in one piece, without holes, with a low folded collar and a small bow in front, open below the bow, black inside, which covers both shoulders and both upper arms down to the elbow like a wide sleeve in every drawing and has the outline it has in image 1; below it the bare, lean belly of pale wood; a dark red sash wound round the waist, one knot in front, with two long plain flat ends, without holes or notches, that hang or fly where they do in image 1; very wide dark violet-grey trousers that end above the bare shin, with one patch of olive-green moss at the hem of the leg nearer to the viewer and none on the other leg; arms and shins of smooth pale carved wood with one round ball joint at each elbow and each ankle; and feet that are large carved wooden HANDS, set flat on the ground as in image 2: four thick fingers in front and one thumb at the back of each foot, never shoes, never ordinary feet. Only two or three very long folds in the cape and in the trousers, drawn as long sharp black shadow shapes; no small wrinkles.",
+  "props": "He carries NOTHING. The long bamboo pole of image 2 is left out completely in all drawings: no pole, no stick, no staff, no rope, nothing in his hands, nothing behind him, although image 2 shows it. His hands are closed round a pole that is not there: each one, unless it is said above to be open, is a firm fist with its four fingers side by side and the thumb round the other side, in exactly the place, the size and the turn it has in image 1. Nothing is drawn where the pole would be: the cape, the sash and the trousers simply go on behind the fists. Each hand has exactly four fingers and one thumb, of the same pale carved wood as the arms, all of them well drawn.",
+  "motion": {
+   "walk": "walk low and softly, like a man who has stood on a boat all his life: the knees always bent, the hips first, the shoulders after them, the head always at the same height, the eyes straight ahead. All sixteen are moments of ONE slow, even walk, one after the other. In all sixteen both arms stay where they are in image 1, as if they carried a long pole slantwise before the hips: the fist nearer to the viewer low beside the near hip, that arm hanging almost straight down from under the cape, the fist farther from the viewer higher and in front of the belly. Only the legs, the ends of the sash and the hem of the cape change from drawing to drawing. Top row: the wooden hand-foot nearer to the viewer is planted in front and goes slowly back under him, while the far foot is lifted behind him, passes and reaches forward. Bottom row: the far foot is planted in front, while the near foot is lifted behind him, passes and reaches forward. The leg with the patch of green moss at its hem is always the near one",
+   "blow": "strike two blows, one after the other, with a long pole that is NOT drawn. Top row, from the left: the first two still stand upright, legs wide apart, the near fist beside the near hip, and the far fist comes back along the body to join it; the third, the fourth and the fifth lean further and further back, the hips low over the bent near leg, the front leg stretched, both fists close together, one behind the other, beside the near ribs, the near elbow lifted far back, the eyes fixed on somebody to the right, and in the fifth the front foot has left the ground; the sixth is the thrust: a very long lunge to the right, the back leg stretched, the whole body leaning far forward behind the front knee, both arms shot out to the right at the height of the face, both fists close together. Middle row, from the left: the first is the same lunge at its deepest, pure force, one long line from the back foot to the fists; the second begins to come to a halt; the third hangs exhausted behind his own outstretched arms, the back round, the head sunk between the shoulders, the face to the ground; the fourth pulls himself up again and stretches the far arm out while the near fist goes back to the hip; the fifth stands with legs wide apart, the near fist low behind the hip, the far fist before the belly; the sixth rises out of a crouch, the near arm hanging straight down, the far fist before the belly. Bottom row, from the left: the first two squat very low and very wide, seen half from the front, both knees out to the sides as in the last figure of image 2, the near fist low beside the near thigh, the far fist before the belly; the third swings round to the right, still squatting, both arms down, both fists in front of the front knee; the fourth and the fifth are stretched out low over the ground, the near leg straight out behind, the front knee bent deeply, both arms reaching down and forward, both fists at the height of the front shin; the sixth squats as low and as wide as the last figure of image 2, both arms hanging straight down between the knees, both fists just above the ground",
+   "rest": "stand, turn round, step back, are struck, and break down. Top row, from the left: the first stands on his guard, legs wide apart, as the first figure of image 2, the near fist low beside the hip, the far fist before the belly; the second stands upright and at rest, as the second figure of image 2: the near arm hangs down with a loose open hand, the far fist is held out at the height of the chest; the next three turn round on the spot: in the first of them the face is seen exactly from the front, the far fist before the breast, the near one beside the hip, in the second the head already looks to the LEFT and both fists are one above the other in front of the body, in the third body and head are turned to the LEFT, one fist before the breast, the other one beside the hip on the right. Middle row, from the left: the first four step backwards with bent knees, the face still to the right, the near fist beside the hip, the far one before the belly, the ends of the sash flying forwards; the fifth is struck and thrown back from the waist, the chin up, the front foot off the ground; the sixth stands again; the seventh is folded over by a blow in the belly, the head hanging. Bottom row, from the left: the first straightens up from that, the head still low; the second is flung backwards by a heavy blow, off his balance, the near arm thrown up behind him with an open hand, the far fist high in front, the front foot high off the ground; the next three kneel exhausted on the near knee, the other foot planted in front, and hang with both fists, one above the other, on a pole that is not drawn, the back round, the head hanging, swaying a little from drawing to drawing; the last gets up, still low, the two fists one above the other in front of him"
+  }
+ },
+ "ground": "#a6b3ab",
+ "ink": [
+  "#0b0c0f",
+  "#0c0f12"
+ ],
+ "exact": {
+  "pole": {
+   "colour": "#968759",
+   "line": 3.2,
+   "over": 0.012
+  },
+  "dim": {
+   "colour": "#5d5739",
+   "line": 0,
+   "over": 0.012
+  },
+  "rings": {
+   "colour": "#a3945f",
+   "line": 1.8,
+   "over": 0.012
+  },
+  "hole": {
+   "colour": "#2a2720",
+   "line": 1.4,
+   "over": 0.012
+  }
+ },
+ "holds": [
+  {
+   "part": "pole",
+   "to": "gripN",
+   "wrist": "wristN",
+   "model": "finger",
+   "hand": [
+    0.0,
+    0.08
+   ],
+   "round": 0.13,
+   "far": 0.24,
+   "rows": [
+    "wood",
+    "wood_shade"
+   ]
+  },
+  {
+   "part": "pole",
+   "to": "gripF",
+   "wrist": "wristF",
+   "model": "fingerF",
+   "hand": [
+    0.0,
+    0.08
+   ],
+   "round": 0.13,
+   "far": 0.24,
+   "rows": [
+    "wood",
+    "wood_shade"
+   ]
+  }
+ ],
+ "stuck": [
+  "stunned",
+  "rest"
+ ],
+ "fine": [
+  "skin",
+  "skin_shade",
+  "eye",
+  "wood",
+  "cape",
+  "sash"
+ ],
+ "loose": [
+  "hair",
+  "bun",
+  "tie",
+  "sash",
+  "sashB"
+ ],
+ "colours": {
+  "cape": [
+   "#b98d57",
+   "#c0935a",
+   [
+    "cape",
+    "collar*",
+    "bow"
+   ],
+   0.14
+  ],
+  "cape_shade": [
+   "#7f6037",
+   "#8a663f",
+   [
+    "cape",
+    "collar*",
+    "bow"
+   ],
+   0.14
+  ],
+  "cape_deep": [
+   "#453723",
+   "#8a663f",
+   [
+    "cape",
+    "collar*",
+    "bow"
+   ],
+   0.14
+  ],
+  "inside": [
+   "#1f1e20",
+   "#1f1d22",
+   [
+    "inside",
+    "cape"
+   ],
+   0.14
+  ],
+  "cloth": [
+   "#45414e",
+   "#45414f",
+   [
+    "cloth*"
+   ],
+   0.14
+  ],
+  "cloth_shade": [
+   "#26242b",
+   "#25222b",
+   [
+    "cloth*"
+   ],
+   0.14
+  ],
+  "moss": [
+   "#76703c",
+   "#79733c",
+   [
+    "moss"
+   ],
+   0.08
+  ],
+  "sash": [
+   "#79464b",
+   "#80464b",
+   [
+    "sash*",
+    "belt",
+    "knot"
+   ],
+   0.16
+  ],
+  "sash_shade": [
+   "#4f2e34",
+   "#532d35",
+   [
+    "sash*",
+    "belt",
+    "knot"
+   ],
+   0.16
+  ],
+  "wood": [
+   "#d8c5b0",
+   "#dfcbb4",
+   [
+    "wood*",
+    "joint*",
+    "finger*",
+    "footwood*",
+    "rib",
+    "belly"
+   ],
+   0.08
+  ],
+  "wood_shade": [
+   "#5e564c",
+   "#9a8b7c",
+   [
+    "wood*",
+    "joint*",
+    "finger*",
+    "footwood*",
+    "rib",
+    "belly"
+   ],
+   0.08
+  ],
+  "skin": [
+   "#dbc8b4",
+   "#e2cdb8",
+   [
+    "face",
+    "ear",
+    "nose"
+   ],
+   0.07
+  ],
+  "skin_shade": [
+   "#a08f7e",
+   "#a5917f",
+   [
+    "face",
+    "ear",
+    "nose"
+   ],
+   0.07
+  ],
+  "metal": [
+   "#3d3a3d",
+   "#3c393f",
+   [
+    "metal",
+    "black"
+   ],
+   0.05
+  ],
+  "metal_shade": [
+   "#262427",
+   "#232126",
+   [
+    "metal",
+    "black"
+   ],
+   0.05
+  ],
+  "hair": [
+   "#444044",
+   "#433f46",
+   [
+    "hair",
+    "bun",
+    "tie"
+   ],
+   0.14
+  ],
+  "hair_shade": [
+   "#29272b",
+   "#26242a",
+   [
+    "hair",
+    "bun",
+    "tie"
+   ],
+   0.14
+  ],
+  "eye": [
+   "#e3b83f",
+   "#e8bb3f",
+   [
+    "eye"
+   ],
+   0.1
+  ]
+ },
+ "mend": "mend_ferryman",
+ "seen": {
+  "walk": {
+   "cape": "#bb8c55",
+   "cloth": "#494249",
+   "cloth_shade": "#1c1b1c",
+   "sash": "#854a4a",
+   "moss": "#7a6f43",
+   "wood": "#d6c0a7",
+   "wood_shade": "#645b51",
+   "hair": "#403a3b"
+  },
+  "blow": {
+   "cape": "#b7905e",
+   "cloth": "#4e484e",
+   "cloth_shade": "#232325",
+   "sash": "#7f4e49",
+   "moss": "#767045",
+   "wood": "#d4bea5",
+   "wood_shade": "#554e45",
+   "hair": "#443e3f"
+  },
+  "rest": {
+   "cape": "#bf905e",
+   "cloth": "#47444e",
+   "cloth_shade": "#211f23",
+   "sash": "#80494b",
+   "moss": "#7b7547",
+   "wood": "#dabfa4",
+   "wood_shade": "#574f47",
+   "hair": "#403d3d"
+  }
+ },
+ "hairline": 14
+}

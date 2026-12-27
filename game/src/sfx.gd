@@ -29,7 +29,7 @@ func _ready() -> void:
 			"tear", "parted", "lunge", "gutter", "unfold", "sung", "heave", "gate", "wrench", "toll",
 			"soles", "guard", "streak", "home", "salute", "taut", "needle", "stick", "tug", "free", "splinter", "heel",
 			"crowbar", "palms", "clamp", "porcelain", "cleave", "pulse", "panel", "seal", "scatter", "strap", "downpour", "boards", "prise", "crate", "peg", "unhook", "shingles",
-			"knees_wet", "knees_dry"]:
+			"knees_wet", "knees_dry", "bamboo", "slides", "pole", "reaps", "snapped", "knock", "lightfall", "snuff", "kindle", "clatter"]:
 		streams[n] = Art.sound("res://sound/%s.wav" % n)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()

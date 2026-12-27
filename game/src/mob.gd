@@ -363,7 +363,7 @@ func look(ahead := 15.0, behind := 7.0, up := 4.5, down := 2.5) -> bool:
 	var d := hero.pos - pos
 	var f := d.x * dir
 	var seen: bool = not game.calm and hero.state != Hero.S.DEAD and f < ahead and f > -behind and d.y > -up and d.y < down \
-		and level.sees(middle(), hero.pos + Vector2(0, -1.0))
+		and level.sees(middle(), hero.pos + Vector2(0, -1.0)) and not (debut() and game.meets_another(self))
 	threat = minf(threat + (0.2 if debut() else 3.0 / 60.0), 25.0) if seen else maxf(threat - 16.0 / 60.0 * 0.12, 0.0)
 	if hero.state == Hero.S.DEAD:
 		threat = 0.0

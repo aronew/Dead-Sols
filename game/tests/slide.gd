@@ -526,7 +526,7 @@ func _boards() -> void:
 
 func _fights() -> void:
 	print("\n-- in a fight")
-	for kind: String in ["tech", "wire", "archer", "ronin", "duelist", "thug", "after", "riot", "press", "clerk", "runner", "marshal", "rack", "bailiff"]:
+	for kind: String in ["tech", "wire", "archer", "ronin", "duelist", "thug", "after", "riot", "press", "clerk", "runner", "marshal", "rack", "bailiff", "porter", "ferryman", "keeper"]:
 		runs(20.0)
 		var m := foe(kind, 25.5, 17.0)
 		m.dir = -1.0
@@ -566,6 +566,20 @@ func _fights() -> void:
 			step()
 			pad.y = 0.0
 		truth("%-8s she gets past (%.1f beyond), it has lost %.0f" % [kind, h.pos.x - m.pos.x, 500.0 - m.hp], h.pos.x > 26.0)
+	for low in [true, false]:                               # the Ferryman's thrust goes over her knees, and into her chest
+		runs(20.0)
+		var m := foe("ferryman", h.pos.x + 7.0, 17.0) as Ferryman
+		main.met["ferryman"] = true
+		m.dir = -1.0
+		m.dir = -1.0
+		m.draws(Rect2(2.2, Ferryman.THRUST.position.y, Ferryman.THRUST.size.x, Ferryman.THRUST.size.y))
+		m.st = 34 - 12
+		for i in 30:
+			pad.y = 1.0 if low and i in [2, 3] else 0.0
+			step()
+			if m.state == "spent":
+				break
+		truth("the Ferryman's thrust %s (life %.0f, he %s)" % ["passes over her knees" if low else "   hits her when she runs into it", h.hp, m.state], (h.hp == h.hp_max) == low)
 	runs(20.0)                                              # a riot shell that looks the other way still weighs what it weighs
 	var shot := Shot.new()
 	shot.fire(main, null, "arrow", Vector2(h.pos.x + 9.0, 17.0 - 1.35), Vector2(-0.42, 0), 14.0)

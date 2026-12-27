@@ -5,11 +5,11 @@
 #   REBUILD=1 art/render.sh hero       first makes art/source/hero.blend again from the scripts in art/blender. Whatever
 #                                      you changed in that file by hand is lost, except for one backup, hero.blend1.
 # Then: python3 art/ink/pack.py hero
-# A machine that is never drawn over (spare, rackhand) is inked in between: python3 art/ink/machine.py spare
+# A machine that is never drawn over (spare, rackhand, keeperlamp) is inked in between: python3 art/ink/machine.py spare
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . art/find_tools.sh
-who=${1:?who to render: hero, tech, drone, riot, wire, press, archer, orb, spare, runner, bailiff, cantor, thug, after, ronin, duelist, rack, rackhand, marshal, clerk, porter or widow}
+who=${1:?who to render: hero, tech, drone, riot, wire, press, archer, orb, spare, runner, bailiff, cantor, thug, after, ronin, duelist, rack, rackhand, marshal, clerk, porter, widow, ferryman, keeper or keeperlamp}
 paper=
 case $who in                         # the part of the world that is rendered, in cells: left, bottom, right, top
   hero_*) win=-1.75,-0.55,1.75,2.95; paper=-3.5,-1.5,3.5,4.4 ;;      # her body, and room for the weapon that is laid in
@@ -34,6 +34,9 @@ case $who in                         # the part of the world that is rendered, i
   marshal) win=-2.5,-0.4,3.35,5.1 ;;
   clerk)  win=-1.8,-0.3,1.9,3.2 ;;
   widow)  win=-1.35,-0.30,1.35,2.25 ;;   # inked straight from the model; what she holds of the beam is drawn too
+  ferryman) win=-2.2,-0.3,3.8,3.75 ;;   # the pole: far behind him, far ahead, straight up
+  keeper) win=-1.4,-0.3,1.9,3.5 ;;      # the hook goes far up; the lantern is not in the picture
+  keeperlamp) win=-0.4,-1.0,0.4,0.2 ;;   # what hangs on her hook: art/ink/machine.py, then art/ink/pack.py
   *)      win=-3.0,-0.9,3.0,3.4 ;;
 esac
 win=${WIN:-$win}
