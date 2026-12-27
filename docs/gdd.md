@@ -137,6 +137,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 | | Status |
 |---|---|
 | **A super** that fills with kills and clears a crowd: *One Cut*, *Dead Sun* or *Red Storm* ([pictures](../drafts/supers)) | WANTED. Which one first? |
+| **New moves earned for good**, on top of all she can do today. Each one opens ways and districts that were closed before, as runes do in Dead Cells. Which moves: OPEN | AGREED |
 | **Skills** besides sword and gun | OPEN. The author once chose two, not confirmed since |
 | **How she grows** during a run | OPEN, a proposal with lamps of life stands in [run.md](run.md#a-district) |
 | **Parry:** a well-timed block that throws the enemy off balance | LATER. Fights are designed so that they work without it |
@@ -247,5 +248,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | Saving works as in Dead Cells | one can stop in the middle of a run, but dying ends it |
 | 27 Dec | A gold upgrade stays on the weapon | taking a new weapon should be a real choice |
 | 27 Dec | The same weapon can turn up with a power of its own, such as bleeding | finds stay exciting, and people can plan their pair of weapons |
+| 27 Dec | She earns new moves for good, and they open new ways | that is the Metroidvania half of a roguevania |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
