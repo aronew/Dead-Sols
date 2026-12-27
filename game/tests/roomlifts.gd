@@ -150,8 +150,10 @@ func _same_ground() -> void:
 		var more: Array = (hers.slants.get(cx, []) as Array).slice(here.size())
 		var lift_: Array = game.lifts.filter(func(q: Lift) -> bool: return q.over(cx + 0.5)).map(func(q: Lift) -> Array: return q.slab)
 		_want((hers.slants.get(cx, []) as Array).slice(0, here.size()) == here and more == lift_, "has another ground than she should have")
-	for q in [fx_level(), game.gore.level, game.birds.level, game.leaves.level, game.make("tech", l.rooms[0].begin()).level]:
-		_want(q == l, "shares her lifts with somebody")
+		_want((game.bare.slants.get(cx, []) as Array) == here, "leaves blood and birds another ground than everybody else")
+	_want(game.make("tech", l.rooms[0].begin()).level == l, "shares her lifts with somebody")
+	for q in [fx_level(), game.gore.level, game.birds.level, game.leaves.level]:                 # and these have no walls of light either
+		_want(q == game.bare and q.rooms == l.rooms and q.columns == l.columns, "shares her lifts with blood or birds")
 	game.mobs[-1].dead = true
 
 

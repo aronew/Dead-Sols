@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 	var h: Hero = game.hero
 	if began == INF:
 		began = h.pos.x
-	if absf(h.pos.x - began) > 5.0:
+	if absf(h.pos.x - began) > 5.0 or (not moved and game.mobs.any(func(m: Mob) -> bool: return m.alive() and not m.meek and m.aware())):      # nor does the title stand before the first one who has seen her
 		moved = true
 	intro = move_toward(intro, 0.0 if moved else 1.0, delta * 1.6)
 	rest_shown = maxf(rest_shown - delta * (clampf(iris, 0.3, 1.0) if arrived else 1.0), 0.0)

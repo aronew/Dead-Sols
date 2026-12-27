@@ -1,0 +1,80 @@
+{
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. A \"/\" in a sheet begins its second row (layout.py packs it closely). Blade, fan and lamp are never in the drawings: they are inked from the 3D model (steel, under: the lone renders, in fit.py), so their shape never changes and the fan can open and fold plate by plate over one drawing. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells.",
+ "mirror": false,
+ "sheets": {
+  "walk": "walk:0-7 / walk:8-15",
+  "stand": "idle,hurt,lift / turn,windup:0-3,rise:3-5",
+  "blow": "windup:4-13,strike:0 / strike:1-11,stuck",
+  "pulse": "contract,pulse:0-1 / pulse:2-11,free",
+  "broken": "again,stagger:0-1 / stagger:2-4,stunned,rise:0-2"
+ },
+ "words": {
+  "rough": "mannequin poses of one man in a long open coat",
+  "looks": "correct anatomy of a tall, broad-shouldered, calm old general, the same man with the same face in every drawing: a long stern face in the direction it has in image 1, grey eyebrows, narrow eyes, high cheekbones, closed mouth, thin dark seams on brow and jaw as in image 2, one ear; grey hair combed straight back in a few long pointed locks that stream in the direction they have in image 1; a heavy dark slate-blue coat, open at the front, with a stiff high collar, wide straight sleeves that end in the middle of the forearm, and a long skirt whose pointed corners fly or hang exactly where they are in image 1; one bronze band along the collar, down both front edges and round the mouth of each sleeve; the coat is near-black inside, and coral only where a front corner turns over; under it a bare chest of pale plates with one dark seam; a dark waistband; wide dark plum-grey trousers gathered under the knee, dark boots with a turned cuff; a few long straight folds that follow the movement, large calm surfaces, no small wrinkles.",
+  "props": "Hands: dark gloves up to the elbow, every hand a natural human hand with four fingers and a thumb. Three things that image 2 shows are left out of ALL drawings, because they are added later. First, the great blade: no blade, no grip, no guard anywhere; a hand that is closed in image 1 is a closed fist around nothing, at exactly the same place and angle, and where two fists are close together in image 1 they stay as close. Second, the fan on his back: no fan, no disc, no strut, no bar behind him; behind his shoulders there is only the empty ground. Third, the lamp in the chest: in its place sits an empty, flat black round socket, exactly where it is in image 1 and as large; nothing glows in it. He holds nothing, carries nothing and leans on nothing that can be seen.",
+  "motion": {
+   "walk": "walk. All sixteen figures are sixteen moments of ONE slow, upright, heavy walk, from the left to the right in the top row and then on in the bottom row. The shoulders and the head stay level and proud. The arm farther from the viewer is bent, its fist raised in front of the shoulder, and stays there; the arm nearer to the viewer hangs and swings a little; the coat skirt trails and sways behind the legs",
+   "stand": "stand, turn and lift something heavy. Top row: the first three stand quite still, the far fist raised in front of the shoulder, the near arm hanging, only the skirt of the coat moves; the fourth is struck and gives way a little, chest open, the near arm out behind him; the last four heave something heavy up with the far arm: bent forward, then the fist low in front of the belly, then on its way up, then beside the shoulder. Bottom row: the first four turn round on the spot: in the first the chest is seen almost from the front, in the second the whole body and the face are seen from the front with both fists together before the chest, in the third and in the fourth the head looks to the LEFT and the body is turned half to the left. The next three look to the RIGHT again and raise both fists together, one close behind the other, the near sleeve lying across the body: in front of the shoulder, in front of the chin, above the brow. The last one straightens up after kneeling, the far fist in front of him",
+   "blow": "strike one tremendous blow from above. Top row: the first four hold both fists together over and behind the head, the face seen between the two sleeves, the chest open, and lean back further and further, the front toes off the floor; in the fifth he steps wide forward with the fists still over the head. Bottom row: in the first he lunges with both fists thrust out in front of him, the skirt of the coat flying behind him; in the second, the third and the fourth he is in a deep long lunge with both fists low over the front thigh, the back stretched; in the last two he is still in that lunge and pulls with both fists",
+   "pulse": "draw together and burst open. Top row: in the first four, in a deep lunge, he keeps the far arm bent in front of him, its fist half hidden behind the wide sleeve, and draws everything else in: the near fist comes to his ribs beside the round socket, the head sinks, the shoulders close round the chest, lower and tighter from figure to figure. In the fifth it bursts out of him: the chest thrown out, the head back, the near arm flung out behind him. Bottom row: the first still stands like that, the coat spread wide; the second slowly straightens, the near arm coming down. The last three pull the far fist back from the floor and stand up: a lunge with both fists low over the front thigh, a pull with both fists before the chest and the front foot lifted, then upright with the far fist raised in front of him",
+   "broken": "tear something heavy up from the floor, are thrown back, and break down. Top row: the first four tear both fists up: low over the front knee, out in front of the chest, up beside the face, over and behind the head. The fifth is thrown back by a heavy blow: the near arm flung out behind him, the chest open, the front foot high off the floor. Bottom row: the first has dropped on the near knee, head hanging, the far fist in front of the face. The next three kneel on the near knee, broken, the far fist raised in front of the face, the near arm hanging, the head hanging in the first, raised a little in the second, sinking again in the third. The last one pushes himself up from the knee with both fists in front of the face"
+  }
+ },
+ "ground": "#a6b3ab",
+ "ink": ["#0b0c0f", "#0c0f12"],
+ "exact": {},
+ "fine": ["skin", "skin_shade", "trim"],
+ "loose": ["hair", "spike"],
+ "specks": {"*": 12},
+ "steel": {
+  "under": true,
+  "rows": ["trim"],
+  "clear": 0.04,
+  "like": [],
+  "parts": {
+   "steel": ["#46414f", "#46414f"],
+   "spine": ["#b06c4c", "#b06c4c"],
+   "shine": ["#e09a6c", "#e09a6c"],
+   "edge": ["#5e5868", "#5e5868"],
+   "groove": ["#fa7856", "#fa7856"],
+   "cheek": ["#7a4b39", "#7a4b39"],
+   "guard": ["#c07c55", "#7a4b39"],
+   "notch": ["#3a2a2a", "#3a2a2a"],
+   "grip": ["#3b3541", "#24212b"],
+   "plateA": ["#4b4869", "#4b4869"],
+   "plateB": ["#403c52", "#403c52"],
+   "rim": ["#b06c4c", "#b06c4c"],
+   "side": ["#24212b", "#24212b"],
+   "cap": ["#c07c55", "#7a4b39"],
+   "ring": ["#3a3541", "#24212b"],
+   "bezel": ["#17151c", "#17151c"],
+   "lamp": ["#fa7856", "#fa7856"]
+  }
+ },
+ "pull": 12,
+ "touch": "touch_marshal",
+ "sliver": {"dark": 4},
+ "vote": ["coat", "cloth", "boot", "glove"],
+ "seen": {
+  "walk": {"coat": "#494655", "dark": "#201e25", "cloth": "#4e4752", "boot": "#544d56", "glove": "#4f4752", "trim": "#b57955", "trim_shade": "#614434", "skin": "#d4bca8", "hair": "#90898a", "lining": "#d46758"},
+  "stand": {"coat": "#4b4656", "dark": "#1f1d26", "cloth": "#4f4452", "boot": "#574e59", "glove": "#4f4452", "trim": "#b97955", "trim_shade": "#5a3a2c", "skin": "#d3b7a3", "hair": "#948989", "lining": "#d66253"},
+  "blow": {"coat": "#4b425a", "dark": "#25212d", "cloth": "#574b5b", "boot": "#5b4f5e", "glove": "#564b5b", "trim": "#b5795b", "trim_shade": "#5a413a", "skin": "#d6b69c", "hair": "#a4928e", "hair_shade": "#655a5d", "lining": "#e76e56", "lining_shade": "#833e44"},
+  "pulse": {"coat": "#494356", "dark": "#222028", "cloth": "#49414f", "boot": "#59525c", "glove": "#49414f", "trim": "#a4705b", "trim_shade": "#5e3f3b", "skin": "#c6ab98", "hair": "#928683", "lining": "#dc705e", "lining_shade": "#994f46"},
+  "broken": {"coat": "#524962", "dark": "#25232d", "cloth": "#4e4456", "boot": "#5e5662", "glove": "#4e4557", "trim": "#b17a62", "trim_shade": "#584046", "skin": "#d2b9a5", "skin_shade": "#837678", "hair": "#9f8e8d", "hair_shade": "#675d64", "lining": "#dd735e", "lining_shade": "#6f3c45"}
+ },
+ "colours": {
+  "coat": ["#474564", "#46435f", ["coat", "coatF", "sleeve", "collar"], 0.18],
+  "dark": ["#22202c", "#201e29", ["coat", "coatF", "sleeve", "collar", "cloth", "clothF", "belt", "knee", "boot", "bootF", "wrap", "wrapF", "suit", "glove", "gloveF", "finger", "inside", "socket", "eye"], 0.24],
+  "lining": ["#ee6d5b", "#dd6954", ["lining", "fold"], 0.18],
+  "lining_shade": ["#a34a42", "#a34a42", ["lining", "fold"], 0.12],
+  "trim": ["#c07850", "#b06c4c", ["trim", "band", "cuff", "cuffF", "edgeN", "edgeC"], 0.10],
+  "trim_shade": ["#7a4b39", "#6b4335", ["trim", "band", "cuff", "cuffF", "edgeN", "edgeC"], 0.10],
+  "cloth": ["#4a4351", "#4a4351", ["cloth", "clothF", "belt", "knee"], 0.14],
+  "boot": ["#5a525e", "#57505c", ["boot", "bootF", "wrap", "wrapF"], 0.12],
+  "glove": ["#46404d", "#4a4451", ["glove", "gloveF", "finger"], 0.7],
+  "skin": ["#e6cdb2", "#dbc1aa", ["skin", "plate", "ear", "nose"], 0.08],
+  "skin_shade": ["#a38574", "#a38574", ["skin", "plate", "ear", "nose"], 0.08],
+  "hair": ["#8b8388", "#8c8486", ["hair", "spike"], 0.30],
+  "hair_shade": ["#5a5360", "#4a4550", ["hair", "spike"], 0.25]
+ }
+}

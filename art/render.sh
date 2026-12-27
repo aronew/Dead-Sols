@@ -5,11 +5,11 @@
 #   REBUILD=1 art/render.sh hero       first makes art/source/hero.blend again from the scripts in art/blender. Whatever
 #                                      you changed in that file by hand is lost, except for one backup, hero.blend1.
 # Then: python3 art/ink/pack.py hero
-# A machine that is never drawn over (spare) is inked in between: python3 art/ink/machine.py spare
+# A machine that is never drawn over (spare, rackhand) is inked in between: python3 art/ink/machine.py spare
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . art/find_tools.sh
-who=${1:?who to render: hero, tech, drone, riot, wire, press, archer, orb, spare, runner, bailiff, cantor, thug or after}
+who=${1:?who to render: hero, tech, drone, riot, wire, press, archer, orb, spare, runner, bailiff, cantor, thug, after, ronin, duelist, rack, rackhand, marshal or clerk}
 paper=
 case $who in                         # the part of the world that is rendered, in cells: left, bottom, right, top
   hero_*) win=-1.75,-0.55,1.75,2.95; paper=-3.5,-1.5,3.5,4.4 ;;      # her body, and room for the weapon that is laid in
@@ -26,6 +26,12 @@ case $who in                         # the part of the world that is rendered, i
   cantor) win=-2.4,-0.9,2.4,3.7 ;;
   thug)   win=-2.0,-0.3,2.9,2.8 ;;
   after)  win=-2.3,-0.4,3.0,3.4 ;;
+  ronin)  win=-2.4,-0.3,2.8,2.7 ;;
+  duelist) win=-1.8,-0.3,2.5,3.2 ;;     # the rapier: far behind her, far ahead, straight up
+  rack)   win=-2.7,-0.4,3.7,4.4 ;;      # the bar goes far up and far out
+  rackhand) win=-1.35,-1.35,1.35,1.35 ;;   # the hands on her back: art/ink/machine.py, then art/ink/pack.py
+  marshal) win=-2.5,-0.4,3.35,5.1 ;;
+  clerk)  win=-1.8,-0.3,1.9,3.2 ;;
   *)      win=-3.0,-0.9,3.0,3.4 ;;
 esac
 win=${WIN:-$win}

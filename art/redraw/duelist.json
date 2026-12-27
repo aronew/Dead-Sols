@@ -1,0 +1,55 @@
+{
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. The rapier with its bell is an exact shape and laid on by fit.py; the sheets show a fist around a short grip. A \"/\" in a sheet begins a new row (layout.py packs it closely). Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells. The second picture is the model sheet with the closed suit.",
+ "sheets": {
+  "stride": "idle,walk:0-5 / walk:6-11",
+  "guard": "salute,step:0-4 / step:5-7,turn",
+  "blow": "windup / lunge,stuck:0 / stuck:1-3",
+  "fall": "stuck:4-5,up,hurt:0 / hurt:1,hurt2,stagger:0,stunned"
+ },
+ "words": {
+  "rough": "mannequin poses of one woman fencer",
+  "looks": "correct anatomy of a tall, slim, athletic sportswoman in a closed fencing suit, sober and serious, in clean profile or turned as far as in image 1. In every drawing it is the same face of the same grown woman: straight nose, narrow grey eye, level dark brow, closed mouth, calm and concentrated; pale grey hair combed straight back from the forehead in a few broad pointed locks, which stream in the direction they have in image 1; a dark band above the forehead with one flat amber glass in it, never over the eyes. She wears a dark blue-grey one-piece suit that covers her completely from the throat to the wrists and ankles; no bare skin anywhere except the face and the ear. Over it a short cream jacket with a stiff upright collar and short wide cape sleeves with pointed corners, a small ochre rectangle on the near shoulder; a cream cloth panel with one seam on the outside of the near thigh, small cream knee guards, cream cuffs, dark gloves, cream ankle shoes with a slim dark heel and a dark sole. The jacket hangs open at the front; where image 1 shows a thin dark slip below the chest, it is the inside of its far front corner. Few long folds that follow the movement.",
+  "props": "The hand nearer to the viewer is closed around a short dark grip and holds nothing else: the rapier is left out, no blade, no golden bell and no guard anywhere, although image 2 shows them. The other hand is empty. Every hand that is open has exactly five fingers, slim and calm; a hand that is hidden behind the body in image 1 stays hidden. The heels and toes stand exactly where they stand in image 1.",
+  "motion": {
+   "stride": "stand and walk. The first figure of the top row stands upright and still, the heels together, the near fist low in front of the hip, the other hand resting behind her back. The other twelve, six in the top row and six in the bottom row, are twelve moments of ONE short, quick, elegant walk on high heels: the back is straight, the head stays level, the near fist hardly moves in front of the hip, the other hand rests behind her back all the time; only the legs change, and the corners of the jacket follow a little",
+   "guard": "greet, step and turn. In the top row the first stands upright and holds the near fist up in front of her chin, the second lowers it in a short bow of the arm; the next five of the top row and the first three of the bottom row are eight moments of ONE tiny fencing step on guard: the knees bent, the near arm held out in front of the chest at the same height in all eight, the other hand resting behind her back, the back straight, the head level. The last three of the bottom row turn round on the spot on their toes: the first is seen half from the front, the second is seen from the front with the head already turning to the left, the third looks to the left with the body turned well to the left, the hair blown to the right",
+   "blow": "kneel, take aim and lunge. The six figures of the top row go down on the near knee: the first sinks from standing, the second draws the near fist far back behind the hip and stretches the open other hand forward, the third lifts the fist behind the shoulder, and the last three kneel perfectly still with the fist drawn back beside the shoulder, the elbow high, the other hand open in front of the knee, aiming, the sixth leaning forward a little. In the second row the first three are one tremendous lunge, one straight line from the heel of the back foot through the back to the fist stretched out far ahead: in the first two the front foot is still in the air, in the third it lands; in the first the other hand is still hidden behind the back, in the other two it is flung out behind, open. The fourth of that row has fallen forward deep over the front knee, the fist close in front of the chest, the other hand still far behind. In the last row the first is still bent over the front knee and stares at the fist, the second draws her body back and pulls with the near arm stretched, the third bends over the fist and grabs it with both hands",
+   "fall": "tug, stumble and get up. In the top row the first two pull with both hands at something stuck in the ground, leaning back, in the second one she almost sits on her heel, the chin up, for once not elegant at all; in the third it has come loose and she staggers backwards, the front foot high in the air, the near fist up at shoulder height, the open other hand stretched out in front; the fourth catches herself with bent knees, both hands low in front; the fifth stands upright and still again, the other hand hidden behind her; the sixth is thrown back by a blow, both arms flung out in front at shoulder height, the head back. In the bottom row the first finds her balance after it, both hands low in front, the second is folded forward by a low blow, the third comes up from it; the fourth is thrown far backwards by a heavy blow, both arms flung up, one foot in the air; the last three are down on the near knee, exhausted: the near fist is held out in front of her at the height of the chin, as on the head of a tall stick, the open other hand lies on the front knee, the head hangs, lifts a little in the middle one, and hangs again"
+  }
+ },
+ "ground": "#a4b4ad",
+ "ink": ["#08080c", "#0c1016"],
+ "exact": {
+  "edge": {"colour": "#a07a44", "line": 1.5, "over": 0.10},
+  "blade": {"colour": "#f2ddae", "line": 0, "over": 0.12},
+  "nut": {"colour": "#8a6232", "line": 1.5, "over": 0.10},
+  "pommel": {"colour": "#c8924a", "line": 1.5, "over": 0.08},
+  "bell": {"colour": "#c8924a", "line": 1.5, "over": 0.12},
+  "bellshade": {"colour": "#8a6232", "line": 0, "over": 0.14}
+ },
+ "stuck": ["stuck", "stunned"],
+ "fine": ["skin", "skin_shade", "gold", "gold_shade", "glass", "white"],
+ "loose": ["hair"],
+ "mend": "mend_duelist",
+ "seen": {
+  "stride": {"suit": ["#484655", 0.14], "hair_shade": ["#514f59", 0.25]},
+  "guard": {"suit": ["#4d4d59", 0.14]},
+  "blow": {"suit": ["#3c3e49", 0.14], "suit_shade": ["#1c1e25", 0.14], "skin": ["#e3c7b2", 0.08]},
+  "fall": {"suit": ["#494b52", 0.14], "hair_shade": ["#66656c", 0.25]}
+ },
+ "colours": {
+  "cream": ["#dfcfbf", "#ded0c2", ["jacket", "cape", "capeF", "collar", "cuff", "cuffF", "knee", "kneeF", "plate", "plateF", "shoe", "shoeF"], 0.12],
+  "cream_shade": ["#7c716c", "#9c9189", ["jacket", "cape", "capeF", "collar", "cuff", "cuffF", "knee", "kneeF", "plate", "plateF", "shoe", "shoeF"], 0.12],
+  "cream_deep": ["#5c5857", "#6b6669", ["jacket", "cape", "capeF", "collar", "cuff", "cuffF", "knee", "kneeF", "plate", "plateF", "shoe", "shoeF", "inside"], 0.12],
+  "suit": ["#484955", "#474752", ["suit", "suitF", "arm", "armF", "body", "glove", "knuckle", "band", "visor", "sole", "soleF"], 0.14],
+  "suit_shade": ["#25262e", "#24252f", ["suit", "suitF", "arm", "armF", "body", "glove", "knuckle", "band", "visor", "sole", "soleF", "inside"], 0.14],
+  "skin": ["#d9c1af", "#ddc9bb", ["skin", "ear", "nose"], 0.08],
+  "skin_shade": ["#70625b", "#a08a80", ["skin", "ear", "nose"], 0.08],
+  "hair": ["#bfbbc0", "#b9b6b9", ["hair", "under"], 0.30],
+  "hair_shade": ["#5b5964", "#6c6976", ["hair", "under"], 0.25],
+  "gold": ["#ba8d4c", "#b5874b", ["patch"], 0.06],
+  "gold_shade": ["#7a5b35", "#80602f", ["patch"], 0.06],
+  "glass": ["#d3a060", "#eaa93c", ["glass"], 0.05],
+  "white": ["#f1ece6", "#f1ece6", ["white", "eye"], 0.04]
+ }
+}

@@ -2,7 +2,7 @@ extends Node
 ## Films one enemy in a real place, with her beside it, the way it moves in the game:
 ##   godot --path game --fixed-fps 60 res://tests/foe.tscn -- --rooms=oldtown,yard --only=none --still --hour=19 --weather=0 --foe=thug --put=32,26,1 --her=29,26
 ##       "--do=0:calm;200:wild;320:hit" --out=folder --span=0-400 --step=3
-## do: what happens at which tick. calm: it paces and sees nobody. wild: it has seen her. still: it only stands. hit, low, big, break: she strikes it. turn. her:x puts her elsewhere.
+## do: what happens at which tick. calm: it paces and sees nobody. wild: it has seen her. still: it only stands. hit, low, big, break: she strikes it. turn. her:x puts her elsewhere. set:name:value: something about it is so.
 ## --hands="b33:roll:-1;b48:strike;b60:run:1;b70:stop": what she does. A number is a tick, b and a number so many ticks after its blow began; from then on
 ##       "fight" has her follow and strike it. --also=kind,x,y,dir puts a second one there.
 ## cam: middle of the picture in cells, if it is not to follow the enemy.
@@ -16,6 +16,7 @@ var hush := false
 var hands: Array[PackedStringArray] = []
 var began := -1
 var fights := false
+var shoots := false
 
 
 class Held extends Pad:                 # nobody else presses anything
@@ -82,6 +83,8 @@ func _hands() -> void:
 	pad.attack = false
 	pad.dodge = false
 	pad.jump = false
+	pad.shoot = shoots and t % 4 == 0
+	pad.shoot_held = shoots
 	if began < 0 and is_instance_valid(mob) and mob.winding_up():
 		began = t
 	for q in hands:
@@ -93,6 +96,9 @@ func _hands() -> void:
 				pad.dodge = true
 				pad.x = float(q[2])
 			"strike": pad.attack = true
+			"shoot":
+				pad.shoot = true
+				pad.shoot_held = q[2] == "1" if q.size() > 2 else true
 			"jump":
 				pad.jump = true
 				pad.jump_held = true
@@ -101,6 +107,7 @@ func _hands() -> void:
 				pad.x = 0.0
 				pad.jump_held = false
 			"fight": fights = true
+			"shoot": shoots = q[2] == "1"
 	if fights and is_instance_valid(mob):
 		var d: float = mob.pos.x - game.hero.pos.x
 		pad.x = signf(d) if absf(d) > 1.9 or game.hero.dir != signf(d) else 0.0
@@ -125,8 +132,10 @@ func _do(q: PackedStringArray) -> void:
 		"break": mob.broken()
 		"die": mob.take(999.0, side, 0.2, 0.2, false, true)
 		"turn": mob.call("turn_round")
+		"life": mob.hp = mob.hp_max * float(q[2])
 		"go": mob.go(q[2], q[3])
 		"her": game.hero.pos.x = float(q[2])
+		"set": mob.set(q[2], str_to_var(q[3]))
 
 
 func _process(_delta: float) -> void:

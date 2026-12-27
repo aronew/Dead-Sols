@@ -31,6 +31,17 @@ var pushed := false             ## the last thing he did was a push: next comes 
 var going := false              ## he is on his way
 var foot := -1                  ## the drawing of the walk that was heard last
 var sore := 0                   ## ticks until a blow into his back startles him again
+const DIZZY := 95               ## two turns within so many ticks, and the third time he strikes at the way he looks
+const THIN := [3.0, 7.0]        ## what goes past every guard loses its force on the way to his shield: from here on, to here,
+const LEFT := [0.4, 0.15]       ## and so much of it is left
+const BACKS := 1.5              ## shot at from where he cannot get at her he goes back, so much quicker than he comes
+const OUT_OF_REACH := 4.2
+const STANDS := 11.0            ## as far as this
+
+var spun := 0                   ## turns, one soon after the other
+var turned_at := -999
+var shot_at := 0                ## ticks he still gives way to somebody who shoots at him,
+var stubborn := 0               ## and ticks he comes on all the same, because there was no more room behind him
 var nailed := false             ## he went down over a shield that stood in the floor already
 
 
@@ -105,6 +116,8 @@ func think() -> void:
 	breach_at = BREAK if state == "stuck" else INF
 	rung = maxi(rung - 1, 0)
 	sore = maxi(sore - 1, 0)
+	shot_at = maxi(shot_at - 1, 0)
+	stubborn = maxi(stubborn - 1, 0)
 	if state in ["stuck", "slam", "windup", "shove", "stagger"]:
 		bump.x = 0.0
 	super()
@@ -127,7 +140,11 @@ func follow() -> void:
 	if signf(d) != dir and gap > 0.3:
 		if clean():
 			going = false
-			turn_round()
+			if spun >= 2 and game.beat - turned_at < DIZZY and ready_to_strike() and _room_for_it():
+				spun = 0
+				_heaves()
+			else:
+				turn_round()
 		else:
 			want = walk
 		return
@@ -141,6 +158,8 @@ func follow() -> void:
 			return
 		if ready_to_strike() and begin():
 			return
+	if shot_at > 0 and gap > OUT_OF_REACH and _gives_way(gap):
+		return
 	var at := 2.0 if not game.company(self) or game.steps_up(self) else keep
 	going = gap > at + (0.0 if going else 0.5) or (going and not clean() and gap > 1.92)
 	going = going and not edge_ahead() and not _drops(OFF)  # he stops before he gets there, not a hair's breadth at a time over it
@@ -161,11 +180,34 @@ func begin() -> bool:
 			_shoves()
 			return true
 		return false
+	spun = 0
+	_heaves()
+	return true
+
+
+func _heaves() -> void:
 	wind("windup", "windup", BLOW)
 	sprite.squash = Vector2.ONE
 	close_for = 0
 	pushed = false
 	Sfx.play("heave", -4.0 - _far())
+
+
+## She shoots at him from where he cannot get to her: he goes back behind his shield, step by step, until she has to come. Where it goes no
+## further he has had enough of it and comes on. Returns whether he goes back now.
+func _gives_way(gap: float) -> bool:
+	var no_more := edge_ahead(-1.0) or _drops(OFF, -1.0) or wall != 0
+	if gap < STANDS and not no_more:
+		want = -chase * BACKS
+		going = false
+		return true
+	if not clean():                                         # to the end of the step
+		want = -chase if not no_more else 0.0
+		return not no_more
+	if no_more:
+		shot_at = 0
+		stubborn = 300
+		return false
 	return true
 
 
@@ -215,6 +257,8 @@ func _low(x: float) -> bool:
 
 func turn_round() -> void:
 	super()
+	spun = spun + 1 if game.beat - turned_at < DIZZY else 1
+	turned_at = game.beat
 	foot = -1
 
 
@@ -476,8 +520,12 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	if not sure and guards(from, big):
 		if crit:                                            # the blow after a dodge in the last moment, with whatever it is
 			return _opened(force * 0.5, from)
-		if past and hp > force * 0.4:                       # nothing slows a giant sword down, but his guard stays where it is
-			hp -= force * 0.4
+		var far := absf(hero.pos.x - pos.x)
+		if far > OUT_OF_REACH and stubborn == 0 and state in ["chase", "rest", "notice", "patrol"]:
+			shot_at = 240
+		var through := force * remap(clampf(far, THIN[0], THIN[1]), THIN[0], THIN[1], LEFT[0], LEFT[1])
+		if past and hp > through:                           # nothing slows a giant sword down, but his guard stays where it is
+			hp -= through
 			bar = 150
 			threat += force
 			flash = 3

@@ -1,0 +1,50 @@
+{
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. The bronze seal is an exact shape and laid on by fit.py; the sheets show the empty near hand that holds its rim, and fit.py keeps the drawn fingers in front of it (holds). Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells. A \"/\" in a sheet begins its second row (layout.py packs it closely).",
+ "mirror": false,
+ "px_per_cell": 330,
+ "sheets": {
+  "walk": "walk:0-7 / walk:8-15",
+  "call": "idle,call:0-3 / call:4-5,hold,back",
+  "fall": "turn,hurt,hurt2 / stagger,stunned,rise"
+ },
+ "words": {
+  "rough": "mannequin poses of one very tall, thin man in a long robe",
+  "looks": "correct anatomy of a very tall, very thin, proud young official, drawn exactly as in image 2 and with the SAME face in every drawing: a narrow pale face with a straight nose, a small closed mouth, half-closed eyes that look down on everybody, thin dark brows, one ear, and one thin straight seam line from below the ear to the jaw; short dark swept-back hair in a few pointed locks that lie where they lie in image 1; a floor-length dark slate-violet robe, tight from the high collar to the waist and long and narrow below it, with a square bronze clasp on the breast and another one at the waist; the robe is slit at the front, and in the slit hangs a plain pale cream panel exactly as wide as in image 1; the inside of the robe is black; over the shoulder nearer to the viewer a short pale cream half cape with one straight seam and one small bronze bar; both arms are slim black steel arms with a round joint and a bronze pin at the elbow and a bronze band at the wrist; black hands with long thin fingers, four fingers and a thumb on each hand, never more and never fewer; plain dark shoes. The robe has only two or three very long straight folds, no small wrinkles, and its hem has exactly the outline it has in image 1.",
+  "props": "He carries NOTHING. The big bronze disc of image 2 is left out completely in all drawings: no disc, no plate, no shield, nothing in his hands and nothing behind him, although image 2 shows it. The hand NEARER to the viewer, the one under the cream half cape, hangs down half closed, as if it held the upper edge of a plate that is not there: four fingers side by side pointing down in front, the thumb behind them. It keeps this shape in every drawing, and stays exactly where it is in image 1. The hand FARTHER from the viewer, on the side without the cape, is the only one that does anything; its fingers are placed as in image 1.",
+  "motion": {
+   "walk": "walk very slowly and upright, as if they were drawn along on a string. All sixteen are moments of ONE long, slow, even walk, one after the other: the head, the shoulders and the half cape are the same in all sixteen and stay at the same height, both arms hang down and swing only a little, and only the feet and the long robe change. In the top row the foot nearer to the viewer goes from in front of him to behind him, and in the bottom row it is lifted, passes, and comes down in front again; the hem of the robe follows the feet late and softly",
+   "call": "stand very upright and give one small sign with one hand; everything but that arm and the hem of the robe is almost still. Top row, from the left: the first three stand quietly, the far hand held a little in front of the body with loose fingers; body, arms and face are the same in all three, only the hem of the robe is different; the fourth brings the far hand to the waist, as if to take a pen; the fifth lifts it, half closed, in front of the breast; in the sixth the forearm stands straight up, the open hand above the head; in the seventh the hand is held out in front of him, palm up, the fingers open. Bottom row, from the left: the first writes in the air in front of him with the forefinger pointed down and forward, the other fingers closed; the second lifts the hand beside the head, the forefinger up, the chin raised; the third leans forward a little with the far arm stretched out straight and level in front of him, the hand flat, palm down, as if he pressed a stamp on a paper, and the hem of the robe blows back; the fourth lets the hand hang from the wrist in front of him, like somebody who has done with a thing; in the last three the far arm sinks back to his side in three steps",
+   "fall": "turn round, and are struck and fold up like a paper figure, in few sharp creases at the waist, the neck and the knees. Top row, from the left: the first three turn round on the spot: the first is seen half from the front, the second from the front with the head already turned to the LEFT, and the third has body and head turned to the LEFT; the fourth is struck and thrown backwards from the waist, the head far back, the face to the sky, the far forearm in front of the belly with a limp hand; the fifth stands again, the head hanging a little; the sixth is folded forward at the waist like a sheet of paper, the back level, the head hanging, the far arm hanging straight down; the seventh comes up from that. Bottom row, from the left: the first is broken by a heavy blow: bent far backwards, the face to the sky, the far hand flung up above the head, the front foot off the ground; the second sinks forward and down with bent knees; the next three kneel on both knees under the robe, which lies in long folds around them on the ground, the back bent, the near arm stretched out behind to the left at the height of the hip, the far elbow standing out in front with the forearm going back to the knee, that hand hidden by the robe, the head hanging: in the second of these three the head is lifted a little, in the third it hangs lowest; the sixth gets up, still folded forward, and the last is almost upright, the head still down"
+  }
+ },
+ "ground": "#a6b3ab",
+ "ink": ["#0b0c0f", "#0c0f12"],
+ "exact": {
+  "seal": {"colour": "#6e543a", "line": 3.2, "over": 0.012},
+  "rim": {"colour": "#a98253", "line": 0, "over": 0.012},
+  "face": {"colour": "#8f6d47", "line": 1.6, "over": 0.012},
+  "ring": {"colour": "#a98253", "line": 1.6, "over": 0.012},
+  "disc": {"colour": "#8f6d47", "line": 0, "over": 0.012},
+  "stamp": {"colour": "#b8925f", "line": 1.8, "over": 0.012},
+  "core": {"colour": "#8f6d47", "line": 1.6, "over": 0.012}
+ },
+ "holds": {"part": "seal", "hand": [0.0, 0.17], "round": 0.16, "rows": ["glove", "glove_shade"]},
+ "stuck": ["stunned"],
+ "fine": ["skin", "skin_shade", "bronze", "bronze_shade", "white"],
+ "loose": ["hair", "lock"],
+ "colours": {
+  "robe": ["#3f3c4a", "#3d394c", ["robe", "skirt*", "collar", "trouser*"], 0.16],
+  "robe_dark": ["#1f1e25", "#1c1a24", ["robe", "skirt*", "inside*", "collar", "trouser*", "cape"], 0.22],
+  "cape": ["#d5cabd", "#dccec0", ["cape", "pale"], 0.12],
+  "cape_shade": ["#a3988c", "#a59788", ["cape", "pale"], 0.12],
+  "glove": ["#4a4a53", "#454450", ["armN", "gloveF", "hand", "handN", "joint", "shoe*"], 0.07],
+  "glove_shade": ["#25252b", "#211f28", ["armN", "gloveF", "hand", "handN", "joint", "shoe*"], 0.07],
+  "skin": ["#dbc3b7", "#e2cbbb", ["skin", "ear", "neck"], 0.07],
+  "skin_shade": ["#88786d", "#a0887a", ["skin", "ear", "neck"], 0.07],
+  "hair": ["#484752", "#403d4b", ["hair", "lock"], 0.18],
+  "hair_shade": ["#232228", "#1f1d26", ["hair", "lock"], 0.18],
+  "bronze": ["#937b5d", "#a8855a", ["bronze*", "plate"], 0.06],
+  "bronze_shade": ["#65533f", "#6d543a", ["bronze*", "plate"], 0.06],
+  "white": ["#ebe5dd", "#efe9e2", ["white"], 0.03]
+ }
+}

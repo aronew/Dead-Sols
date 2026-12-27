@@ -14,6 +14,10 @@ const DAZE := 40                     ## so long he does not know what to do when
 const REACH := 10.0                  ## whom it can throw: so far from it
 const LEAD := 26                     ## ticks from the blow of the light to the real one. She is safe for 24 when she rolls, and rolls again after 46
 const EARLIER := 14                  ## at least, if he has not waited for it
+const LESSON := 170                  ## the first song she meets: so long at most he strikes only after his pictures, and does not flinch until then
+const FAR_FIRST := 20.0              ## it begins from here: he walks towards her, and she towards him
+const WAKES := 14.0                  ## and so near it wakes him whom it hangs behind
+const STEPS := 6.0                   ## its light sets off when the two are so near one another
 const TIP := 3.3                     ## so high over the floor its lowest tip hangs: one jump and a blow in the air
 const HIGH := 4.8                    ## and when she stands right under it: a second jump
 const LOW := 2.0                     ## and when nobody is left who fights for it. So nobody has to hunt the last one
@@ -35,6 +39,7 @@ const ACTS := {
 	"archer": {clips = [["draw", 44, 0.0], ["shoot", 24, 0.0]], blow = 48, near = 11.0},
 	"runner": {clips = [["brace", 26, 0.0], ["tilt", 22, 0.0], ["launch", 6, 0.34], ["charge", 15, 0.34], ["brake", 50, 0.13]], blow = 50, near = 6.3},
 	"after": {clips = [["high", 48, 0.0]], blow = 18, real = 45, near = 3.6},
+	"marshal": {clips = [["windup", 42, 0.0], ["strike", 24, 0.0], ["free", 22, 0.0]], blow = 46, near = 3.7},      # the blade only: no cracks, and no light round him
 }
 const ATTACKS := ["windup", "strike", "sweep", "bash", "slam", "throw", "reel", "kick", "draw", "shoot", "rod", "charge", "brake", "thrust", "recover"]
 
@@ -51,6 +56,7 @@ var dumb := 0                        ## ticks it cannot sing
 var call := 0                        ## ticks it holds the others back: its pictures strike first
 var call_wait := 0
 var was_wound := false
+var lesson := 0                      ## ticks the first song she meets has still to show what it is for: until his blow has followed that of the light
 var hard := false                    ## the last blow was a big one
 var much := 0.0                      ## how strong its light is: 0 to 1
 var flare := 0.0                     ## it flares when it sends them
@@ -113,10 +119,13 @@ func think() -> void:
 		"hover":
 			_fly(home + Vector2(sin(bob * 0.5) * 0.9, sin(bob) * 0.18))
 			_panels()
+			if debut() and _nearest():                   # he whom it hangs behind has seen her: that will do
+				threat = maxf(threat, 2.0)
 			if aware():
 				side = signf(pos.x - hero.pos.x) if pos.x != hero.pos.x else side
 				_faces()
-				go("notice", "notice")
+				if not _begins():
+					go("notice", "notice")
 				game.fx.glint(pos + sprite.anchor("lamp"), 0.5, Fx.HOT)
 				Sfx.play("notice", -10.0, 1.3)
 		"notice":
@@ -129,11 +138,12 @@ func think() -> void:
 			_hangs()
 			_faces()
 			_panels()
-			if cooldown == 0 and dumb == 0 and st > 12 and sprite.clip.name != "turn" and _may_sing():
-				go("spread", "open")
-				Sfx.play("unfold", -5.0 - game.muffled(pos))
+			if cooldown == 0 and dumb == 0 and (st > 12 or debut()) and sprite.clip.name != "turn":
+				_begins()
 		"spread":
 			_hangs()
+			if st == LIGHTS and lesson > 0 and absf(whom.pos.x - hero.pos.x) > STEPS:      # not behind her back while she is still on her way
+				st -= 1
 			if st == LIGHTS:
 				_throws()
 				flare = 1.0
@@ -162,6 +172,14 @@ func think() -> void:
 			if st >= 82:
 				spent = false
 				go("hunt", "idle")
+	if lesson > 0:
+		lesson = lesson - 1 if sings() and _there(whom) and (debut() or not whom.winding_up() or whom.st < 9) else 0
+		if lesson > 0:
+			whom.steady = game.beat + 2
+			whom.since = 0 if debut() else whom.since            # he does not press to be first,
+			if debut() and (call > 0 or game.may_strike(self)):      # and nobody else is before the light
+				game.takes_turn(self)
+				call = maxi(call, 2)
 	much = move_toward(much, 1.0 if (state == "spread" and st >= LIGHTS) or state == "sing" else 0.0, 0.10)
 	if much > 0.0:
 		game.pictures.lit = 3
@@ -286,12 +304,28 @@ func _known(m: Mob) -> bool:
 
 ## Only one of them sings in a room.
 func _may_sing() -> bool:
-	if hero.state == Hero.S.DEAD or pos.distance_to(hero.pos) > 13.0 or game.mobs.any(func(m: Mob) -> bool: return m != self and m is Cantor and m.alive() and m.room == room and (m as Cantor).sings()):
+	if hero.state == Hero.S.DEAD or pos.distance_to(hero.pos) > (FAR_FIRST if debut() else 13.0) or game.mobs.any(func(m: Mob) -> bool: return m != self and m is Cantor and m.alive() and m.room == room and (m as Cantor).sings()):
 		return false
 	var a := _nearest()
+	if debut() and a == null:                            # is there somebody to hide, who has only not seen her yet?
+		for m: Mob in game.mobs:
+			if m is Walker and m.alive() and not m.meek and m.room == room and pos.distance_to(m.pos) < REACH:
+				if pos.distance_to(hero.pos) < WAKES and not game.company(self):
+					m.threat = maxf(m.threat, 2.0)       # then it tells him, as soon as she is done with everybody else
+				return false
 	whom = a if _known(a) else null
 	sung = whom != null
 	return _spot(-1.0) != Vector2.INF or _spot(1.0) != Vector2.INF
+
+
+## Its panels open, if there is something to sing. The first one it does it with is not to die before it has shown what it is for.
+func _begins() -> bool:
+	if not _may_sing():
+		return false
+	lesson = LESSON if debut() and whom else 0
+	go("spread", "open")
+	Sfx.play("unfold", -5.0 - game.muffled(pos))
+	return true
 
 
 func _shuts() -> void:
@@ -313,8 +347,7 @@ func _let_go(tears: bool) -> void:
 
 # ------------------------------------------------------------------ its pictures
 func _throws() -> void:
-	shows()
-	call_wait = 40
+	call_wait = 40 if not debut() else 0
 	for k in 2:
 		_cast(k)
 
@@ -340,7 +373,7 @@ func goal(s: float) -> float:
 		return hero.pos.x + s * 2.75
 	var d := whom.pos.x - hero.pos.x
 	if absf(d) > 0.6 and signf(d) != s:
-		return hero.pos.x + s * clampf(absf(d) + 0.25, 2.6, 5.6)
+		return hero.pos.x + s * clampf(absf(d) + 0.25, 2.6, 5.6 if not debut() else 3.4)
 	return whom.pos.x + s * 3.0
 
 
@@ -351,7 +384,7 @@ func _spot(s: float) -> Vector2:
 	for off: float in [0.0, 0.6, -0.6, 1.2, -1.2, 2.0]:
 		var p := Vector2(x + s * off, 0.0)
 		p.y = level.floor_below(p.x, y - 1.2)
-		if absf(p.x - hero.pos.x) > 1.6 and stands(p) and absf(p.y - y) < 2.4 and level.sees(p + Vector2(0, -1.0), Vector2(hero.pos.x if whom == null else whom.pos.x, y - 1.0)):
+		if absf(p.x - hero.pos.x) > 1.6 and stands(p) and absf(p.y - y) < 2.4 and (level.sees(p + Vector2(0, -1.0), Vector2(hero.pos.x if whom == null else whom.pos.x, y - 1.0)) or level.sees(p + Vector2(0, -1.0), hero.pos + Vector2(0, -1.0))):
 			return p
 	return Vector2.INF
 
@@ -373,6 +406,7 @@ func _conducts() -> void:
 			var near := ready_.filter(func(l: Lure) -> bool: return absf(l.pos.x - hero.pos.x) < 3.2)
 			if not near.is_empty():
 				(near[game.rng.randi() % near.size()] as Lure).strike()
+				shows()
 				call_wait = 46
 				flare = 1.0
 				Sfx.play("sung", -11.0)
@@ -382,15 +416,17 @@ func _conducts() -> void:
 	if wound and not was_wound and call_wait < 60:       # he has begun by himself: they are quicker than he is
 		for l: Lure in ready_:
 			l.strike(float(how.blow) / maxf(how.get("real", how.blow) - EARLIER, 8.0))
+			shows()
 		call_wait = 60
 	was_wound = wound
-	if call_wait == 0 and not wound and not ready_.is_empty() and whom.nearly_ready() and absf(whom.pos.x - hero.pos.x) < how.near + 0.9 and absf(whom.pos.y - hero.pos.y) < 2.0 \
+	if call_wait == 0 and not wound and not ready_.is_empty() and (whom.nearly_ready() or (debut() and whom.state != "stagger")) and absf(whom.pos.x - hero.pos.x) < how.near + (2.3 if debut() else 0.9) and absf(whom.pos.y - hero.pos.y) < 2.0 \
 			and game.may_strike(self):
 		game.takes_turn(self)
 		call = maxi(how.blow + LEAD - int(how.get("real", how.blow)) - maxi(game.APART - whom.quick, 0), 2)
 		call_wait = 130
 		flare = 1.0
 		Sfx.play("sung", -8.0)
+		shows()
 		for l: Lure in ready_:
 			l.strike()
 

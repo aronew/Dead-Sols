@@ -45,6 +45,9 @@ func fresh(x := 14.0, y := 17.0) -> void:
 	for s: Shot in main.shots_in_air:
 		s.queue_free()
 	main.shots_in_air.clear()
+	for w: Barrier in main.walls:
+		w.gone()
+	main.walls.clear()
 	main.gore.clear()
 	pad.clear()
 	h.spawn(Vector2(x, y))

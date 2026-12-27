@@ -1,0 +1,316 @@
+{
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells. A \"/\" in a sheet begins its next row (layout.py packs it closely). The katana, its scabbard and the yellow knot are not taken from the drawings: they are inked from the 3D model (steel, in fit.py), so that the blade never changes its length. The loose ends of the band belong to the game (ronin.gd, tie).",
+ "mirror": false,
+ "px_per_cell": 345,
+ "sheets": {
+  "walk": "walk:0-7 / walk:8-15",
+  "blow": "idle,turn,sink:0-1 / sink:2-3,still,ready / cut",
+  "after": "sheathe:0-3 / sheathe:4-8,rise:0 / hurt,hurt2,stagger:0,stunned"
+ },
+ "words": {
+  "rough": "mannequin poses of one swordsman in a long coat",
+  "looks": "correct anatomy of a tall, lean, tired swordsman of about thirty-five, the same man with the same face in every drawing: a narrow face with a straight nose, a tight mouth, narrow dark eyes under straight heavy brows, a little stubble, one ear; short, wild, spiky black-brown hair swept back, with one flat rectangular cream plate at the temple on the side of the porcelain arm (where image 1 shows no plate, none is seen); a long dull wine-red coat, faded and plain, with a high stand-up collar, sleeves pushed up to the elbow over a dark cuff, one patch pocket on the chest, the far lapel folded open so that its brick-red lining shows, and a hem that ends above the knee and is torn and worn pale at one corner; under it a plain black shirt with a round neck and a dark belt; very wide dark brown-black trousers gathered below the knee; dark wrapped shins; heavy plain dark boots. Only a few long folds, drawn as long sharp shadow shapes that follow the movement; no small wrinkles.",
+  "props": "His right arm, the one nearer to the viewer, is an artificial arm from the elbow down: smooth pale cream porcelain with two thin dark rings, a dark band at the wrist and a hand of the same pale porcelain. His left arm, the one further from the viewer, is of tanned skin. The porcelain hand is the sword hand and always the near one. Both hands have exactly four fingers and a thumb, all of them well drawn. He has one katana with a slim, slightly curved blade, a small dark round guard and a dark wrapped hilt, and one slim dark red scabbard with a dark tip; the scabbard is always in the far hand of tanned skin. Blade, hilt and scabbard keep exactly the place, the angle, the length and the thickness they have in image 1; where no blade is seen in image 1 the katana is inside the scabbard and only the hilt shows. A small knot of yellow cloth sits on the scabbard where image 1 shows it: only the knot, without the hanging ends that image 2 shows. He carries nothing else, there is no second sword, no blood, no sparks and no trail behind the blade.",
+  "motion": {
+   "walk": "walk: all sixteen are drawings of one calm, unhurried walk, one after the other, upright, the head always at the same height, the eyes straight ahead. The hand of tanned skin holds the sheathed katana low at the far hip: the hilt points forwards and up in front of the body, the scabbard runs down and back behind the body, so that only its end shows behind the legs. Top row: the near foot comes down on its heel far in front, then he rolls over it while the far foot swings forward; the porcelain hand swings loosely from behind the hip to the front. Bottom row: the far foot comes down in front, then he rolls over it while the near foot swings forward; the porcelain hand swings back again. The coat tail trails behind him in every drawing",
+   "blow": "stand, turn round, sink into a sword stance and strike one single blow. Top row: the first stands upright and at rest, the porcelain arm hanging at his side, the sheathed katana in the hand of tanned skin before the far hip; the next three turn round on the spot with the sheathed katana held upright before the body: in the first of them body and face are seen half from the front, in the second the body is seen from the front and the head already looks to the left, in the third, and only there, body and head face left; the fifth faces right again, stretches up and brings the open porcelain hand to the hilt; the sixth steps far apart and the porcelain hand closes round the hilt. Middle row: all four crouch in the same very low, very wide stance, both knees bent deeply, both feet flat, the scabbard slanting down to the right in the hand of tanned skin, the porcelain fist on the hilt at the left, the face calm, the eyes fixed on somebody to the right; in the first two the coat still swings, the third and the fourth are perfectly still and look the same but for one thing: in the fourth a short piece of bright blade shows between the guard and the scabbard. Bottom row: the first bursts forward out of the stance, bent low, the drawn blade in the porcelain fist still pointing back to the left, above the scabbard; the second is the cut: one very long, low lunge to the right, the back leg stretched, the porcelain arm shot out straight ahead with the blade as its continuation, the arm of tanned skin stretched far back with the empty scabbard, the coat tail streaming out behind; the third is the same lunge coming to a halt, the blade a little lower",
+   "after": "put the katana back into its scabbard with great care after a blow, and are struck. Top row: the first two still stand in a very long lunge, the blade held out low to the right in the porcelain fist, the empty scabbard far back in the hand of tanned skin; the third rises and flicks the blade down, the fourth holds it out low and still. Middle row: the first five slide the blade slowly into the scabbard, which now slants down to the right before the body: in the first the porcelain fist is raised beside the head, in every further drawing it is lower and less of the blade shows, the head bowed and the eyes lowered to the hands, in the fifth the blade is home and he looks up again; the sixth, the last of this row, pushes himself up from one knee, the point of the blade in the ground, the scabbard behind him. Bottom row: the first is thrown backwards by a blow, chin up, one foot off the ground, the second recovers from it; the third is folded over by a low blow, the fourth straightens up again; in these four the katana is in its scabbard and the porcelain hand is empty; the fifth is flung far back, off his balance, both arms wide apart, the drawn blade in the porcelain fist behind him, the scabbard in the other hand in front, one foot high off the ground; the sixth kneels exhausted on one knee, head bowed, and leans with the porcelain fist on the katana, whose point stands in the ground"
+  }
+ },
+ "ground": "#a6b3ab",
+ "ink": [
+  "#0b0c0f",
+  "#0c1016"
+ ],
+ "exact": {},
+ "same": {"sink_04": "still_00", "stagger_01": "stunned_00", "rise_01": "sheathe_04", "rise_02": "sheathe_06", "rise_03": "sheathe_08"},
+ "body": {"ready_00": ["still_00", [[236, 96], [316, 96], [322, 126], [333, 126], [333, 130], [310, 165], [352, 215], [352, 250], [290, 250], [236, 215]]]},
+ "tidy": {"walk": [[328, 124, 374, 184], [314, 203, 356, 232]]},
+ "under": {"rise_00": [[[289, 240], [305, 240], [305, 290], [276, 290]]], "stunned_00": [[[292, 282], [305, 282], [305, 305], [290, 305]]], "sheathe_00": [[[462, 222], [497, 226], [494, 240], [463, 240]]], "sheathe_01": [[[450, 208], [484, 212], [484, 224], [450, 226]]], "cut_01": [[[508, 172], [542, 174], [542, 188], [508, 188]]]},
+ "mends": {"walk_00": [["ink", "coat", [[344, 126], [361, 126], [361, 174], [344, 174]]], ["ink", "coat", [[326, 199], [353, 199], [353, 224], [334, 224], [326, 209]]]], "walk_01": [["ink", "coat", [[344, 126], [363, 126], [363, 174], [344, 174]]], ["ink", "coat", [[326, 199], [353, 199], [353, 224], [334, 224], [326, 209]]]], "walk_02": [["ink", "coat", [[344, 126], [363, 126], [363, 174], [344, 174]]], ["ink", "coat", [[326, 199], [353, 199], [353, 224], [334, 224], [326, 209]]]], "walk_03": [["ink", "coat", [[344, 126], [364, 126], [364, 174], [344, 174]]], ["ink", "coat", [[326, 199], [353, 199], [353, 224], [334, 224], [326, 209]]]], "walk_04": [["ink", "coat", [[345, 126], [363, 126], [363, 174], [345, 174]]], ["ink", "coat", [[329, 199], [356, 199], [356, 224], [337, 224], [329, 209]]]], "walk_05": [["ink", "coat", [[345, 126], [363, 126], [363, 174], [345, 174]]]], "walk_06": [["ink", "coat", [[345, 130], [364, 130], [364, 174], [345, 174]]]], "walk_07": [["ink", "coat", [[345, 132], [364, 132], [364, 176], [345, 176]]]], "walk_08": [["ink", "coat", [[350, 136], [365, 136], [365, 176], [350, 176]]], [["skin", "skin_shade", "rag", "cream", "cream_shade", "coat", "lining"], "hair", [[366, 32], [384, 32], [384, 52], [366, 52]]]], "walk_09": [["ink", "coat", [[351, 136], [366, 136], [366, 176], [351, 176]]]], "walk_10": [["ink", "coat", [[355, 136], [368, 136], [368, 176], [355, 176]]]], "walk_11": [["ink", "coat", [[357, 134], [370, 134], [370, 174], [357, 174]]]], "walk_12": [["ink", "coat", [[356, 134], [370, 134], [370, 174], [356, 174]]]], "walk_13": [["ink", "coat", [[351, 134], [364, 134], [364, 174], [351, 174]]]], "walk_14": [["ink", "coat", [[344, 128], [360, 128], [360, 174], [344, 174]]]], "walk_15": [["ink", "coat", [[343, 128], [361, 128], [361, 176], [343, 176]]]], "turn_02": [["*", "none", [[268, 208], [284, 211], [284, 231], [268, 231]]], ["*", "cloth_shade", [[310, 217], [331, 220], [331, 230], [310, 227]]]], "stunned_00": [[["skin", "skin_shade"], "cream", [[432, 218], [450, 218], [450, 233], [432, 233]]], [["skin", "skin_shade", "rag", "cream", "cream_shade", "coat", "lining"], "hair", [[392, 132], [412, 132], [412, 150], [392, 150]]]], "ready_00": [[["coat", "ink"], "none", [[327, 120], [333.4, 120], [333.4, 130.5], [327, 130.5]]], [["none", "coat"], "ink", [[328.5, 130.5], [335, 130.5], [335, 133.5], [328.5, 133.5]]], ["none", "coat", [[327, 133.5], [335, 133.5], [335, 140], [327, 140]]]]},
+ "specks": {
+  "*": 14,
+  "coat": 30,
+  "coat_shade": 60,
+  "cloth": 30,
+  "cloth_shade": 40
+ },
+ "fine": [
+  "skin",
+  "skin_shade",
+  "white",
+  "cream",
+  "cream_shade"
+ ],
+ "loose": [
+  "hair",
+  "spike",
+  "tail",
+  "rag"
+ ],
+ "steel": {
+  "rows": [
+   "blade",
+   "saya",
+   "saya_shade",
+   "knot",
+   "knot_shade"
+  ],
+  "clear": 0.07,
+  "near": 3,
+  "like": [
+   "cloth",
+   "cloth_shade",
+   "hair",
+   "hair_shade"
+  ],
+  "parts": {
+   "blade": [
+    "#ece7e0",
+    "#ece7e0"
+   ],
+   "flat2": [
+    "#bfb9ba",
+    "#bfb9ba"
+   ],
+   "guard": [
+    "#6f5348",
+    "#40322f"
+   ],
+   "hilt": [
+    "#4a4046",
+    "#2a2429"
+   ],
+   "pommel": [
+    "#8f6b58",
+    "#5c443a"
+   ],
+   "saya": [
+    "#8a3a36",
+    "#552728"
+   ],
+   "ring": [
+    "#80614f",
+    "#523d34"
+   ],
+   "knot": [
+    "#d9a955",
+    "#96703a"
+   ]
+  }
+ },
+ "colours": {
+  "coat": [
+   "#765458",
+   "#7a4c55",
+   [
+    "coat",
+    "coatF",
+    "collar",
+    "sleeve",
+    "pocket",
+    "tail"
+   ],
+   0.16
+  ],
+  "coat_shade": [
+   "#3a2b30",
+   "#462c36",
+   [
+    "coat",
+    "coatF",
+    "collar",
+    "sleeve",
+    "pocket",
+    "tail",
+    "inside"
+   ],
+   0.16
+  ],
+  "lining": [
+   "#94483f",
+   "#a04a3e",
+   [
+    "lapel"
+   ],
+   0.1
+  ],
+  "lining_shade": [
+   "#4c2826",
+   "#5a2b2a",
+   [
+    "lapel"
+   ],
+   0.1
+  ],
+  "rag": [
+   "#83645c",
+   "#8d6a60",
+   [
+    "rag"
+   ],
+   0.14
+  ],
+  "skin": [
+   "#cb9270",
+   "#d39a72",
+   [
+    "skin",
+    "skinF",
+    "ear",
+    "nose",
+    "fingerF"
+   ],
+   0.1
+  ],
+  "skin_shade": [
+   "#855640",
+   "#95624a",
+   [
+    "skin",
+    "skinF",
+    "ear",
+    "nose",
+    "fingerF"
+   ],
+   0.1
+  ],
+  "cream": [
+   "#d6bda4",
+   "#e4d3bf",
+   [
+    "cream",
+    "finger",
+    "temple"
+   ],
+   0.1
+  ],
+  "cream_shade": [
+   "#a08c7a",
+   "#a8937f",
+   [
+    "cream",
+    "finger",
+    "temple"
+   ],
+   0.1
+  ],
+  "hair": [
+   "#443936",
+   "#40363c",
+   [
+    "hair",
+    "spike"
+   ],
+   0.2
+  ],
+  "hair_shade": [
+   "#262121",
+   "#211c23",
+   [
+    "hair",
+    "spike"
+   ],
+   0.2
+  ],
+  "shirt": [
+   "#473f3d",
+   "#484048",
+   [
+    "shirt",
+    "belt"
+   ],
+   0.1
+  ],
+  "shirt_shade": [
+   "#272323",
+   "#262129",
+   [
+    "shirt",
+    "belt"
+   ],
+   0.1
+  ],
+  "cloth": [
+   "#4e4342",
+   "#4d4349",
+   [
+    "cloth",
+    "clothF",
+    "boot",
+    "bootF",
+    "wrap",
+    "wrapF",
+    "cuff",
+    "cuffF",
+    "strap"
+   ],
+   0.12
+  ],
+  "cloth_shade": [
+   "#282424",
+   "#272229",
+   [
+    "cloth",
+    "clothF",
+    "boot",
+    "bootF",
+    "wrap",
+    "wrapF",
+    "cuff",
+    "cuffF",
+    "strap"
+   ],
+   0.12
+  ],
+  "blade": [
+   "#e6e2dc",
+   "#ece7e0",
+   [
+    "blade",
+    "flat2"
+   ],
+   0.06
+  ],
+  "saya": [
+   "#7c3a38",
+   "#8a3a36",
+   [
+    "saya"
+   ],
+   0.06
+  ],
+  "saya_shade": [
+   "#4e2628",
+   "#552728",
+   [
+    "saya"
+   ],
+   0.06
+  ],
+  "knot": [
+   "#d6a65a",
+   "#d9a955",
+   [
+    "knot"
+   ],
+   0.12
+  ],
+  "knot_shade": [
+   "#9c7440",
+   "#96703a",
+   [
+    "knot"
+   ],
+   0.12
+  ],
+  "white": [
+   "#efe6d8",
+   "#f0e9dd",
+   [
+    "white"
+   ],
+   0.05
+  ]
+ }
+}

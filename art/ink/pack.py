@@ -29,13 +29,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 ROUGH = dict(ink_rgb=(0x0c, 0x0f, 0x11), w_out=1.0, w_form=0.8, w_crease=0.4, color_lines=0.1, noise=0.1)
 
 
+def together(path, ss, opts):
+    """Inks a drawing whose parts that are never drawn over have a render of their own (render_sprites.py: lone): of both, whatever is nearer."""
+    p, q = ink.read_passes(path[:-4] + ".body.exr"), ink.read_passes(path[:-4] + ".lone.exr")
+    here = (q["A"] > 0.5) & ((p["A"] <= 0.5) | (q["Z"] < p["Z"]))
+    ys, xs = (np.where(((p["A"] > 0) | (q["A"] > 0)).any(n))[0] for n in (1, 0))
+    H, W = here.shape
+    y0, x0, y1, x1 = max(ys[0] // ss - 12, 0) * ss, max(xs[0] // ss - 12, 0) * ss, min(ys[-1] // ss + 13, H // ss) * ss, min(xs[-1] // ss + 13, W // ss) * ss
+    cut = lambda v: v[y0:y1, x0:x1]
+    at = cut(here)
+    im = ink.ink({k: None if v is None else np.where(at if v.ndim == 2 else at[..., None], cut(q[k]), cut(v)) for k, v in p.items()}, ss, **opts)
+    out = np.zeros((H // ss, W // ss, 4), np.float32)                # only where there is anything
+    out[y0 // ss:y1 // ss, x0 // ss:x1 // ss] = im
+    return out
+
+
 def one(job):
     """One finished drawing, cropped. Kept in build/ink so a repack only inks what changed."""
     path, ss, opts, over, keep, size, clip, i = job
     painted = bool(over) and os.path.exists(over)
-    src = over if painted else path
+    src = over if painted else path if os.path.exists(path) else path[:-4] + ".lone.exr"
     seen = [clip["anchors"][i].get("plates"), clip["anchors"][i].get("held"), os.path.getmtime(lay.__file__)] if not painted and "plates" in clip["anchors"][i] else []
-    key = json.dumps([src, os.path.getmtime(src), os.path.getmtime(ink.__file__), os.path.getmtime(__file__), ss, opts, *seen], sort_keys=True)
+    also = [os.path.getmtime(path[:-4] + ".body.exr")] if src.endswith(".lone.exr") else []
+    key = json.dumps([src, os.path.getmtime(src), os.path.getmtime(ink.__file__), os.path.getmtime(__file__), ss, opts, *seen, *also], sort_keys=True)
     if os.path.exists(keep):
         z = np.load(keep)
         if str(z["key"]) == key:
@@ -50,7 +66,7 @@ def one(job):
     elif seen:                                       # with one of the weapons that are laid in
         rgba = lay.rough(path, clip, i)
     else:
-        rgba = ink.ink(ink.read_passes(path), ss, **opts)
+        rgba = ink.ink(ink.read_passes(path), ss, **opts) if os.path.exists(path) else together(path, ss, opts)
     a = rgba[..., 3] > 1 / 255
     ys, xs = np.where(a.any(1))[0], np.where(a.any(0))[0]
     if len(ys) == 0:

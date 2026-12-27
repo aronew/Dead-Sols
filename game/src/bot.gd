@@ -79,6 +79,13 @@ func fill(pad: Pad) -> void:
 		pad.attack = true
 		press_wait = 16
 		return
+	for w: Barrier in game.walls:                                     # a wall of light stands right in its way
+		var off := w.mid() - h.pos.x
+		if w.stands() and absf(off) < 2.0 and absf(w.row - h.pos.y) < 1.0 and h.state != Hero.S.CUT and (foe == null or (foe.pos.x - h.pos.x) * off > 0.0):
+			pad.x = signf(off) if signf(off) != h.dir else 0.0
+			pad.attack = press_wait == 0
+			press_wait = 7 if press_wait == 0 else press_wait
+			return
 	if script_name == "duel":                                         # waits for the blow, answers it, stands still
 		if foe and absf(foe.pos.x - h.pos.x) > 2.4 and h.state == Hero.S.MOVE:
 			_go_to(pad, h, foe.pos.x)
@@ -263,6 +270,9 @@ func _travel(pad: Pad, h: Hero) -> void:
 		going = 1.0
 	elif how.is_empty() and lift:                       # it has brought her: out. Or it stood in the way of a fall: down with it
 		pad.x = (out_to if out_to != 0.0 else going) if lift.been else 0.0
+		if pad.x != 0.0 and h.wall == signf(pad.x):           # not that side: it had been taken up without asking
+			out_to = -pad.x
+			pad.x = out_to
 		going = pad.x if pad.x != 0.0 else going
 	elif how.is_empty():                                # half over an edge: on, and down
 		pad.x = going

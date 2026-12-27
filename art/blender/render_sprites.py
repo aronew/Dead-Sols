@@ -34,7 +34,8 @@ ap.add_argument("--window", default="-2.3,-0.45,2.5,3.1", help="x0,z0,x1,z1 in c
 ap.add_argument("--paper", help="the same for the finished drawing, if a weapon that is laid in later reaches further than the body")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
-model = importlib.import_module(a.who)
+here = os.path.dirname(os.path.abspath(__file__))
+model = importlib.import_module(a.who + "_figure" * os.path.exists(f"{here}/{a.who}_figure.py"))      # a name that Python has already given away (marshal)
 simple = hasattr(model, "pose")   # props animated by a plain function instead of the humanoid rig
 clips = model.CLIPS if simple else importlib.import_module("clips_" + a.who).CLIPS
 names = [c for c in a.clips.split(",") if c] or list(clips)
@@ -72,7 +73,9 @@ else:
     bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, f
     bpy.context.scene["clip_index"] = json.dumps(meta)
     bpy.context.scene["blade"] = D.get("blade", 1.45)
+    getattr(model, "clipped", lambda meta: None)(meta)                # what a figure wants to set for some of its clips only
     bpy.context.scene["apart"] = ",".join(D.get("apart", ()))       # left out of the picture that gets painted over
+    bpy.context.scene["lone"] = int(D.get("lone", 0))                # a third picture with only those parts, for fit.py (steel)
     bpy.context.scene["exact"] = ",".join(D.get("exact", D.get("apart", ())))      # drawn on top again, exactly
     bpy.context.scene["plates"] = json.dumps(D.get("plates", {}))     # weapons that are laid in afterwards: {plate: [bone, hands]}
     bpy.context.scene["points"] = json.dumps(D.get("points", {}))     # more places the game wants to know: {name: [bone, x, y, z]}
@@ -155,7 +158,7 @@ if a.out:
     os.replace(f"{a.out}/colours.{os.getpid()}", f"{a.out}/colours.txt")
     apart, exact = ([bpy.data.objects[k] for k in sc.get(key, "").split(",") if k in bpy.data.objects] for key in ("apart", "exact"))
     mine, of = map(int, a.share.split("/"))
-    done = 0
+    done, seen = 0, {}
     for n in names:
         m = meta[n]
         for i in range(m["count"]):
@@ -166,15 +169,32 @@ if a.out:
             done += 1
             if a.data or done % of != mine:
                 continue
-            sc.render.filepath = os.path.abspath(f"{a.out}/{n}_{i:02d}.exr")
-            bpy.ops.render.render(write_still=True)
-            if apart and not a.quick:                                          # once more without the parts that are never painted over
-                for o in apart:
-                    o.hide_render = True
-                sc.render.filepath = os.path.abspath(f"{a.out}/{n}_{i:02d}.body.exr")
+            if not sc.get("lone") or a.quick:                                       # else pack.py lays the two pictures below together
+                sc.render.filepath = os.path.abspath(f"{a.out}/{n}_{i:02d}.exr")
                 bpy.ops.render.render(write_still=True)
-                for o in apart:
-                    o.hide_render = False
+            if apart and not a.quick:                                          # once more without the parts that are never painted over
+                key = m["anchors"][i].get("pose", {}).get("key", i)
+                had = seen.setdefault((n, key), i) if sc.get("lone") else i    # the same body again, only those parts have moved
+                file = lambda i, what: os.path.abspath(f"{a.out}/{n}_{i:02d}.{what}.exr")
+                if had != i:
+                    if os.path.exists(file(i, "body")):
+                        os.remove(file(i, "body"))
+                    os.link(file(had, "body"), file(i, "body"))
+                else:
+                    for o in apart:
+                        o.hide_render = True
+                    sc.render.filepath = file(i, "body")
+                    bpy.ops.render.render(write_still=True)
+                    for o in apart:
+                        o.hide_render = False
+                if sc.get("lone"):
+                    rest_ = [o for o in sc.objects if o.type == "MESH" and not o.hide_render and o not in apart]
+                    for o in rest_:
+                        o.hide_render = True
+                    sc.render.filepath = file(i, "lone")
+                    bpy.ops.render.render(write_still=True)
+                    for o in rest_:
+                        o.hide_render = False
         with open(f"{a.out}/{n}.{os.getpid()}", "w") as f:
             json.dump(dict(name=n, px=a.px, ss=a.ss, window=[x0, z0, x1, z1], paper=paper, **m), f)
         os.replace(f"{a.out}/{n}.{os.getpid()}", f"{a.out}/{n}.json")

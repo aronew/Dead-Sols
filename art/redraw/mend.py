@@ -20,5 +20,5 @@ for f in sorted(glob.glob(f"{fit.ROOT}/build/redraw/{who}/labels/*.npz")):
         continue
     k, px = np.load(f), fit.clip_meta(who, name.rsplit("_", 1)[0])["px"]
     out = fit.mend(k["out"], spec, name, px)
-    done = fit.lay_steel(out, table, k["pic"].astype(np.float32), k["counts"], k["beside"], spec["steel"], spec, px)
+    done = fit.lay_steel(out, table, k["pic"].astype(np.float32), k["counts"], k["beside"], k["behind"] if "behind" in k else np.zeros(k["counts"].shape, bool), spec["steel"], spec, px, name)
     fit.ink.save(f"{fit.ROOT}/art/paintover/{who}/{name}.png", done)

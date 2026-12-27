@@ -64,6 +64,7 @@ foes = set(re.findall(r'"([a-z]+)"', re.search(r"const FOES := \[(.*?)\]", open(
 who = lambda d: {k for e in d.get("spots", []) for k in ([e["who"]] if isinstance(e["who"], str) else e["who"])}
 met = set() if market else {k for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json") for k in who(json.load(open(f)))}
 stays |= foes - met
+stays |= {b for a, b in re.findall(r'"(\w+)": "(\w+)"', re.search(r"const WITH := \{(.*?)\}", open(f"{g}/src/art.gd").read())[1]) if a in foes - met}      # and the layer that belongs to him
 print("enemies of single districts:", ", ".join(sorted(foes & met)) or "none")
 silent = {"coin.wav", "chest.wav"} | ({"rumble.wav"} if not laid and not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
 print("not on this page:", ", ".join(sorted(rooms)) or "nothing")

@@ -183,6 +183,7 @@ func _fire(down: bool) -> void:
 		ends.append(minf(hero.level.reaches(spot, _pellet(i), REACH + 0.9), REACH + 0.9))
 	var crit := hero.edge > 0
 	var hard := _hits(down, crit)
+	hard += game.blast(heart, way, out + REACH, POWER * (2.0 if crit else 1.0), out + CLOSE, WEAK)
 	var n := game.ticks as int
 	Sfx.play("boom", -1.5, (1.0 if loaded == 1 else 0.92) + 0.03 * sin(n))
 	game.kick(Vector2(-way.x * 0.20, 0.06 - way.y * 0.18))

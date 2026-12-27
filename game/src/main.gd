@@ -15,6 +15,10 @@ var rng := RandomNumberGenerator.new()
 var scenery := Scenery.new()
 var level := Level.new()
 var hers := Level.new()               ## the same ground with its lifts. Nobody but the hero takes them, so nobody else asks it
+var bare := Level.new()               ## and without anything that comes and goes: for blood, splinters, birds
+var walls: Array[Barrier] = []        ## the walls of light that are being called, stand or fall (wall.gd)
+var behind := Node2D.new()            ## the half of each that reaches back, behind everybody,
+var before := Node2D.new()            ## and the half before them
 var lifts: Array[Lift] = []           ## all of them, room after room
 var run := Run.new()
 var stage := SubViewport.new()
@@ -130,15 +134,15 @@ func _ready() -> void:
 	stage.add_child(world)
 	scenery.show_film(stage.get_texture())
 	pictures.open(self)
-	for n: Node2D in [shade, marks, fx.trail, birds, leaves, gore.behind, actors, fx, gore]:
+	for n: Node2D in [shade, marks, fx.trail, birds, leaves, gore.behind, behind, actors, before, fx, gore]:
 		world.add_child(n)
 	shade.draw.connect(_draw_shadows)
 	shade.material = Pen.FLAT
 	marks.game = self
-	fx.level = level
-	birds.level = level
-	leaves.level = level
-	gore.level = level
+	fx.level = bare
+	birds.level = bare
+	leaves.level = bare
+	gore.level = bare
 	gore.fx = fx
 	gore.rng.seed = 9
 	scenery.show_stains(gore.stains.get_texture())
@@ -253,6 +257,9 @@ func start(on := false) -> void:
 	for s in shots_in_air:
 		s.queue_free()
 	shots_in_air.clear()
+	for w in walls:
+		w.gone()
+	walls.clear()
 	striker = null
 	lands = beat - APART
 	cuts.clear()
@@ -264,6 +271,7 @@ func start(on := false) -> void:
 	leaves.leaves.clear()
 	level.clear()
 	hers.clear()
+	bare.clear()
 	lifts.clear()
 	train.begin()
 	farthest = 0
@@ -347,6 +355,7 @@ func _build(dice: int, on: bool) -> void:
 	lifts = run.lay(level)
 	road.begin(dice, on)
 	hers.follow(level)
+	bare.follow(level, true)
 	scenery.only_these(run.scenes(level))
 	var order := level.rooms.duplicate()
 	order.sort_custom(func(a: Room, b: Room) -> bool: return a.step < b.step)
@@ -365,6 +374,7 @@ func _add_room() -> bool:
 	level.add(r)
 	lifts.append_array(r.set_lifts())
 	hers.follow(level)
+	bare.follow(level, true)
 	var i := level.rooms.size() - 1
 	birds.settle(r)
 	leaves.settle(r)
@@ -398,6 +408,8 @@ func _next_due() -> void:
 	m.news = e.kind in Art.FOES                             # the older ones have nothing to show
 	if e.has("post"):
 		m.set("post", level.rooms[one[0]].out(float(e.post) + 0.5, e.y).x)
+	if e.has("stay"):
+		m.set("roams", float(e.stay))
 
 
 func make(kind: String, at: Vector2) -> Mob:
@@ -479,6 +491,8 @@ func _hush() -> void:
 		goal = 1.0
 	elif hero.edge > 0 and slow_left > 0:
 		goal = 0.42
+	elif is_instance_valid(striker) and striker in mobs and awake(striker):
+		goal = striker.quiets()
 	hush += clampf(goal - hush, -0.10, 0.17)
 
 
@@ -632,6 +646,9 @@ func _world_tick() -> void:
 	for m in mobs:
 		if not m.dead and awake(m):
 			m.tick()
+	for w in walls:
+		w.tick()
+	walls = walls.filter(func(w: Barrier) -> bool: return not w.over)
 	_turns()
 	pictures.tick()
 	for s in shots_in_air.duplicate():
@@ -969,7 +986,38 @@ func _shadow(at: Vector2, p: Vector2, wide: float, on: Level, rides := 0.0) -> v
 ## Hits every enemy touching the box once. angle: the way the blade travels, in degrees. Returns how many were hit this tick.
 func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary, angle := 0.0, crit := false, big := false, by: Arm = null) -> int:
 	pictures.touched(area, dir)
-	return _hit(mobs.filter(func(m: Mob) -> bool: return area.intersects(m.box())), area, power, dir, push, done, angle, crit, big, by)
+	return _hit(mobs.filter(func(m: Mob) -> bool: return area.intersects(m.box()) and not shut_off(_heart(), m.middle())), area, power, dir, push, done, angle, crit, big, by) \
+		+ _at_walls(area, power, dir, done, angle, crit or big)
+
+
+func _heart() -> Vector2:
+	return hero.pos + Vector2(0, -1.0)
+
+
+## Does a wall of light stand between these two spots? Whatever is behind it nobody can touch, neither she nor they.
+func shut_off(a: Vector2, b: Vector2) -> bool:
+	return walls.any(func(w: Barrier) -> bool: return w.stands() and _crosses(w.box(), a, b))
+
+
+## A load of shot from here so far that way: how hard it meets the first wall there depends on how near it is (arms/double.gd).
+func blast(from: Vector2, way: Vector2, far: float, power: float, close: float, weak: float) -> int:
+	for w in walls:
+		if w.stands() and _crosses(w.box().grow(0.05), from, from + way * far):
+			var gap := maxf(absf(w.mid() - from.x) - 0.5, 0.0) if way.x != 0.0 else 0.0
+			w.struck(power * lerpf(1.0, weak, clampf((gap - close) / (far - close), 0.0, 1.0)), signf(way.x), from.y, way.angle(), true)
+			return 1
+	return 0
+
+
+## A blow meets the walls in this area too. Returns how many.
+func _at_walls(area: Rect2, power: float, dir: float, done: Dictionary, angle: float, hard: bool) -> int:
+	var n := 0
+	for w in walls:
+		if w.stands() and not done.has(w) and area.intersects(w.box()):
+			done[w] = true
+			w.struck(power, dir if dir != 0.0 else signf(w.mid() - hero.pos.x), clampf(hero.pos.y - 1.15, area.position.y, area.end.y), deg_to_rad(angle), hard)
+			n += 1
+	return n
 
 
 ## The same for everybody on a straight line from a to b. thick: how wide it is.
@@ -982,6 +1030,10 @@ func pierce(a: Vector2, b: Vector2, thick: float, power: float, push: float, don
 	var n := _hit(on_it, Rect2(a, Vector2.ZERO).expand(b).grow(thick * 0.5), power, signf(d.x), push, done, rad_to_deg(atan2(d.y, absf(d.x))), crit, big, by)
 	for m: Mob in on_it:
 		m.met_at = Vector2.INF
+	for w in walls:
+		if w.stands() and not done.has(w) and _crosses(w.box().grow(0.15), a, b):
+			done[w] = true
+			w.struck(power, signf(d.x), b.y, d.angle(), true)
 	return n
 
 
@@ -1000,6 +1052,10 @@ func shot(a: Vector2, b: Vector2, power: float, push: float, crit: bool, by: Arm
 			by.stopped(m)
 		birds.scare(at, 5.5)
 		return maxf((at - a).dot(d.normalized()), 0.0)
+	for w in walls:
+		if w.stands() and _crosses(w.box().grow(0.08), a, b):
+			w.struck(power, signf(d.x), b.y, d.angle(), false)
+			return d.length()
 	return INF
 
 
@@ -1054,8 +1110,12 @@ func saw(area: Rect2, power: float, dir: float, mess: float, by: Arm) -> int:
 	var n := 0
 	gore.stir(area, dir)
 	pictures.touched(area, dir)
+	for w in walls:
+		if w.stands() and area.intersects(w.box()):
+			w.struck(power, dir, hero.pos.y - 1.1, 0.0, false)
+			n += 1
 	for m in mobs:
-		if m.dead or not area.intersects(m.box()):
+		if m.dead or not area.intersects(m.box()) or shut_off(_heart(), m.middle()):
 			continue
 		if m.sawn(power * rng.randf_range(0.92, 1.08), dir, by.where(m), mess):
 			n += 1

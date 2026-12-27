@@ -29,6 +29,7 @@ var quick := 30                 ## so many ticks lie at least between the beginn
 var since := 0                  ## ticks since it last struck
 var jerk := 0                   ## ticks it is still shaken by a small shot
 var micro := 0                  ## ticks of hit stun
+var steady := 0                 ## until this beat nothing makes it flinch: somebody else is busy showing what the two of them do (cantor.gd)
 var flash := 0                  ## ticks left of the flat flash after a blow
 var bar := 0                    ## ticks the life bar stays up
 var dead := false               ## gone; the room may forget it
@@ -177,6 +178,11 @@ func armoured() -> bool:
 ## Does its guard stop a blow that travels this way? from: the way the hero is facing.
 func guards(_from: float, _big: bool) -> bool:
 	return false
+
+
+## How far the place falls back into the dark while it is about to strike: 1 is as far as for her own great cut (main._hush).
+func quiets() -> float:
+	return 0.0
 
 
 ## For a player who watches: ticks until its next blow lands (999: none is coming), and where.
@@ -381,7 +387,7 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	if breach >= breach_at or sure:                             # whoever is cut through and lives goes down on his knees
 		breach = 0.0
 		broken()
-	elif not armoured():
+	elif not (armoured() or game.beat < steady):
 		if big and grounded and not flies and heavy < 1.4:      # the light ones leave the ground, and can be kept there
 			vel.y = -clampf(0.31 / heavy, 0.20, 0.29)
 			grounded = false
@@ -471,7 +477,7 @@ func sawn(force: float, from: float, at: Vector2, mess: float) -> bool:
 	if breach >= breach_at:
 		breach = 0.0
 		broken()
-	elif not armoured() and held == 0:
+	elif not (armoured() or game.beat < steady) and held == 0:
 		flinch()
 	return true
 
@@ -531,7 +537,7 @@ func _punched(force: float) -> void:
 		breach = 0.0
 		pricks = 0.0
 		broken()
-	elif pricks >= PRICKS and not armoured() and held == 0:
+	elif pricks >= PRICKS and not (armoured() or game.beat < steady) and held == 0:
 		pricks = 0.0
 		if not grounded and not flies:
 			vel.y = minf(vel.y, -0.04)

@@ -1,0 +1,69 @@
+{
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells. A \"/\" in a sheet begins its second row (layout.py packs it closely). Prybar and rack are not taken from the drawings: they are inked from the 3D model (steel, in fit.py). The two hands that sit on the rack are a layer of their own (art/blender/rackhand.py) and must not be drawn.",
+ "mirror": false,
+ "px_per_cell": 300,
+ "sheets": {
+  "stride": "walk:0-4 / walk:5-9,rise:2",
+  "stand": "walk:10-15,stuck:5 / idle,hurt",
+  "swing": "raise / swing:1-3,butt:2",
+  "open": "swing:0,swing:4-5,turn:0-1 / turn:2-3,open:0-2",
+  "grab": "open:3,grab,stuck:0 / stuck:1-4",
+  "fall": "butt:0-1,butt:3,hurt2 / stagger,stunned:1-2,rise:0-1"
+ },
+ "words": {
+  "rough": "mannequin poses of one very big, very strong woman with a steel frame on her back",
+  "looks": "correct anatomy of a huge, heavy, middle-aged mechanic woman, built like a mountain: enormous bare arms and shoulders with a few plain muscle lines, thick neck, small head, broad waist; always exactly the same face as in image 2, in profile or turned as far as in image 1: scowling, straight dark brows, narrow eyes, straight nose, closed mouth, square jaw, a small sticking plaster on the cheek, a long flat bronze earring; short shaggy grey-mauve hair swept back from the brow; a dark brown sleeveless overall with a square bib, two wide shoulder straps with big square bronze buckles; a wide rust-red sash knotted in a big bow at the front with two hanging ends; a long rust-red work apron down to the shins with one big pocket and one square pale tan patch, that swings with every movement; very wide dark brown trousers gathered below the knees, short tan socks, heavy dark ankle boots; only few, long, simple folds.",
+  "props": "On her back she carries a dark steel frame: two thick upright posts, one behind each shoulder, each with one narrow amber lamp, joined by dark crossbars. The posts are empty: nothing sits on them, no arms, no hands, no hooks, although the model sheet shows some. In her near hand, and in some drawings in both hands, she holds one long flat dark-brown steel prybar with a forked claw at its far end and rust near the bend. In every drawing the frame and the prybar keep exactly the outline, the size, the place and the angle they have in image 1. Each hand is a normal human hand with four fingers and a thumb; a hand that is hidden in image 1 stays hidden.",
+  "motion": {
+    "stride": "walk, slowly and heavily, like somebody who carries an engine every day. The first ten are drawings of one walk, one after the other: the prybar hangs from the near hand, its claw just above the ground, the far hand is a loose fist that swings gently, the apron swings against her legs. The last figure of the bottom row does not walk: she stands with her feet apart, the near fist high on the bar, the far hand open ahead of her",
+    "stand": "walk, stand, and are struck. Top row: the first six are more drawings of the same slow, heavy walk, one after the other, the prybar hanging from the near hand; where the far hand is hidden it stays hidden; the seventh stands with the feet wide apart and leans back, the front foot tipped up on its heel, the bar trailing behind her in the near hand, the far arm stretched out open ahead of her. Bottom row: the first three stand with the feet wide apart, broad and calm, the far hand stretched out open ahead of her, and only breathe; the fourth is thrown back by a blow, chin up, the far arm flung out, the front foot tipped up on its heel; the fifth recovers from it",
+    "swing": "swing the prybar with both hands, from far behind up into the air. Top row: the first dips, the bar held low across her; the second drags it back with both hands, the claw behind her near the ground; the third brings it up level behind her; the fourth lifts it high over her shoulder; the fifth and the sixth coil, the claw up behind her head. Bottom row: the first is the blow itself, a deep lunge with both arms and the bar stretched straight out ahead; in the second and the third the bar has gone on up into the air in both hands and the near arm crosses the chin; the fourth is another blow, with one hand: a lunge in which the thick butt end of the bar is rammed straight ahead at the height of the chest, the claw behind her back, the far fist pulled back behind her",
+    "open": "swing the prybar, turn round, and rear up. Top row: the first steps out with the front foot off the ground, the bar low behind her in both hands; the second has the bar behind her head, both hands at her chin; the third lowers it behind her with one hand, the other hand open ahead of her; the fourth stands seen from the front; the fifth, seen from the front too, turns her head to the left and holds the bar before her with both hands. Bottom row: the first two, and only these, face left, with body and head turned to the left, the bar pointing down to the left; the third gathers herself, bent forward, the far hand at her hip; the fourth and the fifth rear up, chest out, chin up, the bar hanging far behind her in one hand, the other arm flung wide open ahead",
+    "grab": "bow so deeply that the frame on her back lies level and points ahead, and pull it up again. Top row: the first leans back, chest out, one arm flung open ahead of her, the other hand holding the bar behind her, the front foot tipped up; the second strides far out, the front foot off the ground; the third is a very deep lunge with a level back; the fourth is bent even lower; the fifth hangs there, tired; in the last four the prybar points straight back behind her. Bottom row: the first pulls backwards with a bent back, the second hangs low again, the third pulls with all her weight, the front foot tipped up; the fourth is thrown backwards as it gives way, almost upright, the front foot in the air, the bar slanting down behind her, the far hand flung open",
+    "fall": "take the prybar back for a thrust, are struck, go down, and get up again. Top row: the first two hold the prybar level far behind her in the near hand, its claw pointing away from where she looks, the second with the far hand open ahead; the third has pulled the bar back to her hip with both hands close together; the fourth and the fifth are folded over by a low blow, the fourth deeper. Bottom row: the first is thrown backwards, arms open, the bar flung up level behind her, the front foot off the ground; the next three kneel on the near knee, dazed, both hands holding on to the upright prybar before them: the head hangs in the first of these, is raised and lolls in the other two; the fifth pushes herself up on the bar; the sixth is almost on her feet, leaning on the upright bar with one hand"
+   }
+ },
+ "ground": "#a6b3ab",
+ "ink": ["#0b0c0f", "#0c1016"],
+ "exact": {},
+ "specks": {"*": 14, "skin": 6, "skin_shade": 8, "brass": 6, "apron": 30, "apron_shade": 60, "cloth": 30, "cloth_shade": 60},
+ "hairline": 9,
+ "eye": [84, 22],
+ "mends": {"grab_00": [["*","none",[[346,384],[390,383],[390,396],[374,402],[358,411],[350,416],[346,400]]]], "stuck_01": [["apron", "patch", [[463, 556], [492, 541], [520, 575], [483, 592]]], [["cloth", "cloth_shade", "apron_shade"], "apron", [[426, 536], [470, 600], [445, 600], [430, 570]]]], "stuck_04": [[["apron", "brass"], "patch", [[422, 516], [450, 507], [461, 548], [430, 558]]], [["apron", "apron_shade"], "ink", [[395, 596], [440, 590], [442, 600], [400, 606]]]], "walk_14": [["skin", "brass", [[412, 315], [434, 315], [440, 339], [416, 339]]]]},
+ "fine": ["skin", "skin_shade", "brass", "white"],
+ "loose": ["spike", "hair"],
+ "steel": {
+  "rows": ["bar", "post", "lamp"],
+  "clear": 0.09,
+  "like": ["cloth", "cloth_shade"],
+  "as_drawn": {"raise_00": [[430, 180, 520, 330]], "walk_06": [[426, 274, 461, 329]], "walk_07": [[426, 274, 461, 329]], "walk_08": [[426, 274, 461, 329]], "walk_09": [[426, 274, 461, 329]], "walk_10": [[426, 274, 475, 329]], "stagger_01": [[475, 368, 526, 432]], "stunned_02": [[478, 362, 504, 420]], "rise_00": [[490, 346, 547, 404]], "butt_01": [[389, 260, 454, 346]], "walk_15": [[424, 262, 470, 329]], "walk_05": [[424, 262, 470, 329]], "walk_14": [[424, 262, 470, 329]], "walk_04": [[424, 262, 470, 329]]},
+  "yields": ["skin", "skin_shade", "hair", "hair_shade"],
+  "parts": {
+   "bar": ["#80666a", "#4f3f42"],
+   "barside": ["#3e3335", "#2a2325"],
+   "rust": ["#94605c", "#5e3c3a"],
+   "post": ["#6a5658", "#352c2e"],
+   "rail": ["#4c3d40", "#2a2325"],
+   "lamp": ["#e5a02d", "#e5a02d"],
+   "rim": ["#241e20", "#241e20"]
+  }
+ },
+ "colours": {
+  "skin": ["#d79d80", "#d79d80", ["skin", "skinF", "chest", "ear", "nose", "finger", "lip"], 0.10],
+  "skin_shade": ["#8a5a4a", "#95624a", ["skin", "skinF", "chest", "ear", "nose", "finger", "lip"], 0.10],
+  "hair": ["#9f8684", "#9f8684", ["hair", "spike"], 0.20],
+  "hair_shade": ["#493e3f", "#4b3f46", ["hair", "spike"], 0.20],
+  "cloth": ["#584748", "#54474d", ["cloth", "clothF", "top", "bib", "strap", "boot", "bootF"], 0.12],
+  "cloth_shade": ["#2c2829", "#29252b", ["cloth", "clothF", "top", "bib", "strap", "boot", "bootF"], 0.12],
+  "apron": ["#954c45", "#a0483f", ["apron", "pocket", "sash", "bowl", "knot", "end", "end2"], 0.30],
+  "apron_shade": ["#4e2a2a", "#5c2a2b", ["apron", "pocket", "sash", "bowl", "knot", "end", "end2"], 0.30],
+  "patch": ["#b08468", "#b58a6a", ["patch"], 0.40],
+  "patch_shade": ["#7a5b49", "#7d5c4c", ["patch"], 0.30],
+  "brass": ["#98785e", "#a07f5c", ["brass", "sock", "sockF"], 0.10],
+  "brass_shade": ["#5e4a3c", "#64503f", ["brass", "sock", "sockF"], 0.10],
+  "bar": ["#80666a", "#80666a", ["bar", "rust"], 0.08],
+  "post": ["#6a5658", "#6a5658", ["post", "rail", "barside", "rim"], 0.08],
+  "lamp": ["#e5a02d", "#e5a02d", ["lamp"], 0.06],
+  "white": ["#efe6d8", "#f0e9dd", ["white"], 0.05]
+ }
+}

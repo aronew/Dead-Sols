@@ -98,7 +98,7 @@ A small room has only one door, `left`, and its last three columns are solid. Ev
 
 6. **Fill it.** Add about fifteen `spots` for enemies, and ten groups of `birds`. `leaves` lets a few leaves come down from a tree: its x, the row of its crown, how wide it is, and how many at a time.
 
-   A spot says where, and `who` suits it. Three more words help to introduce an enemy that only this place has: `"must": true` always fills the spot, `"alone": 13` keeps everybody else thirteen columns away (within seven rows above and below; `"rows": 4` makes that four), and `"turned": false` uses the spot only when the room is not turned round (`true`: only when it is). The first one she meets should be alone.
+   A spot says where, and `who` suits it. Three more words help to introduce an enemy that only this place has: `"must": true` always fills the spot, `"alone": 13` keeps everybody else thirteen columns away (within seven rows above and below; `"rows": 4` makes that four), and `"turned": false` uses the spot only when the room is not turned round (`true`: only when it is). The first one she meets should be alone. `"guest": true` is for somebody who belongs to one who is met alone, and may stand near him all the same. Without `"stay"` whoever waits walks up and down his whole floor long before she comes: `"stay": 3` keeps him within three cells of the spot, so the picture you had in mind is still there when she arrives.
 7. **Press everything.** This one presses keys at random all over the room, with enemies around her, and tells where she gets stuck or into the ground:
 
    ```bash

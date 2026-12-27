@@ -8,6 +8,7 @@ const SET := 20                 ## only now he settles where he will strike: gli
 const HOLDS := 14               ## from here on nothing makes him flinch
 const STEADY := 60.0            ## so much in his warning breaks him,
 const FIRST := 100.0            ## and the first one of his kind takes this much
+const TOUGH := 0.35             ## and only so much of a small shot gets through to him
 const LEAD := 4                 ## the leap begins this many ticks before the blade is there
 const SLIDE := 1.8
 const ARM := 1.9                ## and ends this far in front of her: he does not slide into anybody
@@ -71,6 +72,16 @@ func winding_up() -> bool:
 
 func armoured() -> bool:
 	return (state == "windup" and st > HOLDS) or (state == "thrust" and st <= LEAD) or (debut() and state in ["notice", "chase", "windup"])
+
+
+## Small shots from the door do not end the first one before he has shown what he does: the lamp in his chest is what she has to look for.
+func soaks(side: float) -> float:
+	return thinned() * TOUGH if debut() else super(side)
+
+
+## Nor do they push him out of his own reach.
+func pricked(force: float, side: float, at: Vector2, way: float, push: float, crit: bool) -> bool:
+	return super(force, side, at, way, 0.0 if debut() and armoured() else push, crit)
 
 
 ## Before he has settled he only says when. After that also where.

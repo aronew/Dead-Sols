@@ -22,6 +22,7 @@ var w := 0
 var rows := 0
 var grid := PackedByteArray()       ## the ground of a whole district as one piece, w wide and that many rows high: see bake
 var gates: Array[Gate] = []         ## the walls between the rooms
+var stands := {}                    ## the cells in which a wall of light stands right now (wall.gd): solid for everybody, as long as it stands
 var tall := false                   ## several floors lie over each other everywhere, not only in the rooms that say so
 
 
@@ -46,6 +47,7 @@ func clear() -> void:
 	columns.clear()
 	slants.clear()
 	gates.clear()
+	stands.clear()
 	grid = PackedByteArray()
 	w = 0
 	rows = 0
@@ -163,15 +165,18 @@ func of(cx: int, cy: int) -> Room:
 
 ## This is the ground of another level as the hero knows it: the same rooms, and in them their lifts, as floors of boards that
 ## move. Everybody else asks the other one and never hears of a lift.
-func follow(l: Level) -> void:
+## bare: neither lifts nor walls of light. So ask blood, splinters and birds: nothing of them stays hanging in the air when such a wall is gone.
+func follow(l: Level, bare := false) -> void:
+	if not bare:
+		stands = l.stands
 	rooms = l.rooms
 	columns = l.columns
 	w = l.w
 	rows = l.rows
 	grid = l.grid
 	tall = l.tall
-	slants = l.slants.duplicate()
-	for r in rooms:
+	slants = l.slants if bare else l.slants.duplicate()
+	for r in rooms if not bare else []:
 		for q in r.lifts:
 			for cx in range(q.x0, q.x1 + 1):
 				slants[cx] = slants.get(cx, []) + [q.slab]
@@ -197,6 +202,8 @@ func room_at(p: Vector2) -> int:
 
 
 func solid(cx: int, cy: int) -> bool:
+	if not stands.is_empty() and stands.has(Vector2i(cx, cy)):
+		return true
 	if not grid.is_empty():
 		return cx < 0 or cx >= w or cy >= rows or grid[maxi(cy, 0) * w + cx] & 3 == 1
 	var r := of(cx, cy)
@@ -216,6 +223,8 @@ func one_way(cx: int, cy: int) -> bool:
 func blocks(cx: int, cy: int, way: int, p := Vector2(0, -INF), drop := -INF, low := 0.3) -> bool:
 	if not solid(cx, cy):
 		return false
+	if not stands.is_empty() and stands.has(Vector2i(cx, cy)):
+		return true
 	if not grid.is_empty():
 		return cx < 0 or cx >= w or cy < 0 or cy >= rows or (grid[cy * w + cx] >> 2) & (1 if way > 0 else 2) == 0 or (p.y > cy + 0.02 and not _carries(p, cy, drop, low))
 	var r := of(cx, cy)
@@ -238,6 +247,11 @@ func _carries(p: Vector2, cy: int, drop: float, low: float) -> bool:
 func floor_below(x: float, y: float) -> float:
 	var cx := clampi(int(floorf(x)), 0, w - 1)
 	var cy := int(ceilf(y - 0.02))
+	for k in 7 if not stands.is_empty() else 0:               # the top of a wall of light, if she comes down on it
+		if stands.has(Vector2i(cx, cy + k)):
+			return float(cy + k)
+		if solid(cx, cy + k) or one_way(cx, cy + k):
+			break
 	if not grid.is_empty():
 		cy = maxi(cy, 0)
 		while cy < rows and grid[cy * w + cx] & 3 == 0:
@@ -299,8 +313,17 @@ func path(p: Vector2, x: float, reach: float, low := false) -> float:
 
 
 ## Is there a floor to walk on at x, for somebody who stands at p?
+## Half a cell at a time along the ground: a wide body looks past the foot of the stairs it stands on, where the floor lies in another row.
 func goes_on(p: Vector2, x: float) -> bool:
-	return path(p, x, maxf(absf(x - p.x), 0.5) + 0.02) < INF
+	var from := p.x
+	var steps := maxi(ceili(absf(x - from) / 0.5), 1)
+	for k in range(1, steps + 1):
+		var at := lerpf(from, x, float(k) / steps)
+		p.y = path(p, at, 0.52)
+		if p.y == INF:
+			return false
+		p.x = at
+	return true
 
 
 ## Does somebody stand on stairs of boards here, with nothing solid under them? A lift is such a floor too, but not while it stands on the ground.

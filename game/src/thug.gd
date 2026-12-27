@@ -13,9 +13,13 @@ const WAIT := 63                ## and from there to the next punch
 const BLOW := Rect2(0.3, -1.95, 2.0, 1.45)
 const REACH := 2.3              ## how far the fist is ahead of his feet
 const NOTCHES := [1, 4, 8]
-const GUARDS := 5.0             ## he never goes further than this from whom he protects
+const GUARDS := 5.0             ## he never goes further than this from whom he protects,
+const TARGET := 3.5             ## unless somebody pulls a gun on him from further away than this: then he comes
 
+const ABOVE := 1.2              ## if she stands so much higher his fist does not get there: he does not wait under her blade,
+const BACK := 4.2               ## he goes so far back and has his arm ready for when she comes down
 var post := INF                 ## where that one stands. INF: he works for himself
+var left_post := INF            ## and where it was, while he has left it
 var long := SLIDE               ## how far he will slide this time,
 var into_wall := false          ## and it is a wall that stops him
 var up_at := 0                  ## the beat in which he can stand up again
@@ -68,6 +72,12 @@ func danger() -> Array:
 func think() -> void:
 	var was := turn
 	super()
+	if state == "patrol" and left_post < INF:               # it is over: back to whom he protects
+		post = left_post
+		left_post = INF
+	elif post < INF and aware() and hero.arm.is_gun and (hero.pad.shoot or hero.pad.shoot_held) and absf(hero.pos.x - pos.x) > TARGET:
+		left_post = post                                    # he does not stand at the end of his leash and let himself be shot
+		post = INF
 	if was == 1 and turn == 0 and state in ["patrol", "chase"]:     # round he is, and the fist only just arrives
 		come = 6
 		sprite.play("turned", true)
@@ -109,6 +119,8 @@ func follow() -> void:
 		return
 	if _room() < REACH and absf(hero.pos.x - pos.x) < REACH + 0.6:      # his arm does not fit between him and the wall: a step back
 		want = -chase * 0.8 if not edge_ahead(-1.0) else 0.0
+	elif pos.y - hero.pos.y > ABOVE and hero.grounded and absf(hero.pos.x - pos.x) < BACK + 0.8:
+		want = -chase if absf(hero.pos.x - pos.x) < BACK and not edge_ahead(-1.0) else 0.0
 	if post < INF:
 		var off := (pos.x - post) * dir
 		if absf(off) > GUARDS:

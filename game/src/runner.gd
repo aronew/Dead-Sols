@@ -63,7 +63,7 @@ func winding_up() -> bool:
 
 
 func armoured() -> bool:
-	return (state == "windup" and st > FIXED) or state == "charge"
+	return (state == "windup" and st > FIXED) or state == "charge" or (debut() and state in ["notice", "chase", "windup"])
 
 
 ## The strip, from its tail to where it will let go, and the ticks until its nose is where she stands now.

@@ -260,8 +260,10 @@ func far(r: Room) -> int:
 ## The room says where somebody may stand and who suits the spot. How many of the spots are taken grows a little on the way;
 ## what really grows is how strong they are. A spot with "must" is always taken, beyond the numbers of those who strike from afar and of those who
 ## fly. One with "alone" keeps everybody else so many columns away: there she meets a kind for the first time ("rows": so many
-## rows above and below count as there, 7 if it does not say). One with "turned" is only there when
+## rows above and below count as there, 7 if it does not say). "guest": somebody who belongs to one who is met
+## alone, and stands near him all the same. One with "turned" is only there when
 ## the room stands the other way round (true), or only as it was drawn (false). "post": the column of somebody whom that one protects.
+## "stay": so many cells he paces to either side of the spot, or he may be anywhere on his floor when she comes.
 func foes(r: Room, i: int) -> Array:
 	var spots: Array = r.data.get("spots", []).filter(func(e: Dictionary) -> bool: return i == 0 or not _at_the_door(r, e))
 	var many := clampi(roundi(r.worth() * lerpf(0.60, 0.95, minf(i / 12.0, 1.0))), mini(4, spots.size()), spots.size())
@@ -275,7 +277,7 @@ func foes(r: Room, i: int) -> Array:
 	for e: Dictionary in order:
 		if out.size() >= many:
 			break
-		if alone.any(func(a: Dictionary) -> bool: return a != e and absf(float(a.x) - float(e.x)) < a.alone and absf(float(a.y) - float(e.y)) < float(a.get("rows", 7.0))):
+		if not e.has("guest") and alone.any(func(a: Dictionary) -> bool: return a != e and absf(float(a.x) - float(e.x)) < a.alone and absf(float(a.y) - float(e.y)) < float(a.get("rows", 7.0))):
 			continue
 		var sure: bool = e.has("must")
 		var who: Array = (e.who as Array).filter(func(k: String) -> bool: return sure or (not (k in RANGED and ranged <= 0) and not (k in AIR and air <= 0)))
@@ -290,6 +292,8 @@ func foes(r: Room, i: int) -> Array:
 		out.append({"kind": kind, "x": e.x, "y": e.y, "dir": e.get("dir", -1), "tier": float(i) / PART})
 		if e.has("post"):                              # the column of somebody he stands guard over
 			out[-1].post = e.post
+		if e.has("stay"):                              # he paces so many cells to either side, no further
+			out[-1].stay = e.stay
 	return out
 
 

@@ -142,8 +142,10 @@ func slash(a: Vector2, b: Vector2, bend := 0.0, thick := 0.10, life := 9, wait :
 
 
 ## The way somebody took too fast to be seen. a, b: from where to where.
-func flash_step(a: Vector2, b: Vector2) -> void:
-	_bit("flash", a, 21, 0.17, FOAM).pts = PackedVector2Array([a, b])
+func flash_step(a: Vector2, b: Vector2, enemy := false) -> void:
+	var f := _bit("flash", a, 21, 0.17, ROSE if enemy else FOAM)
+	f.pts = PackedVector2Array([a, b])
+	f.tone = RED if enemy else PALE
 
 
 ## A cut that was made long ago opens.
@@ -766,11 +768,11 @@ func _flash(b: Bit) -> void:
 		for i in 15:
 			line.append(a + d * lerpf(from, to, i / 14.0) + Vector2(0, off))
 		if k < 2:
-			Pen.stroke(self, line, w * 0.30, FOAM, 0.72)
+			Pen.stroke(self, line, w * 0.30, b.tone if b.tone == RED else FOAM, 0.72)
 			continue
 		Pen.stroke(self, line, w + LINE * 2.4, INK, 0.72)
-		Pen.stroke(self, line, w, PALE, 0.72)
-		Pen.stroke(self, line, w * 0.62, FOAM, 0.72)
+		Pen.stroke(self, line, w, b.tone, 0.72)
+		Pen.stroke(self, line, w * (0.38 if b.tone == RED else 0.62), b.col, 0.72)
 
 
 ## A ring that runs out, and one stroke across: cut here.

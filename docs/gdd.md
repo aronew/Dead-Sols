@@ -31,7 +31,7 @@ The short list. Everything here is explained further down.
 
 | | Status |
 |---|---|
-| The sixteen new enemies, four for each new district | seven on a TEST PAGE, nine BEING BUILT |
+| The sixteen new enemies, four for each new district | twelve on a TEST PAGE, the four of the river village BEING BUILT |
 | A strict rule that only one enemy of a group strikes at a time | TEST PAGE |
 | Bring over from the test pages: winding districts with lifts and teleporters, weapons in cases, train rides, six more city places, three new districts | TEST PAGE, waits for approval |
 | A whole run: 3 districts, boss, 2 districts, boss, 1 district, last boss | AGREED |
@@ -153,7 +153,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 
 **IN THE GAME:** Riot Shell, Wire Jack, Press Walker, Reed Archer, Hollow Tech, Lens Drone.
 
-**TEST PAGE:** Sparehand and Socket Thug in Old Town, Prism Orb and Gate Bailiff in White Towers, Sweep Runner, Afterimage and Relay Cantor in the Harbour of Light. **BEING BUILT:** the other nine of the sixteen. Pictures and how each one fights: [drafts/enemies](../drafts/enemies).
+**TEST PAGE:** Sparehand, Socket Thug, Backstreet Ronin and Rackmother in Old Town; Prism Orb, Gate Bailiff, Glass Duelist and Continuity Clerk in White Towers; Sweep Runner, Afterimage, Relay Cantor and Signal Marshal in the Harbour of Light. **BEING BUILT:** the four of the river village. Pictures and how each one fights: [drafts/enemies](../drafts/enemies).
 
 | District | Name on the author's sheet | Enemies (last one: elite) | What they are about |
 |---|---|---|---|

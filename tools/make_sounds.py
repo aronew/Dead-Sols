@@ -202,6 +202,15 @@ def rings(d, turns):
     return x + sum(a * np.sin(2 * np.pi * np.round(f * d) / d * t + p) for f, a, p in ((74, .30, 0), (147, .16, 1), (223, .07, 2)))
 
 
+def gathering(d):
+    """Everything is drawn in to one point: three voices a fifth apart that beat against each other, and air that is sucked past them."""
+    t = T(d)
+    n = lambda f, p=0.0: np.sin(2 * np.pi * np.round(f * d) / d * t + p)            # whole waves, so the loop has no seam
+    x = n(110) * 0.75 + n(164.8, 1) * 0.50 + n(220, 2) * 0.42 + n(329.6) * 0.24 + n(332, 1) * 0.20 + n(659, 2) * 0.09
+    x *= 0.74 + 0.26 * n(15)
+    return x + band(noise(d), 420, 1500) * (0.10 + 0.20 * (0.5 + 0.5 * n(30)) ** 3) + low(noise(d), 170) * 0.55
+
+
 def racing(d):
     """The same rings turning on the spot, faster than the floor lets them: a thin whine with a beat in it, and grit thrown off."""
     t = T(d)
@@ -280,6 +289,20 @@ SOUNDS = dict(
     ram=lambda: room(np.tanh(pad(high(noise(0.05), 1300) * env(int(.05 * SR), .0002, .007) * 2.0, moving_band(noise(0.50), 5200, 480, 1.7, 0.45) * env(int(.50 * SR), .001, .11) * 2.1, sweep(0.55, 190, 30, 0.4) * env(int(.55 * SR), .0006, .14) * 2.1,
                                  band(noise(0.20), 130, 1500) * env(int(.20 * SR), .0006, .040) * 1.8,
                                  at(pad(bell(0.55, 236, STEEL, 0.085) * 0.75, bell(0.30, 655, STEEL, 0.040) * 0.40, low(noise(0.08), 420) * env(int(.08 * SR), .0004, .018) * 2.4), 0.085)) * 1.1), 1.0, 0.20, 3000),
+    # the Glass Duelist: the blade before her face, drawn through the air with a ring in it; a steel note that climbs while she aims and stops dead before
+    # the blow; the needle; the point in the stone, and the blade that swings to and fro over it; one tug; it comes free; glass; and a heel
+    salute=lambda: room(pad(moving_band(noise(0.24), 1400, 6800, 2.6, 0.8) * env(int(.24 * SR), .05, .05) * 0.9, at(bell(0.9, 1568, CHIME, 0.20) * 0.26, 0.05), at(bell(0.7, 3136, STEEL, 0.10) * 0.10, 0.06),
+                            at(moving_band(noise(0.18), 5200, 1100, 2.0, 0.7) * env(int(.18 * SR), .03, .04) * 0.8, 0.17)), 0.9, 0.24),
+    taut=lambda: pad(*[sweep(0.64, 392 * f, 784 * f, 1.5) * (T(0.64) / 0.64) ** 1.3 * np.minimum((0.64 - T(0.64)) / 0.010, 1) * a * (1 + 0.18 * np.sin(2 * np.pi * (9 + 16 * T(0.64)) * T(0.64))) for f, a in ((1, .34), (1.503, .20), (2.76, .13), (5.4, .05))],
+                     moving_band(noise(0.64), 2600, 8200, 5.0, 1.2) * (T(0.64) / 0.64) ** 2 * np.minimum((0.64 - T(0.64)) / 0.010, 1) * 0.7),
+    needle=lambda: room(pad(high(noise(0.03), 2600) * env(int(.03 * SR), .0002, .0035) * 2.4, moving_band(noise(0.26), 7800, 1300, 3.0, 0.4) * env(int(.26 * SR), .0008, .055) * 2.0, sweep(0.20, 3400, 620, 0.3) * env(int(.20 * SR), .0004, .030) * 0.42,
+                            low(noise(0.09), 340) * env(int(.09 * SR), .0008, .020) * 2.2, at(bell(0.4, 2637, STEEL, 0.050) * 0.24, 0.012)), 0.7, 0.18),
+    stick=lambda: room(pad(low(noise(0.07), 620) * env(int(.07 * SR), .0003, .012) * 3.0, band(noise(0.03), 1200, 6800) * env(int(.03 * SR), .0002, .0035) * 1.7, bell(0.16, 1870, STEEL, 0.014) * 0.5,
+                           at(sum(a * np.sin(2 * np.pi * f * T(0.85) + 0.9 * np.sin(2 * np.pi * 21 * T(0.85))) for f, a in ((318, .42), (871, .30), (1720, .14))) * (0.55 + 0.45 * np.cos(2 * np.pi * 21 * T(0.85))) * np.exp(-T(0.85) / 0.17) * np.minimum(T(0.85) / 0.003, 1) * 0.9, 0.010)), 0.6, 0.15),
+    tug=lambda: room(pad(scrape(0.15, 0.7) * env(int(.15 * SR), .012, .035) * 0.9, at(bell(0.22, 1130, STEEL, 0.028) * 0.30, 0.03)), 0.3, 0.08),
+    free=lambda: room(pad(scrape(0.08, 0.9) * env(int(.08 * SR), .002, .020) * 1.2, at(pad(sweep(0.5, 1250, 1720, 0.5) * np.exp(-T(0.5) / 0.09) * 0.26, bell(0.6, 2093, STEEL, 0.085) * 0.42, moving_band(noise(0.18), 2200, 7600, 2.4, 0.5) * env(int(.18 * SR), .004, .035) * 1.2), 0.028)), 0.7, 0.18),
+    splinter=lambda: room(pad(high(noise(0.03), 3000) * env(int(.03 * SR), .0002, .004) * 1.4, *[at(bell(0.22, f, CHIME, 0.026) * v, t) for f, v, t in ((3520, .42, 0), (4310, .34, .011), (2960, .30, .024), (5270, .24, .043), (3890, .20, .069), (4700, .14, .104), (3310, .10, .150))]), 0.7, 0.20),
+    heel=lambda: room(pad(bell(0.05, 1480, STEEL, 0.005) * 0.28, band(noise(0.018), 900, 4600) * env(int(.018 * SR), .0003, .0030) * 1.0, low(noise(0.03), 380) * env(int(.03 * SR), .0005, .006) * 0.8), 0.35, 0.10),
     # the whip sword: loose plates running out one after another, the point breaking the air, the plates falling shut, a hook that bites, the crank
     rattle=lambda: room(pad(*[at(pad(bell(0.10, 1500 + 210 * ((k * 5) % 7), STEEL, 0.010) * 0.42, band(noise(0.03), 1800, 7000) * env(int(.03 * SR), .0004, .004) * 0.8) * (0.95 - 0.045 * k), 0.017 * k + 0.004 * ((k * 3) % 4))
                               for k in range(13)], moving_band(noise(0.30), 900, 3400, 2.0) * env(int(.3 * SR), .03, .08) * 0.8), 0.5, 0.10),
@@ -384,6 +407,29 @@ SOUNDS = dict(
     wrench=lambda: room(pad(scrape(0.30, 0.9) * env(int(.30 * SR), .012, .16) * 1.4, bell(0.7, 153, [(1, 1, 1, 0), (1.51, .7, .8, 1), (2.76, .5, .5, 2), (4.1, .3, .4, 0)], 0.12) * 0.5, sweep(0.34, 58, 150, 0.6) * env(int(.34 * SR), .10, .09) * 1.0,
                             at(low(noise(0.2), 700) * env(int(.2 * SR), .0008, .035) * 2.6, 0.10), patter(12, 0.14, 0.62, 0.5)), 0.9, 0.18),
     toll=lambda: room(pad(bell(1.3, 233, [(1, 1, 1, 0), (2.32, .75, .7, 1), (3.86, .5, .45, 2), (6.1, .32, .3, .5), (9.4, .2, .2, 1)], 0.24) * 0.62, hit(0.9, 1.3, 0.8) * 0.8, bell(0.3, 2090, STEEL, 0.03) * 0.22), 1.1, 0.20),
+    # the Rackmother: a man's weight of iron comes off the stones and goes up; two china hands open on their rods, finger by finger; they shut, on her or
+    # on the ground; and one of them breaks
+    crowbar=lambda: room(pad(scrape(0.26, 0.8) * env(int(.26 * SR), .03, .12) * 1.2, at(bell(0.8, 196, [(1, 1, 1, 0), (2.76, .7, .7, 1), (5.40, .45, .5, 2), (8.93, .25, .3, 0)], 0.17) * 0.34, 0.16),
+                             at(moving_band(noise(0.46), 220, 1500, 2.2, 0.8) * np.sin(np.pi * T(0.46) / 0.46) ** 2 * 1.3, 0.14), at(low(noise(0.10), 340) * env(int(.10 * SR), .001, .022) * 1.6, 0.52)), 0.9, 0.18),
+    palms=lambda: room(pad(sum(a * sweep(0.44, f, f * 2.1, 0.6) for f, a in ((92, .40), (185, .26), (371, .13))) * np.interp(T(0.44), [0, .05, .34, .44], [0, 1, .8, 0]), band(noise(0.40), 1500, 4800) * np.interp(T(0.40), [0, .06, .32, .40], [0, .16, .10, 0]),
+                           *[at(pad(bell(0.10, f, CHIME, 0.013) * 0.42, band(noise(0.012), 1800, 8200) * env(int(.012 * SR), .0002, .0022) * 0.8) * v, t)
+                             for f, v, t in ((1870, .6, .21), (2230, .7, .245), (2050, .75, .275), (2480, .8, .30), (1760, .7, .36), (2360, .8, .39), (2120, .9, .415), (2610, 1.0, .44))]), 0.9, 0.20),
+    clamp=lambda: room(pad(low(noise(0.20), 480) * env(int(.20 * SR), .0006, .040) * 3.4, sweep(0.40, 150, 34, 0.4) * env(int(.40 * SR), .001, .090) * 1.4,
+                           *[at(pad(bell(0.22, f, CHIME, 0.020) * 0.50, band(noise(0.03), 1200, 7200) * env(int(.03 * SR), .0002, .005) * 1.3) * v, t) for f, v, t in ((1240, 1.0, .0), (1530, .8, .011), (1130, .7, .024))],
+                           at(bell(0.6, 233, STEEL, 0.09) * 0.40, 0.02), patter(14, 0.06, 0.50, 0.34)), 0.9, 0.18),
+    porcelain=lambda: room(pad(high(noise(0.09), 2100) * env(int(.09 * SR), .0002, .016) * 1.7, low(noise(0.16), 620) * env(int(.16 * SR), .0006, .030) * 2.0, bell(0.5, 247, STEEL, 0.10) * 0.34,
+                               *[at(pad(bell(0.24, f, CHIME, 0.032) * 0.42, high(noise(0.012), 3000) * env(int(.012 * SR), .0002, .002) * 0.8) * v, t)
+                                 for f, v, t in ((1690, 1.0, .0), (2470, .8, .014), (3110, .7, .031), (2090, .7, .07), (3530, .5, .115), (2810, .5, .17), (1930, .42, .235), (3300, .35, .30), (2590, .3, .39), (3720, .22, .50))],
+                               at(squelch(0.22, 0.9, 0.35) * 0.5, 0.03)), 1.0, 0.20),
+    # the Signal Marshal: the great blade goes into stone and stays there, ringing; the light that draws in, for as long as it does; and the pulse,
+    # a blow of air with glass in it that goes out and takes the room along
+    cleave=lambda: room(np.tanh(pad(sweep(1.0, 138, 25, 0.35) * env(int(1.0 * SR), .0008, .24) * 1.9, low(noise(0.5), 460) * env(int(.5 * SR), .0006, .075) * 3.2, band(noise(0.10), 900, 6200) * env(int(.10 * SR), .0003, .013) * 2.0,
+                            bell(1.5, 147, [(1, 1, 1, 0), (1.505, .7, .8, 1), (2.74, .5, .6, 2), (4.07, .35, .4, 0), (6.3, .22, .25, 1)], 0.30) * (0.8 + 0.2 * np.sin(2 * np.pi * 11 * T(1.5))) * 0.55,
+                            at(scrape(0.16, 1.0) * env(int(.16 * SR), .002, .045) * 1.3, 0.012), patter(22, 0.09, 0.95, 0.5))), 1.5, 0.24),
+    gather=lambda: loop(gathering(1.4)),
+    pulse=lambda: room(np.tanh(pad(high(noise(0.04), 1700) * env(int(.04 * SR), .0002, .006) * 1.4, sweep(0.9, 210, 27, 0.38) * env(int(.9 * SR), .0008, .20) * 2.2, moving_band(noise(0.75), 5200, 260, 1.5, 0.45) * env(int(.75 * SR), .002, .17) * 1.9,
+                               sum(a * sweep(0.8, f, f * 0.42, 0.5) for f, a in ((659, .30), (988, .20), (1318, .11))) * env(int(.8 * SR), .002, .17),
+                               at(pad(bell(1.1, 1318, CHIME, 0.18) * 0.16, bell(0.9, 1976, CHIME, 0.12) * 0.10), 0.02))), 1.6, 0.30),
     drink=lambda: room(pad(*[at(sweep(0.09, 380 + 90 * k, 620 + 120 * k) * env(int(.09 * SR), .006, .025) * 0.6, 0.12 * k) for k in range(4)]), 0.6, 0.14),
     # the Afterimage: a thin glass comes loose and swings away from him, with the crackle of a bad picture; his leap: wet stone, and a long blade behind it;
     # and his lamp when it is spent, a flame in a draught
@@ -392,8 +438,27 @@ SOUNDS = dict(
                             *[at(band(noise(0.007), 2600, 9000) * env(int(.007 * SR), .0002, .0016) * 0.30, 0.012 * k + 0.002 * (k * 5 % 7)) for k in range(12)]), 1.0, 0.26),
     lunge=lambda: room(pad(moving_band(noise(0.30), 1500, 5200, 2.6, 0.5) * env(int(.30 * SR), .050, .050) * 1.5, moving_band(noise(0.42), 4200, 1500, 1.5, 0.6) * env(int(.42 * SR), .004, .075) * 0.75,
                            sweep(0.20, 190, 64, 0.4) * env(int(.20 * SR), .001, .035) * 0.75, at(bell(0.30, 1760, STEEL, 0.045) * 0.15, 0.060), patter(9, 0.05, 0.36, 0.22)), 0.6, 0.14),
+    # the Continuity Clerk: one thin lacquered panel that finds its place, the wall that shuts like a stamp on a table, and all of them coming down
+    panel=lambda: room(pad(bell(0.16, 2140, [(1, 1, 1, 0), (1.72, .6, .6, 1), (3.1, .35, .4, 2), (5.2, .2, .25, 0)], 0.022) * 0.6, band(noise(0.03), 2200, 7600) * env(int(.03 * SR), .0004, .004) * 0.7,
+        bell(0.10, 640, [(1, 1, 1, 0), (2.4, .4, .5, 1)], 0.018) * 0.5), 0.35, 0.10, 5200),
+    seal=lambda: room(pad(sweep(0.42, 132, 41, 0.4) * env(int(.42 * SR), .001, .10) * 1.5, band(noise(0.10), 500, 3600) * env(int(.10 * SR), .0004, .014) * 1.3,
+        *[at(bell(0.12, f, STEEL, 0.02) * 0.22, t) for t, f in ((0.0, 1810), (0.011, 2130), (0.019, 1670), (0.028, 2390))],
+        at(bell(1.1, 392, CHIME, 0.34) * 0.26 + bell(1.1, 587, CHIME, 0.24) * 0.14, 0.012), low(noise(0.30), 210) * env(int(.30 * SR), .002, .07) * 1.2), 0.9, 0.20, 3400),
+    scatter=lambda: room(pad(band(noise(0.14), 1400, 8800) * env(int(.14 * SR), .0004, .030) * 1.0, sweep(0.20, 190, 70, 0.5) * env(int(.20 * SR), .001, .045) * 0.7,
+        *[at(bell(0.20, f, [(1, 1, 1, 0), (1.72, .6, .6, 1), (3.1, .35, .4, 2)], 0.030) * g + np.pad(band(noise(0.02), 2000, 7000) * env(int(.02 * SR), .0004, .003) * g, (0, int(.20 * SR) - int(.02 * SR))), t)
+          for t, f, g in ((0.00, 2350, .50), (0.03, 1790, .42), (0.07, 2620, .36), (0.13, 1510, .40), (0.24, 2080, .30), (0.36, 1690, .34), (0.41, 2440, .22), (0.52, 1420, .26), (0.61, 1930, .17), (0.70, 1600, .12))]), 0.8, 0.18, 4600),
     gutter=lambda: room(sum(a * sweep(0.42, f, f * 0.52, 0.7) for f, a in ((523, .5), (787, .28), (1310, .12))) * env(int(.42 * SR), .004, .13) * (0.45 + 0.55 * np.sign(np.sin(2 * np.pi * (23 * T(0.42) + 9 * T(0.42) ** 2)))) ** 2
                         + band(noise(0.42), 900, 3800) * env(int(.42 * SR), .002, .05) * 0.25, 0.7, 0.20),
+    # the Backstreet Ronin: his soles on the stone as he sinks, and they stop dead; the thumb against the guard, dry and close; one long line through
+    # everything, with nothing after it but the blade; and the blade that goes home for half a second, slower and slower, until the guard is shut
+    soles=lambda: room(pad(moving_band(noise(0.23), 1900, 620, 1.6, 0.7) * np.interp(T(0.23), [0, .02, .15, .215, .23], [0, .7, 1.0, .5, 0]) * (0.72 + 0.28 * np.abs(np.sin(2 * np.pi * 34 * T(0.23)))) * 1.2,
+                           low(noise(0.23), 300) * np.interp(T(0.23), [0, .03, .2, .23], [0, .7, .8, 0]) * 1.3, at(pad(low(noise(0.08), 260) * env(int(.08 * SR), .0008, .016) * 3.0, sweep(0.10, 118, 52) * env(int(.10 * SR), .0008, .022) * 1.0), 0.205)), 0.35, 0.08),
+    guard=lambda: room(pad(band(noise(0.02), 1300, 7000) * env(int(.02 * SR), .0002, .0026) * 1.7, bell(0.16, 1530, STEEL, 0.014) * 0.55, sweep(0.05, 420, 190) * env(int(.05 * SR), .0003, .009) * 1.0,
+                           at(moving_band(noise(0.10), 3400, 6800, 3.0) * env(int(.10 * SR), .012, .024) * 0.6, 0.006), at(pad(bell(1.1, 3136, STEEL, 0.22) * 0.30, bell(1.1, 3151, STEEL, 0.20) * 0.22), 0.016)), 1.4, 0.34),
+    streak=lambda: room(np.tanh(pad(high(noise(0.03), 2600) * env(int(.03 * SR), .0002, .004) * 1.6, moving_band(noise(0.36), 9000, 900, 2.6, 0.38) * env(int(.36 * SR), .0008, .060) * 2.3, sweep(0.34, 320, 36, 0.32) * env(int(.34 * SR), .0006, .070) * 1.5,
+                                    sweep(0.22, 4200, 1300, 0.4) * env(int(.22 * SR), .001, .040) * 0.30, at(pad(bell(1.7, 2489, STEEL, 0.42) * 0.22, bell(1.7, 2503, STEEL, 0.38) * 0.18, bell(1.7, 3729, CHIME, 0.24) * 0.07) * np.interp(T(1.7), [0, .10, 1.7], [0, 1, 1]), 0.05)) * 1.1), 1.8, 0.30),
+    home=lambda: room(pad(moving_band(noise(0.47), 3000, 1250, 2.8, 0.7) * np.interp(T(0.47), [0, .03, .20, .44, .47], [0, .55, .42, .62, 0]) * 0.75, (bell(0.47, 1480, STEEL, 0.5) * 0.06) * np.interp(T(0.47), [0, .05, .44, .47], [0, 1, .4, 0]),
+                          at(pad(band(noise(0.03), 700, 4600) * env(int(.03 * SR), .0004, .0045) * 1.7, sweep(0.09, 300, 120) * env(int(.09 * SR), .0004, .018) * 1.5, bell(0.30, 1240, STEEL, 0.030) * 0.45), 0.455)), 0.6, 0.15),
 )
 
 

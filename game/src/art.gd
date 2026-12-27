@@ -3,7 +3,8 @@ extends Node
 
 const CELL := 72.0
 const WHO := ["hero", "tech", "drone", "riot", "wire", "press", "archer"]        ## read at the start. Her other weapons come when they are needed (fetch)
-const FOES := ["orb", "spare", "runner", "bailiff", "thug", "after", "cantor"]      ## enemies of single districts: read when a room comes in which one of them waits (call). web/build.sh reads this line too
+const FOES := ["orb", "spare", "runner", "bailiff", "thug", "after", "cantor", "ronin", "duelist", "rack", "marshal", "clerk"]      ## enemies of single districts: read when a room comes in which one of them waits (call). web/build.sh reads this line too
+const WITH := {"rack": "rackhand"}                ## a layer that belongs to an enemy and is read, and put away, with him. web/build.sh reads this line too
 const INK := Color("12201d")
 const CREAM := Color("f6ecd6")
 const RED := Color("b9433a")
@@ -246,6 +247,8 @@ static func read_json(path: String) -> Variant:
 
 ## The drawings of one of her weapons, or of an enemy, bit by bit, so that nothing stands still meanwhile. Returns whether they are all there.
 func fetch(who: String) -> bool:
+	if WITH.has(who) and not fetch(WITH[who]):
+		return false
 	if sets.has(who):
 		return true
 	var dir := "res://art/%s/" % who
@@ -335,6 +338,8 @@ func leave(who: String) -> void:
 
 
 func drop(who: String) -> void:
+	if WITH.has(who):
+		drop(WITH[who])
 	sets.erase(who)
 	for key: String in blades.keys():
 		if key.begins_with(who + "/"):

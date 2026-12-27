@@ -476,13 +476,13 @@ def key_clip(ob, rest, parent, clip, D, start):
             footN=pt(T["footN"].translation), footF=pt(T["footF"].translation),
             miss=round(solve.miss, 3), held=dict(weapon=P["wz"], second=P["vz"], grip=P["grip"], pick=round(P["pick"]) if P["pick"] else i, **({"pick2": round(P["pick2"])} if P["pick2"] else {}), **({"other": 1} if P["other"] else {})),
             pose=dict(turn=round(P["brot"] % 360, 3), pivot=[round(P["hx"] + P["bpx"] + P["ox"], 4), round(P["hz"] * D["scale"] + P["bpz"] + P["oz"], 4)],
-                      key=pose_key(P))))
+                      key=pose_key(P, D.get("free", ())))))
     return anchors
 
 
-def pose_key(P):
-    """Two drawings with the same key show the same pose, only turned or moved as a whole."""
-    text = ",".join(f"{k}{P[k]:.3f}" for k in sorted(P) if k not in ("brot", "ox", "oz", "wz", "vz", "pick", "pick2") and (k != "other" or P[k]))
+def pose_key(P, free=()):
+    """Two drawings with the same key show the same pose, only turned or moved as a whole. free: numbers that move nothing but parts that are never drawn over."""
+    text = ",".join(f"{k}{P[k]:.3f}" for k in sorted(P) if k not in ("brot", "ox", "oz", "wz", "vz", "pick", "pick2", *free) and (k != "other" or P[k]))
     return hashlib.md5(text.encode()).hexdigest()[:10]
 
 

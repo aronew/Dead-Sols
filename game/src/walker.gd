@@ -13,6 +13,7 @@ var warn := 19                  ## the red glint comes 0.32 s before every blow
 var keep := 3.9                 ## so far from her he waits while it is somebody else's turn
 var steps := 0                  ## ticks he still goes on as he does while he waits,
 var steps_to := 0.0             ## and which way: 1 to her, -1 away from her, 0 he stops for a moment
+var roams := INF                ## and while nobody is there he goes no further than this from where the room has put him
 var turn := 0
 var speed := 0.0
 var want := 0.0                 ## how fast it wants to go, ahead
@@ -69,11 +70,14 @@ func think() -> void:
 		turn -= 1
 		if turn == 0:
 			dir = -dir
+	if want != 0.0 and edge_ahead(signf(want)):              # before the step, not after it: or he creeps over the edge a hair at a time
+		want = 0.0
+		speed = 0.0
 	speed = lerpf(speed, want, 0.18)
 	vel.x += speed * dir * (1.0 - FRICTION)
 	physics()
 	var shy: bool = game.calm and not meek and absf(hero.pos.x - pos.x) < 8.0 and signf(hero.pos.x - pos.x) == dir      # it leaves a player alone who is still reading
-	if state == "patrol" and turn == 0 and (wall != 0 or edge_ahead() or shy):
+	if state == "patrol" and turn == 0 and (wall != 0 or edge_ahead() or shy or (pos.x - home.x) * dir > roams):
 		turn_round()
 	elif want != 0.0 and edge_ahead(signf(want)):
 		speed = 0.0
@@ -187,6 +191,8 @@ func hit(damage: float, area := strike_at) -> bool:
 
 ## It meets her. Returns whether it hurts.
 func _lands(damage: float) -> bool:
+	if game.shut_off(middle(), hero.pos + Vector2(0, -1.0)):              # a wall of light stands in between
+		return false
 	if hero.invulnerable():
 		hero.slipped(self)
 		return false
@@ -204,7 +210,10 @@ func carried(r: Rect2, fast: float, ticks: int, damage: float, short := 0.25) ->
 	ran = game.beat
 	var from := ahead(r)
 	var on := clear_run(dir, fast, short)
+	var y := pos.y
 	step_x(dir * on)
+	if absf(pos.y - y) > 0.5:                               # up or down a whole step (ronin.gd): it does not hit what is over the corner
+		from.position.y += pos.y - y
 	var area := from.merge(ahead(r))                        # nobody slips through between two ticks
 	if not met and hero.state != Hero.S.DEAD and area.intersects(hero.box()):
 		met = true
