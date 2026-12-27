@@ -8,9 +8,10 @@ You start in a rainy station and run on through the city: a tall yard between ap
 
 One hero, six swords, three guns, six kinds of enemy, and they slowly get stronger. The day goes by while you play: the sun comes up behind the city, clouds draw together, it rains, the sun goes down and one window after another lights up. A whole day takes about ten minutes.
 
-- **[docs/path.md](docs/path.md)**: how the game gets made, and in what order
+- **[docs/gdd.md](docs/gdd.md)**: the design document. What the game should be, what it has, what is agreed and what is still missing
+- **[docs/path.md](docs/path.md)**: how the game gets made
 - **[docs/rooms.md](docs/rooms.md)**: how rooms become a level, and how to add one
-- **[docs/run.md](docs/run.md)**: the plan for one whole run, with districts, bosses, the train, gold and sols. Nothing in it is built yet
+- **[docs/run.md](docs/run.md)**: the plan for one whole run, with districts, bosses, the train, gold and sols. Only parts of it exist, on test pages
 - **[docs/district.md](docs/district.md)**: a test page beside the game, where the places lie above and beside each other. One road winds through them to a train, side ways lead to a weapon to take, and teleporters save the way back
 - **[docs/market.md](docs/market.md)**: a test level in plain blocks, with rooms three storeys tall. It stands beside the game
 - **[docs/look.md](docs/look.md)**: the rules that keep the art looking like one hand drew it

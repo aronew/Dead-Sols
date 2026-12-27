@@ -1,0 +1,215 @@
+# Dead Sols: game design document
+
+This is the page to check before anything new gets built: what the game should be, what it has, and what is still missing. When something is decided, built or dropped, this page changes the same day. If another document says something else, this page counts.
+
+| Status | Means |
+|---|---|
+| **IN THE GAME** | part of the main game |
+| **TEST PAGE** | playable, but only on a page of its own until it is approved |
+| **BEING BUILT** | approved, work has begun |
+| **AGREED** | decided, not built yet |
+| **WANTED** | the author wants it, but how it works still has to be talked through. Nothing gets built before that |
+| **OPEN** | an idea or a question without an answer. Nothing gets built before there is one |
+| **LATER** | put aside on purpose |
+
+## What the game is
+
+A 2D action roguevania. One hero, a new run every time, death sends her back to the start. It **plays like Dead Cells** and **looks like a crisp, clean anime film**: as clean and beautiful as Nine Sols, in the direction of Akira and Ghost in the Shell. Everything drawn is our own.
+
+1. **Moving is fun on its own.** Running, jumping and rolling feel great before any enemy shows up.
+2. **Combat is fluid and heavy.** Every blow has weight. People bleed, machines spill oil, both burst into chunks.
+3. **It looks drawn, not rendered.** One thin ink line, flat colour, hard shadows. Rain, puddles and birds.
+4. **Places feel real.** A place first, a level second. The road winds and splits like an adventure, inside and outside, and one always knows the direction.
+5. **Weapons become favourites.** Each one moves and fights in its own way, not just with other numbers.
+6. **Fighting pays.** There is always something to earn, to choose and to come back for.
+7. **It is our own.** World, characters, names and art are original.
+
+## What is still missing
+
+The short list. Everything here is explained further down.
+
+| | Status |
+|---|---|
+| The sixteen new enemies, four for each new district | BEING BUILT |
+| A strict rule that only one enemy of a group strikes at a time | BEING BUILT |
+| Bring over from the test pages: winding districts with lifts and teleporters, weapons in cases, train rides, six more city places, three new districts | TEST PAGE, waits for approval |
+| A whole run: 3 districts, boss, 2 districts, boss, 1 district, last boss | AGREED |
+| Three bosses | AGREED, waits for the author's pictures |
+| More places for each new district. Each has one so far | AGREED |
+| The inside of the train, with people who sell things | AGREED as the room between districts; what they sell is WANTED |
+| Enemies drop gold and sols | WANTED |
+| Weapon stands cost gold, and she chooses sword **or** gun | WANTED |
+| Weapon upgrades for gold, for this run | WANTED |
+| Things bought with sols that stay for good | WANTED |
+| Mutations and buffs | WANTED |
+| A super that clears a crowd | WANTED, three pictures to choose from |
+| The river village | WANTED, planned, not released for building |
+| Two skills besides sword and gun | OPEN, chosen once, not confirmed |
+| How she grows during a run | OPEN |
+| Four more district ideas: snow mountain, bamboo forest, neon city, highway market | OPEN |
+| A parry | LATER |
+
+## One run
+
+**Now, IN THE GAME:** the station, then hand-built rooms in a new order every run, without an end. Enemies slowly get stronger. A cleared room gives a drink back, and every four rooms she is healed. No gold, no choices, no goal, nothing kept.
+
+**The aim, AGREED:** 3 districts → boss 1 → 2 districts → boss 2 → 1 district → last boss. A train ride lies between the districts. Dying ends the run.
+
+- **How a district is laid out, AGREED:** by the rules of the roguevania generator, with its four types (mixed, long halls, towers, tight cells) and three sizes. Rooms are built by hand; the generator arranges them. The rules stand in [district.md](district.md). One district works this way: **TEST PAGE**.
+- **Maze-like, not a real maze, AGREED:** the road winds, splits and turns back, but one always knows the direction. Only a clear way would be boring, a real maze confusing.
+- **Nobody walks back, AGREED:** a dead end, or a long way back, ends in a teleporter. She always chooses on the map where to go. **TEST PAGE**
+- **Up and down:** jumps, long drops and ways that turn back are IN THE GAME, lifts on a TEST PAGE. No ladders, few stairs.
+- **Platforms** are easy to notice, but never shout.
+- **Two districts to choose from** at some stops, as in Dead Cells: WANTED.
+- **What she starts with:** only the katana, everything else found or bought. OPEN, a proposal.
+- Which district comes when is OPEN. A proposal stands in [run.md](run.md).
+
+## Districts
+
+| District | Its places | Status |
+|---|---|---|
+| **The city** | station, yard, street of stairs, canal, rooftops, bridge, market, car park | IN THE GAME |
+| | department store, moon theatre, car ferry, aquarium, storm drain, palm house | TEST PAGE |
+| | lift towers, a block of flats to fall through, four small rooms with a find, the train platform | TEST PAGE |
+| **Harbour of Light** | the first one | TEST PAGE |
+| **White Towers** | the first one | TEST PAGE |
+| **Old Town** | the first one | TEST PAGE |
+| **River village** at night, inspired by the stilt houses of Fenghuang | none. Ground, colours and a picture are [planned](../drafts/village/plan.md) | WANTED: may its first place be built? |
+| Snow mountain, bamboo forest, neon city, highway market | ideas with pictures | OPEN |
+
+- **Light and colours of its own:** every new district has them, TEST PAGE. How that is done: [look.md](look.md#another-area).
+- **Enemies of its own:** BEING BUILT. Until then the city's six stand there too.
+- The light drifts slowly. The city goes through a whole day, the other districts drift between two hours of their own. Light never changes as an event, and there is no clock that does anything.
+
+## The train
+
+The passthrough room between two districts, AGREED. She boards, walks past the people, and leaves through the door at the far end into the next district. Riding from one district to the next works: TEST PAGE. The inside with its people does not exist yet.
+
+| Who | What for | Status |
+|---|---|---|
+| **Collector** | takes sols, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | WANTED |
+| **Blacksmith**, after a boss | takes sols, better weapons turn up more often | WANTED |
+| **Shop** | takes gold, makes the sword or gun in her hand stronger for this run | WANTED |
+| **Mutations and buffs** | powers to choose for this run | WANTED, a proposal stands in [run.md](run.md#the-train) |
+
+**Who these people are:** the author said they would design them, like the bosses. Not confirmed since. Nobody else invents them until then. A sheet with what their pictures need is still owed.
+
+## Gold and sols
+
+The idea is clear. How it works in detail is still being talked through, and nothing of it gets built before that.
+
+| | Gold | Sols |
+|---|---|---|
+| comes from | enemies | enemies |
+| buys | things for **this run**: a weapon at a stand, upgrades on the train | things that **stay**, as cells do in Dead Cells |
+| at death | gone | unspent sols are gone, what was bought stays |
+
+- **What sols buy, WANTED:** from the Collector weapons, skills, mutations and outfits, once she has found their blueprint; more healing drinks, a backpack, recycling, some gold that outlives her. From the Blacksmith better weapons.
+- **Why:** people should *want* to fight, and at a weapon stand they should have to choose.
+
+**OPEN:** how much each enemy drops, all prices, whether an upgrade stays on the weapon or moves along when she swaps, and whether gold also comes from purses and bosses. Two proposals exist, an older one with more rules in [run.md](run.md#sols-and-gold) and this newer, simpler one:
+
+- gold: 5 to 30 for each enemy, about 880 in a district; a weapon 200; upgrades 300, then 600
+- sols: 1 to 3 for each enemy, about 100 in a district
+- an upgrade stays on the weapon
+
+## The hero
+
+**IN THE GAME**
+
+- **Moves:** run, two jumps, ledge pull-up, long leap, slam, roll.
+- **A roll at the last moment** slows time, and the next cut goes straight through.
+- **Fighting pays a little already:** striking back quickly wins back lost life, and a kill makes her faster.
+- **Also:** swords strike arrows and hooks out of the air; healing drinks.
+
+| | Status |
+|---|---|
+| **A super** that fills with kills and clears a crowd: *One Cut*, *Dead Sun* or *Red Storm* ([pictures](../drafts/supers)) | WANTED. Which one first? |
+| **Skills** besides sword and gun | OPEN. The author once chose two, not confirmed since |
+| **How she grows** during a run | OPEN, a proposal with lamps of life stands in [run.md](run.md#a-district) |
+| **Parry:** a well-timed block that throws the enemy off balance | LATER. Fights are designed so that they work without it |
+
+## Weapons
+
+- **IN THE GAME:** she carries one sword and one gun. Swords: katana, giant sword, twin blades, long katana, whip sword, motor sword. Guns: laser cannon, red SMG, double-barrel. For now every weapon can be taken at any time with a key. How they were designed: [the weapon drawings](concepts/weapons/README.md).
+- **TEST PAGE:** weapons lie in cases at the ends of side ways, free of charge.
+- **AGREED:** weapons are found or bought, not picked with a key.
+
+## Enemies
+
+**IN THE GAME:** Riot Shell, Wire Jack, Press Walker, Reed Archer, Hollow Tech, Lens Drone.
+
+**BEING BUILT:** sixteen more, four for each new district. None of them is playable yet. Pictures and how each one fights: [drafts/enemies](../drafts/enemies).
+
+| District | Name on the author's sheet | Enemies (last one: elite) | What they are about |
+|---|---|---|---|
+| Old Town | Augmentation Night Market | Socket Thug, Sparehand, Backstreet Ronin, **Rackmother** | improvised, aggressive, unpredictable |
+| White Towers | Corporate Heights | Glass Duelist, Prism Orb, Gate Bailiff, **Continuity Clerk** | precise, disciplined, controlling |
+| Harbour of Light | Hologram Concourse | Afterimage, Sweep Runner, Relay Cantor, **Signal Marshal** | deception and moving attack lanes |
+| River village | Fenghuang: The Hushed River | Pole Ferryman, Eave Widow, Drowned Porter, **Lantern Keeper** | reach, ambush, uneasy stillness |
+
+The river village's four can be made now, but they need the village before anybody can meet them there.
+
+**How they are put together**
+
+- Every attack is announced by something one can see, and has an answer one can learn.
+- Light alone never hurts. Whatever hurts shows it first.
+- White Towers: the Bailiff controls how she comes closer, the Orb makes her move. There is always a way out within reach.
+- Old Town: the Thug protects the Patch Vendor, so one has to choose whom to strike first. A Sparehand joins later, against players who stand still.
+- One enemy of a group strikes at a time. This is our addition, not the author's, and has to be judged when it is played. Today neighbours only hold back a little.
+
+**OPEN**
+
+- The *Patch Vendor*: who is he, does he heal the others, can she strike him?
+- The Continuity Clerk's gold disc: a weapon he throws, or only his seal?
+- The Lantern Keeper: one person met once in a run, or a kind that stands in several places?
+
+## Bosses
+
+Three, AGREED. Their pictures come from the author; then each fight is planned. What such a picture needs stands in [run.md](run.md#the-bosses).
+
+## Not talked about yet
+
+Nobody has decided these, and a finished game needs them:
+
+- the story: who she is, what a sol is, why she goes back, how it ends
+- keeping progress between visits, and leaving a run in the middle
+- title screen, pause, settings, choosing one's own keys. Today only sound and flash frames can be switched off
+- music for each district, the train and the bosses. Today there is one piece for everything
+- where the finished game will be sold or played. Today it runs in the browser and in Godot, with keys, gamepad or touch
+- the final name; Dead Sols is a working title
+
+## The test pages
+
+| Page | What it is for |
+|---|---|
+| **One district** ([district.md](district.md)) | winding roads, lifts, teleporters, weapons in cases, the six newer city places |
+| **Harbour, white towers and old town** ([look.md](look.md#another-area)) | the first place of three districts, with train rides between them. The new enemies come here |
+| **Plain market** ([market.md](market.md)) | an early try in plain blocks, with chests and gold that buys nothing. Found confusing; replaced by the first page |
+
+## How we work
+
+- **Talk first.** Nothing that changes the gameplay gets built before it is agreed. No answer is not a yes.
+- **Pictures first.** New characters, weapons and places are shown and approved before they are animated.
+- **Test page first.** New things come into the main game only after they have been tried there.
+- **Small inventions get named.** Whoever adds a rule nobody asked for says so.
+- **The author's own art** may come in later: a folder of terrain drawings, not looked at yet.
+- The game is not cut down for weak computers.
+
+How things get made stands in [path.md](path.md) for characters and weapons, and in [rooms.md](rooms.md) for places.
+
+## Decided, and why
+
+| When | What | Why |
+|---|---|---|
+| Dec 2026 | The clock that turned time back was taken out | nobody had asked for it |
+| | Guns instead of a bow | a laser gun like the one in Akira looks great |
+| | Hand-built rooms, arranged by the game | the generator alone needs many ladders, and the hand-built station felt like a real place |
+| | No ladders, few stairs, maze-like but no real maze | places should feel real, and never confuse |
+| | Structure of a run: 3, 2 and 1 districts with a boss after each part | as in Dead Cells |
+| | The train is the passthrough room | as in Dead Cells, in our own way |
+| | Teleporters at dead ends, she chooses the destination | nobody should walk back through known rooms |
+| 26 Dec | Gold for the run, sols for good. Details still open | people should want to fight, and have to choose |
+| 27 Dec | All sixteen new enemies get built | every district needs its own |
+| 27 Dec | The parry waits | not sure yet whether the game needs it |
+| 27 Dec | This document | to stay true to the plan and see what is missing |

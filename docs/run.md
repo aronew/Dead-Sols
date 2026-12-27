@@ -1,6 +1,6 @@
 # One run (a plan)
 
-**Nothing on this page is built yet, except a test page of one district.** It is the proposal we are going over: what one run looks like from the first station to the last boss, and what makes the next run worth starting. Open decisions are at the end. Every number is a first value to try, not a result.
+**This is a proposal, and not all of it is agreed.** What is agreed, wanted or open stands in the [design document](gdd.md), and that one counts. Built so far, on test pages only: the layout of one district, the teleporters, train rides between districts, and the first place of three districts. This page describes what one run looks like from the first station to the last boss, and what makes the next run worth starting. Open decisions are at the end. Every number is a first value to try, not a result.
 
 ## The line
 
@@ -18,9 +18,10 @@ Three districts and a boss, two districts and a boss, one district and the last 
 | Act 3 | **Snow mountain** | pink sky | press walker, riot shell, archer | one long climb: leap, catch, pull up |
 | | **Last boss**, on the summit | pink sky | | |
 
-- The light changes only while she rides.
-- With eight districts on six stops, two stops have a choice. A ninth, tenth and eleventh idea would give the stops of acts 2 and 3 a second way too.
-- How many places a visit has grows with the run: about 6, then 9, then 12. All of them are built by hand. The city has 13, the other districts none yet, so every new one starts small and grows. The three boss places come on top.
+- Inside a district the light only drifts slowly. The big change comes with the train.
+- With eight districts on six stops, two stops have a choice. The **river village** would be the ninth, and has no stop in this table yet. A tenth and eleventh idea would give the stops of acts 2 and 3 a second way too.
+- "Who is met most" was written before the sixteen new enemies. Old town, harbour, white towers and the river village get [their own](gdd.md#enemies).
+- How many places a visit has grows with the run: about 6, then 9, then 12. All of them are built by hand. The city has 14 with the station; harbour, white towers and old town have one each, the others none. So every new one starts small and grows. The three boss places come on top.
 
 ## How a district is laid out
 
@@ -50,7 +51,7 @@ By the rules of the roguevania generator, with its four types and three sizes. D
 - **In the corners:** a white bird sits beside everything worth finding.
 - **A lamp:** one more lamp of life (+20) and 10% more damage, with every weapon. One on the way, one in a corner. 11 in a run.
 - **A weapon** in a parcel locker, and two purses of gold.
-- **A strong one:** one of the six enemies in a colour of its own, with twice the life, always off the way. It carries a blueprint, or a weapon once there are no blueprints left.
+- **A strong one:** one of the six enemies in a colour of its own, with twice the life, always off the way. (In a district with its own enemies, their elite could take this place.) It carries a blueprint, or a weapon once there are no blueprints left.
 - The first find of every run is a gun, on the way.
 
 ## The train
@@ -68,6 +69,8 @@ The room between two districts. She gets in at the back and walks through; life 
 If she dies, she is back at the station. Gold, finds and unspent sols are gone. What was paid for stays.
 
 ## Sols and gold
+
+Nothing here is agreed yet, least of all the numbers. A newer and simpler proposal stands in the [design document](gdd.md#gold-and-sols).
 
 | Sols | |
 |---|---|
@@ -123,11 +126,13 @@ The floor is flat and 24 to 30 cells wide, so nearly everything stays in the pic
 2. **Skills besides sword and gun:** one, two, or none.
 3. The order of the districts.
 4. Who the people on the train are, and what they look like.
+5. Mutations: which ones, and how she gets them.
+6. Lamps, blueprints, purses, and gold that outlives her: whether we want them at all.
 
 ## Not known until somebody plays it
 
 - How many sols and how much gold people really bring to the train.
-- Whether six places feel like a district, and whether six kinds of enemies carry a whole run.
+- Whether six places feel like a district.
 - How many tries the first boss takes.
 - Whether people want to stop in the middle. Then a run has to be kept on every train.
 

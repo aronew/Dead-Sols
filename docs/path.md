@@ -52,16 +52,9 @@ Her body is drawn without the weapon: she closes her fists on a short plain rod.
 6. **Lay the weapon in.** `python3 art/weapons/arm.py hero_whip`, then `python3 art/ink/pack.py hero_whip`. `python3 art/weapons/loose.py` makes its picture for the card and for her back.
 7. **Test it.** Add what it should do to `game/tests/arms.gd`.
 
-## Build order
+## What comes next
 
-Each step ends with something you can play. Do not start the next one until the "done when" is true.
-
-1. **One place that feels right.** Done when you play it for fun and do not want to change the movement.
-2. **An area.** *This is where we are.* Ten to twenty rooms built by hand, joined into a new level every run. The joining works, with eight rooms so far. Done when three runs in a row feel different.
-3. **More to fight with.** Six swords and three guns, each with its own rhythm. They are all in the game, on the keys 1 to 9. Done when you have a favourite.
-4. **A boss.** One big fight, with more drawings than anything else in the game. Done when you lose and go straight back in.
-5. **The run.** Choices between rooms, things you keep after death, a reason to go again.
-6. **The next area**, with its own colours, its own rooms and its own enemies. Only now, when the tools have been proven on the first.
+What is built, agreed and still missing stands in the [design document](gdd.md#what-is-still-missing). Each step ends with something one can play, on a page of its own first.
 
 ## What the pipeline cannot do for you
 
