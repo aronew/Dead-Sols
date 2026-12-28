@@ -51,12 +51,18 @@ func _fly(r: Round, a: float, b: float, crit: bool) -> void:
 		return
 	var to := minf(b, r.far)
 	var start := r.from + r.way * a
-	var wall: float = game.level.reaches(start, r.way, to - a)
+	var wall: float = game.hers.reaches(start, r.way, to - a)
 	if wall < INF:
 		to = a + wall
+	var hole: float = game.swallowed(start, r.way, to - a)      # it is gone, and nobody sees where it ends
+	if hole < INF:
+		to = a + hole
 	var met: float = game.shot(start, r.from + r.way * to, power, push, crit, by)
 	if met < INF:
 		r.far = maxf(a + met, 0.0)
+		r.over = true
+	elif hole < INF:
+		r.far = maxf(to, 0.0)
 		r.over = true
 	elif wall < INF:
 		r.far = maxf(to, 0.0)

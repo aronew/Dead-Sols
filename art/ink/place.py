@@ -90,7 +90,7 @@ def nearer(o, B):
 
 
 def surface(k):
-    """One surface: returns [(tone, 3D points, triangles)], tone 0 lit, 1 shade, 2 underside."""
+    """One surface: returns [(tone, 3D points, triangles, whether it lies before the hero, whether it goes away with a cover)], tone 0 lit, 1 shade, 2 underside."""
     r = D["surfaces"][k]
     n, d, B, ob = r["n"], r["d"], r["B"], r["ob"]
     o = n * d
@@ -102,14 +102,14 @@ def surface(k):
     front = nearer(o, B) if walk else None
     out = []
 
-    def add(tone, g, lift):
+    def add(tone, g, lift, goes=False):
         # The strip of floor in front of the hero is cut off on its own: feet have to be drawn over it. Of a platform you can
         # jump up through, that is true for every part.
         for near, h in ((1, g.intersection(front)), (0, g.difference(front))) if front is not None else ((0, g),):
             for p in polys(h):
                 pts, tri = triangles(p)
                 if len(tri):
-                    out.append((tone, back(pts, lift).astype(np.float32), tri.astype(np.int32), near))
+                    out.append((tone, back(pts, lift).astype(np.float32), tri.astype(np.int32), near, goes))
     if not ob["sun"]:
         add(0 if -(n @ LAMP) > 0.30 or n[1] < -0.9 else dark, area, 0.0)
         return out
@@ -122,7 +122,7 @@ def surface(k):
     seen = shapely.transform(area, to2)
     if not seen.is_valid:
         seen = seen.buffer(0)
-    hits = []
+    hits, veil = [], []                                  # veil: the shadows of a cover (cover=1), which go away with it. On the cover itself they are like all others
     if D["tree"] is not None:
         lo = (o + np.asarray(area.exterior.coords if area.geom_type == "Polygon" else area.envelope.exterior.coords) @ B.T) @ SUN
         for q in D["tree"].query(seen):
@@ -132,10 +132,19 @@ def surface(k):
             if c is not None:
                 g = Polygon(c @ VIEW2)
                 if g.area > 1e-5:
-                    hits.append(g if g.is_valid else g.buffer(0))
+                    (veil if D["goes"][q] and not ob.get("cover") else hits).append(g if g.is_valid else g.buffer(0))
+
+    def veiled(lit):
+        """What of this light, as the sun sees it, lies in the shadow of a cover: patches of shade over it, a heap of their own."""
+        if veil:
+            M, c0 = np.linalg.inv((B.T @ VIEW2)), o @ VIEW2
+            dim = [p for p in polys(lit.intersection(shapely.union_all(np.array(veil), grid_size=1e-4), grid_size=1e-4)) if p.area > 0.004]
+            for p in dim:
+                add(1, shapely.transform(p, lambda q: (q - c0) @ M), 0.005, True)
+        return out
     if not hits:
         add(0, area, 0.0)
-        return out
+        return veiled(seen)
     shadow = shapely.union_all(np.array(hits), grid_size=1e-4)
     lit = seen.difference(shadow, grid_size=1e-4)
     if lit.is_empty or lit.area < 0.002 * seen.area:
@@ -149,10 +158,10 @@ def surface(k):
     litp = shapely.transform(lit, lambda p: (p - c0) @ M)
     if lit.area > 0.998 * seen.area:
         add(0, area, 0.0)
-        return out
+        return veiled(lit)
     add(1, area, 0.0)
     add(0, litp, 0.004)
-    return out
+    return veiled(lit)
 
 
 def flat(r):
@@ -378,7 +387,7 @@ def main():
     cast = [i for i in np.nonzero(good)[0] if here[owner[i]] and obs[owner[i]]["cast"] and obs[owner[i]]["sun"] and obs[owner[i]].get("only") != "water" and N[i] @ SUN < -0.01 and names[mat[i]] not in painted]
     casters = [loops[i] for i in cast]
     shapes = np.array([Polygon(p @ VIEW2) for p in casters], dtype=object) if casters else []
-    D.update(surfaces=surfaces, casters=casters, tree=STRtree(shapes) if casters else None,
+    D.update(surfaces=surfaces, casters=casters, goes=[bool(obs[owner[i]].get("cover")) for i in cast], tree=STRtree(shapes) if casters else None,
              near=np.array([(p @ SUN).min() for p in casters]), far=np.array([(p @ SUN).max() for p in casters]))
     print(f"{len(surfaces)} surfaces, {len(casters)} faces in the sun", flush=True)
     if a.workers > 1:
@@ -399,6 +408,8 @@ def main():
     fills.update({k: ([], []) for k in wheel.values()})
     lit = {o: wheel[o] + "_sky" for o in turns if obs[o]["turn"][6:] and obs[o]["turn"][6] < 0}      # the light in the cabin of a lift goes along with it
     fills.update({k: ([], []) for k in lit.values()})
+    fills.update({"cover_solid": ([], []), "cover_wet": ([], []), "cover_sky": ([], [])} if any(ob.get("cover") for ob in obs) else {})      # what hides a secret place goes away as one (Place.uncover)
+    under = ([], [])                                     # and what open water shows of it
     pool, deep, shore = says.get("pool"), ([], []), []   # open water, what it shows (all but the small things and the floors), and where it ends
     still = bool(pool) and says.get("calm", 1) < 1        # calm water shows everything that is there, lines too: then only what is not in both needs a heap of its own
     for r, parts in zip(surfaces, res):
@@ -409,7 +420,8 @@ def main():
             wide = 2 * g.area / max(g.length, 1e-6) * 16 / (16 + max(c[1], 0)) * (r["n"][2] < 0.99)
             if r["light"] or r["smooth"]:                # a lantern, a boat: round things are made of many small pieces
                 wide *= 4
-        for tone, pts, tri, near in parts:
+        for tone, pts, tri, near, goes in parts:
+            goes = goes or bool(r["ob"].get("cover"))
             t = 0 if r["light"] else tone
             o = r["owner"]
             only = r["ob"].get("only", "")
@@ -418,9 +430,10 @@ def main():
             elif pool:
                 cut, cuts = above(pts[tri], pool[2])
                 pts, tri = cut.reshape(-1, 3), np.arange(3 * len(cut)).reshape(-1, 3)
-                shore += [(*q, r["ob"]["fog"]) for q in joined(cuts, r["n"]) if r["n"][2] < 0.9 and only != "water" and (not still or r["ob"]["line"] > 0)]
+                shore += [(*q, r["ob"]["fog"], goes) for q in joined(cuts, r["n"]) if r["n"][2] < 0.9 and only != "water" and (not still or r["ob"]["line"] > 0)]
                 if only != "air" and (only or not still and wide > 0.05) and len(cut) and not (only and r["mat"] in sky):
-                    deep[0].append(pts[tri[:, ::-1].ravel()]); deep[1].append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"])), (tri.size, 1)))
+                    into_ = under if goes else deep
+                    into_[0].append(pts[tri[:, ::-1].ravel()]); into_[1].append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"])), (tri.size, 1)))
             if only == "water" and o not in hub and r["mat"] not in sky:
                 continue
             whose = "" if o in hub else "pool_" if only == "water" else "air_" if only and still else ""      # seen in the water, or above it, and not in both
@@ -428,6 +441,14 @@ def main():
             if order.at and r["mat"] in sky and len(pts):
                 patch = order.name(patch, pts[:, 1].mean(), 2)
             fills.setdefault(patch, ([], []))
+            if goes:
+                if r["mat"] in sky and not r["ob"].get("cover"):        # a shadow on light one can see through
+                    continue
+                wets = r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99)
+                P, A = fills["cover_sky" if r["mat"] in sky else "cover_wet" if wets else "cover_solid"]
+                P.append(pts[tri[:, ::-1].ravel()])          # 8: only a shadow, without an edge of ink when it goes
+                A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + (4 if wets and r["soaked"] else 0 if r["ob"].get("cover") else 8))), (tri.size, 1)))
+                continue
             P, A = fills[lit[o] if o in lit and r["mat"] in sky else wheel[o] if o in hub else patch if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "air_solid" if whose else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
             A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + 4 * r["soaked"])), (tri.size, 1)))
@@ -478,12 +499,15 @@ def main():
             near = 2 if ob["floor"] == 2 and a0[1] + b0[1] < -1e-6 else 0
             only = ob.get("only", "")
             side = "pool_back" if only == "water" else "air_" + side if only and still else side
-            if order.at and side.endswith("back"):
+            if ob.get("cover"):
+                side = "cover_" + side
+            elif order.at and side.endswith("back"):
                 side = order.name(side, (a0[1] + b0[1]) / 2, 1)
             lines.setdefault(side, []).append((*a0, *b0, *n1, *n2, kind, weight * ob["line"], row * 4 + 3, ob["fog"] + near))
-    for p, q, fog in shore:                              # a thin pale line runs round everything that stands in open water
+    for p, q, fog, goes in shore:                        # a thin pale line runs round everything that stands in open water
         if np.linalg.norm(p - q) > 0.02:
-            lines["back"].append((*p, *q, 0, 0, 0, 0, 0, 0, 2, 0.9, rows.index("mist_a") * 4, fog + 2 * (p[1] + q[1] < -1e-6)))
+            lines.setdefault("cover_back", []) if goes else None
+            lines["cover_back" if goes else "back"].append((*p, *q, 0, 0, 0, 0, 0, 0, 2, 0.9, rows.index("mist_a") * 4, fog + 2 * (p[1] + q[1] < -1e-6)))
     for o, k in wheel.items() if order.at else ():       # what turns or travels far behind a light is drawn before it, lines and all
         order.note(k + "_ink", np.mean([p[:, 1].mean() for p, q in zip(loops, owner) if q == o] or [0.0]), 1)
     # materials that are not in the palette: this place gets a picture of its colours of its own
@@ -508,6 +532,8 @@ def main():
         head["order"] = order.given
     if pool:
         fills["pool"] = deep
+        if under[0]:
+            fills["cover_pool"] = under
     for kind, (P, A) in fills.items():
         if P:
             put(f"{kind}_pos", game(np.concatenate(P))); put(f"{kind}_uv", np.concatenate(A))
@@ -535,7 +561,7 @@ def main():
         print(f"{len(info['figures'])} figures, {sum(len(x) for n, x in drawn if n.endswith('_idx')) // 3} triangles")
     # ---- running water, in front of the hero and behind
     if "mirror" in says and says.get("drops", 1) + sum(q[5] for q in says["roofs"]):
-        floors = [(*flat(r), r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and r["n"][2] > 0.99 and not r["ob"]["turn"]]
+        floors = [(*flat(r), r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and r["n"][2] > 0.99 and not r["ob"]["turn"] and not r["ob"].get("cover")]
         slopes = [(flat(r)[0], r["n"], r["d"], r["owner"], r["soaked"] or r["mat"] in wet) for r in surfaces if r["ob"]["floor"] and 0.85 < r["n"][2] <= 0.99 and not r["ob"]["turn"]]
         corners = {o: np.concatenate([loops[i] for i in np.nonzero(owner == o)[0]]) for o in {f[2] for f in floors}}
         if pool:                                         # the rain falls into it as well
@@ -558,6 +584,8 @@ def main():
     os.replace(out + ".new", out)
     if fills["wet"][0]:
         solid = fills["solid"]
+        if fills.get("cover_solid", ([],))[0]:           # and there the secret stays hidden
+            solid = solid[0] + fills["cover_solid"][0], solid[1] + fills["cover_solid"][1]
         if dry:                                          # posters and signs show in it like every wall
             solid = solid[0] + [p for p, _ in dry], solid[1] + [q for _, q in dry]
         mirror(f"game/art/{into}/mirror.png", solid, says["mirror"], far_city(says["palette"]), lights, alike(pal))

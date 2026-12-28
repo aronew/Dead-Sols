@@ -69,7 +69,7 @@ func pieces() -> Array:
 		if n in ["...", "again"]:
 			continue
 		var r := Room.new(full(n))
-		for q: Array in r.pieces + ([["gate_on"]] if r.data.has("train") else []):
+		for q: Array in r.pieces + ([["gate_on"]] if r.data.has("train") else []) + ([["case"], ["case_open"]] if r.data.has("secret") else []):
 			if not out.any(func(o: Array) -> bool: return o[0] == q[0]):
 				out.append([q[0], "%s 0" % q[0]])
 	return out

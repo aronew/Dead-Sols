@@ -40,7 +40,7 @@ The short list. Everything here is explained further down.
 | The river village | its first place is on a TEST PAGE |
 | Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued |
 | Music and sound effects at the level of a big game | WANTED |
-| Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird comes first |
+| Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird is on a TEST PAGE |
 | The inside of the train, with people who sell things | AGREED as the room between districts; what they sell is WANTED |
 | Enemies drop gold and sols | WANTED |
 | Weapon stands cost gold, and she chooses sword **or** gun | WANTED |
@@ -65,7 +65,7 @@ The short list. Everything here is explained further down.
 - **Maze-like, not a real maze, AGREED:** the road winds, splits and turns back, but one always knows the direction. Only a clear way would be boring, a real maze confusing.
 - **Nobody walks back, AGREED:** a dead end, or a long way back, ends in a teleporter. She always chooses on the map where to go. **TEST PAGE**
 - **Up and down:** jumps, long drops and ways that turn back are IN THE GAME, lifts on a TEST PAGE. No ladders, few stairs.
-- **Secret places, AGREED:** every district hides some. Five ways lead to them: a white bird that flies into a wall, a floor where the lift does not stop, a missing voice in the music, water that runs into a crack, and a mirror that shows a lamp nobody sees. [secrets.md](secrets.md) has each of them. How many there are and what lies inside is still a proposal.
+- **Secret places, AGREED:** every district hides some. Five ways lead to them: a white bird that flies into a wall, a floor where the lift does not stop, a missing voice in the music, water that runs into a crack, and a mirror that shows a lamp nobody sees. [secrets.md](secrets.md) has each of them. How many there are and what lies inside is still a proposal. The white bird is built in the palm house, on a **TEST PAGE**.
 - **Platforms** are easy to notice, but never shout.
 - **Two districts to choose from** at some stops, as in Dead Cells: WANTED.
 - **What she starts with:** only the katana, everything else found or bought. OPEN, a proposal.

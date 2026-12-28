@@ -75,6 +75,11 @@ func warm_up() -> void:
 		var n := Place.over_all(Place.painted(q), 0)
 		add_child(n)
 		get_tree().create_timer(1.0).timeout.connect(n.queue_free)
+	for p: Place in stock.values():
+		for m in p.covers:
+			var n := Place.over_all(m.duplicate(), 0)
+			add_child(n)
+			get_tree().create_timer(1.0).timeout.connect(n.queue_free)
 
 
 ## The picture with the characters on it. Wet floors show it upside down.

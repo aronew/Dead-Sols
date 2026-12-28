@@ -218,7 +218,9 @@
   "fest_leaf",
   "cap_core",
   "cap_edge",
-  "cap_halo"
+  "cap_halo",
+  "palmhouse_court",
+  "palmhouse_court_low"
  ],
  "wet": [
   "floor",
@@ -623,7 +625,9 @@
   "cap_steel": ["#586772", "#3b4853", "#28323c", "#10161a"],
   "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
   "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-  "cap_halo": ["#b9f3e230", "#b9f3e230", "#b9f3e230", "#b9f3e230"]
+  "cap_halo": ["#b9f3e230", "#b9f3e230", "#b9f3e230", "#b9f3e230"],
+  "palmhouse_court": ["#d9eddc", "#d9eddc", "#d9eddc", "#d9eddc"],
+  "palmhouse_court_low": ["#a5cbb6", "#a5cbb6", "#a5cbb6", "#a5cbb6"]
  },
  "hours": [
   {
@@ -844,7 +848,9 @@
      "cap_steel": ["#41556c", "#21304a", "#17243c", "#0c121f"],
      "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
      "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-     "cap_halo": ["#9df0df40"]
+     "cap_halo": ["#9df0df40"],
+     "palmhouse_court": ["#ffd27a", "#ffd27a", "#ffd27a", "#ffd27a"],
+     "palmhouse_court_low": ["#d9a357", "#d9a357", "#d9a357", "#d9a357"]
     }
    }
   },
@@ -1149,7 +1155,9 @@
      "cap_steel": ["#6d7173", "#363d49", "#272c38", "#181518"],
      "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
      "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-     "cap_halo": ["#b9f3e230"]
+     "cap_halo": ["#b9f3e230"],
+     "palmhouse_court": ["#fbe6bd", "#fbe6bd", "#fbe6bd", "#1c2a24"],
+     "palmhouse_court_low": ["#d9b992", "#d9b992", "#d9b992", "#1c2a24"]
     }
    }
   },
@@ -1455,7 +1463,9 @@
      "cap_steel": ["#6a7680", "#334358", "#223047", "#0f1723"],
      "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
      "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-     "cap_halo": ["#b9f3e230"]
+     "cap_halo": ["#b9f3e230"],
+     "palmhouse_court": ["#eef6dc", "#eef6dc", "#eef6dc", "#1c2a24"],
+     "palmhouse_court_low": ["#b3d6c0", "#b3d6c0", "#b3d6c0", "#1c2a24"]
     }
    }
   },
@@ -1661,7 +1671,9 @@
      "cap_steel": ["#646785", "#2c2e52", "#25264a", "#111123"],
      "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
      "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-     "cap_halo": ["#a0f0df3e"]
+     "cap_halo": ["#a0f0df3e"],
+     "palmhouse_court": ["#fcd484", "#fcd484", "#fcd484", "#fcd484"],
+     "palmhouse_court_low": ["#d5a760", "#d5a760", "#d5a760", "#d5a760"]
     }
    }
   },
@@ -1857,7 +1869,9 @@
      "cap_steel": ["#7d7f7b", "#3a4460", "#2a324e", "#141721"],
      "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
      "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-     "cap_halo": ["#b8f3e231"]
+     "cap_halo": ["#b8f3e231"],
+     "palmhouse_court": ["#ffe9ae", "#ffe9ae", "#ffe9ae", "#2a2420"],
+     "palmhouse_court_low": ["#d3bd93", "#d3bd93", "#d3bd93", "#2a2420"]
     }
    }
   },
@@ -2081,7 +2095,9 @@
      "cap_steel": ["#75686b", "#3a3850", "#2c2a42", "#1b131f"],
      "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
      "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-     "cap_halo": ["#a8f1e03a"]
+     "cap_halo": ["#a8f1e03a"],
+     "palmhouse_court": ["#ffbd78", "#ffbd78", "#ffbd78", "#2a1c24"],
+     "palmhouse_court_low": ["#e59a74", "#e59a74", "#e59a74", "#2a1c24"]
     }
    }
   },
@@ -2289,7 +2305,9 @@
      "cap_steel": ["#555277", "#212349", "#191b41", "#101123"],
      "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
      "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-     "cap_halo": ["#9ef0df3f"]
+     "cap_halo": ["#9ef0df3f"],
+     "palmhouse_court": ["#e0a466", "#e0a466", "#e0a466", "#20182a"],
+     "palmhouse_court_low": ["#8a6570", "#8a6570", "#8a6570", "#20182a"]
     }
    }
   },
@@ -2506,7 +2524,9 @@
      "cap_steel": ["#465a60", "#26363e", "#192730", "#0c1214"],
      "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
      "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-     "cap_halo": ["#9df0df40"]
+     "cap_halo": ["#9df0df40"],
+     "palmhouse_court": ["#ffd27a", "#ffd27a", "#ffd27a", "#ffd27a"],
+     "palmhouse_court_low": ["#d9a357", "#d9a357", "#d9a357", "#d9a357"]
     }
    }
   },
@@ -2727,7 +2747,9 @@
      "cap_steel": ["#776f74", "#3b3f55", "#2d3047", "#1a1420"],
      "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
      "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-     "cap_halo": ["#aef2e136"]
+     "cap_halo": ["#aef2e136"],
+     "palmhouse_court": ["#ffd0a4", "#ffd0a4", "#ffd0a4", "#2a1c24"],
+     "palmhouse_court_low": ["#c98e84", "#c98e84", "#c98e84", "#2a1c24"]
     }
    }
   },
@@ -2923,7 +2945,9 @@
      "cap_steel": ["#707a80", "#38475b", "#263349", "#101821"],
      "cap_core": ["#fff7e2", "#fff7e2", "#fff7e2", "#fff7e2"],
      "cap_edge": ["#aaeadb", "#aaeadb", "#aaeadb", "#aaeadb"],
-     "cap_halo": ["#b9f3e230"]
+     "cap_halo": ["#b9f3e230"],
+     "palmhouse_court": ["#f1f2d8", "#f1f2d8", "#f1f2d8", "#1c2a24"],
+     "palmhouse_court_low": ["#bcd4b8", "#bcd4b8", "#bcd4b8", "#1c2a24"]
     }
    }
   }

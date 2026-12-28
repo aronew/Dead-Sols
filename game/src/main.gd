@@ -40,6 +40,8 @@ var cuts: Array = []                  ## cuts that have been made and have not o
 var pad := Pad.new()
 var bot: Bot
 var road: Road                        ## in a district: what there is to find
+var cases: Cases                      ## the cases with a weapon in them: those of the road, or one of its own where a room hides one. Mostly there are none
+var secrets: Array[Secret] = []       ## the hidden rooms of this run
 var train := Train.new()              ## the one at the end of it, if there is one
 
 var view := Vector2(HIGH * 16.0 / 9.0, HIGH)
@@ -156,9 +158,7 @@ func _ready() -> void:
 	train.game = self
 	if run.layout or run.which:
 		road = Road.new()
-		road.game = self
-		world.add_child(road)
-		world.move_child(road, actors.get_index())
+		_with_cases(road)
 	hero.game = self
 	hero.level = hers
 	hero.pad = pad
@@ -230,7 +230,7 @@ func _read_args() -> void:
 ## A program for the graphics card is built when something is first drawn with it, and the picture stands still for that moment.
 ## So everything that only appears later, such as the afterimages of a blow, is drawn once now, unseen, behind the closed iris.
 func _warm_up() -> void:
-	for m: Material in [Pen.FLAT, fx.trail.material]:
+	for m: Material in [Pen.FLAT, fx.trail.material, WhiteBird.LOOK]:
 		var n := Node2D.new()
 		n.material = m
 		n.position = hero.pos * C
@@ -246,6 +246,27 @@ func _warm_up() -> void:
 	scenery.warm_up()
 	if road:
 		road.warm_up()
+
+
+## Cases stand behind everybody, in front of what lies about.
+func _with_cases(c: Cases) -> void:
+	cases = c
+	cases.game = self
+	world.add_child(cases)
+	world.move_child(cases, actors.get_index())
+
+
+## A room that hides another one. In a run without a road the only case there is stands in there.
+func _hides(r: Room, dice: int) -> void:
+	if not r.data.has("secret"):
+		return
+	if cases == null:
+		_with_cases(Cases.new())
+		cases.warm_up.call_deferred()                            # when she stands in the picture
+	if cases != road:
+		cases.rng.seed = dice + r.index
+	cases.hide_in(r)
+	secrets.append(Secret.new(self, r))
 
 
 ## on: she comes by train into the next district and keeps what she carries.
@@ -270,6 +291,11 @@ func start(on := false) -> void:
 	gore.clear()
 	birds.birds.clear()
 	leaves.leaves.clear()
+	for q in secrets:
+		q.leave()
+	secrets.clear()
+	if cases and cases != road:
+		cases.empty()
 	level.clear()
 	hers.clear()
 	bare.clear()
@@ -298,8 +324,8 @@ func start(on := false) -> void:
 		_next_due()
 	hero.spawn(level.rooms[0].begin() if start_at == Vector2.ZERO or on else start_at)
 	here = level.room_at(hero.pos)
-	if road:
-		road.enters(level.rooms[here])
+	if cases:
+		cases.enters(level.rooms[here])
 	for s in stand + fight:
 		var at := hero.pos + Vector2(float(s.get_slice(":", 1)), 0)
 		var kind := s.get_slice(":", 0)
@@ -363,6 +389,7 @@ func _build(dice: int, on: bool) -> void:
 	for r: Room in order:
 		birds.settle(r)
 		leaves.settle(r)
+		_hides(r, dice)
 		for e: Dictionary in run.foes(r, run.far(r)):
 			due.append([r.index, e])
 
@@ -379,6 +406,7 @@ func _add_room() -> bool:
 	var i := level.rooms.size() - 1
 	birds.settle(r)
 	leaves.settle(r)
+	_hides(r, run.rng.seed)
 	for e: Dictionary in run.foes(r, i):
 		due.append([i, e])
 	Art.call_for(due.map(func(q: Array) -> String: return q[1].kind))
@@ -514,8 +542,8 @@ func _input(e: InputEvent) -> void:
 		var at := (e as InputEventScreenTouch).position
 		if hud.card(0).merge(hud.card(1)).grow(40.0).has_point(at) and not (road and road.ports.choosing):
 			next_arm(Arm.SWORDS if at.x < hud.card(1).position.x - 6.0 else Arm.GUNS)
-		elif road:
-			road.tapped(at)
+		elif cases:
+			cases.tapped(at)
 	elif e is InputEventMouse and road and road.ports.choosing:          # on the open map a mouse points at where to go
 		var at := (e as InputEventMouse).position
 		if e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
@@ -566,8 +594,8 @@ func _physics_process(_d: float) -> void:
 					road.ports.stays()
 			else:
 				restart()
-	if road:
-		road.hands(pad)
+	if cases:
+		cases.hands(pad)
 	if trace and ticks % 300 == 0:
 		note("is at %.2f, %.2f in room %d" % [hero.pos.x - level.rooms[here].at.x, hero.pos.y - level.rooms[here].at.y, here])
 		for m in mobs:
@@ -624,9 +652,9 @@ func _world_tick() -> void:
 		m.last = m.pos
 	_things()
 	train.tick(level.rooms[here])
-	if road:
-		road.tick()
-	elif train.gone == Train.DARK:
+	if cases:
+		cases.tick()
+	if road == null and train.gone == Train.DARK:
 		_go_on()
 	var rides := train.rides()
 	if rides:
@@ -659,12 +687,14 @@ func _world_tick() -> void:
 		for b: Body in [hero] + mobs:
 			if b == hero and (hero.pos.y - cam.y < 2.5 or hero.pos.y - cam.y > view.y - 0.6):
 				note("OUT OF THE PICTURE: hero at %.1f of %.0f, in room %d" % [hero.pos.y - cam.y, view.y, here])
-			if level.solid(int(floorf(b.pos.x)), int(floorf(b.pos.y - 0.5))) or level.meets(b.pos, b.pos + Vector2(0, -0.06)) < INF:
+			if (hers if b == hero else level).solid(int(floorf(b.pos.x)), int(floorf(b.pos.y - 0.5))) or level.meets(b.pos, b.pos + Vector2(0, -0.06)) < INF:
 				note("INSIDE THE GROUND: %s at %.2f, %.2f in room %d" % ["hero" if b == hero else (b as Mob).kind, b.pos.x - level.rooms[here].at.x, b.pos.y - level.rooms[here].at.y, here])
 	fx.body_tick()
 	gore.body_tick()
 	birds.tick(hero, Rect2(cam, view))
 	leaves.tick(hero)
+	for q in secrets:
+		q.tick()
 	_open_cuts()
 	_spread()
 	for m in mobs:
@@ -672,6 +702,8 @@ func _world_tick() -> void:
 			m.queue_free()
 	mobs = mobs.filter(func(m: Mob) -> bool: return not m.dead)
 	var goal := cam if rides else _cam_goal()
+	for q in secrets:
+		goal.x = q.keeps(goal.x)
 	cam.x += (goal.x - cam.x) * 0.085
 	climb += (goal.y - cam.y) * 0.022 - climb * 0.297          # like a spring that never swings past: it starts and stops softly
 	cam.y += climb
@@ -700,8 +732,9 @@ func _enter(i: int) -> void:
 	clear_time = 0
 	fought = left_in(i) > 0
 	note("enters room %d, %s" % [i, level.rooms[i].name])
+	if cases:
+		cases.enters(level.rooms[i])
 	if road:
-		road.enters(level.rooms[i])
 		return
 	while level.rooms.size() < i + 3 and _add_room():
 		pass
@@ -716,6 +749,11 @@ func _enter(i: int) -> void:
 		if m.room < i - 2:
 			m.queue_free()
 	mobs = mobs.filter(func(m: Mob) -> bool: return m.room >= i - 2)
+	for q: Secret in secrets.filter(func(o: Secret) -> bool: return o.room.index < i - 2):
+		q.leave()
+	secrets = secrets.filter(func(o: Secret) -> bool: return o.room.index >= i - 2)
+	if cases:
+		cases.forget(i - 2)
 	birds.forget(level.rooms[maxi(i - 2, 0)].at.x)
 	leaves.forget(level.rooms[maxi(i - 2, 0)].at.x)
 	gore.forget(level.rooms[maxi(i - 2, 0)].at.x)
@@ -956,8 +994,10 @@ func _process(delta: float) -> void:
 	birds.show_at(alpha, Rect2(at, seen))
 	leaves.modulate = actors.modulate
 	leaves.show_at(alpha, Rect2(at, seen))
-	if road:
-		road.show_at(alpha, tint)
+	for q in secrets:
+		q.show_at(alpha, Rect2(at, seen), tint)
+	if cases:
+		cases.show_at(alpha, tint)
 	gore.show_at(alpha, part if frozen > 0 else alpha, at + seen * 0.5, actors.modulate, stage, world)
 	for m in mobs:                                    # those on the floors overhead
 		if awake(m) and level.folds(m.pos.x):
@@ -1071,6 +1111,15 @@ func shot(a: Vector2, b: Vector2, power: float, push: float, crit: bool, by: Arm
 			w.struck(power, signf(d.x), b.y, d.angle(), false)
 			return d.length()
 	return INF
+
+
+## A shot of hers goes into the hole before a hidden room, and one sees no more of it: how far it comes until then. INF: there is none on its way.
+func swallowed(from: Vector2, way: Vector2, far: float) -> float:
+	var out := INF
+	for q in secrets:
+		if q.open == 0 and not q.box.has_point(from) and _crosses(q.box, from, from + way * far):
+			out = minf(out, maxf(((q.mouth.x if (from.x - q.mouth.x) * q.way < 0.0 else q.box.get_center().x) - from.x) / way.x, 0.0) + 0.5 if absf(way.x) > 0.01 else 0.0)
+	return out
 
 
 ## Who stands on this line, the nearest first.

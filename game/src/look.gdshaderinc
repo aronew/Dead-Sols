@@ -183,3 +183,63 @@ vec3 spill(vec3 c, vec2 d, vec2 q, float px, float dim) {
 	k = quiet(mix(k, black ? stark_ink : stark_red, stark));
 	return mix(c, k, on * 0.96);
 }
+
+#ifdef COVER
+// What hides a secret place (cover=1 in the kit; Place.uncover). It goes in strokes of a broad brush that begin at the mouth of that place, so
+// she never runs into something that is still there, and comes back from its far end. All of it is cut where it is seen, on the sheet the hero
+// runs in: faces, lines, shadows and the mirror in the water go at the same spot, and what stands behind it is whole at any moment.
+uniform vec4 cover_at = vec4(0.0, 0.0, 1.0, 12.0);      // where it opens: x and height in the level. Which way: 1 to the right. How far it reaches from there
+uniform float cover_gone = 0.0;                         // 0: all of it is there, 1: nothing
+
+uniform vec4 cover_stir = vec4(0.0);                    // something went through its leaves: where (x and height in the level), how hard (below 0: to the left), ticks ago
+uniform int cover_loose[8];       // the rows of the palette that are leaves: only they give way
+
+// A point of a leaf, moved. Neighbours go together, so a leaf swings and keeps its shape. On twos, like everything that is drawn.
+vec3 stirred(vec3 p, vec3 to_level, float entry) {
+	if (cover_stir.z == 0.0) {
+		return p;
+	}
+	int row = int(entry + 0.5) >> 2;
+	bool soft_one = false;
+	for (int i = 0; i < 8; i++) {
+		soft_one = soft_one || cover_loose[i] == row;
+	}
+	if (!soft_one) {
+		return p;
+	}
+	vec2 q = p.xy + to_level.xy;
+	vec2 d = (q - cover_stir.xy) / vec2(2.0, 2.6);
+	float t = floor(cover_stir.w * 0.5) * 2.0;
+	float near = exp(-dot(d, d));
+	float late = max(t - 4.0 * length(d), 0.0);         // it runs outwards from there
+	vec2 by = vec2(sin(late * 0.62 + q.x * 1.9 + q.y * 1.3), 0.6 * sin(late * 0.55 + q.x * 2.7 - q.y * 1.1)) * exp(-late / 13.0) * abs(cover_stir.z);
+	by.x += cover_stir.z * 1.3 * exp(-late / 5.0) * min(late * 0.5, 1.0);
+	return p + vec3(by * near, 0.0);
+}
+
+bool swept(vec2 q) {
+	vec2 way = vec2(cover_at.z * 0.968, 0.250);         // the strokes rise a little on their way in
+	vec2 p = q - cover_at.xy;
+	float along = abs(dot(p, way));
+	float over = dot(p, vec2(-way.y * cover_at.z, way.x * cover_at.z)) + 0.10 * sin(along * 0.9 + p.y);      // no ruler drew them
+	float n = floor(over / 0.62 + 0.5);
+	float r = hash(vec2(n, 5.0)), s = hash(vec2(n, 9.0));
+	float off = abs(over / 0.62 - n + (r - 0.5) * 0.24) * 1.6;       // 0 in the middle of a stroke
+	float late = clamp(abs(n) * 0.045, 0.0, 0.34) + 0.16 * s;       // the one at the height of her head is the first
+	float tip = 2.6 * off * off + 0.25 * soft(vec2(over * 9.0, n * 3.0));        // it runs out in a point, a little frayed
+	return along < (cover_gone * 1.5 - late) * (cover_at.w + 3.0) - tip;
+}
+
+// 0: nothing is left of it at this spot of the picture. 1: it is there. 2: that is its edge, in ink.
+int covers(vec2 uv, vec3 from, float high) {
+	if (cover_gone <= 0.0) {
+		return 1;
+	}
+	vec2 q = from.xy + (uv - 0.5) * vec2(view.x, -view.y);
+	if (swept(q)) {
+		return 0;
+	}
+	float e = view.y * max(2.2 / 1080.0, 1.0 / high);
+	return swept(q + vec2(e, 0.0)) || swept(q - vec2(e, 0.0)) || swept(q + vec2(0.0, e)) || swept(q - vec2(0.0, e)) ? 2 : 1;
+}
+#endif

@@ -12,8 +12,13 @@ varying float deep;                 // how far before the hero it is, in cells; 
 varying vec3 spot;                  // the point in the level
 
 void vertex() {
+	vec3 end = CUSTOM0.xyz;
+#ifdef COVER
+	VERTEX = stirred(VERTEX, MODEL_MATRIX[3].xyz, UV.x);
+	end = stirred(end, MODEL_MATRIX[3].xyz, UV.x);
+#endif
 	vec3 a = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	vec3 b = (MODELVIEW_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz;
+	vec3 b = (MODELVIEW_MATRIX * vec4(end, 1.0)).xyz;
 	float w = CUSTOM1.w;
 	float kind = CUSTOM2.w;
 	if (kind < 1.5) {
@@ -59,6 +64,11 @@ void fragment() {
 	if (elsewhere(SCREEN_UV) || walled(spot) || covered(spot)) {
 		discard;
 	}
+#ifdef COVER
+	if (covers(SCREEN_UV, CAMERA_POSITION_WORLD, VIEWPORT_SIZE.y) == 0) {
+		discard;
+	}
+#endif
 	ALBEDO = mix(airy(tone(int(k.x + 0.5)), deep), sky(SCREEN_UV), k.y);
 	ALPHA = clamp(wide + 0.5 - abs(across), 0.0, 1.0) * ink;
 }

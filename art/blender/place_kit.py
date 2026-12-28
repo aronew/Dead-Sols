@@ -461,7 +461,7 @@ class Place:
         """How wide the room is. With it, art/place.sh also makes the same place the other way round: <name>_flip."""
         self.says["wide"] = cells
 
-    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None, tuck=0, only="", hang=0.0):
+    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None, tuck=0, only="", hang=0.0, cover=0):
         """fog: 0 to 1, how far it sinks into the sky colour. line: weight of its outlines. sun=0: indoors, lit from above.
         cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it.
         floor=2: you can jump up through it, so all of it is drawn behind the hero.
@@ -479,7 +479,10 @@ class Place:
         stands at its lower floor, its plate as high as the floor there. It counts as floor=1 and never gets wet. Light one can see through goes along with it.
         lift=0 and turn=(x, depth, height, speed): it does not ride along, but goes round that point while the lift moves, speed in degrees for
         every cell the lift rises. With hang= as well it is a rope, so many cells long, that hangs from that point down to the lift: it gets
-        shorter as the lift comes up."""
+        shorter as the lift comes up.
+        cover=1: it hides a secret place ("secret" in the room's file). While she is inside it goes away in strokes of a broad brush, with its lines, the
+        shadow it throws, and what water shows of it, and comes back when she has left. So build all of what is behind it, and with sun=0: once a
+        front wall is away nothing else keeps the sun out. It has to stand still. Several parts can be covers, they go as one."""
         how = dict(fog=fog, line=line, sun=sun, cast=cast, floor=floor, tuck=tuck, draw=draw, reads=reads, when=when)
         if turn:
             how.update(turn=[float(q) for q in turn], cast=0, sun=0)
@@ -491,6 +494,10 @@ class Place:
             how.update(only=self._only(name, only))
         if lift is not None:
             how.update(turn=([float(q) for q in turn] + [0.0, 0.0] if turn else [0.0] * 6) + [-1.0 - lift] + ([float(hang)] if turn else []), cast=0, sun=0, floor=floor or 1)
+        if cover:
+            if turn or ride or goes or lift is not None or only:
+                raise SystemExit(f"{name}: a part with cover=1 stands still, and water and air show it alike")
+            how.update(cover=1)
         return Part(self, name, **how)
 
     @staticmethod
@@ -731,6 +738,7 @@ Custom properties of an object (Object Properties, Custom Properties). All are o
   tuck   1: its left and right ends count as standing behind the hero, as floors do. For walls that floors run up to
   draw   0: nobody sees it, only its shadow
   only   water: it is only seen in open water. air: everywhere but there
+  cover  1: it hides a secret place, and goes away while she is in there
   reads  1: a sign with writing, which stays readable when the place is turned the other way round
   when   1: not there when the place is turned round. 2: only there then
   turn   four numbers, x, depth, height, speed: it goes round that point like a wheel, speed in degrees a second

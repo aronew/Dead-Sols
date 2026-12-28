@@ -611,6 +611,78 @@ SOUNDS = dict(
 )
 
 
+def whistle(d, f, loud, trill=0.0, breath=0.05):
+    """One note of a bird: a clear tone whose height follows f, [(when, Hz), …], softly begun and ended, with a little air in it."""
+    t = T(d)
+    n = len(t)
+    h = np.exp(np.interp(t, [q[0] for q in f], np.log([q[1] for q in f])))
+    h = np.convolve(np.pad(h, 440, mode="edge"), np.hanning(881) / np.sum(np.hanning(881)), "same")[440:440 + n]      # it glides, it does not turn corners
+    h = h * (1 + trill * np.sin(2 * np.pi * 6.3 * t) * np.clip((t - 0.10) / 0.18, 0, 1))
+    p = 2 * np.pi * np.cumsum(h) / SR
+    e = np.interp(t, [q[0] for q in loud], [q[1] for q in loud])
+    e = np.convolve(np.pad(e, 330, mode="edge"), np.hanning(661) / np.sum(np.hanning(661)), "same")[330:330 + n]
+    air = band(noise(d), 1500, 6500) * breath
+    return (np.sin(p) + 0.13 * np.sin(2 * p + 0.4) + 0.035 * np.sin(3 * p + 1.0) + air * (0.6 + 0.4 * np.sin(p))) * e
+
+
+def by_itself(seed, f):
+    """A sound with chance numbers of its own: it can be added, changed or left out, and all the others stay as they are."""
+    def make():
+        was = rng.bit_generator.state
+        rng.bit_generator.state = np.random.default_rng(seed).bit_generator.state
+        try:
+            return f()
+        finally:
+            rng.bit_generator.state = was
+    return make
+
+
+def call():
+    """The white bird: a note, one below it, and a long one over both that is left open like a question. It has two voices, as birds do: the second is
+    soft, lies far under the first and goes its own way. Its beak opens for each of the three (game/src/white_bird.gd, notes)."""
+    one = whistle(0.24, [(0, 1080), (0.05, 1174.7), (0.17, 1174.7), (0.24, 1120)], [(0, 0), (0.03, .85), (0.12, .7), (0.23, 0)])
+    two = whistle(0.25, [(0, 930), (0.05, 880), (0.18, 880), (0.25, 860)], [(0, 0), (0.03, .75), (0.13, .65), (0.24, 0)])
+    three = whistle(0.86, [(0, 1010), (0.07, 1318.5), (0.55, 1318.5), (0.72, 1350), (0.86, 1396.9)], [(0, 0), (0.06, .8), (0.22, 1), (0.50, .75), (0.72, .30), (0.85, 0)], 0.0075)
+    low_one = whistle(0.24, [(0, 587.3), (0.24, 587.3)], [(0, 0), (0.05, .22), (0.23, 0)], 0, 0)
+    low_two = whistle(0.25, [(0, 587.3), (0.25, 554.4)], [(0, 0), (0.05, .20), (0.24, 0)], 0, 0)
+    low_three = whistle(0.86, [(0, 554.4), (0.20, 659.3), (0.86, 659.3)], [(0, 0), (0.15, .20), (0.45, .24), (0.80, 0)], 0.004, 0)
+    x = pad(at(one + low_one, 0.133), at(two + low_two, 0.400), at(three + low_three, 0.667))
+    return room(x, 2.6, 0.55, 5200)
+
+
+def through_leaves():
+    """Something light goes into thick leaves at full speed: wings that shut, leaves that beat against each other, a few that go on trembling."""
+    beat = pad(low(noise(0.09), 420) * env(int(.09 * SR), .010, .022) * 1.5, band(noise(0.09), 500, 2200) * env(int(.09 * SR), .010, .018) * 0.5)
+    x = [at(beat, 0.0), at(beat * 0.7, 0.075)]
+    x.append(at(band(noise(0.42), 1700, 7800) * np.interp(T(0.42), [0, .03, .10, .42], [0, 1, .45, 0]) * 0.55, 0.05))
+    for _ in range(46):                                    # leaf on leaf
+        t = 0.05 + 0.75 * rng.random() ** 2.0
+        d = rng.uniform(0.010, 0.030)
+        f = rng.uniform(1500, 5200)
+        x.append(at(band(noise(d), f * 0.7, min(f * 1.7, 15000)) * env(int(d * SR), .0012, d * 0.28) * rng.uniform(0.35, 1.3) * (1 - 0.7 * t), t))
+    return room(pad(*x), 0.6, 0.14, 5200)
+
+
+def unveiled():
+    """The wall in front of a hidden room goes: a breath of cool air out of a small space, a few leaves, and very far away the open note of the bird."""
+    air = band(noise(0.9), 170, 760) * np.interp(T(0.9), [0, .16, .34, .9], [0, 1, .5, 0]) * 1.5
+    hollow = moving_band(noise(0.9), 330, 659.3, 14, 0.5) * np.interp(T(0.9), [0, .20, .40, .9], [0, 1, .6, 0]) * 2.6
+    leaf = [at(band(noise(0.02), 1700, 6500) * env(int(.02 * SR), .0015, .005) * v, t) for t, v in ((.02, .35), (.07, .5), (.10, .3), (.17, .42), (.26, .22), (.37, .16))]
+    note = at(whistle(0.8, [(0, 659.3), (0.8, 659.3)], [(0, 0), (0.12, .20), (0.30, .16), (0.78, 0)], 0.003, 0), 0.16)
+    return room(pad(air, hollow, note, *leaf), 1.9, 0.5, 3000)
+
+
+def wing():
+    """One beat of long soft wings."""
+    d = 0.20
+    return room(pad(low(noise(d), 330) * env(int(d * SR), .030, .036) * 2.2, moving_band(noise(d), 420, 1250, 1.3, 0.6) * env(int(d * SR), .036, .030) * 0.9,
+                    at(high(noise(0.06), 3600) * env(int(.06 * SR), .012, .012) * 0.10, 0.03)), 0.5, 0.10)
+
+
+SOUNDS.update(call=by_itself(31, call), dive=by_itself(32, through_leaves), unveil=by_itself(33, unveiled), wing=by_itself(34, wing))
+CLEAR = ["call"]                              # nothing is driven here: it is as pure as it is made
+
+
 def pluck(f, d, bright=0.5):
     """Karplus-Strong string, damped: a dry thumb-piano colour."""
     n = int(SR / f)
@@ -710,7 +782,8 @@ if __name__ == "__main__":
         if want and name not in want:
             continue
         x = np.asarray(f())
-        x = np.tanh(x / np.max(np.abs(x)) * 1.6)
+        if name not in CLEAR:
+            x = np.tanh(x / np.max(np.abs(x)) * 1.6)
         x = x / np.max(np.abs(x)) * 0.89
         if name not in LOOPS:
             tail = int(0.02 * SR)

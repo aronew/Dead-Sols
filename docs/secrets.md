@@ -1,6 +1,6 @@
 # Secret places
 
-The five ways to find one are AGREED (27 Dec 2026). None is built yet. How many there are and what lies inside is still a proposal.
+The five ways to find one are AGREED (27 Dec 2026). The first, the white bird, is built in the palm house and playable on a TEST PAGE ([pictures](../drafts/secrets/white_bird.jpg), `GAME=bird web/build.sh`). The other four are not built. How many there are and what lies inside is still a proposal.
 
 ## 1. The bird that knows a hole
 
@@ -13,6 +13,14 @@ The five ways to find one are AGREED (27 Dec 2026). None is built yet. How many 
 **Where:** The palm house, on the top rock beside the waterfall. The road turns back to the left there, a flock already sits on that rock, and on the right is the wall of the hill with its blind arches. One arch is not blind. The hill is solid and 9 cells wide there, so a small room fits inside. The palm house is on 40 of the 100 maps we have. Second place: the arcade under the rooftops, at its right end, where a flock also sits before a thick wall.
 
 **What it needs:** One new bird drawing, a call, and one new behaviour in the bird code: fly to a point, vanish, come back. A small room cut into the solid part of the place, and a cover of leaves that fades once she is inside. Both have to be built for the normal and the turned room. The unagreed plan in run.md puts a white bird beside everything worth finding. This would replace that idea: the bird means secrets only.
+
+**Built (28 Dec), TEST PAGE:** the palm house both ways round. The hole is a broken arch with a climber over it, behind it lies the gardeners' old potting room. The bird is white with a crest and two long tail feathers. When the pigeons burst it goes up, turns over and dives into the hole, and the picture stays with it until it is in. If she walks on, it comes back out and calls. Enemies do not follow her in unless she strikes one from inside. How a room gets such a place is in [rooms.md](rooms.md#a-hidden-room).
+
+Still open here:
+
+- What lies inside is only a stand-in: one weapon in a case, and one healing drink filled up again.
+- In the turned palm house, at full speed, one sees the bird dive over the edge but not into the hole. It then sits beside it and calls.
+- Its call has only been measured, nobody has judged it by ear.
 
 ## 2. The floor the lift does not stop at
 

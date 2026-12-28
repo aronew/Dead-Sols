@@ -276,7 +276,7 @@ func _take(k: int, in_hand := true) -> void:
 		draw_arm(a)
 	if old:
 		old.let_go()
-		if old.art != "hero" and not (game.road and game.road.holds(old.name)):
+		if old.art != "hero" and not (game.cases and game.cases.holds(old.name)):
 			Art.drop(old.art)
 	game.hud.show_arms(a.is_gun)
 

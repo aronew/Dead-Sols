@@ -1,0 +1,50 @@
+[
+ [
+  "<title>Dead Sols</title>",
+  "<title>Dead Sols: the white bird</title>"
+ ],
+ [
+  "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside, a canal that mirrors the city and a multi-storey car park whose ramps turn back twice. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
+  "Dead Sols: the white bird, a playable test of the first secret place in a 2D action roguevania that looks like a cel-animated anime film. In an old palm house with a pond, a waterfall and a giant tree, pigeons take off as she runs past, and one bird among them is not like the others. Whoever follows it finds something no sign points to. After that the run goes on through the other hand-built rooms of a rainy city. Six swords, three guns, six kinds of enemies, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
+ ],
+ [
+  "    <h1>Dead Sols</h1>\n",
+  "    <h1>Dead Sols</h1>\n    <p>The white bird</p>\n"
+ ],
+ [
+  "    <p id=\"say\" role=\"status\"></p>\n",
+  "    <p id=\"say\" role=\"status\"></p>\n    <p>From the station into the old palm house, over the rooftops, and through the palm house again from the other side. Pigeons sit everywhere. One bird is not a pigeon, and it knows something no sign tells you. After that the run goes on as you know it.</p>\n"
+ ],
+ [
+  "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",
+  "      <li><kbd>E</kbd>take a weapon you find</li>\n"
+ ],
+ [
+  "Tap the two weapon cards for another sword or gun.",
+  "Use takes a weapon you find."
+ ],
+ [
+  "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n",
+  "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n  <button class=\"small\" data-key=\"KeyE\" style=\"right:112px;bottom:170px;--c:#f0b357\">Use</button>\n"
+ ],
+ [
+  "KeyF: 'f' }",
+  "KeyF: 'f', KeyE: 'e' }"
+ ],
+ [
+  "touch && '--touch', ",
+  "'--rooms=station,palmhouse,roofs,palmhouse~,...', touch && '--touch', "
+ ],
+ [
+  "url(cover.jpg) 46% 42% / cover",
+  "url(cover.jpg) 60% 30% / cover"
+ ],
+ [
+  "#top { background-position: 44% 100% }",
+  "#top { background-position: 86% 30% }"
+ ],
+ [
+  "#top { min-height: 190px; background-position: 42% 84% }",
+  "#top { min-height: 190px; background-position: 72% 48% }"
+ ]
+]

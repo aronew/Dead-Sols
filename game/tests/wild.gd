@@ -123,7 +123,7 @@ func _begin() -> void:
 		var x := r.at.x + rng.randf_range(2.5, r.w - 2.5)
 		var at := Vector2(x, game.level.floor_below(x, r.at.y + rng.randf_range(2.0, r.h - 1.0)))
 		h.pos = at
-		if at.y < r.at.y + r.h and h._free(x, at.y - h.tall - 0.02) and not game.level.inside(at + Vector2(0, -0.3)):
+		if at.y < r.at.y + r.h and h._free(x, at.y - h.tall - 0.02) and not game.hers.inside(at + Vector2(0, -0.3)):
 			break
 	if game.road and scene % 4 == 1:                       # in every fourth scene she stands in a teleporter, and all of them are awake
 		for p: Ports.Port in game.road.ports.all:
@@ -196,11 +196,11 @@ func _look() -> void:
 func _in_ground(h: Hero) -> bool:
 	if h.state == Hero.S.MANTLE:
 		return false
-	if game.level.inside(h.pos + Vector2(0, -0.3)) or game.level.inside(h.pos + Vector2(0, -1.0)):
+	if game.hers.inside(h.pos + Vector2(0, -0.3)) or game.hers.inside(h.pos + Vector2(0, -1.0)):
 		return true
 	for cy in range(floori(h.pos.y - h.tall + 0.12), floori(h.pos.y - 0.36) + 1):
 		for cx in range(floori(h.pos.x - h.half + 0.08), floori(h.pos.x + h.half - 0.08) + 1):
-			if game.level.solid(cx, cy):
+			if game.hers.solid(cx, cy):
 				return true
 	return false
 

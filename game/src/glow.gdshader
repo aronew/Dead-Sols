@@ -16,6 +16,11 @@ void fragment() {
 	if (elsewhere(SCREEN_UV) || walled(spot) || covered(spot)) {
 		discard;
 	}
+#ifdef COVER
+	if (covers(SCREEN_UV, CAMERA_POSITION_WORLD, VIEWPORT_SIZE.y) == 0) {
+		discard;
+	}
+#endif
 	int id = int(k + 0.5);
 	ALBEDO = tone(id);
 	ALPHA = now(id & ~3).a * (1.0 - stark) * (1.0 - 0.6 * hush);

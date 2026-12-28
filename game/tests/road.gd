@@ -206,12 +206,12 @@ func _teleporters() -> void:
 		step(2)
 		truth("%s: the map is shut, and she is on her way" % p.room.name, not ports.choosing and ports.busy())
 		var took := 2
-		hero.hurt(30.0, hero.pos.x + 1.0, hero.pos)                       # on her way to its middle
+		hero.hurt(30.0, 1.0, hero.pos)                                   # on her way to its middle
 		while hero.visible and took < 40:
 			step()
 			took += 1
 		var hidden := not hero.visible
-		hero.hurt(30.0, hero.pos.x + 1.0, hero.pos)                       # and inside
+		hero.hurt(30.0, 1.0, hero.pos)                                   # and inside
 		while ports.busy() and took < 200:
 			step()
 			took += 1
@@ -275,7 +275,7 @@ func _teleporters() -> void:
 	hands.dodge = true
 	step(8)
 	truth("she stays", not ports.choosing and not ports.busy() and hero.state == Hero.S.MOVE and hero.pos == held)
-	hero.hurt(10.0, hero.pos.x + 1.0, hero.pos)
+	hero.hurt(10.0, 1.0, hero.pos)
 	hands.take = true
 	step(2)
 	truth("while a blow throws her back she cannot use it", hero.state != Hero.S.MOVE and not ports.choosing and not ports.busy())
@@ -370,7 +370,8 @@ func _ready() -> void:
 	var many := 0
 	for r: Room in wants:
 		many += 2 if r.data.get("big", false) else 1
-	truth("%d rooms with something to find, %d cases" % [wants.size(), road.finds.size()], wants.size() > 0 and road.finds.size() == many)
+	var hidden: int = game.level.rooms.filter(func(r: Room) -> bool: return r.data.has("secret")).size()          # one more in every hidden room, see secret.gd
+	truth("%d rooms with something to find, %d cases, %d hidden ones" % [wants.size(), road.finds.size() - hidden, hidden], wants.size() > 0 and road.finds.size() == many + hidden)
 	var kinds := {}
 	for f in road.finds:
 		kinds[f.what.name] = true
@@ -408,6 +409,8 @@ func _ready() -> void:
 		var what: String = f.what.name
 		var k := int(f.what.is_gun)
 		var way := 1.0 if f.room.doors.any(func(d: Array) -> bool: return d[0] == 0 and d[2] >= 0) else -1.0     # she comes from the door
+		if f.hidden:                                                    # or in at the hole in the wall
+			way = game.secrets.filter(func(q: Secret) -> bool: return q.room == f.room)[0].way
 		var from := Vector2(f.at.x - f.room.at.x - 4.1 * way, f.at.y - f.room.at.y)
 		while game.level.solid(floori(f.room.at.x + from.x), floori(f.room.at.y + from.y) - 1):                  # over the furniture before it
 			from.y -= 1.0
@@ -415,6 +418,9 @@ func _ready() -> void:
 		var beside: bool = road.finds.any(func(o: Road.Find) -> bool: return o != f and o.room == f.room and o.t >= 0)
 		truth("%s: the case is shut from afar%s" % [what, ", or open with the one beside it" if beside else ""], (f.t < 0 or beside) and road.at_hand != f)
 		hands.x = way
+		if f.hidden:                                                    # this one waits until she stands at it and has had a look round
+			until(func() -> bool: return (f.at.x - hero.pos.x) * way < 0.5, 120)
+			hands.x = 0.0
 		var opened: bool = until(func() -> bool: return f.t > Road.SNAP, 120)
 		until(func() -> bool: return (f.at.x - hero.pos.x) * way < 1.2, 120)
 		hands.x = 0.0
@@ -440,6 +446,8 @@ func _ready() -> void:
 		step(2)
 		await holds(k, what)
 		await get_tree().process_frame
+	if hero.sword.name == "giant":                                          # with it she is slower, and what follows counts the ticks of her run
+		hero.take_up("long", true)
 	var sword := hero.sword.name
 	var gun := hero.gun.name
 	game.choose(0)
@@ -622,7 +630,7 @@ func _ready() -> void:
 	# ---- dying
 	hero.hp = 1.0
 	while hero.state != Hero.S.DEAD:
-		hero.hurt(200.0, hero.pos.x + 1.0, hero.pos)
+		hero.hurt(200.0, 1.0, hero.pos)
 		step()
 	in_light = 0
 	for i in 400:

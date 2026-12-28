@@ -200,7 +200,7 @@ func _fire(down: bool) -> void:
 	if crit and hard > 0:
 		hero.edge = 0
 	for i in PELLETS:                                            # what it does to walls and floors
-		if ends[i] < REACH + 0.9 and i % 2 == 0:
+		if ends[i] < REACH + 0.9 and i % 2 == 0 and game.swallowed(spot, _pellet(i), ends[i]) == INF:
 			var at := spot + _pellet(i) * ends[i]
 			game.fx.prick(at, _pellet(i).angle(), 0.34)
 			game.fx.shards(at, -way.x, 2, game.fx.dust_light, 0.09)

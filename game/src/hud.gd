@@ -6,6 +6,7 @@ const LAMPS := 5
 const RED := Color("b9433a")
 const DIM := Color("22302d")
 const LIFT := 210.0                   ## on a phone the words over a case stand so much higher: further down lie the buttons
+const OVER := 96.0                     ## in a hidden room they stand higher still, on the dark wall over it: it is small, and they would cover all of it
 
 var game: Node
 var iris := 0.0                 ## 0 closed, 1 open
@@ -18,6 +19,7 @@ var moved := false
 var veil := ColorRect.new()
 var clear_shown := 0.0
 var rest_shown := 0.0           ## that life and flasks are full again
+var filled := 0.0               ## and that one flask is, away from any fight (secret.gd)
 var arrived := ""                     ## and the district she has come to, if that is why
 var arms_shown := [0.0, 0.0]    ## the cards of her sword and her gun jump when she takes up another one
 var pictures := {}              ## of the weapons on them: name -> [the picture, half its size]
@@ -68,6 +70,11 @@ func show_rest() -> void:
 	arrived = ""
 
 
+## One flask has been filled.
+func fills() -> void:
+	filled = 2.6
+
+
 ## She has come into another district, and the picture says which one it is.
 func show_arrival(where: String) -> void:
 	show_rest()
@@ -91,6 +98,7 @@ func _process(delta: float) -> void:
 	for i in 2:
 		arms_shown[i] = move_toward(arms_shown[i], 0.0, delta * 2.6)
 	said_left = maxf(said_left - delta, 0.0)
+	filled = maxf(filled - delta, 0.0)
 	var quiet: bool = game.fought and game.left_in(game.here) == 0 and game.clear_time > 45 and game.clear_time < 210 and game.ending == 0
 	clear_shown = move_toward(clear_shown, 1.0 if quiet else 0.0, delta * 2.4)
 	for i in LAMPS:
@@ -276,8 +284,10 @@ func _draw() -> void:
 		_text(Art.title_font, Vector2(half, 250), "ROOM CLEAR", 84, Color(Art.CREAM, e), true, 12)
 		if game.cleared.get(game.here, false):
 			_note(Vector2(half, 302), "one flask is full again", 30, e)
-	if game.road and game.road.at_hand and h.state != Hero.S.DEAD:
-		_find(game.road.at_hand)
+	elif filled > 0.0:
+		_note(Vector2(half, 250), "one flask is full again", 30, ease(clampf(filled * 2.4, 0.0, 1.0), 0.4))
+	if game.cases and game.cases.at_hand and h.state != Hero.S.DEAD:
+		_find(game.cases.at_hand)
 		said_left = minf(said_left, 0.25)                    # one name at a time: the one she has taken makes room
 	if port_shown > 0.0 and game.road.ports.at_hand:
 		_teleporter(game.road.ports.at_hand, port_shown)
@@ -307,10 +317,12 @@ func _draw() -> void:
 
 
 ## What lies in the case before her, and the key that takes it.
-func _find(f: Road.Find) -> void:
+func _find(f: Cases.Find) -> void:
 	var at: Vector2 = game.on_screen(f.at)
 	if Pad.holding == "touch":
 		at.y -= LIFT
+	if f.hidden:
+		at.y -= OVER
 	var e := clampf((f.up - 14) / 9.0, 0.0, 1.0)
 	at.x = clampf(at.x, 250.0, size.x - 250.0)
 	var wide := maxf(_wide(Art.title_font, f.what.title, 58), _wide(Art.ui_bold, f.what.tells, 27)) + 56.0

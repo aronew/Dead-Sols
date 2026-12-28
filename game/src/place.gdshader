@@ -10,12 +10,24 @@ varying flat vec2 k;         // palette entry, fog
 varying vec3 at;
 varying vec3 spot;           // the same point in the level
 
+#ifdef COVER
+varying flat float bare;     // 1: only a shadow it throws
+#endif
+
 void vertex() {
 	k = vec2(float(lit(int(UV.x + 0.5))), mod(UV.y, 2.0));
+#ifdef COVER
+	VERTEX = stirred(VERTEX, MODEL_MATRIX[3].xyz, UV.x);
+#endif
 	at = VERTEX;
 	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
-	if (UV.y > 1.5) {        // floors and platforms in front of the hero: they let feet and shadows be drawn over them
+	float front = UV.y;
+#ifdef COVER
+	bare = step(7.5, UV.y);
+	front = mod(UV.y, 8.0);
+#endif
+	if (front > 1.5) {       // floors and platforms in front of the hero: they let feet and shadows be drawn over them
 		POSITION.z = tucked(POSITION, PROJECTION_MATRIX, CAMERA_POSITION_WORLD.z, MODEL_MATRIX[3].z) * POSITION.w;
 	}
 }
@@ -24,6 +36,12 @@ void fragment() {
 	if (elsewhere(SCREEN_UV) || walled(spot)) {
 		discard;
 	}
+#ifdef COVER
+	int there = covers(SCREEN_UV, CAMERA_POSITION_WORLD, VIEWPORT_SIZE.y);
+	if (there == 0) {
+		discard;
+	}
+#endif
 	int id = int(k.x + 0.5);
 	if (id >> 2 == fall) {   // long strokes run down it, drawn on twos like everything that moves
 		float t = floor(clock * 12.0) / 12.0;
@@ -47,6 +65,11 @@ void fragment() {
 			c = spill(c, on_floor(spot), spot.xz, px * 2.0, dim);
 		}
 	}
+#ifdef COVER
+	if (there == 2 && bare < 0.5) {
+		c = tone(int(k.x + 0.5) | 3);
+	}
+#endif
 	c = mix(airy(c, spot.z), sky(SCREEN_UV), k.y);
 	if (spot.z < -24.0 && day_sun.w > 0.0 && stark < 0.5) {
 		c = mix(c, sun_colour(), 0.42 * flare(SCREEN_UV) * smoothstep(-24.0, -70.0, spot.z));

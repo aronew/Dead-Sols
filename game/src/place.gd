@@ -5,6 +5,7 @@ extends Node3D
 
 var looks: Array[ShaderMaterial] = []
 var wet := ShaderMaterial.new()         ## of its wet floors
+var veiled: ShaderMaterial              ## and of the shadow a cover throws on them, if there is one
 var water := ShaderMaterial.new()       ## and of its open water
 var pals := {}                          ## the pictures of the colours, by their file. All places share them
 var roofs: Array = []                   ## where it stays dry: from x, to x, height, from how deep, to how deep
@@ -26,10 +27,15 @@ var strip := Vector2(-9, 9)             ## the part of the picture that is its o
 var between := Vector2(-1e6, 1e6)       ## and from which x to which x of the level it is seen: beyond them it is built into a wall
 var pool := INF                         ## how high its open water stands, if it has any
 var port_at := Vector2(1e6, 0.0)        ## where a teleporter stands on its floor: x and height in the level
+var cover: Array[MeshInstance3D] = []   ## what hides a secret place in it (cover=1 in the kit): faces, lines, shadows,
+var covers: Array[ShaderMaterial] = []  ## and their looks
+var cover_box := AABB()                 ## how far it reaches
+var gone := 0.0                         ## how much of it is away: 0 nothing, 1 all of it
 
 static var area := "station"            ## the area this run is in: everything that was painted in the colours of the station wears its colours
 static var her := Vector2(-1e6, 0)     ## where her feet are, in cells, up is positive: some drawings wait for her (figure.gd)
 static var run := 0                    ## how often she has begun: then they wait again
+static var cut := {}                   ## the shaders for what can go away, by the file they are made from
 
 const SEEN := 1                         ## the layer of what the camera sees
 const DEEP := 2                         ## and of what open water sees
@@ -102,6 +108,8 @@ func open(what: String) -> void:
 			_fill(part, heap, glow).layers = DEEP if heap.begins_with("pool") else SEEN
 	_water(part, "runs_back", 4)
 	_water(part, "runs_front", 15)
+	if part.has("cover_solid_pos"):
+		_hides(part, head, both)
 	var order: Dictionary = head.get("order", {})       # with light in the air: the lines and patches of light behind it come before it
 	for heap: String in order:
 		if not part.has(heap + "_pos"):
@@ -155,10 +163,75 @@ static func is_far(what: String) -> bool:
 	return what.get_slice("_", what.get_slice_count("_") - 1) in ["city", "clouds"]
 
 
-static func painted(file: String) -> ShaderMaterial:
+## hides: it belongs to a cover. The same shader with one more thing it can do (COVER in look.gdshaderinc), so all the others are spared it.
+static func painted(file: String, hides := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://src/" + file)
+	if hides:
+		if not cut.has(file):
+			var s := Shader.new()
+			s.code = m.shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define COVER")
+			cut[file] = s
+		m.shader = cut[file]
 	return m
+
+
+## What hides a secret place in it. What is behind it is drawn all the time, so there is nothing to wait for and nothing missing while it goes.
+func _hides(part: Dictionary, head: Dictionary, both: int) -> void:
+	var from := looks.size()
+	cover = [_fill(part, "cover_solid", _look("place.gdshader", true)), _ink(part, "cover_back", 0, self, both, true), _ink(part, "cover_front", 20, self, both, true)]
+	cover[0].layers = both
+	cover_box = cover[0].mesh.get_aabb()
+	if part.has("cover_pool_pos") and float(head.get("calm", 1.0)) >= 1.0:
+		cover.append(_fill(part, "cover_pool", looks[from]))
+		cover[-1].layers = DEEP
+	if part.has("cover_sky_pos"):
+		var glow := _look("glow.gdshader", true)
+		glow.render_priority = -1
+		cover.append(_fill(part, "cover_sky", glow))
+		cover[-1].layers = both
+	if part.has("cover_wet_pos"):
+		veiled = _look("wet.gdshader", true)
+		for q: String in ["mirror", "mirror_box", "back", "drops", "river"]:
+			veiled.set_shader_parameter(q, wet.get_shader_parameter(q))
+		cover.append(_fill(part, "cover_wet", veiled))
+	cover = cover.filter(func(n: MeshInstance3D) -> bool: return n != null)
+	covers = looks.slice(from)
+	var loose := PackedInt32Array()
+	for i in (head.rows as Array).size():
+		if "leaf" in head.rows[i]:
+			loose.append(i)
+	while loose.size() < 8:
+		loose.append(-1)
+	for m in covers:
+		m.set_shader_parameter("cover_loose", loose)
+
+
+## Something went through its leaves so many ticks ago, at this point of the level. push: how hard, in cells, to the right or (below 0) to the left. 0: they hang still.
+func stir(at: Vector2, push: float, ticks: int) -> void:
+	for m in covers:
+		m.set_shader_parameter("cover_stir", Vector4(at.x, at.y, push, ticks))
+
+
+## How much of its cover is away: 0 nothing, 1 all of it. It opens at mouth, x and height in the level, and goes on that way, 1 to the right.
+func uncover(part: float, mouth := Vector2.ZERO, way := 1.0) -> void:
+	if part == gone:
+		return
+	gone = part
+	mouth -= Vector2(position.x, position.y)
+	var far := maxf(absf(cover_box.end.x - mouth.x), absf(cover_box.position.x - mouth.x)) + 0.25 * cover_box.size.y
+	for n in cover:
+		n.visible = part < 1.0
+	for m in covers:
+		m.set_shader_parameter("cover_at", Vector4(position.x + mouth.x, position.y + mouth.y, way, far))
+		m.set_shader_parameter("cover_gone", part)
+
+
+## The same for its wet floors and for the shadow of a cover on them.
+func _on_floors(what: String, how: Variant) -> void:
+	wet.set_shader_parameter(what, how)
+	if veiled:
+		veiled.set_shader_parameter(what, how)
 
 
 ## The drawings that stand in it: light one can see through, signs, people.
@@ -198,10 +271,10 @@ func _drawings(head: Dictionary, part: Dictionary, glow: String) -> void:
 			at.append(Vector4(q[5], q[6], q[7], q[8]))
 		box.resize(6)
 		at.resize(6)
-		wet.set_shader_parameter("lights", mirrored.size())
-		wet.set_shader_parameter("light_box", box)
-		wet.set_shader_parameter("light_pic", at)
-		wet.set_shader_parameter("glow", Art.picture(glow))
+		_on_floors("lights", mirrored.size())
+		_on_floors("light_box", box)
+		_on_floors("light_pic", at)
+		_on_floors("glow", Art.picture(glow))
 		_mirror_lights()
 
 
@@ -214,8 +287,8 @@ func _mirror_lights() -> void:
 		ids.append(Vector4(f.says.ids[0], f.says.ids[1], f.says.ids[2], f.here))
 	at.resize(6)
 	ids.resize(6)
-	wet.set_shader_parameter("light_at", at)
-	wet.set_shader_parameter("light_ids", ids)
+	_on_floors("light_at", at)
+	_on_floors("light_ids", ids)
 
 
 ## Heaps of points and triangles as one shape, each a surface of its own (art/ink/figures.py).
@@ -280,8 +353,8 @@ func _open_water(head: Dictionary, part: Dictionary) -> void:
 	_mesh(a, 0, water, self)
 
 
-func _look(file: String) -> ShaderMaterial:
-	var m := painted(file)
+func _look(file: String, hides := false) -> ShaderMaterial:
+	var m := painted(file, hides)
 	looks.append(m)
 	return m
 
@@ -296,9 +369,9 @@ func _fill(part: Dictionary, kind: String, m: ShaderMaterial, hub: Node3D = self
 	return _mesh(a, 0, m, hub)
 
 
-func _ink(part: Dictionary, kind: String, order: int, hub: Node3D = self, where := SEEN) -> void:
+func _ink(part: Dictionary, kind: String, order: int, hub: Node3D = self, where := SEEN, hides := false) -> MeshInstance3D:
 	if not part.has(kind + "_pos"):
-		return
+		return null
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = (part[kind + "_pos"] as PackedByteArray).to_vector3_array()
@@ -307,9 +380,11 @@ func _ink(part: Dictionary, kind: String, order: int, hub: Node3D = self, where 
 		a[Mesh.ARRAY_CUSTOM0 + i] = (part["%s_c%d" % [kind, i]] as PackedByteArray).to_float32_array()
 	a[Mesh.ARRAY_INDEX] = _squares(a[Mesh.ARRAY_VERTEX].size() / 4)
 	var rgba := Mesh.ARRAY_CUSTOM_RGBA_FLOAT
-	var m := _look("line.gdshader")
+	var m := _look("line.gdshader", hides)
 	m.render_priority = order
-	_mesh(a, (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT), m, hub).layers = where
+	var node := _mesh(a, (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT), m, hub)
+	node.layers = where
+	return node
 
 
 ## Sheets of mist, glows, clouds (mist.gdshader).
@@ -405,7 +480,7 @@ func behind(on: bool) -> void:
 
 ## The pictures for everything that mirrors: the characters, and the world as open water sees it.
 func mirrors(them: Texture2D, world: Texture2D) -> void:
-	for m: ShaderMaterial in [wet, water]:
+	for m: ShaderMaterial in [wet, water, veiled] if veiled else [wet, water]:
 		m.set_shader_parameter("stage", them)
 	water.set_shader_parameter("deep", world)
 
@@ -463,6 +538,6 @@ func look(delta: float, clock: float) -> void:
 	for m in runs:
 		m.set_shader_parameter("clock", clock)
 	water.set_shader_parameter("pool", position.y + pool)
-	for m: ShaderMaterial in [wet, water]:
+	for m: ShaderMaterial in [wet, water, veiled] if veiled and gone < 1.0 else [wet, water]:
 		m.set_shader_parameter("clock", clock)
 		m.set_shader_parameter("steps", steps)

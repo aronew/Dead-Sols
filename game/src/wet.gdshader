@@ -86,6 +86,11 @@ void fragment() {
 	if (elsewhere(SCREEN_UV) || walled(at + origin)) {
 		discard;
 	}
+#ifdef COVER
+	if (covers(SCREEN_UV, CAMERA_POSITION_WORLD, VIEWPORT_SIZE.y) == 0) {
+		discard;
+	}
+#endif
 	float wet = day_air.y;
 	bool flows = int(k.x + 0.5) >> 2 == river;
 	float damp = flows ? 1.0 : wet;

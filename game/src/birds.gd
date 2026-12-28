@@ -88,6 +88,7 @@ func _round(flat: Array) -> PackedVector2Array:
 func settle(room: Room, far_from := Vector2.INF) -> void:
 	if far_from != Vector2.INF:                                # at first there are none. In a district the ones over this room belong to another one
 		birds = birds.filter(func(b: Bird) -> bool: return b.mood == "fly" or b.pos.distance_to(far_from) < 15.0 or b.pos.x < room.at.x or b.pos.x > room.at.x + room.w or b.pos.y < room.at.y - 6 or b.pos.y > room.at.y + room.h)
+	var coats: Array = [1, 1, 1, 1, 1, 2, 2, 2] if room.data.has("secret") else [0, 0, 0, 0, 1, 1, 1, 2]      # where the white bird is, nobody else is white
 	for f: Array in room.data.get("birds", []):
 		var home := room.out(f[0], f[1])
 		if home.distance_to(far_from) < 15.0:
@@ -102,7 +103,7 @@ func settle(room: Room, far_from := Vector2.INF) -> void:
 			b.last = b.pos
 			b.dir = 1.0 if rng.randf() < 0.5 else -1.0
 			b.left = rng.randi_range(5, 130)
-			b.coat = [0, 0, 0, 0, 1, 1, 1, 2][rng.randi_range(0, 7)]
+			b.coat = coats[rng.randi_range(0, 7)]
 			var floor_y := level.floor_below(b.pos.x, home.y - 0.32)
 			if absf(floor_y - home.y) > 0.32:                    # beside the floor it was sent to
 				continue

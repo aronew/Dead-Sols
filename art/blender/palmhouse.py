@@ -24,11 +24,13 @@ S.doors(0, 72, 14)
 F, LANE, GLASS = -1.5, 2.4, 12.0                                           # the front of all floors, the end of the lane, the glass wall
 WEST, EAST, HILL = 11.5, 58.5, 63.0                                        # the two ends of the house, and the hill it leans against
 WATER = -0.8
-HERON = (41.55, 3.1)                                                         # where the white heron stands in the pond
+HERON = (41.55, 3.1)                                                         # where the grey heron stands in the pond (nothing here is white but the bird that knows the secret)
 S.pool(-9, 49, WATER, 40)
 for a_, b_ in ((WEST, 46), (51, EAST)):                                    # between them the dome is open. Twice, for the floors far below it
     S.dry(a_, b_, 27, -8, 12); S.dry(a_, b_, 13, -8, 12)
-S.dry(EAST, HILL, 13.0, -8, 12)
+S.dry(EAST - .4, HILL + .6, 13.0, -8, 12)                                # they lie over each other a little: between two edges a strip of floor would be wet
+S.dry(HILL, 80, 13.6, -8, 12)                                              # the hill under its street, and the room in it: no rain falls before a wall that is cut open
+S.says["still"] = [[HILL, 70.4, 12.5, 14.2]]                                # nor do drops from the edge of the street, or they would fall through the picture of that room
 GROUND = S.floor(-9, 63, top=19)
 WALK, DECK = S.floor(46, 54, top=12), S.floor(31, 41, top=12)
 BOUGH = S.floor(19, 31, top=12)
@@ -461,7 +463,7 @@ def fig():
                     [(x + 2.6, y - .8, 14.6, .10), (x + 1.4, y - 1.3, 12.2, .32), (x + .5, y - 1.6, 9.6, .30), (x + 1.2, y - 1.4, 6.4, .36), (x + 1.0, y - 1.7, 3.0, .42)],
                     [(x + .5, y - .7, 15.6, .10), (x + .1, y - 1.3, 13.0, .30), (x + .2, y - 1.65, 11.2, .26), (x - .6, y - 1.65, 8.4, .22), (x - .1, y - 1.7, 6.0, .16)]):
             limb(p, way, n=7, steps=3)
-    with S.part("limbs of the fig") as p:
+    with S.part("limbs of the fig", only="air") as p:                      # so high up that the pond never shows it, and so are all the others with only="air"
         limb(p, [(x - .2, y - .25, 9.0, 1.0), (x - .75, y - .35, 11.4, 1.12), (x - 2.3, y - .1, 13.9, .95), (x - 4.6, y + .3, 16.2, .72), (x - 7.4, y + .4, 19.2, .55), (x - 9.2, y + .4, 22.4, .30), (x - 9.8, y + .4, 25.4, .1)], n=10, lobes=3, deep=.2, steps=3)
         limb(p, [(x + .3, y - .25, 9.2, 1.0), (x + .95, y - .35, 11.8, 1.1), (x + 2.8, y - .05, 14.7, .9), (x + 5.0, y + .2, 17.4, .68), (x + 7.2, y + .1, 20.4, .42), (x + 8.8, y, 23.8, .1)], n=10, lobes=3, deep=.2, steps=3)
         limb(p, [(x + .1, y + .0, 10.6, 1.2), (x + .05, y + .1, 13.6, 1.2), (x - .3, y + .6, 17.0, .9), (x + .7, y + .8, 20.6, .6), (x, y + 1, 25.4, .14)], n=9, lobes=3, deep=.18, steps=3)
@@ -500,7 +502,7 @@ def bough():
         limb(p, way, n=18, lobes=5, deep=.13, phase=.35, twist=.8, steps=3); under(p)
         limb(p, [(18.4, .8, 9.2, .85), (19.0, 2.4, 11.4, .6), (20.0, 4.4, 14.6, .46), (19.4, 6.0, 18.4, .30), (20.2, 6.4, 23.0, .07)], n=8, steps=3)
         limb(p, [(24.6, .8, 7.8, .5), (24.0, 2.8, 8.6, .36), (22.3, 4.6, 10.2, .07)], n=7, steps=3)
-    with S.part("roots round the bough") as p:                             # thinner ones have grown round it, as figs do
+    with S.part("roots round the bough", only="air") as p:                 # thinner ones have grown round it, as figs do
         for a0, a1, r, t0, t1 in ((-70, 18, .20, .10, .62), (10, -62, .24, .16, .70), (-35, -20, .15, .34, .80), (38, 60, .20, .54, .98), (-40, 40, .17, .60, .94), (75, -45, .15, .66, 1.0)):
             strand(p, way, a0, a1, r, t0, t1)
         under(p)
@@ -597,7 +599,7 @@ def walk():
             x = 46 + 8 * i / 9
             p.wire([(x, F + 0.12, z + 0.004), (x, LANE, z + 0.004)], 0.35)
         edge(p, [(46.03, z), (53.97, z)], 5, bare=(45.9, 47.2))
-    with S.part("beams of the walk") as p:
+    with S.part("beams of the walk", only="air") as p:
         for y in (F + 0.15, LANE - 0.4):
             p.box(46.1, 53.9, y, y + 0.16, z - 1.0, z - 0.88, IRON); p.box(46.1, 53.9, y, y + 0.16, z - 0.54, z - 0.42, IRON, skip="t")
             for i in range(8):
@@ -626,7 +628,7 @@ def gallery():
                 c = at(L, x + 0.31) - 0.74
                 p.wire([(x + 0.31 + 0.14 * math.cos(math.tau * i / 10), F + 0.09, c + 0.14 * math.sin(math.tau * i / 10)) for i in range(11)], 0.9)
                 x += 0.62
-        with S.part(name + ", rail") as p:
+        with S.part(name + ", rail", only="air") as p:
             p.rail(L, x0 + 0.1, (45.8 if not k else 58.3), LANE - 0.08, IRON_LIT, 1.15, 2.3, 0.05)
     with S.part("columns") as p:
         for x, z0 in ((25.45, 1.1), (45.3, WATER - 0.4), (52.2, 3.0)):
@@ -755,7 +757,7 @@ def cast_leaf(p, x, z0, z1):
 
 def ends():
     """The two end walls, cut open: one looks along them."""
-    with S.part("west wall") as p:
+    with S.part("west wall", only="air") as p:
         p.box(11.0, 12.0, F, F + .7, 5.0, 24, IRON); p.box(11.0, 12.0, 2.5, 3.2, 5.0, 24, IRON); p.box(11.12, 11.88, F + .7, 2.5, 5.0, 24, "pane"); p.box(10.9, 12.1, F - 0.06, 3.26, 5.0, 5.35, IRON)
         for z in (8.8, 12.9, 16.9, 20.8):
             p.box(10.9, 12.1, F - 0.06, 3.26, z, z + .25, IRON)
@@ -785,7 +787,7 @@ def ends():
         for a, b in ((3.3, 5.7), (5.9, 8.9), (9.1, 11.9)):
             for z0, z1 in ((3.8, 10.2), (10.4, SPRING)):
                 p.poly([(11.5, a, z0), (11.5, b, z0), (11.5, b, z1), (11.5, a, z1)][::-1], "palmhouse_glass"); p.poly([(11.49, a, z0), (11.49, b, z0), (11.49, b, z1), (11.49, a, z1)], "palmhouse_glass")
-    with S.part("east wall") as p:                                         # the gate to the street: one of its panes is gone
+    with S.part("east wall", only="air") as p:                                         # the gate to the street: one of its panes is gone
         p.box(58.0, 59.0, F, F + .7, 18, 24.5, IRON); p.box(58.0, 59.0, 2.4, 3.0, 18, 24.5, IRON); p.box(58.12, 58.88, F + .7, 2.4, 18.3, 24.5, "pane")
         for y in (.3, 1.35):
             p.box(58.06, 58.94, y - .05, y + .05, 18.3, 24.5, IRON, skip="tbk")
@@ -833,13 +835,15 @@ def crag(p, x0, x1, low, top, y0, deep=0.7, wide=1.2, high_=1.7, seed=1, y1=None
             p.poly([(a, b, top(a)), (c, d, top(c)), (c, y1, top(c)), (a, y1, top(a))], mat)
 
 
-def terrace(name, x0, x1, z, low, seed):
-    """A step in the rock. Its upper edge is worn pale and level, below it the rock breaks away."""
+def terrace(name, x0, x1, z, low, seed, on=False):
+    """A step in the rock. Its upper edge is worn pale and level, below it the rock breaks away. on: another floor goes on from its right end, so there is no rim there."""
     r = random.Random(seed)
     with S.part(name, floor=1) as p:
         n = max(3, round((x1 - x0) / 0.95))
         front = [(x0, F + 0.10)] + [(x0 + (x1 - x0) * (i + r.uniform(-.25, .25)) / n, F + (r.uniform(0.05, .09) if i % 2 else r.uniform(.12, .19))) for i in range(1, n)] + [(x1, F + 0.12)]
         p.slab(front + [(x1, 7.4), (x0 + .2, 7.4), (x0 - .02, 3.0)], z, 0.60, top=ROCK, side=ROCK, lip="palmhouse_rock_lip", rim="palmhouse_rock_lip")
+        if on:
+            p.v = [(x1, b, c) if abs(a - x1 + RIM) < 1e-4 and abs(c - z) < 1e-6 else (a, b, c) for a, b, c in p.v]
         for _ in range(4):
             u, v = r.uniform(x0 + .5, x1 - 1.2), r.uniform(-.8, 1.8)
             p.wire([(u, v, z + .004), (u + r.uniform(.3, .5), v + r.uniform(-.3, .3), z + .004), (u + r.uniform(.7, 1.1), v + r.uniform(-.2, .5), z + .004)], 0.4)
@@ -851,7 +855,7 @@ def terrace(name, x0, x1, z, low, seed):
 
 
 def rocks():
-    terrace("first rock", 49, 52, 1, WATER - 0.4, 3); terrace("second rock", 52, 57, 3, 0.0, 4); terrace("third rock", 57, 62.98, 5, 1.8, 8)
+    terrace("first rock", 49, 52, 1, WATER - 0.4, 3); terrace("second rock", 52, 57, 3, 0.0, 4); terrace("third rock", 57, 62.98, 5, 1.8, 8, on=True)
     with S.part("foot of the rocks") as p:
         crag(p, 51.7, 62.98, WATER - 0.4, lambda x: 1.3 + 1.6 * max(0, min(1, (x - 56) / 2)), F + 0.30, deep=.8, wide=1.6, high_=1.4, seed=21)
     ridge = [(48.9, 12.2), (49.4, 13.2), (51.2, 13.9), (53.6, 13.0), (56.4, 13.6), (59.0, 12.9), (63.4, 13.6)]
@@ -891,7 +895,7 @@ def waterfall():
 
 
 def shallow():
-    """One sees that the pond is only ankle-deep before one steps into it: the steps of the quay go on under the water, thin rings lie round the stones, and a white heron stands in it."""
+    """One sees that the pond is only ankle-deep before one steps into it: the steps of the quay go on under the water, thin rings lie round the stones, and a grey heron stands in it."""
     h = WATER + .012
     with S.part("steps of the quay under the water", sun=0, line=0, floor=1) as p:      # one over the other: the nearer to the surface the paler
         for k, x in enumerate((36.85, 37.42, 37.95)):
@@ -915,9 +919,9 @@ def shallow():
     with S.part("heron", line=.8) as p:
         for a, b in ((-.05, .56), (.09, .58)):
             p.box(x + a - .018, x + a + .018, y - .012, y + .012, WATER - .2, WATER + b, "wood_dark")
-        p.mark(up((-.62, .52), (-.34, .74), (-.08, .87), (.14, .91), (.28, .86), (.31, .74), (.22, .63), (.04, .55), (-.18, .53), (-.42, .53)), y - .03, "lip")
-        stroke(p, up((.20, .82), (.34, .97), (.33, 1.09), (.20, 1.19), (.17, 1.31), (.25, 1.42)), .095, y - .05, "lip")
-        p.mark(up((.17, 1.46), (.27, 1.51), (.38, 1.47), (.42, 1.42), (.32, 1.36), (.19, 1.37)), y - .06, "lip"); p.mark(up((.39, 1.475), (.76, 1.39), (.40, 1.405)), y - .06, "hall_gold")
+        p.mark(up((-.62, .52), (-.34, .74), (-.08, .87), (.14, .91), (.28, .86), (.31, .74), (.22, .63), (.04, .55), (-.18, .53), (-.42, .53)), y - .03, "cap_steel")
+        stroke(p, up((.20, .82), (.34, .97), (.33, 1.09), (.20, 1.19), (.17, 1.31), (.25, 1.42)), .095, y - .05, "park_grey")
+        p.mark(up((.17, 1.46), (.27, 1.51), (.38, 1.47), (.42, 1.42), (.32, 1.36), (.19, 1.37)), y - .06, "park_grey"); p.mark(up((.39, 1.475), (.76, 1.39), (.40, 1.405)), y - .06, "hall_gold")
         for q in (((.17, .84), (-.08, .72), (-.32, .61), (-.60, .53)), ((.05, .60), (-.16, .585), (-.40, .565)), ((.19, 1.46), (.05, 1.40), (-.06, 1.31))):
             p.wire([(a, y - .07, b) for a, b in up(*q)], .9)
 
@@ -1105,7 +1109,7 @@ def fern_basket():
 def climber():
     """The west wall has not stayed bare: a climber goes up its inner side, a basket of ferns hangs before the glass. All of it behind her."""
     r = random.Random(23)
-    with S.part("climber on the west wall") as p:
+    with S.part("climber on the west wall", only="air") as p:
         p.tube(smooth([(12.30, 2.1, 5.3), (12.46, 1.95, 8.0), (12.28, 2.2, 11.0), (12.50, 1.95, 14.2), (12.28, 2.1, 17.6), (12.46, 2.0, 20.8), (12.32, 2.1, 23.6)], 3), .11, BARK, 6, r2=.05)
         p.tube(smooth([(12.55, 2.2, 5.3), (12.24, 1.9, 7.4), (12.52, 2.0, 10.0), (12.26, 1.85, 12.8), (12.45, 2.0, 15.4)], 3), .06, BARK, 5, r2=.03)
     with S.part("leaves of the climber", line=.7, cast=0, **STILL) as p:
@@ -1114,7 +1118,7 @@ def climber():
                 heart(p, (12.78, 13.04)[(i + k) % 2] + r.uniform(-.06, .08), top - .60 * i + r.uniform(-.08, .08), .72 + .20 * i, (-103, -54)[(i + k) % 2] + r.uniform(-9, 9), 1.20 + r.uniform(-.16, .18),
                       (DEEP, DEEP) if i == n - 1 else (LIGHT, LEAF) if i == 1 else (LEAF, DEEP))
     x, y, z, arm = 13.25, 3.2, 17.5, 19.7
-    with S.part("basket of ferns") as p:
+    with S.part("basket of ferns", only="air") as p:
         p.tube(bend([(12.0, y, arm), (x, y, arm), (x, y, arm - .3)], .2, 4), .05, IRON, 6); bracket(p, 12.02, y, arm - .03, .8, .9, .045)
         p.lathe(x, y, [(.20, z), (.44, z + .20), (.54, z + .50)], DEEP, 10); p.lathe(x, y, [(.56, z + .44), (.56, z + .54)], IRON, 10)
         for u, v in ((-.54, 0), (.54, 0), (0, -.54)):
@@ -1144,7 +1148,7 @@ def lamps():
             sag(p, (a, .96, at(BOUGH, a) + 1.0), (b, .96, at(BOUGH, b) + 1.0), .22, 1.5, 8)
     # x, height, depth, and the room in which it shines: in the turned room the bough is closed and its lanterns are out
     lanterns = [(28.55, at(BOUGH, 28.55) + .78, .96, 1), (23.15, at(BOUGH, 23.15) + .78, .96, 1), (16.75, 13.7, 1.0, 1), (60.6, 10.6, 2.6, 0), (54.35, 9.15, 2.32, 1)]
-    with S.part("lanterns") as p:
+    with S.part("lanterns", only="air") as p:
         for x, z, y, _ in lanterns:
             p.lathe(x, y, [(.16, z - .02), (.05, z + .12)], IRON, 8); p.lathe(x, y, [(.10, z - .5), (.13, z - .44)], IRON, 8)
         p.tube(bend([(15.7, 1.0, 14.6), (16.75, 1.0, 14.6), (16.75, 1.0, 13.8)], .3, 4), .05, IRON, 6)
@@ -1173,7 +1177,8 @@ def lamps():
             p.mark([(x - .12, z), (x + .12, z)] + ([(end, z - (z - 5.01) * k), (end, 5.01)] if k < 1 else [(x + w, 5.01)]) + [(x - w, 5.01)], y, "palmhouse_glow")
         reach = 3.9 * math.sqrt(1 - ((end - x) / 3.2) ** 2)
         q = [y - reach + 2 * reach * i / 14 for i in range(15)]
-        p.poly([(end, q[-1], 5.01)] + [(end, u, max(5.01, z - 5.3 / 3.2 * math.hypot(end - x, (u - y) * 3.2 / 3.9))) for u in q[:-1]], "hall_pool")
+        q = [REAR_JAMB] + [u for u in q if u > REAR_JAMB]                  # before that the archway is open
+        p.poly([(end, q[-1], 5.01), (end, q[0], 5.01)] + [(end, u, max(5.01, z - 5.3 / 3.2 * math.hypot(end - x, (u - y) * 3.2 / 3.9))) for u in q[:-1]], "hall_pool")
     lamp_over_the_water()
 
 
@@ -1358,6 +1363,293 @@ def name_board():
                 stroke(p, q, .14, y, "neon_c")
 
 
+# ================================================================== the wall of the hill, and the room in it
+# In the foot of the hill, level with the third rock, lies the room in which the gardeners raised their plants (columns 63 to 69 of the grid). Its
+# archway in the pale wall has lost its front corner, and a climber has grown over the hole. From the front one sees nothing but the hill: all that
+# stands before the room is a cover (cover=1) and goes away while she is in there. The pale rim of its floor and the room itself are always there.
+MOUTH, INNER, COLD, CEIL, REAR = 63.0, 69.55, 5.0, 9.0, 4.2                 # where one goes in, its far end (just before the thick wall on the joint of two rooms), its floor, its ceiling, how deep it is
+FRONT, STREET = F + .2, 13.2                                               # the face of the hill, and what the street lies on
+PIERS, ARCHES = ((63, 64), (68.2, 70.3), (74.5, 75.5), (79.7, 80.7)), (64.0, 70.3, 75.5)      # the second pier is broad: the end of the room is behind it
+RING = (.50, 7.10, 1.45)                                                   # its archway: the middle and the radius, y and height
+MOON = (65.55, 7.32, 1.14)                                                 # its round window: x, height, radius
+
+
+def wall_of_the_hill():
+    """Dark and quiet: blind arches on the living rock."""
+    y, low, band = FRONT, -2, STREET - .5
+    with S.part("wall of the hill", only="air") as p:
+        c, h, r = RING
+        ring = [(c + r * math.cos(math.radians(a)), h + r * math.sin(math.radians(a))) for a in range(0, 125, 12)]
+        gap = [(REAR_JAMB, COLD), *ring, (-.52, 8.52), (-.66, 8.26), (-1.02, 8.40), (y, 8.86)]      # the front of the arch has come down
+        side = [(9, low), (9, STREET), (y, STREET)] + gap[::-1] + [(REAR_JAMB, low)]
+        p.extrude(side, "yz", MOUTH, MOUTH + .45, "hall_wall", sides=["", "", ""] + ["hall_wall"] * (len(gap) - 1) + ["", ""])
+        p.poly([(MOUTH, REAR_JAMB, low), (MOUTH, .5, low), (MOUTH, .5, COLD - .02), (MOUTH, REAR_JAMB, COLD - .02)], "under")
+        p.poly([(MOUTH, .5, low), (MOUTH, y, low), (MOUTH, y, COLD - .62), (MOUTH, .5, COLD - .62)], "under")      # nearer than she is it ends under the floors: floors are drawn behind her, and it would lie over their rim
+        u = MOUTH - .012
+        for i, z in enumerate((5.9, 7.0, 8.1, 10.6, 11.7)):                # courses of stone
+            p.wire([(u, y if z > 9 else REAR_JAMB + .36 if z < 7.2 else 1.95, z), (u, 8.4, z)], .45)
+            for v in ((.4, 3.0, 5.6) if i % 2 else (1.7, 4.3, 6.9)):
+                if z > 9 or v > 2.2:
+                    p.wire([(u, v, z), (u, v, z + (1.1 if z != 8.1 else 1.3))], .4)
+        out = [(c + (r + .36) * math.cos(math.radians(a)), h + (r + .36) * math.sin(math.radians(a))) for a in range(0, 119, 12)]
+        p.wire([(u, REAR_JAMB + .36, COLD)] + [(u, a, b) for a, b in out], .55)
+        for (a, b), (d, e) in list(zip(ring, out))[1::2]:
+            p.wire([(u, a, b), (u, d, e)], .5)
+        for z in (5.62, 6.36):
+            p.wire([(u, REAR_JAMB, z), (u, REAR_JAMB + .36, z)], .5)
+        p.box(MOUTH, 80, y - .12, 1.5, band, STREET, "under", left="hall_wall", skip="tk")
+        for a, b in PIERS:
+            p.box(a, b, y, 1.5, 9.4 if a < 70 else low, band, "under", skip="tkbl" if a == MOUTH else "tkb"); p.box(a - .02, b + .12, y - .12, 1.5, 9.4, 9.7, "under", left="hall_wall" if a == MOUTH else "under", skip="k")
+            for h in (10.7, 11.7) if a < 70 else (7.4, 8.4, 10.7, 11.7):
+                p.wire([(a, y - .005, h), (b, y - .005, h)], .4)
+        for a in ARCHES:
+            c, rr = a + 2.1, 2.1
+            arch = [(c - rr * math.cos(math.pi * i / 12), 9.7 + rr * math.sin(math.pi * i / 12)) for i in range(13)]
+            p.extrude([(a, band)] + arch + [(a + 4.2, band)], "xz", y + .25, 1.5, "under", back=False)
+            for k in (.0, .42):
+                p.wire([(c - (rr + k) * math.cos(math.pi * i / 12), y + .24, 9.7 + (rr + k) * math.sin(math.pi * i / 12)) for i in range(13) if 9.7 + (rr + k) * math.sin(math.pi * i / 12) < band], .5)
+            for h in (7.0, 8.0, 10.0, 11.0) if a > 70 else (10.0, 11.0):
+                p.wire([(a, 1.49, h), (a + 4.2, 1.49, h)], .3)
+            p.mark(rect(a, a + 4.2, low if a > 70 else 9.6, band), 1.5, "under", 0)
+        p.box(70.3, 80, y + .06, 1.5, CEIL, 9.7, "under", skip="klr")      # from pier to pier lies a beam of stone, and one of them is the lintel of the room
+        q = [(MOUTH + .02, CEIL), (70.3, CEIL), (70.3, 9.4), (68.2, 9.4), (68.2, 9.7), (64, 9.7), (64, 9.4), (MOUTH + .02, 9.4)]
+        p.extrude(q, "xz", y + .06, y + .55, "under", back=False, sides=["under", "", "", "", "under", "", "", ""])
+        p.mark(rect(MOUTH, 70.3, low, COLD - .58), -.40, "under", 0); p.mark(rect(INNER, 70.3, COLD - .6, CEIL), -.96, "under", 0)      # under the floor of the room, and beside it
+    with S.part("living rock under the hill", only="air") as p:
+        crag(p, 70.3, 80, low, lambda u: 6.0 + 1.1 * math.sin(u * 1.3) * math.sin(u * .47 + 1), F + .32, deep=.9, wide=1.9, high_=2.0, seed=31, y1=2.2, mat="under")
+
+
+REAR_JAMB = RING[0] + RING[2]
+
+
+def hill_before_the_room():
+    """The cover: the hill as it looks from outside. Its corner beside the archway is broken, there one sees into the dark. The rim of the floor goes on into it."""
+    y, low = FRONT, -2
+    with S.part("hill before the room", cover=1) as p, S.part("foot of the rock before the room", only="air") as foot:
+        torn = [(64.0, COLD - .62), (64.0, COLD), (63.90, 5.66), (63.70, 5.90), (63.66, 6.72), (63.46, 6.94), (63.42, 7.72), (63.20, 7.96), (63.23, 8.52), (MOUTH, 8.86)]      # it broke along the courses of the stones
+        q = [(MOUTH, low), (64, low), (64, 9.4), (MOUTH, 9.4)] + torn[::-1] + [(MOUTH, COLD - .62)]
+        p.extrude(q, "xz", y, y + .42, "under", back=False, sides=["", "", "", ""] + ["hall_wall"] * (len(torn) - 1) + ["", ""])
+        for h, a in ((7.4, 63.45), (8.4, 63.23)):
+            p.wire([(a, y - .005, h), (64, y - .005, h)], .4)
+        p.mark(rect(64, 68.2, 3.6, CEIL + .1), -.90, "under", 0)           # under the beam the arch is walled up: this wall hides the room
+        for h in (7.0, 8.0):
+            p.wire([(64, -.91, h), (68.2, -.91, h)], .3)
+        for u, h in ((65.3, 8.0), (67.0, 8.0), (66.1, 7.0), (67.6, 7.0)):
+            p.wire([(u, -.91, h), (u, -.91, h + 1.0)], .3)
+        p.box(68.2, 70.3, y, -.9, low, 9.4, "under", skip="tkbr")
+        for h in (7.4, 8.4):
+            p.wire([(68.2, y - .005, h), (70.3, y - .005, h)], .4)
+        for q, x, base, top, y0, deep, wide, seed in ((p, 64.0, 3.5, lambda u: 5.75 + .75 * math.sin(.95 * (u - 63.7)) ** 2, -1.60, .42, 1.75, 41), (foot, 63.98, low, lambda u: 4.12 + .20 * math.sin(2.3 * u), -2.05, .46, 1.45, 44)):
+            crag(q, x, 70.15, base, top, y0, deep=deep, wide=wide, high_=9, seed=seed, y1=-.89, mat="under")      # rock like that beside it, in few tall faces,
+            near = y0 + random.Random(seed).uniform(0, .25) * deep                                             # and its side beside the hole
+            q.poly([(x, -.89, base), (x, near - .12 * deep, base), (x, near, top(x)), (x, -.89, top(x))], "under")
+    x0, x1, y1 = MOUTH + .30, 67.9, REAR_JAMB + .02                        # a box of dark behind the hole: what goes in stands before its back wall, and only the broken edge of the hill cuts it off
+    with S.part("dark in the archway", cover=1, cast=0, line=0) as p:      # only the shade of this colour is dark at every hour, its light is not. So see to it that no sun gets in, whichever way round
+        p.mark(rect(x0, x1, COLD - .1, CEIL), y1, "lab_deep", 0)
+        p.poly([(x0, y1, CEIL - .3), (x1, y1, CEIL - .3), (x1, y + .2, CEIL - .3), (x0, y + .2, CEIL - .3)], "lab_deep")
+    z = COLD + .014                                                        # two steps from the light into the dark, along the way the sun falls
+    with S.part("shade on the floor of the archway", cover=1, sun=0, line=0, floor=1) as p:
+        p.poly([(63.66, y + .18, z), (64.2, y + .18, z), (64.2, y1, z), (63.10, y1, z)], "unit_dark")
+    with S.part("dark on the floor of the archway", cover=1, cast=0, line=0, floor=1) as p:
+        p.poly([(63.92, y + .18, z + .006), (x1, y + .18, z + .006), (x1, y1, z + .006), (63.34, y1, z + .006)], "lab_deep")
+    with S.part("keeps the sun out of the archway", cover=1, line=0, draw=0) as p:
+        p.mark(rect(x0 - .2, x1 + .2, COLD - .1, CEIL + .1), y1 - .06, "lab_deep", 0)
+        p.poly([(63.84, y + .10, z + .07), (x1 + .2, y + .10, z + .07), (x1 + .2, y1, z + .07), (63.26, y1, z + .07)], "lab_deep")
+
+
+# ================================================================== the room
+def shone(x, z, down=COLD):
+    """Where the light that comes in through the window at this spot meets the floor."""
+    k = z - down
+    return x + .50 * k, REAR - 1.42 * k
+
+
+def gardeners_room():
+    wall, x0, z0, z1, y = "rail_wall", MOUTH + .4, COLD, CEIL, REAR
+    cx, cz, cr = MOON
+    inside = dict(sun=0, only="air")
+    with S.part("floor of the gardeners' room", floor=1, **inside) as p:     # it goes on from the rock before it, in one piece with the pale rim of that
+        front = [(62.98, -1.38), (63.5, -1.33), (64.0, -1.275), (64.06, -1.04), (64.7, -.98), (65.6, -.95), (66.7, -.97), (68.1, -.95), (INNER + .02, -.95)]
+        A, B, C = (p.pts([(a, b + d, z0 - h) for a, b in front]) for d, h in ((0, .60), (0, RIM), (RIM, 0)))
+        for i in range(len(front) - 1):
+            p.face((A[i], A[i + 1], B[i + 1], B[i]), ROCK); p.face((B[i], B[i + 1], C[i + 1], C[i]), "palmhouse_rock_lip")
+        p.face((*C, *p.pts([(INNER + .02, REAR, z0), (62.98, REAR, z0)])), "stone")
+        p.wire([(MOUTH + .45, -1.18, z0 + .004), (MOUTH + .45, REAR_JAMB, z0 + .004)], .5)      # the sill of the archway, as thick as the wall
+        for i, v in enumerate((.12, 1.34, 2.66)):                          # flagstones
+            p.wire([(MOUTH + .45, v, z0 + .004), (INNER, v, z0 + .004)], .4)
+        for i, (a, b) in enumerate(((-.94, .12), (.12, 1.34), (1.34, 2.66), (2.66, REAR))):
+            for u in ((64.9, 66.5, 68.6) if i % 2 else (65.7, 67.3, 68.8)):
+                p.wire([(u, a + (.10 if i == 0 else .02), z0 + .004), (u, b, z0 + .004)], .4)
+    with S.part("walls of the gardeners' room", **inside) as p:
+        p.extrude([rect(x0, INNER, z0, z1), circle(cx, cz, cr, 32)], "xz", y, y + .36, wall, side="stone", back=False, sides=[""] * 4)
+        p.poly([(INNER, y, z0), (INNER, -.95, z0), (INNER, -.95, z1), (INNER, y, z1)], wall)
+        p.poly([(x0, y, z1), (INNER, y, z1), (INNER, -.8, z1), (x0, -.8, z1)], "wood_dark")
+        h = 6.22                                                           # below it is painted, against the damp
+        p.mark(rect(x0, INNER, z0, h), y, "hall_teal"); p.poly([(INNER - .012, y, z0), (INNER - .012, -.95, z0), (INNER - .012, -.95, h), (INNER - .012, y, h)], "hall_teal")
+        for q in ([(63.9, 5.0), (64.0, 5.34), (64.5, 5.22), (64.62, 5.0)], [(67.5, 5.0), (67.62, 5.24), (68.0, 5.40), (68.5, 5.20), (68.62, 5.0)], [(68.9, 6.22), (69.02, 5.96), (69.4, 6.04), (69.5, 6.22)]):
+            p.mark(q, y - .006, wall)                                      # there it has come off
+        p.box(x0, INNER, y - .06, y, h, h + .10, "wood", skip="klrb"); p.box(INNER - .06, INNER, -.95, y, h, h + .10, "wood", skip="rkb")
+        for u in (64.9, 66.85, 68.8):                                      # beams
+            p.box(u, u + .24, -.78, y, z1 - .26, z1, "wood_dark", skip="tk")
+    with S.part("shade in the gardeners' room", line=0, **inside, cast=0) as p:
+        p.mark([(x0, 8.62), (x0, z1), (INNER, z1), (INNER, 8.30)], y, "hall_shade", .02)
+        k = INNER - .02
+        p.poly([(k, y, 8.30), (k, 2.3, 7.7), (k, .4, 5.9), (k, -.5, z0), (k, -.95, z0), (k, -.95, z1), (k, y, z1)], "hall_shade")
+    with S.part("round window", **inside) as p:
+        p.extrude([circle(cx, cz, cr + .22, 32), circle(cx, cz, cr, 32)], "xz", y - .07, y, "stone", back=False)
+        p.extrude([circle(cx, cz, cr, 32), circle(cx, cz, cr - .09, 32)], "xz", y + .14, y + .24, IRON, back=False)
+        foot = (cx, cz - cr + .06)                                         # its bars are cast as a leaf of a fan palm
+        for a in (28, 52, 74, 90, 106, 128, 152):
+            d = math.radians(a); k = 2 * (cr - .06) * math.sin(d)
+            p.tube([(foot[0] + .30 * math.cos(d), y + .19, foot[1] + .30 * math.sin(d)), (foot[0] + k * math.cos(d), y + .19, foot[1] + k * math.sin(d))], .026, IRON, 5)
+        p.tube([(foot[0] + .32 * math.cos(math.pi * i / 8), y + .19, foot[1] + .32 * math.sin(math.pi * i / 8)) for i in range(9)], .034, IRON, 5)
+    with S.part("light court behind the window", line=.7, **inside) as p:  # a shaft up to the street, where the lamp of the hill stands
+        d = REAR + 2.0
+        p.mark(rect(63.6, 68.4, 4.0, 10.8), d, "palmhouse_court"); p.mark([(63.6, 4.0), (64.3, 4.0), (66.3, 10.8), (63.6, 10.8)], d - .02, "palmhouse_court_low")
+        for i, (u, z, a, k) in enumerate(((66.75, 8.72, -112, .80), (66.30, 8.50, -78, .70), (65.95, 8.86, -122, .74), (66.95, 8.12, -96, .62), (64.70, 8.75, -64, .66))):
+            heart(p, u, z, d - .5 - .14 * i, a, k, (DEEP, DEEP) if i % 2 else (LEAF, DEEP))
+        fern(p, 64.9, d - .6, 5.86, .95, 6, (LEAF, DEEP))
+    with S.part("light through the round window", line=0, **inside, cast=0, floor=1) as p:
+        up = lambda q, z: q if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(q, q[1:] + q[:1])) > 0 else q[::-1]
+        for lo, hi in ((29, 50), (54, 72), (76, 88), (92, 104), (108, 126), (130, 151)):      # what the bars leave of it
+            k = lambda a, s: (foot[0] + s * math.cos(math.radians(a)), foot[1] + s * math.sin(math.radians(a)))
+            rim = [k(lo + (hi - lo) * i / 4, 2 * (cr - .10) * math.sin(math.radians(lo + (hi - lo) * i / 4))) for i in range(5)]
+            q = cut([shone(*c) for c in (k(lo, .36), *rim, k(hi, .36))], 60, INNER - .02, -.84, REAR)
+            if len(q) > 2:
+                for m in ("hall_sun", "hall_pool"):
+                    p.poly([(a, b, z0 + .012) for a, b in up(q, 0)], m)
+    with S.part("shaft of light in the gardeners' room", line=0, **inside, cast=0) as p:
+        edge_ = [(cx + (cr - .1) * math.cos(math.radians(a)), cz + (cr - .1) * math.sin(math.radians(a))) for a in (112, -36)]
+        for (a, b), (c, d) in zip(edge_, edge_[1:]):
+            (u, v), (w, h_) = shone(a, b), shone(c, d)
+            q = [(a, y - .1, b), (c, y - .1, d), (w, h_, z0 + .02), (u, v, z0 + .02)]
+            p.poly(q, "palmhouse_ray"); p.poly(q[::-1], "palmhouse_ray")
+    potting_table(); nest(); sacks()
+
+
+def potting_table():
+    x0, x1, y0, y1, z = 64.20, 66.80, 2.92, 3.98, 6.0
+    inside = dict(sun=0, only="air")
+    with S.part("potting table", **inside) as p:
+        p.box(x0, x1, y0, y1, z - .11, z, "wood", skip="k"); p.box(x0 + .08, x1 - .08, y0 + .06, y0 + .12, z - .30, z - .11, "wood_dark", skip="k")
+        for x in (x0 + .10, x1 - .22):
+            for y in (y0 + .05, y1 - .16):
+                p.box(x, x + .12, y, y + .12, COLD, z - .11, "wood_dark", skip="tkb")
+        p.box(x0 + .12, x1 - .12, y0 + .12, y1 - .1, COLD + .26, COLD + .32, "wood", skip="k")
+    with S.part("things on the potting table", line=.9, **inside) as p:
+        x, y = 64.72, 3.30                                                 # the watering can
+        p.lathe(x, y, [(.21, z), (.21, z + .30), (.17, z + .36)], "store_brass", 14)
+        p.tube([(x + .16, y - .02, z + .08), (x + .40, y - .02, z + .22), (x + .56, y - .02, z + .42)], .035, "store_brass", 7, r2=.026)
+        p.cyl((x + .53, y - .02, z + .40), (x + .60, y - .02, z + .48), .035, "store_brass", 8, r2=.085)
+        p.tube(smooth([(x + .12, y, z + .34), (x + .05, y, z + .60), (x - .20, y, z + .58), (x - .30, y, z + .32), (x - .20, y, z + .10)], 3), .024, "store_brass", 6)
+        for i, u in enumerate((66.10, 66.46)):                             # young plants
+            p.lathe(u, 3.26 + .16 * i, [(.10, z), (.145, z + .22), (.16, z + .22), (.16, z + .27)], "pot", 16)
+            for a in ((62, 118) if i else (50, 95, 135)):
+                frond(p, u, z + .27, 3.10 + .16 * i, a, .34, .085, .35, (LEAF, DEEP), 3, .8)
+        for i, (u, k) in enumerate(((64.62, 1.0), (65.06, .9), (65.95, 1.05), (66.32, .92))):      # pots under it, one in the other
+            for h in range(3 - i % 2):
+                q = COLD + .32 + .09 * h * k
+                p.lathe(u, 3.42, [(.13 * k, q), (.185 * k, q + .26 * k), (.205 * k, q + .26 * k), (.205 * k, q + .32 * k)], "pot", 16)
+    with S.part("orchid at the window", line=.9, **inside) as p:           # what one looks at
+        x, y = 65.52, 3.30
+        p.lathe(x, y, [(.13, z), (.20, z + .26), (.225, z + .26), (.225, z + .34)], "hall_cream", 16)
+        orchid(p, x, z + .32, y - .12, .98, 12)
+
+
+def nest():
+    """The white bird lives here: an old basket for ferns under a beam, lined with twigs. It sits in it at x 68.62, height 7.52: right of the longest weapon, its long tail just clears the end wall, and she stands under it at her tallest."""
+    x, y, z = 68.62, .02, 7.24
+    inside = dict(sun=0, only="air")
+    with S.part("nest in the basket", **inside) as p:
+        p.wire([(x, y, 8.90), (x, y, 8.38)], 1.6)
+        for a in (-.36, .36):
+            p.wire([(x, y, 8.38), (x + a, y, z + .30)], 1.0)
+        p.lathe(x, y, [(.10, z), (.27, z + .08), (.37, z + .28)], "wood_dark", 16); p.lathe(x, y, [(.39, z + .26), (.39, z + .33)], IRON, 16)
+        r = random.Random(3)
+        for i in range(9):
+            u = x - .34 + .08 * i; a = r.uniform(-.20, .20)
+            p.wire([(u - .13, y - .40, z + .33 + r.uniform(-.03, .04) - a * .3), (u + .13, y - .40, z + .35 + r.uniform(-.03, .04) + a * .3)], .8)
+
+
+def sacks():
+    """Earth for the pots, piled up against the end wall: as far as this one gets. Beside it a pile of old pots."""
+    inside = dict(sun=0, only="air")
+    mat = "hall_cream"
+    FINE = 48                                                              # so many corners round a sack: shade falls on whole faces
+    with S.part("sacks of earth", **inside) as p:
+        def sack(x, y, z, long, wide, high):
+            """It lies along the wall and has sunk a little; its round end with the seam looks at the viewer."""
+            def ring(k):
+                out = []
+                for i in range(FINE):
+                    a = math.tau * i / FINE
+                    c, d = math.cos(a), math.sin(a)
+                    out.append((x + wide * .5 * (1 + k * math.copysign(abs(c) ** .74, c)), z + high * (.46 + .5 * k * math.copysign(abs(d) ** .80, d))))
+                return out
+            def end(k):
+                return .30 * (1 - math.sqrt(max(0, 1 - k ** 2.4)))              # how far back the round end lies, so far from its middle
+            ks = (.12, .36, .56, .73, .87, .96, 1.0)
+            rings = [p.pts([(a, y + d, max(b, z)) for a, b in ring(k)]) for k, d in [(k, end(k)) for k in ks] + [(k, long - end(k)) for k in ks[::-1]]]
+            for A, B in zip(rings, rings[1:]):
+                for i in range(FINE):
+                    j = (i + 1) % FINE
+                    p.face((A[j], A[i], B[i], B[j]), mat, True)
+            p.face(rings[0], mat); p.face(rings[-1][::-1], mat)
+            h = z + high * .46
+            p.wire([(x + wide * (.5 + .5 * k), y + end(abs(k)) - .01, h) for k in (-.86, -.6, -.3, 0, .3, .6, .86)], .7)
+            for k in (-.66, -.40, -.13, .13, .40, .66):
+                p.wire([(x + wide * (.5 + .5 * k), y + end(abs(k)) - .01, h - .035), (x + wide * (.5 + .5 * k), y + end(abs(k)) - .01, h + .035)], .6)
+        for x, y, z, long in ((68.94, -.50, COLD, 1.05), (68.96, .62, COLD, 1.05), (68.95, -.12, COLD + .40, 1.05), (68.97, .16, COLD + .80, .95)):
+            sack(x, y, z, long, .60, .42)
+    with S.part("pots by the end wall", line=.9, **inside) as p:
+        for u, v, n, k in ((69.16, 2.05, 5, 1.15), (68.70, 2.42, 3, 1.0)):
+            for h in range(n):
+                q = COLD + .11 * h * k
+                p.lathe(u, v, [(.14 * k, q), (.20 * k, q + .28 * k), (.225 * k, q + .28 * k), (.225 * k, q + .35 * k)], "pot", 16)
+
+
+# ================================================================== the climber that hides it
+def climber_over_the_mouth():
+    def within(q, x, z):
+        """Is this point inside of that outline?"""
+        odd = False
+        for (a, b), (c, d) in zip(q, q[1:] + q[:1]):
+            if (b > z) != (d > z) and x < a + (c - a) * (z - b) / (d - b):
+                odd = not odd
+        return odd
+
+    def curtain(p, near, leaves, shoots=(), step=.19):
+        """Few and big leaves that hang over each other like tiles, the upper before the lower. leaves: x and height of the stalk, where the tip points, size, colours; from the top down.
+        Each lies a step behind all those it goes under: ink shows through what is nearer than .13. shoots: what they hang on, behind all of them."""
+        done = []
+        for x, z, a, k, mats in leaves:
+            q = turned([(u, v) for u, v in HEART] + [(u, -v) for u, v in HEART[-2:0:-1]], x, z, a, k)
+            mids = [((u + x + k * .4 * math.cos(math.radians(a))) / 2, (v + z + k * .4 * math.sin(math.radians(a))) / 2) for u, v in q]
+            deep = max([1 + d for o, m, d in done if any(within(o, *c) for c in q + mids) or any(within(q, *c) for c in o + m)], default=0)
+            done.append((q, mids, deep))
+            flip = 1 if math.cos(math.radians(a)) >= 0 else -1
+            for side, mat in ((1, mats[0]), (-1, mats[1])):
+                p.mark(turned([(u, v * side * flip) for u, v in HEART], x, z, a, k), near + step * deep, mat, 0.0)
+        far = near + step * (1 + max(d for _, _, d in done))
+        for way in shoots:
+            p.tube(smooth([(x, far + .04, z) for x, z in way], 3), .035, BARK, 5, r2=.016)
+        return far
+    A, B, C = (LEAF, DEEP), (DEEP, DEEP), (LIGHT, LEAF)
+    with S.part("stem of the climber on the hill", only="air") as p:       # it comes down the corner from the street
+        limb(p, [(63.10, -1.46, 13.3, .10), (62.94, -1.50, 12.2, .11), (63.12, -1.52, 11.0, .12), (62.96, -1.54, 9.9, .13), (63.20, -1.54, 9.2, .10), (63.5, -1.5, 8.9, .05)], n=7, steps=3)
+        limb(p, [(63.02, -1.50, 10.6, .09), (62.72, -1.0, 9.9, .08), (62.72, -.2, 9.3, .06), (62.80, .8, 8.9, .04)], n=6, steps=3)
+    how = dict(line=.8, cast=0, sun=0, only="air")
+    with S.part("climber on the hill", **how) as p:                        # what hangs before the pale wall, and round the stem over the hole: all of it stays. The upper bunch lies clear before the leaves at the hole, or ink shows through
+        curtain(p, .10, ((62.86, 9.45, -104, .92, A), (62.60, 8.75, -100, .90, B), (62.98, 8.55, -84, .92, A), (62.66, 7.95, -98, .88, A), (62.96, 7.55, -86, .84, B), (62.68, 7.10, -96, .74, B)), (((62.74, 9.4), (62.84, 8.4), (62.74, 7.0)),))
+        curtain(p, -3.05, ((63.06, 10.75, -72, .92, B), (62.70, 10.10, -114, .98, A), (63.42, 10.15, -58, 1.0, A), (62.98, 9.70, -96, 1.12, C)))
+    with S.part("climber before the archway", line=.8, cast=0, sun=0, cover=1) as p:      # and what hangs before the hole itself: she walks through it. Below it stays open as high as she is
+        curtain(p, -2.32, ((63.72, 9.45, -76, 1.18, B), (64.30, 9.25, -58, 1.10, A), (63.16, 8.95, -98, 1.16, A), (63.78, 8.60, -84, 1.24, A), (64.46, 8.35, -66, 1.10, B), (63.30, 7.95, -94, 1.12, B),
+                           (64.02, 7.65, -80, 1.20, C), (64.62, 7.35, -64, .98, A), (63.62, 7.25, -92, .98, A), (64.26, 6.70, -76, 1.04, B)),
+                ((( 63.3, 9.2), (63.36, 8.4), (63.42, 7.6), (63.6, 7.1)), ((63.9, 9.3), (64.05, 8.2), (64.1, 7.2), (64.3, 6.5))))
+    with S.part("fern at the archway", line=.75, sun=0, cast=0, only="air") as p:
+        fern(p, 62.55, 1.35, COLD, .62, 6)
+
+
 # ================================================================== the hill and its street
 def hill():
     z = 14
@@ -1369,30 +1661,9 @@ def hill():
             p.poly([(x, 3.1, z + .005), (x + 2.0, 3.1, z + .005), (x + 2.0, 3.28, z + .005), (x, 3.28, z + .005)], "street_line")
     with S.part("kerb of the street") as p:
         p.box(63.0, 80, 6.4, 6.65, z - 0.3, z + 0.16, "coping"); p.box(63.0, 80, 6.65, 9.0, z - 0.3, z + 0.13, "stone")
-    with S.part("wall of the hill") as p:                                  # dark and quiet: blind arches on the living rock
-        y0, foot, top_ = F + .2, 6.2, z - .8
-        p.box(HILL, 80, 1.5, 9, -2, top_, "under", left="hall_wall", skip="tkb"); p.poly([(HILL, 1.5, 4.8), (HILL, .05, 4.8), (HILL, .05, 5.0), (HILL, y0, 5.0), (HILL, y0, top_), (HILL, 1.5, top_)], "hall_wall"); p.poly([(HILL, 1.5, -2), (HILL, .05, -2), (HILL, .05, 4.8), (HILL, 1.5, 4.8)], "under")
-        p.box(HILL, 80, y0 - .12, 1.5, top_ - .5, top_, "under", left="hall_wall", skip="tk")
-        for a in (HILL, 68.2, 73.4, 78.6):
-            p.box(a, a + 1.0, y0, 1.5, -2, top_ - .5, "under", skip="tkbl" if a == HILL else "tkb"); p.box(a - .02, a + 1.12, y0 - .12, 1.5, 9.4, 9.7, "under", left="hall_wall" if a == HILL else "under", skip="k")
-            for h in (7.4, 8.4, 10.7, 11.7):
-                p.wire([(a, y0 - .005, h), (a + 1.0, y0 - .005, h)], .4)
-        for i, h in enumerate((5.9, 7.0, 8.1, 10.6, 11.7)):                # courses of stone on the side that looks into the house
-            p.wire([(HILL - .012, y0, h), (HILL - .012, 8.4, h)], .45)
-            for y in (((.4, 3.0, 5.6) if i % 2 else (1.7, 4.3, 6.9))):
-                p.wire([(HILL - .012, y, h), (HILL - .012, y, h + (1.1 if h != 8.1 else 1.3))], .4)
-        for a in (64.0, 69.2, 74.4):
-            c, rr = a + 2.1, 2.1
-            arch = [(c - rr * math.cos(math.pi * i / 12), 9.7 + rr * math.sin(math.pi * i / 12)) for i in range(13)]
-            p.extrude([(a, top_ - .5)] + arch + [(a + 4.2, top_ - .5)], "xz", y0 + .25, 1.5, "under", back=False)
-            for k in (.0, .42):
-                p.wire([(c - (rr + k) * math.cos(math.pi * i / 12), y0 + .24, 9.7 + (rr + k) * math.sin(math.pi * i / 12)) for i in range(13) if 9.7 + (rr + k) * math.sin(math.pi * i / 12) < top_ - .5], .5)
-            for h in (7.0, 8.0, 9.0, 10.0, 11.0):
-                p.wire([(a, 1.49, h), (a + 4.2, 1.49, h)], .3)
-    with S.part("living rock under the hill") as p:
-        crag(p, HILL + 1.0, 80, -2, lambda u: 6.0 + 1.1 * math.sin(u * 1.3) * math.sin(u * .47 + 1), F + .32, deep=.9, wide=1.9, high_=2.0, seed=31, y1=2.2, mat="under")
+    wall_of_the_hill()
     y = 9.0
-    with S.part("houses on the hill", line=.95) as p:
+    with S.part("houses on the hill", line=.95, only="air") as p:
         for x0, x1, top, mat in ((64.4, 69.6, 21.6, "plaster"), (69.6, 77, 26.0, "brick")):
             p.box(x0, x1, y, y + 7, 10, top, mat); p.box(x0 - .14, x1 + .14, y - .2, y + 7.1, top, top + .34, "stone")
         windows(p, S, (65.1, 67.5), (z + 4.2,), 1.5, 1.8, y, .7, .4); windows(p, S, (70.4, 73.0), (z + 4.4, z + 7.8), 1.6, 1.9, y, .5, .3)
@@ -1423,6 +1694,7 @@ def hill():
 ground(); roots(); fig(); twigs(); bough(); crown(); deck(); walk(); gallery()
 glasshouse(); shards(); base_wall(); ends(); rocks(); waterfall(); pads(); wreck(); beds(); plants(); orchids_on_the_fig(); plant_case()
 lamps(); signs(); light(); park(); name_board(); hill(); climber(); bars(); fern_basket(); shallow(); moss(); thicket()
+hill_before_the_room(); gardeners_room(); climber_over_the_mouth()
 
 if __name__ == "__main__":
     S.save()

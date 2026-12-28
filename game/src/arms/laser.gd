@@ -193,6 +193,7 @@ func _burn() -> void:
 		way = Vector2(hero.dir, 0.0)
 	var edge: float = game.cam.x + game.view.x + 1.0 if way.x > 0.0 else game.cam.x - 1.0
 	var far := minf(FAR, maxf((edge - from.x) / way.x, 3.0))
+	far = minf(far, game.swallowed(from, way, far))
 	var ends: float = hero.level.reaches(from, way, far)
 	var to := from + way * minf(ends, far)
 	beam.tick(hero.pos, from, to, ends < INF)

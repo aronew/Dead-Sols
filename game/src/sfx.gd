@@ -5,6 +5,7 @@ const VOICES := 20
 var streams := {}
 var pool: Array[AudioStreamPlayer] = []
 var next := 0
+var aside: Array = []            ## and a few voices that can stand on one side: see play_from
 var bed: AudioStreamPlayer
 var weather: AudioStreamPlayer
 var held := {}                    ## sounds that go on for as long as something does: [player, how loud, ticks since it was asked for]
@@ -29,7 +30,8 @@ func _ready() -> void:
 			"tear", "parted", "lunge", "gutter", "unfold", "sung", "heave", "gate", "wrench", "toll",
 			"soles", "guard", "streak", "home", "salute", "taut", "needle", "stick", "tug", "free", "splinter", "heel",
 			"crowbar", "palms", "clamp", "porcelain", "cleave", "pulse", "panel", "seal", "scatter", "strap", "downpour", "boards", "prise", "crate", "peg", "unhook", "shingles",
-			"knees_wet", "knees_dry", "bamboo", "slides", "pole", "reaps", "snapped", "knock", "lightfall", "snuff", "kindle", "clatter"]:
+			"knees_wet", "knees_dry", "bamboo", "slides", "pole", "reaps", "snapped", "knock", "lightfall", "snuff", "kindle", "clatter",
+			"call", "dive", "unveil", "wing"]:
 		streams[n] = Art.sound("res://sound/%s.wav" % n)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
@@ -44,6 +46,28 @@ func play(n: String, db := -6.0, pitch := 1.0) -> void:
 	p.stream = streams[n]
 	p.volume_db = db
 	p.pitch_scale = pitch * randf_range(0.96, 1.04)
+	p.play()
+
+
+## The same out of one side: -1 left, 1 right. Only for what she is meant to look for; a bus of its own turns it to where it is.
+func play_from(n: String, db: float, pitch: float, side: float) -> void:
+	if aside.is_empty():
+		for i in 4:
+			AudioServer.add_bus()
+			var bus := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(bus, "Aside%d" % i)
+			AudioServer.set_bus_send(bus, "Game")
+			AudioServer.add_bus_effect(bus, AudioEffectPanner.new())
+			var one := AudioStreamPlayer.new()
+			one.bus = "Aside%d" % i
+			add_child(one)
+			aside.append(one)
+	var p := aside.pop_front() as AudioStreamPlayer
+	aside.append(p)
+	(AudioServer.get_bus_effect(AudioServer.get_bus_index(p.bus), 0) as AudioEffectPanner).pan = clampf(side, -1.0, 1.0)
+	p.stream = streams[n]
+	p.volume_db = db
+	p.pitch_scale = pitch
 	p.play()
 
 

@@ -202,6 +202,13 @@ func _turn_round() -> void:
 		if data.has(what):
 			var q: Array = data[what]
 			data[what] = [wide - q[1], wide - q[0]] if what == "train" else [wide - q[0], q[1]]
+	if data.has("secret"):
+		var q: Dictionary = data.secret
+		q.box = [wide - q.box[1], wide - q.box[0], q.box[2], q.box[3]]
+		for what: String in ["mouth", "perch", "find", "nest", "lookout"]:
+			if q.has(what):
+				q[what] = [wide - q[what][0], q[what][1]]
+		q.turned = true
 	data.signs = data.get("signs", []).map(func(q: Array) -> Array: return [wide - q[0], q[1], {"left": "right", "right": "left"}.get(q[2], q[2]), 1 - int(q[3])])
 	for what: String in ["birds", "leaves"]:
 		data[what] = data.get(what, []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))

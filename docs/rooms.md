@@ -67,6 +67,37 @@ A lift goes by itself between two floors. It comes when she is near, waits until
   godot --headless --path game --fixed-fps 60 res://tests/roomlifts.tscn -- --rooms=lifttest,lifttest~
   ```
 
+### A hidden room
+
+A place can hide a small room of its own, behind a wall with a hole in it. A white bird shows where: it sits among the pigeons nearby, and when they burst it turns against their way and flies into the hole. **The rule for ever: this bird always means a hidden room.** Never use it for anything else, and never hide a room behind a wall without it.
+
+```json
+"secret": {"box": [63, 69, 15, 19], "mouth": [63, 18.0], "perch": [61.2, 19], "find": [66.8, 19], "nest": [68.62, 16.7], "lookout": [52.6, 9]}
+```
+
+| | |
+|---|---|
+| `box` | The inside: from column, to column, from row, to row (its floor). In the grid it is `.`, open to the side on which she comes in. It ends where something in the picture stops her: a wall she cannot be cut off by, sacks, a shelf |
+| `mouth` | The point in the leaves at which the bird vanishes, on the edge of the box |
+| `perch` | Where it sits first and where it calls: on the floor outside, a step or two before the mouth. Put a group of `birds` around it |
+| `find` | Where the case with a weapon stands |
+| `nest` | Optional: where it stays when it is inside, a ledge, a beam or a basket. Without it that is 1.9 columns behind the find and 2.3 rows over its floor. Its long feathers hang down 1.7 rows from there |
+| `lookout` | Optional, only for the turned room: where it sits first there, if she would not see the perch on her way. From there it flies down to the perch before her eyes. Give it in the columns of the room as it is drawn, with a group of `birds` around it |
+
+- **What it does** (`game/src/secret.gd`, the bird itself is `game/src/white_bird.gd`): it flies in when she comes running and the hole is in the picture, and the picture keeps the hole in sight until it is gone. If she stays out, it comes back after four seconds, sits on its perch and calls, later on less often. When she is close it looks at her and slips in. If something has frightened the pigeons away before she came, it goes without them, or calls. `HEARD`, `CLOSE`, `LATER` and the others at the head of that file say when.
+- **Nothing else is white there.** The pigeons of such a room are grey and dark by themselves. Other birds, cloths and signs beside the way to the hole are for you to see to.
+- **The hole is dark at every hour,** and the bird gets dark as it goes in. Build a box behind it with `cover=1` in a colour whose *shade* is dark, and see to it that no sun falls in, in the room as it is drawn and turned round: `hill_before_the_room` in `art/blender/palmhouse.py` does that with a part that only throws a shadow (`draw=0`). Look at it at noon and at sunset, when light surfaces are at their brightest.
+- **For her the box is open, for everybody else it is wall.** Enemies do not walk in, do not see her in there and do not hit her, as long as she keeps still. If she strikes or shoots one of them from in there, they know where she is: they see her and come in. Once she is out and nobody is left in there it is closed to them again. Her own shots go into the closed hole and one does not see where they end. What she throws and what splashes goes through.
+- **What one finds:** a case with a weapon, and one drink back if she has used one, once in a run. The case opens when she has had a look round and stands at it (`LOOKS`, `HIDDEN` and `TOUCH` in `game/src/road/cases.gd`).
+- **In Blender:** build the whole inside, and give its parts `sun=0`. All that hides it from the front is `S.part(…, cover=1)`: the wall over it and the leaves over the hole. While she is inside, such a part is drawn away in strokes that begin at the hole, about 16 ticks long, with its lines, its shadow and its mirror image, and it is drawn back a moment after she has left. It has to stand still: no `turn`, `ride`, `lift`, `goes` or `only`. Several of them go as one.
+- **Leaves shake** when the bird goes through them: every colour of a cover whose name in the palette has "leaf" in it moves, the wall does not.
+- **Walk in on foot:** the hole is at least 3 rows high, and the floor runs on level. Look whether she really passes the perch, in the room as it is drawn and turned round. If not, move the perch or give a `lookout`.
+- **Test it:**
+
+  ```bash
+  godot --headless --path game --fixed-fps 60 res://tests/secret.tscn -- --rooms=palmhouse,palmhouse~,yard --only=none
+  ```
+
 ## Rooms of a district
 
 In a district ([docs/district.md](district.md)) places lie above each other too, joined by crossings. All the places work there as they are. These fields are for the rooms that are only made for it:
@@ -130,6 +161,7 @@ A small room has only one door, `left`, and its last three columns are solid. Ev
 - **What only the water shows**: `S.part(…, only="water")`, also for `S.figure`, `S.hologram`, `S.shine`, `S.mist`. Build it upright at its true place; above the water there is nothing, it throws no shadow. `only="air"` is the other way round: it stands there and the water does not know it.
 - **Soft air** (`game/src/mist.gdshader`): `S.mist(depth, foot, top, row, much)` a drifting sheet of mist, `S.shine(x, y, z, r, row, much)` a glow, `S.clouds(depth, x0, x1, low, top, row, much)` long flat clouds (three rows of the palette). Things behind a sheet are drawn before it, their lines too. `S.veils(depth, …)` does the same for sheets one builds oneself.
 - **Things that move:** `turn=` makes a part go round like a wheel, `ride=` sends it there and back like a cable car, `goes=` one way only, like a ferry. `lift=` makes it follow a lift of the room.
+- **What hides a room behind it** gets `cover=1` and goes away while she is in there: see [A hidden room](#a-hidden-room).
 - **A wall that floors run up to** gets `tuck=1`. Its ends then count as standing behind her, as every floor does. Without it the wall covers the last bit of the floor's edge.
 - **The ends of a room** go on into the wall between two rooms. The game draws a place only as far as the outer side of that wall (`between` in `look.gdshaderinc`), so let floors and walls run on for two cells: what is too long is not seen, what is too short leaves a gap.
 - **Writing** goes into a part of its own with `reads=1`. Then it stays readable when the room is turned the other way round. `when=1` shows a part only in the normal room and `when=2` only in the turned one, for signs that have to say something else there.

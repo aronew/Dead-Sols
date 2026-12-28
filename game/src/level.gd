@@ -23,6 +23,7 @@ var rows := 0
 var grid := PackedByteArray()       ## the ground of a whole district as one piece, w wide and that many rows high: see bake
 var gates: Array[Gate] = []         ## the walls between the rooms
 var stands := {}                    ## the cells in which a wall of light stands right now (wall.gd): solid for everybody, as long as it stands
+var shut := {}                      ## the cells of a hidden room (secret.gd): solid for all who ask this level. She, what she throws and what flies off anybody ask others (Main.hers, bare)
 var tall := false                   ## several floors lie over each other everywhere, not only in the rooms that say so
 
 
@@ -48,6 +49,7 @@ func clear() -> void:
 	slants.clear()
 	gates.clear()
 	stands.clear()
+	shut.clear()
 	grid = PackedByteArray()
 	w = 0
 	rows = 0
@@ -218,7 +220,7 @@ func room_at(p: Vector2) -> int:
 
 
 func solid(cx: int, cy: int) -> bool:
-	if not stands.is_empty() and stands.has(Vector2i(cx, cy)):
+	if (not stands.is_empty() and stands.has(Vector2i(cx, cy))) or (not shut.is_empty() and shut.has(Vector2i(cx, cy))):
 		return true
 	if not grid.is_empty():
 		return cx < 0 or cx >= w or cy >= rows or grid[maxi(cy, 0) * w + cx] & 3 == 1
@@ -239,7 +241,7 @@ func one_way(cx: int, cy: int) -> bool:
 func blocks(cx: int, cy: int, way: int, p := Vector2(0, -INF), drop := -INF, low := 0.3) -> bool:
 	if not solid(cx, cy):
 		return false
-	if not stands.is_empty() and stands.has(Vector2i(cx, cy)):
+	if (not stands.is_empty() and stands.has(Vector2i(cx, cy))) or (not shut.is_empty() and shut.has(Vector2i(cx, cy))):
 		return true
 	if not grid.is_empty():
 		return cx < 0 or cx >= w or cy < 0 or cy >= rows or (grid[cy * w + cx] >> 2) & (1 if way > 0 else 2) == 0 or (p.y > cy + 0.02 and not _carries(p, cy, drop, low))
