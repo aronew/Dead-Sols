@@ -73,7 +73,7 @@ func _ready() -> void:
 	var with := (game.level.rooms as Array[Room]).filter(func(r: Room) -> bool: return r.data.has("secret"))
 	truth("%d of %d rooms hide another one" % [with.size(), game.level.rooms.size()], game.secrets.size() == with.size())
 	if with.is_empty():
-		truth("where nothing is hidden there is no bird, no case and no closed cell", game.cases == null and game.level.shut.is_empty() and not game.world.get_children().any(func(n: Node) -> bool: return n is Secret or n is Cases))
+		truth("where nothing is hidden there is no bird, no case and no closed cell, unless a den lies behind a low hole", not game.world.get_children().any(func(n: Node) -> bool: return n is Secret) and (not game.dens.is_empty() or (game.cases == null and game.level.shut.is_empty() and not game.world.get_children().any(func(n: Node) -> bool: return n is Cases))))
 	else:
 		_nowhere_else(with)
 		for r: Room in with:
@@ -91,7 +91,10 @@ func _nowhere_else(with: Array) -> void:
 	for r: Room in with:
 		var b: Array = r.data.secret.box
 		cells += int((b[1] - b[0]) * (b[3] - b[2]))
-	truth("only the inside of these is closed to everybody else (%d cells), and there is one case in each" % cells, game.level.shut.size() == cells and game.hers.shut.is_empty() and game.bare.shut.is_empty() and (game.cases == game.road or game.cases.finds.size() == with.size()))
+	for d: Den in game.dens:                                        # nor does anybody else get into what lies behind a low hole
+		var hole := Den.hole_of(d.room)
+		cells += (ceili(d.box.end.x) - floori(d.box.position.x)) * (ceili(d.box.end.y) - floori(d.box.position.y)) + int(hole[1] - hole[0])
+	truth("only the inside of these is closed to everybody else (%d cells), with the holes to them, and there is one case in each" % cells, game.level.shut.size() == cells and game.hers.shut.is_empty() and game.bare.shut.is_empty() and (game.cases == game.road or game.cases.finds.size() == with.size() + game.dens.size()))
 
 
 # ------------------------------------------------------------------ the bird
@@ -315,7 +318,7 @@ func _again() -> void:
 	truth("the birds sit where they sat first and have called nobody", game.secrets.all(func(o: Secret) -> bool: return o.bird.mood == "sit" and o.called == 0 and (o.bird.pos == o.bird.perch or o.room.data.secret.has("lookout"))))
 	for o: Secret in game.secrets:
 		_from_below(o.room, o)
-	truth("the cases are shut", game.cases.finds.all(func(f: Cases.Find) -> bool: return f.t < 0 and not f.taken) and (game.cases == game.road or game.cases.finds.size() == many))
+	truth("the cases are shut", game.cases.finds.all(func(f: Cases.Find) -> bool: return f.t < 0 and not f.taken) and (game.cases == game.road or game.cases.finds.size() == many + game.dens.size()))
 	truth("nothing of the old ones is left", game.world.get_children().filter(func(o: Node) -> bool: return o is Secret and not o.is_queued_for_deletion()).size() == many)
 
 

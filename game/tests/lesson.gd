@@ -181,12 +181,18 @@ func _locked(r: Room) -> void:
 	m.pos = _spot(r, 4.0, 10.0)
 	put(r, 14.0, 10.0)
 	hands.x = _way(r)
+	var s := _sign(r)
+	var hung: float = s.piece[2]
+	var swung := 0.0
 	for i in 100:
 		hands.slide = i % 5 == 0
 		hero.hp = hero.hp_max
 		step()
+		swung = maxf(swung, absf(s.piece[2] - hung))
 	hands.x = 0.0
 	truth("%s: without the move the shutter stops her at %.2f" % [r.name, _column(r, hero.pos.x)], _column(r, hero.pos.x) < 17.0 and not hero.under())
+	step(Lesson.SHAKES + 1)
+	truth("%s: it rattles, the dark sign over it shakes (%.2f) and hangs still again" % [r.name, swung], swung > 0.03 and swung < 0.12 and is_equal_approx(s.piece[2], hung) and "_off" in s.piece[0])
 	truth("%s: the teleporter behind it sleeps" % r.name, not game.road or game.road.ports.all.all(func(p: Ports.Port) -> bool: return p.room != r or p.t < 0))
 	m.meek = false
 	m.pos = stood
@@ -213,22 +219,32 @@ func _falls(r: Room) -> void:
 		put(r, 3.0, 10.0)
 	var on := 0
 	var was := false
+	var whole := false
 	var ticks := 0
 	hands.x = 0.0
 	while s.t < Lesson.BURNS and ticks < 400:
 		var now := "_on" in (s.piece[0] as String)
+		if now and not was and on == 0:
+			whole = _whole(s)
 		on += int(now and not was)
 		was = now
 		step()
 		ticks += 1
 	truth("%s: it is dark for a breath, flickers %d times and burns after %.1f s" % [r.name, on, ticks / 60.0], on == Lesson.TUBE.size() and s.lit and ticks > (Lesson.AGAIN + Lesson.BURNS - 2 if leaves else 80) and ticks < 200)
-	truth("%s: all of it is in the picture, and so is she" % r.name, Rect2(game.cam, game.view).grow(-0.3).has_point(s.at) and Rect2(game.cam, game.view).grow(-2.0).has_point(hero.pos))
+	truth("%s: from its first flicker all of it is in the picture, and so is she" % r.name, whole and _whole(s) and Rect2(game.cam, game.view).grow(-2.0).has_point(hero.pos))
+	step(Lesson.HELD + 60)
+	truth("%s: and the picture stays with it as long as she stands there" % r.name, _whole(s) and game.lesson.hold == 1.0)
 	var x := hero.pos.x
 	hands.x = _way(r)
 	step(12)
 	hands.x = 0.0
 	truth("%s: nothing holds her while it does (%.1f cells in 12 ticks)" % [r.name, absf(hero.pos.x - x)], absf(hero.pos.x - x) > 0.7)
 	truth("%s: ROOM CLEAR does not stand over it" % r.name, game.hud.clear_shown == 0.0)
+
+
+## Is all of the sign in the picture, as it is drawn there: it hangs nearer than she stands?
+func _whole(s: Lesson.Sign) -> bool:
+	return Rect2(game.cam, game.view).encloses(Rect2(game.lesson.drawn(s), Vector2.ZERO).grow(Lesson.ROUND * Lesson.NEARER))
 
 
 func _reads(r: Room) -> void:
@@ -312,6 +328,22 @@ func _den(r: Room) -> void:
 	var case: Cases.Find = game.cases.finds.filter(func(f: Cases.Find) -> bool: return f.room == r)[0]
 	var ticks := until(func() -> bool: return game.cases.at_hand == case, 120)
 	var what: String = case.what.name
+	var held := Pad.holding
+	for how: String in ["keys", "touch"]:                             # on a phone a finger on its words takes it, wherever these stand
+		Pad.holding = how
+		var words: Rect2 = game.hud.ground_of(case)
+		for at: Vector2 in [words.position + Vector2(6, 6), words.position + Vector2(words.size.x * 0.5, 144), words.end - Vector2(6, 6)]:
+			var lay := case.what.name
+			game.cases.at_hand = case
+			game.cases.tapped(at, how == "touch")
+			truth("%s: %s on its words: %s" % [n, "a finger" if how == "touch" else "a mouse", "taken" if case.what.name != lay else "nothing"], (case.what.name != lay) == (how == "touch"))
+			if case.what.name != lay:                                 # and back again
+				game.cases.at_hand = case
+				game.cases.take()
+	Pad.holding = held
+	step(Cases.SWAP + 40)
+	game.cases.at_hand = case
+	case.taken = false
 	hands.take = true
 	step(2)
 	truth("%s: its case opens by itself, and she takes the %s" % [n, what], ticks >= 0 and case.taken and case.what.name != what)

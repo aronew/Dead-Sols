@@ -235,7 +235,6 @@ func stand_at(at: Vector2) -> void:
 	through = false
 	out = 99
 	ducks = 0
-	look = 0
 	asks = 0
 	tall = TALL
 	wake.gone()
@@ -264,6 +263,7 @@ func _go(s: S) -> void:
 		left = 0
 	lifts = false
 	recoil = 0
+	look = 0                     # whatever else she does now, also by a blow: she does not kneel there any more
 	state = s
 	st = 0
 
@@ -1381,11 +1381,13 @@ func _looks_in() -> void:
 	var to := level.hole_ahead(pos + Vector2(dir * half, 0), dir, HOLE_NEAR)
 	if to.is_empty() or (_edge_off(to) > 0.05 and absf(went) > 0.02) or (_edge_off(to) > 0.05 and asks == 0):
 		return
-	var asked := asks > 0
+	var bars := not Moves.has("slide")
+	var asked := bars and asks > 0
 	asks = 0
-	if asked and game.close_by(pos, 9.0):                   # then it only rattles
-		Sfx.play("slats", -16.0, 1.1)
-	if game.close_by(pos, 9.0) or (looks_at.has(to.x0) and not (asked and not Moves.has("slide"))):
+	var looks: bool = not game.close_by(pos, 9.0) and (asked or not looks_at.has(to.x0))
+	if asked or (bars and (looks or ran < 2)):              # she runs up against it, or wants to get in: it answers, also when it is no time to look
+		game.lesson.rattles(to)
+	if not looks:
 		return
 	looks_at[to.x0] = true
 	look = 1

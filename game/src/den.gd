@@ -2,7 +2,7 @@ class_name Den
 extends RefCounted
 ## A room behind a low hole: "den" in the room file (docs/rooms.md). She comes in on her knees, and while she is still under the edge the wall before it
 ## goes away in broad strokes. In it stands a case with a weapon. Nobody but her gets, sees or shoots in there. Where its hole is not there, as in some rooms that
-## are turned round, neither is the den: it is solid ground then, for everybody.
+## are turned round, neither is the den: then nobody gets in there.
 
 const OPENS := 16                     ## ticks until the wall before it is gone, one step every two ticks
 const EARLY := 1.7                    ## it begins to go when she has only so far to slide under the edge: so she comes out into a room that is there
@@ -51,7 +51,7 @@ static func hole_of(r: Room) -> Array:
 	return []
 
 
-## The run is over, and everything is as it was.
+## The run is over, and the wall stands there again. (The cells it has shut belong to the level, which begins anew with the next run.)
 func leave() -> void:
 	_uncover(0)
 

@@ -42,9 +42,8 @@ The short list. Everything here is explained further down.
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird is on a TEST PAGE |
 | The inside of the train, with people who sell things | AGREED as the room between districts; what they sell is WANTED |
-| Enemies drop gold and sols | WANTED |
-| Weapon stands cost gold, and she chooses sword **or** gun | WANTED |
-| Weapon upgrades for gold, for this run | WANTED |
+| Enemies drop gold, weapon stands cost it (sword **or** gun), and it makes a weapon stronger for this run | BEING BUILT on a test page (28 Dec) |
+| Enemies drop sols | WANTED |
 | Things bought with sols that stay for good | WANTED |
 | Mutations and buffs | WANTED |
 | A super that clears a crowd | WANTED, three pictures to choose from |
@@ -65,7 +64,7 @@ The short list. Everything here is explained further down.
 - **Maze-like, not a real maze, AGREED:** the road winds, splits and turns back, but one always knows the direction. Only a clear way would be boring, a real maze confusing.
 - **Nobody walks back, AGREED:** a dead end, or a long way back, ends in a teleporter. She always chooses on the map where to go. **TEST PAGE**
 - **Up and down:** jumps, long drops and ways that turn back are IN THE GAME, lifts on a TEST PAGE. No ladders, few stairs.
-- **Secret places, AGREED:** every district hides some. Five ways lead to them: a white bird that flies into a wall, a floor where the lift does not stop, a missing voice in the music, water that runs into a crack, and a mirror that shows a lamp nobody sees. [secrets.md](secrets.md) has each of them. How many there are and what lies inside is still a proposal. The white bird is built in the palm house, on a **TEST PAGE**.
+- **Secret places, AGREED:** every district hides some. Five ways lead to them: a white bird that flies into a wall, a floor where the lift does not stop, a missing voice in the music, water that runs into a crack, and a mirror that shows a lamp nobody sees. [secrets.md](secrets.md) has each of them. How many there are and what lies inside is still a proposal. The white bird is built in the palm house, on a **TEST PAGE**, and was found there by a player whom nobody had told where to look.
 - **Platforms** are easy to notice, but never shout.
 - **Two districts to choose from** at some stops, as in Dead Cells: WANTED.
 - **What she starts with:** only the katana, everything else found or bought. OPEN, a proposal.
@@ -103,7 +102,7 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 ## Gold and sols
 
-The idea is clear. How it works in detail is still being talked through, and nothing of it gets built before that.
+**Gold is BEING BUILT** on a test page (28 Dec): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). How sols work in detail is still being talked through, and nothing of them gets built before that.
 
 | | Gold | Sols |
 |---|---|---|
@@ -116,9 +115,9 @@ The idea is clear. How it works in detail is still being talked through, and not
 - **What sols buy, WANTED:** from Momo weapons, skills, mutations and outfits, once she has found their blueprint; more healing drinks, a backpack, recycling, some gold that outlives her. After a boss, better weapons, from Momo or a blacksmith (OPEN).
 - **Why:** people should *want* to fight, and at a weapon stand they should have to choose.
 
-**OPEN:** how much each enemy drops, all prices, and whether gold also comes from purses and bosses. Two proposals exist, an older one with more rules in [run.md](run.md#sols-and-gold) and this newer, simpler one:
+**OPEN:** whether gold also comes from purses and bosses, and all numbers for sols. An older proposal with more rules stands in [run.md](run.md#sols-and-gold). The newer, simpler one:
 
-- gold: 5 to 30 for each enemy, about 880 in a district; a weapon 200; upgrades 300, then 600
+- gold: as it is being built now, see above
 - sols: 1 to 3 for each enemy, about 100 in a district
 
 ## The hero
@@ -134,7 +133,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 |---|---|
 | **A super** that fills with kills and clears a crowd: *One Cut*, *Dead Sun* or *Red Storm* ([pictures](../drafts/supers)) | WANTED. Which one first? |
 | **New moves earned for good**, on top of all she can do today. Each one opens ways and districts that were closed before, as runes do in Dead Cells | AGREED |
-| **Knee Slide**: a fast, low slide. Opens low holes in walls | The slide itself is AGREED (27 Dec): tried on the test page with every weapon, and it is fun. How she earns it is AGREED too (28 Dec, pictures in `drafts/moves/slide_holes.jpg`): she beats a stray Sweep Runner in a tram wash, the dark sign over the low way lights up, and the slide is hers for good. The first low hole is a half-shut shutter under the Rooftops, with a lantern workshop and a weapon behind it. IN WORK on a test page of its own, where she begins without the slide. Later: the Bridge and Old Town |
+| **Knee Slide**: a fast, low slide. Opens low holes in walls | The slide itself is AGREED (27 Dec): tried on the test page with every weapon, and it is fun. How she earns it is AGREED too (28 Dec): she beats a stray Sweep Runner in a tram wash, the dark sign over the low way lights up, and the slide is hers for good. The first low hole is a half-shut shutter under the Rooftops, with a lantern workshop and a weapon behind it. Both on a **TEST PAGE** of their own, where she begins without the slide ([pictures](../drafts/moves/slide_holes_built.jpg)). Later: the Bridge and Old Town |
 | **Red Line**: she throws her sash. It pulls light enemies to her, and her to heavy ones and to hooks. Opens hatches with a hook | AGREED |
 | **Wall Run**: she runs up a wall and kicks off it. Opens high doors | AGREED |
 | From whom she earns each move, which buttons they use and where the closed ways are: [proposal](../drafts/moves/plan.md) | OPEN |
@@ -254,5 +253,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | The three moves are Knee Slide, Red Line and Wall Run | each opens one kind of closed way: low, hooked, high |
 | 27 Dec | The knee slide stays as it is | tried on the test page: sliding is fun, even with nobody to fight |
 | 28 Dec | She earns the knee slide by beating the Sweep Runner in the tram wash, and the first low hole is under the Rooftops | one place teaches the move, the next one uses it |
+| 28 Dec | Gold gets built next | fighting has to pay, and there was no sense of reward yet |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |

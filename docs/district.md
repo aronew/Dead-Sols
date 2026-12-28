@@ -123,7 +123,7 @@ Over a gate of the road hangs a sign with a train and an arrow. **Over a gate th
 
 ## What there is to find
 
-At the end of every side way stands a case, and in the great one two. A case opens by itself when she comes near, and a weapon she does not carry floats over it, with its name and what it does. **She takes it with E, Y on a gamepad, or Use on a phone, and leaves her own in its place.** So nothing is ever lost, and nobody has to take anything. Beside a case these keys never fire her gun, and the button on the phone never does. The two cases of the great find hold a sword and a gun, and the second springs open right after the first, so that whoever runs in has seen both before she is past them.
+At the end of every side way stands a case, and in the great one two. A case opens by itself when she comes near, and a weapon she does not carry floats over it, with its name and what it does. **She takes it with E, Y on a gamepad, or Use on a phone, and leaves her own in its place.** So nothing is ever lost, and nobody has to take anything. Beside a case these keys never fire her gun, and the button on the phone never does. A tap on the case or on its words takes it too. The two cases of the great find hold a sword and a gun, and the second springs open right after the first, so that whoever runs in has seen both before she is past them.
 
 The number keys for other weapons are off in a district, or there would be nothing to find.
 

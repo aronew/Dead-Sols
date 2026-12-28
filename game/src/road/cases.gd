@@ -5,7 +5,8 @@ extends Node2D
 
 const SEES := 3.4                     ## so close to a case it opens,
 const NEXT := 12                      ## and so many ticks after it the one beside it opens too, or whoever runs in is past that before it is open
-const NEAR := 3.2                     ## so close she can take what is in it: the words come with the lid
+const NEAR := 3.2                     ## so close she can take what is in it: the words come with the lid,
+const DEEP := 4.0                     ## or so close, in a den: she comes in sliding, and does not stop before the wall behind the case
 const SNAP := 5                       ## ticks the lid is pressed down before it flies open
 const SWAP := 50                      ## so long after a swap it lets go of nothing, so that a key pressed twice does not take her own weapon back
 const FLOATS := 2.28                  ## how high over the floor the weapon stands in the air
@@ -24,6 +25,7 @@ class Find:
 	var wait := 0                     ## and how long it still keeps it
 	var taken := false                ## she has taken something from it
 	var higher := 0.0                 ## the words stand so much higher: where the ceiling is low they would cover the room
+	var near := NEAR                  ## how close she has to be to take it
 	var hidden := false               ## it stands in a room nobody has shown her (secret.gd)
 	var pics: Array[Sprite2D] = []
 
@@ -63,6 +65,7 @@ func hide_in(r: Room, at: Array, hidden := false) -> void:
 	var new := bag.filter(func(n: String) -> bool: return not n in there)
 	_put(r, float(at[0]), float(at[1]), _mixed(new if new else bag), _higher(at))
 	finds[-1].hidden = hidden
+	finds[-1].near = TOUCH if hidden else DEEP
 
 
 ## The third number of a find in a room file.
@@ -151,7 +154,7 @@ func tick() -> void:
 		if f.t >= 0:
 			_opens(f)
 		f.wait = maxi(f.wait - 1, 0)
-		if f.up > 14 and f.wait == 0 and absf(d.x) < (TOUCH if f.hidden else NEAR) and absf(d.y) < 1.6 and hero.state != Hero.S.DEAD and (at_hand == null or _rather(f, at_hand)):
+		if f.up > 14 and f.wait == 0 and absf(d.x) < f.near and absf(d.y) < 1.6 and hero.state != Hero.S.DEAD and (at_hand == null or _rather(f, at_hand)):
 			at_hand = f
 
 
@@ -214,7 +217,7 @@ static func _close(at: Vector2, p: Vector2) -> bool:
 
 ## Is there a case close by?
 func beside(at: Vector2) -> bool:
-	return finds.any(func(f: Find) -> bool: return _close(at, f.at))
+	return finds.any(func(f: Find) -> bool: return _close(at, f.at) or (absf(at.x - f.at.x) < f.near and absf(at.y - f.at.y) < 1.6))
 
 
 ## The one she carries of the same kind.
@@ -262,10 +265,9 @@ func enters(r: Room) -> void:
 			_let_go(f.what)
 
 
-## A touch of the screen: on what she stands before, it takes that. A mouse does nothing here.
+## A touch of the screen: on what she stands before, or on the words over it, it takes that. A mouse does nothing here.
 func tapped(at: Vector2, finger := true) -> void:
-	var up := Hud.LIFT + (Hud.OVER if at_hand and at_hand.hidden else 0.0)
-	if finger and at_hand and Rect2(game.on_screen(at_hand.at) + Vector2(-190, -360 - up), Vector2(380, 380 + up)).has_point(at):
+	if finger and at_hand and Rect2(game.on_screen(at_hand.at) + Vector2(-190, -360), Vector2(380, 380)).merge(game.hud.ground_of(at_hand).grow(12.0)).has_point(at):
 		take()
 
 

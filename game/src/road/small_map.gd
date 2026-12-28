@@ -440,7 +440,8 @@ func draw(hud: Hud) -> float:
 			_port(hud, spot(hud, p.at - Vector2(0, 1.0)), false)
 	if grown < 0.5:
 		for q: Array in _low():
-			_squares(hud, [spot(hud, q[1])], fat)
+			if Moves.has(q[0].move):                                  # as long as it is dark she cannot get what lies there
+				_squares(hud, [spot(hud, q[1])], fat)
 	_train(hud, train_spot(hud))
 	if ports.chosen and ports.chosen.awake():                        # over everything else
 		_port(hud, spot(hud, ports.chosen.at - Vector2(0, 1.0)), ports.choosing)

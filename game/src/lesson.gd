@@ -14,14 +14,20 @@ const SETTLES := 190                  ## so long after that its light is as calm
 const STILL := 40                     ## so long after it burns rain and music stay down,
 const SOFTER := -12.0                 ## and so much softer his last pieces fall, in decibels,
 const SOON := 14                      ## from so long before it comes on
-const LATE := 30                      ## it waits for her: so long after it could have come on she gets the words without it
+const GETS := 24                      ## the picture may still be on its way to it: so long it waits for that and thinks nothing of it.
+const LATE := 30                      ## If she is not there it waits for her: so long after it could have come on she gets the words without it
 const SAYS := 14                      ## the words come so soon after it burns,
 const READ := 100                     ## and stay at least so long, also if she has slid through before they were there
-const HELD := 80                      ## and so long the picture stays with it
+const HELD := 80                      ## and so long the picture stays with it,
+const STAYS := 260                    ## or so long, for somebody who stands still and looks
 const ROUND := 0.98                   ## half as wide as the sign
 const EDGE := 5.0                     ## so much of the picture she keeps before her and behind her, however far it leans
 const HALO := 4.2                     ## how far its light reaches, in cells,
-const BEFORE := 1.62                  ## from so far before her: that is where the sign hangs
+const BEFORE := 1.62                  ## from so far before her: that is where the sign hangs,
+const NEARER := 1.11                  ## and so much larger it is drawn, and further from the middle of the picture, than what stands where she does
+const EMPTY := 0.9                    ## the picture leans until so much of it is left beside the sign
+const SHAKES := 26                    ## when the shutter under it rattles it shakes on its bar, for so many ticks,
+const SWINGS := 0.10                  ## and at first so far to each side
 const POOL := Vector2(1.5, 2.3)       ## how large it lies on the wet floor under it, from side to side and into the picture,
 const POOL_AT := -1.0                 ## and where in it its middle is
 const DOORWAY := 3.0                  ## so far outside its room she still counts as there
@@ -54,6 +60,11 @@ var said := 0.0                       ## how far the words are there,
 var by: Sign = null                   ## and beside which sign
 var hold := 0.0                       ## how far the picture leans to it
 var low := false                      ## she was under an edge a tick ago
+var moment: Sign = null               ## the one that comes on right now, or is about to
+var lone := 0.0                       ## and how far the words over a case make room for that
+var shook := 0                        ## ticks left of the last rattle,
+var shaken: Sign = null               ## and the sign that shakes with it
+var at_rest := INF                    ## where she stood when it began to burn. INF: she has walked on since
 var halo := _lamp(Vector2(HALO, HALO), ROUND / HALO)
 var pool := _lamp(POOL, 0.0)
 
@@ -98,6 +109,11 @@ func begin() -> void:
 	said = 0.0
 	hold = 0.0
 	low = false
+	moment = null
+	lone = 0.0
+	shook = 0
+	shaken = null
+	at_rest = INF
 
 
 ## The rooms before this one are gone, and with them their signs.
@@ -106,6 +122,8 @@ func forget(before: int) -> void:
 	if by and by.room.index < before:
 		by = null
 		said = 0.0
+	if shaken and shaken.room.index < before:
+		shaken = null
 
 
 func hangs(r: Room) -> void:
@@ -157,12 +175,19 @@ func tick() -> void:
 		elif not _seen(s):
 			s.alone += 1
 			s.told = s.told or s.alone > LATE
-		elif s.alone > 0:                                          # she is back: it leaves her a moment to look round
+		elif s.alone > GETS:                                       # she is back: it leaves her a moment to look round
 			s.alone = 0
 			s.wait = AGAIN
 		else:
 			s.lit = true
 			_burns(s)
+	at_rest = at_rest if absf(game.hero.pos.x - at_rest) < 0.5 else INF
+	moment = null
+	for s in signs:
+		if s.teaches and _near(s) and ((s.wait >= 0 and s.wait < BREATH - LEANS and not s.lit) or (s.t >= 0 and s.t < BURNS + HELD)):
+			moment = s
+	lone = move_toward(lone, 1.0 if moment else 0.0, 1.0 / 14.0)
+	_shakes()
 	_edge()
 	_words()
 
@@ -187,10 +212,11 @@ func _burns(s: Sign) -> void:
 		Sfx.play("tube", -1.5)
 		Sfx.play("starter", -4.0, 1.34)
 		game.note("the sign burns")
+		at_rest = game.hero.pos.x
 	if s.t >= BURNS:
 		var k := s.t - BURNS
 		var swells := 0.075 * exp(-k / 7.0) * cos(k * 0.55)
-		s.piece[4] = Vector3.ONE * (1.0 + swells)
+		s.piece[4] = Vector3(1.0 + swells, 1.0 + swells, 1.0)      # not into the picture: the rings of its light lie close to the wall behind it
 		s.piece[1] = s.at.y - s.room.at.y + BAR * swells           # the bar stays under the ceiling
 
 
@@ -207,7 +233,13 @@ func _shows(s: Sign, on: bool) -> void:
 
 ## Is she there to see it, and is it in the picture?
 func _seen(s: Sign) -> bool:
-	return _near(s) and game.hero.state != Hero.S.DEAD and Rect2(game.cam, game.view).grow(-0.2).encloses(Rect2(s.at, Vector2.ZERO).grow(ROUND))
+	return _near(s) and game.hero.state != Hero.S.DEAD and Rect2(game.cam, game.view).grow(-0.2).encloses(Rect2(drawn(s), Vector2.ZERO).grow(ROUND * NEARER))
+
+
+## Its middle, where the picture shows it.
+func drawn(s: Sign) -> Vector2:
+	var mid: Vector2 = game.cam + game.view * 0.5
+	return mid + (s.at - mid) * NEARER
 
 
 ## Is she in its room, or in the doorway?
@@ -227,9 +259,9 @@ static func light(s: Sign, t: float) -> float:
 
 ## The picture leans over to it a little, if she stands so far away that it is not in it. She can go wherever she likes.
 func leans(goal: Vector2) -> Vector2:
-	var one: Sign = null
+	var one := moment
 	for s in signs:
-		if s.teaches and _near(s) and ((s.wait >= 0 and s.wait < BREATH - LEANS and not s.lit) or (s.t >= 0 and s.t < BURNS + HELD)):
+		if s.teaches and at_rest < INF and s.t >= BURNS and s.t < BURNS + STAYS and _near(s):
 			one = s
 	if one:
 		by = one
@@ -237,12 +269,36 @@ func leans(goal: Vector2) -> Vector2:
 	if hold == 0.0 or by == null:
 		return goal
 	var wide: float = game.view.x
-	var x: float = clampf(goal.x, by.at.x + ROUND + 0.9 - wide, by.at.x - ROUND - 0.9)
+	var reach := ROUND + wide * 0.5 - (wide * 0.5 - EMPTY) / NEARER      # so far from the side of the picture its middle has to stay
+	var x: float = clampf(goal.x, by.at.x + reach - wide, by.at.x - reach)
 	x = clampf(x, game.hero.pos.x + EDGE - wide, game.hero.pos.x - EDGE)
 	return Vector2(lerpf(goal.x, x, smoothstep(0.0, 1.0, hold)), goal.y)
 
 
 # ------------------------------------------------------------------ her knees, and the words
+## She comes up against the shutter, or wants to get under it, and cannot: it rattles, and the sign over it shakes. hole: which one (Level.holes).
+func rattles(hole: Dictionary) -> void:
+	if shook > SHAKES - 8:
+		return
+	shook = SHAKES
+	if shaken:                                                     # the one that shook before hangs still again
+		shaken.piece[2] = shaken.at.x - shaken.room.at.x
+	shaken = null
+	for s in signs:
+		if s.room.index == hole.room and s.at.x > hole.x0 - 2.0 and s.at.x < hole.x1 + 2.0:
+			shaken = s
+	Sfx.play("slats", -16.0, 1.1)
+
+
+func _shakes() -> void:
+	if shook == 0:
+		return
+	shook -= 1
+	if shaken:
+		var k := float(shook) / SHAKES
+		shaken.piece[2] = shaken.at.x - shaken.room.at.x + SWINGS * k * k * sin((SHAKES - shook) * 1.15)
+
+
 ## The slats of a shutter rattle softly when she goes under them. The first time she has done it with a move she was given here, it is learned.
 func _edge() -> void:
 	var now: bool = game.hero.under()

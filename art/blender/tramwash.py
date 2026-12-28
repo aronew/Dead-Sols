@@ -293,12 +293,13 @@ def light():
 def shutter_wall():
     x, w = A + 0.14, 0.15
     with S.part("deep wall", sun=0, tuck=1) as p:
-        p.box(x, B, F, BACK, LOW, HOOD[1], "under", skip="tkf"); p.box(x, B, OVER, BACK, HOOD[1] - 0.04, TOP, "wash_wall", skip="tkb")
+        p.box(x, B, F, BACK, LOW, HOOD[1], "under", skip="tkfr"); p.box(x, B, OVER, BACK, HOOD[1] - 0.04, TOP, "wash_wall", skip="tkbr")
         p.box(A - 0.03, x, SIDE + 0.24, BACK, 0, DADO, "wash_tile", skip="rkb"); p.box(A - 0.03, x, OVER, BACK, HOOD[1] - 0.04, TOP, "wash_wall", skip="rktb"); p.box(A - 0.03, x, SIDE + 0.24, BACK, DADO, HOOD[1], "wash_wall", skip="rktb")
-        p.box(B, B + 0.03, F + 0.02, BACK, LOW, DADO, "wash_tile", skip="lkb"); p.box(B, B + 0.03, F + 0.02, BACK, DADO, HOOD[1], "wash_wall", skip="lkb"); p.box(B, B + 0.03, OVER, BACK, HOOD[1], TOP, "wash_wall", skip="lkb")
+        p.poly([(B, F, LOW), (B, BACK, LOW), (B, BACK, DADO), (B, F, DADO)], "wash_tile")      # its other side: one piece from the tiles to the ceiling, without a seam where the hood is
+        p.extrude([(F, DADO), (BACK, DADO), (BACK, TOP), (OVER, TOP), (OVER, HOOD[1]), (F, HOOD[1])], "yz", B - 0.02, B, "wash_wall", back=False, sides=[""] * 6)
     with S.part("under the deep wall", sun=0, line=0.8) as p:              # a plain wall far back, pale enough for her dark hair
-        p.box(A - 0.03, B, SIDE + 0.22, SIDE + 0.30, 0, LOW + 0.3, "low_wall", skip="klrtb"); p.box(A - 0.03, B, SIDE + 0.17, SIDE + 0.22, 0, 0.2, "hall_dark", skip="klrb")
-        p.box(B - 0.20, B + 0.03, SIDE, BACK - 0.08, 0, LOW, "hall_dark", skip="ktb")      # and a post where it ends, as on the other side
+        p.box(A - 0.03, B - 0.1, SIDE + 0.22, SIDE + 0.30, 0, LOW + 0.3, "low_wall", skip="klrtb"); p.box(A - 0.03, B - 0.1, SIDE + 0.17, SIDE + 0.22, 0, 0.2, "hall_dark", skip="klrb")
+        p.box(B - 0.20, B, SIDE, BACK - 0.08, 0, LOW, "hall_dark", skip="ktb")      # and a post where it ends, as on the other side
     with S.part("light under the deep wall", sun=0, cast=0, line=0) as p:   # day comes from the other side
         p.mark([(B - 0.20, 0.2), (B - 0.20, LOW + 0.1), (B - 0.85, LOW + 0.1), (B - 1.5, 0.2)], SIDE + 0.20, "low_day", 0.0)
     with S.part("shutter", sun=0, line=0.9, tuck=1) as p:                  # it runs round the corner, and has stopped one cell above the floor
@@ -306,7 +307,7 @@ def shutter_wall():
         z = LOW + 0.24 + 0.27
         while z < HOOD[0] - 0.1:
             p.wire([(A - 0.004, SIDE, z), (A - 0.004, F - 0.010, z), (B - w, F - 0.010, z)], 0.5); z += 0.27
-        p.box(B - w, B + 0.02, F - 0.05, F + 0.06, LOW, HOOD[0], "hall_dark", skip="kt"); p.box(A - 0.06, x, SIDE, SIDE + 0.26, 0, HOOD[0], "hall_dark", skip="rbt")      # the rails it runs in
+        p.box(B - w, B, F - 0.05, F, LOW, HOOD[0], "hall_dark", skip="kt"); p.box(A - 0.06, x, SIDE, SIDE + 0.26, 0, HOOD[0], "hall_dark", skip="rbt")      # the rails it runs in
         for u in (17.75, 19.0):                                            # the handles one pulls it down by
             p.box(u, u + 0.36, F - 0.09, F - 0.02, LOW + 0.32, LOW + 0.40, "unit", skip="k")
     with S.part("foot of the shutter", sun=0, line=0.9, tuck=1) as p:      # striped: mind your head
@@ -338,11 +339,11 @@ def cell():
     """Behind it: a bare corner of the hall, and in it the capsule."""
     with S.part("cell", sun=0) as p:
         p.extrude([rect(B, END, 0, TOP), circle(FAN[0], FAN[1], FAN[2], 40)], "xz", BACK, BACK + 0.3, "wash_wall", back=False, sides=[""] * 4 + ["crt_dark"] * 40)
-        p.box(B + 0.03, END, BACK - 0.08, BACK, 0, DADO, "wash_tile", skip="kblr"); p.box(B + 0.03, END, BACK - 0.12, BACK, DADO, DADO + 0.13, "wash_tile_b", skip="klr")
+        p.box(B, END, BACK - 0.08, BACK, 0, DADO, "wash_tile", skip="kblr"); p.box(B, END, BACK - 0.12, BACK, DADO, DADO + 0.13, "wash_tile_b", skip="klr")
         p.box(END - 0.08, END, F + 0.06, BACK - 0.08, 0, DADO, "wash_tile", skip="kbr"); p.box(END - 0.12, END, F + 0.03, BACK - 0.12, DADO, DADO + 0.13, "wash_tile_b", skip="kr")
         p.box(END - 0.02, END, F + 0.06, BACK, DADO + 0.13, TOP, "wash_wall", skip="ktbr")
     with S.part("cell, shade", sun=0, line=0) as p:
-        p.mark(rect(B + 0.03, END, 0, TOP - 0.3), BACK - 0.14, "hall_shade", 0.0)
+        p.mark(rect(B, END, 0, TOP - 0.3), BACK - 0.14, "hall_shade", 0.0)
     with S.part("pipes in the cell", sun=0, line=0.9) as p:
         for x, r in ((21.05, 0.10), (21.38, 0.07)):
             p.cyl((x, BACK - 0.25, 0), (x, BACK - 0.25, TOP), r, "hall_teal", 12)
@@ -424,7 +425,7 @@ def foam():
             p.wire([(a + r * math.cos(math.radians(g)), y - 0.43, b + r * math.sin(math.radians(g))) for g in range(200, 341, 14)], 0.55)
     for i, (a, b, r, t, rest, start) in enumerate(((9.24, 3.30, 0.15, 6.5, 1.8, 0.0), (9.30, 2.40, 0.11, 5.0, 3.2, 2.6))):      # and now and then some of it goes, down into the heap
         with S.part(f"foam that slides {i}", sun=0, cast=0, line=0.9, goes=(8.98 - a, 0.06 - b, t, rest, start)) as p:
-            p.mark(tuft(a, b, r), y - 0.24, "wash_foam", 0.0)
+            p.mark(tuft(a, b, r), y - 0.36, "wash_foam", 0.0)
     with S.part("foam on the floor", sun=0, line=0.9) as p:                # it lies in heaps round the feet of the brushes
         for a, b, h, q in ((6.95, 8.62, 0.34, 1.84), (8.40, 9.45, 0.22, 1.78), (11.35, 12.95, 0.30, 1.86), (12.85, 13.55, 0.15, 1.82)):
             c, n = (a + b) / 2, 7
@@ -443,7 +444,7 @@ def brush(p, x, y, z0, z1, r, n=13):
     h, m = (z1 - z0) / n, 44
     for i in range(n):
         low, high = z0 + i * h - 0.05 * h, z0 + (i + 1) * h + 0.10 * h
-        mat = "wash_brush_b" if i % 4 == 2 else "wash_brush"
+        mat = "wash_roll_b" if i % 4 == 2 else "wash_roll"
         turn = R.uniform(0, 0.14)
         a, b = [], []
         for k in range(m):
@@ -477,11 +478,11 @@ def frame():
         for s in (-1, 1):                                                  # spray pipes, with nozzles that look at the tram
             x = MID + s * 2.80
             p.cyl((x, y - 0.24, 0.55), (x, y - 0.24, 4.86), 0.045, "hall_cream", 8)
-    for s in (-1, 1):                                                      # they turn: art/ink/wash_brush.py draws them. The wet floor shows the roll behind that drawing
-        S.figure(f"brush {s}", "wash_brush", MID + s * 2.12, y - 0.62, 0.30, 4.10, {"light": "wash_brush_b", "mid": "wash_brush", "line": "ink"})
-    with S.part("brushes, rolls", sun=0, line=0) as p:
+    for s in (-1, 1):                                                      # they turn: art/ink/wash_brush.py draws them, in rows of the palette that no sun washes out
+        S.figure(f"brush {s}", "wash_brush", MID + s * 2.12, y - 0.62, 0.30, 4.10, {"light": "wash_roll_b", "mid": "wash_roll", "line": "wash_ink"})
+    with S.part("brushes, rolls", sun=0, line=0) as p:                     # for the wet floor, which shows no drawing. Flat and close behind it, so that nobody sees it beside it
         for s in (-1, 1):
-            p.cyl((MID + s * 2.12, y, 0.36), (MID + s * 2.12, y, 4.36), 0.38, "wash_brush", 14)
+            p.mark(rect(MID + s * 2.12 - 0.38, MID + s * 2.12 + 0.38, 0.36, 4.30), y - 0.58, "wash_brush", 0.0)
     with S.part("brushes, shadow", sun=0, floor=1, line=0) as p:
         for s in (-1, 1):
             shadow(p, MID + s * 2.12 - 0.75, MID + s * 2.12 + 0.75, y - 0.62, y + 0.5)

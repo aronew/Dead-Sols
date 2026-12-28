@@ -127,7 +127,7 @@ func _leaves() -> void:
 func opens_next(by_train: bool) -> bool:
 	if not looked:
 		looked = true
-		ahead = game.run.needs(game.next_dice(by_train), game.run.legs + int(by_train))
+		ahead = game.run.needs(game.next_dice(by_train), game.run.legs + 1 if by_train else 0)      # a new run begins without any train behind her
 	elif not ahead.is_empty():
 		var q: Array = ahead.pop_front()
 		game.scenery.prepare(q[0], q[1])

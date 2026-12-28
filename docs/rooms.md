@@ -117,7 +117,7 @@ Some ways are one cell high: only somebody on her knees gets through. **They are
 - **The wall before a den** is a cover like that of a hidden room. It goes away while she is still under the edge, so she comes out into a room that is there (`game/src/den.gd`).
 - **Rain** stops for the picture while one looks in, and she hears it from far.
 - **One press is enough.** Down, within two cells of the edge from standing and from further away on a run, and she goes through and comes up on the other side by herself. Nobody can hit her from the other side of the wall, no enemy fits under it, and no wheel of one either. What she presses under it counts as soon as she is out.
-- **Without the move** she kneels down before it and looks what is in there: the first time by herself, later whenever she presses down.
+- **Without the move** she kneels down before it and looks what is in there: the first time by herself, later whenever she presses down. A blow ends it. The edge rattles and the dark sign over it shakes on its bar, also with enemies about, when it is no time to look.
 - **On the map of a district** the round sign stands at its place once she has seen it, dark or lit, until she has taken what lies behind it ([docs/district.md](district.md#the-small-map)).
 - **Under the edge** it has to be pale enough for her dark hair, and light from the other side has to fall on the floor. So one sees that the way goes on.
 
@@ -135,15 +135,17 @@ The test takes two minutes; `--part=ins`, `late`, `ends`, `outs`, `foes`, `dies`
 "guard": {"x": 14.9, "row": 10, "who": "runner", "home": [2.3, 17]}
 ```
 
-As long as the move is not hers, `who` stands there and never leaves the columns `home`. When he falls the move is hers at once. It gets quiet, the tubes of the sign flicker and catch, and it burns while she can already run on. The words with its key stay until she has used it (`game/src/lesson.gd`). If she is not in the room it all waits for her. Once the move is hers this room does not come any more, in no later run either.
+As long as the move is not hers, `who` stands there and never leaves the columns `home`. When he falls the move is hers at once. It gets quiet, the tubes of the sign flicker and catch, and it burns while she can already run on. The picture leans over until all of the sign is in it, and stays so as long as she stands there. Words over a case make room meanwhile. The words with its key stay until she has used it (`game/src/lesson.gd`). If she is not in the room it all waits for her. Once the move is hers this room does not come any more, in no later run either.
 
-The first one is the **tram wash**, `tramwash_01.json`. In a district `game/src/run.gd` puts it in the place of the first small room of the road: so it has the size, the floor and the door of the small rooms, and `prove 4 --earn=tramwash` proves a map with it. Its brushes turn: `art/ink/wash_brush.py` draws them, six drawings that lead back into the first.
+The first one is the **tram wash**, `tramwash_01.json`. In a district `game/src/run.gd` puts it in the place of the first small room of the road: so it has the size, the floor and the door of the small rooms, and `prove 4 --earn=tramwash` proves a map with it. Its brushes turn: `art/ink/wash_brush.py` draws them, six drawings that lead back into the first. They have rows of their own in the palette, `wash_roll`, `wash_roll_b` and `wash_ink`, so that no sun washes out their blue.
 
 ```bash
-godot --path game -- --rooms=tramwash,roofs --earn=slide
+godot --path game -- --rooms=tramwash~,roofs --earn=slide
 godot --headless --path game --fixed-fps 60 res://tests/lesson.tscn -- --rooms=tramwash,roofs --earn=slide
 godot --headless --path game --fixed-fps 60 res://tests/guard.tscn
 ```
+
+It has only one door. To play it, give it the way round in which that door leads on, first in `--rooms` as here. In `--stops` a list needs a way out at its end: let it end with a room that has a second door, or with `platform`.
 
 ## Rooms of a district
 

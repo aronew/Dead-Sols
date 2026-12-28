@@ -4,6 +4,7 @@ extends Node2D
 ## and the sound of both. It is drawn behind her, grows with her speed and dies down with it.
 
 const KNEES := 0.30              ## so far behind the middle of her feet the water leaves the floor
+const LOW := 0.45                ## at a low hole no line of the torn air is higher than that: there her face is where they are drawn elsewhere
 
 var hero: Hero
 var on := false                 ## she is down
@@ -38,7 +39,7 @@ func begins(push: bool) -> void:
 		game.fx.cloud(hero.pos + Vector2(way * 0.35, 0), way, 0.60 * k, 0.15 * k, 16)
 		game.fx.shower(hero.pos + Vector2(-way * 0.1, -0.04), Vector2(-way, -0.35).angle(), 0.35, int(5.0 * k), 0.30, 0.5)
 	if push:
-		game.fx.wind(hero.pos + Vector2(way * 0.4, -0.05), way, 4, 1.05, 2.6)
+		game.fx.wind(hero.pos + Vector2(way * 0.4, -0.05), way, 4, _high(1.05), 2.6)
 	game.kick(Vector2(way * 0.020, 0.048) * k)
 	game.rumble(0.25 * k, 0.40 * k, 0.09)
 	Sfx.play("knees_wet" if water else "knees_dry", -6.0 if push else -11.0)
@@ -56,6 +57,11 @@ func ends() -> void:
 	if not water:
 		hero.game.fx.shards(hero.pos + Vector2(way * 0.4, 0.15), way, 3, hero.game.fx.dust_light, 0.045)
 	Sfx.play("wet" if water else "step", -13.0, 0.85)
+
+
+## How high up the air tears.
+func _high(as_always: float) -> float:
+	return as_always if hero.hole.is_empty() else LOW
 
 
 ## Something stands in her way.
@@ -110,7 +116,7 @@ func tick() -> void:
 					game.fx.shower(knees + Vector2(way * 0.25, -0.03), Vector2(-way, -0.34).rotated(hero.sprite.tilt).angle(), 0.26, 1 + int(v * 1.5), 0.32 + 0.10 * v, 0.5)
 	if hero.slide > 0.172:                                     # faster than she runs: the air tears, and a pale echo stays behind
 		if clock % (5 - int(2.9 * v)) == 0:
-			game.fx.wind(hero.pos + Vector2(-way * 0.3, -0.05), way, 1, 1.0 + 0.3 * v, 2.0 + 1.6 * v)
+			game.fx.wind(hero.pos + Vector2(-way * 0.3, -0.05), way, 1, _high(1.0 + 0.3 * v), 2.0 + 1.6 * v)
 		if clock % 6 == 3:
 			game.fx.ghost(hero.sprite, hero.last, Color(Fx.PALE, 0.62), 9 + int(3.0 * v), hero.sprite.tilt)
 	if clock % 6 == 0:

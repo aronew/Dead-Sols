@@ -7,6 +7,7 @@ const RED := Color("b9433a")
 const DIM := Color("22302d")
 const LIFT := 210.0                   ## on a phone the words over a case stand so much higher: further down lie the buttons
 const OVER := 96.0                     ## in a hidden room they stand higher still, on the dark wall over it: it is small, and they would cover all of it
+const BUTTONS := Vector2(530, 380)     ## on a phone the buttons lie so far in from the right side, and begin so far down
 
 var game: Node
 var iris := 0.0                 ## 0 closed, 1 open
@@ -28,6 +29,7 @@ var pop := PackedFloat32Array([0, 0, 0, 0, 0])      ## a lamp jumps when it is h
 var life_last := 100.0
 var said := ""                  ## a short answer to a key such as M
 var said_left := 0.0
+var beside := 0.0               ## on a phone: which side of the sign its words stand on. It does not change as long as they are there
 
 
 func _ready() -> void:
@@ -321,20 +323,27 @@ func _draw() -> void:
 
 ## What lies in the case before her, and the key that takes it.
 func _find(f: Cases.Find) -> void:
+	var box := ground_of(f)
+	var at := Vector2(box.get_center().x, box.position.y)
+	var e: float = clampf((f.up - 14) / 9.0, 0.0, 1.0) * (1.0 - game.lesson.lone)      # while a sign comes on nothing else is said
+	plate(box, 0.82 * e)
+	_text(Art.title_font, at + Vector2(0, 60), f.what.title, 58, Color(Art.CREAM, e), true, 0)
+	_text(Art.ui_bold, at + Vector2(0, 97), f.what.tells, 27, Color(Art.CREAM, e), true, 0)
+	_use(at + Vector2(0, 144), "take", e)
+
+
+## The ground on which the words over a case stand. A finger on it takes what is in it (Cases.tapped).
+func ground_of(f: Cases.Find) -> Rect2:
 	var at: Vector2 = game.on_screen(f.at - Vector2(0, f.higher))
 	if Pad.holding == "touch":
 		at.y -= LIFT
 	if f.hidden:
 		at.y -= OVER
-	var e := clampf((f.up - 14) / 9.0, 0.0, 1.0)
 	at.x = clampf(at.x, 250.0, size.x - 250.0)
 	var wide := maxf(_wide(Art.title_font, f.what.title, 58), _wide(Art.ui_bold, f.what.tells, 27)) + 56.0
 	if at.y - 434.0 < card(1).end.y + 12.0:                   # beside what she carries, not over it
 		at.x = maxf(at.x, card(1).end.x + 14.0 + wide * 0.5)
-	plate(Rect2(at.x - wide * 0.5, at.y - 434.0, wide, 170.0), 0.82 * e)
-	_text(Art.title_font, at + Vector2(0, -374), f.what.title, 58, Color(Art.CREAM, e), true, 0)
-	_text(Art.ui_bold, at + Vector2(0, -337), f.what.tells, 27, Color(Art.CREAM, e), true, 0)
-	_use(Vector2(at.x, at.y - 290), "take", e)
+	return Rect2(at.x - wide * 0.5, at.y - 434.0, wide, 170.0)
 
 
 ## Under a sign that has just come on: what she can do now, and how. In the style of the words over a case. If she cannot see it yet they stand at the side
@@ -345,15 +354,19 @@ func _teaches(l: Lesson) -> void:
 	var name: String = Lesson.NAMES[l.by.move]
 	var how: Array = HOW[l.by.move][Pad.holding]
 	var e := l.said * l.said * (3.0 - 2.0 * l.said) * (1.0 - port_shown)      # a teleporter has words of its own
-	var at: Vector2 = game.on_screen(l.by.at + Vector2(0, Lesson.ROUND)) + Vector2(0, 26.0 - 10.0 * (1.0 - e))
+	var mid: Vector2 = game.on_screen(l.drawn(l.by))
+	var at := Vector2(mid.x, game.on_screen(l.by.at + Vector2(0, Lesson.ROUND)).y + 26.0 - 10.0 * (1.0 - e))
 	var kw := maxf(_wide(Art.ui_bold, how[0], 34) + 26.0, 48.0) + 12.0 if how[0] else 0.0
 	var line := kw + _wide(Art.ui_bold, how[1], 31)
 	var wide := maxf(_wide(Art.title_font, name, 66), line) + 60.0
-	if Pad.holding == "touch":                                # under it are the buttons: beside it, towards the middle
-		var mid: Vector2 = game.on_screen(l.by.at)
-		var off: float = at.y - mid.y + wide * 0.5
-		at = Vector2(mid.x + (off if mid.x < size.x * 0.5 else -off), mid.y - 104.0)
+	var touch := Pad.holding == "touch"
+	if touch:                                                 # under it are the buttons: beside it, towards the middle
+		if l.said < 0.1 or beside == 0.0:
+			beside = 1.0 if mid.x < size.x * 0.5 else -1.0
+		at = Vector2(mid.x + beside * (at.y - mid.y + wide * 0.5), mid.y - 104.0)
 	at.x = clampf(at.x, wide * 0.5 + 40.0, size.x - wide * 0.5 - 40.0)
+	if touch:                                                 # and over them, as far as it reaches to where they are
+		at.y -= maxf(at.y + 134.0 - BUTTONS.y, 0.0) * smoothstep(-90.0, 0.0, at.x + wide * 0.5 - (size.x - BUTTONS.x))
 	plate(Rect2(at.x - wide * 0.5, at.y, wide, 134.0), 0.82 * e)
 	_text(Art.title_font, at + Vector2(0, 62), name, 66, Color(Art.CREAM, e), true, 0)
 	if how[0]:
@@ -361,9 +374,10 @@ func _teaches(l: Lesson) -> void:
 	_text(Art.ui_bold, Vector2(at.x - line * 0.5 + kw, at.y + 108.0), how[1], 31, Color(Art.CREAM, e), false, 0)
 
 
-## The key that takes a weapon and uses a teleporter, and what it does.
+## The key that takes a weapon and uses a teleporter, and what it does. On a phone only the page of a district has a button for it. Elsewhere one taps
+## these words, and there one can.
 func _use(at: Vector2, what: String, e: float) -> void:
-	var key: String = {"keys": "E", "pad": "Y", "touch": "USE"}[Pad.holding]
+	var key: String = {"keys": "E", "pad": "Y", "touch": "USE" if game.road else "TAP"}[Pad.holding]
 	var kw := maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0)
 	var x := at.x - (kw + 9.0 + _wide(Art.ui_bold, what, 29)) * 0.5
 	_key(Vector2(x, at.y), key, e)

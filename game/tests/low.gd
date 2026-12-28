@@ -431,19 +431,22 @@ func _looks() -> void:
 			if has and how.begins_with("down"):
 				good = inside and times == 0
 			truth("  %s: %d look%s of %d ticks, %s" % [how, times, "" if times == 1 else "s", looked, "in" if inside else "outside"], good)
-		for q: String in ["jump", "attack", "dodge", "shoot", "back", "heal"]:
+		for q: String in ["jump", "attack", "dodge", "shoot", "back", "heal", "blow"]:
 			h.looks_at.clear()
 			running(0, 1.0, 0.0)
 			while h.look < 20 and h.st < 200:
 				step()
+			h.hp = 40.0
 			if q == "back":
 				pad.x = -1.0
+			elif q == "blow":
+				h.safe = 0
+				h.hurt(8.0, -1.0, h.pos + Vector2(0, -1))
 			else:
 				pad.set(q, true)
 				pad.jump_held = q == "jump"
-			h.hp = 40.0
 			step(2)
-			var did: bool = {jump = not h.grounded, attack = h.state == Hero.S.ATTACK, dodge = h.state == Hero.S.DODGE, shoot = h.look == 0, back = h.vel.x < 0.0, heal = h.state == Hero.S.HEAL}[q]
+			var did: bool = {jump = not h.grounded, attack = h.state == Hero.S.ATTACK, dodge = h.state == Hero.S.DODGE, shoot = h.look == 0, back = h.vel.x < 0.0, heal = h.state == Hero.S.HEAL, blow = h.state == Hero.S.HURT}[q]
 			truth("  %s ends it at once (%s)" % [q, Hero.S.keys()[h.state]], h.look == 0 and did)
 	Moves.hers.slide = false
 	h.looks_at.clear()

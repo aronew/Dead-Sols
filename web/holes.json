@@ -13,7 +13,7 @@
  ],
  [
   "    <p id=\"say\" role=\"status\"></p>\n",
-  "    <p id=\"say\" role=\"status\"></p>\n    <p>Some ways are too low to walk through. In the tram wash behind the yard somebody guards the move you need for them. Beat him, then look below the Rooftops for the same round sign. The train at the end takes you on into the city.</p>\n"
+  "    <p id=\"say\" role=\"status\"></p>\n    <p>Some ways are too low to walk through. In the tram wash behind the yard somebody guards the move for them. Beat him, and a round sign lights up. The same one hangs under the first deck of the Rooftops. Then a train takes you on.</p>\n"
  ],
  [
   "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",
@@ -53,10 +53,10 @@
  ],
  [
   "#top { background-position: 44% 100% }",
-  "#top { background-position: 46% 80%; background-size: auto 200% }"
+  "#top { background-position: 55% 30%; background-size: auto 130% }"
  ],
  [
   "#top { min-height: 190px; background-position: 42% 84% }",
-  "#top { min-height: 122px; padding-bottom: 34px; background-position: 50% 71% }"
+  "#top { min-height: 122px; padding-bottom: 34px; background-position: 50% 54% }"
  ]
 ]

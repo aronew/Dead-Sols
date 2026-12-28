@@ -119,7 +119,7 @@ func middle() -> float:
 
 
 func begin() -> Vector2:
-	var s: Array = data.get("spawn", [4, left])
+	var s: Array = data.get("spawn", [4, left] if left >= 0 or right < 0 else [w - 4, right])      # a room with only one door may have it on the right
 	return out(s[0], s[1])
 
 
@@ -207,8 +207,6 @@ func _turn_holes(wide: int) -> void:
 		q.x = wide - float(q.x)
 		if q.has("home"):
 			q.home = [wide - q.home[1], wide - q.home[0]]
-		if q.has("dir"):
-			q.dir = -float(q.dir)
 
 
 ## The round signs over its low holes: [the move they show, the point of the level under their middle, whether the figure looks the other way].

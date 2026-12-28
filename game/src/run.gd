@@ -101,6 +101,10 @@ func map_for(seed_: int, trains: int) -> Dictionary:
 	if which != "new":
 		var these := which.split(",")
 		all = all.filter(func(m: Dictionary) -> bool: return these.has(str(int(m.id))))
+		if all.is_empty():
+			push_error("there is no map %s in district/maps.json: it may be any of them now" % which)
+			which = "new"
+			all = maps.maps
 	var dice := RandomNumberGenerator.new()
 	dice.seed = seed_
 	var out := {}
