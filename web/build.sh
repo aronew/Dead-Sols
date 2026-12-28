@@ -7,6 +7,7 @@
 #   SPLIT=record web/build.sh   records web/engine.profile again first. Only needed after changing Godot version.
 #   GAME=market web/build.sh    builds the market in plain blocks instead (game/district.tscn). Result: game/export/market
 #   GAME=decks web/build.sh     builds a page to try a new place on: the same game, with the rooms in web/decks.json first. Result: game/export/decks
+#   GAME=bird web/build.sh      the same, with the palm house and its hidden room first. Result: game/export/bird
 #   GAME=district web/build.sh  builds the test page of a district that is laid out anew every run (--map=new, docs/district.md). Result: game/export/district
 #   PACK=1                     goes with any of these: the pictures, sounds and fonts travel in a few big files instead of some 250 small ones
 # What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg, and more pictures for it in web/NAME/.
@@ -51,7 +52,7 @@ laid = {r["name"] for m in maps["maps"] for r in m["rooms"] if "name" in r} if s
 if laid:
     known = " ".join(laid)
 rooms = every - set(re.findall(r"[a-z]+", known))
-bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for d in [json.load(open(f))] for q in d.get("pieces", []) + ([["gate_on"]] if "train" in d else [])}      # the way to a train has its own sign
+bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for d in [json.load(open(f))] for q in d.get("pieces", []) + ([["gate_on"]] if "train" in d else []) + ([["case"], ["case_open"]] if "secret" in d or "den" in d else [])}      # the way to a train has its own sign, and a hidden room a case
 shafts = {q[0] for c in maps["crossings"].values() for q in c["pieces"]}
 of_maps = shafts | {q.replace("park_", "fest_") for q in shafts} | {"case", "case_open", "capsule", "capsule_on", "capsule_left", "capsule_right", "capsule_left_front", "capsule_right_front"} | {d for d in os.listdir(f"{g}/art") if d.startswith(("gate_", "hint_", "sign_"))}      # every other lift tower is a store for festival floats (run.gd)
 pieces = of_maps | bits(every) | {d for d in os.listdir(f"{g}/art") if d.startswith(("park_", "fest_"))}      # what no map asks for as well, so that it stays at home
