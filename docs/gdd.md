@@ -102,7 +102,7 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 ## Gold and sols
 
-**Gold is BEING BUILT** on a test page (28 Dec): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). Pictures: [three looks for the upgraded blades](../drafts/gold/blades.jpg) (one of them gets chosen), [the workbench on the train platform](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train. How sols work in detail is still being talked through, and nothing of them gets built before that.
+**Gold is BEING BUILT** on a test page (28 Dec): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). All three [looks for upgraded blades](../drafts/gold/blades.jpg) go in, and the weapon decides which one it gets ([all nine](../drafts/gold/nine.jpg)): **violet**, a longer edge made of light, for what cuts clean (katana, long katana, laser cannon); **dark blue** steel for what hits hard (giant sword, motor sword, double-barrel); **lime**, only the tip, for what is fast (twin blades, whip sword, red SMG). Which weapon belongs where is a proposal. More pictures: [the workbench on the train platform](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train. How sols work in detail is still being talked through, and nothing of them gets built before that.
 
 | | Gold | Sols |
 |---|---|---|
@@ -254,5 +254,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | The knee slide stays as it is | tried on the test page: sliding is fun, even with nobody to fight |
 | 28 Dec | She earns the knee slide by beating the Sweep Runner in the tram wash, and the first low hole is under the Rooftops | one place teaches the move, the next one uses it |
 | 28 Dec | Gold gets built next | fighting has to pay, and there was no sense of reward yet |
+| 28 Dec | All three looks for upgraded weapons, depending on the weapon, instead of one for all | each weapon should feel like its own |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
