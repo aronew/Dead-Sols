@@ -89,7 +89,7 @@ The short list. Everything here is explained further down.
 
 ## The train
 
-The passthrough room between two districts, AGREED. She boards, walks past the people, and leaves through the door at the far end into the next district. Riding from one district to the next works: TEST PAGE. The inside with its people is BEING BUILT (28 Dec).
+The passthrough room between two districts, AGREED. She boards, walks past the people, and leaves through the door at the far end into the next district. Riding from one district to the next works: TEST PAGE. The inside is AGREED (28 Dec): one train of several carriages, first the red bench, then Nagi's bar, Kuri's forge and Momo's engine, and a red door at the far end. It is BEING BUILT with its people.
 
 | Who | What for | Status |
 |---|---|---|
