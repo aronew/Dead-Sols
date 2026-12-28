@@ -3,6 +3,8 @@
 // The planner: makes the maps of the district, proves each of them, and keeps the best (docs/district.md has the rules and the file).
 //   node tools/plan/maps.js make [100]    new maps: tries every road there is, chooses so many good and different ones, proves them, writes game/district/maps.json
 //   node tools/plan/maps.js prove [7,12]  walks through the maps in the file once more, all or these: after every change of a room
+//   node tools/plan/maps.js prove [7,12] --earn=tramwash    the same as she finds them while she still lacks a move: this room stands in place of the first small one
+//   node tools/plan/maps.js plan FILE …   walks through a map laid by hand in a file of its own (--plan=FILE in the game). It need not look like ours, but everything else has to hold
 //   node tools/plan/maps.js crossings     builds the crossings in the file anew and leaves the maps as they are: after a change of crossing.js
 //   node tools/plan/maps.js list          a line for each map, and what the numbers come to
 //   node tools/plan/maps.js lines 7,12    her way through these maps as strokes: draw.py asks for them
@@ -12,6 +14,7 @@ const P = require('./plan2d.js'), { crossing, WIDE, STOREY, UP } = require('./cr
 const LEFT = ['canal', 'roofs', 'bridge', 'market', 'steps'];                                          // these may be walked to the left as well
 const FOLDED = ['decks', 'store', 'theatre', 'aquarium', 'cistern', 'palmhouse', 'ferry'];             // these can be a side way
 const PLACES = [...LEFT, 'yard', ...FOLDED], SMALL = ['keys', 'shrine', 'band', 'arcade'];
+const EARNED = ['tramwash'];                                                                           // where she earns a move: it can stand in for any small room
 const WATER = ['canal', 'ferry', 'cistern', 'bridge'], ROOFS = ['roofs', 'steps', 'palmhouse', 'theatre'];   // rather low, rather high
 const HIGH = { park: [3, 4, 5, 6, 7], tank: [3, 4, 5, 6, 7] };                                         // storeys. A parking tower only goes up, a tank house only down
 const WAYS = [[1, -1, 1, 1], [1, 1, -1, 1], [1, -1, -1, 1]];                                           // P1 to P4: 1 to the right, -1 to the left
@@ -250,24 +253,41 @@ function rules(map, crossings) {
   if (into(road[0])[5] < 0 || into(road[3])[5] < 0 || road.slice(1, 3).every(i => into(i)[5] > 0)) out.push('the road does not turn back where it should');
   const s = R.findIndex(e => e.role === 'side'), e = map.links.find(l => l[0] === s);
   if (!FOLDED.includes(names[s]) || into(s)[3] !== 0 || into(s)[5] !== 1 || !e || e[1] !== 1 || !R[e[2]].big) out.push('the great side way is not as it should be');
-  if (R.some(q => q.role === 'find' && !SMALL.includes(base(q.name)))) out.push('a find lies in no small room');
+  if (R.some(q => q.role === 'find' && ![...SMALL, ...EARNED].includes(base(q.name)))) out.push('a find lies in no small room');
   return out;
 }
 
-/** Walks through a whole map: every place she can get to, from there to the train, and to every find. */
-function prove(map, crossings) {
-  const t0 = Date.now(), m = P.walk(map, crossings), { e, g, R } = m, wrong = [...rules(map, crossings), ...P.badly(R, map.links)], joints = new Set(map.links.flatMap(([a, , b]) => [a + ',' + b, b + ',' + a]));
+/** The same map while she still lacks a move: in place of the first small room of the road that has no big find stands the one where she earns it (game/src/run.gd). */
+function earning(map, name) {
+  const small = map.rooms.filter(e => e.role === 'find' && !e.big).sort((a, b) => a.step - b.step)[0]; if (!small) return map;
+  return { ...map, rooms: map.rooms.map(e => e === small ? { ...e, name: name + (e.name.endsWith('~') ? '~' : '') } : e) };
+}
+
+/** What the low holes of a map add: she gets in and out of every one with the slide, and only what lies behind them is new. */
+function lowly(map, crossings, without) {
+  const { e, g, R, train, dens } = P.walk(map, crossings, true), wrong = [], T = P.towards(e, train), more = [...e.seen].filter(([k]) => !without.seen.has(k));
+  for (const [a, b, row] of g.low) for (const x of [a - 1, b]) if (!e.seen.has(e.key(x, row))) wrong.push(`with the slide she does not get to ${x},${row} beside a low hole`);
+  for (const [k, p] of more) { if (!T.cost.has(k)) wrong.push(`behind a low hole she is stuck at ${p}`); if (!R[g.owner(p[0], p[1] - 1)]?.low?.length) wrong.push(`with the slide she gets to ${p}, where no low hole is`); }
+  for (const [a, b, row] of g.low) if (without.seen.has(e.key(a - 1, row)) && without.seen.has(e.key(b, row))) wrong.push(`the low hole at ${a},${row} is no closed way`);
+  for (const [x, y] of dens) if (!e.seen.has(e.key(x, y))) wrong.push(`she cannot get to the find behind a low hole at ${x},${y}`);
+  return { wrong, more: more.length };
+}
+
+/** Walks through a whole map: every place she can get to, from there to the train, and to every find. As if she had no slide: nothing of that may need it. ours: it has to keep to the rules of the planner. */
+function prove(map, crossings, ours = true) {
+  const t0 = Date.now(), m = P.walk(map, crossings, false), { e, g, R } = m, wrong = [...(ours ? rules(map, crossings) : []), ...P.badly(R, map.links)], joints = new Set(map.links.flatMap(([a, , b]) => [a + ',' + b, b + ',' + a]));
   const there = e.seen.has(e.key(...m.train)), T = there && P.towards(e, m.train), road = there && P.line(e, T, m.begin);
   if (!there) wrong.push('she cannot get to the train');
-  else if (road.secs < SECS[0] || road.secs > SECS[1]) wrong.push(`the road takes ${road.secs.toFixed(1)} seconds`);
-  if (m.train[1] > m.begin[1] - RISE) wrong.push('the train is not up');
+  else if (ours && (road.secs < SECS[0] || road.secs > SECS[1])) wrong.push(`the road takes ${road.secs.toFixed(1)} seconds`);
+  if (ours && m.train[1] > m.begin[1] - RISE) wrong.push('the train is not up');
   const stuck = there ? [...e.seen].filter(([k]) => !T.cost.has(k)).map(([, p]) => p) : [];
   if (stuck.length) wrong.push(`no way to the train from ${stuck.length} spots, such as ${stuck.slice(0, 4).join(' ')}`);
   for (const [x, y] of m.finds) if (!e.seen.has(e.key(x, y))) wrong.push(`she cannot get to the find at ${x},${y}`);
   const in_ = p => g.owner(p[0], p[1] - 1);                              // from room to room only through a door that both have
   for (const [k, l] of e.into) for (const [from] of l) { const a = in_(from), b = in_(e.seen.get(k)); if (a !== b && !joints.has(a + ',' + b)) wrong.push(`from ${R[a]?.name} she gets into ${R[b]?.name}, past the doors, at ${from}`); }
   for (const p of e.seen.values()) { const r = R[in_(p)]; if (!r || p[1] < r.y) { wrong.push(`she stands on top of something at ${p}`); break; } }
-  return { id: map.id, wrong: [...new Set(wrong)], secs: road?.secs, spots: e.seen.size, ms: Date.now() - t0 };
+  const low = g.low.length ? lowly(map, crossings, e) : { wrong: [], more: 0 }; wrong.push(...low.wrong);
+  return { id: map.id, wrong: [...new Set(wrong)], secs: road?.secs, spots: e.seen.size, low: low.more, ms: Date.now() - t0 };
 }
 
 /** Her way through a map as strokes: the road, and every side way from the spot on the road that is nearest to it. */
@@ -288,7 +308,7 @@ const WORK = {
     const maps = [...rows.values()].flatMap(r => { const l = [...r.entries()], top = Math.max(...l.map(q => q[1].v)); return l.filter(q => q[1].v > top - 1.5); });
     return { fits, full, maps: maps.map(([names, m]) => ({ v: m.v, way, at: m.big.i / 2, names: names.split(','), cross: [2, 4, 6].map(i => keyOf(m.l[i], [m.big, ...m.two].find(b => b.i === i))) })) };
   },
-  prove: (m, { crossings }) => prove(m, crossings),
+  prove: (m, { crossings, ours }) => prove(m, crossings, ours !== false),
   lines: (m, { crossings }) => lines(m, crossings),
 };
 function all(what, jobs, given, done = () => {}) {
@@ -314,7 +334,7 @@ function numbers(maps, crossings) {
     `two maps have at most ${Math.max(...pairs.map(p => p[0]))} of 5 great places at the same spot (${tally(pairs.map(p => p[0]))}), at most ${Math.max(...pairs.map(p => p[1]))} in common (${tally(pairs.map(p => p[1]))})`,
     `size: ${Math.min(...maps.map(m => m.wide))} to ${Math.max(...maps.map(m => m.wide))} wide, ${Math.min(...maps.map(m => m.high))} to ${Math.max(...maps.map(m => m.high))} high, ${Object.keys(crossings).length} different crossings`].join('\n');
 }
-const said = r => `${String(r.id).padStart(4)}  ${r.wrong.length ? 'NOT GOOD: ' + r.wrong.join('; ') : 'good'}  ${r.secs?.toFixed(0)} seconds, ${r.spots} spots, looked at in ${r.ms} ms`;
+const said = r => `${String(r.id).padStart(4)}  ${r.wrong.length ? 'NOT GOOD: ' + r.wrong.join('; ') : 'good'}  ${r.secs?.toFixed(0)} seconds, ${r.spots} spots${r.low ? ` and ${r.low} with the slide` : ""}, looked at in ${r.ms} ms`;
 const book = () => JSON.parse(fs.readFileSync(P.FILE));
 
 async function make(n) {
@@ -341,17 +361,22 @@ async function make(n) {
   else if (old.length) console.log(`${old.length} files in game/tests/ways belong to the maps before: write them again with way.js`);
 }
 
-async function main([what, arg]) {
+async function main(args) {
+  const earn = args.filter(a => a.startsWith('--earn=')).map(a => a.slice(7))[0], [what, arg, ...more] = args.filter(a => !a.startsWith('--'));
   const some = b => arg ? arg.split(',').map(i => b.maps.find(m => m.id === +i)).filter(Boolean) : b.maps;
   if (what === 'make') return make(+arg || 100);
   if (what === 'list') { const b = book(); for (const m of b.maps) console.log(String(m.id).padStart(4), `${m.wide} x ${m.high}`.padEnd(10), m.rooms.filter(e => e.role !== 'find' && e.name !== 'station' && e.name !== 'platform').map(e => e.cross ? e.cross.split('_')[0] : e.role === 'side' ? `(${e.name})` : e.name).join(' ')); console.log(numbers(b.maps, b.crossings)); return; }
   if (what === 'lines') { const b = book(); console.log(JSON.stringify(Object.fromEntries((await all('lines', some(b), { crossings: b.crossings })).map(r => [r.id, r])))); return; }
   if (what === 'crossings') { const b = book(); b.crossings = shafts(b.maps); fs.writeFileSync(P.FILE, JSON.stringify(b) + '\n'); console.log(`${Object.keys(b.crossings).length} crossings built anew. Now prove the maps`); return; }
-  if (what !== 'prove') { console.log('make, prove, crossings, list or lines: see the head of this file'); process.exit(2); }
-  const b = book(), l = await all('prove', some(b), { crossings: b.crossings }, r => { if (arg || r.wrong.length) console.log(said(r)); }), bad = l.filter(r => r.wrong.length);
+  if (what === 'plan') {
+    for (const f of [arg, ...more]) { const m = JSON.parse(fs.readFileSync(f)), r = prove(m, m.crossings || book().crossings, false); console.log(f, r.wrong.length ? 'WRONG: ' + r.wrong.join('; ') : 'good', `the road takes ${r.secs?.toFixed(1)} seconds, ${r.spots} spots, ${r.low} more with the slide`); process.exitCode ||= +(r.wrong.length > 0); }
+    return;
+  }
+  if (what !== 'prove') { console.log('make, prove, plan, crossings, list or lines: see the head of this file'); process.exit(2); }
+  const b = book(), l = await all('prove', earn ? some(b).map(m => earning(m, earn)) : some(b), { crossings: b.crossings }, r => { if (arg || r.wrong.length) console.log(said(r)); }), bad = l.filter(r => r.wrong.length);
   console.log(`${l.length - bad.length} of ${l.length} maps are good, ${(sum(l.map(r => r.ms)) / l.length / 1000).toFixed(1)} seconds for each, the road takes ${Math.min(...l.map(r => r.secs)).toFixed(0)} to ${Math.max(...l.map(r => r.secs)).toFixed(0)} seconds`);
   process.exitCode = bad.length ? 1 : 0;
 }
 
-module.exports = { LEFT, FOLDED, PLACES, SMALL, WAYS, pieces, roads, hangers, dressed, judgeRoad, judgeAll, keyed, laid, written, named, choose, mixed, shaftOf, shafts, rules, prove, lines, numbers, all, parts, base, book };
+module.exports = { LEFT, FOLDED, PLACES, SMALL, WAYS, pieces, roads, hangers, dressed, judgeRoad, judgeAll, keyed, laid, written, named, choose, mixed, shaftOf, shafts, rules, earning, prove, lines, numbers, all, parts, base, book };
 if (require.main === module && isMainThread) main(process.argv.slice(2));

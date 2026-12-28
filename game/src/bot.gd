@@ -36,6 +36,7 @@ var off_to := 0.0            ## and on which side. 0: it stays on until the lift
 var out_to := 0.0            ## and the side on which it goes on from there. 0: the way says it by itself
 var goal := 0                ## in a district: which of its finds it is on its way to. After the last one it goes to the train
 var tour: Road.Find = null ## the district it is in, by its first case
+var patience := 0            ## ticks it has spent on earning a move
 
 
 func fill(pad: Pad) -> void:
@@ -54,6 +55,8 @@ func fill(pad: Pad) -> void:
 		return
 	if script_name in LISTS:
 		_play_list(pad, h, LISTS[script_name])
+		return
+	if h.state == Hero.S.SLIDE and not h.hole.is_empty():      # on its knees through a low hole: hands off, whoever is about
 		return
 	if script_name in ["run", "seek"]:
 		_travel(pad, h)
@@ -280,6 +283,8 @@ func _travel(pad: Pad, h: Hero) -> void:
 	elif str(how[0]) == "lift":                         # ["lift", from column, to column, the row she wants to get to, on which side of it]
 		_takes(pad, h, lift, r.at.x + int(how[1]), r.at.x + int(how[2]) - 1, r.at.y + float(how[3]), float(how[4]))
 		out_to = float(how[4])
+	elif str(how[0]) == "slide":                        # ["slide", which way, the column where she comes out]: on her knees through the low hole beside her
+		_slips_under(pad, float(how[1]))
 	elif how.size() == 1:
 		pad.x = how[0]
 		going = pad.x
@@ -292,20 +297,47 @@ func _travel(pad: Pad, h: Hero) -> void:
 		_leaping(pad)
 
 
+## Down, with the stick towards a low hole. It lets go of both at once: she goes through by herself.
+func _slips_under(pad: Pad, way: float) -> void:
+	pad.x = way
+	pad.y = 1.0 if press_wait == 0 else 0.0
+	press_wait = 14 if press_wait == 0 else press_wait
+	going = way
+
+
+## On its way to x along this floor: through a low hole, if one is in between. Returns whether there is one that it cannot get through.
+func _shut_out(pad: Pad, h: Hero, x: float) -> bool:
+	var way := signf(x - h.pos.x)
+	var q: Dictionary = h.level.hole_ahead(h.pos + Vector2(way * h.half, 0), way, absf(x - h.pos.x))
+	if q.is_empty() or h.under():
+		return false
+	if not Moves.has("slide"):
+		return true
+	if (q.x0 - h.pos.x if way > 0.0 else h.pos.x - q.x1) < 2.0:
+		_slips_under(pad, way)
+	return false
+
+
 ## The way it follows in a district: to the find it wants next, or to the train. tools/plan/way.js finds them.
 func _leg() -> String:
 	var first: Road.Find = game.road.finds[0] if not game.road.finds.is_empty() else null
 	if tour != first:                                   # another district, or the same one from the start
 		tour = first
 		goal = 0
-	var to_train := script_name == "run" or goal >= _wanted().size()
-	return "map_%d" % int(game.run.layout.get("id", 0)) + ("" if to_train else "_%d" % (goal + 1))
+		patience = 0
+	var name := "map_%d" % int(game.run.layout.get("id", 0)) + ("e" if game.level.rooms.any(func(r: Room) -> bool: return r.data.has("earns")) else "")
+	var to := _wanted()
+	if script_name == "run" or goal >= to.size():
+		return name
+	return name + ("_den" if not to[goal].data.has("find") else "_%d" % (goal + 1))
 
 
-## The rooms with something to find, in the order in which it goes to them: as they lie along the road.
+## The rooms with something to find, in the order in which it goes to them: as they lie along the road. After them the one behind a low hole.
 func _wanted() -> Array:
 	var out: Array = game.level.rooms.filter(func(r: Room) -> bool: return r.data.has("find"))
 	out.sort_custom(func(a: Room, b: Room) -> bool: return a.step < b.step)
+	if Moves.has("slide"):
+		out.append_array(game.level.rooms.filter(func(r: Room) -> bool: return r.data.has("den")))
 	return out
 
 
@@ -318,13 +350,15 @@ func _collects(pad: Pad, h: Hero) -> bool:
 	if game.here != r.index or h.state != Hero.S.MOVE or not h.grounded:
 		return false
 	var left: Array = game.road.finds.filter(func(f: Road.Find) -> bool: return f.room == r and not f.taken)
+	if left.is_empty() and script_name != "seek" and _learns(pad, h, r):
+		return true
 	if left.is_empty():
 		goal += 1
 		game.note("has been to find %d of %d" % [goal, _wanted().size()])
 		return false
 	left.sort_custom(func(a: Road.Find, b: Road.Find) -> bool: return absf(a.at.x - h.pos.x) < absf(b.at.x - h.pos.x))
 	var f: Road.Find = left[0]
-	if absf(f.at.x - h.pos.x) > 5.5:
+	if absf(f.at.x - h.pos.x) > 5.5 or absf(f.at.y - h.pos.y) > 1.5:
 		return false
 	if game.road.at_hand == f:
 		pad.take = press_wait == 0
@@ -332,6 +366,20 @@ func _collects(pad: Pad, h: Hero) -> bool:
 	elif absf(f.at.x - h.pos.x) > 0.8:
 		pad.x = signf(f.at.x - h.pos.x)
 		going = pad.x
+		_shut_out(pad, h, f.at.x)
+	return true
+
+
+## In the room where a move is to be earned: to the one who has it, and then a moment of patience. Not for ever: he may be somewhere it does not get to.
+func _learns(pad: Pad, h: Hero, r: Room) -> bool:
+	if not r.data.has("earns") or Moves.has(r.data.earns) or patience > 1800:
+		return false
+	patience += 1
+	for m: Mob in game.mobs:
+		if m.alive() and m.room == r.index:
+			_go_to(pad, h, m.pos.x)
+			going = pad.x if pad.x != 0.0 else going
+			break
 	return true
 
 
@@ -345,6 +393,9 @@ func _goes_back(pad: Pad, h: Hero) -> bool:
 				pad.take = press_wait == 0
 				press_wait = 12 if pad.take else press_wait
 			elif absf(p.at.x - h.pos.x) > 0.6:
+				if _shut_out(pad, h, p.at.x):                 # behind a low hole, and it has not learned to slide: back the way it came
+					pad.clear()
+					return false
 				pad.x = signf(p.at.x - h.pos.x)
 				going = pad.x
 			return true

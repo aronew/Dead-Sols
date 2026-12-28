@@ -190,6 +190,10 @@ func _teleporters() -> void:
 		var way := signf(p.at.x - p.room.middle())
 		put(p.room, p.at.x - p.room.at.x - 9.5 * way, p.at.y - p.room.at.y)
 		truth("%s: it sleeps until she comes" % p.room.name, not p.awake() and p.gap == 0.0 and ports.at_hand == null)
+		for q: Array in p.room.low:                                        # behind a low hole it sleeps until she is through
+			step(60)
+			truth("%s: also while she stands before the hole" % p.room.name, not p.awake())
+			put(p.room, (q[1] if way > 0.0 else q[0]) + 0.6 * way, q[2])
 		var stop := 0.8 if p == ends[0] else -1.6                          # she stops before its middle, or runs on to the wall behind it
 		hands.x = way
 		until(func() -> bool: return (p.at.x - hero.pos.x) * way < stop, 120)
@@ -370,7 +374,7 @@ func _ready() -> void:
 	var many := 0
 	for r: Room in wants:
 		many += 2 if r.data.get("big", false) else 1
-	var hidden: int = game.level.rooms.filter(func(r: Room) -> bool: return r.data.has("secret")).size()          # one more in every hidden room, see secret.gd
+	var hidden: int = game.level.rooms.filter(func(r: Room) -> bool: return r.data.has("secret")).size() + game.dens.size()          # one more in every hidden room, and one behind a low hole: see secret.gd, den.gd
 	truth("%d rooms with something to find, %d cases, %d hidden ones" % [wants.size(), road.finds.size() - hidden, hidden], wants.size() > 0 and road.finds.size() == many + hidden)
 	var kinds := {}
 	for f in road.finds:
@@ -406,6 +410,8 @@ func _ready() -> void:
 			f.piece[4] = Vector3.ONE
 	# ---- a case
 	for f in road.finds.duplicate():
+		if game.dens.any(func(d: Den) -> bool: return d.room == f.room and d.find == f.at):          # nobody runs in there: tests/lesson.gd
+			continue
 		var what: String = f.what.name
 		var k := int(f.what.is_gun)
 		var way := 1.0 if f.room.doors.any(func(d: Array) -> bool: return d[0] == 0 and d[2] >= 0) else -1.0     # she comes from the door
@@ -470,6 +476,7 @@ func _ready() -> void:
 	# ---- one push of a gamepad's stick is one step on it, also when the hand trembles
 	game.bot = null
 	road.ports.choose(road.ports.others(some).reduce(func(a: Ports.Port, b: Ports.Port) -> Ports.Port: return a if a.at.x < b.at.x else b))
+	var right: Array = [1, mini(1, road.ports.others(some).size() - 2)]          # in a small map the first step may be the last
 	var went := []
 	for push: Array in [[0.3, 0.6, 0.5, 0.6, 0.5, 1.0, 0.5, 0.6, 0.2, 0.0], [1.0, 0.0]]:
 		var was := road.ports.chosen
@@ -480,7 +487,7 @@ func _ready() -> void:
 			n += int(road.ports.chosen != was)
 			was = road.ports.chosen
 		went.append(n)
-	truth("one push of the stick is one step on the open map, also for a hand that trembles %s" % [went], went == [1, 1])
+	truth("one push of the stick is one step on the open map, also for a hand that trembles %s" % [went], went == right)
 	# ---- the stick of the page: pushed up it presses I, which leads up on the map and is nothing to her elsewhere
 	var low: Ports.Port = road.ports.others(some).reduce(func(a: Ports.Port, b: Ports.Port) -> Ports.Port: return a if a.at.y > b.at.y else b)
 	road.ports.choose(low)
@@ -545,6 +552,7 @@ func _ready() -> void:
 		var t: Room = game.level.rooms.filter(func(r: Room) -> bool: return r.role == "train")[0]
 		var there := road.places
 		put(t, float(t.data.train[0]) + 4.0, t.left)
+		game._picture_to_her()                                             # she may have come from the other end of the map
 		walked = walked and road.places == there
 		maps[game.run.layout.get("id", 0)] = true
 		if not until(func() -> bool: return game.train.rides(), 90):
@@ -587,7 +595,8 @@ func _ready() -> void:
 	# ---- a new run while she is on her way, and with the map open
 	for k in 3:
 		alone()
-		var p: Ports.Port = road.ports.all.filter(func(q: Ports.Port) -> bool: return q.home != null)[k]
+		var ends: Array = road.ports.all.filter(func(q: Ports.Port) -> bool: return q.home != null)
+		var p: Ports.Port = ends[k % ends.size()]
 		_wakes(p, p.home)
 		if k < 2:
 			hero.stand_at(p.at)
@@ -649,6 +658,7 @@ func _ready() -> void:
 		seen()
 		if game.ending == 0:
 			break
-	truth("the key for a new run brings another district, made in the dark (%s after %s, in the light: %d)" % [str(game.run.layout.get("id", 0)), str(map), in_light], game.ending == 0 and game.run.layout.get("id", 0) != map and in_light == 0 and hero.state == Hero.S.MOVE)
+	var same: bool = not game.run.by_hand.is_empty() or game.run.which.is_valid_int()          # one that is asked for comes every time
+	truth("the key for a new run brings %s district, made in the dark (%s after %s, in the light: %d)" % ["the same" if same else "another", str(game.run.layout.get("id", 0)), str(map), in_light], game.ending == 0 and (game.run.layout.get("id", 0) == map) == same and in_light == 0 and hero.state == Hero.S.MOVE)
 	print("\n%s" % ("all good" if fails == 0 else "%d failed" % fails))
 	get_tree().quit(1 if fails else 0)

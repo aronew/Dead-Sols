@@ -118,6 +118,7 @@ func _begin() -> void:
 	var h: Hero = game.hero
 	if game.road:
 		game.road.ports.forget()
+	h.tall = Hero.TALL                                     # the scene before may have left her under a low edge
 	for q in 400:
 		var r: Room = game.level.rooms[rng.randi() % game.level.rooms.size()]
 		var x := r.at.x + rng.randf_range(2.5, r.w - 2.5)
@@ -130,14 +131,8 @@ func _begin() -> void:
 			p.t = maxi(p.t, 100)
 		h.pos = game.road.ports.all[rng.randi() % game.road.ports.all.size()].at
 		keys.stands = 200
-	h.last = h.pos
-	h.vel = Vector2.ZERO
-	h.bump = Vector2.ZERO
-	h.grounded = true
-	h.fall_from = h.pos.y
-	h.drop_y = Body.NOWHERE
+	h.stand_at(h.pos)
 	h.hp = h.hp_max
-	h._go(Hero.S.MOVE)
 	game.frozen = 0                                        # a hit in the scene before must not hold this one still
 	t = 0
 	deep = 0

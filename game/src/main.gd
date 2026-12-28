@@ -41,7 +41,9 @@ var pad := Pad.new()
 var bot: Bot
 var road: Road                        ## in a district: what there is to find
 var cases: Cases                      ## the cases with a weapon in them: those of the road, or one of its own where a room hides one. Mostly there are none
-var secrets: Array[Secret] = []       ## the hidden rooms of this run
+var secrets: Array[Secret] = []       ## the hidden rooms of this run,
+var dens: Array[Den] = []             ## those behind its low holes,
+var lesson := Lesson.new()            ## and the signs over these: the move she needs there, and how she gets it
 var train := Train.new()              ## the one at the end of it, if there is one
 
 var view := Vector2(HIGH * 16.0 / 9.0, HIGH)
@@ -142,6 +144,8 @@ func _ready() -> void:
 	shade.draw.connect(_draw_shadows)
 	shade.material = Pen.FLAT
 	marks.game = self
+	lesson.game = self
+	scenery.add_child(lesson)
 	fx.level = bare
 	birds.level = bare
 	leaves.level = bare
@@ -197,8 +201,11 @@ func _read_args() -> void:
 				run.stop = int(what)
 				if run.stops:
 					run.visit(run.stop)
-			"--plan": run.layout = Art.read_json(what)
-			"--map": run.which = what                       # --map=new   a district with another map every time, or the number of one
+			"--plan":                                       # --plan=res://district/short.json   the first map of every run. The ones after its train are those of --map, or it comes again
+				run.by_hand = Art.read_json(what)
+				run.layout = run.by_hand
+			"--map": run.which = what                       # --map=new   a district with another map every time, or the number of one, or of several: 4,13,24
+			"--earn": Moves.earn(what)                      # --earn=slide   she begins without this move, and gets it on her way
 			"--area": run.asked = what                      # --area=harbour   everything in the colours of this area
 			"--seed": seed_ = int(what)                     # --seed=7   always the same run
 			"--sword", "--gun": arms.append(what)           # --sword=giant --gun=smg   what she carries from the start
@@ -244,6 +251,7 @@ func _warm_up() -> void:
 		get_tree().create_timer(1.0).timeout.connect(n.queue_free)
 	gore.warm_up(hero.pos + Vector2(0, -3))
 	scenery.warm_up()
+	lesson.warm_up()
 	if road:
 		road.warm_up()
 
@@ -256,17 +264,23 @@ func _with_cases(c: Cases) -> void:
 	world.move_child(cases, actors.get_index())
 
 
-## A room that hides another one. In a run without a road the only case there is stands in there.
+## A room that hides another one, or has one behind a low hole. In a run without a road the only cases there are stand in there.
 func _hides(r: Room, dice: int) -> void:
-	if not r.data.has("secret"):
+	lesson.hangs(r)
+	var den := not Den.hole_of(r).is_empty()
+	if not r.data.has("secret") and not den:
 		return
 	if cases == null:
 		_with_cases(Cases.new())
 		cases.warm_up.call_deferred()                            # when she stands in the picture
 	if cases != road:
 		cases.rng.seed = dice + r.index
-	cases.hide_in(r)
-	secrets.append(Secret.new(self, r))
+	if r.data.has("secret"):
+		cases.hide_in(r, r.data.secret.find, true)
+		secrets.append(Secret.new(self, r))
+	if den:
+		cases.hide_in(r, r.data.den.find)
+		dens.append(Den.new(self, r))
 
 
 ## on: she comes by train into the next district and keeps what she carries.
@@ -294,6 +308,10 @@ func start(on := false) -> void:
 	for q in secrets:
 		q.leave()
 	secrets.clear()
+	for q in dens:
+		q.leave()
+	dens.clear()
+	lesson.begin()
 	if cases and cases != road:
 		cases.empty()
 	level.clear()
@@ -439,6 +457,8 @@ func _next_due() -> void:
 		m.set("post", level.rooms[one[0]].out(float(e.post) + 0.5, e.y).x)
 	if e.has("stay"):
 		m.set("roams", float(e.stay))
+	if e.has("guards"):                                      # from which to which column of his room
+		m.stands_guard(level.rooms[one[0]].out(float(e.guards[0]), 0.0).x * Vector2.RIGHT + level.rooms[one[0]].out(float(e.guards[1]), 0.0).x * Vector2.DOWN)
 
 
 func make(kind: String, at: Vector2) -> Mob:
@@ -565,6 +585,8 @@ func choose(i: int) -> void:
 		return
 	var n: String = (Arm.SWORDS + Arm.GUNS)[i]
 	if ResourceLoader.exists("res://src/arms/%s.gd" % n) or n == "katana":
+		if cases:
+			cases.instead(n)
 		hero.take_up(n)
 		hud.tell(Arm.known(n))
 
@@ -695,6 +717,9 @@ func _world_tick() -> void:
 	leaves.tick(hero)
 	for q in secrets:
 		q.tick()
+	for q in dens:
+		q.tick()
+	lesson.tick()
 	_open_cuts()
 	_spread()
 	for m in mobs:
@@ -704,13 +729,17 @@ func _world_tick() -> void:
 	var goal := cam if rides else _cam_goal()
 	for q in secrets:
 		goal.x = q.keeps(goal.x)
+	for q in dens:
+		goal.x = q.keeps(goal.x)
+	goal = lesson.leans(goal)
 	cam.x += (goal.x - cam.x) * 0.085
 	climb += (goal.y - cam.y) * 0.022 - climb * 0.297          # like a spring that never swings past: it starts and stops softly
 	cam.y += climb
 	_keep_her()
 	if left_in(here) == 0:
 		clear_time += 1
-	outside = lerpf(outside, 0.4 if level.folds(hero.pos.x) and level.sheltered(hero.pos + Vector2(0, -1)) else 1.0, 0.035)
+	var roof := 0.4 if level.folds(hero.pos.x) and level.sheltered(hero.pos + Vector2(0, -1)) else 1.0
+	outside = lerpf(outside, Den.WET if dens.any(func(q: Den) -> bool: return q.inside) else roof, 0.035)
 	Sfx.rain(hours.rain * outside)
 	gore.stains.storeys = level.folds(hero.pos.x)
 	gore.stains.rinse(hours.rain / 45.0)                       # in the rain a pool is washed away within two minutes
@@ -752,6 +781,10 @@ func _enter(i: int) -> void:
 	for q: Secret in secrets.filter(func(o: Secret) -> bool: return o.room.index < i - 2):
 		q.leave()
 	secrets = secrets.filter(func(o: Secret) -> bool: return o.room.index >= i - 2)
+	for q: Den in dens.filter(func(o: Den) -> bool: return o.room.index < i - 2):
+		q.leave()
+	dens = dens.filter(func(o: Den) -> bool: return o.room.index >= i - 2)
+	lesson.forget(i - 2)
 	if cases:
 		cases.forget(i - 2)
 	birds.forget(level.rooms[maxi(i - 2, 0)].at.x)
@@ -996,6 +1029,7 @@ func _process(delta: float) -> void:
 	leaves.show_at(alpha, Rect2(at, seen))
 	for q in secrets:
 		q.show_at(alpha, Rect2(at, seen), tint)
+	lesson.show_at(alpha)
 	if cases:
 		cases.show_at(alpha, tint)
 	gore.show_at(alpha, part if frozen > 0 else alpha, at + seen * 0.5, actors.modulate, stage, world)
@@ -1369,6 +1403,7 @@ func mob_died(m: Mob) -> void:
 		if not cleared.has(here):                         # whoever fights gets a drink back
 			cleared[here] = hero.flasks < 2
 			hero.flasks = mini(hero.flasks + 1, 2)
+	lesson.fell(m)
 
 
 func hero_died() -> void:

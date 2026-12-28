@@ -24,6 +24,7 @@ var grid := PackedByteArray()       ## the ground of a whole district as one pie
 var gates: Array[Gate] = []         ## the walls between the rooms
 var stands := {}                    ## the cells in which a wall of light stands right now (wall.gd): solid for everybody, as long as it stands
 var shut := {}                      ## the cells of a hidden room (secret.gd): solid for all who ask this level. She, what she throws and what flies off anybody ask others (Main.hers, bare)
+var holes: Array[Dictionary] = []   ## the low holes: from column x0 to x1 (not included) over the floor row they are open one cell high. Only she gets through, on her knees
 var tall := false                   ## several floors lie over each other everywhere, not only in the rooms that say so
 
 
@@ -50,6 +51,7 @@ func clear() -> void:
 	gates.clear()
 	stands.clear()
 	shut.clear()
+	holes.clear()
 	grid = PackedByteArray()
 	w = 0
 	rows = 0
@@ -87,6 +89,10 @@ func put(r: Room) -> void:
 	for s: Array in r.slants:
 		for cx in range(s[0], s[2]):
 			slants.get_or_add(cx + r.at.x, []).append([float(s[0] + r.at.x), float(s[1] + r.at.y), float(s[2] + r.at.x), float(s[3] + r.at.y), s[4]])
+	for q: Array in r.low:
+		holes.append({x0 = float(q[0] + r.at.x), x1 = float(q[1] + r.at.x), row = float(q[2] + r.at.y), room = i})
+		for cx in range(q[0], q[1]):                          # to everybody else it is a wall
+			shut[Vector2i(cx + r.at.x, q[2] - 1 + r.at.y)] = true
 
 
 ## A district is complete: its rooms are joined and have their walls. From now on nobody has to ask a room what lies in one of its cells.
@@ -159,7 +165,7 @@ func _gates() -> void:
 func _signs() -> void:
 	for r in rooms:
 		for q: Array in r.data.get("signs", []):
-			if r.onward == int(q[3]):
+			if not q[0] is String and r.onward == int(q[3]):
 				gates.append(Gate.new("sign_%s" % q[2], r.at.x + int(q[0]), r.at.y + int(q[1])))
 
 
@@ -184,6 +190,7 @@ func follow(l: Level, bare := false) -> void:
 	rows = l.rows
 	grid = l.grid
 	tall = l.tall
+	holes = l.holes
 	slants = l.slants if bare else l.slants.duplicate()
 	for r in rooms if not bare else []:
 		for q in r.lifts:
@@ -212,6 +219,28 @@ func _tiled(x: float, y: float) -> bool:
 			if x > r.at.x + q[0] and x < r.at.x + q[1] and y > r.at.y + q[2] and y < r.at.y + q[3]:
 				return true
 	return false
+
+
+## The low hole that somebody with the feet at p is under, wide to either side of them. {}: none.
+func hole_at(p: Vector2, wide := 0.0) -> Dictionary:
+	for q in holes:
+		if absf(p.y - q.row) < 0.05 and p.x + wide > q.x0 and p.x - wide < q.x1:
+			return q
+	return {}
+
+
+## The low hole whose edge lies ahead on this floor, no further than that from here, with nothing in between. {}: none. p: a point of the floor.
+func hole_ahead(p: Vector2, way: float, far: float) -> Dictionary:
+	for q in holes:
+		var off: float = (q.x0 - p.x if way > 0.0 else p.x - q.x1)
+		if absf(p.y - q.row) > 0.05 or off < -0.01 or off > far:
+			continue
+		var clear_ := true
+		for cx in range(floori(p.x if way > 0.0 else q.x1), floori(q.x0 if way > 0.0 else p.x) + int(way < 0.0)):
+			clear_ = clear_ and not solid(cx, int(q.row) - 1) and not solid(cx, int(q.row) - 2) and (solid(cx, int(q.row)) or one_way(cx, int(q.row)))
+		if clear_:
+			return q
+	return {}
 
 
 func room_at(p: Vector2) -> int:
@@ -275,6 +304,8 @@ func floor_below(x: float, y: float) -> float:
 		while cy < rows and grid[cy * w + cx] & 3 == 0:
 			cy += 1
 		return minf(cy, slant(x, y - 0.02, cy)) if slants.has(cx) else float(cy)
+	if not is_finite(y):                                    # something that was thrown out of the world: it would look for its floor for ever
+		return INF
 	var r := of(cx, cy)
 	if r == null:
 		return float(cy)

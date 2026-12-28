@@ -62,6 +62,11 @@ func _lay(m: Dictionary) -> void:
 	game.lifts = game.run.lay(game.level)
 	game.hers.follow(game.level)
 	game.road.begin(1, false)
+	game.lesson.begin()
+	game.dens.clear()
+	for r: Room in game.level.rooms:                             # what lies behind a low hole, and its sign: she has seen it at every second stage
+		if r.data.has("low") and not r.data.has("secret"):
+			game._hides(r, 1)
 
 
 func _note(what: String, where: String) -> void:
@@ -94,6 +99,8 @@ func _look(id: int, window: String) -> void:
 				large = ways[i][n - 1]
 		for p in ports.all:
 			p.t = 100 if road.been.has(p.room.index) else -1
+		for s: Lesson.Sign in game.lesson.signs:
+			s.seen = stage % 2 == 1
 		var awake := ports.all.filter(func(p: Ports.Port) -> bool: return p.awake())
 		for k in 4 if large else 1:
 			var part: float = [1.0, 0.03, 0.25, 0.5][k]              # so much of it she has seen

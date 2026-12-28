@@ -51,7 +51,7 @@ func tick() -> void:
 		return
 	var back := _back()
 	var lean := atan2(back.x, -back.y)
-	var kneels: bool = hero.sprite.clip.name == "slide" and hero.sprite.index < 5
+	var kneels: bool = hero.sprite.clip.name == "low" or (hero.sprite.clip.name == "slide" and hero.sprite.index < 5)
 	slips = lerpf(slips, 1.0 if kneels else 0.0, 0.30) if kneels or slips > 0.01 else 0.0
 	var fall := clampf((hero.pos.y - hero.last.y) * 1.1, -0.16, 0.30)       # falling, its lower end lifts
 	var goal: float = lean + fall + (SWINGS.get(n, 0.9) if lean > 0.0 else -0.55) * sin(lean) * maxf(cos(lean), 0.0) + clampf(absf(hero.pos.x - hero.last.x) * 0.7, 0.0, 0.12)

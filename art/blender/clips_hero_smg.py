@@ -118,6 +118,7 @@ add(drawn("slide", [
     (4, P(KNEES)), (4, P(KNEES, hz=0.39, hpitch=-29, spitch=-13, kpitch=-1, at=(0.53, 1.005), wa=2, nhx=-0.38, nhz=-0.47)), (4, P(KNEES, hpitch=-27, kpitch=2, at=(0.55, 1.01), wa=0.5, nhx=-0.35, nhz=-0.49)),
     (3, P(hz=0.53, hx=-0.02, hyaw=16, syaw=12, hpitch=2, spitch=6, kpitch=4, kyaw=14, nfx=-0.36, nfy=-0.13, nfz=0.236, nfa=62, nk=-60, ffx=0.36, ffy=0.10, ffz=0.10, ffa=0, fk=36, other=1, at=(0.70, 1.12), wa=0, fhy=0.06, fel=-90, nhx=-0.20, nhz=-0.46, nhy=-0.18, nel=170)),
     (4, P(hz=0.70, hyaw=-14, syaw=-6, hpitch=18, spitch=14, kpitch=6, kyaw=8, nfx=-0.50, nfy=-0.10, nfz=0.205, nfa=46, nk=0, ffx=0.30, ffy=0.08, ffz=0.10, ffa=0, at=(0.86, 1.22), wa=0, nhy=-0.05, nel=-100, fhx=0.10, fhz=-0.40, fhy=0.14, fel=-140))]))
+add(shared("low", D, *[dict(wy=0, wr=0, pick2=1, way=w) for w in (0.5, 0, 1, -0.5)]))              # under an edge, her back nearly flat: the body of the others
 
 # ================================================================== 2: the somersault. Her body goes round, the gun does not
 _tuck = dict(_ball, hz=0.92, hyaw=-52, syaw=-14, hpitch=20, spitch=22, kpitch=20, kyaw=-20, nfx=0.16, nfz=0.54, nfa=46, ffx=0.05, ffz=0.46, ffa=58, nk=34, fk=30, bpz=0.10, fhx=-0.24, fhz=-0.36, fhy=0.14, fel=-150)

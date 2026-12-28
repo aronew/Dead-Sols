@@ -225,8 +225,23 @@ def fish(f):
     f.add("aquarium_belly", oval(-0.70, 0.40, 0.075, 0.075, 18), oval(-0.55, 0.62, 0.11, 0.11, 22))
 
 
+def tram(f):
+    """The tram wash: a tram from the front between two brushes, its feet in foam."""
+    for s in (-1, 1):
+        for i in range(5):                                               # one skirt of bristles hangs over the next
+            z = 0.60 - 0.27 * i
+            low = [(s * (0.45 + 0.42 * k / 6), z - 0.31 - (0.0 if k % 2 else 0.055)) for k in range(7)]
+            f.add(CREAM if i % 2 else "hint_blue", [(s * 0.80, z), (s * 0.52, z)] + low)
+    f.add(CREAM, rounded(-0.38, 0.38, -0.12, 0.70, 0.14, 5, "cd"))
+    f.add("hint_leaf", rounded(-0.40, 0.40, -0.66, -0.10, 0.05, 3, "ab"))
+    f.add(INK, rounded(-0.31, 0.31, 0.00, 0.40, 0.06, 4)); f.add(GOLD, rounded(-0.265, 0.265, 0.045, 0.355, 0.03, 3))
+    f.add(INK, rounded(-0.17, 0.17, 0.48, 0.60, 0.04, 3))
+    f.add(CREAM, oval(-0.24, -0.33, 0.095, 0.095, 24), oval(0.24, -0.33, 0.095, 0.095, 24))
+    f.add("hint_foam", *(oval(x, z, r, r, 24) for x, z, r in ((-0.62, -0.66, 0.15), (-0.42, -0.72, 0.16), (-0.18, -0.76, 0.14), (0.06, -0.78, 0.15), (0.30, -0.75, 0.15), (0.52, -0.69, 0.16), (0.70, -0.62, 0.10), (-0.48, 0.62, 0.09), (-0.33, 0.73, 0.12), (-0.13, 0.76, 0.10))))
+
+
 SIGNS = {"arcade": ("hint_violet", joystick), "band": (WINE, guitar), "keys": (GOLD, key), "shrine": ("lantern_b", torii), "theatre": ("hint_navy", moon), "cistern": ("hint_slate", drain),
-         "palmhouse": ("hint_green", palm), "ferry": ("hint_marine", anchor), "decks": ("store_deep", car), "store": ("hint_rose", bag), "aquarium": ("aquarium_mid", fish)}
+         "palmhouse": ("hint_green", palm), "ferry": ("hint_marine", anchor), "decks": ("store_deep", car), "store": ("hint_rose", bag), "aquarium": ("aquarium_mid", fish), "tramwash": ("hint_sky", tram)}
 
 
 # ================================================================== the sign

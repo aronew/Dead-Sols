@@ -223,6 +223,7 @@ _b = dict(wy=0, wr=180, vy=0, vr=180)
 add(shared("roll", D, dict(_b, far=206), dict(_b, far=200), *[dict(_b, far=196)] * 7, dict(_b, far=204), dict(_b, far=198)))
 _t = dict(wy=0, vy=0, vz=-0.15, other=0)                         # one blade ahead of her, the other trails just above the ground; she gets up on the other arm
 add(shared("slide", D, dict(_t, way=-26, wr=0, far=-34, vr=0), *[dict(_t, way=w, wr=180, far=f, vr=0) for w, f in ((200, 0), (194, 12), (193, 10), (194, 11), (202, 4))], dict(_t, way=-22, wr=0, far=-42, vr=0)))
+add(shared("low", D, *[dict(_t, way=w, wr=180, far=f, vr=0) for w, f in ((194, 10), (190, 6), (189, 4), (190, 5))]))      # both flat
 add(shared("flip", D, dict(_b, far=190)))
 add(shared("mantle", D, dict(_b, way=250, far=244), dict(_b, way=236, far=232), dict(_b, way=212, far=206), dict(_b, way=206, far=200), dict(_b, way=202, far=196)))
 _put = dict(wy=0, wr=0, loose=1, lx=0.74, ly=0.12, lz=0.50, va=-86, vy=0, vr=0)

@@ -3,6 +3,8 @@ extends Walker
 ## Sweep Runner: two rings with a lamp between them. It keeps its distance, digs its rings in, lays a flat red strip on the floor, and then it
 ## runs along the whole of it, low, right through where she stood. Jump, and let it go through under her: while it runs, a blow from above
 ## counts double, and it goes over in full run.
+## One can also guard a room (Mob.stands_guard): then it waits at its far end and lets her come. As long as she stands at the door it backs away
+## from her, digs in, and whatever she shoots from there glances off its rings. In any case it gets to show its run once before it can fall.
 
 const WARN := 48                ## ticks from digging in to setting off
 const FIXED := 14               ## from here on the strip does not move any more, and nothing makes it flinch
@@ -23,11 +25,21 @@ const FAR_FIRST := 6.5          ## and that one may begin from here: a jump at t
 const APART := 2.5              ## so far from anybody else its run ends. Two machines in one another are none
 const TANGLED := 1.9            ## and nearer than this to somebody it does not begin: it rolls clear first
 const LAMP := 0.95              ## the strip begins in front of the lamp
+const LIFE := 210.0             ## of one who guards a room: that is her first
+const INSIDE := 8.5             ## in its room it runs no further than this towards its door. Away from it it runs until the wall stops it
+const DOOR := 1.7               ## less than so far inside the door she has not come in yet
+const SAFE := 4.0               ## and from there nothing reaches it that comes from further away than this
+const SEEN := 11.4              ## so far from her it digs in then: further away it would stand outside the picture
+const PATIENT := 240            ## ticks it lets her stand further off in its room before it comes to her, if she leaves it alone
+const SPARED := 0.45            ## so much of its life is left in any case until it has shown its run
 
 var long := 0.0                 ## how far it will run this time
 var ran_on := 0.0               ## how far it has slid
 var stuck_for := 0              ## ticks it has stood in somebody else
 var close_for := 0              ## ticks she has stood too near
+var far_for := 0                ## and too far away
+var asks := false               ## it guards a room and has not run at her yet
+var returns := false            ## it has run as far as its door and wants back at once, and no small blow holds it up
 var water := Node2D.new()       ## what its rings tear up from a wet floor, in front of it
 var torn_up := 0.0              ## and how much of it: less than 0 while it slides, then it goes ahead of it
 
@@ -63,7 +75,43 @@ func winding_up() -> bool:
 
 
 func armoured() -> bool:
-	return (state == "windup" and st > FIXED) or state == "charge" or (debut() and state in ["notice", "chase", "windup"])
+	return asks or (state == "windup" and st > FIXED) or state in ["charge", "ward"] or ((debut() or returns or at_the_door()) and state in ["notice", "chase", "windup"])
+
+
+func stands_guard(on: Vector2) -> void:
+	super(on)
+	hp = LIFE
+	hp_max = LIFE
+	hp_shown = LIFE
+	power = 1.0
+	asks = true
+	roams = 1.2
+	dir = -1.0 if bounds.y == INF else 1.0                  # it looks at the door
+
+
+func debut() -> bool:
+	return asks or super()
+
+
+## Has she not come into its room yet?
+func at_the_door() -> bool:
+	return bounds != Vector2.ZERO and (hero.pos.x < bounds.x + DOOR or hero.pos.x > bounds.y - DOOR)
+
+
+## Its rings race, and all that comes from the door glances off them.
+func wards_off() -> bool:
+	return state in ["patrol", "notice", "chase", "ward"] and at_the_door() and absf(hero.pos.x - pos.x) > SAFE
+
+
+## Where on its rings that is, at this height. It knows now that she is there.
+func _rim(y: float) -> Vector2:
+	bar = 150
+	threat = maxf(threat, 4.0)
+	return Vector2(pos.x + signf(hero.pos.x - pos.x) * (half + 0.15), clampf(y, pos.y - tall * 0.95, pos.y - 0.12))
+
+
+func costs(force: float) -> float:
+	return minf(force, maxf(hp - hp_max * SPARED, 0.0)) if asks else force
 
 
 ## The strip, from its tail to where it will let go, and the ticks until its nose is where she stands now.
@@ -87,6 +135,15 @@ func follow() -> void:
 		if turn == 0:
 			turn_round()
 		return
+	far_for = far_for + 1 if gap > AWAY else 0
+	if at_the_door():                                       # there it cannot run through her: back, and once more from the beginning
+		returns = false
+		if turn == 0:
+			var off := gap - SEEN if st > 45 else -1.0      # until then she may only be passing through it
+			want = chase * 1.5 * signf(off) if absf(off) > 0.2 else 0.0
+			if st > 45 and (want == 0.0 or (want < 0.0 and (wall != 0 or edge_ahead(-1.0)))):
+				go("ward", "brace")
+		return
 	close_for = close_for + 1 if gap < NEAR - 1.0 else 0
 	var by := _beside(pos.x)
 	stuck_for = stuck_for + 1 if by and absf(by.pos.x - pos.x) < TANGLED else 0
@@ -102,7 +159,7 @@ func follow() -> void:
 	elif game.company(self) and not game.steps_up(self):
 		prowl(gap, keep + APART * game.ahead_of(self))
 	elif gap > AWAY:
-		want = chase
+		want = chase if not asks or hp < hp_max or far_for > PATIENT else 0.0      # one who guards a room lets her come, the first time
 	else:
 		prowl(gap, clampf(gap, NEAR + 0.4, AWAY - 0.6))
 
@@ -113,15 +170,19 @@ func begin() -> bool:
 	var first := debut()
 	if gap > (FAR_FIRST if first else AWAY) or (not first and gap < NEAR - 1.5 and close_for < 40 and wall == 0 and not edge_ahead(-1.0)):
 		return false
-	var far := clear_run(dir, minf(maxf(gap * 1.9 + 0.6, 8.0), FAR), SHORT)      # so far that nobody runs out of it who only starts at the glint
+	var far := clear_run(dir, minf(maxf(gap * 1.9 + 0.6, 8.0), FAR if bounds == Vector2.ZERO else INSIDE), SHORT)      # so far that nobody runs out of it who only starts at the glint
 	if far < LEAST or gap > far + BLOW.end.x:
 		return false
-	far = _free_end(far, maxf(LEAST, gap + 1.0), 3.0)
+	var all := clear_run(dir, 99.0, SHORT) if bounds != Vector2.ZERO else 0.0
+	if bounds != Vector2.ZERO and stopped == "wall":        # away from its door it does not stop before it is through its room
+		far = all + 0.4
+	else:
+		far = _free_end(far, maxf(LEAST, gap + 1.0), 3.0)
 	if absf(level.floor_below(hero.pos.x, hero.pos.y - 0.1) - along(hero.pos.x)) > 0.7:
 		return false
 	close_for = 0
 	long = far
-	breach_at = FIRST if first else BREAKS
+	breach_at = INF if asks else (FIRST if first or returns else BREAKS)
 	game.birds.scare(pos, 3.0)
 	wind("windup", "brace", BLOW)
 	return true
@@ -188,6 +249,23 @@ func act() -> void:
 		"windup": _warns()
 		"charge": _charges()
 		"brake": _brakes()
+		"ward": _wards()
+
+
+## She stands at the door, and it is far enough from her. It lets its rings race, so that she sees it, and waits.
+func _wards() -> void:
+	if not at_the_door() or hero.state == Hero.S.DEAD:
+		cooldown = maxi(cooldown, 8)
+		go("chase", "idle")
+		return
+	if not aware():
+		go("patrol", "walk")
+		return
+	Sfx.hold("racing", -25.0 - game.muffled(pos), 0.75)
+	if st > 14:
+		torn_up = 0.22
+		if st % 6 == 0:
+			game.fx.thrown(pos + Vector2(-dir * 0.75, 0), -dir, 0.25)
 
 
 func _warns() -> void:
@@ -213,6 +291,7 @@ func _warns() -> void:
 
 func _sets_off() -> void:
 	shows()
+	returns = false
 	breach = minf(breach, BREAKS * 0.5)
 	breach_at = BREAKS
 	go("charge", "launch")
@@ -229,6 +308,8 @@ func _charges() -> void:
 	if sprite.clip.name == "launch" and sprite.finished():
 		sprite.play("charge")
 	var ticks := ceili(long / FAST)
+	if asks:                                                # nothing pushes it off its way, the first time
+		bump.x = 0.0
 	var end := carried(BLOW, long / ticks, ticks, 14.0, SHORT)     # it lets go exactly where the strip ends
 	game.marks.runs(self, pos + Vector2(dir * LAMP, 0), dir * (maxf(long - FAST * st, 0.0) + BLOW.end.x - LAMP), true, 0)
 	Sfx.hold("rings", -7.0 - game.muffled(pos), 1.45)
@@ -239,11 +320,14 @@ func _charges() -> void:
 	if st % 4 == 1:
 		game.birds.scare(pos + Vector2(dir * 2.0, 0), 3.5)
 		game.fx.wind(pos + Vector2(-dir * 0.6, -0.1), dir, 2, 1.4, 2.6)
+	if asks and (met or end or (pos.x - hero.pos.x) * dir > half):       # it has shown what it does
+		asks = false
 	if end == "wall":
 		_crash()
 	elif end:
-		cooldown = 63
-		global_cd = 60
+		returns = strays(pos.x + dir * 99.0)
+		cooldown = 0 if returns else 63
+		global_cd = 0 if returns else 60
 		ran_on = _slide()
 		go("brake", "brake")
 		Sfx.play("skid", -5.0 - game.muffled(pos))
@@ -284,13 +368,15 @@ func _brakes() -> void:
 		if st % 3 == 1:                                     # the locked rings push the water out before them
 			game.fx.thrown(pos + Vector2(dir * 0.9, 0), dir, lerpf(1.0, 0.0, float(st) / SKID))
 		torn_up = -pow(1.0 - float(st) / SKID, 0.8) * minf(ran_on / 1.5, 1.0)
-	if sprite.finished():
+	if sprite.finished() and returns:
+		go("chase", "idle")
+	elif sprite.finished():
 		rest(40)
 
 
 ## Into something hard.
 func _crash() -> void:
-	var at := pos + Vector2(dir * 0.9, -0.5)
+	var at := pos + Vector2(dir * 0.9, -0.5 if bounds == Vector2.ZERO else -1.25)      # the room it guards ends in a low hole: its rings hit the edge over it
 	game.fx.star(at, 1.0)
 	game.fx.sparks(at, -dir, 10, 0.42, Fx.HOT)
 	game.fx.shards(at, -dir, 5, chips, 0.11)
@@ -306,7 +392,7 @@ func _crash() -> void:
 # ------------------------------------------------------------------ being hit
 ## While it runs every blow counts towards breaking it, and one from above counts double.
 func _counts(force: float, from_above: bool) -> void:
-	if state == "charge" and alive():
+	if state == "charge" and alive() and not asks:
 		breach += force * (2.0 if from_above else 1.0)
 
 
@@ -320,6 +406,9 @@ func _over() -> bool:
 
 
 func take(force: float, from: float, kick: float, angle: float, crit: bool, big: bool) -> bool:
+	if alive() and not sure and wards_off():
+		blocked(force, signf(pos.x - hero.pos.x), _rim(met_at.y if met_at != Vector2.INF else pos.y - 0.8))
+		return false
 	_counts(force, _over() or (from == 0.0 and angle > 1.3))
 	if winding_up() and big and not debut():                                # a heavy one is enough
 		breach = breach_at
@@ -332,6 +421,9 @@ func sawn(force: float, from: float, at: Vector2, mess: float) -> bool:
 
 
 func pricked(force: float, side: float, at: Vector2, way: float, push: float, crit: bool) -> bool:
+	if alive() and wards_off():
+		dinged(force, side, _rim(at.y))
+		return false
 	_counts(force * (1.0 if past else soaks(side)), _over())
 	return super(force, side, at, way, push, crit)
 

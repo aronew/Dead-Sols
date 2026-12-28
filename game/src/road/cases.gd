@@ -1,7 +1,7 @@
 class_name Cases
 extends Node2D
 ## Cases with a weapon in them. A case opens by itself when she comes near. She takes what floats over it, and leaves her own in its place.
-## In a district they are one of the things a Road looks after; elsewhere they are only there when a room hides one (secret.gd).
+## In a district they are one of the things a Road looks after; elsewhere they are only there when a room hides one (secret.gd, den.gd).
 
 const SEES := 3.4                     ## so close to a case it opens,
 const NEXT := 12                      ## and so many ticks after it the one beside it opens too, or whoever runs in is past that before it is open
@@ -23,6 +23,7 @@ class Find:
 	var up := 0                       ## ticks since this weapon came up out of it
 	var wait := 0                     ## and how long it still keeps it
 	var taken := false                ## she has taken something from it
+	var higher := 0.0                 ## the words stand so much higher: where the ceiling is low they would cover the room
 	var hidden := false               ## it stands in a room nobody has shown her (secret.gd)
 	var pics: Array[Sprite2D] = []
 
@@ -54,13 +55,19 @@ func _bags() -> Array:
 	return [_mixed(Arm.SWORDS.filter(func(n: String) -> bool: return not n in mine)), _mixed(Arm.GUNS.filter(func(n: String) -> bool: return not n in mine))]
 
 
-## One case in the hidden part of this room, with a weapon that lies nowhere else yet, or with any if there is no such weapon.
-func hide_in(r: Room) -> void:
+## One case in a room of this room that is shut off from it (secret.gd, den.gd), with a weapon that lies nowhere else yet, or with any if there is no such
+## weapon. at: its column and row, as in the room file. hidden: nobody has shown her that room.
+func hide_in(r: Room, at: Array, hidden := false) -> void:
 	var there := finds.map(func(f: Find) -> String: return f.what.name)
 	var bag: Array = _bags().reduce(func(a: Array, b: Array) -> Array: return a + b, [])
 	var new := bag.filter(func(n: String) -> bool: return not n in there)
-	_put(r, float(r.data.secret.find[0]), float(r.data.secret.find[1]), _mixed(new if new else bag))
-	finds[-1].hidden = true
+	_put(r, float(at[0]), float(at[1]), _mixed(new if new else bag), _higher(at))
+	finds[-1].hidden = hidden
+
+
+## The third number of a find in a room file.
+static func _higher(at: Array) -> float:
+	return float(at[2]) if at.size() > 2 else 0.0
 
 
 ## She has left these rooms behind her, and what stood in them.
@@ -79,13 +86,14 @@ func _mixed(a: Array) -> Array:
 	return a
 
 
-## Puts the last weapon of this bag into a case on the floor of this row.
-func _put(r: Room, x: float, row: float, bag: Array) -> void:
+## Puts the last weapon of this bag into a case on the floor of this row. higher: so much higher stand the words over it.
+func _put(r: Room, x: float, row: float, bag: Array, higher := 0.0) -> void:
 	if bag.is_empty():
 		return
 	var f := Find.new()
 	f.room = r
 	f.at = r.out(x, row)
+	f.higher = higher
 	f.piece = ["case", row, x, -1, Vector3.ONE]
 	r.pieces.append(f.piece)
 	finds.append(f)
@@ -209,12 +217,26 @@ func beside(at: Vector2) -> bool:
 	return finds.any(func(f: Find) -> bool: return _close(at, f.at))
 
 
+## The one she carries of the same kind.
+func _hers(a: Arm) -> Arm:
+	var hero: Hero = game.hero
+	var next: Arm = hero.coming[int(a.is_gun)]
+	return next if next else (hero.gun if a.is_gun else hero.sword)
+
+
+## She gets this weapon in another way: hers goes into the case where it lies, or it would be there twice.
+func instead(n: String) -> void:
+	for f in finds:
+		var old := _hers(f.what)
+		if f.what.name == n and old and old.name != n:
+			_hold(f, old.name)
+
+
 ## They change places: the weapon goes to her, and hers into the case.
 func take() -> void:
 	var f := at_hand
 	var hero: Hero = game.hero
-	var k := int(f.what.is_gun)
-	var old: Arm = hero.coming[k] if hero.coming[k] else (hero.gun if f.what.is_gun else hero.sword)
+	var old := _hers(f.what)
 	hero.take_up(f.what.name)
 	game.hud.tell(f.what)
 	game.note("takes %s and leaves %s" % [f.what.name, old.name if old else "nothing"])

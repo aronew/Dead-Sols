@@ -222,7 +222,8 @@ func carried() -> void:
 	chain_.level = hero.level
 	chain_.light_side = -hero.dir if n in ["atk2", "slam_land"] else hero.dir
 	chain_.hot = hero.edge > 0
-	if (n == "slide") != (seen[0] == "slide") and n in ["slide", "run", "jump", "apex"] and chain_.shut() > 0.8:      # to her other side as one blade, not through the floor
+	var kneels := n in ["slide", "low"]
+	if kneels != (seen[0] in ["slide", "low"]) and n in ["slide", "low", "run", "jump", "apex"] and chain_.shut() > 0.8:      # to her other side as one blade, not through the floor
 		var from := chain_.tip()
 		chain_.lay(root, way)
 		hero.swings_by(from - hero.pos, chain_.tip() - hero.pos)
@@ -274,7 +275,7 @@ func carried() -> void:
 				goal = _rest()
 				hard = 0.09
 				chain_.quick = 0.09
-			"run", "run_start", "turn", "roll", "slide", "flip", "mantle", "iai", "heal":
+			"run", "run_start", "turn", "roll", "slide", "low", "flip", "mantle", "iai", "heal":
 				chain_.want = Chain.SHUT
 				chain_.quick = 0.30
 			"jump", "apex", "fall":

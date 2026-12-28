@@ -153,7 +153,8 @@ func legs() -> void:
 
 
 func edge_ahead(way := 1.0) -> bool:
-	return grounded and not level.goes_on(pos, pos.x + dir * way * (half + 0.25))
+	var x := pos.x + dir * way * (half + 0.25)
+	return grounded and (strays(x) or not level.goes_on(pos, x))
 
 
 ## A box in front of it, turned the way it faces.
@@ -256,9 +257,9 @@ func clear_run(way: float, far: float, short := 0.25) -> float:
 	return d
 
 
-## Is there no more floor under its front foot after s more cells, or a lift shaft?
+## Is there no more floor under its front foot after s more cells, or a lift shaft, or is that no longer what it guards?
 func _ends(way: float, s: float, short: float) -> bool:
-	return not level.goes_on(pos, pos.x + way * (s + half + short)) or _shaft(pos.x + way * (s + half))
+	return strays(pos.x + way * (s + half + short)) or not level.goes_on(pos, pos.x + way * (s + half + short)) or _shaft(pos.x + way * (s + half))
 
 
 ## Is there a lift going up and down at x, and it does not stand in its shaft itself?

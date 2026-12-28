@@ -680,7 +680,7 @@ def alike(pal, room=255):
 def mirror(path, fill, box_, behind, lights=(), rows=()):
     """The view straight at the wall behind the platform. Red is the row of the palette, green the tone, blue the fog.
     lights: how deep light in the air stands. Green then also says which of them are hidden there: 4 for the first, 8 for the second …"""
-    x0, x1, z0, z1, k, _ = box_
+    x0, x1, z0, z1, k = box_[:5]
     pos, uv = np.concatenate(fill[0]).reshape(-1, 3, 3), np.concatenate(fill[1])[::3]
     if behind:                                           # the far city stands behind every room
         pos, uv = np.concatenate([pos, behind[0]]), np.concatenate([uv, behind[1]])

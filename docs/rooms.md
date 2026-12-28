@@ -98,6 +98,53 @@ A place can hide a small room of its own, behind a wall with a hole in it. A whi
   godot --headless --path game --fixed-fps 60 res://tests/secret.tscn -- --rooms=palmhouse,palmhouse~,yard --only=none
   ```
 
+### Low holes
+
+Some ways are one cell high: only somebody on her knees gets through. **They are always shown by the round sign over them,** a figure that slides the way the hole leads. Dark: she cannot do that yet. Lit: she can. Every low edge has yellow and black or red stripes on it, new ones or what is left of them. Behind such a hole can lie a den, a small room of its own.
+
+```json
+"low": [[10, 13, 22, 1]],
+"den": {"box": [3, 10, 17, 22], "find": [6.95, 22, 0.95]},
+"signs": [["slide", 11.4, 17.7, 1]]
+```
+
+| | |
+|---|---|
+| `low` | From column, to column (not included), the row of the floor. In the grid these cells are open, one high, at least three deep, with solid ground over them and room to stand for two columns at each end. A fourth number 1: the hole is only there when the room stands as it is drawn, turned round it is solid ground. `node tools/ways.js NAME` checks all of it, with the slide and without |
+| `den` | A room behind such a hole: its inside as in `secret`, and where its case stands. A third number in `find` lifts the case onto something. No bird, the sign shows the way. If the hole is not there in a turned room, neither are den and sign |
+| `signs` | Which move, column, row. A fourth value: 1 = the sign only hangs there when the room stands as it is drawn, `"flip"` = the figure looks the other way. The pictures are the pieces `slide_on` and `slide_off`, the game hangs them there |
+
+- **The wall before a den** is a cover like that of a hidden room. It goes away while she is still under the edge, so she comes out into a room that is there (`game/src/den.gd`).
+- **Rain** stops for the picture while one looks in, and she hears it from far.
+- **One press is enough.** Down, within two cells of the edge from standing and from further away on a run, and she goes through and comes up on the other side by herself. Nobody can hit her from the other side of the wall, no enemy fits under it, and no wheel of one either. What she presses under it counts as soon as she is out.
+- **Without the move** she kneels down before it and looks what is in there: the first time by herself, later whenever she presses down.
+- **On the map of a district** the round sign stands at its place once she has seen it, dark or lit, until she has taken what lies behind it ([docs/district.md](district.md#the-small-map)).
+- **Under the edge** it has to be pale enough for her dark hair, and light from the other side has to fall on the floor. So one sees that the way goes on.
+
+```bash
+node tools/ways.js roofs
+godot --headless --path game --fixed-fps 60 res://tests/low.tscn
+```
+
+The test takes two minutes; `--part=ins`, `late`, `ends`, `outs`, `foes`, `dies`, `keys`, `looks` or `arms` does one part of it.
+
+### A room where she earns a move
+
+```json
+"earns": "slide",
+"guard": {"x": 14.9, "row": 10, "who": "runner", "home": [2.3, 17]}
+```
+
+As long as the move is not hers, `who` stands there and never leaves the columns `home`. When he falls the move is hers at once. It gets quiet, the tubes of the sign flicker and catch, and it burns while she can already run on. The words with its key stay until she has used it (`game/src/lesson.gd`). If she is not in the room it all waits for her. Once the move is hers this room does not come any more, in no later run either.
+
+The first one is the **tram wash**, `tramwash_01.json`. In a district `game/src/run.gd` puts it in the place of the first small room of the road: so it has the size, the floor and the door of the small rooms, and `prove 4 --earn=tramwash` proves a map with it. Its brushes turn: `art/ink/wash_brush.py` draws them, six drawings that lead back into the first.
+
+```bash
+godot --path game -- --rooms=tramwash,roofs --earn=slide
+godot --headless --path game --fixed-fps 60 res://tests/lesson.tscn -- --rooms=tramwash,roofs --earn=slide
+godot --headless --path game --fixed-fps 60 res://tests/guard.tscn
+```
+
 ## Rooms of a district
 
 In a district ([docs/district.md](district.md)) places lie above each other too, joined by crossings. All the places work there as they are. These fields are for the rooms that are only made for it:
@@ -158,6 +205,7 @@ A small room has only one door, `left`, and its last three columns are solid. Ev
 - **The rain falls everywhere.** Say `S.dry(x0, x1, height, deep0, deep1)` for every roof. Below it the floor stays dry, and with `edge=` the water runs off its edge. Leave out what can be stood on: water runs off that by itself. `S.spout(p, x, y, z)` puts a short pipe into the edge of a floor, and the water runs off in a string there, and only drops fall from the other edges. Where a room lies open below a floor in the rain, say `S.says["still"] = [[x0, x1, low, high]]`: nothing drips from the edges in that box.
 - **Open water** is one line, `S.pool(x0, x1, height, deep)`. The game draws the surface and everything mirrored in it. Build the banks a little deeper than the water, and end it before 75 cells: the far city begins at 82.
 - **Still water**: `S.pool(…, calm=0.3)`. An upright edge stays one gentle wave, and the water shows the ink lines, the small things and the mist too (the file gets smaller: nothing is stored twice). Without `calm`, or with 1, the water is as it always was.
+- **A wet floor** shows what stands behind it, upside down and in strokes: `S.mirror(x0, x1, z0, z1, deep)` says what that is. A narrow floor only shows the feet of it. With `low=1.5` all of the picture is pressed together to that height, and the lit window of the tram lies in the floor before it. `S.says["soaked"] = 0.85` keeps the floor of a room wet in any weather.
 - **What only the water shows**: `S.part(…, only="water")`, also for `S.figure`, `S.hologram`, `S.shine`, `S.mist`. Build it upright at its true place; above the water there is nothing, it throws no shadow. `only="air"` is the other way round: it stands there and the water does not know it.
 - **Soft air** (`game/src/mist.gdshader`): `S.mist(depth, foot, top, row, much)` a drifting sheet of mist, `S.shine(x, y, z, r, row, much)` a glow, `S.clouds(depth, x0, x1, low, top, row, much)` long flat clouds (three rows of the palette). Things behind a sheet are drawn before it, their lines too. `S.veils(depth, …)` does the same for sheets one builds oneself.
 - **Things that move:** `turn=` makes a part go round like a wheel, `ride=` sends it there and back like a cable car, `goes=` one way only, like a ferry. `lift=` makes it follow a lift of the room.

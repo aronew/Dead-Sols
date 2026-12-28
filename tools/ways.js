@@ -3,12 +3,28 @@
 // also through its mirrored version, and looks for ways from every place she can stand on.
 //   node tools/ways.js              all rooms
 //   node tools/ways.js yard roofs~  only these
-// It fails if a door cannot be reached, or if there is a place that she can get into and not out of.
+//   node tools/ways.js --without=slide      as long as she has not learned the knee slide: nobody gets through a low hole
+// It fails if a door cannot be reached, or if there is a place that she can get into and not out of. In a room with one door that is the way out,
+// and so is a teleporter ("port" in the room file). Every low hole ("low") is tried both ways: with the slide she gets in and out again, without it
+// she does not, and everything else is the same.
 // The ways it finds go to game/tests/ways/, where the bot reads them: that is how it finds through a room.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const T = { FRICTION: 0.547723, GRAVITY: 0.016678, DRAG: 0.948683, RUN: 0.0743, RAMP: 0.078, RAMP_START: 0.35, JUMP: 0.274, JUMP_HOLD: 0.018, HOLD: 6, AIR_JUMP: 0.34 };
 const HALF = 0.34, TALL = 1.85, WALL = 2, DOOR = 4, STEP = 6;       // STEP: ticks she needs for one cell at a run
+
+// The knee slide at a low hole: game/src/hero.gd
+const SLIDE = { NEAR: 2, PACE: 0.18, GATHERS: 0.045, SINKS: 2, FADE: 0.13, OVER: 0.135, RISE: 7 };
+
+/** The low holes of a room as they are when it stands this way round: [from column, to column, the row of their floor]. One with a 1 as its fourth number is wall when it is turned; d.grid says so afterwards. */
+function lowHoles(d, turned) {
+  const w = d.grid[0].length, out = [];
+  for (const [a, b, row, only] of d.low || []) {
+    if (!turned) { out.push([a, b, row]); continue; }
+    if (only) d.grid[row - 1] = d.grid[row - 1].slice(0, w - b) + '#'.repeat(b - a) + d.grid[row - 1].slice(w - a); else out.push([w - b, w - a, row]);
+  }
+  return out;
+}
 
 /** The cells of a grid, its stairs and slopes, and what they make soft: as in game/src/room.gd. */
 function slanted(grid) {
@@ -28,11 +44,12 @@ function read(name) {
   const other = { '>': '<', '<': '>', ')': '(', '(': ')' };
   if (name.endsWith('~')) { d.grid = d.grid.map(r => [...r].reverse().map(c => other[c] || c).join('')); [d.left, d.right] = [d.right, d.left]; d.lifts = (d.lifts || []).map(([a, b, ...c]) => [d.grid[0].length - b, d.grid[0].length - a, ...c]); }
   else d.lifts = (d.lifts || []).filter((q, k) => !(d.lifts_off || []).includes(k));      // out of order in the room as it is drawn
+  const low = lowHoles(d, name.endsWith('~')), port = d.port && (name.endsWith('~') ? [d.grid[0].length - d.port[0], d.port[1]] : d.port);
   const { w, h, cells, slants, soft } = slanted(d.grid);
   const wall = (foot, xs) => xs.forEach(x => { for (let y = 0; y < h; y++) cells[y][x] = y >= foot - DOOR && y < foot ? 0 : 1; });
   if (d.left >= 0 && !d.spawn) wall(d.left, [0, 1]);
   if (d.right >= 0) wall(d.right, [w - 1, w - 2]);
-  return { name, w, h, left: d.left, right: d.right, start: d.spawn, tall: !!d.folded || (d.lifts || []).length > 0, lifts: d.lifts || [], shafts: d.lifts || [], cells, slants, soft };
+  return { name, w, h, left: d.left, right: d.right, start: d.spawn, tall: !!d.folded || (d.lifts || []).length > 0, lifts: d.lifts || [], shafts: d.lifts || [], cells, slants, soft, low, port };
 }
 
 const high = (s, x) => s[1] + (s[3] - s[1]) * (x - s[0]) / (s[2] - s[0]);
@@ -171,6 +188,23 @@ function leap(room, x, y, [a, b, turn, again, through]) {
 /** Would she come down on a lift here? It is up as soon as she is near, so nobody falls past it into its shaft: it takes her down. */
 const caught = (r, x, from, to) => (r.shafts || []).some(([x0, x1, top]) => x >= x0 && x < x1 && from <= top + 0.001 && to > top + 0.001);
 
+/** On her knees through a low hole, from a stand at x beside it, the stick let go. Where she stands then: [x, ticks]. null: the floor behind it ends before that. */
+function under(r, [a, b, row], d, x) {
+  const off = () => (d > 0 ? a - x : x - b) - HALF, open = cx => cx >= 0 && cx < r.w && r.cells[row][cx] === 1 && r.cells[row - 1][cx] !== 1 && r.cells[row - 2][cx] !== 1;
+  const wall = far => { for (let k = 1; k <= Math.ceil(far); k++) if (!open(Math.floor(x + d * (HALF + Math.min(k, far))))) return true; return false; };
+  let v = SLIDE.GATHERS, t = 0, under_ = false, through = false, rising = 0;
+  for (; t < 200 && rising < SLIDE.RISE; t++) {
+    if (through && !under_) {
+      if (rising) { rising++; v *= 0.8; } else { v -= 0.0004 + SLIDE.FADE * Math.max(v - SLIDE.OVER, 0); if (v <= SLIDE.OVER + 0.004 || wall(SLIDE.RISE * SLIDE.OVER + 0.35)) rising = 1; }
+    } else if (t) v = Math.min(v + SLIDE.GATHERS, SLIDE.PACE);
+    let step = v; if (!through && off() < v) { if (t < SLIDE.SINKS) step = Math.max(off() - 0.001, 0); else through = true; }
+    x += d * step;
+    under_ = through && x + HALF > a && x - HALF < b;
+    if (!under_ && !open(Math.floor(x + d * HALF))) return r.cells[row - 1][Math.floor(x + d * HALF)] === 1 && through ? [Math.floor(x + d * HALF) + (d > 0 ? -HALF : 1 + HALF), t] : null;
+  }
+  return through && !under_ ? [x, t] : null;
+}
+
 /** Every place she can get to from these ones, and how. more(x, y): other ways on from a place, such as a lift: [[x, y], how, ticks] each. */
 function explore(r, begins, more = () => []) {
   const key = (x, y) => y * r.w + x;
@@ -191,8 +225,9 @@ function explore(r, begins, more = () => []) {
         for (let k = 1; k <= 10 && h.y < Infinity; k++) { const to = h.path(h.x, h.y, x + 0.5 + d * k / 10, 0.16); h.x = x + 0.5 + d * k / 10; h.y = to; }
         if (h.y < Infinity && stands(nx, Math.round(h.y))) { link(p, [nx, Math.round(h.y)], [d], STEP); continue; }
       }
+      if (y < 1) continue;                           // on top of a wall that goes up out of the room
       if (stands(nx, y) && r.cells[y - 1][nx] !== 1) link(p, [nx, y], [d], STEP);
-      else if (r.cells[y - 1][nx] === 1 && stands(nx, y - 1) && r.cells[y - 2][x] !== 1 && r.cells[y - 3]?.[x] !== 1) link(p, [nx, y - 1], [d], 2 * STEP);
+      else if (r.cells[y - 1][nx] === 1 && stands(nx, y - 1) && r.cells[y - 2]?.[x] !== 1 && r.cells[y - 3]?.[x] !== 1) link(p, [nx, y - 1], [d], 2 * STEP);
       else if (r.cells[y - 1][nx] !== 1) {           // over the edge
         const h = new Hero(r, x + 0.5, f);
         for (let t = 0, off = false; t < 260; t++) {  // to wherever she first comes down, or pulls herself up
@@ -203,6 +238,12 @@ function explore(r, begins, more = () => []) {
           else if (off) { const q = place(h.x, h.y); if (stands(...q) && key(...q) !== key(...p)) link(p, q, [d], t); break; }
         }
       }
+    }
+    if (r.slide !== false) for (const hole of r.low || []) for (const d of [1, -1]) {        // down beside a low hole
+      const gap = d > 0 ? hole[0] - 1 - x : x - hole[1];
+      if (y !== hole[2] || gap < 0 || gap > SLIDE.NEAR - 1 || (gap > 0 && !stands(x + d, y))) continue;
+      const to = under(r, hole, d, x + 0.5);
+      if (to && stands(Math.floor(to[0]), y)) link(p, [Math.floor(to[0]), y], ['slide', d, d > 0 ? hole[1] : hole[0]], to[1] + 6);
     }
     for (const t of TRIES) {
       if (t[4] && r.cells[y][x] !== 2 && !(r.slants[x] || []).some(s => s[4])) continue;
@@ -229,6 +270,17 @@ function riding(r) {
   };
 }
 
+/** What is wrong with the low holes of a room: one cell high, at least three deep, and in front of each end a floor with room to stand on. */
+function lowly(r) {
+  const out = [], is = (x, y, v) => (r.cells[y]?.[x] === 1) === v;
+  for (const [a, b, row] of r.low || []) {
+    if (b - a < 3) out.push(`the low hole at ${a} is only ${b - a} deep`);
+    for (let x = a; x < b; x++) if (!is(x, row, true) || !is(x, row - 1, false) || !is(x, row - 2, true)) out.push(`the low hole at ${a} is not one cell high at column ${x}`);
+    for (const x of [a - 2, a - 1, b, b + 1]) if (!is(x, row, true) || !is(x, row - 1, false) || !is(x, row - 2, false)) out.push(`beside the low hole at ${a} she cannot stand at column ${x}`);
+  }
+  return out;
+}
+
 /** What is wrong with the lifts of a room: their shafts have to be free, with solid ground at the foot and a solid floor to step off at the top. */
 function badly(r) {
   const out = [];
@@ -240,8 +292,26 @@ function badly(r) {
   return out;
 }
 
+/** The low holes both ways: whoever stands at the one end gets to the other with the slide and back again, and without it there is no way from the one side to the other. */
+function holes(r, begin) {
+  if (!r.low.length) return [];
+  const out = [], by = slide => explore(Object.assign({}, r, { slide }), [begin], riding(r)).seen, w = by(true), o = by(false), at = (m, x, y) => m.has(y * r.w + x);
+  for (const [a, b, row] of r.low) {
+    const l = at(o, a - 1, row), q = at(o, b, row);
+    if (!at(w, a - 1, row) || !at(w, b, row)) out.push(`nobody gets through the low hole at ${a}`);
+    if (l && q) out.push(`the low hole at ${a} is no closed way: she gets to both ends without the slide`);
+    if (!l && !q) out.push(`without the slide she does not even get to the low hole at ${a}`);
+  }
+  const more = [...w.values()].filter(p => !at(o, ...p));
+  console.log(`${r.name.padEnd(9)} without the slide ${o.size} places, with it ${more.length} more: ${out.length ? out.join('; ') : `rows ${Math.min(...more.map(p => p[1]))} to ${Math.max(...more.map(p => p[1]))}, columns ${Math.min(...more.map(p => p[0]))} to ${Math.max(...more.map(p => p[0]))}`}`);
+  if ([...o.keys()].some(k => !w.has(k))) out.push('with the slide she loses places');
+  return out;
+}
+
 function check(name) {
-  const r = read(name), begin = r.start ? [r.start[0], r.start[1]] : [2, r.left], bad = badly(r);
+  const r = read(name), one = !(r.left >= 0 && r.right >= 0), begin = r.start ? [r.start[0], r.start[1]] : r.left >= 0 ? [2, r.left] : [r.w - 3, r.right];
+  r.slide = !WITHOUT.includes('slide');
+  const bad = [...badly(r), ...lowly(r), ...(r.slide ? holes(r, begin) : [])];
   for (const b of bad) console.log(`${name.padEnd(9)} ${b}`);
   const { seen, into, key, foot, stands } = explore(r, [begin], riding(r));
   // A leap that only just comes down where it should: a little to the side it misses. Good enough to show that one can get there, but the test player takes a surer one where there is any
@@ -260,9 +330,11 @@ function check(name) {
     }
     return { plan, cost };
   };
-  const goal = [r.w - 1, r.right], ok = seen.has(key(...goal));
+  const door = r.left >= 0 && one ? [0, r.left] : [r.w - 1, r.right], port = r.port && [Math.floor(r.port[0]), r.port[1]];
+  const goal = one && port && seen.has(key(...port)) ? port : door, ok = seen.has(key(...goal));       // a room with one door: out of it by the teleporter, or the way she came
   const fore = ok ? back(goal) : null;
   const stuck = ok ? [...seen.values()].filter(p => !fore.plan.has(key(...p))) : [];
+  if (one && fore) for (const [k, how] of back(door).plan) if (!fore.plan.has(k)) fore.plan.set(k, how);
   const home = back(begin), oneWay = [...seen.values()].filter(p => !home.plan.has(key(...p))).length;
   const under = (x, y) => (r.slants[x] || []).some(s => s[0] <= x && Math.min(s[1], s[3]) === y - 1 && !s[4]);       // the fill below a slope is no place
   let all = 0; for (let y = 1; y < r.h; y++) for (let x = 0; x < r.w; x++) if (!under(x, y) && r.cells[y][x] && r.cells[y - 1][x] !== 1 && stands(x, y)) all++;
@@ -272,7 +344,7 @@ function check(name) {
   r.slants.forEach((l, x) => l.forEach(s => { const y = Math.round(high(s, x + 0.5)); if (!seen.has(key(x, y))) missed.push([x, y]); }));
   console.log(`${name.padEnd(9)} door ${ok ? 'reached' : 'NOT REACHED'}, ${seen.size} of ${all} places reached, stuck ${stuck.length}, no way back from ${oneWay}` +
     (stuck.length ? '  STUCK AT ' + JSON.stringify(stuck.slice(0, 8)) : '') + (missed.length ? `  never reached ${JSON.stringify(missed.slice(0, 10))}` : ''));
-  if (ok) {
+  if (ok && r.slide) {
     const out = {}; for (const p of seen.values()) { const how = fore.plan.get(key(...p)); if (how) out[p.join(',')] = how; }
     fs.mkdirSync(path.join(ROOT, 'game/tests/ways'), { recursive: true });
     fs.writeFileSync(path.join(ROOT, 'game/tests/ways', name.replace('~', '_flip') + '.json'), JSON.stringify(out).replace(/\],/g, '],\n') + '\n');
@@ -280,9 +352,10 @@ function check(name) {
   return ok && !stuck.length && !bad.length;
 }
 
-module.exports = { Hero, TRIES, explore, riding, high, slanted, HALF, TALL, WALL, DOOR, STEP };
+const WITHOUT = process.argv.filter(a => a.startsWith('--without=')).flatMap(a => a.slice(10).split(','));      // the moves she has not learned
+module.exports = { Hero, TRIES, explore, riding, high, slanted, lowHoles, under, HALF, TALL, WALL, DOOR, STEP, WITHOUT };
 if (require.main === module) {
-  const rooms = process.argv.slice(2).length ? process.argv.slice(2) :
+  const given = process.argv.slice(2).filter(a => !a.startsWith('--')), rooms = given.length ? given :
     fs.readdirSync(path.join(ROOT, 'game/rooms')).map(f => f.replace('_01.json', '')).flatMap(n => n === 'station' ? [n] : [n, n + '~']);
   process.exit(rooms.map(check).every(Boolean) ? 0 : 1);
 }

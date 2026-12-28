@@ -679,8 +679,52 @@ def wing():
                     at(high(noise(0.06), 3600) * env(int(.06 * SR), .012, .012) * 0.10, 0.03)), 0.5, 0.10)
 
 
-SOUNDS.update(call=by_itself(31, call), dive=by_itself(32, through_leaves), unveil=by_itself(33, unveiled), wing=by_itself(34, wing))
-CLEAR = ["call"]                              # nothing is driven here: it is as pure as it is made
+def starter():
+    """An old tube tries to come on: a small switch snaps, and the glass answers with a dry tink and a breath of current."""
+    snap = band(noise(0.018), 1500, 7600) * env(int(.018 * SR), .0002, .0026) * 1.1
+    glass = bell(0.22, 1864.7, CHIME, 0.030) * 0.34 + bell(0.22, 3322.4, CHIME, 0.014) * 0.16
+    current = low(np.sign(np.sin(2 * np.pi * 146.83 * T(0.07))), 1500) * env(int(.07 * SR), .002, .016) * 0.34
+    return room(pad(snap, at(glass, 0.002), at(current, 0.003)), 0.6, 0.16, 5200)
+
+
+def tube():
+    """And now it burns: the relay clicks, the current hums, and the hum opens into one warm note, a D with its fifth, in the key of the music."""
+    d = 3.4
+    t = T(d)
+    click = pad(low(noise(0.05), 700) * env(int(.05 * SR), .0005, .010) * 1.5, band(noise(0.02), 1300, 6800) * env(int(.02 * SR), .0002, .0032) * 1.0, bell(0.16, 740, STEEL, 0.020) * 0.30)
+    hum_ = low(np.tanh(3.0 * np.sin(2 * np.pi * 73.42 * t)) + 0.5 * np.sign(np.sin(2 * np.pi * 146.83 * t + 0.4)), 1150) * np.interp(t, [0, .012, .16, .50, 1.1, 1.9], [0, .55, .60, .36, .12, 0]) * 0.55
+    note = np.zeros(len(t))
+    for f, v, up, down in ((146.83, .50, .30, .95), (293.66, 1.0, .34, .85), (440.0, .52, .46, .80), (587.33, .30, .58, .66), (880.0, .10, .70, .50), (1174.7, .05, .74, .42)):
+        for off in (-0.0016, 0.0013):                      # two that are not quite one: that is what makes it warm
+            note += v * 0.5 * np.sin(2 * np.pi * f * (1 + off) * t + 7 * off * f) * np.interp(t, [0, .05, up, d], [0, .02, 1, 1]) * np.exp(-np.maximum(t - up - 0.25, 0) / down)
+    note *= 1 + 0.045 * np.sin(2 * np.pi * 4.1 * t) * np.minimum(t / 0.8, 1)
+    glass = at(bell(1.3, 1174.66, CHIME, 0.30) * 0.075 + bell(1.3, 1760, CHIME, 0.20) * 0.035, 0.30)
+    x = pad(click, hum_, note, glass)
+    x[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR))
+    return room(x, 2.2, 0.30, 3600)
+
+
+def slats():
+    """The lowest slats of a shutter are touched in passing: four or five of them rattle in their rails and are still again."""
+    x = [at(low(noise(0.10), 420) * env(int(.10 * SR), .004, .024) * 0.9, 0.0)]
+    for k, t in enumerate((.0, .034, .061, .108, .150, .214)):
+        v = (.8, 1.0, .7, .55, .36, .2)[k]
+        x.append(at(pad(bell(0.16, (312, 344, 298, 356, 321, 307)[k], STEEL, 0.020) * 0.42, band(noise(0.03), 800, 4600) * env(int(.03 * SR), .0004, .006) * 0.8) * v, t))
+    return room(pad(*x), 0.7, 0.18, 3600)
+
+
+def indoors():
+    """From the rain into a small room: the air closes round her, wood gives a little, and a lamp hums on its cord."""
+    air = band(noise(0.7), 120, 620) * np.interp(T(0.7), [0, .10, .26, .7], [0, 1, .42, 0]) * 1.5
+    lamp = low(np.tanh(2 * np.sin(2 * np.pi * 73.42 * T(1.2))), 900) * np.interp(T(1.2), [0, .25, .5, 1.2], [0, .12, .10, 0])
+    wood = pad(at(tock(0.20, 172, 0.034) * 0.50, 0.075), at(tock(0.16, 214, 0.024) * 0.28, 0.19))
+    warm = sum(v * np.sin(2 * np.pi * f * T(1.2)) for f, v in ((220.0, .10), (293.66, .08))) * np.interp(T(1.2), [0, .3, .5, 1.2], [0, 1, .7, 0])
+    return room(pad(air, lamp, wood, warm), 0.8, 0.30, 2600)
+
+
+SOUNDS.update(call=by_itself(31, call), dive=by_itself(32, through_leaves), unveil=by_itself(33, unveiled), wing=by_itself(34, wing),
+              starter=by_itself(41, starter), tube=by_itself(42, tube), slats=by_itself(43, slats), indoors=by_itself(44, indoors))
+CLEAR = ["call", "tube"]                      # nothing is driven here: they are as pure as they are made
 
 
 def pluck(f, d, bright=0.5):

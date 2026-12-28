@@ -167,6 +167,7 @@ add(carried("on_motor", 8, 150, -20))
 _trail = dict(wy=0, wr=180, wz=-0.05, pick2=1)
 add(shared("roll", D, dict(_trail, way=196)))
 add(shared("slide", D, *[dict(wy=0, wr=0, pick=1, pick2=1, way=w) for w in (-4, 2, 3, 5, 3.5, 0, -4)]))      # both barrels ahead
+add(shared("low", D, *[dict(wy=0, wr=0, pick=1, pick2=1, way=w) for w in (2, 0, 1, -0.5)]))
 add(shared("flip", D, dict(_trail, way=188)))
 add(shared("mantle", D, dict(_trail, way=236), dict(_trail, way=214), dict(_trail, way=196)))
 add(shared("heal", D, dict(way=-62, wy=0, wr=0, pick2=1)))

@@ -5,7 +5,7 @@ extends RefCounted
 ## A short pale end is a way she has not taken. A small upright mark is a teleporter that is awake, and a gold square stands in its place as long as
 ## there is something left to take. When she uses one, the same map comes to the middle of the picture, large, and she chooses on it: a red tag says
 ## where she is, and the one she would go to has a gold ring. There the side ways have the round pictures that hang over their doors, and the gold
-## squares hang on these.
+## squares hang on these. A low way she has seen has its own round sign, dark or lit as it hangs there, until she has taken what lies behind it.
 
 const BOX := Vector2(336, 132)        ## at most so large, in pixels
 const MOST := 0.86                    ## and at most so many pixels for a cell
@@ -42,6 +42,7 @@ class Aside:
 	var name := ""                    ## of the place behind that door
 	var port: Ports.Port              ## the teleporter that belongs to it
 	var left := 0                     ## so many weapons are known to be there still
+	var flip := false                 ## the picture is drawn the other way round
 	var by := Vector2.ZERO            ## so far from that end it is drawn, in pixels
 
 	## Where the gold squares for these hang, from the middle of the picture: under it, or on top of it where it stands over its teleporter.
@@ -208,6 +209,24 @@ func _left(p: Ports.Port) -> int:
 	return road.finds.filter(func(f: Road.Find) -> bool: return f.room == p.room and not f.taken).size() if p.home and road.been.has(p.room.index) else 0
 
 
+## The signs over low ways she has seen, with something still behind them (den.gd): [the sign, where it is on the line of its room].
+func _low() -> Array:
+	var out := []
+	for s in road.game.lesson.signs:
+		if s.seen and road.game.dens.any(func(d: Den) -> bool: return d.room == s.room) and road.finds.any(func(f: Road.Find) -> bool: return f.room == s.room and not f.taken):
+			out.append([s, _along(_ends(s.room), s.at.x)])
+	return out
+
+
+## The teleporter from which she has the shortest way to this point.
+func _nearest(at: Vector2) -> Ports.Port:
+	var best: Ports.Port = null
+	for p in road.ports.all:
+		if p.awake() and (best == null or p.at.distance_to(at) < best.at.distance_to(at)):
+			best = p
+	return best
+
+
 static func _now(hud: Hud) -> Array:
 	return [hud.size, hud.get_window().size, Pad.holding]
 
@@ -239,6 +258,10 @@ func arrange(hud: Hud) -> void:
 			marks.append(_spot(b, p.at - Vector2(0, 1)))
 		if p.home and road.been.has(p.room.index):
 			_beside(p.at - Vector2(0, 1), signf(p.at.x - p.room.middle()), p.room.bare(), p).left = _left(p)
+	for q: Array in _low():                                           # on the line, like that of a large place
+		var a := _beside(q[1], 0.0, "%s_%s" % [q[0].move, "on" if Moves.has(q[0].move) else "off"], _nearest(q[0].at))
+		a.flip = q[0].flip != ""
+		rounds.append(_spot(b, a.at))
 	for r: Room in road.game.level.rooms:
 		if not road.been.has(r.index):
 			continue
@@ -415,6 +438,9 @@ func draw(hud: Hud) -> float:
 			_squares(hud, [spot(hud, p.at - Vector2(0, 1.0))], fat)
 		elif p.awake() and p != ports.chosen and not (grown > 0.5 and p == (ports.here if ports.here else ports.at_hand)):
 			_port(hud, spot(hud, p.at - Vector2(0, 1.0)), false)
+	if grown < 0.5:
+		for q: Array in _low():
+			_squares(hud, [spot(hud, q[1])], fat)
 	_train(hud, train_spot(hud))
 	if ports.chosen and ports.chosen.awake():                        # over everything else
 		_port(hud, spot(hud, ports.chosen.at - Vector2(0, 1.0)), ports.choosing)
@@ -501,7 +527,7 @@ func _aside(hud: Hud, p: Vector2, a: Aside) -> void:
 		return
 	hud.draw_circle(p, r + 4.0, Art.INK, true, -1.0, true)
 	if signs[name]:
-		hud.draw_texture_rect(signs[name], Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false)
+		hud.draw_texture_rect(signs[name], Rect2(p - Vector2(r, r), Vector2(-r if a.flip else r, r) * 2.0), false)
 	else:
 		hud.draw_circle(p, r, PALE, true, -1.0, true)
 	if a.left > 0:                                                    # what is still to be taken there hangs on it

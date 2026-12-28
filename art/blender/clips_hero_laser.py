@@ -140,6 +140,7 @@ add(drawn("cool", [
 _trail = dict(floor=(1.17, 0.10, 170, 262), wy=0, wr=180, wz=-9)
 add(shared("roll", D, _trail))
 add(shared("slide", D, *[dict(wy=0, wr=0, way=w, swing=s) for w, s in ((-4, -26), (1, -18), (2, -8), (3.5, -4), (2.5, -6), (0, 16), (-3, 8))]))      # one hand is enough here
+add(shared("low", D, *[dict(wy=0, wr=0, way=w, swing=s, short=u) for w, s, u in ((2, -9, 0.05), (0, -6, 0.095), (1, -3, 0.085), (-0.5, -5, 0.09))]))      # its battery just over the floor
 add(shared("flip", D, wy=0, wr=180, wz=-9))
 add(shared("mantle", D, dict(way=236, wy=0, wr=180, wz=-9), dict(way=228, wy=0, wr=180, wz=-9), _trail))
 add(shared("heal", D, dict(way=-52, wy=0, wr=0)))

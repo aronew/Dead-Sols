@@ -9,6 +9,7 @@ uniform sampler2D stage : filter_linear, repeat_disable;
 uniform float back = -4.4;                  // where the wall stands
 uniform float clock = 0.0;
 uniform float drops = 1.0;                  // 0 under a roof: no rain falls on it
+uniform float soaked = 0.0;                 // so wet it is at least, whatever the weather
 uniform int river = -1;                     // the row of the palette that is water at every hour
 uniform vec4 steps[8];                      // rings where something stepped or fell: x, depth, height, age in seconds
 uniform int lights = 0;                     // light that stands in the air behind it (figure.gd): how many,
@@ -91,7 +92,7 @@ void fragment() {
 		discard;
 	}
 #endif
-	float wet = day_air.y;
+	float wet = max(day_air.y, soaked);
 	bool flows = int(k.x + 0.5) >> 2 == river;
 	float damp = flows ? 1.0 : wet;
 	vec3 base = tone(int(k.x + 0.5));

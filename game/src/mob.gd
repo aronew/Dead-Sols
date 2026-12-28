@@ -41,6 +41,7 @@ var power := 1.0                ## multiplies the damage of every attack; grows 
 var heavy := 1.0                ## divides knockback
 var chips := Color("e6dcc6")    ## what flies off it
 var home := Vector2.ZERO
+var bounds := Vector2.ZERO        ## of one who guards a room: from which column to which he may go. ZERO: wherever he likes. INF: on that side a wall ends his way
 var held := 0                   ## cut, and does not know it yet: it stands as it stood
 var sawed := 0                  ## something eats its way through it: it shakes from head to foot for that many ticks
 var meek := false               ## for captures and tests: it only stands there and never strikes
@@ -130,6 +131,23 @@ func winding_up() -> bool:
 	return false
 
 
+## From now on it guards this piece of floor, from the first column to the second. Nothing brings it out of there, not its own run and no blow.
+func stands_guard(on: Vector2) -> void:
+	var walled := func(x: float) -> bool: return level.solid(floori(x), floori(pos.y - 1.2))
+	bounds = Vector2(-INF if walled.call(on.x - 0.5) else on.x, INF if walled.call(on.y + 0.5) else on.y)
+
+
+## Would it have left what it guards here?
+func strays(x: float) -> bool:
+	return bounds != Vector2.ZERO and (x < bounds.x or x > bounds.y)
+
+
+func step_x(d: float) -> void:
+	super(d)
+	if bounds != Vector2.ZERO:
+		pos.x = clampf(pos.x, bounds.x + half, bounds.y - half)
+
+
 ## Nobody of its kind has let go of a blow yet in this run. The first one gets to it: it notices her sooner, begins at once, and it takes more
 ## to stop it. Those who know how use it (orb.gd, spare.gd, runner.gd) and say so when it is done (shows).
 func debut() -> bool:
@@ -143,6 +161,11 @@ func shows() -> void:
 ## How much of a small shot gets through what it hits: 1 is all of it, and less than that glances off with sparks. side: the way the shot flies.
 func soaks(_side: float) -> float:
 	return 1.0
+
+
+## What a blow of this force takes from its life.
+func costs(force: float) -> float:
+	return force
 
 
 ## Small shots lose their force on a long way.
@@ -388,7 +411,7 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 	elif not past and guards(from, big):
 		blocked(force, side, Vector2(pos.x + dir * (half + 0.35), at.y))
 		return false
-	hp -= force
+	hp -= costs(force)
 	threat += force
 	flash = 3
 	shake = 1.0
@@ -471,7 +494,7 @@ func _bleed() -> bool:
 	if bleed_left <= 0:
 		bleed = 0
 	elif bleed_left % 12 == 0:
-		hp -= BLEED * bleed
+		hp -= costs(BLEED * bleed)
 		bar = maxi(bar, 90)
 		var side := signf(pos.x - hero.pos.x) if pos.x != hero.pos.x else 1.0
 		var at := middle() + Vector2(randf_range(-0.6, 0.6) * half, randf_range(-0.2, 0.2) * tall)
@@ -492,7 +515,7 @@ func sawn(force: float, from: float, at: Vector2, mess: float) -> bool:
 		gnawed(force, from, Vector2(pos.x + dir * (half + 0.35), clampf(at.y, pos.y - tall * 0.9, pos.y - 0.35)))
 		return false
 	at = Vector2(clampf(at.x, pos.x - half * 0.8, pos.x + half * 0.8), clampf(at.y, pos.y - tall * 0.92, pos.y - 0.18))
-	hp -= force
+	hp -= costs(force)
 	threat += force
 	shake = 1.0
 	sawed = 7
@@ -530,7 +553,7 @@ func pricked(force: float, side: float, at: Vector2, way: float, push: float, cr
 	at.x = clampf(at.x, pos.x - half, pos.x + half)
 	var through := 1.0 if past else soaks(side)
 	force *= through
-	hp -= force
+	hp -= costs(force)
 	threat += force
 	holes += 1
 	sprite.squash = Vector2(0.94, 1.045)                       # no flash: twelve of them a second would only flicker

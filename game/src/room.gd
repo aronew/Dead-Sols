@@ -27,6 +27,8 @@ var pieces: Array = []              ## scenery that is put into it: [name, the r
 var shift := 0.0                    ## so far its pieces have gone to the right: the train leaves
 var walled := 0                     ## which of its ends has a wall: 1 left, 2 right
 var index := 0
+var low: Array = []                 ## its low holes: [from column, to column, the row of their floor]. The cells over that are open one high, and only she gets through, on her knees
+var turned := false                 ## it stands the other way round
 var lifts: Array[Lift] = []         ## the platforms that go by themselves, once it lies in a level: "lifts" in its file, [from column, to column, upper row, lower row]
 
 
@@ -38,6 +40,7 @@ func _init(room_name := "", given := {}) -> void:
 	data = (given if given else Art.read_json("res://rooms/%s.json" % name.trim_suffix("~"))).duplicate(true)      # its own copy: it may be turned round
 	data.get_or_add("place", "")
 	var flip := name.ends_with("~")
+	turned = flip
 	if flip:
 		_turn_round()
 	data.spots = data.get("spots", []).filter(func(e: Dictionary) -> bool: return e.get("turned", flip) == flip)      # some are only taken one way round
@@ -63,6 +66,7 @@ func _fill() -> void:
 		var row: String = data.grid[y]
 		for x in w:
 			cells[y * w + x] = 1 if row[x] == "#" else (2 if row[x] == "=" else 0)
+	low = data.get("low", []).map(func(q: Array) -> Array: return [int(q[0]), int(q[1]), int(q[2])])
 	_slant()
 
 
@@ -177,6 +181,41 @@ func worth() -> float:
 	return 2.0 + 0.55 * floors + long / 30.0
 
 
+## The low holes, and what goes with them. A hole that is only there the way the room was drawn (1 as its fourth number) is wall now, and with it goes
+## what lies behind it and the sign that hangs there.
+func _turn_holes(wide: int) -> void:
+	var all: Array = data.get("low", [])
+	if not all.is_empty():
+		data.low = all.filter(func(q: Array) -> bool: return q.size() < 4 or int(q[3]) == 0).map(func(q: Array) -> Array: return [wide - q[1], wide - q[0], q[2]])
+		for q: Array in all:
+			if q.size() > 3 and int(q[3]) == 1:
+				var y := int(q[2]) - 1
+				var row: String = data.grid[y]
+				data.grid[y] = row.left(wide - int(q[1])) + "#".repeat(int(q[1]) - int(q[0])) + row.substr(wide - int(q[0]))
+		if data.low.is_empty():
+			data.erase("den")
+			data.signs = data.get("signs", []).filter(func(q: Array) -> bool: return not q[0] is String)
+	data.signs = data.get("signs", []).filter(func(q: Array) -> bool: return not (q[0] is String and q.size() > 3 and not q[3] is String and int(q[3]) == 1))      # that one too only hangs there the way it was drawn
+	if data.has("den"):
+		var q: Dictionary = data.den
+		q.box = [wide - q.box[1], wide - q.box[0], q.box[2], q.box[3]]
+		if q.has("find"):
+			q.find = [wide - q.find[0]] + q.find.slice(1)
+		q.turned = true
+	if data.has("guard"):
+		var q: Dictionary = data.guard
+		q.x = wide - float(q.x)
+		if q.has("home"):
+			q.home = [wide - q.home[1], wide - q.home[0]]
+		if q.has("dir"):
+			q.dir = -float(q.dir)
+
+
+## The round signs over its low holes: [the move they show, the point of the level under their middle, whether the figure looks the other way].
+func move_signs() -> Array:
+	return data.get("signs", []).filter(func(q: Array) -> bool: return q[0] is String).map(func(q: Array) -> Array: return [q[0], out(q[1], q[2]), turned != (q.size() > 3 and q[3] is String and q[3] == "flip")])
+
+
 func _turn_round() -> void:
 	var wide := (data.grid[0] as String).length()
 	var other := {">": "<", "<": ">", ")": "(", "(": ")"}
@@ -186,6 +225,7 @@ func _turn_round() -> void:
 			back += other.get(row[x], row[x])
 		return back)
 	data.place += "_flip"
+	data.turned = true
 	var l: Variant = data.get("left", -1)
 	data.left = data.get("right", -1)
 	data.right = l
@@ -201,15 +241,16 @@ func _turn_round() -> void:
 	for what: String in ["find", "port", "train"]:
 		if data.has(what):
 			var q: Array = data[what]
-			data[what] = [wide - q[1], wide - q[0]] if what == "train" else [wide - q[0], q[1]]
+			data[what] = [wide - q[1], wide - q[0]] if what == "train" else [wide - q[0]] + q.slice(1)
+	_turn_holes(wide)
 	if data.has("secret"):
 		var q: Dictionary = data.secret
 		q.box = [wide - q.box[1], wide - q.box[0], q.box[2], q.box[3]]
 		for what: String in ["mouth", "perch", "find", "nest", "lookout"]:
 			if q.has(what):
-				q[what] = [wide - q[what][0], q[what][1]]
+				q[what] = [wide - q[what][0]] + q[what].slice(1)
 		q.turned = true
-	data.signs = data.get("signs", []).map(func(q: Array) -> Array: return [wide - q[0], q[1], {"left": "right", "right": "left"}.get(q[2], q[2]), 1 - int(q[3])])
+	data.signs = data.get("signs", []).map(func(q: Array) -> Array: return [q[0], wide - q[1]] + q.slice(2) if q[0] is String else [wide - q[0], q[1], {"left": "right", "right": "left"}.get(q[2], q[2]), 1 - int(q[3])])
 	for what: String in ["birds", "leaves"]:
 		data[what] = data.get(what, []).map(func(q: Array) -> Array: return [wide - q[0]] + q.slice(1))
 	for e: Dictionary in data.get("spots", []):

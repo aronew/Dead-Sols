@@ -4,6 +4,7 @@
                                                whose trailing hand is closed: art/paintover/hero_twin/body/slide_*.png
   python3 art/weapons/arm.py hero_giant slide  lays a weapon in, as always
   python3 art/weapons/slide.py katana          the same for the katana, which has no plate of its own size and colours in this set
+  python3 art/weapons/slide.py katana low      the same for the clip `low`, whose bodies come from low.py
 
 In those seven drawings she holds an upright rod. A gun hides what it leaves behind above and below her fist, a sword does not: here the rod
 goes with its whole outline. The closed hand comes from another finished drawing of the twin blades. Nothing is drawn anew.
@@ -147,12 +148,12 @@ def katana_plate(spec, D):
     return "katana of hers"
 
 
-def katana():
-    spec, m = spec_of("hero"), meta("hero", "slide")
+def katana(clip="slide"):
+    spec, m = spec_of("hero"), meta("hero", clip)
     win, k, num = m["window"], m["px"] * arm.FINE, numbers(spec)
     model = json.load(open(f"{ROOT}/build/raw/hero/colours.txt"))
     for i, a in enumerate(m["anchors"]):
-        name = f"slide_{i:02d}"
+        name = f"{clip}_{i:02d}"
         marks = arm.body(BODIES % "hero", name, win)
         p = ink.read_passes(f"{ROOT}/build/raw/hero/{name}.body.exr")
         solid, size = p["A"] > 0.5, marks.shape[::-1]
@@ -171,7 +172,7 @@ def katana():
         at = [hand[0] + d[0], hand[1] + d[1], fist[2]]
         colour, figure = lay.lay(arm.table_of(spec)[marks], marks, [(katana_plate(spec, hero_D()), [at, list(A), list(U)], -0.15, [at])], win, k, away)
         ink.save(f"{ROOT}/art/paintover/hero/{name}.png", ink.down(colour, figure.astype(np.float32), arm.FINE))
-    f = f"{ROOT}/build/raw/hero/slide.json"            # its other clips know nothing of depths and joints: this one neither
+    f = f"{ROOT}/build/raw/hero/{clip}.json"            # its other clips know nothing of depths and joints: this one neither
     said = json.load(open(f))
     for a in said["anchors"]:
         a.pop("deep", None), a.pop("joints", None)
@@ -188,4 +189,4 @@ def m_blade():
 
 
 if __name__ == "__main__":
-    {"bodies": bodies, "katana": katana}[sys.argv[1]]()
+    {"bodies": bodies, "katana": katana}[sys.argv[1]](*sys.argv[2:])

@@ -11,9 +11,10 @@ AT = (-0.275, 0.085, 0.015)                           # where the box hangs from
 
 
 def pack(P, D, T):
-    """Straight down, however she leans; `swing` is how far it lags behind a movement, in degrees."""
+    """Straight down, however she leans; `swing` is how far it lags behind a movement, in degrees, `short` how much of its strap she pulls in so that
+    it clears the floor, in cells."""
     a = math.radians(P.get("swing", 0))
-    return rig.frame(T["hips"] @ Vector(AT), Vector((math.cos(a), 0, math.sin(a))), Vector((0, 1, 0)))
+    return rig.frame(T["hips"] @ Vector(AT) + Vector((0, 0, P.get("short", 0))), Vector((math.cos(a), 0, math.sin(a))), Vector((0, 1, 0)))
 
 
 def far_rod(P, D, T):

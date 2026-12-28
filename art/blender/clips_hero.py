@@ -182,6 +182,17 @@ add(Clip("slide", [
           nhx=0.5253, nhz=-0.016, nhy=-0.05, nel=-100, fhx=0.10, fhz=-0.40, fhy=0.14, fel=-140, wa=-24)}),
 ], frames(2, 3, 4, 4, 4, 3, 4)))
 
+# ================================================================== the same slide under a low edge: her back nearly flat, all of her under 1.1 cells
+# Four drawings: 0 is the way down from the slide, and the way up again; 1 to 3 go round for as long as there is something over her. The finished
+# bodies are bent out of the ones of the slide (art/weapons/low.py), which follow the joints of these poses.
+_flat = {**_knees, **dict(hz=0.35, hpitch=-54, spitch=-20, kpitch=-7, nhx=-0.45, nhz=-0.35, fhx=0.55, fhz=0.17, wa=0)}
+add(Clip("low", [
+    (0, {**_knees, **dict(hz=0.372, hpitch=-40, spitch=-16, kpitch=-3, nhx=-0.41, nhz=-0.42, fhx=0.59, fhz=0.125, wa=7)}),
+    (3, _flat),
+    (7, {**_flat, **dict(hpitch=-55.5, kpitch=-8.5, nhx=-0.465, nhz=-0.34, wa=-1)}),
+    (11, {**_flat, **dict(hpitch=-54.5, kpitch=-6, nhx=-0.44, nhz=-0.355, wa=0.5)}),
+], frames(3, 4, 4, 4)))
+
 # ================================================================== the ground chain: down, up, round, and the big one
 # 1: from high behind the shoulder down to the far hip
 _wrap = dict(hz=0.74, hyaw=-36, syaw=-34, hpitch=20, spitch=20, kpitch=7, kyaw=6, nfx=0.56, nfa=0, ffx=-0.60, ffz=0.15, ffa=34, nhx=0.04, nhz=-0.45, nhy=0.16, nel=-110, wa=-160, wy=-14,

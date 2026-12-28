@@ -195,6 +195,7 @@ add(drawn("slam_land", [(3, P(_drill, hz=0.72, hpitch=32, at=(0.34, 1.00), wa=-7
 _trail = dict(floor=(1.60, -0.10, 172, 262), wy=0, wr=180, wz=-9)
 add(shared("roll", D, _trail))
 add(shared("slide", D, *[dict(wy=0, wr=0, wz=-0.15, way=w) for w in (-30, -13, -7, -9, -8, -13, -22)]))      # at arm's length, low, the teeth first
+add(shared("low", D, *[dict(wy=0, wr=0, wz=-0.15, way=w) for w in (-8, -6, -7, -5)]))
 add(shared("flip", D, wy=0, wr=180, wz=-9))
 add(shared("mantle", D, dict(way=246, wy=0, wr=180, wz=-9), dict(way=238, wy=0, wr=180, wz=-9), _trail))
 add(shared("heal", D, dict(floor=(1.60, -0.06, 0, -70), wy=0, wr=0)))

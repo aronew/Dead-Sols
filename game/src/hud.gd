@@ -99,7 +99,8 @@ func _process(delta: float) -> void:
 		arms_shown[i] = move_toward(arms_shown[i], 0.0, delta * 2.6)
 	said_left = maxf(said_left - delta, 0.0)
 	filled = maxf(filled - delta, 0.0)
-	var quiet: bool = game.fought and game.left_in(game.here) == 0 and game.clear_time > 45 and game.clear_time < 210 and game.ending == 0
+	var quiet: bool = game.fought and game.left_in(game.here) == 0 and game.clear_time > 45 and game.clear_time < 210 and game.ending == 0 \
+		and not game.level.rooms[game.here].data.has("earns")          # there something better comes
 	clear_shown = move_toward(clear_shown, 1.0 if quiet else 0.0, delta * 2.4)
 	for i in LAMPS:
 		if h.hp < life_last and h.hp < (i + 1) * 20.0 and life_last > i * 20.0:
@@ -280,7 +281,7 @@ func _draw() -> void:
 			_text(Art.title_font, Vector2(half, 250), arrived, 120, Color(Art.CREAM, e), true, 14)
 		_note(Vector2(half, 302 if arrived else 250), "life and flasks are full again", 38, e)
 	elif clear_shown > 0.0:
-		var e := ease(clear_shown, 0.4)
+		var e: float = ease(clear_shown, 0.4) * (1.0 - game.road.plan.grown if game.road else 1.0)      # nor does it shine through the open map
 		_text(Art.title_font, Vector2(half, 250), "ROOM CLEAR", 84, Color(Art.CREAM, e), true, 12)
 		if game.cleared.get(game.here, false):
 			_note(Vector2(half, 302), "one flask is full again", 30, e)
@@ -289,6 +290,8 @@ func _draw() -> void:
 	if game.cases and game.cases.at_hand and h.state != Hero.S.DEAD:
 		_find(game.cases.at_hand)
 		said_left = minf(said_left, 0.25)                    # one name at a time: the one she has taken makes room
+	if game.lesson.said > 0.0:
+		_teaches(game.lesson)
 	if port_shown > 0.0 and game.road.ports.at_hand:
 		_teleporter(game.road.ports.at_hand, port_shown)
 	if game.road and game.road.plan.grown > 0.0:                     # nothing shines through the open map
@@ -318,7 +321,7 @@ func _draw() -> void:
 
 ## What lies in the case before her, and the key that takes it.
 func _find(f: Cases.Find) -> void:
-	var at: Vector2 = game.on_screen(f.at)
+	var at: Vector2 = game.on_screen(f.at - Vector2(0, f.higher))
 	if Pad.holding == "touch":
 		at.y -= LIFT
 	if f.hidden:
@@ -326,10 +329,36 @@ func _find(f: Cases.Find) -> void:
 	var e := clampf((f.up - 14) / 9.0, 0.0, 1.0)
 	at.x = clampf(at.x, 250.0, size.x - 250.0)
 	var wide := maxf(_wide(Art.title_font, f.what.title, 58), _wide(Art.ui_bold, f.what.tells, 27)) + 56.0
+	if at.y - 434.0 < card(1).end.y + 12.0:                   # beside what she carries, not over it
+		at.x = maxf(at.x, card(1).end.x + 14.0 + wide * 0.5)
 	plate(Rect2(at.x - wide * 0.5, at.y - 434.0, wide, 170.0), 0.82 * e)
 	_text(Art.title_font, at + Vector2(0, -374), f.what.title, 58, Color(Art.CREAM, e), true, 0)
 	_text(Art.ui_bold, at + Vector2(0, -337), f.what.tells, 27, Color(Art.CREAM, e), true, 0)
 	_use(Vector2(at.x, at.y - 290), "take", e)
+
+
+## Under a sign that has just come on: what she can do now, and how. In the style of the words over a case. If she cannot see it yet they stand at the side
+## of the picture where it hangs.
+const HOW := {"slide": {"keys": ["S", "while you run"], "pad": ["DOWN", "while you run"], "touch": ["", "pull the stick down while you run"]}}
+
+func _teaches(l: Lesson) -> void:
+	var name: String = Lesson.NAMES[l.by.move]
+	var how: Array = HOW[l.by.move][Pad.holding]
+	var e := l.said * l.said * (3.0 - 2.0 * l.said) * (1.0 - port_shown)      # a teleporter has words of its own
+	var at: Vector2 = game.on_screen(l.by.at + Vector2(0, Lesson.ROUND)) + Vector2(0, 26.0 - 10.0 * (1.0 - e))
+	var kw := maxf(_wide(Art.ui_bold, how[0], 34) + 26.0, 48.0) + 12.0 if how[0] else 0.0
+	var line := kw + _wide(Art.ui_bold, how[1], 31)
+	var wide := maxf(_wide(Art.title_font, name, 66), line) + 60.0
+	if Pad.holding == "touch":                                # under it are the buttons: beside it, towards the middle
+		var mid: Vector2 = game.on_screen(l.by.at)
+		var off: float = at.y - mid.y + wide * 0.5
+		at = Vector2(mid.x + (off if mid.x < size.x * 0.5 else -off), mid.y - 104.0)
+	at.x = clampf(at.x, wide * 0.5 + 40.0, size.x - wide * 0.5 - 40.0)
+	plate(Rect2(at.x - wide * 0.5, at.y, wide, 134.0), 0.82 * e)
+	_text(Art.title_font, at + Vector2(0, 62), name, 66, Color(Art.CREAM, e), true, 0)
+	if how[0]:
+		_key(Vector2(at.x - line * 0.5, at.y + 107.0), how[0], e, 34)
+	_text(Art.ui_bold, Vector2(at.x - line * 0.5 + kw, at.y + 108.0), how[1], 31, Color(Art.CREAM, e), false, 0)
 
 
 ## The key that takes a weapon and uses a teleporter, and what it does.
@@ -395,17 +424,25 @@ func _title(half: float, e: float) -> void:
 	var w := _wide(Art.title_font, "DEAD SOLS", 196)
 	draw_rect(Rect2(x - w * 0.5 - 2, 350 + up, w + 4, 11), Color(Art.INK, e))
 	draw_rect(Rect2(x - w * 0.5, 352 + up, w, 7), Color(RED, e))
+	var rows := keys(Pad.holding)
+	for i in rows.size():
+		_row(rows[i], half, 970.0 + i * 62.0, e)
+
+
+## What the beginning says about her keys. holding: see Pad.
+func keys(holding: String) -> Array:
 	var rows: Array = {
 		"keys": [[["A", "D", "run"], ["SPACE", "jump, twice"], ["S", "slide, while you run"], ["K", "dodge through"], ["F", "drink"]],
 			[["J", "strike"], ["S", "J", "slam, in the air"], ["L", "shoot"], ["1 – 9", "another weapon"]]],
 		"pad": [[["STICK", "run"], ["A", "jump, twice"], ["DOWN", "slide, while you run"], ["B", "dodge through"], ["LB", "drink"]],
 			[["X", "strike"], ["DOWN", "X", "slam, in the air"], ["RT", "shoot"], ["LT", "another sword"], ["R3", "another gun"]]],
 		"touch": [],
-	}[Pad.holding]
+	}[holding]
+	if rows and not Moves.has("slide"):                             # what she has yet to earn is not among her keys
+		rows[0] = rows[0].filter(func(r: Array) -> bool: return not (r[-1] as String).begins_with("slide"))
 	if game.road and rows.size() > 1:                               # there other weapons have to be found
-		rows[1] = rows[1].slice(0, 3) + [["E" if Pad.holding == "keys" else "Y", "take a weapon, use a teleporter"]]
-	for i in rows.size():
-		_row(rows[i], half, 970.0 + i * 62.0, e)
+		rows[1] = rows[1].slice(0, 3) + [["E" if holding == "keys" else "Y", "take a weapon, use a teleporter"]]
+	return rows
 
 
 ## One line of keys and what they do, in the middle of the picture.

@@ -81,6 +81,7 @@ var fx: Fx
 var rng := RandomNumberGenerator.new()
 var eye := Vector2.ZERO              ## the middle of the picture, in cells
 var thud := 0                        ## ticks until the next piece may be heard landing
+var softer := 0.0                    ## and how much softer than otherwise, in decibels (lesson.gd)
 var _alpha := 1.0
 
 
@@ -389,7 +390,9 @@ func burst(m: Mob, side: float, through: Vector2, blade: float, power := 1.0) ->
 		if level.solid(floori(p.pos.x), floori(p.pos.y)):
 			p.pos.y = floorf(p.pos.y) - 0.15
 		if level.inside(p.pos):                              # in the steps
-			p.pos.y = level.slant(p.pos.x, p.pos.y - 1.0, p.pos.y) - 0.1
+			var on := level.slant(p.pos.x, p.pos.y - 1.0, p.pos.y)
+			if on < INF:
+				p.pos.y = on - 0.1
 		p.last = p.pos
 		p.last_rot = p.rot
 		_foot(p)
@@ -433,6 +436,12 @@ func burst(m: Mob, side: float, through: Vector2, blade: float, power := 1.0) ->
 	var floor_ := level.floor_below(m.pos.x, m.pos.y - 0.3)
 	if floor_ - m.pos.y < 2.5:
 		pool(m.pos.x + side * 0.35, 0.25, floor_, 0.95 * big, oil, 130)
+
+
+## A wheel that stands does not fit under a low edge.
+func _too_high(p: Piece, x: int) -> bool:
+	var top := floori(p.pos.y - p.chunk.ball * p.stands * 0.9)
+	return level.solid(x, top) and not level.solid(floori(p.pos.x), top)
 
 
 ## The lowest point of its outline and how wide it is, the way it is turned now.
@@ -486,7 +495,8 @@ func _fly(p: Piece) -> void:
 	p.vel *= 0.991
 	p.deep = clampf(p.deep + p.deep_v, -1.0, FRONT - 0.35)
 	var reach := p.span.y if p.vel.x > 0.0 else p.span.x
-	if level.blocks(floori(p.pos.x + p.vel.x + reach), floori(p.pos.y), signi(int(signf(p.vel.x)))):
+	var to := floori(p.pos.x + p.vel.x + reach)
+	if level.blocks(to, floori(p.pos.y), signi(int(signf(p.vel.x)))) or (p.chunk.hoop and _too_high(p, to)):
 		p.vel.x *= -0.35
 		p.spin *= -0.5
 	else:
@@ -555,7 +565,7 @@ func _tips_over(p: Piece, g: float) -> void:
 		p.stands = maxf(cos(PI * 0.5 * pow(float(p.tips) / TIPS, 2.3)), LIES)
 		p.rock = 0.10 * sin(p.tips * 0.30) * (1.0 - float(p.tips) / TIPS)
 		if p.tips == TIPS:                                   # flat on the floor, and up again
-			Sfx.play("clank", -7.0, 0.92)
+			Sfx.play("clank", -7.0 + softer, 0.92)
 			fx.kick_up(Vector2(p.pos.x - 0.5, g), -1.0, 0.4)
 			fx.kick_up(Vector2(p.pos.x + 0.5, g), 1.0, 0.4)
 			if level.wet(Vector2(p.pos.x, g)):
@@ -567,7 +577,7 @@ func _tips_over(p: Piece, g: float) -> void:
 		p.stands = LIES + high * absf(sin(turn))
 		p.rock = 0.55 * high * cos(turn)
 		if floori(turn / PI) != floori((turn - 0.34 - 0.0124 * k) / PI):
-			Sfx.play("clank", -13.0 - k * 0.24, 1.05 + k * 0.012)
+			Sfx.play("clank", -13.0 - k * 0.24 + softer, 1.05 + k * 0.012)
 		if k >= RATTLES:
 			p.stands = LIES
 			p.rock = 0.0
@@ -588,7 +598,7 @@ func _first_touch(p: Piece, g: float, hard: float) -> void:
 		fx.kick_up(spot, signf(p.vel.x), 0.25 + 0.3 * p.chunk.area)
 	if thud == 0 and hard > 0.06:
 		thud = 3
-		Sfx.play("clank" if p.chunk.metal else "thud", -13.0 + 9.0 * clampf(p.chunk.area, 0.0, 1.0), rng.randf_range(0.85, 1.2) - 0.25 * minf(p.chunk.area, 1.0))
+		Sfx.play("clank" if p.chunk.metal else "thud", -13.0 + 9.0 * clampf(p.chunk.area, 0.0, 1.0) + softer, rng.randf_range(0.85, 1.2) - 0.25 * minf(p.chunk.area, 1.0))
 	for w: Array in p.chunk.bleeds:
 		var at: Vector2 = p.pos + Vector2(w[0].x * p.mirror, w[0].y).rotated(p.rot)
 		pool(at.x, p.deep, g, 0.16 + 0.62 * float(w[2]) * rng.randf_range(0.7, 1.2), p.chunk.metal, 110)

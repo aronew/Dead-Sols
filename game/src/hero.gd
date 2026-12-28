@@ -57,12 +57,24 @@ const SLIDE_LOW := 0.78         ## so high she is on her knees. What flies highe
 const SLIDE_FULL := 10          ## A jump out of it carries her as far as one out of a roll once she has slid so long. Before that less: or down and jump at
                                 ## every landing would be the fastest way to get about
 const SLIDE_LEAP := 0.2357      ## a jump out of it goes as fast as one out of a roll, never faster: the levels rely on it
+const HOLE_NEAR := 2.0          ## a low hole: so near its edge one press of down is enough, from standing too,
+const HOLE_HELPS := 3.0         ## and a slide that would end nearer to it than this does not.
+const HOLE_PACE := 0.18         ## She goes through no slower than this,
+const HOLE_GATHERS := 0.045     ## and wins so much with every tick until she is that fast.
+const HOLE_SINKS := 2           ## So many ticks she needs to get down: before that she does not go under the edge
+const HOLE_BUFFER := 20         ## down that is pressed in a roll or a swing beside one counts for so long
+const HOLE_LOWERS := 1.5        ## so near the edge she begins to lie lower than on her knees: by then the point of her blade is there,
+const HOLE_HEAD := 0.72         ## and so far behind her feet her hair ends: until that is out too she stays that low
+const KNEELS_OFF := {"hero": 1.0, "hero_twin": 0.84, "hero_giant": 0.96, "hero_long": 0.98, "hero_whip": 1.02, "hero_motor": 0.95, "hero_smg": 0.92, "hero_laser": 0.88, "hero_double": 0.94}      ## she looks under it from so far away, or its edge would cut across her face: with every weapon her head is in another place
+const STEPS_BACK := 8           ## and takes so long to step back there before she kneels down
+const HOLE_MERCY := 6           ## nothing hits her in there, nor for so many ticks after it
 const DOWN := 0.6               ## the stick is down so far,
 const LEVEL := 0.2              ## and here it is not down at all.
 const FLICK := 8                ## From the one to the other in so many ticks, or it is no press but a thumb that slants while she runs
 const SHY := 10                 ## a stick that is thrown over to the other side comes past the bottom: so soon after it she turns, and slides no further
 const LETS_GO := 4              ## so many ticks after a swing she need not run yet to go down,
 const RECALLS := 8              ## and so many ticks after it a press still counts although she stands
+const TALL := 1.85
 const DROPS := 6                ## down and jump go through boards if they come so close together. Later the jump leads out of the slide
 
 var game: Node
@@ -141,12 +153,23 @@ var stopper: Mob = null         ## who does not let her through
 var recoil := 0                 ## ticks she is still thrown back by him
 var poses: Array = []           ## how she comes off her knees in the air: one drawing a tick (RISES, SPRINGS),
 var poses_to := ""              ## and what comes after them. "": she does nothing of the kind
+var hole := {}                  ## the low hole this slide goes to, or through, or has come out of
+var through := false            ## this slide has been under its edge
+var out := 99                   ## ticks since she was under one
+var ducks := 0                  ## how low she is for it: 0 on her knees, LOWEST under the edge
+var look := 0                   ## ticks she has knelt before one and looked in. 0: she does not
+var look_x := 0.0               ## what the stick did when she began,
+var back := 0.0                 ## how far she steps back for it,
+var peers := 0.0                ## and how far she leans in right now, 0 to 1
+var looks_at := {}              ## which ones she has seen before: x of their left edge -> true
+var asks := 0                   ## ticks a roll at it, or down at it, still counts as a wish to look in
+var lets := {}                  ## those who stood right behind it: they do not stop her
 var wake := Wake.new()          ## the water or the dust behind her
 
 
 func _init() -> void:
 	half = 0.34
-	tall = 1.85
+	tall = TALL
 
 
 func _ready() -> void:
@@ -175,6 +198,7 @@ func spawn(at: Vector2) -> void:
 	for a: Arm in [sword, gun]:
 		if a:
 			a.rested()
+	looks_at.clear()
 	stand_at(at)
 
 
@@ -207,6 +231,13 @@ func stand_at(at: Vector2) -> void:
 	left = 99
 	fresh = 0
 	poses_to = ""
+	hole = {}
+	through = false
+	out = 99
+	ducks = 0
+	look = 0
+	asks = 0
+	tall = TALL
 	wake.gone()
 	sprite.bent = Vector3.ZERO
 	sprite.play("idle", true)
@@ -242,7 +273,7 @@ func floor_gap() -> float:
 
 
 func invulnerable() -> bool:
-	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0 or game.train.rides() or (game.road != null and (game.road.ports.busy() or game.road.ports.mercy > 0))      # nobody hurts her in a train that has left, or in a teleporter
+	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0 or out < HOLE_MERCY or game.train.rides() or (game.road != null and (game.road.ports.busy() or game.road.ports.mercy > 0))      # nobody hurts her in a train that has left, or in a teleporter
 
 
 # ------------------------------------------------------------------ what she carries
@@ -368,6 +399,12 @@ func tick() -> void:
 	went = pos.x - last.x
 	ran = 0 if absf(went) >= SLIDE_FROM and pad.x == signf(went) else ran + 1
 	slid = 0 if state == S.SLIDE else slid + 1
+	out += 1
+	asks = maxi(asks - 1, 0)
+	if not looks_at.is_empty() and not Moves.has("slide"):      # the next time she comes there she looks once more
+		for x: float in looks_at.keys():
+			if absf(x - pos.x) > FORGETS:
+				looks_at.erase(x)
 	left += 1
 	recoil = maxi(recoil - 1, 0)
 	_animate()
@@ -424,6 +461,8 @@ func _lean() -> void:
 	speed_last = lerpf(speed_last, speed, 0.55)
 	if state != S.MOVE:
 		push *= 0.3
+	if look > 0:
+		push = dir * PEERS * peers
 	sprite.lean = lerpf(sprite.lean, push, 0.30)
 
 
@@ -432,6 +471,7 @@ func _tilt() -> void:
 	var to := atan(level.steep(pos)) if state == S.SLIDE and rising < 4 else 0.0
 	sprite.tilt = lerpf(sprite.tilt, to, 0.38) if absf(sprite.tilt - to) > 0.004 else to
 	sash.lies = lerpf(sash.lies, 1.0 if state == S.SLIDE and rising == 0 else 0.0, 0.25)
+	sash.kneels = look > 0
 	sash.slope = steep_behind(1.0) if grounded else INF
 
 
@@ -455,6 +495,10 @@ func _feel_down() -> void:
 		pressed = 0
 		if state != S.MOVE or not grounded or absf(went) > 0.05 or (left <= RECALLS and pad.x != 0.0):      # not from standing, however soon she runs after it. But a swing that has just let her go is not standing
 			slide_buf = SLIDE_BUFFER
+		if not _hole_near(HOLE_HELPS if pad.x != 0.0 else HOLE_NEAR).is_empty():      # before a low hole it does, and on the way there as soon as she is near enough
+			slide_buf = SLIDE_BUFFER if state == S.MOVE and pad.x == 0.0 else HOLE_BUFFER
+	if is_down and wall != 0 and pad.x == wall and grounded and not _hole_near().is_empty():      # she pushes against its edge with down held
+		slide_buf = maxi(slide_buf, 2)
 	was_down = is_down
 
 
@@ -462,11 +506,19 @@ func _remember() -> void:
 	_feel_down()
 	if pressed > 0:
 		slide_buf = maxi(slide_buf - 1, 1 if state == S.ATTACK and was_down and pressed < SLIDE_LONGER else 0)
-	jump_buf = JUMP_BUFFER if pad.jump else maxi(jump_buf - 1, 0)
-	attack_buf = ATTACK_BUFFER if pad.attack else maxi(attack_buf - 1, 0)
-	shoot_buf = SHOOT_BUFFER if pad.shoot else maxi(shoot_buf - 1, 0)
-	dodge_buf = DODGE_BUFFER if pad.dodge else maxi(dodge_buf - 1, 0)
-	heal_buf = HEAL_BUFFER if pad.heal and hp < hp_max else maxi(heal_buf - 1, 0)
+	var lost := 1
+	if under():                                             # what is pressed in there waits until she is out. The last press wins
+		lost = 0
+		if pad.jump or pad.attack or pad.shoot or pad.dodge:
+			jump_buf = 0
+			attack_buf = 0
+			shoot_buf = 0
+			dodge_buf = 0
+	jump_buf = JUMP_BUFFER if pad.jump else maxi(jump_buf - lost, 0)
+	attack_buf = ATTACK_BUFFER if pad.attack else maxi(attack_buf - lost, 0)
+	shoot_buf = SHOOT_BUFFER if pad.shoot else maxi(shoot_buf - lost, 0)
+	dodge_buf = DODGE_BUFFER if pad.dodge else maxi(dodge_buf - lost, 0)
+	heal_buf = HEAL_BUFFER if pad.heal and hp < hp_max else maxi(heal_buf - lost, 0)
 	dodge_wait = maxi(dodge_wait - 1, 0)
 	coyote = maxi(coyote - 1, 0)
 	safe = maxi(safe - 1, 0)
@@ -514,6 +566,8 @@ func _run(control := 1.0) -> void:
 
 
 func _move() -> void:
+	if look > 0:
+		_looks_on()
 	if _try_dodge() or _try_heal() or _try_attack() or _try_shoot():
 		return
 	_try_jump()
@@ -531,9 +585,13 @@ func _move() -> void:
 		_touches(minf(landed, 9.0))
 		return
 	_landing()
+	if look > 0:
+		return
 	_run(0.0 if recoil > 0 and pad.x == dir else 1.0)
 	if wall != 0 and _try_mantle():
 		return
+	if (wall != 0 and pad.x == wall) or asks > 0:
+		_looks_in()
 
 
 func _landing() -> void:
@@ -604,8 +662,8 @@ func _try_jump() -> bool:
 		vel.y = -JUMP
 		hold = HOLD_TICKS
 		game.fx.kick_up(pos, -pad.x, 0.75)
-		if kneels and sprite.clip.name == "slide":              # she pushes herself off: the jump is already on its way while her knees leave the floor
-			poses = SPRINGS.slice(0 if sprite.index in [2, 3, 4] else 1)
+		if kneels and sprite.clip.name in ["slide", "low"]:              # she pushes herself off: the jump is already on its way while her knees leave the floor
+			poses = SPRINGS.slice(0 if sprite.clip.name == "low" or sprite.index in [2, 3, 4] else 1)
 			poses_to = "jump"
 		else:
 			sprite.play("jump", true)
@@ -772,11 +830,10 @@ func _attack() -> void:
 		_advance()
 		_try_attack()
 		return
-	if st >= a.free and (pad.x != 0.0 or not grounded):
+	if st >= a.free and (pad.x != 0.0 or not grounded or (slide_buf > 0 and not _hole_near().is_empty())):
 		_advance()
 		_go(S.MOVE)
-		if slide_buf > 0 and pad.x != 0.0 and grounded:
-			dir = signf(pad.x)
+		if slide_buf > 0 and grounded:
 			_try_slide(true)
 		return
 	if sprite.finished():
@@ -978,7 +1035,7 @@ func _try_dodge() -> bool:
 	if dodge_buf <= 0 or dodge_wait > 0 or state == S.DODGE:
 		return false
 	dodge_buf = 0
-	if pad.x != 0.0:
+	if pad.x != 0.0 and out > 1:                            # out of a low hole she rolls on, not back against its edge
 		dir = signf(pad.x)
 	_go(S.DODGE)
 	vel.x = dir * 0.20
@@ -996,6 +1053,12 @@ func _try_dodge() -> bool:
 
 
 func _dodge() -> void:
+	if wall == int(dir) and _edge_off(level.hole_ahead(pos + Vector2(dir * half, 0), dir, 0.05)) < 0.05:
+		asks = LOOK_ASKS                                    # rolled against its edge: when she is up again she looks what that is
+	if st > 3 and _try_slide():                             # beside a low hole down leads out of it
+		dodge_wait = DODGE_WAIT
+		_slide()
+		return
 	if shoot_buf > 0 and gun and gun.on_the_move and (arm == gun or st < 12):
 		_try_shoot()
 	if st in [2, 7, 13]:                                # far enough apart that they never pile up
@@ -1055,18 +1118,33 @@ const SPRINGS := [[4, 17.0, 0.03, -0.07], [5, -4.0, -0.01, 0.0], [6, -6.0, 0.0, 
 ## Every room is better with it. It costs nothing and it is worth nothing, but the ground flies by. let_go: a swing has just let her go, so
 ## she need not run yet.
 func _try_slide(let_go := false) -> bool:
-	if slide_buf <= 0 or not grounded or not (let_go or (ran <= 4 and pad.x * dir >= 0.0)):
+	if slide_buf <= 0 or not grounded:
+		return false
+	var to := _hole_near()
+	if to.is_empty() and (state == S.DODGE or not (let_go or (ran <= 4 and pad.x * dir >= 0.0))):
 		return false
 	slide_buf = 0
-	if let_go:
+	if not Moves.has("slide"):
+		if not to.is_empty():
+			asks = LOOK_ASKS
+		return false
+	if to.is_empty():
+		if let_go and pad.x != 0.0:
+			dir = signf(pad.x)
+	elif pad.x != 0.0:
 		dir = signf(pad.x)
-	if _stopped_in() < 0.4 or wall == int(dir):            # right in front of somebody she cannot get past
+	hole = to
+	through = false
+	if _stopped_in() < 0.4 or (wall == int(dir) and to.is_empty()):            # right in front of somebody she cannot get past
 		return false
 	var now := absf(went)
 	var k := _pace()
 	slide = clampf(now, 0.93 * RUNS * k, SLIDE_MOST)
 	fresh = 0
-	if slid > SLIDE_WAIT:
+	if not to.is_empty() and now < 0.7 * RUNS:              # from standing: she gathers speed while she sinks
+		slide = maxf(now, HOLE_GATHERS)
+		fresh = SLIDE_HOLD
+	elif slid > SLIDE_WAIT:
 		slide = maxf(slide, minf(SLIDE_PUSH * k, SLIDE_MOST))
 		fresh = SLIDE_HOLD
 	hold = 0
@@ -1089,6 +1167,9 @@ func _pace() -> float:
 
 
 func _slide() -> void:
+	if under():
+		_goes_under()
+		return
 	if _try_dodge():
 		return
 	if st < SHY and pad.x == -dir:                          # no slide was meant, only a turn
@@ -1125,16 +1206,23 @@ func _slide() -> void:
 		return
 	if heal_buf > 0:                                        # she drinks when she is up again
 		heal_buf = HEAL_BUFFER
+	if not through:
+		hole = level.hole_ahead(pos + Vector2(dir * half, 0), dir, HOLE_HELPS)
 	_speed()
 	var gap := _stopped_in()
 	vel.x = dir * minf(slide, maxf(gap, 0.0))
 	vel.y = 0.0
+	if _goes_in():
+		return
 	physics()
 	_trip()
 	if wall != 0 and _try_mantle():
 		return
 	if not grounded:
 		_flies_on()
+		return
+	if wall == int(dir) and not hole.is_empty():            # at its edge, and she did not mean to go in; or she is out, and there the room ends
+		_go(S.MOVE)
 		return
 	if (wall == int(dir) or gap < slide) and slide > 0.0:
 		_clangs(stopper if gap < slide else null)
@@ -1173,6 +1261,15 @@ func _speed() -> void:
 	if keeps > 0:
 		keeps -= 1
 		slide = maxf(slide, 0.19 * k)
+	if not hole.is_empty() and rising == 0:
+		if through:
+			if _wall_within(SLIDE_RISE * ends + 0.35):       # the room behind it is small: she is up again before its wall
+				rising = 1
+				wake.ends()
+				return
+		elif pad.x != -dir and slide < HOLE_PACE:
+			slide = minf(slide + (HOLE_GATHERS if fresh > 0 else 0.006), HOLE_PACE)
+			return
 	var over := slide <= (ends + (0.007 if pad.x == dir else 0.004) * k)
 	if not over or rising > 0:
 		return
@@ -1191,7 +1288,7 @@ func _flies_on() -> void:
 	var fast := slide
 	var up := mini(rising, RISES.size() - 1)
 	_go(S.MOVE)
-	if sprite.clip.name == "slide":
+	if sprite.clip.name in ["slide", "low"]:
 		poses = RISES.slice(up)
 		poses_to = "apex"
 	if pad.x == dir:
@@ -1204,11 +1301,148 @@ func _flies_on() -> void:
 	game.fx.wind(pos + Vector2(0, -0.1), dir, 3, 0.9, 2.2)
 
 
+# ------------------------------------------------------------------ a low hole: one cell high, and only there she is no higher than on her knees
+## Is she under its edge right now?
+func under() -> bool:
+	return tall < TALL
+
+
+## The one she could go into from here: ahead of her, or where the stick points, on the same floor. {}: none.
+func _hole_near(far := HOLE_NEAR) -> Dictionary:
+	if level.holes.is_empty():
+		return {}
+	var way := signf(pad.x) if pad.x != 0.0 else dir
+	return level.hole_ahead(Vector2(pos.x + way * half, pos.y if grounded else level.floor_below(pos.x, pos.y)), way, far)      # in the air: from where she will land
+
+
+## How far she is from its edge, the one she faces. INF: from none.
+func _edge_off(to: Dictionary) -> float:
+	return INF if to.is_empty() else (to.x0 - pos.x if dir > 0.0 else pos.x - to.x1) - half
+
+
+## The step that takes her under the edge. Returns whether she has taken it. She is down before that: until then she comes no nearer than the edge.
+func _goes_in() -> bool:
+	if hole.is_empty() or through or rising > 0:
+		return false
+	var gap := _edge_off(hole)
+	if gap > slide:
+		return false
+	if st < HOLE_SINKS:
+		vel.x = dir * maxf(gap - 0.001, 0.0)
+		return false
+	_goes_under(gap + 0.01)
+	return true
+
+
+## Nothing stops her in there, nothing turns her, and she does not get up. least: the first step has to take her past the edge.
+func _goes_under(least := 0.0) -> void:
+	through = true
+	out = 0
+	tall = SLIDE_LOW
+	if slide < HOLE_PACE:
+		slide = minf(slide + HOLE_GATHERS, HOLE_PACE)
+	else:
+		slide = maxf(slide - 0.0004 - SLIDE_FADE * maxf(slide / _pace() - SLIDE_OVER, 0.0) * _pace(), HOLE_PACE)
+	slide = maxf(slide, least)
+	fresh = 0
+	keeps = 0
+	among = 0
+	rising = 0
+	bump = Vector2.ZERO
+	vel = Vector2(dir * slide, 0.0)
+	for w: Barrier in game.walls:                           # a wall of light at the other end does not hold her in there: it breaks
+		if w.stands() and w.box().grow(0.05).intersects(box().merge(Rect2(box().position + vel, box().size))):
+			w.struck(Barrier.LIFE * 2.0, dir, pos.y - 0.4, dir, true)
+	physics()
+	_trip()
+	if not level.hole_at(pos, half).is_empty():
+		return
+	tall = TALL
+	looks_at[hole.x0] = true                                # she knows this one now
+	lets.clear()
+	for m: Mob in game.mobs:                                # whoever stands right behind it cannot keep her in there: she goes past him
+		var d := (m.pos.x - pos.x) * dir
+		if m.alive() and d > -m.half and d < m.half + 1.6 and absf(m.pos.y - pos.y) < 1.2:
+			lets[m] = true
+
+
+## She goes down on one knee before it, looks in and gets up again: the drawings of a hard landing, the lowest of them held. [drawing, ticks]
+const LOOKS := [[4, STEPS_BACK], [3, 4], [2, 4], [1, 5], [0, 36], [1, 6], [2, 5], [3, 5], [4, 4]]
+const LOOK_ASKS := 40
+const FORGETS := 12.0           ## so far away from it, as long as she lacks the move, she has not seen it any more
+const PEERS := 0.055            ## and down there she leans in: so far to the front for every cell of her height. Bent, her blade would not stay straight
+
+
+## At the edge of a low hole, and she does not go in: because she lacks the move, or nobody has told her yet that down is the key. Then she looks what
+## is in there. Once for every time she comes here, and with the move only the first time. Never while somebody is near.
+func _looks_in() -> void:
+	if not grounded or state != S.MOVE:
+		return
+	var to := level.hole_ahead(pos + Vector2(dir * half, 0), dir, HOLE_NEAR)
+	if to.is_empty() or (_edge_off(to) > 0.05 and absf(went) > 0.02) or (_edge_off(to) > 0.05 and asks == 0):
+		return
+	var asked := asks > 0
+	asks = 0
+	if asked and game.close_by(pos, 9.0):                   # then it only rattles
+		Sfx.play("slats", -16.0, 1.1)
+	if game.close_by(pos, 9.0) or (looks_at.has(to.x0) and not (asked and not Moves.has("slide"))):
+		return
+	looks_at[to.x0] = true
+	look = 1
+	look_x = pad.x
+	ramp = 0.0
+	vel.x = 0.0
+	back = maxf(KNEELS_OFF.get(sprite.who, KNEELS_OFF.hero) - half - _edge_off(to), 0.0)
+
+
+## It is over as soon as she is asked for anything else. She may go on pushing against the edge all the while.
+func _looks_on() -> void:
+	if look <= STEPS_BACK:
+		bump.x = -dir * back * (smoothstep(0.0, 1.0, float(look) / STEPS_BACK) - smoothstep(0.0, 1.0, float(look - 1) / STEPS_BACK))
+	elif look == STEPS_BACK + 1:
+		bump.x = 0.0
+	look += 1
+	var last_ := 0
+	for q: Array in LOOKS:
+		last_ += q[1]
+	if pad.x == 0.0:
+		look_x = 0.0
+	var other := (pad.x != 0.0 and pad.x != look_x) or pad.shoot_held or maxi(maxi(jump_buf, attack_buf), maxi(maxi(shoot_buf, dodge_buf), heal_buf)) > 0
+	if look > last_ or not grounded or other or (slide_buf > 0 and Moves.has("slide")):
+		look = 0
+
+
+## Which drawing of it that is. While she is down there she leans a little further in, and back (_lean).
+func _peers() -> void:
+	var t := look - 1
+	for q: Array in LOOKS:
+		if t < q[1]:
+			var u: float = float(t) / q[1]
+			peers = smoothstep(0.0, 0.3, u) * (1.0 - smoothstep(0.62, 1.0, u)) if q[0] == 0 else 0.0
+			_pose([q[0], 0.0, 0.0, 0.0], "land_hard")
+			return
+		t -= q[1]
+
+
+## Is there a wall ahead of her, no further away than that?
+func _wall_within(far: float) -> bool:
+	for k in range(1, ceili(far) + 1):
+		var cx := floori(pos.x + dir * (half + minf(k, far)))
+		if level.solid(cx, floori(pos.y) - 1) or level.solid(cx, floori(pos.y) - 2):
+			return true
+	return false
+
+
 ## How far she can go before she meets somebody who does not let her through (stopper).
 func _stopped_in() -> float:
 	var best := INF
+	var behind_it := INF                                    # who stands on the other side of a low hole is none of her concern yet
+	if not hole.is_empty() and not through:
+		behind_it = _edge_off(hole) + half
 	for m: Mob in game.mobs:
 		var d := (m.pos.x - pos.x) * dir
+		if d > behind_it or (through and lets.has(m)):
+			continue
 		if d > 0.0 and d < 4.0 and m.alive() and absf(m.pos.y - pos.y) < 1.2 and m.stops_her(dir) and d - m.half - 0.62 < best:
 			best = d - m.half - 0.62
 			stopper = m
@@ -1270,8 +1504,10 @@ func _trip() -> void:
 			m.trip(dir)
 
 
-## Shows one drawing of the slide, bent.
-func _pose(p: Array) -> void:
+## Shows one drawing of the slide, or of another clip, bent.
+func _pose(p: Array, of := "slide") -> void:
+	if sprite.clip.name != of:
+		sprite.play(of, true)
 	var t := 0
 	for k in int(p[0]):
 		t += sprite.clip.frames[k].ticks
@@ -1280,9 +1516,27 @@ func _pose(p: Array) -> void:
 	sprite.bent = Vector3(deg_to_rad(p[1]), p[2], p[3])
 
 
+const LOWEST := 3               ## two ticks of the first drawing of "low" lie between the slide and the others of it
+
+
+## Is she so near the edge, or so little out of there, that she has to lie lower?
+func _keeps_low() -> bool:
+	if hole.is_empty() or rising > 0:
+		return false
+	if through:
+		return under() or (pos.x - hole.x1 if dir > 0.0 else hole.x0 - pos.x) < HOLE_HEAD
+	return st >= HOLE_SINKS and _edge_off(hole) < HOLE_LOWERS
+
+
 ## Down, held for as long as it lasts, and up again. Which drawing it is follows from where she is in it.
 func _kneel() -> void:
-	if sprite.clip.name != "slide":
+	var to := LOWEST if _keeps_low() else 0
+	ducks += signi(to - ducks)
+	if ducks > 0 and sprite.clip.name in ["slide", "low"] and sprite.clips.has("low"):
+		var u := st - SINKS.size()
+		_pose([0, 0.0, 0.0, 0.0] if ducks < LOWEST else [1 + maxi(u, 0) / 4 % 3, sin(u * 0.17) * 1.6, 0.0, 0.004 * sin(u * 2.1)], "low")
+		return
+	if not sprite.clip.name in ["slide", "low"]:
 		var tip := sprite.anchor("tip", Vector2.ZERO)
 		sprite.bent = Vector3.ZERO
 		sprite.play("slide", true)
@@ -1497,6 +1751,8 @@ func _animate() -> void:
 		poses_to = ""
 		if arm.sweeps_by:
 			swings_by(tip, sprite.anchor("tip", Vector2.ZERO))
+	elif state == S.MOVE and look > 0:
+		_peers()
 	elif state == S.MOVE and recoil > 0:                        # thrown back onto her feet
 		sprite.bent = Vector3(-0.030 * recoil, -0.010 * recoil, 0.0)
 	elif state == S.MOVE and tumble <= 0:

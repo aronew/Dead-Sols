@@ -5,6 +5,7 @@ extends RefCounted
 
 const FIRST := "station_01"
 const ROOMS := ["yard", "steps", "canal", "roofs", "bridge", "market", "decks"]
+const EARNED := "tramwash"            ## where she gets the slide, if she begins without it
 const PART := 4                       ## after so many rooms everybody is one step stronger, and she is healed
 const RANGED := ["archer", "wire"]    ## those who strike from afar: only a few at once
 const CALLED := {"harbour": "HARBOUR OF LIGHT", "towers": "WHITE TOWERS", "oldtown": "OLD TOWN", "village": "RIVER VILLAGE"}
@@ -17,7 +18,8 @@ var before := ["", ""]                ## the two that came last
 var made := 0                         ## how many rooms this run has so far
 var fixed: PackedStringArray = []     ## for captures and test pages: only these rooms, in this order. With "..." at the end the run goes on as always after them, with "again" they start over
 var maps := {}                        ## all the maps of a district there are, made and proven beforehand: game/district/maps.json, docs/district.md
-var which := ""                       ## the map asked for: its number, or "new" for another one every time
+var which := ""                       ## the map asked for: its number, several of them ("4,13,24": always another one of these), or "new" for another one every time
+var by_hand := {}                     ## a map laid by hand (--plan): it comes first in every run, and always if no other is asked for
 var layout := {}                      ## the map of this run, if it is a district: its rooms and where they lie, and which doors lead to which
 var drawn: Array = []                 ## the maps that came last
 var legs := 0                         ## how many trains she has taken since the run began
@@ -44,9 +46,8 @@ func visit(n: int) -> void:
 		fixed.append(fixed[0])
 
 
-## The scenery a run can need.
-func places() -> PackedStringArray:
-	var out: PackedStringArray = []
+## All rooms a run without a map can have.
+func _names() -> Array:
 	var names := Array(fixed)
 	if names.is_empty():
 		names = [FIRST]
@@ -55,21 +56,25 @@ func places() -> PackedStringArray:
 		names.erase("...")
 		for n: String in ROOMS:
 			names.append_array([n, n + "~"])
-	for n: String in names:
+	return names
+
+
+## The scenery a run can need.
+func places() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for n: String in _names():
 		var place: String = Room.new(full(n)).data.place
 		if not out.has(place):
 			out.append(place)
 	return out
 
 
-## And what stands in those rooms and between them, [name, what the scenery calls it]: a train, and the sign that shows the way to it.
+## And what stands in those rooms and between them, [name, what the scenery calls it]: a train, the sign that shows the way to it, and those over low holes.
 func pieces() -> Array:
 	var out: Array = []
-	for n: String in fixed:
-		if n in ["...", "again"]:
-			continue
+	for n: String in _names():
 		var r := Room.new(full(n))
-		for q: Array in r.pieces + ([["gate_on"]] if r.data.has("train") else []) + ([["case"], ["case_open"]] if r.data.has("secret") else []):
+		for q: Array in r.pieces + Lesson.scenes(r) + ([["gate_on"]] if r.data.has("train") else []) + ([["case"], ["case_open"]] if r.data.has("secret") or r.data.has("den") else []):
 			if not out.any(func(o: Array) -> bool: return o[0] == q[0]):
 				out.append([q[0], "%s 0" % q[0]])
 	return out
@@ -77,8 +82,8 @@ func pieces() -> Array:
 
 func begin(seed_: int) -> void:
 	rng.seed = seed_
-	if which:
-		layout = map_for(seed_)
+	if which or by_hand:
+		layout = map_for(seed_, legs)
 		drawn.append(layout)
 	bag.clear()
 	turned.clear()
@@ -87,18 +92,21 @@ func begin(seed_: int) -> void:
 
 
 # ------------------------------------------------------------------ districts
-## Which map a run that begins with this number has: of a handful the one that has the least in common with the last two.
-func map_for(seed_: int) -> Dictionary:
-	if maps.is_empty():
-		maps = Art.read_json("res://district/maps.json")
+## Which map a run that begins with this number has, after so many trains: of a handful the one that has the least in common with the last two.
+func map_for(seed_: int, trains: int) -> Dictionary:
+	if by_hand and (trains == 0 or which == ""):
+		return by_hand
+	_book()
+	var all: Array = maps.maps
 	if which != "new":
-		return maps.maps[maps.maps.find_custom(func(m: Dictionary) -> bool: return int(m.id) == int(which))]
+		var these := which.split(",")
+		all = all.filter(func(m: Dictionary) -> bool: return these.has(str(int(m.id))))
 	var dice := RandomNumberGenerator.new()
 	dice.seed = seed_
 	var out := {}
 	var best := INF
-	for k in 6:
-		var m: Dictionary = maps.maps[dice.randi_range(0, maps.maps.size() - 1)]
+	for k in 6 if all.size() > 1 else 1:
+		var m: Dictionary = all[dice.randi_range(0, all.size() - 1)]
 		var same := 0.0
 		for j in mini(2, drawn.size()):
 			same += (100.0 if drawn[-1 - j].id == m.id else _in_common(drawn[-1 - j], m)) / (j + 1.0)
@@ -108,23 +116,48 @@ func map_for(seed_: int) -> Dictionary:
 	return out
 
 
+## All the maps, read when the first of them is needed. A map laid by hand uses their crossings.
+func _book() -> void:
+	if maps.is_empty():
+		maps = Art.read_json("res://district/maps.json")
+
+
+func _crossing(map: Dictionary, what: String) -> Dictionary:
+	if map.has("crossings"):
+		return map.crossings[what]
+	_book()
+	return maps.crossings[what]
+
+
 ## Most of the scenery the run that begins with this number needs, so that it can be opened beforehand: [name, what the game calls it].
-func needs(seed_: int) -> Array:
+func needs(seed_: int, trains: int) -> Array:
 	var out := []
-	var map := map_for(seed_) if which else {}
+	var map := map_for(seed_, trains) if which or by_hand else {}
 	var towers := int(map.get("id", 0))
-	for e: Dictionary in map.get("rooms", []):
+	for e: Dictionary in _rooms(map):
 		if e.has("name"):
-			var place: String = Room.new(full(e.name)).data.place
-			out.append([place, place])
+			var r := Room.new(full(e.name))
+			out.append([r.data.place, r.data.place])
+			for q: Array in Lesson.scenes(r):
+				out.append([q[0], "%s 0" % q[0]])
 			continue
-		for q: Array in maps.crossings[e.cross].pieces:
+		for q: Array in _crossing(map, e.cross).pieces:
 			var piece := _wears(q[0], towers)
 			var one := [piece, "%s 0" % piece]
 			if not out.has(one):
 				out.append(one)
 		towers += int((e.cross as String).begins_with("park"))
 	return out
+
+
+## The rooms of a map. As long as the slide is not hers, the first small one without a big find is the tram wash: there she gets it.
+func _rooms(map: Dictionary) -> Array:
+	var all: Array = map.get("rooms", [])
+	var small := all.filter(func(e: Dictionary) -> bool: return e.get("role", "") == "find" and not e.get("big", false))
+	if Moves.has("slide") or small.is_empty():
+		return all
+	var one: Dictionary = small.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary: return b if float(b.get("step", 0)) < float(a.get("step", 0)) else a)
+	return all.map(func(e: Dictionary) -> Dictionary: return e.merged({"name": EARNED + ("~" if (e.name as String).ends_with("~") else "")}, true) if e == one else e)
 
 
 ## How many places two maps share.
@@ -139,10 +172,10 @@ func _in_common(a: Dictionary, b: Dictionary) -> float:
 func lay(level: Level) -> Array[Lift]:
 	var lifts: Array[Lift] = []
 	var towers := 0
-	for e: Dictionary in layout.rooms:
+	for e: Dictionary in _rooms(layout):
 		var r: Room
 		if e.has("cross"):
-			r = Room.new(e.cross, (layout if layout.has("crossings") else maps).crossings[e.cross])
+			r = Room.new(e.cross, _crossing(layout, e.cross))
 			for q: Array in r.pieces:
 				q[0] = _wears(q[0], towers + int(layout.get("id", 0)))
 			towers += int(r.name.begins_with("park"))
@@ -186,7 +219,7 @@ func scenes(level: Level) -> Array:
 		if r.data.place:
 			out.append([r.data.place, r.data.place])
 		var here := {}
-		for q: Array in r.pieces:
+		for q: Array in r.pieces + Lesson.scenes(r):
 			here[q[0]] = here.get(q[0], 0) + 1
 			count[q[0]] = mini(2, maxi(count.get(q[0], 0), here[q[0]]))      # a piece that comes again further up may be in the picture together with the first one
 	for g in level.gates:
@@ -294,6 +327,9 @@ func foes(r: Room, i: int) -> Array:
 			out[-1].post = e.post
 		if e.has("stay"):                              # he paces so many cells to either side, no further
 			out[-1].stay = e.stay
+	if r.data.has("guard") and not Moves.has(r.data.get("earns", "")):      # he has what she still lacks, and is there until she has it
+		var g: Dictionary = r.data.guard
+		out.append({"kind": g.who, "x": float(g.x) - 0.5, "y": g.row, "tier": 0.0, "guards": g.home})
 	return out
 
 

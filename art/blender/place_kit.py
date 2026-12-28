@@ -638,9 +638,10 @@ class Place:
         p.cyl((x - way * 0.1, y, z), (x + way * 0.34, y, z - 0.05), 0.1, mat, 12)
         self.says.setdefault("spouts", []).append([x + way * 0.27, y, z - 0.12])
 
-    def mirror(self, x0, x1, z0, z1, deep=4.4, px=20):
-        """What the wet floors reflect: this part of the wall behind them, which stands at the depth deep."""
-        self.says["mirror"] = [x0, x1, z0, z1, px, deep]
+    def mirror(self, x0, x1, z0, z1, deep=4.4, px=20, low=None):
+        """What the wet floors reflect: this part of the wall behind them, which stands at the depth deep.
+        low: a narrow floor shows only the feet of what stands behind it. Then all of the picture is pressed together to this height, as a painter would do it."""
+        self.says["mirror"] = [x0, x1, z0, z1, px, deep] + ([float(low)] if low else [])
 
     def pool(self, x0, x1, height, deep, calm=None):
         """Open water between two banks, from x0 to x1, that runs into the picture for so many cells. In front of the banks it is as wide as

@@ -1,0 +1,9 @@
+{"id": 0, "wide": 270, "high": 58,
+ "rooms": [
+  {"name": "station", "x": 0, "y": 26, "role": "road", "step": 0},
+  {"name": "yard", "x": 72, "y": 3, "role": "road", "step": 1},
+  {"cross": "tank5_lr_4r", "x": 112, "y": 5, "role": "cross", "step": 1.5},
+  {"name": "arcade", "x": 134, "y": 12, "role": "find", "step": 1.5},
+  {"name": "roofs", "x": 134, "y": 30, "role": "road", "step": 2},
+  {"name": "platform", "x": 218, "y": 31, "role": "train", "step": 3}],
+ "links": [[0, 1, 1, 0, "road", 1], [1, 1, 2, 2, "road", 1], [2, 1, 3, 0, "side", 1], [2, 0, 4, 0, "road", 1], [4, 1, 5, 0, "road", 1]]}

@@ -88,9 +88,10 @@ func open(what: String) -> void:
 		wet = _look("wet.gdshader")
 		wet.set_shader_parameter("mirror", Art.picture(dir + "mirror.png"))
 		var mb: Array = head.mirror
-		wet.set_shader_parameter("mirror_box", Vector4(mb[0], mb[1], mb[2], mb[3]))
+		wet.set_shader_parameter("mirror_box", Vector4(mb[0], mb[1], mb[2], mb[2] + float(mb[6]) if mb.size() > 6 else mb[3]))
 		wet.set_shader_parameter("back", -float(mb[5]))
 		wet.set_shader_parameter("drops", float(head.get("drops", 1.0)))
+		wet.set_shader_parameter("soaked", float(head.get("soaked", 0.0)))
 		wet.set_shader_parameter("river", (head.rows as Array).find("water"))
 		_fill(part, "wet", wet)
 	_ink(part, "back", 0, self, both)
@@ -192,7 +193,7 @@ func _hides(part: Dictionary, head: Dictionary, both: int) -> void:
 		cover[-1].layers = both
 	if part.has("cover_wet_pos"):
 		veiled = _look("wet.gdshader", true)
-		for q: String in ["mirror", "mirror_box", "back", "drops", "river"]:
+		for q: String in ["mirror", "mirror_box", "back", "drops", "soaked", "river"]:
 			veiled.set_shader_parameter(q, wet.get_shader_parameter(q))
 		cover.append(_fill(part, "cover_wet", veiled))
 	cover = cover.filter(func(n: MeshInstance3D) -> bool: return n != null)

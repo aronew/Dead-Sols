@@ -24,6 +24,7 @@ var flat := Color(0, 0, 0, 0)       ## washed with one colour for a moment, toge
 var origin := Vector2.ZERO          ## the hero's feet this tick; drawing is relative to them
 var lies := 0.0                     ## 0 to 1: she is down on her knees, and it streams flat behind her,
 var slope := INF                    ## over a floor that is so steep. INF: there is none to lie on
+var kneels := false                 ## she kneels down to look at something: it comes down with her and settles on the floor
 var breeze := 0.0                   ## the rest of the last movement, so the cloth settles slowly
 
 
@@ -64,6 +65,11 @@ func tick(at_feet: Vector2, at: Vector2, dir: float, move: Vector2) -> void:
 	var gust := 0.5 + 0.5 * sin(clock * 1.1) * sin(clock * 0.37 + 1.0)
 	for t in tails:
 		var k := t.phase / 2.3
+		if kneels:                                            # or it would stand up over her while she goes down
+			var with := at + t.root - t.p[0]
+			for i in range(1, N):
+				t.p[i] += with
+				t.q[i] += with
 		for i in range(1, N):
 			var v := (t.p[i] - t.q[i]) * 0.90
 			t.q[i] = t.p[i]
@@ -113,6 +119,9 @@ func tick(at_feet: Vector2, at: Vector2, dir: float, move: Vector2) -> void:
 				var to := at + t.root + Vector2(-dir, -dir * slope * 0.9 - 0.10 + 0.16 * u + 0.13 * u * sin(clock * 15.0 - i * 0.85 + t.phase)) * t.seg * i
 				t.p[i] = t.p[i].lerp(to, 0.24 * lies)
 				t.p[i].y = minf(t.p[i].y, at_feet.y + slope * (t.p[i].x - at_feet.x) - 0.07 - 0.03 * (t.phase / 2.3))
+		if kneels:
+			for i in range(1, N):
+				t.p[i].y = minf(t.p[i].y, at_feet.y - 0.07 - 0.03 * k)
 	queue_redraw()
 
 

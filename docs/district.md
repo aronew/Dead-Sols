@@ -56,7 +56,11 @@ One map takes one to three seconds.
 | `node tools/plan/maps.js list` | a line for each map, and how often everything comes |
 | `python3 tools/plan/draw.py 17 out.png` | draws a map; `1,2,3 out.png` draws a sheet of several |
 | `node tools/plan/way.js 17` | writes the ways of a map for the test player |
-| `godot --path game -- --map=17` | plays this map; `--map=new` another one in every run |
+| `node tools/plan/maps.js prove 4 --earn=tramwash` | the same map as long as the knee slide is not hers |
+| `node tools/plan/maps.js plan FILE` | proves a map that was laid by hand, like `game/district/short.json` |
+| `godot --path game -- --map=17` | plays this map; `--map=new` another one in every run, `--map=4,13,30` one of these |
+| `godot --path game -- --plan=res://district/short.json --map=4,13` | every run begins with this map laid by hand, and those of `--map` come after the train |
+| `godot --path game -- --map=4 --earn=slide` | she begins without the knee slide: the first small room is the tram wash until it is hers |
 
 `FILE=other.json` in front of a command takes another file than `game/district/maps.json`.
 
@@ -125,6 +129,12 @@ The number keys for other weapons are off in a district, or there would be nothi
 
 It is all in `game/src/road/road.gd`. A room with a find says where: `"find": [17.3, 10]`, the column and the row of the floor. The cases are pieces like any other, `art/blender/case.py` and `case_open.py`.
 
+## The tram wash, and low holes
+
+With `--earn=slide` she begins without her knee slide. **As long as it is not hers the first small room of the road is the tram wash.** A Sweep Runner guards it, and when he falls the round sign over the low shutter comes on: the slide is hers, for good, and the way to the teleporter leads under that shutter. In the next district the small room is there again that the map has at this place. It is the only small room in which anybody waits for her.
+
+**The Rooftops have a low hole,** where they stand as they are drawn: under a shutter of the arcade it goes into the workshop of a lantern maker, and there stands one more case. Whoever comes by without the slide sees the dark sign, and the map remembers it for her. What a low hole needs in the file of a room stands in [docs/rooms.md](rooms.md#low-holes).
+
 ## The teleporters
 
 Whoever takes a side way comes back with something, but does not walk back through places she has just been to. **At the very end of every dead end stands a teleporter, past the find.** At every crossing stands one too, beside the door that leads aside, and one on the platform before the train. So there are seven of them in a map, and she is never more than two places away from one.
@@ -154,11 +164,11 @@ The places of the next district are opened while the picture is dark, one in eve
 
 `game/src/road/small_map.gd` draws the corner of the picture like the plan of a railway: a line for every place she has been in, from door to door, and it grows while she walks. A short pale end is a way she has not taken. The train is on it from the start, so she always knows where the road leads. A small upright mark is a teleporter that is awake, and at a dead end a gold square stands in its place as long as something is left to take there.
 
-When she uses a teleporter, the same map comes to the middle of the picture, large. A red dot with the tag YOU is where she stands, and the one she would go to has a gold ring. Three pale dashes are the beginning of a way she has not taken. There it also shows the round pictures that hang over the doors (`game/art/signs`, cut out of pictures of `hint_NAME`): at the end of every side way, and on the line of a great place beside the road. A gold square on such a picture is a weapon she has left there. `SmallMap.arrange` finds the spots for the pictures and the tag, all together, so that none lies on another, on a teleporter, on the train or on a line.
+When she uses a teleporter, the same map comes to the middle of the picture, large. A red dot with the tag YOU is where she stands, and the one she would go to has a gold ring. Three pale dashes are the beginning of a way she has not taken. There it also shows the round pictures that hang over the doors (`game/art/signs`, cut out of pictures of `hint_NAME`): at the end of every side way, and on the line of a great place beside the road. A gold square on such a picture is a weapon she has left there. The round sign of a low hole stands on the line of its place once she has seen it: dark as long as she cannot get in, lit when she can, gone when she has taken what lies behind it. In the corner a small gold square stands for it once it is lit. `SmallMap.arrange` finds the spots for the pictures and the tag, all together, so that none lies on another, on a teleporter, on the train or on a line.
 
 ## How strong they are
 
-In the normal run they get stronger every four rooms. In a district the `step` of a room says how far along the road it is, and every train she has taken adds five. In the small rooms and the crossings nobody waits for her.
+In the normal run they get stronger every four rooms. In a district the `step` of a room says how far along the road it is, and every train she has taken adds five. In the small rooms and the crossings nobody waits for her, but for the tram wash.
 
 ## Tests
 
@@ -212,3 +222,5 @@ GAME=district web/build.sh
 ```
 
 What the page says and shows in place of the usual is in `web/district.json`. Only what the maps name goes along: the places, each the way round it stands there, the crossings and the small rooms.
+
+`GAME=holes web/build.sh` makes the page with the tram wash and the workshop under the Rooftops, `web/holes.json`: a short map first, `game/district/short.json`, then only maps in which the Rooftops stand as they are drawn and a small room comes before them. In the short map the door of the tram wash lies on the floor she lands on when she falls through the block of flats, so nobody can miss it.

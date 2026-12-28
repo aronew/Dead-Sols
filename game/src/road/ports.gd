@@ -26,7 +26,7 @@ const COMES := 9                      ## there it stays shut for a moment, while
 const OUT := 9                        ## and so long after it has sprung open she can move again
 const MERCY := 40                     ## so long after that nobody hurts her,
 const REST := 55                      ## and the picture does not ask at once whether she wants to go again
-const NAMES := {"park": "CAR TOWER", "fest": "FESTIVAL TOWER", "tank": "BROKEN HOUSE", "arcade": "ARCADE", "band": "BAND ROOM", "keys": "KEY SHOP", "shrine": "FOX SHRINE"}      ## of the places it stands in, as the map says them
+const NAMES := {"park": "CAR TOWER", "fest": "FESTIVAL TOWER", "tank": "BROKEN HOUSE", "arcade": "ARCADE", "band": "BAND ROOM", "keys": "KEY SHOP", "shrine": "FOX SHRINE", "tramwash": "TRAM WASH"}      ## of the places it stands in, as the map says them
 const SLAB := Rect2(-0.65, -2.92, 1.30, 2.70)      ## the light in it, from its middle on the floor
 const STEAM := Color("eef3e6")        ## the air that leaves it,
 const STEAM_SHADE := Color("a9cbc3")  ## and its second tone
@@ -150,11 +150,19 @@ func tick() -> void:
 			if p.wait == 0:
 				p.t = 0
 				Sfx.play("unlock", -9.0, 0.8)
-		elif absf(d.x) < (ACROSS if p.room.crossing else WAKES.x) and absf(d.y) < WAKES.y and hero.state != Hero.S.DEAD:
-			p.wait = LATE if p.home else 1
+		elif absf(d.x) < (ACROSS if p.room.crossing else WAKES.x) and absf(d.y) < WAKES.y and hero.state != Hero.S.DEAD and _comes(p):
+			p.wait = LATE if p.home and p.room.low.is_empty() else 1
 		if p.awake() and t < 0 and d.x > -p.reach.x and d.x < p.reach.y and absf(d.y) < 0.6 and hero.grounded and hero.state == Hero.S.MOVE:
 			at_hand = p
 	stood = stood + (4 if absf(hero.vel.x) < 0.09 else 1) if at_hand and at_hand == was else 0
+
+
+## One behind a low hole sleeps until she is on her way through, and then it springs open before her. Awake any sooner it would take her in there without
+## the slide.
+func _comes(p: Port) -> bool:
+	return p.room.low.all(func(q: Array) -> bool:
+		var middle: float = p.room.at.x + (q[0] + q[1]) * 0.5
+		return (game.hero.pos.x - middle) * (p.at.x - middle) > 0.0)
 
 
 ## Its halves, k ticks after they were let go.
@@ -247,7 +255,12 @@ func _end(p: Port) -> Room:
 ## Is there something to find that she has not come to yet?
 func unseen(p: Port) -> bool:
 	var end := _end(p)
-	return end != null and game.road.finds.any(func(f: Road.Find) -> bool: return f.room == end and f.t < 0)
+	return end != null and (_kept(end) or game.road.finds.any(func(f: Road.Find) -> bool: return f.room == end and f.t < 0))
+
+
+## Is there a move to be earned there still?
+static func _kept(r: Room) -> bool:
+	return r.data.has("earns") and not Moves.has(r.data.earns)
 
 
 ## What the map says about one of them: [where it is, what there is].
@@ -257,6 +270,8 @@ func about(p: Port) -> Array:
 		return ["PLATFORM", "the train to the next district waits here"]
 	if here and p == here.home:
 		return [_name(p), "back to where this way began"]
+	if _kept(end) and game.road.been.has(end.index):
+		return [NAMES[end.bare()], "somebody still waits here"] if p.home else [_name(p), "somebody still waits at the end of its side way"]
 	var left: int = game.road.finds.filter(func(f: Road.Find) -> bool: return f.room == end and not f.taken).size()
 	if p.home:
 		return [NAMES.get(end.bare(), "DEAD END"), ["nothing is left to find here", "one weapon is still here", "two weapons are still here"][left]]

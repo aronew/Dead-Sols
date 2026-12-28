@@ -130,6 +130,7 @@ _trail = dict(floor=(2.02, -0.14, 172, 262), wy=0, wr=180, wz=-9)
 add(shared("roll", D, _trail))
 add(shared("slide", D, dict(floor=(2.02, -0.14, 180, 250), wy=0, wr=180, wz=-9)))          # it drags on behind her, as when she runs
 add(shared("flip", D, wy=0, wr=180, wz=-9))
+add(shared("low", D, dict(floor=(2.02, -0.14, 180, 250), wy=0, wr=180, wz=-9)))            # flat behind her, right over the floor
 add(shared("mantle", D, dict(way=246, wy=0, wr=180, wz=-9), dict(way=238, wy=0, wr=180, wz=-9), _trail))
 add(shared("heal", D, dict(floor=(2.02, -0.14, 0, -70), wy=0, wr=0)))
 add(shared("hurt", D, _trail))

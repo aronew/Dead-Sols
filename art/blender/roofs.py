@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import ac, arcade, boards, crate, door, eave, far_house, fence, flag, lantern, laundry, mist, plant, poster, sag, tank, window
 from place_kit import RIM, Part, Place, bend, circle, rect, rounded
+from roofs_den import den
 
 S = Place("roofs", seed=33, palette="station")
 S.wide(84)
@@ -57,7 +58,7 @@ def pillars(name, xs, z, y=1.75):
 
 def arcade_below():
     with S.part("low floor", floor=1) as p:
-        p.slab([(12.6, -1.5), (69.4, -1.5), (69.4, 5.4), (12.6, 5.4)], LOW, 0.74)
+        p.slab([(10.18, -1.5), (69.4, -1.5), (69.4, 5.4), (10.18, 5.4)], LOW, 0.74, rim="edge")
         p.chips(13.4, 69, LOW - RIM, -1.5, "edge")
         for y in (0.95, 2.6):
             p.wire([(13, y, LOW + 0.004), (69, y, LOW + 0.004)], 0.45)
@@ -101,15 +102,7 @@ def arcade_below():
 def start():
     """Where you come out: under a great red roof, beside a shop with its counter open."""
     deck("first deck", -9, 13, 0)
-    with S.part("first house") as p:
-        p.box(-9, 12.6, -0.95, 5.4, LOW - 14, -0.72, "plaster")
-        for z in (-5.2, -9.4):
-            p.box(-9, 12.75, -1.1, 5.5, z, z + 0.3, "stone")
-        for x, h in ((3.4, 1.4), (6.9, 2.2), (7.05, 1.0), (10.8, 1.6)):
-            p.drip(x, -0.9, -0.95, h, "plaster_drip")
-        p.mark(p.blot(8.9, -3.2, 1.2, 0.9, 20), -0.95, "plaster_flake"); p.crack(4.9, -2.2, -0.95, 0.9)
-        for x in (3.6, 9.8):
-            window(p, x, -4.2, 1.5, 1.9, -0.95, "pane_lit" if x < 5 else "pane", "wood", sill="stone")
+    den(S)                                                                # the house under it: a low way in, and a workshop
     with S.part("shop wall") as p:
         w = [(3.2, 0), (4.4, 0)]
         arc = lambda c, r, z: [(c - r * math.cos(math.pi * i / 14), z + r * math.sin(math.pi * i / 14)) for i in range(15)]

@@ -9,6 +9,7 @@
 #   GAME=decks web/build.sh     builds a page to try a new place on: the same game, with the rooms in web/decks.json first. Result: game/export/decks
 #   GAME=bird web/build.sh      the same, with the palm house and its hidden room first. Result: game/export/bird
 #   GAME=district web/build.sh  builds the test page of a district that is laid out anew every run (--map=new, docs/district.md). Result: game/export/district
+#   GAME=holes web/build.sh     the same with a short map of its own first (--plan=), on which she earns a move (--earn=). Result: game/export/holes
 #   PACK=1                     goes with any of these: the pictures, sounds and fonts travel in a few big files instead of some 250 small ones
 # What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg, and more pictures for it in web/NAME/.
 # The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
@@ -42,17 +43,27 @@ every = {os.path.basename(f).rsplit("_", 1)[0] for f in glob.glob(f"{g}/rooms/*.
 PLACES = {"gate", *every, *(r + "_flip" for r in every)}
 # a room nobody comes into stays at home: neither run.gd nor the page's own list (web/NAME.json) knows it
 run = open(f"{g}/src/run.gd").read()
+words = "" if sys.argv[2] in ("page", "market") else open(f"web/{sys.argv[2]}.json").read()
 known = re.search(r"const ROOMS := \[(.*?)\]", run)[1] + re.search(r'const FIRST := "([a-z]+)_', run)[1]
-if sys.argv[2] != "page":
-    asked = "".join(re.findall(r"--(?:rooms|stops)=[\w~,./]+", open(f"web/{sys.argv[2]}.json").read()))
+if words:
+    asked = "".join(re.findall(r"--(?:rooms|stops)=[\w~,./]+", words))
     known = asked if asked and "..." not in asked else known + asked      # a list without "..." never comes to the usual rooms
-# a district (--map=): the places its maps name, each the way round it stands there, and what they are joined with. Other pages have none of that
+# a district (--map=, --plan=): the places its maps name, each the way round it stands there, and what they are joined with. Other pages have none of that
 maps = json.load(open(f"{g}/district/maps.json")) if os.path.exists(f"{g}/district/maps.json") else {"maps": [], "crossings": {}}
-laid = {r["name"] for m in maps["maps"] for r in m["rooms"] if "name" in r} if sys.argv[2] not in ("page", "market") and "--map=" in open(f"web/{sys.argv[2]}.json").read() else set()
+numbers, plan, earns = (re.search(q, words) for q in (r"--map=([\w,]+)", r"--plan=res://([\w/.]+)", r"--earn=(\w+)"))
+if numbers and numbers[1] != "new":                       # only some of them: the others stay at home
+    maps["maps"] = [m for m in maps["maps"] if str(m["id"]) in numbers[1].split(",")]
+mine = maps["maps"] * bool(numbers) + ([json.load(open(f"{g}/{plan[1]}"))] if plan else [])
+laid = {r["name"] for m in mine for r in m["rooms"] if "name" in r}
+if earns:                                                 # and the place where she earns a move, for each small room it can stand in for (run.gd)
+    first = [min((r for r in m["rooms"] if r["role"] == "find" and not r.get("big")), key=lambda r: r["step"], default=None) for m in mine]
+    laid |= {re.search(r'const EARNED := "(\w+)"', run)[1] + "~" * r["name"].endswith("~") for r in first if r}
+if mine and (plan or numbers[1] != "new"):
+    maps["crossings"] = {k: v for k, v in maps["crossings"].items() if any(r.get("cross") == k for m in mine for r in m["rooms"])}
 if laid:
     known = " ".join(laid)
 rooms = every - set(re.findall(r"[a-z]+", known))
-bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for d in [json.load(open(f))] for q in d.get("pieces", []) + ([["gate_on"]] if "train" in d else []) + ([["case"], ["case_open"]] if "secret" in d or "den" in d else [])}      # the way to a train has its own sign, and a hidden room a case
+bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for d in [json.load(open(f))] for q in d.get("pieces", []) + ([["gate_on"]] if "train" in d else []) + [[f"{s[0]}_{how}{way}"] for s in d.get("signs", []) if isinstance(s[0], str) for how in ("on", "off") for way in ("", "_flip")] + ([["case"], ["case_open"]] if "secret" in d or "den" in d else [])}      # the way to a train has its own sign, a low hole the one of its move, and a hidden room a case
 shafts = {q[0] for c in maps["crossings"].values() for q in c["pieces"]}
 of_maps = shafts | {q.replace("park_", "fest_") for q in shafts} | {"case", "case_open", "capsule", "capsule_on", "capsule_left", "capsule_right", "capsule_left_front", "capsule_right_front"} | {d for d in os.listdir(f"{g}/art") if d.startswith(("gate_", "hint_", "sign_"))}      # every other lift tower is a store for festival floats (run.gd)
 pieces = of_maps | bits(every) | {d for d in os.listdir(f"{g}/art") if d.startswith(("park_", "fest_"))}      # what no map asks for as well, so that it stays at home
@@ -62,7 +73,7 @@ if laid:
 PLACES |= pieces
 # an enemy who only lives in some districts (art.gd: FOES) stays at home when none of the page's rooms has a spot for him
 foes = set(re.findall(r'"([a-z]+)"', re.search(r"const FOES := \[(.*?)\]", open(f"{g}/src/art.gd").read())[1]))
-who = lambda d: {k for e in d.get("spots", []) for k in ([e["who"]] if isinstance(e["who"], str) else e["who"])}
+who = lambda d: {k for e in d.get("spots", []) + ([d["guard"]] if earns and "guard" in d else []) for k in ([e["who"]] if isinstance(e["who"], str) else e["who"])}
 met = set() if market else {k for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json") for k in who(json.load(open(f)))}
 stays |= foes - met
 stays |= {b for a, b in re.findall(r'"(\w+)": "(\w+)"', re.search(r"const WITH := \{(.*?)\}", open(f"{g}/src/art.gd").read())[1]) if a in foes - met}      # and the layer that belongs to him
@@ -74,9 +85,11 @@ here = {json.load(open(f)).get("area", "station") for r in every - rooms for f i
 away = {os.path.basename(f)[:-5] for f in glob.glob("art/areas/*.json")} - here
 art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d not in stays and (laid or d != "signs") and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in away]
 SKY = ["art/station/day.json", "art/station/palette.bin"] if market else []      # the colours of the day and of the far city, which every place shares
-for pat in ("src/*.gd", "src/arms/*.gd", "src/road/*.gd", "src/*.gdshader", "src/road/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json", *(["district/maps.json"] if laid else []))), *(f"art/{d}/*.json" for d in art)):
+for pat in ("src/*.gd", "src/arms/*.gd", "src/road/*.gd", "src/*.gdshader", "src/road/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json", *(["district/maps.json"] if laid else []), *([plan[1]] if plan else []))), *(f"art/{d}/*.json" for d in art)):
     text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}")) if not (pat == "rooms/*.json" and os.path.basename(f).rsplit("_", 1)[0] in rooms)]
 files = {t: open(f"{g}/{t}").read() for t in text + [f for f in SKY if f.endswith(".json")]}
+if laid and (plan or numbers[1] != "new"):
+    files["district/maps.json"] = json.dumps(maps)
 if market:
     files["project.godot"] = files["project.godot"].replace("res://main.tscn", "res://district.tscn")
     assert "res://district.tscn" in files["project.godot"]

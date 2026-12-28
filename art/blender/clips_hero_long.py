@@ -213,6 +213,7 @@ def carried(name, *ways):
 
 carried("roll", 178, 186, 194, 190, 180, 170, 165, 170, 175, 178, 176)
 add(shared("slide", D, *[dict(_in, way=w, wz=-9) for w in (187, 189, 193, 192, 193, 189, 186)]))      # in its scabbard, the hilt ahead of her: ready to draw
+add(shared("low", D, *[dict(_in, way=w, wz=-9) for w in (191, 190, 191, 189.5)]))              # flat behind her, right over the floor
 carried("flip", 188, 198, 205, 197, 184, 172, 167, 172, 178, 183, 186)
 carried("mantle", 226, 222, 208, 194, 184)
 carried("heal", 186)

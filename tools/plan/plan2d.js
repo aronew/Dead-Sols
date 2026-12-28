@@ -2,7 +2,7 @@
 // A whole district as one ground. It reads the places and crossings of a map (game/district/maps.json), joins them exactly as the game does
 // (game/src/level.gd, room.gd), says what lies in what, and finds every way in it with her real jumps (tools/ways.js).
 // maps.js makes and proves maps with it, way.js writes ways for the test player, draw.py asks it for the lines it draws.
-const fs = require('fs'), path = require('path'), { Hero, explore, riding, slanted, DOOR } = require('../ways.js');
+const fs = require('fs'), path = require('path'), { Hero, explore, riding, slanted, lowHoles, DOOR } = require('../ways.js');
 const GAME = path.join(__dirname, '../../game'), FILE = process.env.FILE || path.join(GAME, 'district/maps.json');
 const other = { '>': '<', '<': '>', ')': '(', '(': ')' };
 
@@ -11,10 +11,12 @@ function room(name) {
   const d = JSON.parse(fs.readFileSync(path.join(GAME, 'rooms', name.replace('~', '') + '_01.json'))), w = d.grid[0].length, h = d.grid.length, turned = name.endsWith('~');
   if (turned) {
     d.grid = d.grid.map(r => [...r].reverse().map(c => other[c] || c).join('')); [d.left, d.right] = [d.right, d.left];
-    d.lifts = (d.lifts || []).map(([a, b, ...c]) => [w - b, w - a, ...c]); if (d.find) d.find = [w - d.find[0], d.find[1]];
+    d.lifts = (d.lifts || []).map(([a, b, ...c]) => [w - b, w - a, ...c]); if (d.find) d.find = [w - d.find[0], d.find[1]]; if (d.port) d.port = [w - d.port[0], d.port[1]];
+    if (d.den) d.den.find = [w - d.den.find[0], d.den.find[1]];
   }
+  const low = lowHoles(d, turned);
   const ct = d.cam_top ?? -3, cb = d.cam_bottom ?? h;
-  return { name, w, h, grid: d.grid, doors: [[0, d.left ?? -1], [1, d.right ?? -1]], lifts: d.lifts || [], spawn: d.spawn, find: d.find, ct, cb, top: Math.min(0, ct), bottom: Math.max(h, cb) };
+  return { name, w, h, grid: d.grid, doors: [[0, d.left ?? -1], [1, d.right ?? -1]], lifts: d.lifts || [], spawn: d.spawn, find: d.find, port: d.port, low, den: low.length ? d.den : undefined, ct, cb, top: Math.min(0, ct), bottom: Math.max(h, cb) };
 }
 /** The same of a crossing, from what crossing.js returns. */
 const shaft = (key, c) => ({ name: key, w: c.grid[0].length, h: c.grid.length, grid: c.grid, doors: c.doors, lifts: c.lifts, ct: c.cam_top, cb: c.cam_bottom, top: Math.min(0, c.cam_top), bottom: Math.max(c.grid.length, c.cam_bottom), crossing: true });
@@ -66,19 +68,22 @@ function ground(R, links) {
     grid.push(s);
   }
   const lifts = R.flatMap(r => r.lifts.map(([a, b, ...rows]) => [a + r.x, b + r.x, ...rows.map(y => y + r.y)]));
-  return Object.assign(slanted(grid), { grid, tall: true, lifts, shafts: lifts, owner });
+  const low = R.flatMap(r => (r.low || []).map(([a, b, row]) => [a + r.x, b + r.x, row + r.y]));
+  return Object.assign(slanted(grid), { grid, tall: true, lifts, shafts: lifts, low, owner });
 }
 
 // ------------------------------------------------------------------ the ways
 /** The lifts, as ways.js has them. A platform that passes a floor on its way stops there for a moment, and that takes time. */
 const rides = g => { const all = riding(g); return (x, y) => all(x, y).map(([to, how, ticks]) => [to, how, ticks + 50 * g.lifts.filter(l => l[0] === how[1]).reduce((n, l) => n + l.slice(4).filter(s => s > Math.min(y, how[3]) && s < Math.max(y, how[3])).length, 0)]); };
 
-/** Everything she can get to in a map, and how. begin: where she starts, train: inside the carriage, finds: [x, y, big] of every case. */
-function walk(map, crossings) {
-  const R = lay(map, crossings), g = ground(R, map.links), s = R[0], z = R[R.length - 1];
+/** Everything she can get to in a map, and how. begin: where she starts, train: inside the carriage, finds: [x, y, big] of every case. dens: the same of those behind a
+ *  low hole, which only somebody with the knee slide gets to. slide: does she have it? */
+function walk(map, crossings, slide = true) {
+  const R = lay(map, crossings), g = Object.assign(ground(R, map.links), { slide }), s = R[0], z = R[R.length - 1];
   const begin = [s.x + s.spawn[0], s.y + s.spawn[1]], train = [z.x + z.w - 6, z.y + z.doors[0][1]];
   const finds = R.filter(r => r.role === 'find').map(r => [r.x + Math.floor(r.find[0]), r.y + r.find[1], !!r.big]);
-  return { map, R, g, begin, train, finds, e: explore(g, [begin], rides(g)) };
+  const dens = R.filter(r => r.den).map(r => [r.x + Math.floor(r.den.find[0]), r.y + r.den.find[1]]);
+  return { map, R, g, begin, train, finds, dens, e: explore(g, [begin], rides(g)) };
 }
 
 /** Does a leap come down in the same place when she stands a little to the side? The test player takes a surer one where there is any. */

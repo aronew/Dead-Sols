@@ -36,10 +36,10 @@ func begin(seed_: int, on: bool) -> void:
 		var x := float(r.data.find[0])
 		var row := float(r.data.find[1])
 		if r.data.get("big", false):
-			_put(r, x - APART, row, bags[0])
-			_put(r, x + APART, row, bags[1])
+			_put(r, x - APART, row, bags[0], _higher(r.data.find))
+			_put(r, x + APART, row, bags[1], _higher(r.data.find))
 		else:
-			_put(r, x, row, bags[k] if not bags[k].is_empty() else bags[1 - k])
+			_put(r, x, row, bags[k] if not bags[k].is_empty() else bags[1 - k], _higher(r.data.find))
 			k = 1 - k
 	ports.game = game
 	ports.begin()
@@ -127,7 +127,7 @@ func _leaves() -> void:
 func opens_next(by_train: bool) -> bool:
 	if not looked:
 		looked = true
-		ahead = game.run.needs(game.next_dice(by_train))
+		ahead = game.run.needs(game.next_dice(by_train), game.run.legs + int(by_train))
 	elif not ahead.is_empty():
 		var q: Array = ahead.pop_front()
 		game.scenery.prepare(q[0], q[1])
