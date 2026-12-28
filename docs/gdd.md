@@ -134,7 +134,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 |---|---|
 | **A super** that fills with kills and clears a crowd: *One Cut*, *Dead Sun* or *Red Storm* ([pictures](../drafts/supers)) | WANTED. Which one first? |
 | **New moves earned for good**, on top of all she can do today. Each one opens ways and districts that were closed before, as runes do in Dead Cells | AGREED |
-| **Knee Slide**: a fast, low slide. Opens low holes in walls | The slide itself is AGREED (27 Dec): tried on the test page with every weapon, and it is fun. Next: the first low holes, and how she earns it. PICTURES made (28 Dec, `drafts/moves/slide_holes.jpg`: a tram wash where a stray Sweep Runner guards the dark sign, and a low hole under the Rooftops with a lantern workshop and a weapon behind it), waiting for a yes. On the test page she has it from the start |
+| **Knee Slide**: a fast, low slide. Opens low holes in walls | The slide itself is AGREED (27 Dec): tried on the test page with every weapon, and it is fun. How she earns it is AGREED too (28 Dec, pictures in `drafts/moves/slide_holes.jpg`): she beats a stray Sweep Runner in a tram wash, the dark sign over the low way lights up, and the slide is hers for good. The first low hole is a half-shut shutter under the Rooftops, with a lantern workshop and a weapon behind it. IN WORK on a test page of its own, where she begins without the slide. Later: the Bridge and Old Town |
 | **Red Line**: she throws her sash. It pulls light enemies to her, and her to heavy ones and to hooks. Opens hatches with a hook | AGREED |
 | **Wall Run**: she runs up a wall and kicks off it. Opens high doors | AGREED |
 | From whom she earns each move, which buttons they use and where the closed ways are: [proposal](../drafts/moves/plan.md) | OPEN |
@@ -253,5 +253,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 27 Dec | She earns new moves for good, and they open new ways | that is the Metroidvania half of a roguevania |
 | 27 Dec | The three moves are Knee Slide, Red Line and Wall Run | each opens one kind of closed way: low, hooked, high |
 | 27 Dec | The knee slide stays as it is | tried on the test page: sliding is fun, even with nobody to fight |
+| 28 Dec | She earns the knee slide by beating the Sweep Runner in the tram wash, and the first low hole is under the Rooftops | one place teaches the move, the next one uses it |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
