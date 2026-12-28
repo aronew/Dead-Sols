@@ -134,7 +134,7 @@ The idea is clear. How it works in detail is still being talked through, and not
 |---|---|
 | **A super** that fills with kills and clears a crowd: *One Cut*, *Dead Sun* or *Red Storm* ([pictures](../drafts/supers)) | WANTED. Which one first? |
 | **New moves earned for good**, on top of all she can do today. Each one opens ways and districts that were closed before, as runes do in Dead Cells | AGREED |
-| **Knee Slide**: a fast, low slide. Opens low holes in walls | The slide itself is AGREED (27 Dec): tried on the test page with every weapon, and it is fun. Next: the first low holes, and how she earns it. Pictures first. On the test page she has it from the start |
+| **Knee Slide**: a fast, low slide. Opens low holes in walls | The slide itself is AGREED (27 Dec): tried on the test page with every weapon, and it is fun. Next: the first low holes, and how she earns it. PICTURES made (28 Dec, `drafts/moves/slide_holes.jpg`: a tram wash where a stray Sweep Runner guards the dark sign, and a low hole under the Rooftops with a lantern workshop and a weapon behind it), waiting for a yes. On the test page she has it from the start |
 | **Red Line**: she throws her sash. It pulls light enemies to her, and her to heavy ones and to hooks. Opens hatches with a hook | AGREED |
 | **Wall Run**: she runs up a wall and kicks off it. Opens high doors | AGREED |
 | From whom she earns each move, which buttons they use and where the closed ways are: [proposal](../drafts/moves/plan.md) | OPEN |
