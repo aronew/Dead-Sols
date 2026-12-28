@@ -32,6 +32,7 @@ var jerk := 0                   ## ticks it is still shaken by a small shot
 var micro := 0                  ## ticks of hit stun
 var steady := 0                 ## until this beat nothing makes it flinch: somebody else is busy showing what the two of them do (cantor.gd)
 var flash := 0                  ## ticks left of the flat flash after a blow
+var gold := 0                   ## so much he has on him (Gold.WORTH)
 var bar := 0                    ## ticks the life bar stays up
 var dead := false               ## gone; the room may forget it
 var flies := false
@@ -63,7 +64,8 @@ var shining := Node2D.new()     ## and the thin lines of light a very sharp blad
 var pricks := 0.0               ## what small shots have done since it last flinched
 var holes := 0
 var bleed := 0                  ## small cuts that have not closed: how many,
-var bleed_left := 0             ## and for how many ticks still
+var bleed_left := 0             ## and for how many ticks still,
+var bleed_hard := 1.0           ## and how much worse than usual they are: the blades were
 var marks: Array[float] = []    ## cuts it does not know about yet: the way each of them runs,
 var marks_left := 0             ## and how long they wait before they open by themselves
 var marks_age := 0
@@ -483,8 +485,9 @@ func _draw_marks() -> void:
 
 
 ## One more small cut that stays open.
-func bleeds(ticks: int, most: int) -> void:
+func bleeds(ticks: int, most: int, hard := 1.0) -> void:
 	bleed = mini(bleed + 1, most)
+	bleed_hard = hard
 	bleed_left = ticks
 
 
@@ -494,7 +497,7 @@ func _bleed() -> bool:
 	if bleed_left <= 0:
 		bleed = 0
 	elif bleed_left % 12 == 0:
-		hp -= costs(BLEED * bleed)
+		hp -= costs(BLEED * bleed * bleed_hard)
 		bar = maxi(bar, 90)
 		var side := signf(pos.x - hero.pos.x) if pos.x != hero.pos.x else 1.0
 		var at := middle() + Vector2(randf_range(-0.6, 0.6) * half, randf_range(-0.2, 0.2) * tall)

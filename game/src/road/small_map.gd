@@ -112,6 +112,11 @@ static func _page(hud: Hud, px: float) -> float:
 	return px * 1080.0 * DisplayServer.screen_get_scale() / maxf(hud.get_window().size.y, 1.0)
 
 
+## So much of the picture belongs to the buttons on a phone, from its right side.
+static func buttons(hud: Hud) -> float:
+	return clampf(_page(hud, BUTTONS), THUMBS.y, hud.size.x * 0.38)
+
+
 ## What the words over it and under it, and the thumbs, leave free for it.
 func field(hud: Hud) -> Rect2:
 	return Rect2(0, 160, hud.size.x if Pad.holding != "touch" else hud.size.x - thumbs.y + 60.0, 640)
@@ -240,7 +245,7 @@ func suits(hud: Hud) -> bool:
 ## The place behind that door gives it, as over the door itself. And the tag that says where she is.
 func arrange(hud: Hud) -> void:
 	made_for = _now(hud)
-	thumbs.y = clampf(_page(hud, BUTTONS), THUMBS.y, hud.size.x * 0.38)
+	thumbs.y = buttons(hud)
 	var b := _box(hud, 1.0)
 	half = ROUND * clampf(b.size.x / cells.x / 4.0, 0.8, 1.0)
 	var far := _stub(b, 1.0)

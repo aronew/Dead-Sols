@@ -724,7 +724,45 @@ def indoors():
 
 SOUNDS.update(call=by_itself(31, call), dive=by_itself(32, through_leaves), unveil=by_itself(33, unveiled), wing=by_itself(34, wing),
               starter=by_itself(41, starter), tube=by_itself(42, tube), slats=by_itself(43, slats), indoors=by_itself(44, indoors))
+
+PLATE = [(1, 1, 1, 0), (2.0, .22, .8, .4), (2.76, .34, .34, 1), (5.40, .16, .13, 2)]             # a small square plate that is struck, and an octave that makes it sing
+ANVIL = [(1, 1, 1, 0), (1.007, .5, .9, .6), (2.71, .42, .45, 1), (5.15, .20, .20, 2), (8.3, .08, .10, .4)]      # a heavy body, and a clear ring over it that goes on for a while
+BRIGHT = [(1, 1, 1, 0), (2.0, .30, .7, .3), (3.01, .12, .4, 1), (5.40, .10, .15, 2)]
+
+
+def gold():
+    """A plate of gold reaches her: a D. gold.gd plays it higher and lower."""
+    click = band(noise(0.006), 3500, 9000) * env(int(.006 * SR), .0002, .0012)
+    return room(pad(bell(0.60, 1174.66, PLATE, 0.125) * np.minimum(T(0.60) / 0.0012, 1), click * 0.22), 0.55, 0.14, 5200)
+
+
+def tink():
+    """One of them hops on the floor."""
+    click = band(noise(0.010), 2500, 8000) * env(int(.010 * SR), .0002, .0020)
+    return room(pad(bell(0.12, 2637, PLATE, 0.018), click * 0.7, bell(0.06, 1480, PLATE, 0.008) * 0.5), 0.35, 0.10)
+
+
+def short():
+    """She has too little: two plates that are damped, the second one lower."""
+    one = lambda d, f, decay, top, body: pad(tock(d, f, decay), low(noise(0.03), top) * env(int(.03 * SR), .0004, body))
+    return room(pad(one(0.12, 392, 0.022, 900, .005), at(one(0.14, 294, 0.028, 700, .006), 0.115)), 0.4, 0.10)
+
+
+def anvil():
+    """The hammer of the workbench comes down on a blade, once. A D sharp enough to sit over the music."""
+    body = pad(tock(0.16, 96, 0.045), low(noise(0.05), 1400) * env(int(.05 * SR), .0004, .009) * 0.9)
+    click = band(noise(0.012), 3000, 9500) * env(int(.012 * SR), .0002, .0025)
+    return room(pad(bell(0.85, 1174.66, ANVIL, 0.20) * 0.62, body, click * 0.6), 0.55, 0.16, 6000)
+
+
+def ting():
+    """What she gave away is hers again, and better. Two clear notes, the second one a fifth higher."""
+    return room(pad(bell(0.5, 1760.0, BRIGHT, 0.11) * 0.55, at(bell(0.8, 2637.0, BRIGHT, 0.19) * 0.8, 0.055)), 0.55, 0.18, 7000)
+
+
+SOUNDS.update(gold=by_itself(7, gold), tink=by_itself(37, tink), short=by_itself(51, short), anvil=by_itself(7, anvil), ting=by_itself(22, ting))
 CLEAR = ["call", "tube"]                      # nothing is driven here: they are as pure as they are made
+SOFT = {"gold": 1.0, "anvil": 1.2, "ting": 1.2}                      # and these only a little, or a clear note gets rough
 
 
 def pluck(f, d, bright=0.5):
@@ -827,7 +865,7 @@ if __name__ == "__main__":
             continue
         x = np.asarray(f())
         if name not in CLEAR:
-            x = np.tanh(x / np.max(np.abs(x)) * 1.6)
+            x = np.tanh(x / np.max(np.abs(x)) * SOFT.get(name, 1.6))
         x = x / np.max(np.abs(x)) * 0.89
         if name not in LOOPS:
             tail = int(0.02 * SR)

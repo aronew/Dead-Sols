@@ -42,6 +42,10 @@ var bent := Vector3.ZERO:                 ## her upper body turned about her hip
 			bent = v
 			queue_redraw()
 var _drawn := Vector3.ZERO
+var _beats := 0
+var plus := 0           ## how far what she carries has been worked on: its edge has a light of its own then (Edge),
+var beside := -1        ## the same of a second weapon that is in the drawing (a sword she puts on her back). -1: there is none
+var kinds := Vector2i.ZERO                ## and which look the two of them have (Edge.kind). All three are set by lit
 
 const MESH := Vector2i(16, 10)            ## so many pieces a drawing that bends is cut into
 
@@ -70,10 +74,31 @@ func play(n: String, restart := false) -> void:
 	queue_redraw()
 
 
+## Its material with or without the light of a weapon. All at once, and with the drawings it is for, or a set would learn how its weapon lies for nothing.
+func lit(worked: int, looks: Vector2i, second := -1) -> void:
+	if worked == plus and looks == kinds and second == beside:
+		return
+	plus = worked
+	kinds = looks
+	beside = second
+	var m := material as ShaderMaterial
+	var on := plus > 0 or beside > 0
+	m.shader = Edge.SHADER if on else SHADER
+	if on:
+		Edge.learn(who)
+		Edge.colours(m, plus, kinds.x, kinds.y)
+		m.set_shader_parameter("beside", beside)
+	queue_redraw()
+
+
 ## Other drawings of the same figure, such as with another weapon in her hands: she goes on where she was. what: the name of it in there.
-func swap(set_name: String, what: String) -> void:
+## worked, looks: the light of that weapon.
+func swap(set_name: String, what: String, worked := 0, looks := Vector2i.ZERO) -> void:
 	who = set_name
 	clips = Art.sets[set_name]
+	lit(worked, looks)
+	if plus > 0:
+		Edge.learn(who)
 	var at := time
 	clip = clips.get(what, clips["idle"])
 	if clip.loop:
@@ -127,6 +152,10 @@ func tick() -> void:
 		if squash.distance_to(Vector2.ONE) < 0.004:
 			squash = Vector2.ONE
 		queue_redraw()
+	if plus > 0 or beside > 0:                  # its light runs on in steps, like everything that is drawn
+		_beats += 1
+		if _beats % 7 == 0:
+			(material as ShaderMaterial).set_shader_parameter("beat", _beats / 7 % 400 * 0.35)
 	breath = breath + 1.0 / 60.0 if breathing else 0.0
 	var full := _lung()
 	var now := Vector3(lean + 0.010 * full * (1.0 if flip else -1.0), 0.015 * full, 0.0)
@@ -203,7 +232,19 @@ func _draw() -> void:
 	var high := squash.y * (1.0 + _drawn.y)
 	draw_set_transform_matrix(Transform2D(tilt, Vector2.ZERO) * Transform2D(Vector2(-squash.x if flip else squash.x, 0.0), Vector2(-_drawn.x * high, high), jolt))
 	var draws: Callable = draw_texture_rect_region if bent == Vector3.ZERO else _draw_bent
-	draws.call(f.tex, f.dst, f.src)
-	if not f.runs.is_empty():
-		var r: Array = f.runs[turn % f.runs.size()]
-		draws.call(r[0], r[2], r[1])
+	var over: Array = [] if f.runs.is_empty() else f.runs[turn % f.runs.size()]
+	var on := f.dst
+	var from := f.src
+	if plus > 0 or beside > 0:
+		var m := material as ShaderMaterial
+		Edge.dress(m, f.get_meta("edge", []))
+		Edge.paper(m, f.src, f.dst)
+		Edge.paper(m, over[1] if over else Rect2(), over[2] if over else Rect2(), true)
+		m.set_shader_parameter("edge_mask", f.get_meta("mask", null))
+		m.set_shader_parameter("ground", f.get_meta("ground", 1e6))
+		var g := Edge.grown(f.dst, f.src)
+		on = g[0]
+		from = g[1]
+	draws.call(f.tex, on, from)
+	if over:
+		draws.call(over[0], over[2], over[1])

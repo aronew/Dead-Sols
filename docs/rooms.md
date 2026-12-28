@@ -147,6 +147,10 @@ godot --headless --path game --fixed-fps 60 res://tests/guard.tscn
 
 It has only one door. To play it, give it the way round in which that door leads on, first in `--rooms` as here. In `--stops` a list needs a way out at its end: let it end with a room that has a second door, or with `platform`.
 
+### A workbench
+
+`"bench": {"sword": [14.7, 13], "gun": [18.7, 13]}` in a room's file: there she has her sword and her gun worked on, for gold ([docs/gold.md](gold.md)). The two numbers are where she stands, column and row, about four columns apart. The bench itself is `workbench()` in `art/blender/bench.py`, 1.9 cells behind her. The game hangs the hammer and the press over it (`bench_hammer`, `bench_press`). It is only there in a district, and only the platform of a district has one: `smithy`, which is `platform` with the bench on it.
+
 ## Rooms of a district
 
 In a district ([docs/district.md](district.md)) places lie above each other too, joined by crossings. All the places work there as they are. These fields are for the rooms that are only made for it:

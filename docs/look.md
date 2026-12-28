@@ -10,7 +10,7 @@ A frame from an anime film: one thin line, flat colour, hard shadows, and nothin
 6. **Distance is paler colour.** Far things lean towards the sky. They are never blurred. There is always some air behind the hero, so she never drowns in a busy wall.
 7. **Drawings are held.** The game runs at 60 steps a second, but every drawing stays up for two to eight of them. Wind-ups are held long, blows snap.
 8. **Effects are drawn too.** Swings are crescents, hits are stars, water flies off the blade as drops. All flat, all with an ink edge. What is light itself, a beam or a muzzle flash, is as bright at night as by day.
-9. **Colours say who.** Cream and teal belong to the hero's blade and to the beam of her laser. Gold is the big cut. Her other guns flash cream and orange. A red glint means a blow is coming.
+9. **Colours say who.** Cream and teal belong to the hero's blade and to the beam of her laser. Gold is the big cut. Her other guns flash cream and orange. Violet, dark blue and lime are the light on a weapon that has been worked on: violet for clean cuts, dark blue for heavy hits, lime for fast hands. With one step it is a thin line, with two it is full. A red glint means a blow is coming.
 10. **The biggest blow is staged like a film cut.** The place falls dark, one negative frame, a few frames of pure ink, then colour again. It is short and rare, and N switches it off.
 11. **The screen stays free.** Life is five cream circles. Words appear only while they are needed.
 12. **What can be stood on has a pale rim.** One thin, light edge along the front, on concrete, wood, steel and tiles alike. Nothing else in front has one, so a glance is enough.

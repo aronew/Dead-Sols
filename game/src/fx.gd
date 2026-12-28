@@ -29,6 +29,8 @@ class Sweep:
 	var lag := 5.0                   ## how many ticks of the path stay visible
 	var fill := FOAM
 	var tone := PALE
+	var rim := Color.TRANSPARENT     ## one more line of light along its outer side
+	var wave := 0.0                  ## how far the line between its two halves swings to and fro
 	var spots := PackedVector2Array()   ## where the owner stood at every tick
 	var t := 0
 	var over := 0                    ## ticks since the owner stopped swinging
@@ -67,6 +69,7 @@ var mark_size := 1.0
 var mark_t := 0
 var dust_light := Color("d9dccb")
 var dust_shade := Color("9fada3")
+var lit := {}                            ## what light her weapon leaves in the air right now (Edge.trail): fill, tone and rim. Only while it is her turn (Hero.tick)
 var loose := {}                          ## the pictures of what falls out of a gun: name -> [picture, its size in cells]
 
 
@@ -116,6 +119,12 @@ func sweep(who: Body, sprite: InkSprite, dir: float, from: float, to: float, rea
 		s.tone = ROSE
 	elif hot:
 		s.tone = HOT
+	elif lit:
+		s.fill = lit.fill
+		s.tone = lit.tone
+		s.rim = lit.rim
+		s.wave = lit.wave
+		s.lag *= lit.stays
 	for i in sprite.time + 1:
 		s.spots.append(who.pos)
 	if who.grounded:
@@ -123,11 +132,16 @@ func sweep(who: Body, sprite: InkSprite, dir: float, from: float, to: float, rea
 	sweeps.append(s)
 
 
+## Whoever it was stops in the middle of it: nothing of his swing is left in the air.
+func breaks_off(who: Body) -> void:
+	sweeps = sweeps.filter(func(s: Sweep) -> bool: return s.owner != who)
+
+
 ## The moment steel meets something: a long thin cut along the blade's way, and a burst across it.
 func cut(pos: Vector2, angle: float, big := false, hot := false) -> void:
 	var b := _bit("cut", pos, 9 if big else 7, 2.7 if big else 1.75, FOAM)
 	b.rot = angle
-	b.tone = HOT if hot else PALE
+	b.tone = HOT if hot else lit.get("tone", PALE)
 	star(pos, 1.05 if big else 0.72, hot)
 
 
@@ -137,7 +151,9 @@ func slash(a: Vector2, b: Vector2, bend := 0.0, thick := 0.10, life := 9, wait :
 	var s := _bit("slash", a, life, thick, FOAM)
 	s.pts = PackedVector2Array([a, b])
 	s.rot = bend
-	s.tone = HOT if hot else PALE
+	s.tone = HOT if hot else lit.get("tone", PALE)
+	if lit and not hot:
+		s.col = lit.fill
 	s.t = -wait
 
 
@@ -649,7 +665,7 @@ func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
 		var v := p[1] - p[0]
 		outer.append(_flip(s, at, hand + v * s.reach))
 		inner.append(_flip(s, at, hand + v * (s.reach - th)))
-		mid.append(_flip(s, at, hand + v * (s.reach - th * 0.52)))
+		mid.append(_flip(s, at, hand + v * (s.reach - th * (0.52 + s.wave * (sin(time * 2.9) * 0.6 + sin(time * 6.7 + 1.0) * 0.4)))))
 	if outer.size() > 1:
 		runs.append([outer, inner, mid])
 	var fins := _fins(s, tail, head, w, side) if s.teeth > 0.0 else ([] as Array[PackedVector2Array])
@@ -669,6 +685,13 @@ func _sweep(on: CanvasItem, s: Sweep, side: float) -> void:
 	for f in fins:
 		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), PackedInt32Array([0, 1, 2]), f, PackedColorArray([s.fill]))
 		on.draw_polyline(PackedVector2Array([f[0], f[1], f[2]]), s.fill, 1.0, true)
+	if s.rim.a > 0.0:                                     # after the teeth of a saw, or they cut it into crumbs
+		for r: Array in runs:
+			var under := PackedVector2Array()
+			for i in (r[0] as PackedVector2Array).size():
+				var across: Vector2 = r[1][i] - r[0][i]
+				under.append(r[0][i] + across.normalized() * minf(across.length() * 0.45, LINE * 1.5))
+			Pen.band(on, r[0], under, s.rim)
 	# a few dry strokes that run ahead of the edge
 	for k in 3:
 		var off: float = s.reach * [1.055, 1.12, 0.60][k]

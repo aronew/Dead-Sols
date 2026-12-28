@@ -32,6 +32,8 @@ var slips := 0.0                ## 0 to 1: how far it has slipped back
 var spec := {}
 var pictures := {}
 var skin := ShaderMaterial.new()
+var plus := 0                   ## how far it has been worked on, and which look it has (Edge)
+var kind := 0
 
 
 func _init(h: Hero) -> void:
@@ -44,7 +46,7 @@ func _init(h: Hero) -> void:
 
 func tick() -> void:
 	var a := hero.arm.on_her_back()
-	var n := a.name if a else ""
+	var n := a.name if a and a != hero.lent else ""
 	visible = n != ""
 	if not visible:
 		what = n
@@ -64,6 +66,7 @@ func tick() -> void:
 	if what != n:
 		turning = -0.20                                         # it has just been thrown over her shoulder
 	what = n
+	_lit(Edge.of(a), Edge.kind(n))
 	dir = hero.dir
 	turning = (turning + wrapf(goal - turn, -PI, PI) * 0.34) * 0.60
 	turn = wrapf(turn + turning, -PI, PI)
@@ -73,6 +76,16 @@ func tick() -> void:
 		turning = 0.0
 	skin.set_shader_parameter("flash", hero.sash.flat)
 	queue_redraw()
+
+
+func _lit(p: int, k: int) -> void:
+	if p == plus and k == kind:
+		return
+	plus = p
+	kind = k
+	skin.shader = Edge.SHADER if plus > 0 else InkSprite.SHADER
+	if plus > 0:
+		Edge.colours(skin, plus, kind)
 
 
 ## A long one does not go through the floor when she kneels: its end slides along it instead.
@@ -145,4 +158,9 @@ func _draw() -> void:
 		var y: Vector2 = Vector2(-way.y, way.x) * C / px * h[5]
 		var o: Vector2 = at * C - x * (s.grip[0] + _held(h) * px) - y * s.grip[1]
 		draw_set_transform_matrix(Transform2D(Vector2(x.x * hero.dir, x.y), Vector2(y.x * hero.dir, y.y), Vector2(o.x * hero.dir, o.y)))
-		draw_texture(pictures[n], Vector2.ZERO)
+		var whole := Rect2(Vector2.ZERO, pictures[n].get_size())
+		if plus > 0:                                                # with paper around it for its light
+			var more := Edge.GROW * px / C
+			whole = whole.grow(more)
+			Edge.alone(skin, n, pictures[n].get_size(), Vector2(s.grip[0], s.grip[1]), px)
+		draw_texture_rect_region(pictures[n], whole, whole)

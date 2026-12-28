@@ -14,6 +14,7 @@ extends RefCounted
 
 const SWORDS := ["katana", "giant", "twin", "long", "whip", "motor"]
 const GUNS := ["laser", "smg", "double"]
+const HARDER := [1.0, 1.2, 1.4]       ## so many times as hard hits a weapon that has been worked on: plain, with +, with ++
 static var one_each := {}
 
 var name := "katana"
@@ -21,6 +22,7 @@ var title := "KATANA"
 var tells := "quick and straight, four cuts"      ## what is special about it, in a few words
 var art := "hero"                 ## the set of drawings
 var is_gun := false
+var plus := 0                     ## how far the smith has worked on this one: 1 for +, 2 for ++ (Bench). How it looks then: Edge
 var on_the_move := false          ## a gun that fires whatever else she does: its trigger is no move of its own
 var stands_for := {}              ## drawings of its own that it sometimes shows for a move everybody has: their name -> the name of that move
 var run := 1.0                    ## how fast she runs with it
@@ -60,11 +62,23 @@ static func make(n: String) -> Arm:
 	return a
 
 
+## What it is called, with a + or two behind it when it has been worked on.
+static func named(a: Arm, plus_: int) -> String:
+	return a.title + (" " + "+".repeat(plus_) if plus_ else "")
+
+
 ## The same to read from only: its name, what it is like, its drawings. There is one of each, so whatever lies about costs nothing.
 static func known(n: String) -> Arm:
 	if not one_each.has(n):
 		one_each[n] = make(n)
 	return one_each[n]
+
+
+## How hard a blow of this strength really hits. Every way in which her weapons do damage asks here (Main._hit, pierce, shot, blast, saw, cut_later, the
+## cuts of the long katana, the small ones of the twin blades), and nothing else does: what a blow gives back to her goes by its plain strength
+## (Hero.won). by: null if it was no weapon.
+static func harder(power: float, by: Arm) -> float:
+	return power * HARDER[by.plus] if by else power
 
 
 func given_to(h: Hero) -> void:

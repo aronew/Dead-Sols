@@ -6,6 +6,7 @@ extends RefCounted
 const FIRST := "station_01"
 const ROOMS := ["yard", "steps", "canal", "roofs", "bridge", "market", "decks"]
 const EARNED := "tramwash"            ## where she gets the slide, if she begins without it
+const SMITHY := "smithy"              ## the platform of a district: the same place, with the smith's workbench on it (Bench)
 const PART := 4                       ## after so many rooms everybody is one step stronger, and she is healed
 const RANGED := ["archer", "wire"]    ## those who strike from afar: only a few at once
 const CALLED := {"harbour": "HARBOUR OF LIGHT", "towers": "WHITE TOWERS", "oldtown": "OLD TOWN", "village": "RIVER VILLAGE"}
@@ -19,6 +20,7 @@ var made := 0                         ## how many rooms this run has so far
 var fixed: PackedStringArray = []     ## for captures and test pages: only these rooms, in this order. With "..." at the end the run goes on as always after them, with "again" they start over
 var maps := {}                        ## all the maps of a district there are, made and proven beforehand: game/district/maps.json, docs/district.md
 var which := ""                       ## the map asked for: its number, several of them ("4,13,24": always another one of these), or "new" for another one every time
+var first := 0                         ## the number of the map on which the very first run begins (--first). 0: any
 var by_hand := {}                     ## a map laid by hand (--plan): it comes first in every run, and always if no other is asked for
 var layout := {}                      ## the map of this run, if it is a district: its rooms and where they lie, and which doors lead to which
 var drawn: Array = []                 ## the maps that came last
@@ -74,7 +76,7 @@ func pieces() -> Array:
 	var out: Array = []
 	for n: String in _names():
 		var r := Room.new(full(n))
-		for q: Array in r.pieces + Lesson.scenes(r) + ([["gate_on"]] if r.data.has("train") else []) + ([["case"], ["case_open"]] if r.data.has("secret") or r.data.has("den") else []):
+		for q: Array in r.pieces + Lesson.scenes(r) + Bench.scenes(r) + ([["gate_on"]] if r.data.has("train") else []) + ([["case"], ["case_open"]] if r.data.has("secret") or r.data.has("den") else []):
 			if not out.any(func(o: Array) -> bool: return o[0] == q[0]):
 				out.append([q[0], "%s 0" % q[0]])
 	return out
@@ -105,6 +107,12 @@ func map_for(seed_: int, trains: int) -> Dictionary:
 			push_error("there is no map %s in district/maps.json: it may be any of them now" % which)
 			which = "new"
 			all = maps.maps
+	if first and drawn.is_empty():
+		var one := all.filter(func(m: Dictionary) -> bool: return m.id == first)
+		if one.is_empty():
+			push_error("--first=%d is none of the maps of --map=%s: it begins with any of these now" % [first, which])
+		else:
+			all = one
 	var dice := RandomNumberGenerator.new()
 	dice.seed = seed_
 	var out := {}
@@ -142,7 +150,7 @@ func needs(seed_: int, trains: int) -> Array:
 		if e.has("name"):
 			var r := Room.new(full(e.name))
 			out.append([r.data.place, r.data.place])
-			for q: Array in Lesson.scenes(r):
+			for q: Array in Lesson.scenes(r) + Bench.scenes(r):
 				out.append([q[0], "%s 0" % q[0]])
 			continue
 		for q: Array in _crossing(map, e.cross).pieces:
@@ -154,9 +162,10 @@ func needs(seed_: int, trains: int) -> Array:
 	return out
 
 
-## The rooms of a map. As long as the slide is not hers, the first small one without a big find is the tram wash: there she gets it.
+## The rooms of a map. The platform at its end is the one with the bench. As long as the slide is not hers, the first small one without a big find is the tram
+## wash: there she gets it.
 func _rooms(map: Dictionary) -> Array:
-	var all: Array = map.get("rooms", [])
+	var all: Array = map.get("rooms", []).map(func(e: Dictionary) -> Dictionary: return e.merged({"name": SMITHY + ("~" if (e.name as String).ends_with("~") else "")}, true) if e.get("role", "") == "train" else e)
 	var small := all.filter(func(e: Dictionary) -> bool: return e.get("role", "") == "find" and not e.get("big", false))
 	if Moves.has("slide") or small.is_empty():
 		return all
@@ -223,7 +232,7 @@ func scenes(level: Level) -> Array:
 		if r.data.place:
 			out.append([r.data.place, r.data.place])
 		var here := {}
-		for q: Array in r.pieces + Lesson.scenes(r):
+		for q: Array in r.pieces + Lesson.scenes(r):                 # what moves at the bench is among its pieces by now (Bench.begin)
 			here[q[0]] = here.get(q[0], 0) + 1
 			count[q[0]] = mini(2, maxi(count.get(q[0], 0), here[q[0]]))      # a piece that comes again further up may be in the picture together with the first one
 	for g in level.gates:

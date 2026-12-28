@@ -83,6 +83,7 @@ var sword := Arm.make("katana")
 var gun: Arm = null
 var arm: Arm = sword            ## the one of the two that is in her hands
 var coming: Array[Arm] = [null, null]      ## another sword and another gun that are being fetched
+var lent: Arm = null            ## the one of the two that lies on the smith's bench (Bench): neither in her hands nor on her back
 var sprite := InkSprite.new()
 var sash := Sash.new()
 var behind := Node2D.new()      ## for what the game draws of a weapon itself: behind her,
@@ -165,6 +166,7 @@ var looks_at := {}              ## which ones she has seen before: x of their le
 var asks := 0                   ## ticks a roll at it, or down at it, still counts as a wish to look in
 var lets := {}                  ## those who stood right behind it: they do not stop her
 var wake := Wake.new()          ## the water or the dust behind her
+var tails: Array[Lightline] = [Lightline.new(), Lightline.new()]          ## the thread of light at the end of what is in her hand (two blades: two)
 
 
 func _init() -> void:
@@ -175,6 +177,9 @@ func _init() -> void:
 func _ready() -> void:
 	add_child(wake)
 	add_child(worn)
+	for t in tails:
+		add_child(t)
+		t.add_to_group("shines")
 	add_child(behind)
 	add_child(sash)
 	add_child(sprite)
@@ -238,6 +243,8 @@ func stand_at(at: Vector2) -> void:
 	asks = 0
 	tall = TALL
 	wake.gone()
+	for t in tails:
+		t.clear()
 	sprite.bent = Vector3.ZERO
 	sprite.play("idle", true)
 	sash.reset(pos + Vector2(-0.2, -1.05))
@@ -278,16 +285,18 @@ func invulnerable() -> bool:
 
 # ------------------------------------------------------------------ what she carries
 ## A sword takes the place of the sword, a gun the place of the gun. Its drawings are read bit by bit while she goes on.
-## at_once: she has it now. in_hand: she shows it; otherwise it goes on her back.
-func take_up(n: String, at_once := false, in_hand := true) -> void:
+## at_once: she has it now. in_hand: she shows it; otherwise it goes on her back. plus: how far this one has been worked on.
+func take_up(n: String, at_once := false, in_hand := true, plus := 0) -> void:
 	var k := int(Arm.known(n).is_gun)
 	var now := gun if k == 1 else sword
-	if coming[k] and coming[k].name == n and not at_once:
+	if coming[k] and coming[k].name == n and coming[k].plus == plus and not at_once:
 		return
 	if coming[k]:
 		Art.leave(coming[k].art)
 		coming[k].let_go()
-	coming[k] = null if now and now.name == n else Arm.make(n)
+	coming[k] = null if now and now.name == n and now.plus == plus else Arm.make(n)
+	if coming[k]:
+		coming[k].plus = plus
 	if at_once and coming[k]:
 		while not Art.fetch(coming[k].art):
 			pass
@@ -298,6 +307,8 @@ func _take(k: int, in_hand := true) -> void:
 	var a := coming[k]
 	var old := gun if a.is_gun else sword
 	coming[k] = null
+	if old == lent:
+		lent = null
 	a.given_to(self)
 	if a.is_gun:
 		gun = a
@@ -307,9 +318,29 @@ func _take(k: int, in_hand := true) -> void:
 		draw_arm(a)
 	if old:
 		old.let_go()
-		if old.art != "hero" and not (game.cases and game.cases.holds(old.name)):
+		if old.art not in ["hero", a.art] and not (game.cases and game.cases.holds(old.name)):
 			Art.drop(old.art)
 	game.hud.show_arms(a.is_gun)
+
+
+## The sword or the gun she has, or the one she is just taking up.
+func carries(is_gun: bool) -> Arm:
+	return coming[int(is_gun)] if coming[int(is_gun)] else (gun if is_gun else sword)
+
+
+## The smith has one of the two for a moment. She holds the other one meanwhile, as soon as her hands are free.
+func lends(a: Arm) -> void:
+	lent = a
+
+
+## Here it is again: in her hands, if they have nothing else to do, or on her back. One whose drawings are still being read comes into them as soon as it can (_take).
+func has_back() -> void:
+	var a := lent
+	if a and a in [sword, gun] and _hands_free() and (a.is_gun or not (pad.shoot_held or shoot_buf > 0)):
+		if state == S.ATTACK:
+			_go(S.MOVE)
+		draw_arm(a)
+	lent = null
 
 
 ## A train takes her along: she only stands in it.
@@ -324,14 +355,18 @@ func carried_by(d: float) -> void:
 	sash.lies = 0.0
 	vel = Vector2.ZERO
 	_animate()
+	_lights()
 	sprite.tick()
 	pos.x += d
 	_lean()
 	sash.tick(pos, pos + _knot(), dir, Vector2(d, 0))
-	arm.carried()
+	_carries()
 	if arm.on_her_back():
 		arm.on_her_back().stowed()
 	worn.tick()
+	for t in tails:
+		t.goes_along(Vector2(d, 0))
+	_threads()
 
 
 ## Is she done with what she had in her hands?
@@ -341,12 +376,17 @@ func _hands_free() -> bool:
 
 ## Changes hands: the drawings change with the weapon, the movement goes on.
 func draw_arm(a: Arm) -> void:
+	if a == lent:                                               # she reaches for it while it still lies on the bench, or flies to her: it is hers at once
+		lent = null
 	if arm == a and sprite.who == a.art:
 		return
 	var n := _doing()
 	arm = a
 	combo = 0
-	sprite.swap(a.art, n)
+	sprite.swap(a.art, n, Edge.of(a), _looks())
+	for t in tails:                                             # what the old one has left in the air is not tied to the new one
+		t.lets_go()
+	game.fx.lit = Edge.trail(a)                                 # or the first swing after a shot would leave the light of the gun in the air
 
 
 ## On the way through somebody: bodies do not push each other apart.
@@ -369,12 +409,17 @@ func box() -> Rect2:
 
 # ------------------------------------------------------------------ one tick
 func tick() -> void:
+	game.fx.lit = Edge.trail(arm)
 	_remember()
 	var k := 0 if coming[0] else 1
 	if coming[k] and Art.fetch(coming[k].art) and _hands_free():
 		if state == S.ATTACK:
 			_go(S.MOVE)
 		_take(k)
+	if lent and lent == arm and _hands_free():
+		if state == S.ATTACK:
+			_go(S.MOVE)
+		draw_arm(gun if lent == sword else sword)
 	downward = pad.y > 0.5 and level.folds(pos.x)        # down is held: she takes the stairs that lead down, and goes past those that lead up
 	st += 1
 	match state:
@@ -408,6 +453,7 @@ func tick() -> void:
 	left += 1
 	recoil = maxi(recoil - 1, 0)
 	_animate()
+	_lights()
 	sprite.flip = dir < 0.0
 	sprite.tick()
 	_lean()
@@ -419,11 +465,55 @@ func tick() -> void:
 		rally = maxf(rally - RALLY_FADE, hp)
 	hp_shown = maxf(lerpf(hp_shown, hp, 0.06), rally)
 	_flow()
-	arm.carried()
+	_carries()
 	var other := gun if arm == sword else sword
 	if other:
 		other.stowed()
 	worn.tick()
+	_threads()
+	game.fx.lit = {}
+
+
+## Her weapon does what it does all the time. The double-barrel can go behind her then, and the sword is in her hand in the same tick.
+func _carries() -> void:
+	var was := arm
+	arm.carried()
+	if arm != was:
+		arm.carried()
+
+
+## The light of what she has in her hands. While she puts the double-barrel away her sword is in the same drawing.
+func _lights() -> void:
+	sprite.lit(Edge.of(arm), _looks(), Edge.of(sword) if _has_both() else -1)
+
+
+func _looks() -> Vector2i:
+	return Vector2i(Edge.kind(arm.name), Edge.kind(sword.name))
+
+
+func _has_both() -> bool:
+	return sprite.clip.name.begins_with("on_")
+
+
+## None in a swing, which leaves a light of its own, and none while she puts one weapon away and takes the other.
+func _threads() -> void:
+	var at := sprite.frame().at
+	var none := state in [S.ATTACK, S.SLAM, S.CUT] or _has_both()
+	var plus := 0 if none else Edge.of(arm)
+	var spins := state == S.DODGE or sprite.clip.name == "flip"           # it goes round and round her then
+	for l: Lift in game.lifts:
+		if l.on:
+			for t in tails:
+				t.goes_along(Vector2(0, l.y - l.last))
+	for i in 2:
+		var n: String = ["light", "light2"][i]
+		var ends := pos + sprite.anchor(n, Vector2.ZERO)
+		var there := at.has(n)
+		if i == 0 and arm.get("chain_"):
+			ends = (arm.get("chain_") as Chain).tip()
+			there = true
+		Edge.thread(tails[i], plus if there else 0, arm)
+		tails[i].tick(ends, pos, dir, spins)
 
 
 ## After a kill the ground flies by: faster legs, a pale echo behind them, air that tears.
@@ -990,7 +1080,7 @@ func _cut() -> void:
 		var n := 0
 		for m: Mob in game.mobs:
 			if m.alive() and way.intersects(m.box()):
-				game.cut_later(m, CUT_OPENS + 3 + n * 4, CUT_POWER, dir)
+				game.cut_later(m, CUT_OPENS + 3 + n * 4, CUT_POWER, dir, arm)
 				n += 1
 		game.fx.flash_step(Vector2(cut_from - dir * 0.6, pos.y - 1.02), Vector2(cut_to + dir * 1.9, pos.y - 1.02 + cut_down))
 		game.fx.kick_up(pos, -dir, 1.0)
@@ -1664,6 +1754,8 @@ func hurt(power: float, from: float, at: Vector2) -> bool:
 		game.hurt_flash = 0.8
 		Sfx.play("hurt", -5.0)
 		return true
+	if arm.plus:                                                # a swing that is cut short leaves no piece of its light behind
+		game.fx.breaks_off(self)
 	dir = -from if from != 0.0 else dir
 	bump = Vector2(from * 0.20, -0.10)
 	vel = Vector2.ZERO

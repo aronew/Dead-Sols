@@ -30,7 +30,15 @@ var stays := 8                        ## for so many ticks
 var broad := 0.21
 var light_side := 1.0                 ## which side of its way is the outer one
 var hot := false
+var plus := 0                         ## how far it has been worked on (Edge): both sides of every plate have a light of their own then
 var clock := 0
+
+var kind := Edge.kind("whip")          ## which look it has (Edge.WEARS)
+
+const SIDES := {          ## the two cutting sides of a plate and of the last one, in pixels of their pictures
+	"whip_plate": [[Vector2(12, 11), Vector2(56, 22), Vector2(80, 35), Vector2(86, 42)], [Vector2(13, 75), Vector2(48, 66), Vector2(80, 49), Vector2(86, 43)]],
+	"whip_tip": [[Vector2(12, 11), Vector2(41, 18), Vector2(92, 38), Vector2(99, 42)], [Vector2(13, 75), Vector2(52, 63), Vector2(92, 46), Vector2(99, 42)]],
+}
 
 
 func _init() -> void:
@@ -142,6 +150,10 @@ func seen_at(q: Vector2, side := 1.0) -> void:
 # ------------------------------------------------------------------ drawing
 func _draw(on: Node2D, side: float) -> void:
 	_light(on, side)
+	if plus > 1:
+		for i in range(1, N + 1):
+			if deep[i] * side > 0.0:
+				_burns(on, i)
 	var line := PackedVector2Array()
 	for i in N + 1:
 		var here := deep[i] * side > 0.0
@@ -154,13 +166,44 @@ func _draw(on: Node2D, side: float) -> void:
 	for i in range(1, N + 1):
 		if deep[i] * side <= 0.0:
 			continue
-		var d := p[mini(i + 1, N)] - p[i - 1]
-		if i == N:
-			d = (p[N] - p[N - 1]) * 0.7 + d * 0.3
-		var name := "whip_tip" if i == N else "whip_plate"
-		var k: float = C / spec[name].px
-		on.draw_set_transform((p[i] - origin) * C, d.angle(), Vector2(k, -k if d.x < 0.0 else k))      # its shaded edge stays below
-		on.draw_texture(last if i == N else plate, -Vector2(spec[name].grip[0], spec[name].grip[1]))
+		var name := _lay_out(on, i)
+		on.draw_texture(last if i == N else plate, -Vector2(spec[name].grip[0], spec[name].grip[1]), Edge.steel(plus, kind))
+		if plus > 0 and (i > N - 3 * plus or kind != Edge.TAIL):
+			for s: Array in SIDES[name]:
+				on.draw_polyline(_moved(s, name, 0.0), Edge.line(plus, kind), 6.0, true)
+	on.draw_set_transform(Vector2.ZERO)
+
+
+## Everything after this is drawn in pixels of the picture of that plate.
+func _lay_out(on: Node2D, i: int) -> String:
+	var d := p[mini(i + 1, N)] - p[i - 1]
+	if i == N:
+		d = (p[N] - p[N - 1]) * 0.7 + d * 0.3
+	var name := "whip_tip" if i == N else "whip_plate"
+	var k: float = C / spec[name].px
+	on.draw_set_transform((p[i] - origin) * C, d.angle(), Vector2(k, -k if d.x < 0.0 else k))      # its shaded edge stays below
+	return name
+
+
+## out: so far off the plate, more towards its point.
+func _moved(s: Array, name: String, out: float) -> PackedVector2Array:
+	var grip := Vector2(spec[name].grip[0], spec[name].grip[1])
+	var pts := PackedVector2Array()
+	for j in s.size():
+		pts.append((s[j] as Vector2) - grip + Vector2(out * 0.5 * j / 3.0, signf(s[j].y - grip.y) * out * (0.35 + 0.65 * j / 3.0)))
+	return pts
+
+
+## The light that stands off both sides of a plate.
+func _burns(on: Node2D, i: int) -> void:
+	var halo := Edge.halo(kind)
+	if halo.is_empty():
+		return
+	var name := _lay_out(on, i)
+	for s: Array in SIDES[name]:
+		var in_ := _moved(s, name, 0.0)
+		Pen.band(on, _moved(s, name, 24.0), in_, halo[0])
+		Pen.band(on, _moved(s, name, 11.0), in_, halo[1])
 	on.draw_set_transform(Vector2.ZERO)
 
 
@@ -229,5 +272,6 @@ func _crescent(on: Node2D, line: PackedVector2Array, a: int, b: int, from: int, 
 		low.append(line[k] - s * h)
 		mid.append(line[k] - s * h * 0.22)
 	Pen.band(on, ink, ink_, Fx.INK)
-	Pen.band(on, up, low, Fx.FOAM)
-	Pen.band(on, mid, low, Fx.HOT if hot else Fx.PALE)
+	var lit := {} if hot else Edge.air(plus, kind)
+	Pen.band(on, up, low, lit.get("fill", Fx.FOAM))
+	Pen.band(on, mid, low, Fx.HOT if hot else lit.get("tone", Fx.PALE))

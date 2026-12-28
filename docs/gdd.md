@@ -42,7 +42,7 @@ The short list. Everything here is explained further down.
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird is on a TEST PAGE |
 | The inside of the train, with Nagi, Kuri and Momo in it | BEING BUILT (28 Dec). Kuri makes weapons stronger for gold. What Nagi pours and what Momo sells is still open |
-| Enemies drop gold, weapon stands cost it (sword **or** gun), and it makes a weapon stronger for this run | BEING BUILT on a test page (28 Dec) |
+| Enemies drop gold, weapon stands cost it (sword **or** gun), and it makes a weapon stronger for this run | on a TEST PAGE (28 Dec) |
 | Enemies drop sols | WANTED |
 | Things bought with sols that stay for good | WANTED |
 | Mutations and buffs | WANTED |
@@ -102,7 +102,7 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 ## Gold and sols
 
-**Gold is BEING BUILT** on a test page (28 Dec): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). All three [looks for upgraded blades](../drafts/gold/blades.jpg) go in, and the weapon decides which one it gets ([all nine](../drafts/gold/nine.jpg)): **violet**, a longer edge made of light, for what cuts clean (katana, long katana, laser cannon); **dark blue** steel for what hits hard (giant sword, motor sword, double-barrel); **lime**, only the tip, for what is fast (twin blades, whip sword, red SMG). Which weapon has which look is AGREED. More pictures: [the workbench on the train platform](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train. How sols work in detail is still being talked through, and nothing of them gets built before that.
+**Gold is on a TEST PAGE** (28 Dec, how it works: [gold.md](gold.md)): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). All three [looks for upgraded blades](../drafts/gold/blades.jpg) go in, and the weapon decides which one it gets ([all nine as they are in the game](../drafts/gold/finished.jpg)): **violet**, a longer edge made of light, for what cuts clean (katana, long katana, laser cannon); **dark blue** steel for what hits hard (giant sword, motor sword, double-barrel); **lime**, only the tip, for what is fast (twin blades, whip sword, red SMG). Which weapon has which look is AGREED. More pictures: [the workbench on the train platform](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train. How sols work in detail is still being talked through, and nothing of them gets built before that.
 
 | | Gold | Sols |
 |---|---|---|
@@ -117,7 +117,7 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 **OPEN:** whether gold also comes from purses and bosses, and all numbers for sols. An older proposal with more rules stands in [run.md](run.md#sols-and-gold). The newer, simpler one:
 
-- gold: as it is being built now, see above
+- gold: as it is on the test page, see above
 - sols: 1 to 3 for each enemy, about 100 in a district
 
 ## The hero
@@ -215,6 +215,8 @@ Nobody has decided these, and a finished game needs them:
 |---|---|
 | **One district** ([district.md](district.md)) | winding roads, lifts, teleporters, weapons in cases, the six newer city places |
 | **Harbour, white towers and old town** ([look.md](look.md#another-area)) | the first place of three districts, with train rides between them. The new enemies come here |
+| **The low way** ([district.md](district.md)) | the knee slide, how she earns it, and the first low hole |
+| **Gold** ([gold.md](gold.md)) | what enemies leave behind, what it buys, the workbench before the train, and the three looks of stronger weapons |
 | **Plain market** ([market.md](market.md)) | an early try in plain blocks, with chests and gold that buys nothing. Found confusing; replaced by the first page |
 
 ## How we work

@@ -144,7 +144,7 @@ func open_up(m: Mob, much: float) -> void:
 	m.held = 0
 	m.past = true
 	var force: float = OPENS[n] * much
-	m.take(force, hero.dir, 0.05, way if hero.dir > 0.0 else PI - way, false, big)
+	m.take(Arm.harder(force, self), hero.dir, 0.05, way if hero.dir > 0.0 else PI - way, false, big)
 	m.past = false
 	hero.won(false, force)
 	if big:

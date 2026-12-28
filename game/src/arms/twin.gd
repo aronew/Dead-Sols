@@ -90,7 +90,7 @@ func swinging(s: Dictionary) -> void:
 
 
 func struck(m: Mob, _force: float) -> void:
-	m.bleeds(BLEEDS, MOST)
+	m.bleeds(BLEEDS, MOST, Arm.harder(1.0, self))
 
 
 func stowed() -> void:

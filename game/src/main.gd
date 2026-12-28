@@ -36,7 +36,7 @@ var hero := Hero.new()
 var hours := Hours.new()
 var mobs: Array[Mob] = []
 var shots_in_air: Array[Shot] = []    ## arrows, hooks, waves
-var cuts: Array = []                  ## cuts that have been made and have not opened yet: [who, ticks left, force, way]
+var cuts: Array = []                  ## cuts that have been made and have not opened yet: [who, ticks left, force, way, with what]
 var pad := Pad.new()
 var bot: Bot
 var road: Road                        ## in a district: what there is to find
@@ -110,6 +110,8 @@ var stand: PackedStringArray = []     ## for captures: enemies next to her who o
 var fight: PackedStringArray = []     ## for captures: enemies next to her who begin at once
 var seed_ := 0                        ## for captures: always the same run
 var arms: PackedStringArray = []
+var worked := 0                       ## for captures: what she begins with has been worked on so far: 1 for +, 2 for ++
+var wealth := 0                       ## and in a district she begins with so much gold
 var thrown := 0                       ## the number the next run begins with, if it has been asked for already
 
 
@@ -163,6 +165,7 @@ func _ready() -> void:
 	if run.layout or run.which:
 		road = Road.new()
 		_with_cases(road)
+		road.open()
 	hero.game = self
 	hero.level = hers
 	hero.pad = pad
@@ -171,6 +174,8 @@ func _ready() -> void:
 		hero.take_up(n, true)
 	if hero.gun == null:
 		hero.take_up("smg", true, false)                            # on her back from the start
+	for a: Arm in [hero.sword, hero.gun]:
+		a.plus = worked
 	_fit()
 	get_window().size_changed.connect(_fit)
 	smooth.done = film.x >= 0 or not shots.is_empty() or OS.has_feature("movie")
@@ -188,7 +193,7 @@ func _read_args() -> void:
 				bot = Bot.new()
 				bot.game = self
 				bot.script_name = what if what else "play"
-				seed_ = 1
+				seed_ = seed_ if seed_ else 1           # unless one is asked for, before it or after it
 			"--hour": hours.told.x = float(what)            # --hour=18.5   the time it begins at
 			"--weather": hours.told.y = float(what)         # --weather=1   always rain, 0 never
 			"--still": hours.still = true                   # the time of day stands
@@ -202,13 +207,18 @@ func _read_args() -> void:
 				if run.stops:
 					run.visit(run.stop)
 			"--plan":                                       # --plan=res://district/short.json   the first map of every run. The ones after its train are those of --map, or it comes again
-				run.by_hand = Art.read_json(what)
-				run.layout = run.by_hand
+				if what.ends_with(".json"):                   # a number is a plan of the market (district/market.gd)
+					run.by_hand = Art.read_json(what)
+					run.layout = run.by_hand
 			"--map": run.which = what                       # --map=new   a district with another map every time, or the number of one, or of several: 4,13,24
+			"--first": run.first = int(what)                # --first=30   the map of the very first run, one of those of --map
 			"--earn": Moves.earn(what)                      # --earn=slide   she begins without this move, and gets it on her way
 			"--area": run.asked = what                      # --area=harbour   everything in the colours of this area
 			"--seed": seed_ = int(what)                     # --seed=7   always the same run
 			"--sword", "--gun": arms.append(what)           # --sword=giant --gun=smg   what she carries from the start
+			"--plus": worked = clampi(int(what), 0, 2)      # --plus=2   both of them have been worked on: 1 for +, 2 for ++
+			"--look": Edge.look = clampi(int(what), -1, 2)  # --look=1   and all of them look like this then, 0 to 2
+			"--gold": wealth = int(what)                    # --gold=900   in a district: so much gold she begins with
 			"--near": near = float(what)                    # --near=1.3     a closer camera, for films
 			"--bare": hud.visible = false                   # no words or bars, for cover art
 			"--touch": Pad.holding = "touch"                # the web page adds this on phones; it brings its own buttons
@@ -350,6 +360,7 @@ func start(on := false) -> void:
 		var m := make(kind, at - Vector2(0, 3.5) if kind in Run.AIR else Vector2(at.x, level.floor_below(at.x, at.y - 1.0)))
 		m.dir = -signf(at.x - hero.pos.x)
 		m.meek = s in stand
+		m.gold = 0 if m.meek else Gold.WORTH.get(kind, 0)
 	clear_time = 0
 	calm = start_at == Vector2.ZERO and fight.is_empty()
 	_picture_to_her()
@@ -396,7 +407,7 @@ func _build(dice: int, on: bool) -> void:
 		for k in 2:
 			var all: Array = Arm.GUNS if k == 1 else Arm.SWORDS
 			var given := Array(arms).filter(func(n: String) -> bool: return n in all)
-			hero.take_up(given[-1] if given else ("smg" if k == 1 else "katana"), true, k == 0)
+			hero.take_up(given[-1] if given else ("smg" if k == 1 else "katana"), true, k == 0, worked)
 	lifts = run.lay(level)
 	road.begin(dice, on)
 	hers.follow(level)
@@ -452,6 +463,7 @@ func _next_due() -> void:
 	m.hp_max = m.hp
 	m.hp_shown = m.hp
 	m.dir = float(e.get("dir", -1))
+	m.gold = Gold.WORTH.get(e.kind, 0)
 	m.news = e.kind in Art.FOES                             # the older ones have nothing to show
 	if e.has("post"):
 		m.set("post", level.rooms[one[0]].out(float(e.post) + 0.5, e.y).x)
@@ -610,8 +622,11 @@ func _physics_process(_d: float) -> void:
 	else:
 		pad.read()
 		if Input.is_action_just_pressed("restart"):
-			if road:                                           # another district: it is opened in the dark
+			if road:                                           # another district: it is opened in the dark, and what she had is gone
+				road.gold.spill(hero.pos + Gold.HEART)
 				ending = mini(ending, SHUT) if ending > 0 else SHUT
+				slow_left = 0                                  # or the picture would be shut before the number is down
+				frozen = 0
 				if road.ports.choosing:
 					road.ports.stays()
 			else:
@@ -721,6 +736,8 @@ func _world_tick() -> void:
 		q.tick()
 	lesson.tick()
 	_open_cuts()
+	if road:
+		road.gold.tick()                                       # when she has taken her step, and everybody has fallen who falls in this tick
 	_spread()
 	for m in mobs:
 		if m.dead:
@@ -757,6 +774,8 @@ func _things() -> void:
 
 ## The hero comes into another room. Two more are always ready ahead.
 func _enter(i: int) -> void:
+	if road:
+		road.gold.comes_along(here)
 	here = i
 	clear_time = 0
 	fought = left_in(i) > 0
@@ -932,8 +951,8 @@ func _cam_goal() -> Vector2:
 		y = minf(held, maxf(hero.pos.y + FEET * view.y - 2.5, ground_y))
 	if hero.vel.y > 0.1 and not hero.grounded:                 # on a long way down the door at the landing counts, not the height she is passing
 		foot.y = maxf(foot.y, _landing(6))
-	return Vector2(clampf(level.kept_in(hero.pos.x + lead - view.x * 0.5, view.x, foot), 0.0, level.w - view.x),
-		clampf(y - FEET * view.y, ends.x, ends.y - view.y))
+	var x := clampf(level.kept_in(hero.pos.x + lead - view.x * 0.5, view.x, foot), 0.0, level.w - view.x)
+	return Vector2(road.clears(x, view.x) if road else x, clampf(y - FEET * view.y, ends.x, ends.y - view.y))
 
 
 ## The floor she falls to. With the blow straight down she breaks through boards, up to so many of them.
@@ -1031,7 +1050,7 @@ func _process(delta: float) -> void:
 		q.show_at(alpha, Rect2(at, seen), tint)
 	lesson.show_at(alpha)
 	if cases:
-		cases.show_at(alpha, tint)
+		cases.show_at(alpha, tint, Rect2(at, seen))
 	gore.show_at(alpha, part if frozen > 0 else alpha, at + seen * 0.5, actors.modulate, stage, world)
 	for m in mobs:                                    # those on the floors overhead
 		if awake(m) and level.folds(m.pos.x):
@@ -1075,7 +1094,7 @@ func _shadow(at: Vector2, p: Vector2, wide: float, on: Level, rides := 0.0) -> v
 func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary, angle := 0.0, crit := false, big := false, by: Arm = null) -> int:
 	pictures.touched(area, dir)
 	return _hit(mobs.filter(func(m: Mob) -> bool: return area.intersects(m.box()) and not shut_off(_heart(), m.middle())), area, power, dir, push, done, angle, crit, big, by) \
-		+ _at_walls(area, power, dir, done, angle, crit or big)
+		+ _at_walls(area, Arm.harder(power, by), dir, done, angle, crit or big)
 
 
 func _heart() -> Vector2:
@@ -1088,11 +1107,11 @@ func shut_off(a: Vector2, b: Vector2) -> bool:
 
 
 ## A load of shot from here so far that way: how hard it meets the first wall there depends on how near it is (arms/double.gd).
-func blast(from: Vector2, way: Vector2, far: float, power: float, close: float, weak: float) -> int:
+func blast(from: Vector2, way: Vector2, far: float, power: float, close: float, weak: float, by: Arm) -> int:
 	for w in walls:
 		if w.stands() and _crosses(w.box().grow(0.05), from, from + way * far):
 			var gap := maxf(absf(w.mid() - from.x) - 0.5, 0.0) if way.x != 0.0 else 0.0
-			w.struck(power * lerpf(1.0, weak, clampf((gap - close) / (far - close), 0.0, 1.0)), signf(way.x), from.y, way.angle(), true)
+			w.struck(Arm.harder(power, by) * lerpf(1.0, weak, clampf((gap - close) / (far - close), 0.0, 1.0)), signf(way.x), from.y, way.angle(), true)
 			return 1
 	return 0
 
@@ -1121,7 +1140,7 @@ func pierce(a: Vector2, b: Vector2, thick: float, power: float, push: float, don
 	for w in walls:
 		if w.stands() and not done.has(w) and _crosses(w.box().grow(0.15), a, b):
 			done[w] = true
-			w.struck(power, signf(d.x), b.y, d.angle(), true)
+			w.struck(Arm.harder(power, by), signf(d.x), b.y, d.angle(), true)
 	return n
 
 
@@ -1133,7 +1152,7 @@ func shot(a: Vector2, b: Vector2, power: float, push: float, crit: bool, by: Arm
 		var at := a + d * clampf((m.middle() - a).dot(d) / maxf(d.length_squared(), 0.01), 0.0, 1.0)
 		at -= d.normalized() * m.half * 0.4
 		var force := power * rng.randf_range(0.92, 1.08) * (2.0 if crit else 1.0)
-		if m.pricked(force, signf(d.x) if d.x != 0.0 else hero.dir, at, d.angle(), push, crit):
+		if m.pricked(Arm.harder(force, by), signf(d.x) if d.x != 0.0 else hero.dir, at, d.angle(), push, crit):
 			hero.won(false, force)
 			by.struck(m, force)
 		else:
@@ -1142,7 +1161,7 @@ func shot(a: Vector2, b: Vector2, power: float, push: float, crit: bool, by: Arm
 		return maxf((at - a).dot(d.normalized()), 0.0)
 	for w in walls:
 		if w.stands() and _crosses(w.box().grow(0.08), a, b):
-			w.struck(power, signf(d.x), b.y, d.angle(), false)
+			w.struck(Arm.harder(power, by), signf(d.x), b.y, d.angle(), false)
 			return d.length()
 	return INF
 
@@ -1190,7 +1209,7 @@ func _hit(them: Array[Mob], area: Rect2, power: float, dir: float, push: float, 
 			continue
 		done[m] = true
 		m.past = by != null and by.sure
-		if m.take(power * rng.randf_range(0.92, 1.08), dir, push, deg_to_rad(angle), crit, big):
+		if m.take(Arm.harder(power, by) * rng.randf_range(0.92, 1.08), dir, push, deg_to_rad(angle), crit, big):
 			n += 1
 			hero.won(false, power)
 			if hero.lifts:
@@ -1211,12 +1230,12 @@ func saw(area: Rect2, power: float, dir: float, mess: float, by: Arm) -> int:
 	pictures.touched(area, dir)
 	for w in walls:
 		if w.stands() and area.intersects(w.box()):
-			w.struck(power, dir, hero.pos.y - 1.1, 0.0, false)
+			w.struck(Arm.harder(power, by), dir, hero.pos.y - 1.1, 0.0, false)
 			n += 1
 	for m in mobs:
 		if m.dead or not area.intersects(m.box()) or shut_off(_heart(), m.middle()):
 			continue
-		if m.sawn(power * rng.randf_range(0.92, 1.08), dir, by.where(m), mess):
+		if m.sawn(Arm.harder(power, by) * rng.randf_range(0.92, 1.08), dir, by.where(m), mess):
 			n += 1
 			hero.won(false, power)
 			if hero.lifts:
@@ -1231,9 +1250,9 @@ func saw(area: Rect2, power: float, dir: float, mess: float, by: Arm) -> int:
 
 
 ## Somebody has been cut through, but the cut only opens in a moment.
-func cut_later(m: Mob, wait: int, power: float, way: float) -> void:
+func cut_later(m: Mob, wait: int, power: float, way: float, by: Arm) -> void:
 	m.held = wait + 2
-	cuts.append([m, wait, power, way])
+	cuts.append([m, wait, power, way, by])
 
 
 func _open_cuts() -> void:
@@ -1246,7 +1265,7 @@ func _open_cuts() -> void:
 		m.held = 0
 		m.sure = true
 		note("%s is cut through" % m.kind)
-		m.take(c[2], c[3], 0.12, deg_to_rad(-9.0), true, true)
+		m.take(Arm.harder(c[2], c[4]), c[3], 0.12, deg_to_rad(-9.0), true, true)
 		m.sure = false
 		m.spent = true
 		hero.won(false, c[2])
@@ -1404,10 +1423,16 @@ func mob_died(m: Mob) -> void:
 			cleared[here] = hero.flasks < 2
 			hero.flasks = mini(hero.flasks + 1, 2)
 	lesson.fell(m)
+	if road:
+		road.gold.burst(m.middle(), m.gold, m.pos.y)
 
 
 func hero_died() -> void:
 	note("hero dies")
+	if road:
+		road.gold.spill(hero.pos + Gold.HEART)
+		road.at_hand = null                                # her hands take nothing any more, also while the picture stands still
+		road.bench.at_hand = null
 	slow(60, 0.30)
 	impact(4)
 	punch(0.12, hero.pos + Vector2(0, -1.0))

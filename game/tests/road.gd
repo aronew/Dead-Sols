@@ -381,6 +381,8 @@ func _ready() -> void:
 		kinds[f.what.name] = true
 	truth("no weapon lies there twice, and none she carries: %s" % str(kinds.keys()), kinds.size() == road.finds.size() and not kinds.has("katana") and not kinds.has("smg"))
 	alone()
+	for f in road.finds:                                                    # what they cost is what tests/gold.gd is about: here all of them are free
+		f.price = 0
 	# ---- two cases side by side: to someone who runs in the second weapon speaks before she is past it, and as long as she is nearer to it than to the teleporter
 	for r: Room in wants:
 		if not r.data.get("big", false):

@@ -111,7 +111,7 @@ func clip(n: String, _starts: bool) -> String:
 		return n
 	if loading >= 0 or loaded == 0:
 		return "open"
-	return "on_" + hero.sword.name if handing >= 0 else n
+	return "on_" + hero.sword.name if handing >= 0 and hero.sword != hero.lent else n      # not while the smith has her sword
 
 
 func goes_on_from(n: String, t: int) -> int:
@@ -184,7 +184,7 @@ func _fire(down: bool) -> void:
 		ends.append(minf(hero.level.reaches(spot, _pellet(i), REACH + 0.9), REACH + 0.9))
 	var crit := hero.edge > 0
 	var hard := _hits(down, crit)
-	hard += game.blast(heart, way, out + REACH, POWER * (2.0 if crit else 1.0), out + CLOSE, WEAK)
+	hard += game.blast(heart, way, out + REACH, POWER * (2.0 if crit else 1.0), out + CLOSE, WEAK, self)
 	var n := game.ticks as int
 	Sfx.play("boom", -1.5, (1.0 if loaded == 1 else 0.92) + 0.03 * sin(n))
 	game.kick(Vector2(-way.x * 0.20, 0.06 - way.y * 0.18))
@@ -388,8 +388,11 @@ func _draw_flare() -> void:
 		Pen.stroke(flare, line, 0.085 * c + 4.4, Fx.INK, 0.7)
 		Pen.stroke(flare, line, 0.085 * c, Fx.FOAM, 0.7)
 	var big: float = [1.0, 1.0, 1.16, 0.95, 0.60][t]
-	Pen.shape(flare, _star(at, roll, big * c, 1.0), at + way * 0.2 * c * big, Fx.HOT, 2.4)
-	Pen.shape(flare, _star(at + way * 0.06 * c, roll, big * c * 0.62, 0.92), at + way * 0.14 * c * big, Fx.FOAM, 1.8)
+	Pen.shape(flare, _star(at, roll, big * c, 1.0), at + way * 0.2 * c * big, Edge.flash(self, Fx.HOT), 2.4)
+	var within := Edge.inside(self)
+	if within.a > 0.0:
+		Pen.shape(flare, _star(at + way * 0.04 * c, roll, big * c * 0.70, 0.93), at + way * 0.17 * c * big, within, 1.8)
+	Pen.shape(flare, _star(at + way * 0.06 * c, roll, big * c * (0.42 if within.a > 0.0 else 0.62), 0.92), at + way * 0.14 * c * big, Fx.FOAM, 1.8)
 
 
 ## The outline of it: long spikes ahead, short ones to the sides, hardly any behind.

@@ -101,7 +101,7 @@ func _physics_process(_delta: float) -> void:
 			over = t + 3
 
 
-## In a district: which rooms she has seen, what lies in the cases, what she carries.
+## In a district: which rooms she has seen, what lies in the cases and what it costs, what she carries, and her gold.
 func _put_back(at: Dictionary) -> void:
 	var road: Road = game.road
 	for k: String in at.been:
@@ -109,16 +109,23 @@ func _put_back(at: Dictionary) -> void:
 	for i in road.finds.size():
 		var f := road.finds[i]
 		var q: Array = at.finds[i]
-		if q[0] != f.what.name:
-			road._hold(f, q[0])
+		if q[0] != f.what.name or q[3] != f.plus:
+			road._hold(f, q[0], q[3])
 		f.taken = q[1]
+		f.price = q[4]
+		f.hers = q[5]
 		if q[2]:
 			f.t = 200
 			f.up = 200
 			f.piece[0] = "case_open"
 			f.piece[4] = Vector3.ONE
-	game.hero.take_up(at.arms[0], true)
-	game.hero.take_up(at.arms[1], true, false)
+		if q[6]:                                              # she has taken the one beside it
+			f.shut = 99
+			f.up = 0
+			f.piece[0] = "case"
+	road.gold.purse.empty(at.gold)
+	game.hero.take_up(at.arms[0], true, true, at.plus[0])
+	game.hero.take_up(at.arms[1], true, false, at.plus[1])
 
 
 	for i in road.ports.all.size():
@@ -137,7 +144,8 @@ func _keep() -> Dictionary:
 	var been := {}
 	for k: int in road.been:
 		been[str(k)] = [road.been[k].x, road.been[k].y]
-	return {"been": been, "finds": road.finds.map(func(f: Road.Find) -> Array: return [f.what.name, f.taken, f.t >= 0]), "arms": [game.hero.sword.name, game.hero.gun.name],
+	return {"been": been, "finds": road.finds.map(func(f: Road.Find) -> Array: return [f.what.name, f.taken, f.t >= 0, f.plus, f.price, f.hers, f.shut >= 0]),
+			"arms": [game.hero.sword.name, game.hero.gun.name], "plus": [game.hero.sword.plus, game.hero.gun.plus], "gold": game.road.gold.purse.has,
 			"ports": road.ports.all.map(func(p: Ports.Port) -> bool: return p.awake()), "map": road.ports.all.find(road.ports.chosen) if road.ports.choosing else -1}
 
 

@@ -100,6 +100,6 @@ func _physics_process(_d: float) -> void:
 		print("%s plan %4d  %5.1f s  %d rides  %d of %d shortcuts opened%s%s%s%s" % ["ok  " if good else "FAIL", plans[n], ticks / 60.0, rides, free, game.tall.shutters.size(),
 			"" if game.goes else "   DID NOT ARRIVE: at %.1f, %.1f in %s (%d of it)" % [h.pos.x, h.pos.y, game.level.rooms[game.here].name, int(h.pos.x) - game.level.rooms[game.here].at.x],
 			"" if out == 0 else "   out of the picture for %d ticks, last at %.1f, %.1f" % [out, out_at.x, out_at.y],
-			"" if in_ground == 0 else "   in the ground for %d ticks at %.1f, %.1f in %s (%.1f of it)" % [in_ground, ground_at.x, ground_at.y, game.level.rooms[game.level.room_at(ground_at.x)].name, ground_at.x - game.level.rooms[game.level.room_at(ground_at.x)].at.x],
+			"" if in_ground == 0 else "   in the ground for %d ticks at %.1f, %.1f in %s (%.1f of it)" % [in_ground, ground_at.x, ground_at.y, game.level.rooms[game.level.room_at(ground_at)].name, ground_at.x - game.level.rooms[game.level.room_at(ground_at)].at.x],
 			"" if not foes else "   %d beaten, died %d times, %d chests, life %d" % [game.beaten, lives, game.chests_found, int(h.hp)]])
 		_next()

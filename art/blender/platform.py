@@ -2,6 +2,8 @@
 
 The little sister of the station. The floor is z = 0 and ends at x = 26, where the floor of the carriage goes on (art/blender/carriage.py, a place of its
 own that the game puts on the track and lets leave). Without it the empty track is what remains. Rails at z = -1.2.
+
+The platform of a district is the same one, only that the smith has his workbench there: smithy.py runs this file with SMITHY set.
 """
 import math
 import os
@@ -9,11 +11,13 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bench import SPOT, workbench
 from parts import crate, drinks, mist, plant, shutter
 from place_kit import RIM, Place, circle, rect
 from road_parts import capsule_shade, way_sign
 
-S = Place("platform", seed=52, palette="station")
+SMITHY = globals().get("SMITHY", False)
+S = Place("smithy" if SMITHY else "platform", seed=52, palette="station")
 S.wide(52)
 
 FRONT, BACK = -1.5, 5.4                                    # the floor
@@ -25,7 +29,10 @@ WEST, EAST = -9.0, 66.0
 LINE = (0.42, 1.18)                                        # the red line on the floor, as in the carriage
 COLUMNS = [4.4, 10.8, 17.2, 23.6, 30.0]
 ROOF = 31.2                                                # here the roof ends, over the train
+BENCH = 16.7                                               # the middle of the smith's workbench: the last thing before the place of the capsule
 LAMPS = [7.6, 22.0]                                        # one for the kiosk, one over the place of the capsule (x 20.3 to 23.7 stays free). Between them hangs the sign, and after them comes the train
+if SMITHY:
+    LAMPS = [7.6, BENCH - SPOT, BENCH + SPOT]              # one for the kiosk, one over each of the two spots at the bench. The train has light of its own
 HANG = 1.37                                                # so deep in the picture runs the beam they hang from
 WALL = 3.4                                                 # so far the thick wall between two places reaches in: the roof begins at it, not inside it
 R = random.Random(9)
@@ -231,18 +238,27 @@ def bench(x0, x1, y):
 
 def things():
     kiosk()
-    with S.part("drinks machines") as p:
-        drinks(p, 12.05, 2.7, 3.5, 0, "cloth_b", "vend_b"); drinks(p, 13.4, 2.7, 3.5, 0, "navy", "navy")
-    with S.part("glow of the machines", sun=0, line=0, cast=0) as p:
-        p.poly([(12.05, 2.68, 0.012), (14.65, 2.68, 0.012), (15.3, 0.9, 0.012), (11.4, 0.9, 0.012)][::-1], "hall_pool")
+    with S.part("drinks machine" if SMITHY else "drinks machines") as p:
+        if SMITHY:
+            drinks(p, 11.15, 2.7, 3.5, 0, "cloth_b", "vend_b")
+        else:
+            drinks(p, 12.05, 2.7, 3.5, 0, "cloth_b", "vend_b"); drinks(p, 13.4, 2.7, 3.5, 0, "navy", "navy")
+    with S.part("glow of the machine" if SMITHY else "glow of the machines", sun=0, line=0, cast=0) as p:
+        if SMITHY:
+            p.poly([(11.15, 2.68, 0.012), (12.40, 2.68, 0.012), (12.9, 1.25, 0.012), (10.6, 1.25, 0.012)][::-1], "hall_pool")
+        else:
+            p.poly([(12.05, 2.68, 0.012), (14.65, 2.68, 0.012), (15.3, 0.9, 0.012), (11.4, 0.9, 0.012)][::-1], "hall_pool")
     with S.part("sign to the train", sun=0) as p:
-        way_sign(p, 14.0, 4.25, HANG + 0.13, "right", 1.6, over(HANG, 0.1) - 4.25 - 0.86 * 1.6)
-    bench(16.4, 19.0, 2.9)
-    with S.part("bin") as p:
-        p.cyl((15.75, 3.2, 0), (15.75, 3.2, 0.78), 0.23, "deck", 14)
-        p.cyl((15.75, 3.2, 0.78), (15.75, 3.2, 0.86), 0.26, "coping", 14)
+        way_sign(p, 9.7 if SMITHY else 14.0, 4.25, HANG + 0.13, "right", 1.6, over(HANG, 0.1) - 4.25 - 0.86 * 1.6)
+    if SMITHY:
+        workbench(S, BENCH)
+    else:
+        bench(16.4, 19.0, 2.9)
+        with S.part("bin") as p:
+            p.cyl((15.75, 3.2, 0), (15.75, 3.2, 0.78), 0.23, "deck", 14)
+            p.cyl((15.75, 3.2, 0.78), (15.75, 3.2, 0.86), 0.26, "coping", 14)
     with S.part("plants") as p:
-        for x, y, h in ((15.15, 3.5, 1.0), (10.25, 4.3, 0.9)):
+        for x, y, h in ((10.25, 4.3, 0.9),) if SMITHY else ((15.15, 3.5, 1.0), (10.25, 4.3, 0.9)):
             plant(p, x, y, 0, R, h, "pot", "bush")
 
 

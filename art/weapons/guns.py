@@ -139,8 +139,8 @@ def shells():
 
 
 def casing():
-    """Of the red SMG, 600 pixels to a cell, lying."""
-    return part("#d9a441", [(-34, -13), (22, -13), (27, -9), (34, -9), (34, 9), (27, 9), (22, 13), (-34, 13)], ("#8f6426", [(-34, 4), (34, 4), (34, 9), (27, 9), (22, 13), (-34, 13)]), ("#f7dd92", [(-28, -9), (14, -9), (14, -4), (-28, -4)])) + line([(-24, -13), (-24, 13)], 2.2)
+    """Of the red SMG, 600 pixels to a cell, lying. Dark copper: whatever lies there as yellow as gold would be gold."""
+    return part("#95563a", [(-34, -13), (22, -13), (27, -9), (34, -9), (34, 9), (27, 9), (22, 13), (-34, 13)], ("#5a3226", [(-34, 4), (34, 4), (34, 9), (27, 9), (22, 13), (-34, 13)]), ("#c98f6c", [(-28, -9), (14, -9), (14, -4), (-28, -4)])) + line([(-24, -13), (-24, 13)], 2.2)
 
 
 SHAPES = {"magazine": magazine, "shell": shell, "shells": shells, "round": shell, "casing": casing, **{"laser" + (f"_{n}" if n else ""): (lambda n=n: laser(n)) for n in range(6)}, "battery": battery}

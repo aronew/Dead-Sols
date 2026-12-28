@@ -152,6 +152,7 @@ func _things() -> void:
 
 
 func _world_tick() -> void:
+	train.begin()                                             # the train of the game never leaves here: "train" in these rooms means something else, and _leave has its own
 	super()
 	car_was = car_now
 	if done:

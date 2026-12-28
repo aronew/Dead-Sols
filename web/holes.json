@@ -13,15 +13,15 @@
  ],
  [
   "    <p id=\"say\" role=\"status\"></p>\n",
-  "    <p id=\"say\" role=\"status\"></p>\n    <p>Some ways are too low to walk through. In the tram wash behind the yard somebody guards the move for them. Beat him, and a round sign lights up. The same one hangs under the first deck of the Rooftops. Then a train takes you on.</p>\n"
+  "    <p id=\"say\" role=\"status\"></p>\n    <p>Some ways are too low to walk through. In the tram wash behind the yard somebody guards the move for them. Beat him, and a round sign lights up. The same one hangs under the first deck of the Rooftops. Then a train takes you on. Enemies leave gold: a weapon in a case costs 200, and at the workbench before the train your sword and your gun get stronger.</p>\n"
  ],
  [
   "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",
-  "      <li><kbd>E</kbd>take a weapon, use a teleporter</li>\n"
+  "      <li><kbd>E</kbd>buy, upgrade, use a teleporter</li>\n"
  ],
  [
   "Tap the two weapon cards for another sword or gun.",
-  "Use takes a weapon or opens the map of a teleporter. On the map, tap where you want to go."
+  "With Use you buy or take a weapon, upgrade it at the workbench and open the map of a teleporter. On the map, tap where you want to go."
  ],
  [
   "      <li><kbd>S</kbd>slide on your knees, while you run</li>\n",

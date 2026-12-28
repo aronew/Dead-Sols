@@ -10,9 +10,8 @@ varying vec4 tint;
 
 void vertex() {
 	tint = COLOR;
-	vec2 way = UV * 2.0 - 1.0;                   // the corners go out as far as the rim is wide
-	VERTEX += way * (wide + line + 2.0);
-	UV += way * (wide + line + 2.0) * TEXTURE_PIXEL_SIZE;
+	VERTEX += sign(VERTEX) * (wide + line + 2.0);      // the corners go out as far as the rim is wide, also of a picture that is turned over
+	UV += (UV * 2.0 - 1.0) * (wide + line + 2.0) * TEXTURE_PIXEL_SIZE;
 }
 
 void fragment() {

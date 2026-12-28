@@ -22,6 +22,8 @@ var clear_shown := 0.0
 var rest_shown := 0.0           ## that life and flasks are full again
 var filled := 0.0               ## and that one flask is, away from any fight (secret.gd)
 var arrived := ""                     ## and the district she has come to, if that is why
+var signs: Array[Edge.Sign] = [Edge.Sign.new(), Edge.Sign.new()]          ## the pictures on them, for a weapon that has been worked on
+var marks := Node2D.new()                                                 ## and over them + or ++
 var arms_shown := [0.0, 0.0]    ## the cards of her sword and her gun jump when she takes up another one
 var pictures := {}              ## of the weapons on them: name -> [the picture, half its size]
 var said_more := ""             ## and a smaller line under it
@@ -33,6 +35,10 @@ var beside := 0.0               ## on a phone: which side of the sign its words 
 
 
 func _ready() -> void:
+	for s in signs:
+		add_child(s)
+	add_child(marks)
+	marks.draw.connect(_draw_marks)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -60,9 +66,9 @@ func say(what: String) -> void:
 	said_left = 1.6
 
 
-## What she has just taken up, and what is special about it.
-func tell(a: Arm) -> void:
-	said = a.title
+## What she has just taken up, and what is special about it. plus: how far it has been worked on.
+func tell(a: Arm, plus := 0) -> void:
+	said = Arm.named(a, plus)
 	said_more = a.tells
 	said_left = 3.4
 
@@ -231,9 +237,18 @@ func _card(i: int, a: Arm) -> void:
 	var way := Vector2.from_angle(-0.20)
 	var room := box.size * 0.5 - Vector2(8, 5 if loads.is_empty() else 8)
 	var k := minf(room.x / (half.x * way.x - half.y * way.y), room.y / (half.y * way.x - half.x * way.y))
-	draw_set_transform(box.get_center() - Vector2(0, 0 if loads.is_empty() else 7), way.angle(), Vector2(k, k))
-	draw_texture(pictures[n][0], -half)
-	draw_set_transform(Vector2.ZERO)
+	var middle := box.get_center() - Vector2(0, 0 if loads.is_empty() else 7)
+	var worked := Edge.of(a) - int(a == game.hero.lent)           # as long as the smith has it, it is what it was
+	marks.set_meta("on_%d" % i, [box.position, worked])
+	marks.modulate.a = _under_map()
+	marks.queue_redraw()
+	signs[i].visible = false
+	if worked > 0:
+		signs[i].show_it(n, pictures[n][0], worked, middle, way.angle(), k, Color(1, 1, 1, _under_map()))
+	else:
+		draw_set_transform(middle, way.angle(), Vector2(k, k))
+		draw_texture(pictures[n][0], -half)
+		draw_set_transform(Vector2.ZERO)
 	for j in loads.size():
 		var w := (box.size.x - 22.0 + 4.0) / loads.size()
 		var bar := Rect2(box.position.x + 11.0 + j * w, box.end.y - 13.0, w - 4.0, 6.0)
@@ -244,6 +259,22 @@ func _card(i: int, a: Arm) -> void:
 	var key: String = {"keys": ["J", "L"], "pad": ["X", "RT"], "touch": ["", ""]}[Pad.holding][i]
 	if key != "":
 		_key(box.position + Vector2(-9, CARD.y + 9), key, 1.0, 19)
+
+
+## What lies on the cards is drawn after everything else, and so it would shine through the open map. 1: there is none.
+func _under_map() -> float:
+	return 1.0 - game.road.plan.grown if game.road else 1.0
+
+
+## How far it has been worked on, written on the upper edge of its card, as its key is on the lower one.
+func _draw_marks() -> void:
+	for i in 2 if game.hero.gun else 1:
+		var on: Array = marks.get_meta("on_%d" % i, [Vector2.ZERO, 0])
+		for j: int in on[1]:
+			var c: Vector2 = on[0] + Vector2(16.0 + 20.0 * j, 1.0)
+			for l: Array in [[9.5, 9.5, Art.INK], [6.8, 4.2, Art.CREAM]]:
+				for v: Vector2 in [Vector2(l[0], 0), Vector2(0, l[0])]:
+					marks.draw_line(c - v, c + v, l[2], l[1])
 
 
 func _draw() -> void:
@@ -258,6 +289,8 @@ func _draw() -> void:
 	_card(0, h.sword)
 	if h.gun:
 		_card(1, h.gun)
+	if game.road:
+		game.road.gold.purse.draw(self, Vector2(card(1).end.x + 20.0, card(1).get_center().y))
 	# which room it is, and who is left in it
 	var edge := size.x - 48.0
 	var where := "ROOM %d" % (game.here + 1)
@@ -292,6 +325,9 @@ func _draw() -> void:
 	if game.cases and game.cases.at_hand and h.state != Hero.S.DEAD:
 		_find(game.cases.at_hand)
 		said_left = minf(said_left, 0.25)                    # one name at a time: the one she has taken makes room
+	if game.road and h.state != Hero.S.DEAD:
+		_tags()
+		game.road.bench.tells(self)
 	if game.lesson.said > 0.0:
 		_teaches(game.lesson)
 	if port_shown > 0.0 and game.road.ports.at_hand:
@@ -324,12 +360,8 @@ func _draw() -> void:
 ## What lies in the case before her, and the key that takes it.
 func _find(f: Cases.Find) -> void:
 	var box := ground_of(f)
-	var at := Vector2(box.get_center().x, box.position.y)
-	var e: float = clampf((f.up - 14) / 9.0, 0.0, 1.0) * (1.0 - game.lesson.lone)      # while a sign comes on nothing else is said
-	plate(box, 0.82 * e)
-	_text(Art.title_font, at + Vector2(0, 60), f.what.title, 58, Color(Art.CREAM, e), true, 0)
-	_text(Art.ui_bold, at + Vector2(0, 97), f.what.tells, 27, Color(Art.CREAM, e), true, 0)
-	_use(at + Vector2(0, 144), "take", e)
+	box.position.x += sin(f.no * TAU * 1.5) * 16.0 * f.no
+	offer(box, Arm.named(f.what, f.plus), f.what.tells, _deal(f), clampf((f.up - 14) / 9.0, 0.0, 1.0) * (1.0 - game.lesson.lone))      # while a sign comes on nothing else is said
 
 
 ## The ground on which the words over a case stand. A finger on it takes what is in it (Cases.tapped).
@@ -339,11 +371,62 @@ func ground_of(f: Cases.Find) -> Rect2:
 		at.y -= LIFT
 	if f.hidden:
 		at.y -= OVER
-	at.x = clampf(at.x, 250.0, size.x - 250.0)
-	var wide := maxf(_wide(Art.title_font, f.what.title, 58), _wide(Art.ui_bold, f.what.tells, 27)) + 56.0
+	return ground(at, Arm.named(f.what, f.plus), f.what.tells, _deal(f))
+
+
+## The same for whatever stands there on the floor: its name, what is to be said about it, and the last line (_line).
+func ground(at: Vector2, name_: String, tells: String, line: Array) -> Rect2:
+	var wide := maxf(maxf(_wide(Art.title_font, name_, 58), _wide(Art.ui_bold, tells, 27)), _line_wide(line)) + 56.0
+	var side := maxf(250.0, wide * 0.5 + 16.0) if game.road else 250.0
+	at.x = clampf(at.x, side, size.x - side)
 	if at.y - 434.0 < card(1).end.y + 12.0:                   # beside what she carries, not over it
 		at.x = maxf(at.x, card(1).end.x + 14.0 + wide * 0.5)
-	return Rect2(at.x - wide * 0.5, at.y - 434.0, wide, 170.0)
+	var low := 170.0 if line else 112.0
+	return Rect2(at.x - wide * 0.5, at.y - 264.0 - low, wide, low)
+
+
+## And these words themselves. e: how far they are there, 0 to 1.
+func offer(box: Rect2, name_: String, tells: String, line: Array, e: float) -> void:
+	var at := Vector2(box.get_center().x, box.position.y)
+	plate(box, 0.82 * e)
+	_text(Art.title_font, at + Vector2(0, 60), name_, 58, Color(Art.CREAM, e), true, 0)
+	_text(Art.ui_bold, at + Vector2(0, 97), tells, 27, Color(Art.CREAM, e), true, 0)
+	_line(at + Vector2(0, 144), line, e)
+
+
+## The last line over a case: what she can do, what it costs, and what is missing.
+func _deal(f: Cases.Find) -> Array:
+	if f.price == 0:
+		return [["key", "take"], ["says", "yours"]] if f.hers and game.road else [["key", "take"]]
+	return cost(f.price, "buy", "only one of the two" if f.other else "")
+
+
+## Such a line for something that has a price. does: what the key does. more: what else she has to know before she pays, whether she can or not.
+func cost(price: int, does: String, more := "") -> Array:
+	var lacks: int = price - game.road.gold.purse.has
+	var out := [["price", price, lacks <= 0]] + ([["warns", more]] if more else [])
+	return out + [["says", "you need %d more" % lacks]] if lacks > 0 else [["key", does]] + out
+
+
+## The price alone, on the case she does not stand at. And on the one that has shut: why.
+func _tags() -> void:
+	for f: Cases.Find in game.road.finds:
+		if f.room.index != game.here or f.price == 0:
+			continue
+		var at: Vector2 = game.on_screen(f.at)
+		if f.shut > 30:
+			if absf(game.hero.pos.x - f.at.x) < Cases.TOUCH and absf(game.hero.pos.y - f.at.y) < 1.6:
+				_note(at + Vector2(0, -196.0), "you took the other one", 27, clampf((f.shut - 30) / 10.0, 0.0, 1.0))
+		elif f.shut < 0 and f != game.road.at_hand and f.up > 14:
+			tag(at + Vector2(0, -37.0), f.price, clampf((f.up - 14) / 9.0, 0.0, 1.0))
+
+
+## A price by itself, small. at: the middle of it.
+func tag(at: Vector2, price: int, e: float) -> void:
+	var purse: Purse = game.road.gold.purse
+	var wide := purse.price_wide(self, price, 30)
+	plate(Rect2(at.x - wide * 0.5 - 13.0, at.y - 21.0, wide + 26.0, 42.0), 0.82 * e)
+	purse.price(self, at + Vector2(-wide * 0.5, 11.0), price, 30, e, purse.has >= price)
 
 
 ## Under a sign that has just come on: what she can do now, and how. In the style of the words over a case. If she cannot see it yet they stand at the side
@@ -374,14 +457,35 @@ func _teaches(l: Lesson) -> void:
 	_text(Art.ui_bold, Vector2(at.x - line * 0.5 + kw, at.y + 108.0), how[1], 31, Color(Art.CREAM, e), false, 0)
 
 
-## The key that takes a weapon and uses a teleporter, and what it does. On a phone only the page of a district has a button for it. Elsewhere one taps
-## these words, and there one can.
-func _use(at: Vector2, what: String, e: float) -> void:
-	var key: String = {"keys": "E", "pad": "Y", "touch": "USE" if game.road else "TAP"}[Pad.holding]
-	var kw := maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0)
-	var x := at.x - (kw + 9.0 + _wide(Art.ui_bold, what, 29)) * 0.5
-	_key(Vector2(x, at.y), key, e)
-	_text(Art.ui_bold, Vector2(x + kw + 9.0, at.y + 1.0), what, 29, Color(Art.CREAM, e), false, 0)
+## One line of such words, piece by piece: ["key", what it does] for the key that takes a weapon, uses a teleporter and pays the smith, ["price", how much,
+## whether she has it], ["says", something] or ["warns", something she must not miss]. at: the middle of it. On a phone only the page of a district has a
+## button for that key. Elsewhere one taps these words, and there one can.
+func _line(at: Vector2, line: Array, e: float) -> void:
+	var x := at.x - _line_wide(line) * 0.5
+	for q: Array in line:
+		if q[0] == "key":
+			var kw := _key(Vector2(x, at.y), _use(), e)
+			_text(Art.ui_bold, Vector2(x + kw + 9.0, at.y + 1.0), q[1], 29, Color(Art.CREAM, e), false, 0)
+		elif q[0] == "price":
+			(game.road.gold.purse as Purse).price(self, Vector2(x, at.y + 5.0), q[1], 38, e, q[2])
+		else:
+			_text(Art.ui_bold, Vector2(x, at.y + 1.0), q[1], 29, Color(Art.CREAM if q[0] == "warns" else Purse.SHORT, e), false, 0)
+		x += _piece_wide(q) + 22.0
+
+
+func _line_wide(line: Array) -> float:
+	return line.reduce(func(sum: float, q: Array) -> float: return sum + 22.0 + _piece_wide(q), -22.0)
+
+
+func _piece_wide(q: Array) -> float:
+	match q[0]:
+		"key": return maxf(_wide(Art.ui_bold, _use(), 26) + 20.0, 36.0) + 9.0 + _wide(Art.ui_bold, q[1], 29)
+		"price": return (game.road.gold.purse as Purse).price_wide(self, q[1], 38)
+	return _wide(Art.ui_bold, q[1], 29)
+
+
+func _use() -> String:
+	return {"keys": "E", "pad": "Y", "touch": "USE" if game.road else "TAP"}[Pad.holding]
 
 
 ## The teleporter she stands in: where it leads, and the key.
@@ -399,7 +503,7 @@ func _teleporter(p: Ports.Port, e: float) -> void:
 	_text(Art.title_font, at + Vector2(0, 60), "TELEPORTER", 58, Color(Art.CREAM, e), true, 0)
 	_text(Art.ui_bold, at + Vector2(0, 97), tells, 27, Color(Art.CREAM, e), true, 0)
 	if not alone:
-		_use(at + Vector2(0, 144), "open the map", e)
+		_line(at + Vector2(0, 144), [["key", "open the map"]], e)
 
 
 const UNDER := [Vector2(850, 66), Vector2(892, 31), Vector2(978, 31)]      ## the words under the open map: how far down, and how large. A name, what there is, what to do
@@ -455,7 +559,7 @@ func keys(holding: String) -> Array:
 	if rows and not Moves.has("slide"):                             # what she has yet to earn is not among her keys
 		rows[0] = rows[0].filter(func(r: Array) -> bool: return not (r[-1] as String).begins_with("slide"))
 	if game.road and rows.size() > 1:                               # there other weapons have to be found
-		rows[1] = rows[1].slice(0, 3) + [["E" if holding == "keys" else "Y", "take a weapon, use a teleporter"]]
+		rows[1] = rows[1].slice(0, 3) + [["E" if holding == "keys" else "Y", "buy, upgrade, use a teleporter"]]
 	return rows
 
 

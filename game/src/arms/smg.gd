@@ -292,9 +292,12 @@ func _draw_flare() -> void:
 	roll.seed = fired * 977 + since / 2
 	var big: float = [1.0, 1.12, 0.74, 0.40][clampi(since, 0, FLAMES - 1)] * roll.randf_range(0.92, 1.10) * c
 	var kind := fired % 3
-	Pen.shape(flare, _flame(at, roll, big, kind), at + way * 0.10 * big, Fx.HOT, 2.4)
+	Pen.shape(flare, _flame(at, roll, big, kind), at + way * 0.10 * big, Edge.flash(self, Fx.HOT), 2.4)
+	var within := Edge.inside(self)
+	if within.a > 0.0:
+		Pen.shape(flare, _flame(at + way * 0.02 * c, roll, big * 0.66, kind), at + way * 0.09 * big, within, 1.6)
 	if since < 3:
-		Pen.shape(flare, _flame(at + way * 0.03 * c, roll, big * 0.58, kind), at + way * 0.08 * big, Fx.FOAM, 1.6)
+		Pen.shape(flare, _flame(at + way * 0.03 * c, roll, big * (0.38 if within.a > 0.0 else 0.58), kind), at + way * 0.08 * big, Fx.FOAM, 1.6)
 
 
 func _flame(at: Vector2, roll: RandomNumberGenerator, size: float, kind: int) -> PackedVector2Array:

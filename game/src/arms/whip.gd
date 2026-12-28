@@ -222,6 +222,7 @@ func carried() -> void:
 	chain_.level = hero.level
 	chain_.light_side = -hero.dir if n in ["atk2", "slam_land"] else hero.dir
 	chain_.hot = hero.edge > 0
+	chain_.plus = Edge.of(self)
 	var kneels := n in ["slide", "low"]
 	if kneels != (seen[0] in ["slide", "low"]) and n in ["slide", "low", "run", "jump", "apex"] and chain_.shut() > 0.8:      # to her other side as one blade, not through the floor
 		var from := chain_.tip()

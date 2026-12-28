@@ -168,6 +168,7 @@ func _fire() -> void:
 func _goes_off() -> void:
 	var d := hero.dir
 	hot = 90
+	beam.rim = Edge.rim(self, Fx.PALE)
 	beam.open(THICK[lit], LASTS[lit])
 	Sfx.play("laser", -9.0 + 1.6 * lit, 1.62 - 0.15 * lit)
 	if lit >= 4:
@@ -284,7 +285,7 @@ func _draw_light() -> void:
 	var w := (0.035 + 0.075 * k) * c * (1.0 if beat % 2 == 0 else 0.82)
 	var line := PackedVector2Array([a, a.lerp(end, 0.25), a.lerp(end, 0.6), end])
 	Pen.stroke(light, line, w + 4.6, Fx.INK, 0.2)
-	Pen.stroke(light, line, w + 0.6, Fx.PALE, 0.2)
+	Pen.stroke(light, line, w + 0.6, Edge.rim(self, Fx.PALE), 0.2)
 	Pen.stroke(light, line, w * 0.62, Fx.FOAM, 0.2)
 	for i in 3 + int(fill * 1.6):
 		var t := fposmod(game.ticks / 26.0 + i * 0.381, 1.0)

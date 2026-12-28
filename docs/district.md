@@ -127,6 +127,8 @@ At the end of every side way stands a case, and in the great one two. A case ope
 
 The number keys for other weapons are off in a district, or there would be nothing to find.
 
+**A weapon out of a case costs gold,** and where two stand side by side she gets only one of them. On the platform a workbench makes the sword and the gun she carries stronger. All of that stands in [gold.md](gold.md).
+
 It is all in `game/src/road/road.gd`. A room with a find says where: `"find": [17.3, 10]`, the column and the row of the floor. The cases are pieces like any other, `art/blender/case.py` and `case_open.py`.
 
 ## The tram wash, and low holes

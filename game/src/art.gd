@@ -341,6 +341,7 @@ func drop(who: String) -> void:
 	if WITH.has(who):
 		drop(WITH[who])
 	sets.erase(who)
+	Edge.busy.erase(who)                                    # it may have been about to learn how the weapon lies in them
 	for key: String in blades.keys():
 		if key.begins_with(who + "/"):
 			blades.erase(key)

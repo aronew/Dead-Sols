@@ -12,6 +12,8 @@ extends RefCounted
 ## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached. In a district: straight to the train.
 ## --bot=seek does the same in a district, but goes to every find first, takes what is there and comes back with the teleporter. So do play, gunner and clumsy.
 ## --bot=duel walks up to one enemy after the other, waits for the blow and answers it with the cut straight through.
+## In a district it buys one of the weapons it finds, takes whatever costs nothing, and spends the rest at the smith's bench: first on its sword. Only
+## --bot=seek buys whatever it can pay.
 ## It only presses buttons a player could press, and it reads the same warnings.
 
 var game: Node
@@ -37,6 +39,10 @@ var out_to := 0.0            ## and the side on which it goes on from there. 0: 
 var goal := 0                ## in a district: which of its finds it is on its way to. After the last one it goes to the train
 var tour: Road.Find = null ## the district it is in, by its first case
 var patience := 0            ## ticks it has spent on earning a move
+var bought := false          ## it has bought a weapon in this district
+var stood := Vector2.ZERO    ## where it was when it last got anywhere,
+var stood_t := 0             ## and for how many ticks it has not, although somebody is near who has not noticed it
+var lets_be := {}            ## whoever it could not get at then: it goes on, unless he comes for it
 
 
 func fill(pad: Pad) -> void:
@@ -212,15 +218,23 @@ func _shoots(pad: Pad, h: Hero, foe: Mob) -> bool:
 
 
 func _nearest(h: Hero) -> Mob:
+	if h.pos.distance_to(stood) > 1.5:
+		stood = h.pos
+		stood_t = 0
 	var best: Mob = null
 	var score := 1e9
 	for m: Mob in game.mobs:
-		if not m.alive():
+		if not m.alive() or (lets_be.has(m.get_instance_id()) and not m.aware()):
 			continue
 		var s := absf(m.pos.x - h.pos.x) + absf(m.pos.y - h.pos.y) * 1.4 + (0.0 if m.aware() else 2.0)
 		if s < score:
 			score = s
 			best = m
+	if best and not best.aware():              # on stairs, where he is on another floor one step on and on hers one step back, it would go to and fro for ever
+		stood_t += 1
+		if stood_t > 240:
+			stood_t = 0
+			lets_be[best.get_instance_id()] = true
 	return best
 
 
@@ -256,7 +270,7 @@ func _travel(pad: Pad, h: Hero) -> void:
 		return                                          # it only stops for a moment at a floor she does not want: she stays on it
 	var r: Room = game.level.rooms[game.here]
 	if game.run.layout:                                   # one way for the whole district, in its own columns and rows
-		if _collects(pad, h) or _goes_back(pad, h):
+		if _collects(pad, h) or _upgrades(pad, h) or _goes_back(pad, h):
 			return
 		r = Room.new()
 		r.name = _leg()
@@ -264,6 +278,8 @@ func _travel(pad: Pad, h: Hero) -> void:
 	if not ways.has(r.name):
 		var file := "res://tests/ways/%s.json" % r.name.replace("_01~", "_flip").replace("_01", "")
 		ways[r.name] = Art.read_json(file) if ResourceLoader.exists(file) else {}
+		if game.run.layout and ways[r.name].is_empty():
+			push_warning("the test player does not know its way: there is no %s (tools/plan/way.js makes it)" % file)
 	var x := floori(h.pos.x) - r.at.x
 	var there: float = game.level.path(h.pos, floorf(h.pos.x) + 0.5, 0.8)         # on stairs a place is the middle of its column
 	var y := roundi((there if there < INF else h.pos.y) - r.at.y)
@@ -325,6 +341,7 @@ func _leg() -> String:
 		tour = first
 		goal = 0
 		patience = 0
+		bought = false
 	var name := "map_%d" % int(game.run.layout.get("id", 0)) + ("e" if game.level.rooms.any(func(r: Room) -> bool: return r.data.has("earns")) else "")
 	var to := _wanted()
 	if script_name == "run" or goal >= to.size():
@@ -341,7 +358,7 @@ func _wanted() -> Array:
 	return out
 
 
-## It stands before a case: takes what is in it, waits until that is hers, and has the next goal when it has been to all cases of this room.
+## It stands before a case: takes what is in it, waits until that is hers, and has the next goal when there is nothing more for it in this room.
 func _collects(pad: Pad, h: Hero) -> bool:
 	_leg()
 	if script_name == "run" or goal >= _wanted().size():
@@ -349,7 +366,7 @@ func _collects(pad: Pad, h: Hero) -> bool:
 	var r: Room = _wanted()[goal]
 	if game.here != r.index or h.state != Hero.S.MOVE or not h.grounded:
 		return false
-	var left: Array = game.road.finds.filter(func(f: Road.Find) -> bool: return f.room == r and not f.taken)
+	var left: Array = game.road.finds.filter(func(f: Road.Find) -> bool: return f.room == r and not f.taken and _wants(f))
 	if left.is_empty() and script_name != "seek" and _learns(pad, h, r):
 		return true
 	if left.is_empty():
@@ -362,12 +379,34 @@ func _collects(pad: Pad, h: Hero) -> bool:
 		return false
 	if game.road.at_hand == f:
 		pad.take = press_wait == 0
+		bought = bought or (pad.take and f.price > 0)
 		press_wait = 12 if pad.take else press_wait
 	elif absf(f.at.x - h.pos.x) > 0.8:
 		pad.x = signf(f.at.x - h.pos.x)
 		going = pad.x
 		_shut_out(pad, h, f.at.x)
 	return true
+
+
+func _wants(f: Road.Find) -> bool:
+	return f.price == 0 or (f.price <= game.road.gold.purse.has and (script_name == "seek" or not bought))
+
+
+## At the workbench before the train: it has its sword worked on as long as it can pay, and then its gun.
+func _upgrades(pad: Pad, h: Hero) -> bool:
+	if script_name == "run" or h.state != Hero.S.MOVE or not h.grounded:
+		return false
+	var bench: Bench = game.road.bench
+	for s in bench.spots:
+		if s.room.index != game.here or s.what != h.carries(s.gun) or bench.price(s) == 0 or bench.price(s) > game.road.gold.purse.has:
+			continue
+		if bench.at_hand == s:
+			pad.take = press_wait == 0
+			press_wait = 12 if pad.take else press_wait
+		elif absf(s.at.x - h.pos.x) > 0.6:
+			_go_to(pad, h, s.at.x)
+		return true
+	return false
 
 
 ## In the room where a move is to be earned: to the one who has it, and then a moment of patience. Not for ever: he may be somewhere it does not get to.
