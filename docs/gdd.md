@@ -41,7 +41,7 @@ The short list. Everything here is explained further down.
 | Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued |
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird is on a TEST PAGE |
-| The inside of the train, with people who sell things | AGREED as the room between districts; what they sell is WANTED |
+| The inside of the train, with Nagi, Kuri and Momo in it | BEING BUILT (28 Dec). Kuri makes weapons stronger for gold. What Nagi pours and what Momo sells is still open |
 | Enemies drop gold, weapon stands cost it (sword **or** gun), and it makes a weapon stronger for this run | BEING BUILT on a test page (28 Dec) |
 | Enemies drop sols | WANTED |
 | Things bought with sols that stay for good | WANTED |
@@ -89,7 +89,7 @@ The short list. Everything here is explained further down.
 
 ## The train
 
-The passthrough room between two districts, AGREED. She boards, walks past the people, and leaves through the door at the far end into the next district. Riding from one district to the next works: TEST PAGE. The inside with its people does not exist yet.
+The passthrough room between two districts, AGREED. She boards, walks past the people, and leaves through the door at the far end into the next district. Riding from one district to the next works: TEST PAGE. The inside with its people is BEING BUILT (28 Dec).
 
 | Who | What for | Status |
 |---|---|---|
@@ -256,5 +256,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 28 Dec | Gold gets built next | fighting has to pay, and there was no sense of reward yet |
 | 28 Dec | All three looks for upgraded weapons, depending on the weapon, instead of one for all | each weapon should feel like its own |
 | 28 Dec | Violet for katana, long katana and laser cannon, dark blue for giant sword, motor sword and double-barrel, lime for twin blades, whip sword and red SMG | grouped by how a weapon fights, and every group has two swords and a gun |
+| 28 Dec | The people on the train come next: Nagi, Kuri and Momo in a train she walks through | the room between two districts |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
