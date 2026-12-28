@@ -102,7 +102,7 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 ## Gold and sols
 
-**Gold is BEING BUILT** on a test page (28 Dec): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). How sols work in detail is still being talked through, and nothing of them gets built before that.
+**Gold is BEING BUILT** on a test page (28 Dec): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). Pictures: [three looks for the upgraded blades](../drafts/gold/blades.jpg) (one of them gets chosen), [the workbench on the train platform](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train. How sols work in detail is still being talked through, and nothing of them gets built before that.
 
 | | Gold | Sols |
 |---|---|---|
