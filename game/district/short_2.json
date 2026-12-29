@@ -1,0 +1,9 @@
+{"id": 102, "wide": 316, "high": 79,
+ "rooms": [
+  {"name": "station", "x": 2, "y": 8, "role": "road", "step": 0},
+  {"name": "theatre~", "x": 74, "y": 5, "role": "road", "step": 1},
+  {"cross": "tank5_lr_1l", "x": 152, "y": 24, "role": "cross", "step": 1.5},
+  {"name": "band~", "x": 124, "y": 49, "role": "find", "step": 1.5},
+  {"name": "steps", "x": 174, "y": 35, "role": "road", "step": 2},
+  {"name": "platform", "x": 260, "y": 37, "role": "train", "step": 3}],
+ "links": [[0, 1, 1, 0, "road", 1], [1, 1, 2, 2, "road", 1], [2, 1, 3, 1, "side", -1], [2, 0, 4, 0, "road", 1], [4, 1, 5, 0, "road", 1]]}

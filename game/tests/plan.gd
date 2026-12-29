@@ -4,8 +4,9 @@ extends Node
 ## phones, where nothing may lie under a button of the page either, and no word under its stick. She stands in another teleporter each time, or in each of them in turn with --all,
 ## which takes six times as long. And every piece that a crossing is put together from has its picture, both ways round.
 ##   godot --headless --path game --fixed-fps 60 res://tests/plan.tscn -- --map=new [--all] [--windows=0,2]
+##   ... --plan=res://district/short.json,res://district/short_2.json      only these, laid by hand. With --map=new as well: these too
 const WINDOWS := [["keys", 1920, 1080], ["keys", 2560, 1080], ["touch", 640, 360], ["touch", 844, 390, 47], ["touch", 667, 331]]      ## [what she is played with, the window, how wide the notch at its left is]
-const BUTTONS := {"Shoot": [188, 102, 74], "Strike": [104, 86, 74], "Use": [112, 170, 58], "Drink": [178, 26, 58]}      ## web/index.html: so far from the right and from below, so large
+const BUTTONS := {"Shoot": [188, 102, 74], "Strike": [104, 86, 74], "Use": [112, 170, 58], "Heal": [178, 26, 58]}      ## web/index.html: so far from the right and from below, so large
 const STICK := Vector3(92, 96, 58)                               ## its middle, from the left and from below, and how far it reaches
 var game: Node
 var seen := 0
@@ -35,7 +36,7 @@ func _ready() -> void:
 		game._fit()
 		for k in 3:
 			await get_tree().process_frame
-		for m: Dictionary in maps.maps:
+		for m: Dictionary in game.run.by_hand + (maps.maps if game.run.which or game.run.by_hand.is_empty() else []):
 			_lay(m)
 			_look(int(m.id), "%s, %d x %d" % w.slice(0, 3))
 	print("%d open maps" % seen)
@@ -79,6 +80,8 @@ func _look(id: int, window: String) -> void:
 	var road: Road = game.road
 	var ports: Ports = road.ports
 	var plan: SmallMap = road.plan
+	if ports.all.is_empty():                                     # only the platform with the train: no teleporter, so no open map
+		return
 	var ends := ports.all.filter(func(p: Ports.Port) -> bool: return p.home != null)
 	var ways: Array = ends.map(func(p: Ports.Port) -> Array: return _way(p))
 	var most: int = ways.reduce(func(n: int, l: Array) -> int: return n * (l.size() + 1), 1)

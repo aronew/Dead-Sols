@@ -34,6 +34,7 @@ func tick(r: Room) -> void:
 		stands = stands + 1 if r.data.has("train") and hero.grounded and x > float(r.data.train[0]) and x < float(r.data.train[1]) and hero.state != Hero.S.DEAD else 0
 		if stands > BOARD:
 			gone = 0
+			game.drinks.dropped()
 			game.note("the doors shut behind her")
 			Sfx.play("shut", -3.0, 0.8)
 		return

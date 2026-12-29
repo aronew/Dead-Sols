@@ -20,6 +20,7 @@ var want := 0.0                 ## how fast it wants to go, ahead
 var pace := 1.0                 ## how fast the drawings of an attack go by
 var ran := -1                   ## the beat of the last tick in which a blow travelled with him
 var met := false                ## this blow has touched her: it does so once
+var lands_in := Rect2()         ## while a blow lands: where. Without a place it is one that travels with the body, and so it is where she is
 var stopped := ""               ## what ended its way when it last asked (clear_run): "", "wall" or "edge"
 
 
@@ -187,7 +188,20 @@ func signal_blow(at := "tip", size := 1.0) -> void:
 func hit(damage: float, area := strike_at) -> bool:
 	sway_v += dir * 0.07
 	sprite.squash = Vector2(1.07, 0.94)
-	return area.intersects(hero.box()) and _lands(damage)
+	if not area.intersects(hero.hit_box()):
+		return false
+	lands_in = area
+	var hurts := _lands(damage)
+	lands_in = Rect2()
+	return hurts
+
+
+## The same for a blow with a way of its own to find out that it meets her: this is where it lands.
+func _lands_on(area: Rect2, damage: float) -> bool:
+	lands_in = area
+	var hurts := _lands(damage)
+	lands_in = Rect2()
+	return hurts
 
 
 ## It meets her. Returns whether it hurts.
@@ -195,7 +209,7 @@ func _lands(damage: float) -> bool:
 	if game.shut_off(middle(), hero.pos + Vector2(0, -1.0)):              # a wall of light stands in between
 		return false
 	if hero.invulnerable():
-		hero.slipped(self)
+		hero.slipped(self, lands_in)
 		return false
 	return hero.hurt(damage * power, signf(hero.pos.x - pos.x) if hero.pos.x != pos.x else dir, hero.pos + Vector2(0, -1.0))
 
@@ -216,7 +230,7 @@ func carried(r: Rect2, fast: float, ticks: int, damage: float, short := 0.25) ->
 	if absf(pos.y - y) > 0.5:                               # up or down a whole step (ronin.gd): it does not hit what is over the corner
 		from.position.y += pos.y - y
 	var area := from.merge(ahead(r))                        # nobody slips through between two ticks
-	if not met and hero.state != Hero.S.DEAD and area.intersects(hero.box()):
+	if not met and hero.state != Hero.S.DEAD and area.intersects(hero.hit_box()):
 		met = true
 		_lands(damage)
 	if stopped:

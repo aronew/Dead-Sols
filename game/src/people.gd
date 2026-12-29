@@ -24,6 +24,9 @@ const AGAIN := 480                    ## nobody makes the same jest twice in so 
 const STOPS := 14                     ## so long she has to stand in front of Nagi before the tray comes down,
 const REACH := Vector2(0.6, 4.6)      ## no further away than this, past her and before her,
 const HELD := 400                     ## and so long at most it is held out
+const SERVES := 4                     ## Is there something on it for her (Bar) she need not stand there as long, and
+const GREETED := 37                   ## Nagi does not finish her greeting: from here on it looks as it does before the tray comes down,
+const DOWN := 24                      ## and this is when it is all the way down
 const OPEN := 84                      ## so long Momo's iron hand is,
 const PAST := 2.0                     ## or until somebody who runs by is so far past her
 ## From this tick on such a move may be left for another. Those that are not here: always, if they go on for ever, and else when they are over
@@ -156,7 +159,7 @@ func hands(pad: Pad) -> void:
 	grip = pad.take_held and (grip or beside(game.hero.pos))
 	if pad.take and grip and not led:
 		for q: Array in them:
-			if absf(game.hero.pos.x - q[1].x) < CLOSE and does(q[0]) in ["near", "idle", "tap"] and not (q[0] == "kuri" and game.road and game.road.forge.minds()):
+			if absf(game.hero.pos.x - q[1].x) < CLOSE and does(q[0]) in ["near", "idle", "tap"] and not (q[0] == "kuri" and game.road and game.road.forge.minds()) and not (q[0] == "nagi" and game.bar.minds()):
 				calls[q[0]] = true
 	if grip:
 		pad.shoot = false
@@ -260,11 +263,18 @@ func _now_and_then(who: String, s: InkSprite) -> void:
 
 func _nagi(s: InkSprite) -> void:
 	var hero: Hero = game.hero
+	var bar: Bar = game.bar
+	var pours := bar.serves()
 	var way: float = s.position.x / Art.CELL - hero.pos.x
 	var goes := hero.pos.x - hero.last.x
 	stands = stands + 1 if with.has("nagi") and hero.grounded and absf(hero.vel.x) < 0.03 and way > -REACH.x and way < REACH.y else 0
 	if glass or s.clip.name in ["idle", "leave"] and calls.get("nagi", false) and absf(goes) > RUNS and goes * way > 0.0:
 		_lifts_a_glass(s, way / goes if goes * way > 0.0 else -INF)
+		return
+	if pours and (stands > SERVES or bar.open) and (s.clip.name == "near" or s.clip.name == "greet" and s.time >= GREETED):
+		offered = true
+		calls.erase("nagi")
+		play("nagi", ["offer", "wait"])
 		return
 	match s.clip.name:
 		"near":
@@ -272,11 +282,11 @@ func _nagi(s: InkSprite) -> void:
 				calls.erase("nagi")
 				offered = false
 				play("nagi", ["leave"])
-			elif not _greets("nagi", ["near"]) and stands > STOPS and not offered:
+			elif not _greets("nagi", ["near"]) and stands > STOPS and not offered and game.drinks.taken == "":
 				offered = true
 				play("nagi", ["offer", "wait"])
 		"wait":
-			if stands == 0 or s.time > HELD:
+			if (stands == 0 or s.time > HELD) if not pours else (not bar.beside(hero.pos) or absf(goes) > RUNS):
 				play("nagi", ["back", "near"])
 		"idle", "busy", "leave":
 			if not _greets("nagi", ["near"]):
@@ -348,8 +358,10 @@ func on_anvil() -> bool:
 	return absf(lies().get_rotation()) > PI - 0.001
 
 
-## Three plain glasses with nothing in them.
+## What Nagi has for her, or three plain glasses with nothing in them.
 func _draw_glasses(on: Node2D, s: InkSprite) -> void:
+	if game.bar.fills(on, s):
+		return
 	var k := Art.CELL
 	for i in 3:
 		var foot := s.anchor("glass%d" % i)

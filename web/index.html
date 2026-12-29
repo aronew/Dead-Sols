@@ -66,7 +66,7 @@ kbd + kbd { margin-left: -4px }
 <canvas id="canvas" tabindex="0">Dead Sols needs a browser that can draw games.</canvas>
 <div id="touch" aria-hidden="true">
   <div id="stick"><i><b></b></i></div>
-  <button class="small" data-key="KeyF" style="right:178px;bottom:26px;--c:#f5a63a">Drink</button>
+  <button class="small" data-key="KeyF" style="right:178px;bottom:26px;--c:#f5a63a">Heal</button>
   <button data-key="KeyK" style="right:20px;bottom:112px;--c:#9fd0c4">Roll</button>
   <button data-key="KeyJ" style="right:104px;bottom:86px">Strike</button>
   <button data-key="KeyL" style="right:188px;bottom:102px;--c:#e0705c">Shoot</button>
@@ -93,7 +93,7 @@ kbd + kbd { margin-left: -4px }
       <li><kbd>S</kbd>slide on your knees, while you run</li>
       <li><kbd>S</kbd><kbd>J</kbd>slam, in the air</li>
       <li><kbd>S</kbd><kbd>Space</kbd>drop through boards and car roofs</li>
-      <li><kbd>F</kbd>drink</li>
+      <li><kbd>F</kbd>heal</li>
       <li><kbd>M</kbd>sound</li>
       <li><kbd>N</kbd>flash frames</li>
       <li>A gamepad works too.</li>
@@ -212,6 +212,11 @@ kbd + kbd { margin-left: -4px }
     };
     requestAnimationFrame(step);
   }
+
+  // ---- in a tab nobody looks at the game stands still, so its rain and its music do too
+  const Sound = window.AudioContext || window.webkitAudioContext, sounds = [];
+  if (Sound) window.AudioContext = class extends Sound { constructor(how) { super(how); sounds.push(this); } };
+  document.addEventListener('visibilitychange', () => { for (const s of sounds) (document.hidden ? s.suspend() : s.resume()).catch(() => { /* then with the next key */ }); });
 
   // ---- start
   async function begin() {

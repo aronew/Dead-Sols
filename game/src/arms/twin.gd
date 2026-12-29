@@ -19,6 +19,8 @@ func _init() -> void:
 	art = "hero_twin"
 	run = 1.08
 	flick = false
+	chaser = "atk3"
+	chaser_high = "air2"
 	swings = {
 		"atk1": {hit = 4, next = 10, free = 13, power = 11.0, reach = Rect2(-0.4, -2.0, 2.6, 2.1), lunge = 0.24, stop = 2, kick = 0.03, cut = 34.0,
 			also = [{hit = 7, cut = -38.0, stop = 1}],
@@ -26,7 +28,7 @@ func _init() -> void:
 		"atk2": {hit = 4, next = 16, free = 19, power = 10.0, reach = Rect2(-0.2, -1.7, 2.9, 1.8), lunge = 0.10, stop = 2, kick = 0.02, cut = 4.0, flat = true, arcs = [[3.0, 17.0, 1.03, 0.20, 8.0, "tip2"]],
 			also = [{hit = 8, reach = Rect2(-2.7, -1.7, 2.8, 1.8), stop = 1}, {hit = 14, stop = 1}],
 			does = [[3, "sound", "swing2", -8.0, 1.30], [8, "sound", "swing2", -11.0, 1.42], [13, "sound", "swing2", -9.0, 1.54], [4, "dust", 0.0, 1.0, 0.5], [10, "dust", 0.0, -1.0, 0.5]]},
-		"atk3": {hit = 5, next = 16, free = 18, power = 8.0, reach = Rect2(-1.4, -2.9, 3.4, 3.0), lunge = 0.0, stop = 1, kick = 0.02, cut = 72.0, weight = 1.35, jump = 9,
+		"atk3": {hit = 5, again = 2, next = 16, free = 18, power = 8.0, reach = Rect2(-1.4, -2.9, 3.4, 3.0), lunge = 0.0, stop = 1, kick = 0.02, cut = 72.0, weight = 1.35, jump = 9,
 			arcs = [[3.0, 15.5, 1.06, 0.17, 7.0, "tip"], [3.0, 15.5, 1.06, 0.17, 7.0, "tip2"]],
 			also = [{hit = 8, cut = -70.0}, {hit = 11}, {hit = 14, cut = -70.0}],
 			does = [[3, "dust", 0.0, -1.0, 0.8], [3, "sound", "swing1", -8.0, 1.25], [7, "sound", "swing2", -9.0, 1.42], [11, "sound", "swing1", -9.0, 1.58], [16, "dust", 0.2, 1.0, 0.7]]},

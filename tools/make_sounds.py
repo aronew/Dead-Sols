@@ -765,6 +765,28 @@ CLEAR = ["call", "tube"]                      # nothing is driven here: they are
 SOFT = {"gold": 1.0, "anvil": 1.2, "ting": 1.2}                      # and these only a little, or a clear note gets rough
 
 
+# ------------------------------------------------------------------ what two of Nagi's drinks do to a gun
+def aloft():
+    """The air under her while her own fire holds her up: a warm stream, and cloth that beats in it. It has to sit under the shots."""
+    d, f = 2.0, 0.25; t = T(d); w = lambda n, p: np.sin(2 * np.pi * n / (d - f) * t + p)
+    x = band(noise(d), 190, 820, 1) * (1 + 0.22 * w(3, 0) + 0.14 * w(7, 1)) + band(noise(d), 900, 2600, 1) * 0.20 * (1 + 0.4 * w(5, 2))
+    beat = np.maximum(w(19, 0.4 * np.sin(2 * np.pi * 2 / (d - f) * t)), 0) ** 3
+    return loop(x + low(noise(d), 420) * beat * 1.5, f)
+
+
+def curl():
+    """A shot goes round a corner that is not there: a thin whistle that dips and comes up again."""
+    d = 0.30; n = int(d * SR); u = T(d) / d
+    f = 1500 - 620 * np.sin(np.pi * u ** 0.8) + 520 * u ** 2
+    e = np.sin(np.pi * u ** 0.7) ** 1.4
+    return room(pad(np.sin(2 * np.pi * np.cumsum(f) / SR) * e * 0.26, moving_band(noise(d), 2600, 1100, 2.6, 0.7)[:n] * e * 1.1), 0.4, 0.14)
+
+
+SOUNDS.update(aloft=by_itself(81, aloft), curl=by_itself(82, curl))
+LOOPS += ["aloft"]
+SOFT.update(aloft=1.0, curl=1.0)
+
+
 # ------------------------------------------------------------------ the ride. All of it is soft and far under the rest: the train is the calm room
 def rolling():
     """Heavy wheels under a wooden floor. Warm and low, and it breathes a little."""
@@ -879,6 +901,162 @@ def servo():
 SOUNDS.update(hearth=by_itself(71, hearth), engine=by_itself(72, small_engine), glasses=by_itself(73, glasses), tap=by_itself(74, tap), iron=by_itself(75, iron), servo=by_itself(76, servo))
 LOOPS += ["hearth", "engine"]
 SOFT.update(hearth=1.0, engine=1.0, glasses=1.0, tap=1.0, iron=1.0, servo=1.0)
+
+
+# ---------------------------------------------------------------- what Nagi pours (bar.gd)
+def clink():
+    """A fingernail against the rim of a full glass: one clear, soft note."""
+    g = [(1, 1, 1, 0), (2.41, .34, .55, 1), (4.52, .10, .3, 2)]
+    return room(pad(bell(0.42, 1976, g, 0.075) * 0.8, low(tock(0.02, 1500, 0.002), 5200) * 0.16), 0.5, 0.12, 5200)
+
+
+def glass_up():
+    """A glass leaves a tray: its foot lets go of the metal, it rings a little, and what is in it swings once from side to side."""
+    foot = pad(tock(0.05, 640, 0.006) * 0.55, band(noise(0.05), 1400, 5200) * env(int(.05 * SR), .003, .010) * 0.35)
+    ring = bell(0.50, 1661, [(1, 1, 1, 0), (2.32, .42, .6, 1), (4.25, .16, .3, 2)], 0.085) * 0.55
+    slosh = lambda f, d: low(moving_band(noise(d), f, f * 1.9, 3.0), 2200) * np.sin(np.pi * np.arange(int(d * SR)) / int(d * SR)) ** 1.5
+    return room(pad(foot, at(ring, 0.012), at(slosh(420, 0.11) * 0.8, 0.06), at(slosh(520, 0.13) * 0.55, 0.19), at(sweep(0.05, 420, 900) * env(int(.05 * SR), .004, .014) * 0.16, 0.13)), 0.5, 0.13, 4200)
+
+
+def swallow():
+    """She drinks it: two swallows, and then she breathes out, content. No voice in it."""
+    def gulp(f, loud):
+        d = 0.115
+        t = T(d)
+        tone = np.sin(2 * np.pi * np.cumsum(f * (0.62 + 0.75 * (t / d) ** 1.6)) / SR) * env(len(t), 0.010, 0.030)
+        return pad(tone, 0.45 * np.sin(2 * np.pi * np.cumsum(f * 2.1 * (0.62 + 0.75 * (t / d) ** 1.6)) / SR) * env(len(t), 0.012, 0.020),
+                   low(noise(d), 700) * env(len(t), 0.004, 0.016) * 0.9, at(band(noise(0.012), 900, 2600) * env(int(.012 * SR), .0008, .003) * 0.22, 0.062)) * loud
+    d = 0.62
+    u = T(d) / d
+    breath = (moving_band(noise(d), 1500, 760, 1.3) + 0.5 * moving_band(noise(d), 3100, 2100, 2.0)) * np.minimum(u / 0.16, 1) ** 1.4 * (1 - u) ** 1.7
+    return room(pad(gulp(255, 1.0), at(gulp(225, 0.85), 0.175), at(breath * 1.25, 0.40)), 0.45, 0.10, 3000)
+
+
+SOUNDS.update(clink=by_itself(131, clink), glass_up=by_itself(132, glass_up), swallow=by_itself(133, swallow))
+SOFT.update(clink=1.0, glass_up=1.0, swallow=1.0)
+
+
+# ---- four of Nagi's drinks: what they do to a jump and to a roll
+def whirl():
+    """A blade that goes round her twice: each time it comes past the ear it is slower, lower and further away. Under it the air that is torn along."""
+    out = []
+    for t, d, f, v in ((0.0, 0.13, 5200, 1.0), (0.085, 0.17, 3600, .62), (0.20, 0.24, 2300, .34)):
+        n = int(d * SR)
+        out.append(at(moving_band(noise(d), f * 0.30, f, 1.5, 0.5) * np.sin(np.pi * (np.arange(n) / n) ** 0.7) ** 1.6 * v * 1.7, t))
+    return room(pad(*out, low(noise(0.30), 300) * env(int(.30 * SR), .03, .09) * 1.4, at(bell(0.34, 1870, STEEL, 0.09) * 0.07, 0.03)), 0.5, 0.14)
+
+
+def hop():
+    """One more jump: a bubble that comes up and bursts, and two small glass tones, the second one higher. It has to be heard through a blow."""
+    d = 0.055
+    pop = sweep(d, 330, 1180, 1.6) * env(int(d * SR), .004, .020)
+    return room(pad(pop * 1.0, at(pop * 0.35, 0.034), at(bell(0.30, 1174.66, CHIME, 0.045) * 0.42, 0.012), at(bell(0.42, 1760.0, CHIME, 0.070) * 0.50, 0.062),
+                    band(noise(0.010), 2500, 8000) * env(int(.010 * SR), .0002, .002) * 0.5), 0.4, 0.14, 5200)
+
+
+def springs():
+    """Both feet against a wall, and off it: the stamp, a little grit, and right after it the air she shoots into."""
+    stamp = pad(low(noise(0.10), 420) * env(int(.10 * SR), .0008, .020) * 3.0, sweep(0.13, 150, 52, 0.5) * env(int(.13 * SR), .001, .035) * 1.5, tock(0.05, 410, 0.008) * 0.5)
+    grit = band(noise(0.09), 1500, 6000) * env(int(.09 * SR), .002, .022) * 0.5
+    n = int(0.24 * SR)
+    air = moving_band(noise(0.24), 700, 4300, 1.6, 0.7) * np.sin(np.pi * (np.arange(n) / n) ** 0.55) ** 1.8 * 1.5
+    return room(pad(stamp, grit, at(air, 0.030)), 0.5, 0.14)
+
+
+def featherlight():
+    """A jump that nothing can hit: a breath drawn in, and a high tone that is hardly there."""
+    n = int(0.26 * SR)
+    air = moving_band(noise(0.26), 1500, 5600, 2.4, 0.8) * np.sin(np.pi * (np.arange(n) / n) ** 0.8) ** 2
+    return room(pad(air * 0.9, at(bell(0.5, 1567.98, CHIME, 0.10) * 0.20, 0.02), at(bell(0.5, 2349.3, CHIME, 0.09) * 0.13, 0.07)), 0.7, 0.2, 6000)
+
+
+SOUNDS.update(whirl=by_itself(101, whirl), hop=by_itself(102, hop), springs=by_itself(103, springs), featherlight=by_itself(104, featherlight))
+SOFT.update(hop=1.0, featherlight=1.0)
+
+
+# ------------------------------------------------------------------ three of Nagi's drinks: No Spill, Express, Hot Sake
+GLASS = [(1, 1, 1, 0), (2.32, .5, .6, 1), (4.25, .22, .3, 2), (6.63, .08, .2, .5)]
+
+
+def nospill():
+    """The sword comes up out of the roll with all that was in the swing: air drawn in, and the rim of a full glass that sings when it stands still."""
+    d = 0.085; u = T(d) / d
+    drawn = moving_band(noise(d), 700, 5200, 2.0, 1.6) * u ** 1.8 * 1.5
+    rim = pad(bell(0.42, 1661, GLASS, 0.085) * 0.62, bell(0.36, 2489, GLASS, 0.060) * 0.30)
+    return room(pad(drawn, at(rim, 0.045), at(bell(0.20, 830, STEEL, 0.030) * 0.22, 0.045)), 0.5, 0.14, 6000)
+
+
+def express():
+    """A train goes by a hand's breadth away: the air ahead of it, one clean cut in the middle, and all of it is lower once it is past."""
+    d = 0.30; t = T(d); u = t / d
+    air = moving_band(noise(d), 4600, 620, 1.5, 0.45) * np.minimum(u / 0.10, 1) * np.exp(-np.maximum(t - 0.03, 0) / 0.060) * 1.7
+    blade = sum(v * np.sin(2 * np.pi * np.cumsum(f * (1.0 - 0.16 * np.minimum(u / 0.45, 1))) / SR + f) for f, v in ((1760, .5), (2637, .34), (4186, .16))) * env(len(t), 0.002, 0.055) * 0.42
+    body = sweep(0.20, 150, 52, 0.4) * env(int(0.20 * SR), 0.002, 0.045) * 1.1
+    edge = high(noise(0.03), 3200) * env(int(0.03 * SR), 0.0004, 0.006) * 0.8
+    return room(pad(air, blade, body, edge), 0.45, 0.14, 4200)
+
+
+def sake():
+    """It goes down, it burns, and then it glows: one breath drawn in, a small flame that catches, and the warmth after it."""
+    d = 0.60; t = T(d); u = t / d
+    breath = moving_band(noise(0.16), 900, 2600, 1.6, 1.0) * np.sin(np.pi * T(0.16) / 0.16) ** 1.5 * 0.55
+    n = noise(d)
+    catches = (low(n, 900) * 1.7 + band(n, 1200, 4200) * 0.35) * (1 + 0.35 * np.sin(2 * np.pi * 23 * t + 3 * u)) * np.minimum(u / 0.12, 1) ** 1.5 * np.exp(-np.maximum(t - 0.08, 0) / 0.11)
+    glow = sum(v * np.sin(2 * np.pi * f * t + f) for f, v in ((196.0, .5), (293.7, .36), (392.0, .22), (587.3, .10))) * np.minimum(u / 0.25, 1) * np.exp(-np.maximum(t - 0.15, 0) / 0.13) * 0.55
+    return room(pad(breath, at(pad(catches, glow), 0.09)), 0.6, 0.18, 2800)
+
+
+SOUNDS.update(nospill=by_itself(81, nospill), express=by_itself(82, express), sake=by_itself(83, sake))
+SOFT.update(nospill=1.0, express=1.2, sake=1.1)
+
+
+# ------------------------------------------------------------------ three of Nagi's drinks that move the others
+def cheers():
+    """His Round: two full glasses are knocked together, and a blow goes on past them."""
+    g = [(1, 1, 1, 0), (2.32, .5, .6, 1), (4.25, .22, .3, 2), (6.63, .08, .2, .5)]
+    air = moving_band(noise(0.22), 2600, 700, 1.6, 0.6)
+    return room(pad(bell(0.42, 1661, g, 0.085), at(bell(0.36, 2217, g, 0.065) * 0.7, 0.026), tock(0.05, 640, 0.008) * 0.5, air * np.sin(np.pi * T(0.22) / 0.22) ** 2 * 0.55), 0.5, 0.14, 6500)
+
+
+def hauled():
+    """Drinks on Me: the air is drawn in, and soles scrape after it until they stand."""
+    d = 0.42; n = int(d * SR); u = np.arange(n) / n
+    air = moving_band(noise(d), 320, 1500, 1.4, 1.6) * u ** 1.6 * np.minimum((1 - u) / 0.12, 1) * 1.5
+    grit = 0.55 + 0.45 * np.abs(low(noise(d), 60) / 0.05).clip(0, 1)
+    soles = band(noise(d), 900, 4200) * grit * np.interp(u, [0, .15, .7, .92, 1], [0, .5, .8, .25, 0]) * 0.42
+    return room(pad(air, soles, at(low(noise(0.09), 420) * env(int(.09 * SR), .001, .016) * 1.6, 0.36)), 0.4, 0.12, 3200)
+
+
+def swapped():
+    """Swap Seats: two of them go past each other, one up and one down, and both are there."""
+    d = 0.20; w = np.sin(np.pi * (T(d) / d) ** 0.7) ** 2
+    past = moving_band(noise(d), 700, 3900, 2.0) * w + moving_band(noise(d), 3300, 520, 2.0) * w * 0.9
+    there = sweep(0.09, 420, 980, 0.6) * env(int(.09 * SR), .002, .020) * 0.55
+    return room(pad(past * 1.3, at(there, 0.13), at(sweep(0.10, 620, 250, 0.6) * env(int(.10 * SR), .002, .024) * 0.5, 0.17)), 0.4, 0.13, 5200)
+
+
+SOUNDS.update(cheers=by_itself(81, cheers), hauled=by_itself(82, hauled), swapped=by_itself(83, swapped))
+SOFT.update(cheers=1.0, hauled=1.2, swapped=1.2)
+
+
+# ------------------------------------------------------------------ two of Nagi's drinks
+def chaser():
+    """A small glass is put down on brass, and it rings: now."""
+    g = [(1, 1, 1, 0), (2.32, .45, .5, 1), (4.25, .16, .25, 2)]
+    x = pad(tock(0.05, 940, 0.006) * 0.55, at(bell(0.40, 1864.66, g, 0.085), 0.006), at(bell(0.40, 2793.83, g, 0.060) * 0.35, 0.030))
+    return room(x, 0.4, 0.10, 7000)
+
+
+def shadow():
+    """A cut that has already been made once: only the air of it, from far off, and one breath of a glass behind it."""
+    d = 0.30; t = T(d)
+    x = moving_band(noise(d), 900, 2600, 1.1, 0.7) * np.sin(np.pi * np.minimum(t / d, 1) ** 0.6) ** 2
+    y = bell(d, 1396.91, [(1, 1, 1, 0), (2.0, .3, .6, 1)], 0.09) * np.minimum(t / 0.05, 1) * 0.10
+    return room(pad(x, at(y, 0.04)), 0.7, 0.45, 2600)
+
+
+SOUNDS.update(chaser=by_itself(91, chaser), shadow=by_itself(92, shadow))
+SOFT.update(chaser=1.0, shadow=1.0)
 
 
 def pluck(f, d, bright=0.5):

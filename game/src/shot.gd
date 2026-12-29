@@ -23,6 +23,7 @@ var back := false               ## the hook is on its way home
 var holds := false              ## the hook has the hero
 var near := false               ## its dodge has been counted
 var struck := {}
+var tone := Fx.HOT              ## the light behind an arrow that flies for her. In another one a drink has sent it on, and it is no golden hit
 
 
 func fire(where: Node, who: Mob, what: String, at: Vector2, way: Vector2, force: float) -> void:
@@ -96,7 +97,7 @@ func _arrow() -> void:
 				struck[m] = true
 				game.freeze(6)
 				game.punch(0.04, m.middle())
-				m.take(damage, signf(vel.x), 0.22, atan2(vel.y, absf(vel.x)), true, false)
+				m.take(damage, signf(vel.x), 0.22, atan2(vel.y, absf(vel.x)), tone == Fx.HOT, false)
 				queue_free()
 				return
 
@@ -147,12 +148,12 @@ func _wave() -> void:
 
 func _try_hero() -> bool:
 	var h: Hero = game.hero
-	if h.state == Hero.S.DEAD or not box().intersects(h.box()):
+	if h.state == Hero.S.DEAD or not box().intersects(h.hit_box()):
 		return false
 	if h.invulnerable():
 		if not near:
 			near = true
-			h.slipped(by if is_instance_valid(by) else null)
+			h.slipped(by if is_instance_valid(by) else null, Rect2(), self)
 		return false
 	h.hurt(damage, signf(vel.x), pos if kind != "wave" else h.pos + Vector2(0, -0.6))
 	if kind != "hook":
@@ -216,7 +217,9 @@ func _draw() -> void:
 		"arrow":
 			draw_arrow(self, -vel.normalized() * 1.02 * C, vel.normalized())
 			if not foe and stuck == 0:                    # on its way back it leaves a streak
-				Pen.stroke(self, PackedVector2Array([-vel.normalized() * 3.4 * C, -vel.normalized() * 1.4 * C, Vector2.ZERO]), 7.0, Fx.HOT, 0.8)
+				Pen.stroke(self, PackedVector2Array([-vel.normalized() * 3.4 * C, -vel.normalized() * 1.4 * C, Vector2.ZERO]), 7.0, tone, 0.8)
+				if tone != Fx.HOT:
+					Pen.stroke(self, PackedVector2Array([-vel.normalized() * 3.0 * C, -vel.normalized() * 1.4 * C, Vector2.ZERO]), 3.6, Fx.FOAM, 0.8)
 		"hook":
 			if is_instance_valid(by):
 				var hand := (by.position + by.sprite.anchor("hand", Vector2(0, -1.3)) * C) - position

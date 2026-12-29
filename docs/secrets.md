@@ -18,7 +18,7 @@ The five ways to find one are AGREED (27 Dec 2026). The first, the white bird, i
 
 Still open here:
 
-- What lies inside is only a stand-in: one weapon in a case, and one healing drink filled up again.
+- What lies inside is only a stand-in: one weapon in a case, and one flask filled again.
 - In the turned palm house, at full speed, one sees the bird dive over the edge but not into the hole. It then sits beside it and calls.
 - Its call has only been measured, nobody has judged it by ear.
 
@@ -90,7 +90,7 @@ Until enough places have a spot, some districts will have one or none. A secret 
 
 A secret is never empty, never a trap, and never holds something one needs to win. The numbers are first values, based on the newer gold and sols proposal in the design document, which is not agreed yet.
 
-- Always: one healing drink back, and a purse of 100 gold. That is half the price of a weapon at a stand.
+- Always: one flask filled again, and a purse of 100 gold. That is half the price of a weapon at a stand.
 - In one of the two secrets: 10 sols, about a tenth of what a district brings. They are lost at death like all unspent sols.
 - In the other one: a permanent find, as long as there are any left. This is a blueprint for a weapon or an outfit, which she brings to Momo on the train. If she dies before the train, the first secret of her next run holds it again, so it is never lost to bad luck. When all are found, there is a weapon to swap instead.
 - An empty place is kept for the author: a small thing to look at or read that belongs to the story. Nothing is written for it here.

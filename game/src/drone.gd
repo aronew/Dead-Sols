@@ -86,7 +86,7 @@ func think() -> void:
 			want = fly
 			if st % 5 == 1:
 				game.fx.ghost(sprite, pos + LIFT, Fx.RED, 9, sprite.rotation)
-			if not hit_done and box().grow(-0.05).intersects(hero.box()):
+			if not hit_done and box().grow(-0.05).intersects(hero.hit_box()):
 				if hero.invulnerable():
 					hero.slipped(self)
 				else:

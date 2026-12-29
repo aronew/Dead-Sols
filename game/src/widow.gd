@@ -510,7 +510,7 @@ func _drops() -> void:
 		game.fx.ghost(sprite, pos, Color("2a3b44"), 6)
 	if st > 5:
 		game.fx.fall_lines(pos + Vector2(0, -0.6), 1)
-	if not grounded and not met and not hero.grounded and st > 3 and hero.state != Hero.S.DEAD and Rect2(pos.x - 0.55, pos.y - 0.7, 1.1, 0.7).intersects(hero.box()):      # whoever has jumped up to meet her
+	if not grounded and not met and not hero.grounded and st > 3 and hero.state != Hero.S.DEAD and Rect2(pos.x - 0.55, pos.y - 0.7, 1.1, 0.7).intersects(hero.hit_box()):      # whoever has jumped up to meet her
 		met = true
 		_lands(HURTS)
 	if grounded:
@@ -531,9 +531,9 @@ func _drops() -> void:
 
 func _strikes_the_floor() -> void:
 	physics()
-	if st < LANDS and not met and hero.state != Hero.S.DEAD and Rect2(BLOW.position + pos, BLOW.size).intersects(hero.box()):
+	if st < LANDS and not met and hero.state != Hero.S.DEAD and Rect2(BLOW.position + pos, BLOW.size).intersects(hero.hit_box()):
 		met = true
-		_lands(HURTS)
+		_lands_on(Rect2(BLOW.position + pos, BLOW.size), HURTS)
 
 
 # ------------------------------------------------------------------ on the floor

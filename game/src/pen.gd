@@ -6,6 +6,11 @@ const RIM := 0.62               ## half of that rim, in pixels of the stage
 ## For every node that draws plain colours: it turns them into light, shade and ink on a stark frame.
 static var FLAT: ShaderMaterial = _flat()
 
+## One dot of the size 1, its rim, and the triangles of as many dots as were drawn at once the last time.
+static var disc := PackedVector2Array()
+static var hoop := PackedVector2Array()
+static var corners := PackedInt32Array()
+
 
 static func _flat() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -57,6 +62,40 @@ static func shape(on: CanvasItem, pts: PackedVector2Array, centre: Vector2, col:
 	var edge := pts.duplicate()
 	edge.append(pts[0])
 	on.draw_polyline(edge, Color("12201d"), line, true)
+
+
+## Many round dots of one colour, one over the other. Each has the very points of draw_circle(at, r, col, true, -1.0, true), but the card gets all of them
+## in one piece. Every piece is made anew for every picture, and the two ends of her sash took 184 of them.
+static func dots(on: CanvasItem, at: PackedVector2Array, wide: PackedFloat32Array, col: Color) -> void:
+	var n := at.size()
+	if disc.is_empty():
+		var step := Vector2(TAU / 64.0, 0.0).x           # as coarse as the engine counts, so that not even the last digit is another one
+		for i in 65:
+			hoop.append(Vector2.from_angle(i * step))
+		disc = hoop.duplicate()
+		disc.append(Vector2.ZERO)
+	if corners.size() != n * 576:
+		corners.clear()
+		for k in n:
+			var o := k * 131
+			for i in range(o, o + 64):
+				corners.append_array([o + 65, i, i + 1])
+			for i in range(o, o + 64):                   # and the rim, which fades out
+				corners.append_array([i, i + 66, i + 1, i + 1, i + 66, i + 67])
+	var one := PackedColorArray()
+	one.resize(131)
+	one.fill(col)
+	for i in range(66, 131):
+		one[i].a = 0.0
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	for k in n:
+		var r := maxf(wide[k] - 0.3125, 0.0)
+		var far := r + 1.25 * (1.0 if r >= 0.5 else r)
+		pts.append_array(Transform2D(Vector2(r, 0.0), Vector2(0.0, r), at[k]) * disc)
+		pts.append_array(Transform2D(Vector2(far, 0.0), Vector2(0.0, far), at[k]) * hoop)
+		cols.append_array(one)
+	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), corners, pts, cols)
 
 
 static func _lay(on: CanvasItem, a: PackedVector2Array, b: PackedVector2Array, away: PackedVector2Array, col: Color) -> void:

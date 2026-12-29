@@ -11,7 +11,7 @@
 #   GAME=district web/build.sh  builds the test page of a district that is laid out anew every run (--map=new, docs/district.md). Result: game/export/district
 #   GAME=holes web/build.sh     the same with a short map of its own first (--plan=), on which she earns a move (--earn=). Result: game/export/holes
 #   GAME=gold web/build.sh      the same with full maps only, the first run always on the same one (--first=), for what gold is good for. Result: game/export/gold
-#   GAME=train web/build.sh     the same, but every run begins beside the train (--plan=), with some gold (--gold=), for the ride and those who live there. Result: game/export/train
+#   GAME=train web/build.sh     the same, but every run begins beside the train, and two short districts come before the whole ones (--plan=), with some gold (--gold=) and every drink there is (--bar=all), for the ride and those who live there. Result: game/export/train
 #   PACK=1                     goes with any of these: the pictures, sounds and fonts travel in a few big files instead of some 250 small ones
 # What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg, and more pictures for it in web/NAME/.
 # The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
@@ -24,6 +24,19 @@ out=game/export/$what
 rm -rf "$out"; mkdir -p "$out" "$raw"; touch game/export/.gdignore
 godot --headless --path game --export-release "Web" export/web/index.html > "$raw/export.log" 2>&1 || { tail -20 "$raw/export.log"; exit 1; }
 cp "$raw/index.js" "$out/engine.js"
+# Every shape the game draws gets new numbers from the engine, some 1000 in every picture, and it keeps a list as long as the highest of them: some 100 MB
+# more with every minute, until a phone throws the page out. So the numbers of shapes that are gone are given out again
+python3 - "$out/engine.js" <<'P'
+import sys
+js = open(sys.argv[1]).read()
+for old, new in (("getNewId:table=>{", "getNewId:table=>{if(table.gone&&table.gone.length)return table.gone.pop();"),
+                 ("GL.buffers[id]=null;", "GL.buffers[id]=null;(GL.buffers.gone=GL.buffers.gone||[]).push(id);"),
+                 ("GLctx.deleteVertexArray(GL.vaos[id]);", "if(GL.vaos[id])(GL.vaos.gone=GL.vaos.gone||[]).push(id);GLctx.deleteVertexArray(GL.vaos[id]);")):
+    if js.count(old) != 1:
+        raise SystemExit(f"web/build.sh: the engine's own script is another one than before, `{old}` is in it {js.count(old)} times. See how it gives out and forgets numbers now, and mend these three lines")
+    js = js.replace(old, new)
+open(sys.argv[1], "w").write(js)
+P
 cp "$raw/index.audio.worklet.js" "$out/engine.audio.worklet.js"
 cp "$raw/index.audio.position.worklet.js" "$out/engine.audio.position.worklet.js"
 cp "$raw/index.wasm" "$out/engine.wasm"
@@ -52,15 +65,16 @@ if words:
     known = asked if asked and "..." not in asked else known + asked      # a list without "..." never comes to the usual rooms
 # a district (--map=, --plan=): the places its maps name, each the way round it stands there, and what they are joined with. Other pages have none of that
 maps = json.load(open(f"{g}/district/maps.json")) if os.path.exists(f"{g}/district/maps.json") else {"maps": [], "crossings": {}}
-numbers, plan, earns = (re.search(q, words) for q in (r"--map=([\w,]+)", r"--plan=res://([\w/.]+)", r"--earn=(\w+)"))
+numbers, plans, earns = (re.search(q, words) for q in (r"--map=([\w,]+)", r"--plan=([\w/.:,]+)", r"--earn=(\w+)"))
+plans = [f.removeprefix("res://") for f in plans[1].split(",")] if plans else []      # those laid by hand, one behind the other
 if numbers and numbers[1] != "new":                       # only some of them: the others stay at home
     maps["maps"] = [m for m in maps["maps"] if str(m["id"]) in numbers[1].split(",")]
-mine = maps["maps"] * bool(numbers) + ([json.load(open(f"{g}/{plan[1]}"))] if plan else [])
+mine = maps["maps"] * bool(numbers) + [json.load(open(f"{g}/{f}")) for f in plans]
 laid = {r["name"] for m in mine for r in m["rooms"] if "name" in r}
 if earns:                                                 # and the place where she earns a move, for each small room it can stand in for (run.gd)
     first = [min((r for r in m["rooms"] if r["role"] == "find" and not r.get("big")), key=lambda r: r["step"], default=None) for m in mine]
     laid |= {re.search(r'const EARNED := "(\w+)"', run)[1] + "~" * r["name"].endswith("~") for r in first if r}
-if mine and (plan or numbers[1] != "new"):
+if mine and (plans or numbers[1] != "new"):
     maps["crossings"] = {k: v for k, v in maps["crossings"].items() if any(r.get("cross") == k for m in mine for r in m["rooms"])}
 if laid:
     known = " ".join(laid)
@@ -90,16 +104,20 @@ stays |= folk(every) - (set() if market else folk(every - rooms))
 print("enemies of single districts:", ", ".join(sorted(foes & met)) or "none")
 silent = {"coin.wav", "chest.wav"} | (set() if laid else {"gold.wav", "tink.wav", "short.wav"}) | ({"rumble.wav"} if not laid and not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
 silent |= set() if folk(every - rooms) else {f"{n}.wav" for n in ("rolling", "joint", "roof_rain", "brakes", "halt", "door", "glasses", "tap", "iron", "servo", "hearth", "engine")}      # what one hears in the train and nowhere else
+# the glasses, how she drinks from them and what a drink does stay at home where nobody pours
+pours = not market and ("nagi" in folk(every - rooms) or "--drinks=" in words)
+undrunk = set() if pours else {f"{n}.wav" for n in ("clink", "glass_up", "swallow", "aloft", "chaser", "cheers", "curl", "express", "featherlight", "hauled", "hop", "nospill", "sake", "shadow", "springs", "swapped", "whirl")}
+stays |= set() if pours else {"drinks", "sip"}
 print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
 # the colours and the far city of an area stay at home when none of its rooms is on the page
 here = {json.load(open(f)).get("area", "station") for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")}
 away = {os.path.basename(f)[:-5] for f in glob.glob("art/areas/*.json")} - here
 art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d not in stays and (laid or d not in ("signs", "gold", "edge")) and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in away]
 SKY = ["art/station/day.json", "art/station/palette.bin"] if market else []      # the colours of the day and of the far city, which every place shares
-for pat in ("src/*.gd", "src/arms/*.gd", "src/road/*.gd", "src/*.gdshader", "src/road/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json", *(["district/maps.json"] if laid else []), *([plan[1]] if plan else []))), *(f"art/{d}/*.json" for d in art)):
+for pat in ("src/*.gd", "src/arms/*.gd", f"src/drinks/{'*' if pours else 'drink'}.gd", "src/road/*.gd", "src/*.gdshader", "src/road/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json", *(["district/maps.json"] if laid else []), *plans)), *(f"art/{d}/*.json" for d in art)):
     text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}")) if not (pat == "rooms/*.json" and os.path.basename(f).rsplit("_", 1)[0] in rooms)]
 files = {t: open(f"{g}/{t}").read() for t in text + [f for f in SKY if f.endswith(".json")]}
-if laid and (plan or numbers[1] != "new"):
+if laid and (plans or numbers[1] != "new"):
     files["district/maps.json"] = json.dumps(maps)
 if market:
     files["project.godot"] = files["project.godot"].replace("res://main.tscn", "res://district.tscn")
@@ -110,7 +128,7 @@ for f in sorted([f for d in art for f in glob.glob(f"{g}/art/{d}/*.bin")] + [f"{
 json.dump(files, open(f"{out}/game.json", "w"), indent=0)
 for pat in ("icon.png", "sound/*.wav", "sound/*.ogg", "fonts/*.woff"):
     for f in sorted(glob.glob(f"{g}/{pat}")):
-        if not market and os.path.basename(f) in silent:
+        if (not market and os.path.basename(f) in silent) or os.path.basename(f) in undrunk:
             continue
         dst = f"{out}/game/{os.path.relpath(f, g)}"
         os.makedirs(os.path.dirname(dst), exist_ok=True)

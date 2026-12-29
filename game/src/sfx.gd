@@ -25,6 +25,7 @@ func _ready() -> void:
 	AudioServer.add_bus_effect(0, limit)
 	for n in ["swing1", "swing2", "swing3", "axe", "hit1", "hit2", "hit3", "crit", "die", "jump", "jump2", "land", "step", "dodge", "perfect", "slam",
 			"hurt", "warn", "raise", "notice", "breach", "wisp", "dash", "drink", "block", "deflect", "splash", "wet", "bow", "draw", "wire", "reel", "stomp",
+			"cheers", "hauled", "swapped",
 			"steam", "tick", "cutdown", "sheath", "iai", "sever", "flap", "burst", "thud", "clank", "gash", "click", "rattle", "crack", "clack", "hook", "motor_on",
 			"lamp", "laser", "shot", "mag_out", "mag_in", "dry", "boom", "unlock", "brass", "shut", "port_open", "port_shut",
 			"fins", "ray", "fan", "finger", "knuckles", "bite", "let_go", "skid", "ratchet", "notch", "pressure", "ram",
@@ -32,8 +33,10 @@ func _ready() -> void:
 			"soles", "guard", "streak", "home", "salute", "taut", "needle", "stick", "tug", "free", "splinter", "heel",
 			"crowbar", "palms", "clamp", "porcelain", "cleave", "pulse", "panel", "seal", "scatter", "strap", "downpour", "boards", "prise", "crate", "peg", "unhook", "shingles",
 			"knees_wet", "knees_dry", "bamboo", "slides", "pole", "reaps", "snapped", "knock", "lightfall", "snuff", "kindle", "clatter",
+			"nospill", "express", "sake",
 			"call", "dive", "unveil", "wing", "starter", "tube", "slats", "indoors", "anvil", "ting",
-			"joint", "brakes", "halt", "door", "glasses", "tap", "iron", "servo"]:
+			"joint", "brakes", "halt", "door", "glasses", "tap", "iron", "servo",
+			"clink", "glass_up", "swallow", "whirl", "hop", "springs", "featherlight", "curl", "chaser", "shadow"]:
 		streams[n] = Art.sound("res://sound/%s.wav" % n)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()

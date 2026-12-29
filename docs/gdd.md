@@ -41,11 +41,11 @@ The short list. Everything here is explained further down.
 | Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued |
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird is on a TEST PAGE |
-| The inside of the train, with Nagi, Kuri and Momo in it | TEST PAGE (29 Dec, how it works: [train.md](train.md)). Kuri makes weapons stronger for gold. What Momo sells is still open |
+| The inside of the train, with Nagi, Kuri and Momo in it | TEST PAGE (29 Dec, how it works: [train.md](train.md)). Kuri makes weapons stronger for gold, Nagi pours a drink on each of the first three rides ([drinks.md](drinks.md)). What Momo sells is still open |
 | Enemies drop gold, weapon stands cost it (sword **or** gun), and it makes a weapon stronger for this run | on a TEST PAGE (28 Dec) |
 | Enemies drop sols | WANTED |
 | Things bought with sols that stay for good | WANTED |
-| Mutations and buffs: Nagi's fifteen drinks ([the list](../drafts/drinks/plan.md)) | AGREED (29 Dec), being built for the train's TEST PAGE |
+| Mutations and buffs: Nagi's fifteen drinks | TEST PAGE (29 Dec, how they work: [drinks.md](drinks.md)) |
 | A super that clears a crowd | WANTED, three pictures to choose from |
 | Two skills besides sword and gun | OPEN, chosen once, not confirmed |
 | How she grows during a run | OPEN |
@@ -56,7 +56,7 @@ The short list. Everything here is explained further down.
 
 **A run** is how far she gets before she dies. It begins at the station and ends with her death, or with the last boss beaten.
 
-**Now, IN THE GAME:** the station, then hand-built rooms in a new order every run, without an end. Enemies slowly get stronger. A cleared room gives a drink back, and every four rooms she is healed. No gold, no choices, no goal, nothing kept.
+**Now, IN THE GAME:** the station, then hand-built rooms in a new order every run, without an end. Enemies slowly get stronger. A cleared room fills a flask, and every four rooms she is healed. No gold, no choices, no goal, nothing kept.
 
 **The aim, AGREED:** 3 districts → boss 1 → 2 districts → boss 2 → 1 district → last boss. A train ride lies between the districts. Dying ends the run.
 
@@ -95,7 +95,7 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 |---|---|---|
 | **Momo**, engineer with pink hair and a huge machine arm | takes sols and feeds them to the train's engine, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | lives in the train, TEST PAGE. Her uses WANTED |
 | **Kuri**, gentle smith with weapons in his iron back | takes gold, makes the sword or gun in her hand stronger for this run, or sells another one | makes both stronger, TEST PAGE ([gold.md](gold.md)). That he sells one: WANTED |
-| **Nagi**, bartender with long blue hair | free: on each of the first three rides three drinks, a Bold, a Cool and a Strange one. She takes one, and it changes how she fights for the rest of the run | lives in the train, TEST PAGE. Her [fifteen drinks](../drafts/drinks/plan.md) are AGREED (29 Dec) and being built: nine are there from the start, six will be unlocked at Momo's |
+| **Nagi**, bartender with long blue hair | free: on each of the first three rides three drinks, a Bold, a Cool and a Strange one. She takes one, and it changes how she fights for the rest of the run | lives in the train, TEST PAGE. Her [fifteen drinks](drinks.md) too: nine are there from the start, six will be unlocked at Momo's. On the test page all fifteen come |
 | Better weapons turn up more often, after a boss | paid in sols: at Momo's, or at a blacksmith of its own? | OPEN |
 
 **Who these people are:** we work out names, uses and what an image model has to be told; the author makes the pictures. The words for each stand in [people.md](../drafts/train/people.md).
@@ -112,7 +112,7 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 - **An upgrade stays on the weapon it was paid for, AGREED:** a new find is a real choice between the strong old one and the new one.
 - **Weapons with a power of their own, WANTED:** the same katana can turn up with something extra, as the Blood Sword does in Dead Cells. It looks almost the same, is stronger in its own way, and works with other weapons. Bleeding is wanted for certain. A proposal with a rule for each weapon, six powers and six builds: [the weapon plan](../drafts/weapons/plan.md).
-- **What sols buy, WANTED:** from Momo weapons, skills, mutations and outfits, once she has found their blueprint; more healing drinks, a backpack, recycling, some gold that outlives her. After a boss, better weapons, from Momo or a blacksmith (OPEN).
+- **What sols buy, WANTED:** from Momo weapons, skills, mutations and outfits, once she has found their blueprint; more flasks, a backpack, recycling, some gold that outlives her. After a boss, better weapons, from Momo or a blacksmith (OPEN).
 - **Why:** people should *want* to fight, and at a weapon stand they should have to choose.
 
 **OPEN:** whether gold also comes from purses and bosses, and all numbers for sols. An older proposal with more rules stands in [run.md](run.md#sols-and-gold). The newer, simpler one:
@@ -126,8 +126,8 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 - **Moves:** run, two jumps, ledge pull-up, long leap, slam, roll. The knee slide is AGREED and stays: tried on a test page, and sliding is fun for its own sake.
 - **A roll at the last moment** slows time, and the next cut goes straight through.
-- **Fighting pays a little already:** striking back quickly wins back lost life, and a kill makes her faster.
-- **Also:** swords strike arrows and hooks out of the air; healing drinks.
+- **Fighting pays a little already:** striking back quickly wins back lost life (a share of what the blow has really cost him, never more than 15), and a kill makes her faster.
+- **Also:** swords strike arrows and hooks out of the air; a flask to heal.
 
 | | Status |
 |---|---|
@@ -217,7 +217,7 @@ Nobody has decided these, and a finished game needs them:
 | **Harbour, white towers and old town** ([look.md](look.md#another-area)) | the first place of three districts, with train rides between them. The new enemies come here |
 | **The low way** ([district.md](district.md)) | the knee slide, how she earns it, and the first low hole |
 | **Gold** ([gold.md](gold.md)) | what enemies leave behind, what it buys, what Kuri does for it, and the three looks of stronger weapons |
-| **The train** ([train.md](train.md)) | the ride between two districts, with Nagi, Kuri and Momo. It begins at the train |
+| **The train** ([train.md](train.md)) | the ride between two districts, with Nagi and her drinks ([drinks.md](drinks.md)), Kuri and Momo. It begins at the train, and the first two districts are short |
 | **Plain market** ([market.md](market.md)) | an early try in plain blocks, with chests and gold that buys nothing. Found confusing; replaced by the first page |
 
 ## How we work

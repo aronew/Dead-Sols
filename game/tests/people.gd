@@ -140,7 +140,7 @@ func _lives() -> void:
 			_goes(1.0 if hero.pos.x < q[1].x - 3.6 or t > 520 else 0.0)
 		_says(people.told[who] > told, "%s is told again" % who)
 		match who:
-			"nagi": _says(_in_order(_did(who), ["busy", "near", "offer", "wait", "back", "near", "leave"]), "Nagi does %s" % [_did(who)])
+			"nagi": _says(_in_order(_did(who), ["busy", "near", "offer", "wait", "back", "leave"]), "Nagi does %s" % [_did(who)])
 			"kuri": _says(_in_order(_did(who), ["greet", "idle"]) and not _did(who).any(func(n: String) -> bool: return n in ["take", "holds", "strike"]), "without a road Kuri does %s" % [_did(who)])
 			"momo": _says(_in_order(_did(who), ["greet", "offer", "back", "idle"]), "Momo does %s" % [_did(who)])
 		print("she stops at %s: %s" % [who, _did(who)])
@@ -223,7 +223,9 @@ func _shoots() -> void:
 			keys.use = false
 			_says(gun.get("fired") == was, "the key which uses things shoots at %s" % q[0])
 			if main.road:
-				main.road.forge.leaves()                             # Kuri has been asked by it
+				main.road.forge.leaves()                             # Kuri has been asked by it,
+			if main.bar.open:
+				main.bar.shuts()                                     # and so has Nagi
 			for t in 40:
 				keys.shoot = t > 8
 				main._physics_process(0.0)
@@ -337,7 +339,7 @@ func _asks() -> void:
 					Art.brings(f)
 				_says(f.tex and Rect2(Vector2.ZERO, f.tex.get_size()).encloses(f.src), "%s, %s: a drawing that is not on its page" % [who, m])
 	print("read only when it is wanted: %s, on %d pages" % [waits.keys(), Art.brought.size()])
-	_says(waits.size() == 6, "read later: %s" % [waits.keys()])
+	_says(waits.size() == 5, "read later: %s" % [waits.keys()])
 	for who: String in MOVES:
 		_says(people.drawn.has(who), "%s is not there" % who)
 		if not people.drawn.has(who):

@@ -242,9 +242,9 @@ func _swings() -> void:
 
 ## The blow touches her, or she rolls through it. Whoever it hits goes the way it goes, but never over an edge.
 func _touches(damage: float, far_: float) -> bool:
-	if not strike_at.intersects(hero.box()) or hero.state == Hero.S.DEAD:
+	if not strike_at.intersects(hero.hit_box()) or hero.state == Hero.S.DEAD:
 		return false
-	var hurt := _lands(damage)
+	var hurt := _lands_on(strike_at, damage)
 	if hurt and hero.state in [Hero.S.HURT, Hero.S.DEAD]:
 		var way := signf(hero.pos.x - pos.x) if (hero.pos.x - pos.x) * dir < 0.0 else dir
 		_throws(way, far_)
@@ -304,8 +304,8 @@ func _grabs() -> void:
 	if st <= CLOSE:
 		game.marks.falls(self, Vector2(strike_at.get_center().x, pos.y), 1.45, 1.0, 0)
 		step_x(dir * clear_run(dir, STEP / CLOSE))
-		if not met and strike_at.intersects(hero.box()) and hero.state != Hero.S.DEAD:
-			met = _lands(8.0 if _hands() == 2 else 14.0)
+		if not met and strike_at.intersects(hero.hit_box()) and hero.state != Hero.S.DEAD:
+			met = _lands_on(strike_at, 8.0 if _hands() == 2 else 14.0)
 			holds = met and hero.state == Hero.S.HURT and _hands() == 2
 			if met:
 				game.fx.star(hero.pos + Vector2(0, -1.2), 1.1, true)
@@ -366,7 +366,7 @@ func _holds() -> void:
 	pace = float(DRAWN) / HOLD if st < HOLD else 1.0
 	if holds and hero.state != Hero.S.HURT:                 # she has rolled out of it
 		holds = false
-		if hero.state == Hero.S.DODGE:
+		if hero.state in [Hero.S.DODGE, Hero.S.MOVE]:       # or jumped out of it, with the drink for that (drinks/upside.gd)
 			hero.safe = maxi(hero.safe, 10)
 			game.note("out of the hands")
 			_spring_open(0.5)
@@ -376,6 +376,7 @@ func _holds() -> void:
 		hero.bump = Vector2.ZERO
 		hero.vel = Vector2.ZERO
 		hero.grounded = false
+		hero.coyote = 2                                      # there is something to push off from
 		var hard := 0.05 + 0.05 * float(st) / HOLD
 		var to := pos + Vector2(dir * GRIP.x, GRIP.y) + Vector2(sin(st * 1.35) * hard, cos(st * 2.1) * hard * 0.5)
 		hero.pos = hero.pos.lerp(to, 0.45)

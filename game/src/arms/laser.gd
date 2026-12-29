@@ -18,11 +18,14 @@ const BACK := [0.0, 0.10, 0.22, 0.42, 0.62, 0.90]       ## how far it pushes her
 const LIFT := [0.0, 0.10, 0.16, 0.20, 0.24, 0.29]       ## and up
 const STOP := [0, 1, 2, 4, 6, 10]
 const RED_CORD := 1.02
+const TOPS := 3.0                ## a load from outside lights one lamp more, up to so many,
+const KEEPS := 60                ## and it stays lit for so many ticks before it fades
 
 var fill := REST
 var lit := 0                     ## how many were lit when she fired
 var floated := 0
 var hot := 0                     ## ticks the rails still smoke
+var kept := 0                    ## ticks until what is filled up begins to fade
 var hits := {}
 var beam := Beam.new()
 var light := Node2D.new()        ## between the rails, while it fills up
@@ -79,6 +82,15 @@ func let_go() -> void:
 func rested() -> void:
 	fill = REST
 	hot = 0
+	kept = 0
+
+
+func topped() -> bool:
+	if fill >= TOPS:
+		return false
+	fill = minf(fill + 1.0, TOPS)
+	kept = KEEPS
+	return true
 
 
 func blows(_s: Dictionary) -> Array:
@@ -123,9 +135,9 @@ func _load() -> void:
 		game.fx.kick_up(hero.pos, hero.dir, 0.3)
 	if low:
 		hero.vel.x = 0.0
-	elif floated < FLOATS:
+	elif floated < game.drinks.floats(FLOATS):
 		floated += 1
-		hero.vel.y = lerpf(hero.vel.y, 0.012, 0.22)
+		hero.vel.y = lerpf(hero.vel.y, 0.0 if game.drinks.has("hang") else 0.012, 0.22)
 	else:
 		hero.vel.y += Body.GRAVITY
 	var was := int(fill)
@@ -167,6 +179,7 @@ func _fire() -> void:
 
 func _goes_off() -> void:
 	var d := hero.dir
+	game.drinks.shoots(self)
 	hot = 90
 	beam.rim = Edge.rim(self, Fx.PALE)
 	beam.open(THICK[lit], LASTS[lit])
@@ -197,9 +210,21 @@ func _burn() -> void:
 	far = minf(far, game.swallowed(from, way, far))
 	var ends: float = hero.level.reaches(from, way, far)
 	var to := from + way * minf(ends, far)
+	var bend: Bend = game.drinks.bends(self, from, way, minf(ends, far))
+	var line := PackedVector2Array([from - way * 0.9, to])
+	beam.path = PackedVector2Array()
+	if bend:
+		bend.through(game)
+		beam.path = bend.pts
+		line = bend.line(0.9)
+		to = line[line.size() - 1]
+		way = bend.way
+		ends = bend.ends
 	beam.tick(hero.pos, from, to, ends < INF)
 	if beam.t < beam.life - 4:
-		var n: int = game.pierce(from - way * 0.9, to, THICK[lit] + 0.30, POWER[lit] * (2.0 if hero.edge > 0 else 1.0), 0.05 + 0.05 * lit, hits, hero.edge > 0, lit >= 4, self)
+		var n := 0
+		for i in line.size() - 1:
+			n += game.pierce(line[i], line[i + 1], THICK[lit] + 0.30, POWER[lit] * (2.0 if hero.edge > 0 else 1.0), 0.05 + 0.05 * lit, hits, hero.edge > 0, lit >= 4, self)
 		if n > 0:
 			game.freeze(STOP[lit])
 			hero.edge = 0
@@ -263,6 +288,8 @@ func _settle() -> void:
 	var was := int(fill)
 	if fill < REST:
 		fill = minf(fill + RECOVERS, REST)
+	elif kept > 0:
+		kept -= 1
 	elif fill > REST:
 		fill = maxf(fill - FADES, REST)
 	if int(fill) > was and hero.arm == self:

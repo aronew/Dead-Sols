@@ -1,6 +1,6 @@
 # One run (a plan)
 
-**This is a proposal, and not all of it is agreed.** What is agreed, wanted or open stands in the [design document](gdd.md), and that one counts. Built so far, on test pages only: the layout of one district, the teleporters, train rides between districts with Nagi, Kuri and Momo on board ([train.md](train.md)), and the first place of three districts. This page describes what one run looks like from the first station to the last boss, and what makes the next run worth starting. Open decisions are at the end. Every number is a first value to try, not a result.
+**This is a proposal, and not all of it is agreed.** What is agreed, wanted or open stands in the [design document](gdd.md), and that one counts. Built so far, on test pages only: the layout of one district, the teleporters, train rides between districts with Nagi, Kuri and Momo on board ([train.md](train.md)), what Nagi pours on the first three of them ([drinks.md](drinks.md)), and the first place of three districts. This page describes what one run looks like from the first station to the last boss, and what makes the next run worth starting. Open decisions are at the end. Every number is a first value to try, not a result.
 
 ## The line
 
@@ -56,11 +56,11 @@ By the rules of the roguevania generator, with its four types and three sizes. D
 
 ## The train
 
-The room between two districts. She gets in at the back and walks through; life and healing drinks are full again. Whoever wants nothing is through in twenty seconds.
+The room between two districts. She gets in at the back and walks through; life and flasks are full again where she gets out. Whoever wants nothing is through in twenty seconds.
 
 | Who | Takes | Gives | Lasts |
 |---|---|---|---|
-| **Collector** | sols, in parts. What is in the jar stays there | weapons, skills, mutations and outfits whose blueprint she brought; more healing drinks, a backpack, recycling, gold that outlives her | for good |
+| **Collector** | sols, in parts. What is in the jar stays there | weapons, skills, mutations and outfits whose blueprint she brought; more flasks, a backpack, recycling, gold that outlives her | for good |
 | **Shop** | gold | the weapon in her hand one step better; two others to buy | this run |
 | **Mutations** | nothing | one of three, on the first three rides. She wears three. Changing one later costs gold | this run |
 | **Blacksmith**, only after a boss | sols | + (after boss 1), ++ (after boss 2) and S (after the last boss) turn up more often | for good |
@@ -75,7 +75,7 @@ Nothing here is agreed yet, least of all the numbers. A newer and simpler propos
 | Sols | |
 |---|---|
 | come from | 1 for every 4 enemies, 5 from a strong one, 10 / 15 / 25 from the bosses. A won run brings about 110 |
-| third and fourth drink | 10, 40 |
+| third and fourth flask | 10, 40 |
 | recycling, backpack | 20, 30 |
 | keep 100 / 200 gold after death | 20, 40 |
 | weapons | long katana 15, laser cannon 25, whip sword 25, motor sword 35. The other five can be found from the start |

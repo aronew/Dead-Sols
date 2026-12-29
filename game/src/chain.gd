@@ -31,6 +31,7 @@ var broad := 0.21
 var light_side := 1.0                 ## which side of its way is the outer one
 var hot := false
 var plus := 0                         ## how far it has been worked on (Edge): both sides of every plate have a light of their own then
+var lit := {}                         ## the light it leaves right now, if that is not simply the one of how far it has been worked on (Fx.lit)
 var clock := 0
 
 var kind := Edge.kind("whip")          ## which look it has (Edge.WEARS)
@@ -272,6 +273,6 @@ func _crescent(on: Node2D, line: PackedVector2Array, a: int, b: int, from: int, 
 		low.append(line[k] - s * h)
 		mid.append(line[k] - s * h * 0.22)
 	Pen.band(on, ink, ink_, Fx.INK)
-	var lit := {} if hot else Edge.air(plus, kind)
-	Pen.band(on, up, low, lit.get("fill", Fx.FOAM))
-	Pen.band(on, mid, low, Fx.HOT if hot else lit.get("tone", Fx.PALE))
+	var air := {} if hot else lit if lit else Edge.air(plus, kind)
+	Pen.band(on, up, low, air.get("fill", Fx.FOAM))
+	Pen.band(on, mid, low, Fx.HOT if hot else air.get("tone", Fx.PALE))

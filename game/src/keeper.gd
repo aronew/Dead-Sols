@@ -418,11 +418,11 @@ func _lets_it_fall(r: Ring) -> void:
 ## Whoever is in there is burnt once.
 func _touches(r: Ring) -> void:
 	var near := CLOSE if r.fell == 0 and hero.invulnerable() else 0.0      # rolled out of it just now, and it comes down at her heels
-	if r.met or hero.state == Hero.S.DEAD or not _burns(r).grow_individual(near, 0.0, near, 0.0).intersects(hero.box()):
+	if r.met or hero.state == Hero.S.DEAD or not _burns(r).grow_individual(near, 0.0, near, 0.0).intersects(hero.hit_box()):
 		return
 	r.met = true
 	if hero.invulnerable():
-		hero.slipped(self)
+		hero.slipped(self, _burns(r))
 	else:
 		hero.hurt(BURNS * power, signf(hero.pos.x - pos.x) if hero.pos.x != pos.x else dir, hero.pos + Vector2(0, -1.0))
 

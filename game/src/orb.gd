@@ -346,7 +346,7 @@ func _fires() -> void:
 ## It hurts her once, whenever she comes into it, as long as it is at its full width.
 func _burn() -> void:
 	beam.tick(pos, mouth + jar, foot, true)              # it stays in the lens while the kick throws that back
-	if st >= BURNS or met or not game._crosses(hero.box().grow(THICK * 0.5), mouth, foot):
+	if st >= BURNS or met or not game._crosses(hero.hit_box().grow(THICK * 0.5), mouth, foot):
 		return
 	met = true
 	if hero.invulnerable():

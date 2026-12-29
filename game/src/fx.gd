@@ -157,11 +157,11 @@ func slash(a: Vector2, b: Vector2, bend := 0.0, thick := 0.10, life := 9, wait :
 	s.t = -wait
 
 
-## The way somebody took too fast to be seen. a, b: from where to where.
-func flash_step(a: Vector2, b: Vector2, enemy := false) -> void:
-	var f := _bit("flash", a, 21, 0.17, ROSE if enemy else FOAM)
+## The way somebody took too fast to be seen. a, b: from where to where. tone: its second tone, if it is not hers but that of a drink.
+func flash_step(a: Vector2, b: Vector2, enemy := false, tone := PALE, behind := false) -> void:
+	var f := _bit("path" if behind else "flash", a, 21, 0.17, ROSE if enemy else FOAM)
 	f.pts = PackedVector2Array([a, b])
-	f.tone = RED if enemy else PALE
+	f.tone = RED if enemy else tone
 
 
 ## A cut that was made long ago opens.
@@ -570,6 +570,8 @@ func _draw_trail() -> void:
 			_ghost(b)
 		elif b.kind == "cracks":
 			_cracks(b)
+		elif b.kind == "path":
+			_flash(b, trail)
 	for s in sweeps:
 		if s.blade.ring:
 			_sweep(trail, s, -1.0)
@@ -778,7 +780,7 @@ func _cut(b: Bit) -> void:
 
 
 ## It is there within two ticks, and then runs out after itself.
-func _slash(b: Bit) -> void:
+func _slash(b: Bit, on: CanvasItem = self) -> void:
 	if b.t < 0:
 		return
 	var a := b.pts[0] * C
@@ -794,16 +796,16 @@ func _slash(b: Bit) -> void:
 	for i in 25:
 		var v := lerpf(tail, head, i / 24.0)
 		line.append(a + d * v + side * (4.0 * v * (1.0 - v)))
-	Pen.stroke(self, line, w + LINE * 2.3, INK, 0.62)
-	Pen.stroke(self, line, w, b.tone, 0.62)
+	Pen.stroke(on, line, w + LINE * 2.3, INK, 0.62)
+	Pen.stroke(on, line, w, b.tone, 0.62)
 	var up := PackedVector2Array()                    # the light lies along its outer edge
 	var n := (side if b.rot != 0.0 else Vector2(d.y, -d.x)).normalized() * w * 0.13
 	for q in line:
 		up.append(q + n)
-	Pen.stroke(self, up, w * 0.70, b.col, 0.62)
+	Pen.stroke(on, up, w * 0.70, b.col, 0.62)
 
 
-func _flash(b: Bit) -> void:
+func _flash(b: Bit, on: CanvasItem = self) -> void:
 	var a := b.pts[0] * C
 	var d := b.pts[1] * C - a
 	var head := minf((b.t + 1.0) / 3.0, 1.0)
@@ -821,11 +823,11 @@ func _flash(b: Bit) -> void:
 		for i in 15:
 			line.append(a + d * lerpf(from, to, i / 14.0) + Vector2(0, off))
 		if k < 2:
-			Pen.stroke(self, line, w * 0.30, b.tone if b.tone == RED else FOAM, 0.72)
+			Pen.stroke(on, line, w * 0.30, b.tone if b.tone == RED else FOAM, 0.72)
 			continue
-		Pen.stroke(self, line, w + LINE * 2.4, INK, 0.72)
-		Pen.stroke(self, line, w, b.tone, 0.72)
-		Pen.stroke(self, line, w * (0.38 if b.tone == RED else 0.62), b.col, 0.72)
+		Pen.stroke(on, line, w + LINE * 2.4, INK, 0.72)
+		Pen.stroke(on, line, w, b.tone, 0.72)
+		Pen.stroke(on, line, w * (0.38 if b.tone == RED else 0.62), b.col, 0.72)
 
 
 ## A ring that runs out, and one stroke across: cut here.

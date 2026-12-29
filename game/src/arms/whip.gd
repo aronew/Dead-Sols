@@ -46,6 +46,7 @@ var out := 0.0                              ## how far the point is, while it is
 var pull := 0.0                             ## how fast she reels
 var seen := ["", -1]                        ## the clip and its tick last time
 var was_shut := true
+var began := 0                              ## how far into this clip it has come by itself
 
 
 func _init() -> void:
@@ -64,7 +65,7 @@ func _init() -> void:
 			does = [[2, "sound", "rattle", -9.0, 0.95], [3, "sound", "swing2", -7.0, 0.72], [9, "sound", "swing2", -8.0, 0.82], [15, "sound", "swing1", -7.0, 0.9], [4, "dust", 0.0, 1.0, 0.5], [10, "dust", 0.0, -1.0, 0.5]]},
 		"atk3": {hit = 12, next = 23, free = 25, power = 40.0, reach = Rect2(0.5, -3.3, 4.5, 3.4), lunge = 0.22, stop = 6, kick = 0.08, cut = 80.0,
 			does = [[3, "dust", 0.0, -1.0, 0.7], [3, "sound", "swing1", -9.0, 0.7], [6, "sound", "rattle", -8.0, 0.85], [8, "sound", "swing3", -5.0, 0.86]]},
-		"atk4": {hit = STAB, next = 34, free = 35, power = 56.0, reach = Rect2(-0.4, -2.0, 3.6, 1.95), lunge = 0.30, stop = 9, kick = 0.30, cut = -3.0, big = true,
+		"atk4": {hit = STAB, again = 0, next = 34, free = 35, power = 56.0, reach = Rect2(-0.4, -2.0, 3.6, 1.95), lunge = 0.30, stop = 9, kick = 0.30, cut = -3.0, big = true,
 			does = [[21, "sound", "swing3", -4.0, 1.2], [21, "wind", 5, 1.3, 2.8], [21, "dust", -0.5, -1.0, 1.0], [21, "slash", 0.35, -0.92, 4.05, -1.02, 0.012, 0.24, 11], [22, "punch", 0.03]]},
 		"rush": {hit = 5, next = 14, free = 16, power = 38.0, reach = Rect2(-0.2, -1.6, 5.2, 1.65), lunge = 0.0, stop = 5, kick = 0.14, cut = -14.0, glide = [0, 9, 0.30, 0.10],
 			does = [[2, "sound", "rattle", -9.0, 1.05], [3, "sound", "swing3", -6.0, 1.1], [3, "dust", 0.0, -1.0, 0.9]]},
@@ -218,12 +219,14 @@ func carried() -> void:
 	var n: String = s.clip.name
 	var t := float(s.time)
 	var fresh: bool = seen[0] != n or t < seen[1]
+	began = began + 1 if not fresh else 1 if seen[0] == "roll" else int(t)      # a swing can go on in its middle after a roll
 	if fresh and n in ["atk1", "atk2", "atk3", "atk4", "rush", "air1", "air2"]:
 		chain_.path.clear()
 	chain_.level = hero.level
 	chain_.light_side = -hero.dir if n in ["atk2", "slam_land"] else hero.dir
 	chain_.hot = hero.edge > 0
 	chain_.plus = Edge.of(self)
+	chain_.lit = game.fx.lit
 	var kneels := n in ["slide", "low"]
 	if kneels != (seen[0] in ["slide", "low"]) and n in ["slide", "low", "run", "jump", "apex"] and chain_.shut() > 0.8:      # to her other side as one blade, not through the floor
 		var from := chain_.tip()
@@ -235,15 +238,18 @@ func carried() -> void:
 	chain_.quick = 0.22
 	chain_.want = Chain.LOOSE
 	if hero.state == Hero.S.ATTACK or hero.state == Hero.S.SLAM or hero.state == Hero.S.SLAM_LAND:
-		hard = minf(0.32 + 0.30 * t, 1.0)                      # it swings over from wherever it is
+		hard = minf(0.32 + 0.30 * minf(t, began), 1.0)         # it swings over from wherever it is
 		if WAVES.has(n):
 			var keys: Array = WAVES[n]
 			if t <= keys[keys.size() - 1][0]:
-				goal = _wave(keys, t, root)
-				for k in 4:
-					var u := t - 0.75 + 0.25 * k
+				var now := _over(n, t, began)
+				var step := now - _over(n, t - 1.0, began - 1)
+				goal = _wave(keys, now, root)
+				var fine := 4 * maxi(roundi(step), 1)
+				for k in fine:
+					var u := now - step * (1.0 - (k + 1.0) / fine)
 					if u >= 1.5 and u <= keys[keys.size() - 1][0] - 5.0:
-						chain_.seen_at(_wave(keys, u, root_was.lerp(root, 0.25 + 0.25 * k))[Chain.N])
+						chain_.seen_at(_wave(keys, u, root_was.lerp(root, (k + 1.0) / fine))[Chain.N])
 		elif ROUNDS.has(n):
 			var r: Dictionary = ROUNDS[n]
 			if t <= r.end:
@@ -312,6 +318,11 @@ func _lands(n: String, t: int, fresh: bool) -> void:
 		game.fx.shards(at, d, 5, game.fx.dust_light, 0.17)
 		game.fx.shards(at, -d, 4, game.fx.dust_light, 0.15)
 		game.kick(Vector2(0.02 * d, 0.14))
+
+
+## Taken up in the middle, after a roll, the arc is still behind her: so it comes over her head all the same, only faster.
+static func _over(n: String, t: float, since: int) -> float:
+	return t - maxf(5.0 - 2.0 * since, 0.0) if n == "atk3" and since < t else t
 
 
 # ---- its shapes

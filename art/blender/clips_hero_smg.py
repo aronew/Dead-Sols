@@ -101,6 +101,24 @@ _over = [dict(_drop, fhx=-0.30, fhz=0.31, fel=165), dict(_drop, fhx=-0.27, fhz=0
 _air_legs = lambda c, i: {k: v for k, v in c.pose(c.frames[i][0]).items() if k in ("hz", "hx", "kpitch", "nfx", "nfz", "nfa", "nfy", "ffx", "ffz", "ffa", "ffy", "nk", "fk")}
 add(drawn("fall", [(d, P(_air_legs(_f, 1 if i == 3 else i), **_over[i])) for i, (t, d) in enumerate(_f.frames)], _f.loop, _f.events))
 
+# ================================================================== hanging in the air on her own fire (the drink Hang Time): her legs tread it, her arm goes down ahead of her
+def _hang(down):
+    """down: so many degrees the gun points below level. Her body is that of the end of a jump and the beginning of a fall (art/weapons/hang.py)."""
+    turn, out = math.radians(down), []
+    for c, i, over in ((again("apex", {}), 2, dict(_air, hpitch=8, spitch=8, fhx=-0.34, fhz=0.26, fel=170)), (_f, 0, _over[0]), (_f, 1, _over[1])):
+        p = P(_air_legs(c, i), **over)
+        s = solve({**DEFAULT, **p}, D)
+        arm, grip = s["uarmN"].translation, s["weapon"].translation
+        far = math.hypot(grip.x - arm.x, grip.z - arm.z)
+        aim = dict(wa=-down, kpitch=p["kpitch"] + 0.22 * down, at=(arm.x + far * math.cos(turn), arm.z - far * math.sin(turn)))
+        out.append((7, P(_air_legs(c, i), **{**over, **aim})))
+    return out + out[1:2]                                                         # and back again
+
+
+add(drawn("hang_far", _hang(19), loop=True))
+add(drawn("hang", _hang(39), loop=True))
+add(drawn("hang_near", _hang(59), loop=True))
+
 _dip = dict(hz=0.60, hyaw=-14, syaw=-12, hpitch=18, spitch=14, kpitch=5, kyaw=8, nfx=-0.36, nfy=-0.12, nfz=0.152, nfa=22, ffx=0.42, ffy=0.08, ffz=0.10, nk=0, fk=0,
             at=(0.80, 1.02), nhy=-0.06, nel=-100, wa=0, fhx=-0.20, fhz=-0.44, fhy=0.18, fel=-160)
 _mid = P(_dip, hz=0.72, hyaw=6, syaw=2, hpitch=11, spitch=9, nfx=-0.33, nfz=0.11, nfa=8, at=(0.78, 1.22), fhx=0.14, fhz=-0.34, fhy=0.12, fel=-130)

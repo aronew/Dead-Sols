@@ -28,7 +28,8 @@ const CALM := ["katana", "twin", "long", "motor"]     ## and these swords hang d
 const CALMS := 10                ## so many ticks after a blow she is calm again
 const POINTS := ["smg", "laser", "motor"]            ## the weapons she holds out ahead of her while she runs
 const RALLY := 0.8              # this much of a wound can be won back
-const RALLY_HIT := 0.12         # by every blow that lands, as a share of its damage
+const RALLY_HIT := 0.12         # by every blow that lands, as a share of its strength, or of the life it really took if that was less,
+const RALLY_MOST := 15.0        # and no more than this by one blow, however many it goes through
 const RALLY_FADE := 0.133       # life per tick that is lost for good, after RALLY_WAIT ticks
 const RALLY_WAIT := 24
 const LEAP := 0.46              # a jump out of a roll keeps the speed of the roll: 8 cells instead of 5.7
@@ -109,6 +110,8 @@ var dodge_buf := 0
 var heal_buf := 0
 var dodge_wait := 0
 var air_jumps := 1
+var aloft := Vector2.ZERO       ## so far from where she is she is drawn, in cells: with both feet against a wall (drinks/rebound.gd),
+var aloft_last := Vector2.ZERO  ## and in the tick before
 var air_swings := 0
 var hold := 0
 var swing := ""
@@ -135,6 +138,9 @@ var rival: Mob = null           ## whose blow was just rolled through
 var cut_from := 0.0
 var cut_to := 0.0
 var cut_down := 0.0             ## how much lower the floor is there
+var cut_high := 0.0             ## and where her feet were when it began.
+var cut_dives := 0.0            ## Out of the air down to somebody: so far down for every cell. 0: along the floor, or straight on
+var cut_whom := 0                ## the one the ring was on: from high above she goes over a low one's back, and it is cut all the same
 var target: Mob = null          ## who a strike would cut straight through right now
 var cuts_done := 0              ## how often that has been done: the first few times the key is shown
 var wet_blade := false          ## something was cut down: once it is quiet, the blade is flicked clean
@@ -146,6 +152,7 @@ var rising := 0                 ## ticks into the end of a slide; 0: she is stil
 var among := 0                  ## ticks it goes on only because somebody lies on top of her
 var tripped := {}               ## whose feet this slide has had
 var lifts := false              ## this swing came out of a slide: it takes the light ones off the floor
+var stood := true               ## she had a floor under her in the last tick
 var ran := 99                   ## ticks since she last really ran, or flew that fast
 var went := 0.0                 ## how far the last tick took her
 var pressed := 99               ## ticks since down was pressed afresh,
@@ -226,6 +233,7 @@ func stand_at(at: Vector2) -> void:
 	vel = Vector2.ZERO
 	bump = Vector2.ZERO
 	grounded = true
+	stood = true
 	drop_y = NOWHERE             # in the middle of a blow straight down she was breaking through boards
 	fall_from = at.y
 	forget_keys()
@@ -260,6 +268,7 @@ func stand_at(at: Vector2) -> void:
 	sprite.bent = Vector3.ZERO
 	sprite.play("idle", true)
 	sash.reset(pos + Vector2(-0.2, -1.05))
+	game.drinks.dropped()
 
 
 ## Nothing that was pressed before counts any more.
@@ -278,6 +287,8 @@ func _go(s: S) -> void:
 		slid = 0
 		rising = 0
 		wake.ends()
+	if state == S.DODGE and s != S.DODGE:
+		game.drinks.roll_over()
 	if s == S.MOVE and state not in [S.MOVE, S.SLIDE]:
 		left = 0
 	lifts = false
@@ -292,7 +303,12 @@ func floor_gap() -> float:
 
 
 func invulnerable() -> bool:
-	return state == S.DODGE or state == S.DEAD or state == S.CUT or safe > 0 or out < HOLE_MERCY or game.train.rides() or (game.road != null and (game.road.ports.busy() or game.road.ports.mercy > 0))      # nobody hurts her in a train that has left, or in a teleporter
+	return slips() >= 0 or state == S.DEAD or state == S.CUT or safe > 0 or game.drinks.guard > 0 or out < HOLE_MERCY or game.train.rides() or (game.road != null and (game.road.ports.busy() or game.road.ports.mercy > 0))      # nobody hurts her in a train that has left, or in a teleporter
+
+
+## For so many ticks every blow has been passing through her, because of a move of her own: that is the roll, if no drink says otherwise. -1: none does.
+func slips() -> int:
+	return game.drinks.slips(st if state == S.DODGE else -1)
 
 
 # ------------------------------------------------------------------ what she carries
@@ -402,9 +418,14 @@ func draw_arm(a: Arm) -> void:
 	game.fx.lit = Edge.trail(a)                                 # or the first swing after a shot would leave the light of the gun in the air
 
 
+func place(alpha: float) -> void:
+	super(alpha)
+	position += aloft_last.lerp(aloft, alpha) * Art.CELL
+
+
 ## On the way through somebody: bodies do not push each other apart.
 func passing() -> bool:
-	return tumble > 0 or state in [S.CUT, S.SLIDE] or _within("through")
+	return game.drinks.passes(tumble > 0 or state in [S.CUT, S.SLIDE] or _within("through"))
 
 
 ## Is it that part of a swing right now?
@@ -420,10 +441,16 @@ func box() -> Rect2:
 	return Rect2(pos.x - half, pos.y - high, half * 2.0, high)
 
 
+## Where a blow of theirs meets her. That is she herself, if no drink says otherwise.
+func hit_box() -> Rect2:
+	return game.drinks.hit_box(box())
+
+
 # ------------------------------------------------------------------ one tick
 func tick() -> void:
 	game.fx.lit = Edge.trail(arm)
 	_remember()
+	game.drinks.before()
 	var k := 0 if coming[0] else 1
 	if coming[k] and Art.fetch(coming[k].art) and _hands_free():
 		if state == S.ATTACK:
@@ -454,6 +481,9 @@ func tick() -> void:
 		coyote = COYOTE
 		air_jumps = 1
 		air_swings = 0
+		if not stood:
+			game.drinks.lands()
+	stood = grounded
 	went = pos.x - last.x
 	ran = 0 if absf(went) >= SLIDE_FROM and pad.x == signf(went) else ran + 1
 	slid = 0 if state == S.SLIDE else slid + 1
@@ -485,6 +515,7 @@ func tick() -> void:
 	worn.tick()
 	worn_too.tick()
 	_threads()
+	game.drinks.tick()
 	game.fx.lit = {}
 
 
@@ -536,18 +567,25 @@ func _threads() -> void:
 ## After a kill the ground flies by: faster legs, a pale echo behind them, air that tears.
 func _flow() -> void:
 	flow = maxf(flow - FLOW_FADE, 0.0)
+	var much := maxf(flow, game.drinks.pace(0.0))
 	var speed := absf(pos.x - last.x)
-	if flow < 0.12 or speed < 0.12 or state not in [S.MOVE, S.ATTACK]:
+	if much < 0.12 or speed < 0.12 or state not in [S.MOVE, S.ATTACK]:
 		return
-	if game.ticks % 6 == 0:
-		game.fx.ghost(sprite, last, Color(Fx.PALE, 0.8 * minf(flow * 2.0, 1.0)), 9)
+	if game.ticks % 6 == 0 and game.drinks.pace(0.0) == 0.0:              # Hot Sake has an echo of its own
+		game.fx.ghost(sprite, last, Color(Fx.PALE, 0.8 * minf(much * 2.0, 1.0)), 9)
 	if game.ticks % 5 == 0:
 		game.fx.wind(pos + Vector2(-dir * 0.3, 0), dir, 1, 1.9, 1.7)
 
 
-func won(kill: bool, force: float) -> void:
-	if hp < rally:
-		hp = minf(hp + force * RALLY_HIT, rally)
+## force: how strong the blow was, without what the smith has done to the weapon. lost: the life it really took. blow: everything that belongs to this one blow has
+## the same Dictionary, and it keeps in there what the blow has given back so far.
+func won(kill: bool, force: float, lost := INF, blow := {}) -> void:
+	if force > 0.0 and game.drinks.gives:
+		var given: float = blow.get("won", 0.0)
+		var back := minf(minf(force, lost) * RALLY_HIT, RALLY_MOST - given)
+		blow.won = given + back
+		if hp < rally:
+			hp = minf(hp + back, rally)
 	if kill:
 		flow = minf(flow + FLOW_KILL, 1.0)
 		wet_blade = wet_blade or not arm.is_gun
@@ -663,7 +701,7 @@ func _run(control := 1.0) -> void:
 				Sfx.play("step", -11.0, 0.8)
 		ramp = maxf(ramp, RAMP_START)
 		ramp += (1.0 - ramp) * RAMP
-		vel.x += RUN * arm.run * ramp * pad.x * control * (1.0 + leap + FLOW_SPEED * minf(flow * 1.6, 1.0))
+		vel.x += RUN * arm.run * ramp * pad.x * control * (1.0 + leap + FLOW_SPEED * game.drinks.pace(minf(flow * 1.6, 1.0)))
 	else:
 		ramp = 0.0
 	if leap > 0.0:                                          # the air hardly takes it, the ground and a turn do
@@ -765,7 +803,8 @@ func _try_jump() -> bool:
 	tumble = 0
 	var kneels := state == S.SLIDE or poses_to != ""
 	poses_to = ""
-	if grounded or coyote > 0:
+	var second := not grounded and coyote <= 0
+	if not second:
 		vel.y = -JUMP
 		hold = HOLD_TICKS
 		game.fx.kick_up(pos, -pad.x, 0.75)
@@ -793,6 +832,7 @@ func _try_jump() -> bool:
 	sprite.squash = Vector2(0.88, 1.14)
 	if state != S.MOVE:
 		_go(S.MOVE)
+	game.drinks.jumped(second)
 	return true
 
 
@@ -869,7 +909,7 @@ func _try_attack(out_of_dodge := false, way := 0.0) -> bool:
 	if way != 0.0 or pad.x != 0.0:
 		dir = way if way != 0.0 else signf(pad.x)
 	var running := grounded and _doing() == "run"
-	_swing(arm.choose(out_of_dodge))
+	_swing(game.drinks.opens(arm.choose(out_of_dodge), out_of_dodge))
 	if running and arm.swings[swing].has("from_run"):          # the run itself was the wind-up
 		st = arm.swings[swing].from_run
 		sprite.seek(st)
@@ -893,11 +933,13 @@ func _swing(n: String) -> void:
 	var a: Dictionary = arm.swings[n]
 	for arc: Array in a.get("arcs", [a.arc] if a.has("arc") else []):
 		game.fx.sweep(self, sprite, dir, arc[0], arc[1], arc[2], arc[3], arc[4], false, edge > 0, a.get("flat", false), arc[5] if arc.size() > 5 else "tip", a.get("teeth", 0.0))
+	if not arm.is_gun:
+		game.drinks.swings(n)
 
 
 func _attack() -> void:
 	var a: Dictionary = arm.swings[swing]
-	if _try_dodge():
+	if _breaks_off():
 		return
 	if st >= a.get("jump", a.hit + 3) and jump_buf > 0 and (grounded or air_jumps > 0) and _try_jump():
 		return
@@ -929,15 +971,16 @@ func _attack() -> void:
 		if st > a.hit:
 			_go(S.MOVE)
 			return
-	if st >= a.next and _try_heal():
+	var next: int = game.drinks.waits(a.next, a)
+	if st >= next and _try_heal():
 		combo = 0
 		return
-	if (attack_buf > 0 or (pad.attack_held and arm.goes_on())) and st >= a.next:       # holding the button keeps the combo going
+	if (attack_buf > 0 or (pad.attack_held and arm.goes_on())) and st >= next:       # holding the button keeps the combo going
 		attack_buf = ATTACK_BUFFER
 		_advance()
 		_try_attack()
 		return
-	if st >= a.free and (pad.x != 0.0 or not grounded or (slide_buf > 0 and not _hole_near().is_empty())):
+	if st >= game.drinks.waits(a.free, a) and (pad.x != 0.0 or not grounded or (slide_buf > 0 and not _hole_near().is_empty())):
 		_advance()
 		_go(S.MOVE)
 		if slide_buf > 0 and grounded:
@@ -967,6 +1010,8 @@ func _blow(a: Dictionary, b: Dictionary, done: Dictionary) -> void:
 		power *= 2.0
 	var big: bool = a.get("big", false)
 	var n: int = game.strike(r, power, dir, a.kick, done, b.get("cut", a.cut), crit, big, arm)
+	if st == b.hit:
+		game.drinks.blow(r, power, b.get("cut", a.cut), big, crit, n)
 	if n > 0:
 		game.freeze(stop + (4 if crit else 0))
 		if big or crit:
@@ -984,6 +1029,11 @@ func _advance() -> void:
 		i = 0                                                      # the rush counts as the first blow of the chain
 	combo = (i + 1) % arm.chain.size() if i >= 0 else 0
 	combo_left = 26 if combo > 0 else 0
+
+
+## A roll breaks off whatever she is doing. Mostly nothing else does: a jump only with a drink that says so.
+func _breaks_off() -> bool:
+	return _try_dodge() or (jump_buf > 0 and (grounded or air_jumps > 0 or coyote > 0) and game.drinks.breaks_off(false) and _try_jump())
 
 
 ## The step that belongs to a swing. Somebody who has just slipped out of reach is followed, so a chain never ends in thin air.
@@ -1040,13 +1090,19 @@ func prey() -> Mob:
 		if not m.alive() or m.held > 0 or absf(d) >= CUT_REACH or not (edge > 0 or m.open()):      # whoever is further away does not count: the way to them along the ground would cost too much
 			continue
 		var theirs := edge > 0 and is_instance_valid(rival) and m == rival
-		if (signf(d) != way and absf(d) > 0.4 and not theirs) or absf(m.middle().y - (along(m.pos.x) - 1.0)) > 1.35:
+		var down := m.middle().y - (along(m.pos.x) - 1.0)
+		if (signf(d) != way and absf(d) > 0.4 and not theirs) or (absf(down) > 1.35 and not (theirs and _dives(down))):
 			continue
 		var gap := absf(d) - (2.0 if theirs else 0.0)
 		if gap < near and level.sees(pos + Vector2(0, -1.0), m.middle()):
 			near = gap
 			best = m
 	return best
+
+
+## In the air, and he stands so far below her: may she cut her way down to him?
+func _dives(down: float) -> bool:
+	return down > 1.35 and down < CUT_REACH and not grounded and game.drinks.dives(false)
 
 
 ## He sinks, and then he stands behind them. The blow itself lands later: nothing stops the player from going on in the meantime.
@@ -1062,13 +1118,25 @@ func _cut_through(m: Mob) -> void:
 	bump = Vector2.ZERO
 	cuts_done += 1
 	cut_from = pos.x
-	cut_to = _far_side(m.pos.x + dir * (m.half + half + 1.5))
+	cut_high = pos.y
+	cut_dives = 0.0
+	cut_whom = m.get_instance_id()
+	var goal := m.pos.x + dir * (m.half + half + 1.5)
+	if _dives(m.middle().y - (along(m.pos.x) - 1.0)):
+		cut_dives = (minf(m.middle().y + 1.0, level.floor_below(m.pos.x, m.middle().y)) - pos.y) / absf(goal - pos.x)
+	cut_to = _far_side(goal)
 	game.slow_left = 0
 	_go(S.CUT)
+	game.drinks.swings("cut")
 	sprite.play("iai", true)
 	sprite.squash = Vector2(1.06, 0.94)
 	Sfx.play("sheath", -5.0)
 	game.punch(0.05, Vector2(m.pos.x, pos.y - 1.0))
+
+
+## Where her feet are at x, on the way of a cut.
+func _cut_at(x: float) -> float:
+	return cut_high + absf(x - cut_from) * cut_dives if cut_dives > 0.0 else along(x)
 
 
 ## As far as the floor goes on and no wall is in the way.
@@ -1080,6 +1148,8 @@ func _far_side(goal: float) -> float:
 			next.y = minf(level.path(at, next.x, 0.26, downward), 1e9)
 			if next.y >= 1e9 or not level.goes_on(next, next.x + dir * half):
 				return at.x
+		elif cut_dives > 0.0:
+			next.y = _cut_at(next.x)
 		else:
 			next.y = minf(next.y, _lifted(next))
 		var cx := int(floorf(next.x + dir * half))
@@ -1092,12 +1162,15 @@ func _far_side(goal: float) -> float:
 
 func _cut() -> void:
 	if st == 5:                                             # everybody on the way stands still from now on
-		cut_down = along(cut_to) - pos.y
+		cut_down = _cut_at(cut_to) - pos.y
 		var way := Rect2(minf(cut_from, cut_to), pos.y - 1.9 + minf(cut_down, 0.0), absf(cut_to - cut_from), 1.9 + absf(cut_down)).grow_side(SIDE_RIGHT if dir > 0.0 else SIDE_LEFT, 0.3)
 		var n := 0
-		for m: Mob in game.mobs:
-			if m.alive() and way.intersects(m.box()):
-				game.cut_later(m, CUT_OPENS + 3 + n * 4, CUT_POWER, dir, arm)
+		var blow := {}                                      # all of them open by one and the same cut
+		var row: Array[Mob] = game.mobs.duplicate()
+		row.sort_custom(func(a: Mob, b: Mob) -> bool: return (b.pos.x - a.pos.x) * dir > 0.0)      # they open one after the other, as the blade went
+		for m: Mob in row:
+			if m.alive() and way.intersects(m.box()) and (cut_dives == 0.0 or m.get_instance_id() == cut_whom or game._crosses(m.box().grow(0.7), pos + Vector2(0, -1.0), Vector2(cut_to, pos.y + cut_down - 1.0))):
+				game.cut_later(m, CUT_OPENS + 3 + n * 4, CUT_POWER, dir, arm, blow)
 				n += 1
 		game.fx.flash_step(Vector2(cut_from - dir * 0.6, pos.y - 1.02), Vector2(cut_to + dir * 1.9, pos.y - 1.02 + cut_down))
 		game.fx.kick_up(pos, -dir, 1.0)
@@ -1107,7 +1180,8 @@ func _cut() -> void:
 	if st in [6, 7, 8]:
 		game.fx.ghost(sprite, pos, Color("4f8f8a"), 8 + st)
 		var to := lerpf(cut_from, cut_to, [0.42, 0.86, 1.0][st - 6])
-		pos = Vector2(to, along(to))
+		pos = Vector2(to, _cut_at(to))
+		fall_from = pos.y if cut_dives > 0.0 else fall_from
 	if st > 8:
 		physics()
 		if st == 9:
@@ -1141,6 +1215,7 @@ func _cut() -> void:
 func _try_dodge() -> bool:
 	if dodge_buf <= 0 or dodge_wait > 0 or state == S.DODGE:
 		return false
+	game.drinks.will_roll()
 	dodge_buf = 0
 	if pad.x != 0.0 and out > 1:                            # out of a low hole she rolls on, not back against its edge
 		dir = signf(pad.x)
@@ -1156,6 +1231,7 @@ func _try_dodge() -> bool:
 	game.fx.wind(pos, dir, 5, 1.5, 2.4)
 	if grounded:
 		game.fx.kick_up(pos, -dir, 0.9)
+	game.drinks.rolled()
 	return true
 
 
@@ -1168,7 +1244,7 @@ func _dodge() -> void:
 		return
 	if shoot_buf > 0 and gun and gun.on_the_move and (arm == gun or st < 12):
 		_try_shoot()
-	if st in [2, 7, 13]:                                # far enough apart that they never pile up
+	if st in [2, 7, 13] and slips() >= 0:               # far enough apart that they never pile up
 		game.fx.ghost(sprite, pos, Fx.HOT if edge > 0 else Color("4f8f8a"), 11)
 	if st > 9 and jump_buf > 0 and (grounded or coyote > 0 or air_jumps > 0):
 		dodge_wait = DODGE_WAIT
@@ -1184,6 +1260,10 @@ func _dodge() -> void:
 	vel.x += DODGE_PUSH * dir * (1.0 if grounded else 0.8)
 	if wall != 0 and _try_mantle():
 		dodge_wait = DODGE_WAIT
+		return
+	if wall != 0 and game.drinks.meets_wall():
+		return
+	if game.drinks.rolling():
 		return
 	var crowded: bool = game.inside_mob(box()) and st < DODGE_TICKS + 8
 	if st >= DODGE_TICKS and not crowded:
@@ -1201,9 +1281,15 @@ func _dodge() -> void:
 		_try_shoot()
 
 
-## Called when an enemy's hit passes through a dodge.
-func slipped(by: Mob = null) -> void:
-	if state == S.DODGE and st <= PERFECT and edge < 60:
+## Called when an enemy's hit passes through a dodge. area: where that blow lands, if it lands anywhere. what: the arrow, the hook or the wave, if it was one.
+func slipped(by: Mob = null, area := Rect2(), what: Shot = null) -> void:
+	var t := slips()
+	if t > PERFECT:
+		game.drinks.spared()
+	if t < 0 or t > PERFECT:
+		return
+	var first := edge < 60
+	if first:
 		edge = 75
 		rival = by
 		game.note("perfect dodge")
@@ -1212,6 +1298,7 @@ func slipped(by: Mob = null) -> void:
 		game.punch(0.04, pos + Vector2(0, -1.0))
 		game.fx.rays(pos + Vector2(0, -1.0), 1.5, Fx.HOT)
 		Sfx.play("perfect", -5.0)
+	game.drinks.slipped(by, area, what, first)
 
 
 # ------------------------------------------------------------------ the knee slide: down while she runs
@@ -1270,7 +1357,7 @@ func _try_slide(let_go := false) -> bool:
 
 ## Her own speed on foot: what she carries and how much she has just won.
 func _pace() -> float:
-	return arm.run * (1.0 + FLOW_SPEED * minf(flow * 1.6, 1.0))
+	return arm.run * (1.0 + FLOW_SPEED * game.drinks.pace(minf(flow * 1.6, 1.0)))
 
 
 func _slide() -> void:
@@ -1685,6 +1772,7 @@ func _begin_slam(full: bool) -> void:
 	slide_buf = 0                                           # down belongs to the blow
 	sprite.play("slam_fall", true)
 	Sfx.play("swing3", -7.0, 0.8)
+	game.drinks.swings("slam")
 
 
 ## The leap of a heavy sword goes straight over into the blow from above.
@@ -1696,7 +1784,7 @@ func fall_with_it() -> void:
 
 
 func _slam() -> void:
-	if _try_dodge():
+	if _breaks_off():
 		return
 	drop_y = NOWHERE if slam_full else pos.y + 3.0           # she breaks through boards, but out of a leap she lands where she stood
 	if st > 5:
@@ -1725,7 +1813,15 @@ func _crash() -> void:
 	var r: float = s.wide[k]
 	swing_hits = [{}]
 	var tilt := absf(level.steep(pos)) * r                   # on stairs it reaches as far up and down as the steps do
-	var n: int = game.strike(Rect2(pos.x + dir * s.ahead - r, pos.y - 1.8 - tilt, r * 2.0, 2.2 + tilt * 2.0), s.power[k], 0.0, 0.22, swing_hits[0], 86.0, edge > 0, true, arm)
+	var area := Rect2(pos.x + dir * s.ahead - r, pos.y - 1.8 - tilt, r * 2.0, 2.2 + tilt * 2.0)
+	var n: int = game.strike(area, s.power[k], 0.0, 0.22, swing_hits[0], 86.0, edge > 0, true, arm)
+	if s.has("over"):                                        # whoever is in the way of the blade over all that
+		var o: Rect2 = s.over
+		if dir < 0.0:
+			o.position.x = -o.position.x - o.size.x
+		o.position += pos
+		n += game.strike(o, s.power[k], 0.0, 0.22, swing_hits[0], 86.0, edge > 0, true, arm)
+	game.drinks.slammed(area, s.power[k], edge > 0, n)
 	edge = 0
 	game.fx.quake(pos + Vector2(dir * s.crack, 0), r)
 	game.kick(Vector2(0, s.shake[k]))
@@ -1741,15 +1837,15 @@ func _slam_land() -> void:
 	physics()
 	if st == arm.slam.get("hit", 0):
 		_crash()
-	if _try_dodge():
+	if _breaks_off():
 		return
-	if st > arm.slam.jump and ((jump_buf > 0 and _try_jump()) or _try_shoot()):
+	if (st > arm.slam.jump and jump_buf > 0 and _try_jump()) or (st > arm.slam.get("shoot", arm.slam.jump) and _try_shoot()):
 		return
-	if st > arm.slam.next and (attack_buf > 0 or (slam_full and pad.attack_held)):
+	if st > game.drinks.waits(arm.slam.next, arm.slam) and (attack_buf > 0 or (slam_full and pad.attack_held)):
 		attack_buf = ATTACK_BUFFER
 		_try_attack()
 		return
-	if (st > arm.slam.free and pad.x != 0.0) or sprite.finished():
+	if (st > game.drinks.waits(arm.slam.free, arm.slam) and pad.x != 0.0) or sprite.finished():
 		_go(S.MOVE)
 
 
@@ -1763,6 +1859,7 @@ func hurt(power: float, from: float, at: Vector2) -> bool:
 	rally = maxf(rally, hp)
 	game.note("hero hit for %d" % int(power))
 	safe = 42
+	game.drinks.hurt(power, from)
 	if arm.firm and hp > 0.0 and state in [S.ATTACK, S.SLAM, S.SLAM_LAND]:        # she takes it, and swings on
 		game.fx.star(at, 0.8)
 		game.fx.sparks(pos + Vector2(0, -1.1), from, 7, 0.34, Fx.RED)
@@ -1773,6 +1870,7 @@ func hurt(power: float, from: float, at: Vector2) -> bool:
 		return true
 	if arm.plus:                                                # a swing that is cut short leaves no piece of its light behind
 		game.fx.breaks_off(self)
+	arm.goes_out()
 	dir = -from if from != 0.0 else dir
 	bump = Vector2(from * 0.20, -0.10)
 	vel = Vector2.ZERO
@@ -1800,7 +1898,7 @@ func hurt(power: float, from: float, at: Vector2) -> bool:
 
 func _hurt() -> void:
 	physics()
-	if st >= 8 and _try_dodge():
+	if st >= 8 and _breaks_off():
 		return
 	if st >= 15:
 		_go(S.MOVE)
@@ -1821,7 +1919,7 @@ func _try_heal() -> bool:
 
 func _heal() -> void:
 	physics()
-	if _try_dodge():
+	if _breaks_off():
 		return
 	if st == 26:
 		hp = minf(hp + hp_max * 0.6, hp_max)

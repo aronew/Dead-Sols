@@ -112,9 +112,9 @@ func step_y(d: float) -> void:
 		var from := pos.y
 		var to := pos.y + d + (0.02 if was else 0.0)
 		var at := INF
-		for cy in range(int(ceilf(from - 0.001)), int(floorf(to)) + 1):
+		for cy in range(int(ceilf(from - 0.02)), int(floorf(to)) + 1):      # as deep as step_x lets somebody in over an edge: or who hangs in the air there drifts into the ground
 			for cx in range(x0, x1 + 1):
-				if level.solid(cx, cy) or (level.one_way(cx, cy) and float(cy) > drop_y):
+				if level.solid(cx, cy) or (level.one_way(cx, cy) and float(cy) > drop_y and cy >= from - 0.001):
 					at = float(cy)
 					break
 			if at < INF:

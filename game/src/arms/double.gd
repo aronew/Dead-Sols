@@ -97,6 +97,21 @@ func rested() -> void:
 	since = 99
 
 
+func goes_out() -> void:
+	since = maxi(since, SHOWS)
+	flare.hide()
+
+
+func topped() -> bool:
+	if loaded == 2:
+		return false
+	loaded = 2                                                   # both: one alone would come later than the two she loads by hand in the same roll
+	loading = -1
+	asked = 0
+	tucked = 0
+	return true
+
+
 func blows(_s: Dictionary) -> Array:
 	return []
 
@@ -183,6 +198,7 @@ func _fire(down: bool) -> void:
 	for i in PELLETS:
 		ends.append(minf(hero.level.reaches(spot, _pellet(i), REACH + 0.9), REACH + 0.9))
 	var crit := hero.edge > 0
+	game.drinks.shoots(self)
 	var hard := _hits(down, crit)
 	hard += game.blast(heart, way, out + REACH, POWER * (2.0 if crit else 1.0), out + CLOSE, WEAK, self)
 	var n := game.ticks as int
@@ -218,7 +234,7 @@ func _up(d: float) -> void:
 		game.fx.ring(Vector2(spot.x, low), 1.5, Fx.FOAM, 0.2, 14)
 	hero.bump.y = 0.0
 	hero.hold = 0
-	hero.vel.y = minf(hero.vel.y, -HOLDS) if lifted else -LIFT
+	hero.vel.y = minf(hero.vel.y, -game.drinks.lifts(HOLDS)) if lifted else -LIFT
 	hero.vel.x -= d * 0.03
 	hero.fall_from = minf(hero.fall_from, hero.pos.y)
 	if not lifted:
@@ -230,6 +246,7 @@ func _up(d: float) -> void:
 func _hits(down: bool, crit: bool) -> int:
 	var d := hero.dir
 	var n := 0
+	var blow := {}
 	for m: Mob in game.mobs.duplicate():
 		var gap := _gap(m, down)
 		if not m.alive() or gap > REACH:
@@ -242,7 +259,7 @@ func _hits(down: bool, crit: bool) -> int:
 		m.met_at = Vector2(clampf(spot.x, b.position.x, b.end.x), b.position.y + 0.3) if down else Vector2(m.pos.x - d * m.half * 0.5, clampf(spot.y, b.position.y + 0.25, b.end.y - 0.25))
 		m.torn = true
 		var at := m.met_at
-		var hit: int = game._hit(them, Rect2(spot, Vector2.ZERO).expand(spot + way * REACH).grow(0.5), POWER * k * (2.0 if crit else 1.0), side, PUSH * k, {}, 84.0 if down else 4.0, crit, k > HARD, self)
+		var hit: int = game._hit(them, Rect2(spot, Vector2.ZERO).expand(spot + way * REACH).grow(0.5), POWER * k * (2.0 if crit else 1.0), side, PUSH * k, blow, 84.0 if down else 4.0, crit, k > HARD, self)
 		m.met_at = Vector2.INF
 		m.torn = false
 		if hit == 0:

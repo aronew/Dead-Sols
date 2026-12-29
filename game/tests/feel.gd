@@ -167,6 +167,15 @@ func _ready() -> void:
 		step()
 		fell_far = fell_far or h.tumble > 0
 	truth("a long fall while running ends in a roll, not a stop", fell_far)
+	fresh()
+	h.pos = Vector2(21.87, 15.003)                            # she hardly falls, a hair under the top of the boxes
+	h.last = h.pos
+	h.grounded = false
+	h.dir = 1.0
+	h._go(Hero.S.DODGE)
+	h.vel = Vector2(0.2, -0.003)
+	step(10)
+	truth("in over an edge while she hardly falls: she stands on it", h.grounded and h.pos.y == 15.0 and h.pos.x > 23.0)
 
 	print("\n-- rolling")
 	fresh(12.0)
@@ -352,6 +361,17 @@ func _ready() -> void:
 	for i in 6:
 		h.won(false, 30.0)
 	check("life won back by striking after a wound", h.hp - low, 16.0, 2.6, "life")
+	for left: float in [10000.0, 5.0]:
+		fresh(14.0)
+		d = dummy(15.8)
+		_asleep(d)
+		d.hp = left
+		h.hp = 1.0
+		h.rally = 100.0
+		main.rng.seed = 5
+		main.strike(d.box(), 60.0, 1.0, 0.0, {}, 0.0, false, false, h.sword)
+		check("a blow of 60 for somebody who has %d life left: 12 percent of what it took" % left, h.hp - 1.0, 0.12 * minf(left - maxf(d.hp, 0.0), 60.0 * 1.08), 0.0001, "life")
+	truth("  which is not 12 percent of the blow", h.hp - 1.0 < 0.7)
 	fresh(5.0)
 	h.won(true, 0.0)
 	h.won(true, 0.0)
@@ -444,6 +464,20 @@ func _ready() -> void:
 	keys.read()
 	truth("left let go again: he runs right again", keys.x == 1.0)
 	Input.action_release("right")
+
+	print("\n-- the picture")
+	fresh(14.0)
+	var by := foe("archer", h.pos.x + 5.0, 17.0)
+	var off := foe("archer", h.pos.x + 24.0, 17.0)
+	step(2)
+	main._process(1.0 / 60.0)
+	var held_back := off.cloth.all(func(s: Sash) -> bool: return s.stale) and not by.cloth.any(func(s: Sash) -> bool: return s.stale)
+	off.pos.x = h.pos.x + 7.0
+	off.last = off.pos
+	main._process(1.0 / 60.0)
+	truth("a sash is drawn when it can be seen, and in the very picture in which it comes into sight", held_back and not off.cloth.any(func(s: Sash) -> bool: return s.stale))
+	var turned: Array = get_window().size_changed.get_connections().filter(func(c: Dictionary) -> bool: return c.callable == main._fit)
+	truth("a window that changes its shape is measured after the change, not in the middle of it", turned.size() == 1 and turned[0].flags & CONNECT_DEFERRED)
 
 	print("\n%s" % ("all good" if fails == 0 else "%d FAILED" % fails))
 	get_tree().quit(1 if fails > 0 else 0)

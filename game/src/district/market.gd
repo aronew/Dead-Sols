@@ -234,6 +234,7 @@ func mob_died(m: Mob) -> void:
 	beaten += 1
 	lately += 1
 	hero.won(true, 0.0)
+	drinks.killed(m)
 	var last := lately >= 3 and _round_her() == 0
 	freeze(13 if last else 7)
 	kick(Vector2(0, 0.10))

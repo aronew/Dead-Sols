@@ -189,6 +189,7 @@ func _goes_out() -> void:
 	var h: Hero = game.hero
 	var goes := clampf(h.went, -0.16, 0.16)
 	out = 0
+	game.drinks.dropped()
 	way = signf(goes) if absf(goes) > 0.03 else -1.0 if past() > 0.0 else 1.0
 	if past() * way > ROOM - 0.1:                           # past it already: she turns round
 		way = -way

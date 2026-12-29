@@ -36,7 +36,7 @@ A new **area** also needs its own colours: a `palette.json` with the first hour 
 4. **Put it back.** `python3 art/redraw/fit.py hero <sheet> finished.png` cuts the drawings out, lines them up with the poses and cleans the colours. Then `pack.py` again.
 5. **Fix what bothers you** in Krita, drawing by drawing: `python3 art/krita/krita_step.py open hero <clip>`, paint, save, then the same with `send`.
 
-A move that is nearly one she has needs no new sheet. On her knees under a low edge she is the slide once more, bent lower: `python3 art/weapons/low.py` cuts the finished bodies along their own lines and lays them on the new pose, for all nine sets.
+A move that is nearly one she has needs no new sheet. On her knees under a low edge she is the slide once more, bent lower: `python3 art/weapons/low.py` cuts the finished bodies along their own lines and lays them on the new pose, for all nine sets. The same goes for the red SMG while she hangs in the air on her own fire: `python3 art/weapons/hang.py` turns her arm downwards on the finished bodies, in three steps, and `arm.py` lays the gun in.
 
 A new enemy is the same, plus one model sheet and a small file of behaviour in `game/src`. Expect five or six sheets for walking, two attacks and getting hurt.
 

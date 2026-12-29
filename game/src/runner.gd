@@ -408,6 +408,7 @@ func _over() -> bool:
 func take(force: float, from: float, kick: float, angle: float, crit: bool, big: bool) -> bool:
 	if alive() and not sure and wards_off():
 		blocked(force, signf(pos.x - hero.pos.x), _rim(met_at.y if met_at != Vector2.INF else pos.y - 0.8))
+		game.drinks.stopped(self)
 		return false
 	_counts(force, _over() or (from == 0.0 and angle > 1.3))
 	if winding_up() and big and not debut():                                # a heavy one is enough
@@ -423,6 +424,7 @@ func sawn(force: float, from: float, at: Vector2, mess: float) -> bool:
 func pricked(force: float, side: float, at: Vector2, way: float, push: float, crit: bool) -> bool:
 	if alive() and wards_off():
 		dinged(force, side, _rim(at.y))
+		game.drinks.stopped(self)
 		return false
 	_counts(force * (1.0 if past else soaks(side)), _over())
 	return super(force, side, at, way, push, crit)

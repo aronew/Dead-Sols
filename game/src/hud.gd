@@ -288,6 +288,7 @@ func _draw() -> void:
 		_lamp(Vector2(52 + i * 47, 52 - jump * 7.0), 16.0 * (1.0 + 0.22 * pop[i]), full, shown)
 	for i in 2:
 		_capsule(Vector2(52 + LAMPS * 47 + 6 + i * 27, 52), i < h.flasks)
+	game.bar.stands(self)
 	_card(0, h.sword)
 	if h.gun:
 		_card(1, h.gun)
@@ -332,6 +333,7 @@ func _draw() -> void:
 	if game.road and h.state != Hero.S.DEAD:
 		_tags()
 		game.road.forge.tells(self)
+	game.bar.tells(self)
 	for who: String in game.people.told:
 		_introduces(who, game.people)
 	if game.lesson.said > 0.0:
@@ -443,6 +445,8 @@ func _introduces(who: String, people: People) -> void:
 	var e := smoothstep(0.0, 14.0, t) * smoothstep(0.0, 24.0, People.TOLD - t) * smoothstep(0.6, 1.0, iris)      # not in the dark when she has gone on
 	if game.road and who == "kuri":
 		e *= 1.0 - maxf(game.road.forge.shown, game.road.forge.choice.shown)
+	if who == "nagi":
+		e *= 1.0 - game.bar.talks()
 	var touch := Pad.holding == "touch"
 	var at: Vector2 = game.on_screen(people.drawn[who].position / Art.CELL + Vector2(People.HEAD[who].x, -People.HEAD[who].y))
 	at.y -= 8.0 - 6.0 * (1.0 - e)
@@ -572,9 +576,9 @@ func _title(half: float, e: float) -> void:
 ## What the beginning says about her keys. holding: see Pad.
 func keys(holding: String) -> Array:
 	var rows: Array = {
-		"keys": [[["A", "D", "run"], ["SPACE", "jump, twice"], ["S", "slide, while you run"], ["K", "dodge through"], ["F", "drink"]],
+		"keys": [[["A", "D", "run"], ["SPACE", "jump, twice"], ["S", "slide, while you run"], ["K", "dodge through"], ["F", "heal"]],
 			[["J", "strike"], ["S", "J", "slam, in the air"], ["L", "shoot"], ["1 – 9", "another weapon"]]],
-		"pad": [[["STICK", "run"], ["A", "jump, twice"], ["DOWN", "slide, while you run"], ["B", "dodge through"], ["LB", "drink"]],
+		"pad": [[["STICK", "run"], ["A", "jump, twice"], ["DOWN", "slide, while you run"], ["B", "dodge through"], ["LB", "heal"]],
 			[["X", "strike"], ["DOWN", "X", "slam, in the air"], ["RT", "shoot"], ["LT", "another sword"], ["R3", "another gun"]]],
 		"touch": [],
 	}[holding]

@@ -244,7 +244,7 @@ func _flies() -> void:
 	game.marks.falls(self, goal, WIDE, clampf(0.45 + st / 9.0, 0.0, 1.0), LEAP - st)
 	if st >= LIVE and st % 4 == 0:
 		game.fx.ghost(sprite, pos, Fx.RED, 5)
-	if st >= LIVE and not met and hero.state != Hero.S.DEAD and was.merge(_body(pos)).intersects(hero.box()):
+	if st >= LIVE and not met and hero.state != Hero.S.DEAD and was.merge(_body(pos)).intersects(hero.hit_box()):
 		met = true
 		_lands(10.0)
 	if grounded and st > LIVE:

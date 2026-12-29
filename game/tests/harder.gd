@@ -1,11 +1,12 @@
 extends "res://tests/arms.gd"
-## A weapon that has been worked on hits harder in every way it has, by exactly what Arm.HARDER says, and in nothing else: what a blow gives back to her
-## stays as it was.
+## A weapon that has been worked on hits harder in every way it has, by exactly what Arm.HARDER says, and in nothing else: a blow gives no more life back to her
+## than the plain weapon does. From somebody who has hardly any life left it gives back no more than a share of that, however hard it hits.
 ##   godot --headless --path game --fixed-fps 60 res://tests/harder.tscn
 ## The same keys on the same ticks and the same dice, three times: plain, + and ++.
 
 const LIFE := 100000.0
 const LONG := 200                        ## ticks of one try
+const LEFT := 5.0                        ## so much life has somebody who is as good as dead
 const WAYS := {                          ## what she does: [tick, key], and "x", "y" for the stick from there on
 	"round": [[1, "attack"], [9, "attack"], [18, "attack"], [27, "attack"], [36, "attack"], [45, "attack"], [54, "attack"], [63, "attack"], [80, "attack"], [100, "attack"]],
 	"rush": [[1, "dodge"], [13, "attack"]],
@@ -35,6 +36,7 @@ func _ready() -> void:
 			if way.begins_with("shoot") != (n in Arm.GUNS):
 				continue
 			_same(n, way, false)
+			_same(n, way, false, LEFT)
 		_same(n, "round" if n in Arm.SWORDS else "shoot and hold", true)
 	print("\n-- the cut that opens later, and the small ones that go on bleeding")
 	for late: bool in [true, false]:
@@ -64,8 +66,8 @@ func _says(got: Array) -> String:
 	return "%.1f, with + %.1f, with ++ %.1f: %.3f and %.3f times as hard" % [got[0], got[1], got[2], got[1] / maxf(got[0], 0.001), got[2] / maxf(got[0], 0.001)]
 
 
-## wall: a wall of light stands there, and nobody.
-func _same(n: String, way: String, wall: bool) -> void:
+## wall: a wall of light stands there, and nobody. life: how much he has.
+func _same(n: String, way: String, wall: bool, life := LIFE) -> void:
 	var got := []
 	var back := []
 	for plus in 3:
@@ -83,6 +85,8 @@ func _same(n: String, way: String, wall: bool) -> void:
 		h.hp = 1.0
 		h.rally = 100.0
 		var one: Variant = _stands(wall, 18.6 if way == "rush" else 15.8)      # a roll would take her past him
+		if not wall:
+			(one as Mob).hp = life
 		seed(11)
 		main.rng.seed = 11
 		var healed := 0.0
@@ -90,12 +94,14 @@ func _same(n: String, way: String, wall: bool) -> void:
 			for q: Array in WAYS[way]:
 				if q[0] == t + 1:
 					_does(q)
-			if not wall:
+			if not wall and (one as Mob).alive():
 				_asleep(one)
 			h.rally = 100.0
 			step()
 			healed = maxf(healed, h.hp)
-		got.append(LIFE - (one.life if wall else one.hp))
+			if not wall and not (one as Mob).alive():          # nothing more to win from him
+				break
+		got.append(LIFE - one.life if wall else life - maxf(one.hp, 0.0))
 		back.append(healed)
 		pad.clear()
 		if wall:
@@ -103,6 +109,9 @@ func _same(n: String, way: String, wall: bool) -> void:
 			main.walls.clear()
 	if got[0] == 0.0 and not wall:                              # that weapon does not have this one, or it does not reach him from there
 		print("      %s: not from there" % way)
+		return
+	if life < LIFE:
+		truth("  he has only %d left: it gives her %.2f, %.2f, %.2f" % ([life] + back.map(func(b: float) -> float: return b - 1.0)), range(3).all(func(i: int) -> bool: return got[i] == life and absf(back[i] - 1.0 - life * Hero.RALLY_HIT) < 0.001))
 		return
 	truth("%s%s: %s" % ["against a wall of light, " if wall else "", way, _says(got)], _right(got))
 	if not wall:

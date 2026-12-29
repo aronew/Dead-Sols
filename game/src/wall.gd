@@ -190,7 +190,7 @@ func shuts() -> void:
 		var side := _side_for(h)
 		_put_beside(h, side)
 		if h.invulnerable():
-			h.slipped(by if is_instance_valid(by) else null)
+			h.slipped(by if is_instance_valid(by) else null, box())
 		else:
 			h.hurt(HURTS * (by.power if is_instance_valid(by) else 1.0), side, h.pos + Vector2(-side * 0.3, -1.0))
 	_keeps_out()
@@ -202,7 +202,7 @@ func _in_it(b: Body) -> bool:
 
 ## To the nearer side. Whoever rolls gets through.
 func _side_for(b: Body) -> float:
-	if b is Hero and (b as Hero).state == Hero.S.DODGE:
+	if b is Hero and ((b as Hero).state == Hero.S.DODGE or ((b as Hero).slips() >= 0 and b.vel.x * (b as Hero).dir > 0.05)):
 		return (b as Hero).dir
 	return 1.0 if b.pos.x >= mid() else -1.0
 

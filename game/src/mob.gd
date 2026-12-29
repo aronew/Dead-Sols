@@ -97,6 +97,7 @@ func _ready() -> void:
 func tie(at: String, ends: Array, light: Color, dark: Color, behind := false) -> void:
 	var s := Sash.new()
 	s.cut(ends, light, dark)
+	s.waits = true
 	cloth.append(s)
 	cloth_at.append(at)
 	add_child(s)
@@ -208,12 +209,13 @@ func trip(way: float) -> void:
 	var loose: bool = (not armoured() or (winding_up() and not debut())) and game.beat >= steady and state != "stagger"
 	met_at = Vector2(pos.x, pos.y - 0.35)
 	sure = loose
+	var had := hp
 	var through := take(TRIP, way, 0.03, 0.12, false, false)
 	sure = false
 	met_at = Vector2.INF
 	if not through:
 		return
-	hero.won(false, TRIP)
+	hero.won(false, TRIP, took(had))
 	game.fx.kick_up(pos, way, 0.8)
 	Sfx.play("thud", -8.0, 1.25)
 	if alive() and loose and state == "stagger":
@@ -222,6 +224,11 @@ func trip(way: float) -> void:
 			vel.y = -clampf(0.23 / heavy, 0.15, 0.23)
 			bump.x = -way * 0.075
 			grounded = false
+
+
+## So much life it has really lost, seen from what it had before: a blow is often stronger than what was left.
+func took(had: float) -> float:
+	return maxf(had - maxf(hp, 0.0), 0.0)
 
 
 ## A blow from below lifts it, if it is light, and then it can be kept up there.
@@ -405,13 +412,15 @@ func take(force: float, from: float, kick: float, angle: float, crit: bool, big:
 		return false
 	bar = 150
 	var side := from if from != 0.0 else (signf(pos.x - hero.pos.x) if pos.x != hero.pos.x else 1.0)
-	var at := Vector2(clampf(hero.pos.x + from * 1.5, pos.x - half * 1.5, pos.x + half * 1.5) if from != 0.0 else pos.x, clampf(hero.pos.y - 1.15, pos.y - tall * 0.9, pos.y - 0.35))
+	var stands: Vector2 = game.drinks.stands if game.drinks.stands != Vector2.INF else hero.pos
+	var at := Vector2(clampf(stands.x + from * 1.5, pos.x - half * 1.5, pos.x + half * 1.5) if from != 0.0 else pos.x, clampf(stands.y - 1.15, pos.y - tall * 0.9, pos.y - 0.35))
 	if met_at != Vector2.INF:
 		at = Vector2(clampf(met_at.x, pos.x - half, pos.x + half), clampf(met_at.y, pos.y - tall * 0.95, pos.y - 0.15))
 	if sure:
 		at.x = pos.x
 	elif not past and guards(from, big):
 		blocked(force, side, Vector2(pos.x + dir * (half + 0.35), at.y))
+		game.drinks.stopped(self)
 		return false
 	hp -= costs(force)
 	threat += force
@@ -552,6 +561,7 @@ func pricked(force: float, side: float, at: Vector2, way: float, push: float, cr
 	at.y = clampf(at.y, pos.y - tall * 0.95, pos.y - 0.12)
 	if not past and guards(side, false):
 		dinged(force, side, Vector2(pos.x + dir * (half + 0.30), at.y))
+		game.drinks.stopped(self)
 		return false
 	at.x = clampf(at.x, pos.x - half, pos.x + half)
 	var through := 1.0 if past else soaks(side)

@@ -261,12 +261,20 @@ func _three(weapon: String, way: String, who := "heavy") -> Try:
 			sum[plus] += b[1] + b[2]
 			shield += a[2] if plus == 0 else 0.0
 			back += a[3] if plus == 0 else 0.0
-			if a[0] != b[0] or absf(b[1] - a[1] * HARDER[plus]) > EXACT * maxf(a[1], 1.0) or absf(b[2] - a[2] * HARDER[plus]) > EXACT * maxf(a[2], 1.0) or absf(b[3] - a[3]) > EXACT:
+			if a[0] != b[0] or absf(b[1] - a[1] * HARDER[plus]) > EXACT * maxf(a[1], 1.0) or absf(b[2] - a[2] * HARDER[plus]) > EXACT * maxf(a[2], 1.0) or not _gives(a, b, plus, who):
 				wrong.append([plus, a, b])
 	truth("%s, %s%s: %d times, %.1f in all%s, %.4f and %.4f times as hard, %.2f back each time%s" % [weapon, way, {"heavy": "", "wall": " against a wall"}.get(who, " against somebody " + who if who == "light" else " against a shield"), plain.all.size(), sum[0],
 			", %.1f of it to the shield%s" % [shield, ", and it is torn aside" if plain.said.has("torn aside") else ""] if who == "riot" else "", sum[1] / maxf(sum[0], 0.001), sum[2] / maxf(sum[0], 0.001), back,
 			"" if wrong.is_empty() else " " + str(wrong.slice(0, 4))], wrong.is_empty() and plain.all.size() > 0)
 	return plain
+
+
+## Does it give her back what it should? As much as the plain weapon. Only where a guard takes a part of the blow, and it costs him less than its plain strength, a
+## share of what it cost: then a better weapon gives a little more.
+func _gives(a: Array, b: Array, plus: int, who: String) -> bool:
+	if absf(b[3] - a[3]) <= EXACT:
+		return true
+	return who == "riot" and b[3] > a[3] and b[3] <= minf(a[3] * HARDER[plus], b[1] * 0.12) + EXACT
 
 
 func _blows() -> void:
@@ -308,25 +316,32 @@ func _guards() -> void:
 
 
 ## Everybody there is, struck once in five ways while he stands about: a blow, a great one, a critical one, one shot, a saw. Some have a rule of their own for what a
-## blow costs them, and it goes by its strength; but nobody is ever hurt less by a better weapon, and what it gives back to her does not change.
+## blow costs them, and it goes by its strength; but nobody is ever hurt less by a better weapon. What it gives back to her is always a share of its plain strength, or
+## of what it has really cost him if that was less: also when he has almost nothing left.
 func _foes() -> void:
 	_place()
 	Art.call_for(TABLE.keys(), true)
 	var a := hero.sword
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 11
+	var thrown := dice.randf_range(0.92, 1.08)                  # how strong the first blow is after that seed
 	for kind: String in TABLE:
 		var own := []
 		var bad := []
-		for how: String in ["blow", "great", "critical", "shot", "saw"]:
+		var few := 0
+		for how: String in ["blow", "great", "critical", "shot", "saw", "blow, 5 left", "shot, 5 left", "saw, 5 left"]:
 			for side: float in [1.0, -1.0]:                      # from the front, and from behind
 				var got := []
+				var life := 5.0 if "5 left" in how else LIFE
+				var force := 30.0 * thrown
 				for plus in 3:
 					alone()
 					for w: Barrier in game.walls:
 						w.gone()
 					game.walls.clear()
 					var m: Mob = game.make(kind, from + Vector2(2.0, 0))
-					m.hp = LIFE
-					m.hp_max = LIFE
+					m.hp = life
+					m.hp_max = life
 					m.dir = -side
 					hero.spawn(from)
 					hero.hp = 40.0
@@ -335,18 +350,24 @@ func _foes() -> void:
 					seed(11)
 					a.plus = plus
 					var area := m.box().grow(0.1)
-					match how:
+					match how.get_slice(",", 0):
 						"blow": game.strike(area, 30.0, side, 0.0, {}, 0.0, false, false, a)
 						"great": game.strike(area, 30.0, side, 0.0, {}, 0.0, false, true, a)
 						"critical": game.strike(area, 30.0, side, 0.0, {}, 0.0, true, false, a)
 						"shot": game.shot(Vector2(area.get_center().x - side * (area.size.x * 0.5 + 0.5), area.get_center().y), area.get_center(), 30.0, 0.0, false, a)
 						"saw": game.saw(area, 30.0, side, 1.0, a)
-					got.append([LIFE - m.hp, hero.hp - 40.0])
+					got.append([life - maxf(m.hp, 0.0), hero.hp - 40.0])
+				var stopped: bool = range(3).all(func(i: int) -> bool: return got[i][1] == 0.0)
+				if range(3).any(func(i: int) -> bool: return not stopped and absf(got[i][1] - minf(force, got[i][0]) * 0.12) > EXACT) or stopped and side < 0.0 and got[0][0] > 0.0:
+					bad.append(["gives back", how, side, got])
+				few += int(life < LIFE and not stopped)
+				if life < LIFE:
+					continue
 				if range(3).any(func(i: int) -> bool: return absf(got[i][0] - got[0][0] * HARDER[i]) > 0.001):
 					own.append("%s %s %.1f %.1f %.1f" % [how, "from behind" if side < 0.0 else "", got[0][0], got[1][0], got[2][0]])
-				if got[1][0] < got[0][0] - 0.001 or got[2][0] < got[1][0] - 0.001 or got[1][1] != got[0][1] or got[2][1] != got[0][1]:
+				if got[1][0] < got[0][0] - 0.001 or got[2][0] < got[1][0] - 0.001:
 					bad.append([how, side, got])
-		truth("%s: %s" % [kind, "each blow exactly so much harder" if own.is_empty() else "his own rule, " + ", ".join(own)] + ("" if bad.is_empty() else " " + str(bad)), bad.is_empty())
+		truth("%s: %s" % [kind, "each blow exactly so much harder" if own.is_empty() else "his own rule, " + ", ".join(own)] + ("" if bad.is_empty() else " " + str(bad)), bad.is_empty() and (few > 0 or kind == "bailiff"))      # his shield stops all of these
 	a.plus = 0
 	alone()
 

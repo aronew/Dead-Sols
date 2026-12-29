@@ -21,7 +21,7 @@ var fixed: PackedStringArray = []     ## for captures and test pages: only these
 var maps := {}                        ## all the maps of a district there are, made and proven beforehand: game/district/maps.json, docs/district.md
 var which := ""                       ## the map asked for: its number, several of them ("4,13,24": always another one of these), or "new" for another one every time
 var first := 0                         ## the number of the map on which the very first run begins (--first). 0: any
-var by_hand := {}                     ## a map laid by hand (--plan): it comes first in every run, and always if no other is asked for
+var by_hand: Array = []               ## maps laid by hand (--plan): every run begins with the first of them, each of the others comes behind the train of the one before, and those of --map after the last. If none are asked for, these come again
 var layout := {}                      ## the map of this run, if it is a district: its rooms and where they lie, and which doors lead to which
 var drawn: Array = []                 ## the maps that came last
 var legs := 0                         ## how many trains she has taken since the run began
@@ -111,8 +111,8 @@ func begin(seed_: int) -> void:
 # ------------------------------------------------------------------ districts
 ## Which map a run that begins with this number has, after so many trains: of a handful the one that has the least in common with the last two.
 func map_for(seed_: int, trains: int) -> Dictionary:
-	if by_hand and (trains == 0 or which == ""):
-		return by_hand
+	if _laid(trains):
+		return _laid(trains)
 	_book()
 	var all: Array = maps.maps
 	if which != "new":
@@ -141,6 +141,11 @@ func map_for(seed_: int, trains: int) -> Dictionary:
 			best = same
 			out = m
 	return out
+
+
+## The map laid by hand that comes after so many trains. {}: none does.
+func _laid(trains: int) -> Dictionary:
+	return by_hand[trains % by_hand.size()] if trains < by_hand.size() or (by_hand and which == "") else {}
 
 
 ## All the maps, read when the first of them is needed. A map laid by hand uses their crossings.
@@ -323,8 +328,7 @@ static func full(n: String) -> String:
 
 ## How many districts lie behind her. A map that is nothing but the platform of a train is none: the first one comes after it.
 func behind() -> int:
-	var bare: bool = by_hand and (by_hand.rooms as Array).all(func(q: Dictionary) -> bool: return q.role == "train")
-	return maxi(legs - int(bare), 0)
+	return Array(range(legs)).map(_laid).filter(func(m: Dictionary) -> bool: return m.is_empty() or m.rooms.any(func(q: Dictionary) -> bool: return q.role != "train")).size()
 
 
 ## How far on in the run a room of a district is, in rooms.

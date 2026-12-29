@@ -6,6 +6,7 @@ extends Node
 ## A scene is twelve seconds from one place. For every find it prints the place, the move she was in, and the last ticks with their keys.
 ## With --foes everybody is there too and throws her about; she does not die of it.
 ## With --down she has down pressed again and again, mostly while she runs: she slides on her knees all over the place.
+## With --earn=slide she has not learned that yet: then nothing takes her to the other side of a low hole.
 
 const LONG := 720                        ## ticks of a scene
 const STILL := 240                       ## so many of them in one place, whatever she presses: stuck
@@ -22,6 +23,7 @@ var rng := RandomNumberGenerator.new()
 var seed_ := 1
 var area := Rect2()
 var deep := 0                            ## ticks in a row she has been in the ground
+var was := Vector2.ZERO                  ## where she stood one tick before
 var last: Array[String] = []
 var finds := {}
 var count := 0
@@ -138,6 +140,7 @@ func _begin() -> void:
 	deep = 0
 	area = Rect2(h.pos, Vector2.ZERO)
 	last.clear()
+	was = h.pos
 
 
 func _physics_process(_d: float) -> void:
@@ -175,6 +178,11 @@ func _look() -> void:
 	slid_in = slid_in + 1 if h.state == Hero.S.MOVE and h.grounded and h.slid < 200 and absf(h.pos.x - h.last.x) < 0.01 and game.mobs.any(func(m: Mob) -> bool: return m.alive() and m.grounded and absf(m.pos.y - h.pos.y) < 0.5 and absf(m.pos.x - h.pos.x) < 0.25) else 0
 	if slid_in == 30:
 		_found("in the middle of somebody")
+	for q: Dictionary in game.level.holes if not Moves.has("slide") else []:
+		var mid: float = (q.x0 + q.x1) * 0.5
+		if absf(h.pos.y - q.row) < 1.0 and absf(was.y - q.row) < 1.0 and (was.x < mid) != (h.pos.x < mid):
+			_found("through a low hole")
+	was = h.pos
 	deep = deep + 1 if _in_ground(h) else 0
 	if deep == 3:
 		_found("in the ground")

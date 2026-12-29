@@ -381,9 +381,9 @@ func _pushes() -> void:
 	if st == PUSH_AT - warn:
 		signal_blow("wall", 1.1)
 	if st >= PUSH_AT and st < PUSH_AT + 3 and not met:
-		if strike_at.intersects(hero.box()):
+		if strike_at.intersects(hero.hit_box()):
 			met = true
-			if _lands(8.0) and hero.state in [Hero.S.HURT, Hero.S.DEAD]:
+			if _lands_on(strike_at, 8.0) and hero.state in [Hero.S.HURT, Hero.S.DEAD]:
 				hero.bump = Vector2(dir * 0.31, -0.08)          # three cells
 				game.freeze(9)
 	if st == PUSH_AT:

@@ -6,6 +6,7 @@ const HIGH := 13.0                    ## the picture always shows this many cell
 const WIDEST := 2560.0 / 1080.0       ## a wide window shows more of the room, up to here
 const FEET := 0.76                    ## the floor sits this far down the picture
 const C := Art.CELL
+const EASES := 16.0                   ## ticks in which the picture sets off softly after her when she has changed places with somebody
 const AWAKE := 30.0                   ## enemies of other rooms do nothing while the hero is further away than this
 const NEAR_ROWS := 16.0               ## and those on another floor when that one is further away than this
 const SHUT := 35                      ## so many ticks before a new run the picture begins to close
@@ -47,6 +48,8 @@ var dens: Array[Den] = []             ## those behind its low holes,
 var lesson := Lesson.new()            ## and the signs over these: the move she needs there, and how she gets it
 var train := Train.new()              ## the one at the end of it, if there is one,
 var ride := Ride.new()                ## and what goes on in it while it takes her to the next
+var drinks := Drinks.new()            ## what she has drunk there in this run,
+var bar := Bar.new()                  ## and Nagi, who pours it
 
 var view := Vector2(HIGH * 16.0 / 9.0, HIGH)
 var wide_at := Vector2.INF
@@ -58,6 +61,7 @@ var held := -INF                     ## how far down the picture was at the edge
 var slope := 0.0                     ## how far the picture goes ahead of her on stairs, up or down
 var lead := 0.0
 var climb := 0.0                      ## the speed of the camera, up and down
+var eases := 0.0                      ## she has gone to another place in one tick: for so many the picture still sets off softly after her (drinks/swap.gd)
 var lifted := false                   ## a lift has taken her up, and the picture still looks ahead of her
 var outside := 1.0                    ## how loud the rain is to her: under the roofs of a place with several floors it is softer
 var falling := 0.0                    ## how fast she drops below the last floor: the picture goes ahead of her, so the landing is seen
@@ -145,7 +149,7 @@ func _ready() -> void:
 	stage.add_child(world)
 	scenery.show_film(stage.get_texture())
 	pictures.open(self)
-	for n: Node2D in [shade, marks, fx.trail, birds, leaves, gore.behind, behind, people, actors, before, fx, gore]:
+	for n: Node2D in [shade, marks, fx.trail, birds, leaves, gore.behind, behind, people, bar, actors, before, fx, gore]:
 		world.add_child(n)
 	shade.draw.connect(_draw_shadows)
 	shade.material = Pen.FLAT
@@ -168,6 +172,7 @@ func _ready() -> void:
 	train.game = self
 	ride.game = self
 	people.game = self
+	drinks.game = self
 	if run.layout or run.which or run.riding:
 		road = Road.new()
 		_with_cases(road)
@@ -176,6 +181,7 @@ func _ready() -> void:
 	hero.level = hers
 	hero.pad = pad
 	actors.add_child(hero)
+	bar.open_for(self)
 	for n in arms:
 		hero.take_up(n, true)
 	if hero.gun == null:
@@ -183,7 +189,7 @@ func _ready() -> void:
 	for a: Arm in [hero.sword, hero.gun]:
 		a.plus = worked
 	_fit()
-	get_window().size_changed.connect(_fit)
+	get_window().size_changed.connect(_fit, CONNECT_DEFERRED)     # not in the middle of it: the window would lay the picture out for the old shape, squeezed between black edges
 	smooth.done = film.x >= 0 or not shots.is_empty() or OS.has_feature("movie")
 	start()
 	_warm_up()
@@ -213,10 +219,10 @@ func _read_args() -> void:
 				run.stop = int(what)
 				if run.stops:
 					run.visit(run.stop)
-			"--plan":                                       # --plan=res://district/short.json   the first map of every run. The ones after its train are those of --map, or it comes again
+			"--plan":                                       # --plan=res://district/short.json,res://district/short_2.json   the first maps of every run, one behind the train of the other. After the last come those of --map, or these again
 				if what.ends_with(".json"):                   # a number is a plan of the market (district/market.gd)
-					run.by_hand = Art.read_json(what)
-					run.layout = run.by_hand
+					run.by_hand = Array(what.split(",")).map(func(f: String) -> Dictionary: return Art.read_json(f))
+					run.layout = run.by_hand[0]
 			"--map": run.which = what                       # --map=new   a district with another map every time, or the number of one, or of several: 4,13,24
 			"--first": run.first = int(what)                # --first=30   the map of the very first run, one of those of --map
 			"--earn": Moves.earn(what)                      # --earn=slide   she begins without this move, and gets it on her way
@@ -226,6 +232,11 @@ func _read_args() -> void:
 			"--plus": worked = clampi(int(what), 0, 2)      # --plus=2   both of them have been worked on: 1 for +, 2 for ++
 			"--look": Edge.look = clampi(int(what), -1, 2)  # --look=1   and all of them look like this then, 0 to 2
 			"--gold": wealth = int(what)                    # --gold=900   in a district: so much gold she begins with
+			"--drinks": drinks.first = Drinks.known(what)   # --drinks=pinwheel,hops   she has drunk these from the start of every run
+			"--serve":                                      # --serve=pinwheel,chaser,double/hops   the tray of the first ride of a run is exactly this, that of the second the one behind the /
+				for q in what.split("/"):
+					drinks.told.append(Drinks.known(q))
+			"--bar": drinks.all = what == "all"             # --bar=all   also those that only come later
 			"--wide":                                       # --wide=64,43.3,8.6   the camera so far away, and what it looks at. With --near
 				Scenery.away = float(what.get_slice(",", 0))
 				wide_at = Vector2(float(what.get_slice(",", 1)), float(what.get_slice(",", 2)))
@@ -352,9 +363,11 @@ func start(on := false, aboard := false) -> void:
 	looked = false
 	if not on:
 		run.legs = 0
+		drinks.begins()
 	if run.boards(on, aboard):
 		_build(0, on)
 		ride.begin()
+		drinks.boards()
 	else:
 		ride.over()
 		var dice := next_dice(false)
@@ -366,6 +379,7 @@ func start(on := false, aboard := false) -> void:
 			_build(dice, on)
 		while run.layout.is_empty() and level.rooms.size() < 3 and _add_room():
 			pass
+	bar.begin()
 	Art.call_for(due.map(func(q: Array) -> String: return q[1].kind), true, true)
 	while not due.is_empty() and level.rooms[due[0][0]].step < 1.0:      # in a district the others come while she is on her way
 		_next_due()
@@ -373,6 +387,7 @@ func start(on := false, aboard := false) -> void:
 	if on and run.riding:                                          # she only goes on through the train: her life and her flasks are full again where she gets out
 		hero.stand_at(at)
 		hero.dir = 1.0
+		hero.rally = hero.hp                                       # the fight is over, and so is what she could have won back in it. Hot Sake would carry her past the door before it opens
 	else:
 		hero.spawn(at)
 	here = level.room_at(hero.pos)
@@ -600,10 +615,13 @@ func _input(e: InputEvent) -> void:
 			choose(key - KEY_1)
 	elif e is InputEventScreenTouch and e.pressed:                      # a tap on one of the two cards: the next weapon of that kind
 		var at := (e as InputEventScreenTouch).position
-		if hud.card(0).merge(hud.card(1)).grow(40.0).has_point(at) and not (road and road.ports.choosing):
+		if hud.card(0).merge(hud.card(1)).grow(40.0).has_point(at) and not (road and road.ports.choosing) and not bar.open:
 			next_arm(Arm.SWORDS if at.x < hud.card(1).position.x - 6.0 else Arm.GUNS)
-		elif cases:
+		elif not bar.tapped(at) and cases:
 			cases.tapped(at)
+	elif e is InputEventMouseButton and bar.open:
+		if e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			bar.tapped((e as InputEventMouse).position, false)
 	elif e is InputEventMouseButton and road and road.forge.open:
 		if e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			road.forge.tapped((e as InputEventMouse).position, false)
@@ -666,6 +684,7 @@ func _physics_process(_d: float) -> void:
 				restart()
 	if cases:
 		cases.hands(pad)
+	bar.hands(pad)
 	people.hands(pad)
 	if trace and ticks % 300 == 0:
 		note("is at %.2f, %.2f in room %d" % [hero.pos.x - level.rooms[here].at.x, hero.pos.y - level.rooms[here].at.y, here])
@@ -771,12 +790,14 @@ func _world_tick() -> void:
 	birds.tick(hero, Rect2(cam, view))
 	leaves.tick(hero)
 	people.tick()
+	bar.tick()
 	for q in secrets:
 		q.tick()
 	for q in dens:
 		q.tick()
 	lesson.tick()
 	_open_cuts()
+	drinks.world()
 	if road:
 		road.gold.tick()                                       # when she has taken her step, and everybody has fallen who falls in this tick
 	_spread()
@@ -790,7 +811,8 @@ func _world_tick() -> void:
 	for q in dens:
 		goal.x = q.keeps(goal.x)
 	goal = lesson.leans(goal)
-	cam.x += (goal.x - cam.x) * 0.085
+	cam.x += (goal.x - cam.x) * 0.085 * (1.0 - eases / EASES)
+	eases = maxf(eases - 1.0, 0.0)
 	climb += (goal.y - cam.y) * 0.022 - climb * 0.297          # like a spring that never swings past: it starts and stops softly
 	cam.y += climb
 	_keep_her()
@@ -822,6 +844,7 @@ func _enter(i: int) -> void:
 	clear_time = 0
 	fought = left_in(i) > 0
 	note("enters room %d, %s" % [i, level.rooms[i].name])
+	drinks.enters(i)
 	if cases:
 		cases.enters(level.rooms[i])
 	if road:
@@ -1112,6 +1135,8 @@ func _process(delta: float) -> void:
 		tint = Color(1.0, 0.975, 0.935)                # inside the train the lamps are always on
 	actors.modulate = tint
 	people.modulate = tint
+	bar.modulate = tint
+	bar.show_at(alpha)
 	get_tree().set_group("shines", "self_modulate", Color(1.0 / tint.r, 1.0 / tint.g, 1.0 / tint.b))    # what is light itself is not darkened by the night
 	birds.modulate = actors.modulate
 	birds.show_at(alpha, Rect2(at, seen))
@@ -1126,6 +1151,9 @@ func _process(delta: float) -> void:
 	for m in mobs:                                    # those on the floors overhead
 		if awake(m) and level.folds(m.pos.x):
 			m.position.y = level.drawn_at(m.pos.x, m.position.y / C, gore.eye.y) * C
+	for m in mobs:
+		for s in m.cloth:
+			s.show_in(Rect2(at, seen), m.position / C)
 	shade.queue_redraw()
 	fx.queue_redraw()
 	fx.trail.queue_redraw()
@@ -1173,7 +1201,7 @@ func strike(area: Rect2, power: float, dir: float, push: float, done: Dictionary
 
 
 func _heart() -> Vector2:
-	return hero.pos + Vector2(0, -1.0)
+	return (drinks.stands if drinks.stands != Vector2.INF else hero.pos) + Vector2(0, -1.0)
 
 
 ## Does a wall of light stand between these two spots? Whatever is behind it nobody can touch, neither she nor they.
@@ -1227,9 +1255,11 @@ func shot(a: Vector2, b: Vector2, power: float, push: float, crit: bool, by: Arm
 		var at := a + d * clampf((m.middle() - a).dot(d) / maxf(d.length_squared(), 0.01), 0.0, 1.0)
 		at -= d.normalized() * m.half * 0.4
 		var force := power * rng.randf_range(0.92, 1.08) * (2.0 if crit else 1.0)
+		var had := m.hp
 		if m.pricked(Arm.harder(force, by), signf(d.x) if d.x != 0.0 else hero.dir, at, d.angle(), push, crit):
-			hero.won(false, force)
+			hero.won(false, force, m.took(had))
 			by.struck(m, force)
+			drinks.hit(m, force, by)
 		else:
 			by.stopped(m)
 		birds.scare(at, 5.5)
@@ -1284,13 +1314,16 @@ func _hit(them: Array[Mob], area: Rect2, power: float, dir: float, push: float, 
 			continue
 		done[m] = true
 		m.past = by != null and by.sure
-		if m.take(Arm.harder(power, by) * rng.randf_range(0.92, 1.08), dir, push, deg_to_rad(angle), crit, big):
+		var force := drinks.weighs(power, m) * rng.randf_range(0.92, 1.08)
+		var had := m.hp
+		if m.take(Arm.harder(force, by), dir, push, deg_to_rad(angle), crit, big):
 			n += 1
-			hero.won(false, power)
-			if hero.lifts:
+			hero.won(false, force, m.took(had), done)
+			if hero.lifts and not drinks.own:
 				m.lifted()
 			if by:
 				by.struck(m, power)
+			drinks.hit(m, power, by)
 		m.past = false
 	if n > 0:
 		birds.scare(area.get_center(), 5.5)
@@ -1301,6 +1334,7 @@ func _hit(them: Array[Mob], area: Rect2, power: float, dir: float, push: float, 
 ## A saw goes through everybody in this area: no blow, only one more small bite. mess: how much of them flies.
 func saw(area: Rect2, power: float, dir: float, mess: float, by: Arm) -> int:
 	var n := 0
+	var bite := {}
 	gore.stir(area, dir)
 	pictures.touched(area, dir)
 	for w in walls:
@@ -1310,12 +1344,15 @@ func saw(area: Rect2, power: float, dir: float, mess: float, by: Arm) -> int:
 	for m in mobs:
 		if m.dead or not area.intersects(m.box()) or shut_off(_heart(), m.middle()):
 			continue
-		if m.sawn(Arm.harder(power, by) * rng.randf_range(0.92, 1.08), dir, by.where(m), mess):
+		var force := power * rng.randf_range(0.92, 1.08)
+		var had := m.hp
+		if m.sawn(Arm.harder(force, by), dir, by.where(m), mess):
 			n += 1
-			hero.won(false, power)
-			if hero.lifts:
+			hero.won(false, force, m.took(had), bite)
+			if hero.lifts and not drinks.own:
 				m.lifted()
 			by.struck(m, power)
+			drinks.hit(m, power, by)
 		else:
 			by.stopped(m)
 	if n > 0:
@@ -1324,10 +1361,10 @@ func saw(area: Rect2, power: float, dir: float, mess: float, by: Arm) -> int:
 	return n
 
 
-## Somebody has been cut through, but the cut only opens in a moment.
-func cut_later(m: Mob, wait: int, power: float, way: float, by: Arm) -> void:
+## Somebody has been cut through, but the cut only opens in a moment. blow: the same one for all whom one cut goes through (Hero.won).
+func cut_later(m: Mob, wait: int, power: float, way: float, by: Arm, blow := {}) -> void:
 	m.held = wait + 2
-	cuts.append([m, wait, power, way, by])
+	cuts.append([m, wait, power, way, by, blow])
 
 
 func _open_cuts() -> void:
@@ -1337,13 +1374,15 @@ func _open_cuts() -> void:
 			continue
 		var m: Mob = c[0]
 		var at := m.middle() + Vector2(0, -0.12)
+		var had := m.hp
 		m.held = 0
 		m.sure = true
 		note("%s is cut through" % m.kind)
 		m.take(Arm.harder(c[2], c[4]), c[3], 0.12, deg_to_rad(-9.0), true, true)
 		m.sure = false
 		m.spent = true
-		hero.won(false, c[2])
+		hero.won(false, c[2], m.took(had), c[5])
+		drinks.opened(m, c[2], c[4])
 		fx.open_cut(at, Vector2(c[3], -0.16).angle())
 		freeze(11)
 		impact(4, true, 2)
@@ -1487,6 +1526,7 @@ func note(what: String) -> void:
 func mob_died(m: Mob) -> void:
 	note("%s dies" % m.kind)
 	hero.won(true, 0.0)
+	drinks.killed(m)
 	var last := m.room == here and left_in(here) == 0
 	freeze(13 if last else 7)
 	kick(Vector2(0, 0.10))
@@ -1504,6 +1544,8 @@ func mob_died(m: Mob) -> void:
 
 func hero_died() -> void:
 	note("hero dies")
+	drinks.dropped()
+	bar.leaves()
 	if road:
 		road.gold.spill(hero.pos + Gold.HEART)
 		road.at_hand = null                                # her hands take nothing any more, also while the picture stands still

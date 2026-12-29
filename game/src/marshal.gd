@@ -432,8 +432,8 @@ func _pulse() -> void:
 		game.fx.wind(pos + Vector2(mid.x + s * 1.5, 0.0), s, 6, 3.0, 2.4)
 		game.fx.kick_up(pos + Vector2(mid.x + s * 2.6, 0), s, 1.2)
 	Sfx.play("pulse", -1.0 - _far())
-	var near: bool = hero.state != Hero.S.DEAD and in_pulse(hero.box())
-	if near and _lands(PULSES):
+	var near: bool = hero.state != Hero.S.DEAD and in_pulse(hero.hit_box())
+	if near and _lands_on(Rect2(c - Vector2(REACH, REACH), Vector2(REACH * 2.0, REACH + 0.6)), PULSES):
 		var way := signf(hero.pos.x - c.x) if hero.pos.x != c.x else dir
 		hero.bump = Vector2(way * 0.40, -0.12)                  # it throws her out of its own edge
 		game.freeze(8)

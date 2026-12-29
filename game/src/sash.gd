@@ -26,6 +26,8 @@ var lies := 0.0                     ## 0 to 1: she is down on her knees, and it 
 var slope := INF                    ## over a floor that is so steep. INF: there is none to lie on
 var kneels := false                 ## she kneels down to look at something: it comes down with her and settles on the floor
 var breeze := 0.0                   ## the rest of the last movement, so the cloth settles slowly
+var waits := false                  ## only drawn when somebody can see it (show_in),
+var stale := false                  ## and it has moved since then
 
 
 func _init() -> void:
@@ -55,6 +57,18 @@ func reset(at: Vector2) -> void:
 		for i in N:
 			t.p[i] = at + Vector2(-0.06, 0.10) * i
 			t.q[i] = t.p[i]
+
+
+## Whoever wears it is somewhere else all of a sudden, with her feet there and the knot at this place: it is there too, the way it hangs, and at rest.
+## turned: she looks the other way now.
+func comes(feet: Vector2, at: Vector2, turned: bool) -> void:
+	for t in tails:
+		var was := t.p[0]
+		for i in N:
+			t.p[i] = at + t.root + (t.p[i] - was) * Vector2(-1.0 if turned else 1.0, 1.0)
+			t.q[i] = t.p[i]
+	origin = feet
+	queue_redraw()
 
 
 ## at: the knot at the back of the waist, in room cells. dir: facing. move: this tick's movement.
@@ -122,7 +136,17 @@ func tick(at_feet: Vector2, at: Vector2, dir: float, move: Vector2) -> void:
 		if kneels:
 			for i in range(1, N):
 				t.p[i].y = minf(t.p[i].y, at_feet.y - 0.07 - 0.03 * k)
-	queue_redraw()
+	if waits:
+		stale = true
+	else:
+		queue_redraw()
+
+
+## seen: the part of the room on screen; at: where its owner's feet are drawn, both in cells. The longest one hangs a cell from its knot.
+func show_in(seen: Rect2, at: Vector2) -> void:
+	if stale and seen.grow(3.0).has_point(at + tails[0].p[0] - origin):
+		stale = false
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -159,16 +183,21 @@ func _ribbon(t: Tail, light: Color, dark: Color) -> void:
 	var tip_a := a[e] + way * 0.085
 	var tip_b := b[e] + way * 0.060
 	var notch := pts[e] * C - way * 0.030
+	var knots := PackedVector2Array()
+	var thick := PackedFloat32Array()
+	var thin := PackedFloat32Array()
 	for i in range(1, e):
-		draw_circle(pts[i] * C, width[i] * C + LINE * 0.5, Art.INK, true, -1.0, true)
+		knots.append(pts[i] * C)
+		thick.append(width[i] * C + LINE * 0.5)
+		thin.append(width[i] * C - 0.8)
+	Pen.dots(self, knots, thick, Art.INK)
 	var rim := a.duplicate()
 	rim.append_array([tip_a, notch, tip_b])
 	for i in range(e, -1, -1):
 		rim.append(b[i])
 	draw_polyline(rim, Art.INK, LINE * 2.0, true)
 	Pen.band(self, a, b, light)
-	for i in range(1, e):
-		draw_circle(pts[i] * C, width[i] * C - 0.8, light, true, -1.0, true)
+	Pen.dots(self, knots, thin, light)
 	_tip(a[e], b[e], tip_a, tip_b, notch, light)
 	Pen.band(self, m, b, dark)
 	_tip(m[e], b[e], m[e].lerp(notch, 0.8), tip_b, notch, dark)

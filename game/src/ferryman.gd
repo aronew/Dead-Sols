@@ -397,9 +397,9 @@ func _lets_go() -> void:
 
 ## The blow is there. It meets her once.
 func _meets(damage: float) -> void:
-	if not met and hero.state != Hero.S.DEAD and _where().intersects(hero.box()):
+	if not met and hero.state != Hero.S.DEAD and _where().intersects(hero.hit_box()):
 		met = true
-		_lands(damage)
+		_lands_on(_where(), damage)
 
 
 func _thrusts() -> void:

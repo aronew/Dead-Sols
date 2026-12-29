@@ -25,6 +25,11 @@ const HELP := 0.24               ## how far a shot bends towards somebody who st
 const FOLLOWS := 9.0             ## how near somebody behind her must be
 const LOOKS := 18                ## ticks the gun goes on pointing back after that
 const HOLDS := 16                ## and up, after the last shot
+## Hanging in the air on her own fire (the drink Hang Time) she points it down at whoever is there: these drawings, from level to steep, and so many degrees below level.
+const DOWN := {"": 0.0, "hang_far": 19.0, "hang": 39.0, "hang_near": 59.0}
+const STEEPEST := 76.0           ## who stands steeper below her than that is not in her way,
+const REACHES := 0.30            ## where it points the steepest a shot bends this far,
+const TIPS := 3                  ## and so many ticks from one of them to the next
 
 var rounds := MAGAZINE
 var loading := -1                ## ticks into the reload; -1: it is ready
@@ -38,6 +43,10 @@ var row := 0                     ## shots since the trigger went down
 var heat := 0.0                  ## 0 to 1: a long burst makes the barrel smoke
 var idle := 0
 var tucked := 0
+var hangs := false               ## the air holds her for as long as she fires (Drinks: hang)
+var low := 0                     ## which of the drawings of DOWN it is now,
+var tips := 0                    ## ticks until it may be another one
+var trod := 0                    ## and how long her legs have been treading the air
 var way := Vector2.RIGHT         ## of the last shot
 var shots := Volley.new()
 var flare := Node2D.new()
@@ -50,7 +59,7 @@ func _init() -> void:
 	art = "hero_smg"
 	is_gun = true
 	on_the_move = true
-	stands_for = {"shoot": "idle", "reload": "idle", "run_back": "run", "slide": "roll", "flip_fire": "flip"}
+	stands_for = {"shoot": "idle", "reload": "idle", "run_back": "run", "slide": "roll", "flip_fire": "flip", "hang_far": "apex", "hang": "apex", "hang_near": "apex"}
 	flick = false
 	rise = -1
 	chain = []
@@ -94,6 +103,20 @@ func rested() -> void:
 	heat = 0.0
 
 
+func goes_out() -> void:
+	since = maxi(since, FLAMES)
+	flare.hide()
+
+
+func topped() -> bool:
+	if rounds == MAGAZINE:
+		return false
+	rounds = MAGAZINE
+	loading = -1
+	tucked = 0
+	return true
+
+
 func blows(_s: Dictionary) -> Array:
 	return []
 
@@ -112,14 +135,18 @@ func clip(n: String, starts: bool) -> String:
 		"roll", "flip":                                          # what it began as it stays, unless the trigger comes early
 			var own := "slide" if n == "roll" else "flip_fire"
 			var now := hero.sprite.clip.name
+			if n == "flip" and hangs and hero.sprite.time >= 24:  # the somersault is over, and she does not come down
+				return "apex"
 			if not starts and (now == own or hero.sprite.time >= 12):
 				return now
 			return own if _pulled() and _ready() else n
+		"jump", "apex", "fall":
+			return DOWN.keys()[low] if low > 0 else n
 	return n
 
 
 func goes_on_from(n: String, t: int) -> int:
-	return loading if n == "reload" else (0 if n in ["shoot", "idle"] else t)
+	return loading if n == "reload" else (0 if n in ["shoot", "idle"] else trod if DOWN.has(n) else t)
 
 
 # ------------------------------------------------------------------ the trigger
@@ -151,6 +178,7 @@ func carried() -> void:
 		heat = maxf(heat - 0.012, 0.0)
 		if heat > 0.25 and since % 6 == 0 and loading < 0:
 			game.fx.puff(_at("muzzle"), 0.05 + 0.07 * heat, Vector2(0.003 * hero.dir, -0.022), 30)
+	_tips()
 	shots.tick(hero.edge > 0)
 	var can: bool = hero.state in [Hero.S.MOVE, Hero.S.DODGE, Hero.S.SLIDE]
 	if not can:
@@ -171,8 +199,8 @@ func carried() -> void:
 	if s.clip.name == "shoot":                                  # the knock belongs to the shot, not to the drawing's own time
 		s.seek((fired % 2) * RATE + mini(since, RATE - 1))
 	s.turn = 1 if loading >= OUT and loading < IN else 0
-	s.jolt = Vector2(-signf(way.x) * [5.0, 3.4, 1.6][since], 0.0) if since < 3 else Vector2.ZERO
-	flare.visible = since < FLAMES
+	s.jolt = (Vector2(-signf(way.x), 0.0) if low == 0 else -way) * [5.0, 3.4, 1.6][since] if since < 3 else Vector2.ZERO
+	flare.visible = since < mini(FLAMES, game.drinks.every(RATE) - 1)      # it goes out once between two shots, however fast they come
 	flare.queue_redraw()
 	if s.clip.name == "slide" and hero.state == Hero.S.DODGE and hero.grounded and s.time in [3, 6, 9, 12, 15]:
 		game.fx.kick_up(hero.pos + Vector2(-hero.dir * 0.55, 0), -hero.dir, 0.95 - 0.03 * s.time)
@@ -196,10 +224,46 @@ func _points() -> bool:
 	var n := hero.sprite.clip.name
 	if n in ["roll", "flip", "mantle", "heal", "hurt"]:
 		return false
+	if DOWN.has(n):
+		return true
 	var d := (_at("muzzle") - _at("breech")).normalized().rotated(-hero.sprite.tilt)      # down a slope it points down the slope
 	if n == "flip_fire":
 		return hero.sprite.time >= 2
 	return d.x * hero.dir < -0.9 if n == "run_back" else d.x * hero.dir > 0.9
+
+
+## Down goes the gun while she hangs there, and up again when she falls: from one drawing to the next, never from the first to the last at once.
+func _tips() -> void:
+	tips = maxi(tips - 1, 0)
+	trod = trod + 1 if low > 0 else 0
+	if hero.grounded or hero.sprite.clip.name in ["flip", "flip_fire"]:
+		low = 0
+	elif tips == 0:
+		var to := _below() if hangs else 0
+		if to != low:
+			low += signi(to - low)
+			tips = TIPS
+
+
+## Which of them points at the nearest one ahead of her and below. Nobody there: halfway down.
+func _below() -> int:
+	var angles: Array = DOWN.values()
+	var from := hero.pos + Vector2(hero.dir * 0.2, -1.55)
+	var best := INF
+	var steep: float = angles[2]
+	for m: Mob in game.mobs:
+		var d := m.middle() - from
+		var a := rad_to_deg(atan2(d.y, d.x * hero.dir))
+		if m.alive() and d.length() < minf(best, FAR) and a > -rad_to_deg(HELP) and a < STEEPEST and hero.level.sees(from, m.middle()):
+			best = d.length()
+			steep = a
+	if absf(steep - angles[low]) < 13.0:                        # near enough: it does not waver between two of them
+		return low
+	var to := 0
+	for i in angles.size():
+		if absf(steep - angles[i]) < absf(steep - angles[to]):
+			to = i
+	return to
 
 
 func _look_back() -> void:
@@ -217,20 +281,27 @@ func _somebody(side: float, far: float) -> bool:
 
 func _shot() -> void:
 	var from := _at("muzzle")
-	way = _aim(from, (from - _at("breech")).normalized())
+	way = (from - _at("breech")).normalized()
+	var bend: Bend = game.drinks.bends(self, from, way, FAR)
+	if bend == null:
+		way = _aim(from, way)
 	rounds -= 1
 	fired += 1
 	row += 1
 	heat = minf(heat + 0.045, 1.0)
 	pull = maxi(pull - 1, 0)
 	since = 0
-	wait = RATE
+	wait = game.drinks.every(RATE)
 	var edge: float = game.cam.x + game.view.x + 1.0 if way.x > 0.0 else game.cam.x - 1.0
 	var far := minf(FAR, maxf((edge - from.x) / (way.x if absf(way.x) > 0.05 else 0.05 * signf(way.x)), 2.0))
-	shots.fire(from, way, far, maxf((from.x - hero.pos.x) * signf(way.x), 0.0) if hero.sprite.clip.name != "flip_fire" else 0.7, hero.edge > 0)
+	game.drinks.shoots(self)
+	shots.fire(from, way, far, maxf((from.x - hero.pos.x) * signf(way.x), 0.0) if hero.sprite.clip.name != "flip_fire" else 0.7, hero.edge > 0, bend)
 	var k := lerpf(0.62, 1.0, minf(float(row) / WARM, 1.0))         # a tap barks, a long burst roars
 	Sfx.play("shot", -14.5 + 2.0 * k, randf_range(0.95, 1.06))
-	game.fx.drop("casing", _at("breech"), Vector2(-hero.dir * randf_range(0.05, 0.12), -randf_range(0.14, 0.22)), randf() * TAU, 90)
+	var brass := Vector2(-hero.dir * randf_range(0.05, 0.12), -randf_range(0.14, 0.22))
+	if low > 0:                                                 # it rains down past her
+		brass *= Vector2(0.45, 0.6)
+	game.fx.drop("casing", _at("breech"), brass, randf() * TAU, 90)
 	game.kick(Vector2(-way.x * JOLT, -way.y * JOLT + (1.0 if fired % 2 else -1.0) * randf_range(0.4, 1.0) * RATTLES) * k)
 	game.rumble(0.35 * k, 0.22 * k, 0.07)
 	if fired % 2 == 0:
@@ -244,7 +315,7 @@ func _shot() -> void:
 
 ## Where a shot goes: along the barrel, level if that is nearly level, and a little towards whoever stands close to its way.
 func _aim(from: Vector2, along: Vector2) -> Vector2:
-	var best := HELP
+	var best := HELP if low < DOWN.size() - 1 else REACHES
 	var to := along
 	if absf(along.y) < 0.16:
 		to = Vector2(signf(along.x), 0.0)

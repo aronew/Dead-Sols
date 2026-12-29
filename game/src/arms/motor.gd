@@ -16,6 +16,7 @@ const NOSE := 0.14               ## that deep the point of it goes into a shield
 var on := 0.0                    ## how fast it runs, 0 to 1
 var biting := 0                  ## ticks for which it still sounds as if it were in something
 var at_it := 0                   ## ticks this move has been sawing
+var rests := 0                   ## ticks until the first move bites again
 var met := 0                     ## ticks since it last had somebody
 var wall: Mob = null             ## whose shield is in the way
 var tug := 0                     ## the shield has just given way: ticks for which it pulls her in
@@ -28,16 +29,16 @@ func _init() -> void:
 	art = "hero_motor"
 	flick = false
 	swings = {
-		"atk1": {hit = 999, next = 28, free = 31, jump = 13, power = 8.0, reach = AHEAD, lunge = 0.0, stop = 1, kick = 0.0, cut = -30.0, glide = [5, 18, 0.31, 0.17],
+		"atk1": {hit = 999, last = 26, next = 28, free = 31, jump = 13, power = 8.0, reach = AHEAD, lunge = 0.0, stop = 1, kick = 0.0, cut = -30.0, glide = [5, 18, 0.31, 0.17],
 			does = [[2, "sound", "motor_on", -9.0], [5, "dust", -0.5, -1.0, 1.1], [5, "wind", 6, 1.5, 3.0], [6, "sound", "swing3", -10.0, 0.8], [18, "dust", 0.4, 1.0, 0.8], [18, "stones", 0.5, 1.0, 3, 0.10]]},
 		"atk2": {hit = 7, next = 19, free = 21, power = 36.0, reach = Rect2(-0.3, -3.3, 3.0, 3.4), lunge = 0.20, stop = 5, kick = 0.08, cut = -72.0, big = true, teeth = FINS, arc = [3.0, 13.0, 1.05, 0.62, 7.0],
 			does = [[2, "shower", 1.36, -0.05, -150.0, 0.30, 5, 0.34], [3, "shower", 1.40, -0.08, -70.0, 0.36, 7, 0.46], [4, "stones", 1.4, 0.4, 4, 0.12], [4, "dust", 1.3, 1.0, 0.7], [5, "shower", 1.60, -0.40, -75.0, 0.30, 8, 0.52], [5, "sound", "swing2", -9.0, 0.74]]},
 		"atk3": {hit = 5, next = 28, free = 30, power = 18.0, reach = Rect2(-0.4, -2.0, 3.1, 1.6), lunge = 0.10, stop = 3, kick = 0.06, cut = 5.0, flat = true, teeth = FINS, arc = [1.0, 22.0, 1.05, 0.44, 9.0], glide = [3, 21, 0.045, 0.045],
 			also = [{hit = 11, reach = Rect2(-2.8, -2.0, 3.1, 1.6)}, {hit = 19, power = 26.0, reach = Rect2(-0.4, -2.0, 3.2, 1.6), stop = 4}],
 			does = [[3, "sound", "swing2", -9.0, 0.66], [6, "dust", 0.0, 1.0, 0.5], [13, "dust", 0.0, -1.0, 0.6], [15, "sound", "swing2", -8.0, 0.76], [19, "shake", 0.06, 0.0]]},
-		"atk4": {hit = 12, next = 27, free = 29, jump = 15, power = 34.0, reach = Rect2(-0.2, -3.0, 2.9, 3.1), lunge = 0.30, stop = 8, kick = 0.04, cut = 80.0, teeth = FINS, arc = [8.0, 14.0, 1.05, 0.80, 6.0],
+		"atk4": {hit = 12, last = 21, next = 27, free = 29, jump = 15, power = 34.0, reach = Rect2(-0.2, -3.0, 2.9, 3.1), lunge = 0.30, stop = 8, kick = 0.04, cut = 80.0, teeth = FINS, arc = [8.0, 14.0, 1.05, 0.80, 6.0],
 			does = [[8, "sound", "swing3", -7.0, 0.72], [12, "dust", 1.5, 1.0, 1.2], [12, "dust", 1.0, -1.0, 0.8], [12, "quake", 1.5, 0.9], [12, "shake", 0.03, 0.15], [12, "stones", 1.5, 0.3, 6, 0.15], [12, "shower", 1.55, -0.10, -55.0, 0.40, 12, 0.56], [12, "sound", "thud", -6.0, 0.8]]},
-		"rush": {hit = 999, next = 18, free = 19, jump = 9, through = [0, 18], power = 11.0, reach = Rect2(-0.4, -1.8, 2.8, 1.85), lunge = 0.0, stop = 1, kick = 0.0, cut = -20.0, glide = [2, 17, 0.35, 0.22],
+		"rush": {hit = 999, last = 16, next = 18, free = 19, jump = 9, through = [0, 18], power = 11.0, reach = Rect2(-0.4, -1.8, 2.8, 1.85), lunge = 0.0, stop = 1, kick = 0.0, cut = -20.0, glide = [2, 17, 0.35, 0.22],
 			does = [[2, "wind", 6, 1.4, 3.0], [2, "dust", 0.0, -1.0, 1.0], [2, "sound", "swing3", -8.0, 0.9], [16, "stones", 1.4, 1.0, 5, 0.12], [17, "shower", 1.55, -0.5, -70.0, 0.35, 8, 0.46]]},
 		"air1": {hit = 5, next = 13, free = 14, power = 34.0, reach = Rect2(-0.5, -3.0, 3.3, 3.8), lunge = 0.0, stop = 4, kick = 0.08, cut = 62.0, teeth = FINS, arc = [1.0, 9.0, 1.05, 0.72, 6.0],
 			does = [[3, "sound", "swing1", -8.0, 0.74]]},
@@ -45,7 +46,7 @@ func _init() -> void:
 			also = [{hit = 10, cut = 180.0}, {hit = 16, cut = 60.0, power = 18.0}],
 			does = [[2, "sound", "swing2", -9.0, 0.7], [11, "sound", "swing2", -8.0, 0.8]]},
 	}
-	slam = {power = [36.0, 74.0], wide = [1.8, 2.7], ahead = 0.5, crack = 0.8, shake = [0.18, 0.30], stop = [4, 7], jump = 12, next = 14, free = 17, hit = 1}
+	slam = {power = [36.0, 74.0], wide = [1.8, 2.7], ahead = 0.5, crack = 0.8, shake = [0.18, 0.30], stop = [4, 7], jump = 12, next = 14, free = 17, hit = 1, last = 10}
 
 
 func let_go() -> void:
@@ -69,6 +70,7 @@ func swinging(s: Dictionary) -> void:
 	super(s)
 	if hero.st == 1:
 		at_it = 0
+		rests = 0
 		met = 0
 		wall = null
 		tug = 0
@@ -89,14 +91,18 @@ func _thrust() -> void:
 	var t := hero.st
 	if t >= 5 and t < 18:
 		_carry(1.25)
-	if t >= 7 and (t - 7) % EVERY == 0 and t < 20:
-		_bite(AHEAD, 8.0, 0.8)
-	if t < 20 or t > 26:
+	if t < 7 or t > 26:
 		return
-	at_it += 1
-	var deep := minf(at_it / DEEP, 1.0)
-	if at_it % EVERY == 1:
+	at_it += int(t >= 20)
+	if at_it == 1 and rests < EVERY - 1:                         # she stands, and leans on it: it bites at once, if it has not just done so
+		rests = 1
+	rests -= 1
+	if rests <= 0:
+		var deep := minf(at_it / DEEP, 1.0)
+		rests = game.drinks.every(EVERY)
 		_bite(AHEAD, lerpf(8.0, 14.0, deep), lerpf(0.8, 2.2, deep))
+	if t < 20:
+		return
 	if hero.grounded and hero.level.goes_on(hero.pos, hero.pos.x + hero.dir * (hero.half + 0.3)):
 		hero.vel.x = hero.dir * (0.045 if hero.pad.x == hero.dir else 0.018 if hero.pad.x == 0.0 else 0.0)
 		_carry(1.2)
@@ -166,6 +172,7 @@ func _bite(r: Rect2, power: float, mess: float, big := false) -> void:
 			game.punch(0.035, hero.pos + Vector2(hero.dir * 1.4, -1.0))
 	else:
 		n = game.saw(r, power, hero.dir, mess, self)
+	game.drinks.bites(r, power, n)
 	if n > 0:
 		hero.edge = 0
 
@@ -222,6 +229,8 @@ func where(m: Mob) -> Vector2:
 
 
 func struck(m: Mob, _force: float) -> void:
+	if game.drinks.own:                    # that was not the chain in her hands
+		return
 	biting = 9
 	met = 0
 	var hangs := hero.state == Hero.S.ATTACK and (hero.swing == "atk1" or hero.swing == "atk4" and hero.st != 21)      # the last blow of all throws him off

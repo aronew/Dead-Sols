@@ -15,6 +15,7 @@ One hero, six swords, three guns, six kinds of enemy, and they slowly get strong
 - **[docs/district.md](docs/district.md)**: a test page beside the game, where the places lie above and beside each other. One road winds through them to a train, side ways lead to a weapon to take, and teleporters save the way back
 - **[docs/train.md](docs/train.md)**: the inside of the train between two districts, and the three who live there
 - **[docs/gold.md](docs/gold.md)**: what enemies leave behind in such a district, what it buys, and what Kuri does for it on the train
+- **[docs/drinks.md](docs/drinks.md)**: what Nagi serves on the first three rides of a run, what it changes, and how a new drink is made
 - **[docs/market.md](docs/market.md)**: a test level in plain blocks, with rooms three storeys tall. It stands beside the game
 - **[docs/look.md](docs/look.md)**: the rules that keep the art looking like one hand drew it
 - **[docs/concepts/weapons](docs/concepts/weapons/README.md)**: the drawings her weapons began as
@@ -37,7 +38,7 @@ Install [Godot 4.7](https://godotengine.org), open `game/project.godot` and pres
 | Shoot, or hold it | L, V or E | Right trigger or Y |
 | Another sword | 1 to 6 | Left trigger |
 | Another gun | 7 to 9 | Press the right stick |
-| Drink | F or Q | LB |
+| Heal, out of a flask | F or Q | LB |
 | Restart | R | Back |
 | Sound, flash frames | M, N | |
 
@@ -144,15 +145,16 @@ godot --headless --path game --fixed-fps 60 res://tests/people.tscn -- --rooms=t
 godot --headless --path game --fixed-fps 60 res://tests/harder.tscn
 godot --headless --path game --fixed-fps 60 res://tests/looks.tscn -- --map=30 --seed=32
 godot --headless --path game --fixed-fps 60 res://tests/purse.tscn -- --map=30 --seed=32
+godot --headless --path game --fixed-fps 60 res://tests/drinks.tscn
 ```
 
-These are for a district: the gold and the cases, Kuri's trade on the train, the ride itself, the three who live there, that a weapon from Kuri hits harder in every way it has and has the light that belongs to it wherever it is seen, and the books of a whole run.
+These are for a district: the gold and the cases, Kuri's trade on the train, the ride itself, the three who live there, that a weapon from Kuri hits harder in every way it has and has the light that belongs to it wherever it is seen, the books of a whole run, and Nagi's drinks: what stands on her tray, and what each of them does.
 
 ```bash
 godot --path game -- --bot
 ```
 
-A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--sword=whip --gun=laser` gives her these weapons, `--bot=arms` goes through every move of the sword and `--bot=guns` of the gun. `--bot=gunner` plays whole runs with the gun, `--bot=my/steps.json` plays the steps in a file, and `--near=1.3 --bare` films it from closer, without words. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round. `--map=new` plays a district, a new one every run, and `--map=17` always this one. `--stops=harbour,harbour~/towers,towers~` plays the rooms of several districts, one district after the other, and `--stop=1` begins with the second. `--rooms=train` begins in the train that runs between them, and `--ride=0` leaves the ride out. In a district (`--map=`) `--gold=900` gives her gold and `--plus=2` two weapons Kuri has already worked on, `--bot=run` goes straight to the train and `--bot=seek` takes every find on the way that it can pay.
+A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--sword=whip --gun=laser` gives her these weapons, `--bot=arms` goes through every move of the sword and `--bot=guns` of the gun. `--bot=gunner` plays whole runs with the gun, `--bot=my/steps.json` plays the steps in a file, and `--near=1.3 --bare` films it from closer, without words. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round. `--map=new` plays a district, a new one every run, and `--map=17` always this one. `--stops=harbour,harbour~/towers,towers~` plays the rooms of several districts, one district after the other, and `--stop=1` begins with the second. `--rooms=train` begins in the train that runs between them, and `--ride=0` leaves the ride out. `--drinks=pinwheel,hops` gives her two of Nagi's drinks from the start, `--serve=pinwheel,chaser,double` says what stands on the first tray, and `--bar=all` serves all fifteen. In a district (`--map=`) `--gold=900` gives her gold and `--plus=2` two weapons Kuri has already worked on, `--bot=run` goes straight to the train and `--bot=seek` takes every find on the way that it can pay.
 
 ## Build for the browser
 

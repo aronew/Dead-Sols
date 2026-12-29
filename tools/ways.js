@@ -115,9 +115,9 @@ class Hero {
     if (d >= 0) {
       const from = this.y, to = this.y + d + (was ? 0.02 : 0);
       let foot = Infinity;
-      for (let cy = Math.ceil(from - 0.001); cy <= Math.floor(to) && foot === Infinity; cy++) for (let cx = x0; cx <= x1; cx++) {
+      for (let cy = Math.ceil(from - 0.02); cy <= Math.floor(to) && foot === Infinity; cy++) for (let cx = x0; cx <= x1; cx++) {
         const c = this.at(cx, cy);
-        if (c === 1 || (c === 2 && cy > this.drop)) { foot = cy; break; }
+        if (c === 1 || (c === 2 && cy > this.drop && cy >= from - 0.001)) { foot = cy; break; }
       }
       let under = Infinity;
       for (const s of this.over(this.x)) { const y = high(s, this.x); if (y >= from - 0.03 && y <= Math.max(to, foot + HALF) && y < under && (!s[4] || y > this.drop)) under = y; }

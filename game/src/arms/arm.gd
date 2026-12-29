@@ -10,7 +10,9 @@ extends RefCounted
 ## Optional: big (heavy: it lifts the light ones off their feet), from_run (the tick a run goes straight into), glide (her own way:
 ## from tick, to tick, first and last speed), weight (how much of gravity counts in the air), through (from tick, to tick: nobody
 ## stands in her way), low (from tick, to tick, how tall she is meanwhile: what flies higher misses her), teeth (a saw: how long the
-## fins on the outside of its trail are, in cells).
+## fins on the outside of its trail are, in cells), last (up to this tick it does something that is no blow: a saw that bites, a sword that
+## clicks. Nothing may hurry her out of it sooner), again (what comes before its blow is half of the move: broken off by a roll and taken up
+## again it begins at this tick, and not just before the blow that is next).
 
 const SWORDS := ["katana", "giant", "twin", "long", "whip", "motor"]
 const GUNS := ["laser", "smg", "double"]
@@ -36,6 +38,8 @@ var game: Node
 
 var chain := ["atk1", "atk2", "atk3", "atk4"]
 var air := ["air1", "air2"]
+var chaser := "atk4"             ## the big one of its round, which can come without the small ones before it (drinks/chaser.gd)
+var chaser_high := ""            ## and the one in the air. "": it has none there
 var swings := {
 	"atk1": {hit = 6, next = 11, free = 16, power = 25.0, reach = Rect2(-0.3, -2.7, 3.0, 2.8), lunge = 0.20, stop = 3, kick = 0.10, cut = 48.0, arc = [2.0, 14.0, 1.30, 0.80, 5.0],
 		does = [[6, "sound", "swing1", -6.0]]},
@@ -75,8 +79,8 @@ static func known(n: String) -> Arm:
 
 
 ## How hard a blow of this strength really hits. Every way in which her weapons do damage asks here (Main._hit, pierce, shot, blast, saw, cut_later, the
-## cuts of the long katana, the small ones of the twin blades), and nothing else does: what a blow gives back to her goes by its plain strength
-## (Hero.won). by: null if it was no weapon.
+## cuts of the long katana, the small ones of the twin blades), and nothing else does: what a blow gives back to her goes by its plain strength,
+## or by the life it really took if that was less (Hero.won). by: null if it was no weapon.
 static func harder(power: float, by: Arm) -> float:
 	return power * HARDER[by.plus] if by else power
 
@@ -135,6 +139,16 @@ func rested() -> void:
 	pass
 
 
+## A gun: a new load is in it at once, whatever it is doing (the drink Barrel Roll). Returns whether there was room for it.
+func topped() -> bool:
+	return false
+
+
+## A gun: she is hit, and the flame of her last shot goes out. The picture stands still then, and it would stand before her chest.
+func goes_out() -> void:
+	pass
+
+
 ## Which of its drawings show this move right now. starts: she is only beginning it.
 func clip(n: String, _starts: bool) -> String:
 	return n
@@ -174,6 +188,8 @@ func where(m: Mob) -> Vector2:
 func _do(e: Array) -> void:
 	var at := hero.pos
 	var d := hero.dir
+	if e[1] in ["dust", "stones"] and hero.floor_gap() > 0.7:                                                # a lunge can also be one in the air
+		return
 	match e[1]:
 		"sound": Sfx.play(e[2], e[3], e[4] if e.size() > 4 else 1.0)
 		"dust": game.fx.kick_up(at + Vector2(d * e[2], 0), d * e[3], e[4])                                 # where, which way, how much

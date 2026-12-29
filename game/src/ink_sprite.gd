@@ -47,6 +47,11 @@ var plus := 0           ## how far what she carries has been worked on: its edge
 var beside := -1        ## the same of a second weapon that is in the drawing (a sword she puts on her back). -1: there is none
 var kinds := Vector2i.ZERO                ## and which look the two of them have (Edge.kind). All three are set by lit
 var gone := false       ## the weapon is taken out of the drawing: her hand is empty. The same lit does that
+var cut := -INF:        ## nothing of the drawing is seen above this line, in cells from her feet: something else is drawn there (Sip)
+	set(v):
+		if v != cut:
+			cut = v
+			queue_redraw()
 
 const MESH := Vector2i(16, 10)            ## so many pieces a drawing that bends is cut into
 
@@ -230,12 +235,17 @@ func set_flash(c: Color, amount: float) -> void:
 	(material as ShaderMaterial).set_shader_parameter("flash", c)
 
 
+## How the drawing is laid on the sheet: mirrored, stretched, slanted, turned about her feet.
+func laid() -> Transform2D:
+	var high := squash.y * (1.0 + _drawn.y)
+	return Transform2D(tilt, Vector2.ZERO) * Transform2D(Vector2(-squash.x if flip else squash.x, 0.0), Vector2(-_drawn.x * high, high), jolt)
+
+
 func _draw() -> void:
 	var f := frame()
 	if f.tex == null:
 		Art.brings(f)
-	var high := squash.y * (1.0 + _drawn.y)
-	draw_set_transform_matrix(Transform2D(tilt, Vector2.ZERO) * Transform2D(Vector2(-squash.x if flip else squash.x, 0.0), Vector2(-_drawn.x * high, high), jolt))
+	draw_set_transform_matrix(laid())
 	var draws: Callable = draw_texture_rect_region if bent == Vector3.ZERO else _draw_bent
 	var over: Array = [] if f.runs.is_empty() else f.runs[turn % f.runs.size()]
 	var on := f.dst
@@ -252,6 +262,10 @@ func _draw() -> void:
 		var g := Edge.grown(f.dst, f.src)
 		on = g[0]
 		from = g[1]
+	if cut > -INF:
+		var less := maxf(cut * Art.CELL - on.position.y, 0.0)
+		from = from.grow_side(SIDE_TOP, -less * from.size.y / on.size.y)
+		on = on.grow_side(SIDE_TOP, -less)
 	draws.call(f.tex, on, from)
 	if over:
 		draws.call(over[0], over[2], over[1])

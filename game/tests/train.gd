@@ -4,6 +4,7 @@ extends "res://tests/road.gd"
 ##   godot --headless --path game --fixed-fps 60 res://tests/train.tscn -- --map=30,13 --seed=4 --only=none
 ##   godot --headless --path game --fixed-fps 60 res://tests/train.tscn -- --stops=harbour,platform/towers,platform --only=none
 ##   ... --wild=20                        and then so many rides with random keys
+##   ... --plan=res://district/last_stop.json,res://district/short.json,res://district/short_2.json --map=30,13      and the maps of a list come in its order
 
 const FOOT := 0.05                        ## so much of her may go out in one tick when she steps behind the wall, in cells
 const RUNNER := 10.0                      ## seconds in the train, for whoever only runs. No more than that
@@ -39,6 +40,10 @@ func _ready() -> void:
 	keys.walks_on = false
 	game.bot = keys
 	by_map = game.road != null
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--plan="):
+			var files := Array(a.get_slice("=", 1).split(","))
+			truth("--plan: %d maps laid by hand, and the run begins with the first" % files.size(), game.run.by_hand == files.map(func(f: String) -> Dictionary: return Art.read_json(f)) and game.run.layout == game.run.by_hand[0])
 	game.arms = PackedStringArray(["long", "laser"])
 	hero.take_up("long")
 	hero.take_up("laser")
@@ -62,14 +67,21 @@ func _ready() -> void:
 
 ## Which district the next one is, by its name and by the strength of those in it. A platform alone is none, a map with places is one.
 func _counts() -> void:
-	for q: Array in [["last_stop", ["DISTRICT 1", "DISTRICT 2"], [0, 5]], ["short", ["DISTRICT 2", "DISTRICT 3"], [5, 10]]]:
-		game.run.by_hand = Art.read_json("res://district/%s.json" % q[0])
+	var given: Array = game.run.by_hand
+	for q: Array in [[["last_stop"], ["DISTRICT 1", "DISTRICT 2"], [0, 5]], [["short"], ["DISTRICT 2", "DISTRICT 3"], [5, 10]],
+			[["last_stop", "short", "short_2"], ["DISTRICT 1", "DISTRICT 2", "DISTRICT 3"], [0, 5, 10]]]:
+		var laid: Array = q[0].map(func(n: String) -> Dictionary: return Art.read_json("res://district/%s.json" % n))
+		game.run.by_hand = laid
 		game.ride.over()
 		var names := []
 		var harder := []
+		var came := []
 		_to_the_train()
 		var begins: Array = _harder()
-		for n in 2:
+		for n: int in q[1].size() + 1:
+			came.append(laid.find(game.run.layout))
+			if n == q[1].size():
+				break
 			if n > 0:
 				_beside_it()
 			for i in 600:
@@ -80,10 +92,25 @@ func _counts() -> void:
 			_out()
 			names.append(game.hud.arrived)
 			harder.append(_harder())
-		truth("behind a run that begins on %s.json comes %s, and all of it is %s rooms further on than it says itself (where she begins: %s)" % [q[0], " and then ".join(names), harder, begins],
-				names == q[1] and harder == q[2].map(func(k: int) -> Array: return [k]) and begins == [0] and game.run.legs == 2)
+		truth("behind a run that begins on %s.json comes %s, and all of it is %s rooms further on than it says itself (where she begins: %s)" % [".json, ".join(q[0]), " and then ".join(names), harder, begins],
+				names == q[1] and harder == q[2].map(func(k: int) -> Array: return [k]) and begins == [0] and game.run.legs == q[1].size())
+		truth("  its maps come in their order, once each, and those of --map after them: %s" % str(came), came == range(laid.size()) + range(came.size() - laid.size()).map(func(_k: int) -> int: return -1))
+		game.start()
+		truth("  and a new run begins with the first again", game.run.layout == laid[0] and game.run.legs == 0)
+		var others: String = game.run.which
+		game.run.which = ""                                     # nothing is asked for after them: they come round again
+		var round := []
+		var behind := []
+		for k in laid.size() * 2 + 1:
+			game.run.legs = k
+			round.append(laid.find(game.run.map_for(7, k)))
+			behind.append(game.run.behind())
+		truth("  without --map they come round again: %s, with %s districts behind her" % [round, behind],
+				round == range(round.size()).map(func(k: int) -> int: return k % laid.size()) and range(behind.size()).all(func(k: int) -> bool: return behind[k] == round.slice(0, k).filter(func(i: int) -> bool: return laid[i].rooms.size() > 1).size()))
+		game.run.legs = 0
+		game.run.which = others
 		await get_tree().process_frame
-	game.run.by_hand = {}
+	game.run.by_hand = given
 	game.start()
 
 
@@ -196,6 +223,7 @@ func _runs() -> void:
 	var through := 99.0                                     ## the same on her way through the door
 	var waits := 0                                          ## ticks at the door before it was open
 	var same := true
+	var pale := 0.0                                         ## what she could still win back of an old wound: nobody is there for that
 	var open_at := -1
 	for i in 2000:
 		keys.x = 1.0
@@ -211,6 +239,7 @@ func _runs() -> void:
 			ran.ride += 1
 			if same and not (_hers() == was and hero.hp == 40.0 and hero.flasks == 0 and game.run.legs == legs and game.level.rooms.size() == 1 and game.mobs.is_empty()):
 				print("      ", [ran.ride, _hers(), hero.hp, hero.flasks, game.run.legs, game.level.rooms.size(), game.mobs.size()])
+			pale = maxf(pale, hero.rally - hero.hp)
 			same = same and _hers() == was and hero.hp == 40.0 and hero.flasks == 0 and game.run.legs == legs and game.level.rooms.size() == 1 and game.mobs.is_empty()
 			if ran.ride > 30 and not game.ride.leaves():
 				slowest = minf(slowest, (hero.pos.x - hero.last.x) * 60.0)
@@ -232,6 +261,7 @@ func _runs() -> void:
 	truth("whoever only runs is through the train in %.1f s" % (ran.ride / 60.0), ran.ride > 120 and ran.ride < RUNNER * 60.0)
 	truth("  nothing slows her down (never under %.1f cells a second, and %.1f through the door), and the door never makes her wait" % [slowest, through], slowest > 9.0 and through > 8.0 and waits == 0)
 	truth("  on the train she is as she was: life, flasks, weapons, marks and gold %s" % str(was), same)
+	truth("  only the pale part of her life is gone (%.0f): with Hot Sake she would be at the door before it opens" % pale, pale == 0.0)
 	truth("  and in the next district too, only that life and flasks are full: %s" % str(_hers()), _arrived() and _hers() == was and hero.hp == hero.hp_max and hero.flasks == 2)
 	truth("  the train counts once: %d, stop %d" % [game.run.legs, game.run.stop], game.run.legs == legs + 1 if by_map else (game.run.stop == (stop + 1) % game.run.stops.size()))
 	truth("  places are only opened in the dark (in the light: %d)" % in_light, in_light == 0)
