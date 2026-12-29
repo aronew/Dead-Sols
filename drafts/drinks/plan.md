@@ -1,6 +1,6 @@
 # Nagi's drinks
 
-A proposal. Agreed so far: Nagi pours one free drink on each of the first three train rides, three are offered (Bold, Cool, Strange), and it lasts for the run (docs/gdd.md). The drinks themselves are open. Nothing of it is in the game.
+Agreed on 29 Dec: all fifteen get built. Nagi pours one free drink on each of the first three train rides, three are offered (Bold, Cool, Strange), and it lasts for the run (docs/gdd.md). This is the plan as it was before the building began; what the game does in the end stands in docs/drinks.md.
 
 ## Bold
 

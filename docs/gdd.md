@@ -41,11 +41,11 @@ The short list. Everything here is explained further down.
 | Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued |
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird is on a TEST PAGE |
-| The inside of the train, with Nagi, Kuri and Momo in it | TEST PAGE (29 Dec, how it works: [train.md](train.md)). Kuri makes weapons stronger for gold. What Nagi pours and what Momo sells is still open |
+| The inside of the train, with Nagi, Kuri and Momo in it | TEST PAGE (29 Dec, how it works: [train.md](train.md)). Kuri makes weapons stronger for gold. What Momo sells is still open |
 | Enemies drop gold, weapon stands cost it (sword **or** gun), and it makes a weapon stronger for this run | on a TEST PAGE (28 Dec) |
 | Enemies drop sols | WANTED |
 | Things bought with sols that stay for good | WANTED |
-| Mutations and buffs | WANTED |
+| Mutations and buffs: Nagi's fifteen drinks ([the list](../drafts/drinks/plan.md)) | AGREED (29 Dec), being built for the train's TEST PAGE |
 | A super that clears a crowd | WANTED, three pictures to choose from |
 | Two skills besides sword and gun | OPEN, chosen once, not confirmed |
 | How she grows during a run | OPEN |
@@ -95,7 +95,7 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 |---|---|---|
 | **Momo**, engineer with pink hair and a huge machine arm | takes sols and feeds them to the train's engine, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | lives in the train, TEST PAGE. Her uses WANTED |
 | **Kuri**, gentle smith with weapons in his iron back | takes gold, makes the sword or gun in her hand stronger for this run, or sells another one | makes both stronger, TEST PAGE ([gold.md](gold.md)). That he sells one: WANTED |
-| **Nagi**, bartender with long blue hair | free: three drinks, take one, a mutation or buff for this run | lives in the train, TEST PAGE. Her uses WANTED |
+| **Nagi**, bartender with long blue hair | free: on each of the first three rides three drinks, a Bold, a Cool and a Strange one. She takes one, and it changes how she fights for the rest of the run | lives in the train, TEST PAGE. Her [fifteen drinks](../drafts/drinks/plan.md) are AGREED (29 Dec) and being built: nine are there from the start, six will be unlocked at Momo's |
 | Better weapons turn up more often, after a boss | paid in sols: at Momo's, or at a blacksmith of its own? | OPEN |
 
 **Who these people are:** we work out names, uses and what an image model has to be told; the author makes the pictures. The words for each stand in [people.md](../drafts/train/people.md).
@@ -260,5 +260,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 28 Dec | All three looks for upgraded weapons, depending on the weapon, instead of one for all | each weapon should feel like its own |
 | 28 Dec | Violet for katana, long katana and laser cannon, dark blue for giant sword, motor sword and double-barrel, lime for twin blades, whip sword and red SMG | grouped by how a weapon fights, and every group has two swords and a gun |
 | 28 Dec | The people on the train come next: Nagi, Kuri and Momo in a train she walks through | the room between two districts |
+| 29 Dec | Nagi's fifteen drinks get built | each one changes how one plays, not only a number |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
