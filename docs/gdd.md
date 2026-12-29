@@ -33,7 +33,7 @@ The short list. Everything here is explained further down.
 |---|---|
 | The sixteen new enemies, four for each new district | all sixteen on a TEST PAGE |
 | A strict rule that only one enemy of a group strikes at a time | TEST PAGE |
-| Bring over from the test pages: winding districts with lifts and teleporters, weapons in cases, train rides, six more city places, four new districts | TEST PAGE, waits for approval |
+| One real run in the main game: winding districts with lifts and teleporters, gold, weapons in cases, the train with its people and drinks, the knee slide, six more city places, four new districts with their enemies | BEING BUILT (approved 29 Dec) |
 | A whole run: 3 districts, boss, 2 districts, boss, 1 district, last boss | AGREED |
 | Three bosses | AGREED. The author has pictures, we look at them together later |
 | Every level of every district. Each new one has one place so far | AGREED |
@@ -262,5 +262,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 28 Dec | The people on the train come next: Nagi, Kuri and Momo in a train she walks through | the room between two districts |
 | 29 Dec | Nagi's fifteen drinks get built | each one changes how one plays, not only a number |
 | 29 Dec | All fifteen drinks stay as they were built | tried on the train's test page |
+| 29 Dec | Everything on the test pages becomes one run in the main game. Sound and music come after it | so far it is spread over separate pages |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |
