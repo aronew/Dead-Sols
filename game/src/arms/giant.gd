@@ -90,7 +90,7 @@ func carried() -> void:
 		up_for = 0
 	if hero.grounded and hero.sprite.who == art and hero.sprite.clip.name in ["run", "run_start", "land", "run_stop"] and absf(hero.pos.x - hero.last.x) > 0.06:
 		Sfx.hold("drag", -15.0, 0.9 + absf(hero.pos.x - hero.last.x) * 1.4)
-		if game.ticks % 4 == 0:
+		if game.ticks % 4 == 0 and hero.deep == 0.0:
 			var at := hero.pos + hero.sprite.anchor("tip")
 			at.y = hero.level.floor_below(at.x, minf(at.y, hero.pos.y) - 0.6)
 			if absf(at.y - hero.pos.y) < 1.2:

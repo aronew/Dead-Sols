@@ -321,9 +321,15 @@ static func full(n: String) -> String:
 	return n.trim_suffix("~") + "_01" + ("~" if n.ends_with("~") else "")
 
 
+## How many districts lie behind her. A map that is nothing but the platform of a train is none: the first one comes after it.
+func behind() -> int:
+	var bare: bool = by_hand and (by_hand.rooms as Array).all(func(q: Dictionary) -> bool: return q.role == "train")
+	return maxi(legs - int(bare), 0)
+
+
 ## How far on in the run a room of a district is, in rooms.
 func far(r: Room) -> int:
-	return roundi(r.step) + legs * 5
+	return roundi(r.step) + behind() * 5
 
 
 ## Who waits in a room. i: its place in the run.

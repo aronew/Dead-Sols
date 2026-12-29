@@ -5,7 +5,7 @@
  ],
  [
   "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside, a canal that mirrors the city and a multi-storey car park whose ramps turn back twice. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
-  "Dead Sols: the train, a playable test of the ride between two districts in a 2D action roguevania that looks like a cel-animated anime film. A swordswoman with a red sash boards a small train over a canal and walks through it at dusk while the city glides past its windows: a warm bar with a round bright window, a forge in which a smith makes the sword or the gun she carries stronger for gold, an engine with a small sun behind glass. Then a red door opens onto a lit platform, and a rainy city follows that is laid out anew every run. Six swords, three guns, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
+  "Dead Sols: the train, a playable test of the ride between two districts in a 2D action roguevania that looks like a cel-animated anime film. A swordswoman with a red sash boards a small train over a canal and walks through it at dusk, in the rain, while the lit windows of the city glide past: a warm bar with a round bright window, a forge in which a smith makes the sword or the gun she carries stronger for gold, an engine with a small sun behind glass. Then a red door opens onto a lit platform, and a rainy city follows that is laid out anew every run. Six swords, three guns, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
  ],
  [
   "    <h1>Dead Sols</h1>\n",
@@ -17,7 +17,11 @@
  ],
  [
   "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",
-  "      <li><kbd>E</kbd>Kuri, buy, use a teleporter</li>\n"
+  "      <li><kbd>E</kbd>make a weapon stronger, buy, use a teleporter</li>\n"
+ ],
+ [
+  "      <li><kbd>M</kbd>sound</li>\n",
+  "      <li><kbd>R</kbd>begin again</li>\n      <li><kbd>M</kbd>sound</li>\n"
  ],
  [
   "Tap the two weapon cards for another sword or gun.",
@@ -37,7 +41,7 @@
  ],
  [
   "touch && '--touch', ",
-  "'--plan=res://district/last_stop.json', '--map=4,13,30,38,44,53,59,63,69,71,75,79,85', '--gold=350', touch && '--touch', "
+  "'--plan=res://district/last_stop.json', '--map=4,13,30,38,44,53,59,63,69,71,75,79,85', '--gold=350', '--hour=19', touch && '--touch', "
  ],
  [
   "url(cover.jpg) 46% 42% / cover",
@@ -49,6 +53,6 @@
  ],
  [
   "#top { min-height: 190px; background-position: 42% 84% }",
-  "#top { min-height: 122px; padding-bottom: 34px; background-position: 50% 82% } .more { display: none }"
+  "#top { min-height: 122px; padding-bottom: 34px; background-position: 50% 86% } .more { display: none }"
  ]
 ]

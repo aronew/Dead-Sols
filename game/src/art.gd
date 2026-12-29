@@ -13,6 +13,8 @@ const HOT := Color("f5a63a")
 
 class Frame:
 	var tex: Texture2D
+	var late := ""          ## its page is only read when it is wanted (Art.brings): this one. Until then there is no tex
+	var small := false      ## and at half its size, as the others of its set
 	var src: Rect2
 	var dst: Rect2          ## where to draw, in pixels from the feet
 	var ticks: int
@@ -27,11 +29,13 @@ class Clip:
 	var total := 0
 
 ## Sheets that are being read while the game goes on. Another thread does it where there is one; in the browser they come in strips
-## (web/build.sh), and every tick has just one small thing to do.
+## (web/build.sh), and every tick has just one small thing to do. The pages from "late" on are left out (art/ink/pack.py: LATE).
 class Half:
 	const STRIP := "%s.%d.webp"
 	var dir: String
 	var j: Dictionary
+	var names: Array                        ## of the pages
+	var small := false                      ## at half their size
 	var pages: Array[Texture2D] = []
 	var strips: Array[Image] = []
 	var whole: Image = null
@@ -40,19 +44,23 @@ class Half:
 	func _init(from: String, what: Dictionary) -> void:
 		dir = from
 		j = what
-		threads = ResourceLoader.exists(dir + j.pages[0])
+		names = Art.first_pages(j)
+		small = Art.halves(j)
+		threads = ResourceLoader.exists(dir + names[0])
 		if threads:
-			for p: String in j.pages:
+			for p: String in names:
 				ResourceLoader.load_threaded_request(dir + p)
 
 	## Returns whether that was all.
 	func more() -> bool:
-		var p: String = dir + j.pages[pages.size()]
+		var p: String = dir + names[pages.size()]
 		var strip := STRIP % [p.get_basename(), strips.size()]
 		if threads:
 			if ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 				return false
 			pages.append(ResourceLoader.load_threaded_get(p))
+			if small:
+				pages[-1] = Art.at_half(pages[-1])
 		elif whole and whole.has_mipmaps():
 			pages.append(ImageTexture.create_from_image(whole))
 			whole = null
@@ -61,12 +69,14 @@ class Half:
 		elif FileAccess.file_exists(strip):
 			strips.append(Image.load_from_file(strip))
 			strips[-1].convert(Image.FORMAT_RGBA8)
+			if small:
+				strips[-1].shrink_x2()
 		elif not strips.is_empty():
 			whole = join(strips)
 			strips.clear()
 		else:
-			pages.append(Art.picture(p))
-		return pages.size() == j.pages.size()
+			pages.append(Art.at_half(Art.picture(p)) if small else Art.picture(p))
+		return pages.size() == names.size()
 
 	static func join(all: Array[Image]) -> Image:
 		var high := 0
@@ -156,6 +166,8 @@ class Blade:
 
 var sets := {}
 var half := {}                              ## sets that are being read (Half)
+var brought := {}                           ## the pages that had to be read later (brings)
+var phone := false                          ## a small screen, and little memory for pictures (--touch): some sheets are read at half their size there
 var called: Array[String] = []              ## enemies whose drawings are on their way
 var joints := {}                            ## for every enemy: the names of its joints and their places in Frame.joints
 var chunks := {}                            ## for every enemy: the pieces it falls into, the ones at the back first
@@ -243,6 +255,34 @@ static func song(path: String) -> AudioStreamOggVorbis:
 
 static func read_json(path: String) -> Variant:
 	return (load(path) as JSON).data
+
+
+## The pages of a set that are read with it. The others hold what nobody plays yet.
+static func first_pages(j: Dictionary) -> Array:
+	return (j.pages as Array).slice(0, int(j.get("late", j.pages.size())))
+
+
+## Are the sheets of this set read at half their size?
+func halves(j: Dictionary) -> bool:
+	return phone and j.get("small", false)
+
+
+static func at_half(t: Texture2D) -> Texture2D:
+	var im := t.get_image()
+	im.clear_mipmaps()
+	im.shrink_x2()
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+
+
+## A drawing is to be seen whose page has not been read yet. That is done at once, so it is only good for looking at what the game does not play.
+func brings(f: Frame) -> void:
+	if not brought.has(f.late):
+		var h := Half.new(f.late.get_base_dir() + "/", {"pages": [f.late.get_file()], "small": f.small})
+		while not h.more():
+			pass
+		brought[f.late] = h.pages[0]
+	f.tex = brought[f.late]
 
 
 ## The drawings of one of her weapons, or of an enemy, bit by bit, so that nothing stands still meanwhile. Returns whether they are all there.
@@ -341,6 +381,9 @@ func drop(who: String) -> void:
 	if WITH.has(who):
 		drop(WITH[who])
 	sets.erase(who)
+	for p: String in brought.keys():
+		if p.begins_with("res://art/%s/" % who):
+			brought.erase(p)
 	Edge.busy.erase(who)                                    # it may have been about to learn how the weapon lies in them
 	for key: String in blades.keys():
 		if key.begins_with(who + "/"):
@@ -351,8 +394,9 @@ func _read_set(who: String, j: Dictionary = {}, pages: Array[Texture2D] = []) ->
 	var dir := "res://art/%s/" % who
 	if j.is_empty():
 		j = read_json(dir + who + ".json")
-		for p: String in j.pages:
+		for p: String in first_pages(j):
 			pages.append(picture(dir + p))
+	var half_ := 0.5 if halves(j) else 1.0
 	var k: float = CELL / float(j.px)
 	var out := {}
 	joints[who] = {}
@@ -364,8 +408,12 @@ func _read_set(who: String, j: Dictionary = {}, pages: Array[Texture2D] = []) ->
 		c.loop = j.clips[n].loop
 		for f: Dictionary in j.clips[n].frames:
 			var fr := Frame.new()
-			fr.tex = pages[int(f.p)]
-			fr.src = Rect2(f.r[0], f.r[1], f.r[2], f.r[3])
+			if int(f.p) < pages.size():
+				fr.tex = pages[int(f.p)]
+			else:
+				fr.late = dir + j.pages[int(f.p)]
+				fr.small = j.get("small", false)
+			fr.src = Rect2(f.r[0] * half_, f.r[1] * half_, f.r[2] * half_, f.r[3] * half_)
 			fr.dst = Rect2(f.o[0] * k, f.o[1] * k, f.r[2] * k, f.r[3] * k)
 			fr.ticks = int(f.d)
 			for key: String in f:

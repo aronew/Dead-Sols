@@ -3,11 +3,11 @@ extends RefCounted
 ## The two cards over Kuri's anvil (Forge): on the left her sword, on the right her gun, each as it would be when he has worked on it, and what that costs beside what
 ## she has. They look like the two cards in the corner of the picture: the marked one is bright, as the one she holds. What is as strong as it gets says so and is no choice.
 
-const CARD := Vector2(330, 204)
+const CARD := Vector2(330, 216)
 const GAP := 16.0
 const LARGE := 1.5                    ## on a phone they are so much larger
 const OVER := 2.58                    ## the lower edge of them, and of the keys under them, so high over the floor: over her head and his, in cells
-const KEYS := 48.0                    ## and so much room those keys need
+const KEYS := 74.0                    ## and so much room those keys need, on their dark plate
 const OFF := Color("6f7f78")          ## the ground of one that is no choice
 
 var forge: Forge
@@ -83,7 +83,7 @@ func draw(on: Hud) -> void:
 			_card(on, i, boxes[i], k, e)
 	if not touch:
 		var row: Array = {"keys": [["A", "D", "choose"], ["K", "leave"]], "pad": [["STICK", "choose"], ["B", "leave"]]}[Pad.holding]
-		on._row(row if says.all(func(q: Array) -> bool: return not q.is_empty() and q[2] > 0) else row.slice(1), mid.x, top + size.y + 40.0, e)
+		on._row(row if says.all(func(q: Array) -> bool: return not q.is_empty() and q[2] > 0) else row.slice(1), mid.x, top + size.y + 50.0, e, 0.82)
 
 
 func _card(on: Hud, i: int, box: Rect2, k: float, e: float) -> void:
@@ -116,7 +116,7 @@ func _card(on: Hud, i: int, box: Rect2, k: float, e: float) -> void:
 	on._text(Art.title_font, Vector2(x, y + 128.0 * k), q[0], size, ink, true, 0)
 	on._text(Art.ui_bold, Vector2(x, y + 155.0 * k), q[1], roundi(23 * k), ink, true, 0)
 	if some:
-		_price(on, Vector2(x + sin(forge.no * TAU * 1.5) * 14.0 * forge.no * k * float(mine), y + 191.0 * k), q, mine, k, e, ink)
+		_price(on, Vector2(x + sin(forge.no * TAU * 1.5) * 14.0 * forge.no * k * float(mine), y + 194.0 * k), q, mine, k, e, ink)
 
 
 ## The last line: the key on the marked one, the price, and what she has, or what is missing.

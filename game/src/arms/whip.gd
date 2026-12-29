@@ -31,6 +31,7 @@ const ROUNDS := {
 }
 const TILT := 0.24                          ## the ring is looked at from a little above
 const REST := [-80.0, -60.0, -24.0, 12.0, 46.0]      ## how it hangs when she stands: down from her hand, a loop over the floor, its point up
+const LAID := [-84.0, -72.0, -22.0, 0.0, -3.0]       ## and among the people on the train: all of the end lies on the floor
 const FAR := 6.2                            ## how far it can be shot
 const SHOT := 1.25                          ## cells per tick
 const STACK := 10                           ## that many plates stay at the winch meanwhile
@@ -354,9 +355,9 @@ func _bent(from: Vector2, gap: float, ways: PackedFloat32Array) -> PackedVector2
 
 
 func _rest() -> PackedVector2Array:
-	var ways := PackedFloat32Array(REST)
+	var ways := PackedFloat32Array(LAID if game.run.riding else REST)
 	for i in 5:
-		ways[i] += sin(game.ticks * 0.030 - i * 0.9) * (2.0 + 2.2 * i)       # it is never quite still
+		ways[i] += sin(game.ticks * 0.030 - i * 0.9) * (2.0 + (0.4 if game.run.riding else 2.2) * i)       # it is never quite still
 	return _bent(root, Chain.LOOSE, ways)
 
 

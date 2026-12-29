@@ -227,7 +227,10 @@ add(shared("low", D, *[dict(_t, way=w, wr=180, far=f, vr=0) for w, f in ((194, 1
 add(shared("flip", D, dict(_b, far=190)))
 add(shared("mantle", D, dict(_b, way=250, far=244), dict(_b, way=236, far=232), dict(_b, way=212, far=206), dict(_b, way=206, far=200), dict(_b, way=202, far=196)))
 _put = dict(wy=0, wr=0, loose=1, lx=0.74, ly=0.12, lz=0.50, va=-86, vy=0, vr=0)
-add(shared("heal", D, dict(_put, way=-44)))
+_drink = shared("heal", D, *[dict(_put, way=-44)] * 7)
+# One drawing more than the others have. The last one of "heal" is how she stands among people with a weapon hanging down (Hero.LOWERED): the flask is away, and the
+# other blade is not left in the floor but hangs behind her in her far hand.
+add(drawn("heal", [(d, _drink.pose(t)) for t, d in _drink.frames] + [(5, shared("heal", D, dict(_b, wr=0, way=-44, far=230)).pose(_drink.frames[-1][0]))]))
 add(shared("hurt", D, dict(_b, way=168, far=38, vr=0), dict(_b, way=176, far=28, vr=0), dict(_b, way=196, far=4, vr=0)))
 add(shared("death", D, dict(_b, way=168, far=38, vr=0), dict(_b, way=196, far=12, vr=0), dict(_b, way=204, far=-30, vr=0), dict(_b, way=200, far=-52, vr=0), dict(_b, way=196, far=-50, vr=0), dict(_b, way=194, far=-48, vr=0)))
 add(shared("iai", D, dict(_b, way=186, far=-32, vr=0), dict(wy=0, wr=0, vy=0, vr=180, far=190), dict(wy=0, wr=0, vy=0, vr=180, far=188), dict(wy=0, wr=0, vy=0, vr=180, far=184), dict(wy=0, wr=0, vy=0, vr=180, far=190)))

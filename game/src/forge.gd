@@ -12,13 +12,15 @@ extends Node2D
 
 const PRICE := [300, 600]             ## for + and for ++. Nothing else in the game knows a price of his
 const STANDS := 2.0                   ## so far in front of the middle of the anvil she stands when she gives him something,
-const REACH := Vector2(2.4, 4.4)      ## and so far before and behind that spot she can be when she asks him: then she takes the last steps by herself
+const REACH := Vector2(2.4, 5.7)      ## and so far before and behind that spot she can be when she asks him, also when she has just gone past him: then she takes the last steps by herself
 const STOOD := 9                      ## once she has stood there for so many ticks the words come: whoever runs past is not asked anything
 const NAMED := 48                     ## the first time in a run his name stands there for so long before them
 const SOON := 14                      ## the key pressed so many ticks too early still counts, if she has let go of every direction
-const EARLY := 22                     ## so soon after the cards have opened neither the key nor a finger counts: they have only just come to rest, and pressed twice by mistake it buys nothing
+const EARLY := 22                     ## so soon after the cards have opened neither the key nor a finger counts: they have only just come to rest, and pressed twice by mistake it buys nothing.
+                                      ## Whoever presses it again and again has to wait for that once, and not anew after every press
 const LEANS := 20                     ## so many ticks she has to push towards where nothing is left to choose, and she goes on that way. The cards lean with her meanwhile
 const WALKS := 45                     ## and so many if that push has just marked the other card
+const TAPS := 9                       ## A shorter push only chooses. If it is longer and points away from him, she stops on her way to the anvil: nothing takes her where she does not want to go
 
 const HANDS := 16                     ## ticks until what she gives him is in his hands (his move "take"),
 const PAID := 6                       ## paid for already it need not come all the way: after so many it goes straight on to the anvil. Or
@@ -33,6 +35,8 @@ const OFF := 45                       ## until here. Then it sets off ("give"),
 const HERS := 56                      ## and here she has it,
 const OVER := 72                      ## and so long after she has paid he can be asked again
 const TOP := 0.80                     ## how high the anvil is, in cells
+const BURST := 0.62                   ## how large the star is under his hammer,
+const RAYS := [0.36, 0.34, 0.34, 0.60, 1.00, 0.86, 0.62, 0.44, 0.34, 0.30]      ## and how far it reaches all round, from his side on over the anvil, away from him and up
 const GOLD := Vector2(-0.95, -0.42)   ## where her gold goes: in front of his knees
 
 const BARE := {"katana": "katana_bare", "long": "long_bare", "whip": "whip_shut"}      ## out of its sheath, or no light could run over it: such a picture of it
@@ -49,7 +53,7 @@ var done := false                     ## he has just worked for her: what the ke
 var shown := 0.0                      ## how far the words over his anvil are there
 var words := Rect2()                  ## and where they stand on the screen
 var open := false                     ## the cards are open
-var open_t := 0                       ## for so many ticks, or since the key was pressed too early
+var open_t := 0                       ## for so many ticks
 var choice: Choice
 var gun := false                      ## which one is marked
 var agreed := false                   ## the key was pressed, and what is marked is not with him yet. Nothing else can be marked any more
@@ -135,6 +139,11 @@ func _free() -> bool:
 func hears(pad: Pad) -> bool:
 	asked = 0 if pad.x != 0.0 else (SOON if pad.take and _free() else maxi(asked - 1, 0))
 	return asked > 0 and at_hand and _free()
+
+
+## Does the key ask him for something where she stands, or is he at it already? Else it is only a greeting (People.hands).
+func minds() -> bool:
+	return open or work >= 0 or held != null or beside(game.hero.pos) and (price(false) > 0 or price(true) > 0)
 
 
 ## Is she so close to him that the key which uses things does not shoot?
@@ -254,7 +263,6 @@ func reads(pad: Pad) -> float:
 			pays()
 		else:
 			choice.nod = 1.0                                    # it is the right one, only too soon
-		open_t = 0
 	elif pad.dodge or pad.heal:
 		shuts()
 		return 0.0
@@ -276,7 +284,7 @@ func _steps_up() -> float:
 	var hero: Hero = game.hero
 	var d := anvil.x - STANDS - hero.pos.x
 	if absf(d) > (0.45 if absf(hero.vel.x) > 0.05 else 0.6):
-		return signf(d)
+		return 0.0 if stick == -signf(d) and push >= TAPS else signf(d)
 	return 1.0 if hero.dir < 0.0 else 0.0
 
 
@@ -295,6 +303,8 @@ func pays() -> void:
 	var gold: Gold = game.road.gold
 	var people: People = game.people
 	if gold.purse.has < sum:
+		if no > 0.5:                                            # it is still shaking its head
+			return
 		gold.purse.pays(sum)
 		gold.too_little()
 		no = 1.0
@@ -335,7 +345,8 @@ func tapped(at: Vector2, finger := true) -> void:
 	elif i >= 0 and finger:
 		if open_t > EARLY:
 			pays()
-		open_t = 0
+		else:
+			choice.nod = 1.0
 	elif finger and open_t > EARLY:
 		shuts()
 
@@ -460,13 +471,26 @@ func _works() -> void:
 
 ## hard: 1 the first blow, less the second one.
 func _strikes(hard: float) -> void:
-	var on := Vector2(game.people.point("kuri", "hammer").x, foot.y - TOP - (_tall(pics[0]) if held else 0.0) - 0.02)
+	var first := hard == 1.0
+	var on: Vector2 = game.people.point("kuri", "face", "strike", HIT if first else AGAIN)      # of the drawing that is seen in this tick: he takes his own step only after this one
 	game.kick(Vector2(0, 0.055 * hard))
 	game.rumble(0.25 * hard, 0.35 * hard, 0.10)
-	game.fx.star(on, 0.60 * hard)
-	for way: float in [-1.0, 1.0]:
-		game.fx.sparks(on, way, 5 if hard == 1.0 else 3, 0.30 * hard)
+	_star(on, BURST if first else BURST * 0.8)
+	var had: int = game.fx.bits.size()
+	game.fx.sparks(on, -1.0, 7 if first else 4, 0.30 if first else 0.22)
+	for b: Fx.Bit in game.fx.bits.slice(had):
+		b.pos += b.vel * 2.9                                    # what is drawn behind them begins at the star, or it would lie over his face in the first moment
 	Sfx.play("anvil", -4.0 if hard == 1.0 else -9.5, (0.92 if held and held.is_gun else 1.0) * (1.0 if hard == 1.0 else 1.12))
+
+
+## Iron on iron: a flat star under the hammer. It opens along the anvil and away from him, his cheek is close behind it.
+func _star(at: Vector2, size: float) -> void:
+	var b: Fx.Bit = game.fx._bit("star", at, 7, size, Fx.FOAM)
+	var rng: RandomNumberGenerator = game.fx.rng
+	for i in RAYS.size():
+		var a := TAU * i / RAYS.size()
+		b.pts.append(Vector2.from_angle(a + rng.randf_range(-0.07, 0.07)) * RAYS[i] * rng.randf_range(0.9, 1.1))
+		b.pts.append(Vector2.from_angle(a + PI / RAYS.size()) * 0.20)
 
 
 func _light(white: float, band: float) -> void:

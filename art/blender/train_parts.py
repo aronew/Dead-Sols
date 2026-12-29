@@ -16,9 +16,9 @@ def door_panes(a, b, n):
     return [rounded(a + w * i + 0.26, a + w * (i + 1) - 0.26, 1.30, HIGH, 0.16, 4) for i in range(n)]
 
 
-def leaf(p, u, v, q, y, mat, rail, left):
-    """One leaf from u to v with the pane q, its front at the depth y. left: its handle is on the left."""
-    p.extrude([rect(u + 0.02, v - 0.02, 0.04, 3.52), q], "xz", y, y + 0.05, mat, side="train_frame")
+def leaf(p, u, v, q, y, mat, rail, left, tuck=0.0):
+    """One leaf from u to v with the pane q, its front at the depth y. left: its handle is on the left. tuck: so far it goes on behind the wall on its other side."""
+    p.extrude([rect(u + 0.02 - (0 if left else tuck), v - 0.02 + (tuck if left else 0), 0.04, 3.52), q], "xz", y, y + 0.05, mat, side="train_frame")
     s, t = wide_of(q)
     p.wire([(s, y - 0.01, 0.26), (t, y - 0.01, 0.26), (t, y - 0.01, 1.08), (s, y - 0.01, 1.08), (s, y - 0.01, 0.26)], 0.5)
     k = u + 0.13 if left else v - 0.13

@@ -22,6 +22,7 @@ var forge: Forge
 var purse: Purse
 var both := Both.new()
 var lay := Vector2.INF                                    ## where her weapon was drawn a tick ago while he has it,
+var late := false                                         ## a drawing was to be seen that is not read with the others (Art.brings)
 var jumped := 0.0                                         ## and how far it has gone at most in one tick, with her standing before him
 
 
@@ -42,6 +43,8 @@ func _ready() -> void:
 	await _asked()
 	await _pays()
 	await _wrong_keys()
+	await _hammered_on()
+	await _past_him()
 	await _runs_past()
 	await _at_once()
 	await _changes_her_mind()
@@ -54,7 +57,9 @@ func _ready() -> void:
 	await _devices()
 	await _ends()
 	await _all()
+	await _stars()
 	truth("whatever he has of hers goes from place to place without a leap, at most %.2f cells in a tick" % jumped, jumped > 0.1 and jumped < 1.4)              # 1.4: she turns round just when it comes to her
+	truth("nothing he does has to be read first", not late)
 	print("\n%s" % ("all good" if fails == 0 else "%d FAILED" % fails))
 	get_tree().quit(1 if fails > 0 else 0)
 
@@ -63,6 +68,8 @@ func _ready() -> void:
 func step(n := 1) -> void:
 	for i in n:
 		super(1)
+		for who: String in game.people.drawn:
+			late = late or (game.people.drawn[who] as InkSprite).frame().late != ""
 		forge.show_at(1.0)
 		var at := forge.pics[0].position / Art.CELL if forge.pics.size() and forge.pics[0].visible and forge.air.visible else Vector2.INF
 		if at != Vector2.INF and lay != Vector2.INF and forge.beside(hero.pos):
@@ -227,20 +234,134 @@ func _wrong_keys() -> void:
 	for i in Forge.EARLY - 1:
 		press()
 	truth("the key hammered on: as long as the cards have only just opened it buys nothing", purse.has == 5000 and forge.open)
-	for how: String in ["stays down", "is pressed in every tick"]:
-		await fresh(2000)
-		hands.take = true
-		hands.holds = 400 if how == "stays down" else 0
-		for t in 400:
-			hands.take = hands.take or how != "stays down"
-			step()
-		hands.holds = 0
-		truth("  the key %s for 400 ticks: the cards are open, and nothing is paid" % how, forge.open and purse.has == 2000)
+	await fresh(2000)
+	hands.take = true
+	hands.holds = 400
+	step(400)
+	hands.holds = 0
+	truth("  the key stays down for 400 ticks: the cards are open, and nothing is paid", forge.open and purse.has == 2000)
 	await fresh(5000)
 	press()
 	step(Forge.EARLY + 2)
 	press(40)
 	truth("  and once it does, one of them and not two", purse.has == 4700 and hero.sword.plus + hero.gun.plus == 1)
+
+
+## Pressed twice by mistake it buys nothing. Pressed again and again, however fast, it buys one step, and soon: the waiting begins with the cards and not with every press.
+func _hammered_on() -> void:
+	var wrong := []
+	for gap in range(1, Forge.EARLY + 1):
+		await fresh(5000)
+		press(gap)
+		press(60)
+		if purse.has != 5000 or not forge.open:
+			wrong.append([gap, purse.has, forge.open])
+	truth("pressed twice, with 1 to %d ticks in between: the cards are open, and nothing is paid %s" % [Forge.EARLY, wrong], wrong.is_empty())
+	wrong.clear()
+	var late := 0
+	for every in range(1, 31):
+		await fresh(5000)
+		var paid_at := -1
+		var n := 0
+		while paid_at < 0 and n < 200:
+			hands.take = n % every == 0
+			step()
+			n += 1
+			paid_at = n if forge.work >= 0 else -1
+		var after: int = purse.has
+		while forge.work >= 0 and n < 400:                          # and on while he works
+			hands.take = n % every == 0
+			step()
+			n += 1
+		late = maxi(late, paid_at)
+		if paid_at <= Forge.EARLY or paid_at > 90 or after != 4700 or purse.has != 4700 or hero.sword.plus != 1 or hero.gun.plus != 0:
+			wrong.append([every, paid_at, after, purse.has])
+	truth("pressed again and again, every tick to every 30th: paid once, after %d ticks at the latest, and nothing more while he works %s" % [late, wrong], wrong.is_empty())
+	await fresh(120)
+	var shakes := 0
+	var no := 0.0
+	for n in 240:
+		hands.take = n % 8 == 0
+		step()
+		shakes += int(forge.no > no)
+		no = forge.no
+	truth("  with too little nothing is paid, and the price shakes its head %d times in four seconds, not at every press" % shakes, purse.has == 120 and hero.sword.plus == 0 and forge.open and shakes >= 2 and shakes <= 15)
+	hands.take = false
+
+
+## Whoever has gone past him a little asks him as well, and walks back by herself. Never against a direction that is held.
+func _past_him() -> void:
+	var wrong := []
+	var most := 0
+	for off: float in [0.3, 0.6, 1.0, 1.4, 1.8, 1.95]:
+		for way: float in [-1.0, 1.0]:
+			await fresh(5000, [0, 0], Forge.STANDS + forge.foot.x - forge.anvil.x + off)
+			hero.dir = way
+			step(4)
+			press()
+			var n := 0
+			while not (forge.held == hero.sword and forge.how == Forge.THERE) and n < 200:
+				step()
+				n += 1
+			most = maxi(most, n)
+			if n >= 200 or not forge.open or hero.dir < 0.0 or absf(hero.pos.x - forge.anvil.x + Forge.STANDS) > 1.0:
+				wrong.append([off, way, n, hero.pos.x - forge.foot.x])
+	truth("up to 1.95 cells past him, looking either way: the key opens the cards, she walks back, and after %d ticks at most he has her sword %s" % [most, wrong], wrong.is_empty())
+	# a direction that points away from the anvil: she goes on as soon as the cards let her, and is not taken back meanwhile
+	wrong.clear()
+	for at in range(0, 40, 3):
+		await fresh(5000, [0, 0], Forge.STANDS + forge.foot.x - forge.anvil.x + 1.9)
+		press()
+		step(at)
+		hands.x = 1.0
+		step(Forge.TAPS + 4)                                        # so long it may still be a push that chooses, and she has to come to a stand
+		var from := hero.pos.x
+		var back := 0.0
+		for n in 90:
+			step()
+			back = maxf(back, from - hero.pos.x)
+		if back > 0.05 or forge.open or hero.pos.x < from + 1.0 or purse.has != 5000:
+			wrong.append([at, back, forge.open, hero.pos.x - from])
+		hands.x = 0.0
+	truth("  a direction held away from him, begun 0 to 39 ticks after the key: she is not taken back against it, and goes that way %s" % [wrong], wrong.is_empty())
+	# further off the key does not shoot, and he does not ask: he greets her
+	wrong.clear()
+	for q: Array in [[Forge.REACH.y - Forge.STANDS + forge.anvil.x - forge.foot.x + 0.1, [0, 0]], [People.CLOSE - 0.1, [0, 0]], [1.0, [2, 2]], [-1.7, [2, 2]], [-People.CLOSE + 0.1, [2, 2]]]:
+		await fresh(5000, q[1], Forge.STANDS + forge.foot.x - forge.anvil.x + q[0])
+		game.people.calls.erase("kuri")
+		game.people.play("kuri", ["idle"])
+		var fired: int = hero.gun.get("fired")
+		press(12)
+		if forge.open or game.people.does("kuri") != "greet" or hero.gun.get("fired") != fired:
+			wrong.append([q, forge.open, game.people.does("kuri")])
+		step(90)
+	truth("  where it does not ask him, or when he has nothing left to do for her: no shot, and he greets her %s" % [wrong], wrong.is_empty())
+
+
+## Both blows, with every weapon: the star is where the hammer meets it in the drawing that is seen, flat, and on his side so short that it is not in his face.
+func _stars() -> void:
+	var off := 0.0
+	var near := 0.0
+	var up := 0.0
+	var seen := []
+	for n: String in Arm.SWORDS + Arm.GUNS:
+		var gun: bool = n in Arm.GUNS
+		hero.take_up(n, true)
+		await fresh(900)
+		opens(gun)
+		press()
+		for i in 60:
+			var had: Array = game.fx.bits.filter(func(b: Fx.Bit) -> bool: return b.kind == "star")
+			step()
+			for b: Fx.Bit in game.fx.bits:
+				if b.kind == "star" and not had.has(b) and forge.work in [Forge.HIT, Forge.AGAIN]:
+					seen.append([n, forge.work])
+					off = maxf(off, b.pos.distance_to(game.people.point("kuri", "face")))
+					for p: Vector2 in b.pts:
+						near = maxf(near, p.x * b.size)
+						up = maxf(up, -p.y * b.size)
+		until(func() -> bool: return forge.work < 0 and hers(), 200)
+	truth("%d stars, two for each of the nine: at most %.3f cells from the hammer that is seen, %.2f cells to his side and %.2f up" % [seen.size(), off, near, up], seen.size() == 18 and off < 0.01 and near < 0.27 and up < 0.31)
 
 
 ## The key that shoots elsewhere, pressed all the way while she runs past him: with every rhythm, on the keyboard and on the pad.
@@ -514,6 +635,31 @@ func _fingers() -> void:
 	press(30)
 	game.road.tapped(Vector2(60, 900), true)
 	truth("  beside them: she leaves it", not forge.open and purse.has == 900)
+	var wrong := []
+	for every in [2, 5, 9, 15, 21]:
+		await fresh(900)
+		press()
+		var paid_at := -1
+		for n in 60:
+			if n % every == 0:
+				game.road.tapped(cards[0].get_center(), true)
+			step()
+			if paid_at < 0 and purse.has < 900:
+				paid_at = n
+			if forge.work >= 0:
+				break
+		if purse.has != 600 or paid_at < Forge.EARLY - 2 or paid_at > 45:
+			wrong.append([every, purse.has, paid_at])
+		until(func() -> bool: return forge.work < 0 and hers(), 200)
+	truth("  tapped on it again and again: paid once, as with the key %s" % [wrong], wrong.is_empty())
+	await fresh(900)
+	press()
+	step(3)
+	game.road.tapped(cards[0].get_center(), true)
+	step(8)
+	game.road.tapped(cards[0].get_center(), true)
+	step(60)
+	truth("  and twice at once: nothing is paid", purse.has == 900 and forge.open)
 	Pad.holding = was
 
 

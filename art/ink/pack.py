@@ -26,6 +26,9 @@ import lay  # noqa: E402
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Those who live on the train. What nobody plays yet, and what is never seen of a move (People: SKIPS, LEAVES_OFF), lies on pages of its own, behind the others. They are read
+# when such a drawing is to be seen, and not before (Art.brings): name -> move -> from this tick to that. And on a phone all of their pages are read at half their size.
+LATE = {"kuri": {"listen": (0, 999), "give": (13, 999)}, "momo": {"take": (0, 999), "feed": (0, 999), "greet": (12, 30)}, "nagi": {"taken": (0, 999)}}
 ROUGH = dict(ink_rgb=(0x0c, 0x0f, 0x11), w_out=1.0, w_form=0.8, w_crease=0.4, color_lines=0.1, noise=0.1)
 
 
@@ -161,14 +164,23 @@ def main():
             turns[k] = list(range(len(ims), len(ims) + len(more := running(f))))
             ims += more
 
-    # Shelf packing, tallest first.
+    late = set()
+    for k, (c, i) in enumerate(where):
+        t = sum(q["dur"] for q in c["anchors"][:i])
+        u, v = LATE.get(a.name, {}).get(c["name"], (0, 0))
+        if u <= t < v:
+            late |= {k, *turns.get(k, [])}
+
+    # Shelf packing, tallest first. What is read later begins a page of its own.
     pad, P = 4, a.page                               # room enough that neighbours never leak in when drawn small
-    order = sorted(range(len(ims)), key=lambda k: -ims[k][0].shape[0])
+    order = sorted(range(len(ims)), key=lambda k: (k in late, -ims[k][0].shape[0]))
     pages, spots = [], {}
     x = y = shelf = 0
-    page = -1
+    page, first = -1, 0
     for k in order:
         h, w = ims[k][0].shape[:2]
+        if k in late and not first:
+            first, y = page + 1, P
         if w + pad > P or h + pad > P:
             raise SystemExit(f"frame {jobs[k][0] if k < len(jobs) else k} is {w}x{h}, larger than a {P} page")
         if page < 0 or x + w + pad > P:
@@ -201,6 +213,8 @@ def main():
         if os.path.basename(f) not in names and not f.endswith("_chunks.png"):
             os.remove(f)                             # a page left over from a bigger sheet
     out = dict(px=clips[0]["px"], pages=names, clips={})
+    if a.name in LATE:
+        out.update(late=first or len(names), small=True)
     for k, (c, i) in enumerate(where):
         cl = out["clips"].setdefault(c["name"], dict(loop=c["loop"], events=c["events"], frames=[]))
         pg, sx, sy, w, h = spots[k]

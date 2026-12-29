@@ -27,7 +27,7 @@ var at := Vector3.ZERO              ## the column under a clear sky, the one und
 var tint := Color.WHITE             ## the light the characters stand in
 var stark: Array[Color] = []        ## the four colours of a flash frame
 var stay := {}                      ## of an area that keeps its time: "from" one hour "to" another in so many "minutes", its "weather", and how bright its "sun" is
-var told := Vector2(-1, -1)         ## for pictures: the hour and the weather somebody asked for. They win over those of the area
+var told := Vector2(-1, -1)         ## for pictures and test pages: the hour it begins at, and the weather that stays. They win over those of the area
 
 
 ## The day of an area. Whoever makes one opens it before anything else.

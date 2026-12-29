@@ -5,6 +5,7 @@ extends "res://tests/road.gd"
 ##   godot --headless --path game --fixed-fps 60 res://tests/train.tscn -- --stops=harbour,platform/towers,platform --only=none
 ##   ... --wild=20                        and then so many rides with random keys
 
+const FOOT := 0.05                        ## so much of her may go out in one tick when she steps behind the wall, in cells
 const RUNNER := 10.0                      ## seconds in the train, for whoever only runs. No more than that
 
 var keys := Bold.new()
@@ -47,13 +48,52 @@ func _ready() -> void:
 	await _stays()
 	await _turns_round()
 	await _through_the_door()
+	await _comes_down_in_it()
 	await _begins_again_there()
 	await _left_out()
+	if by_map:
+		await _counts()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--wild="):
 			await _wild(int(a.get_slice("=", 1)))
 	print("\n%s" % ("all good" if fails == 0 else "%d FAILED" % fails))
 	get_tree().quit(1 if fails > 0 else 0)
+
+
+## Which district the next one is, by its name and by the strength of those in it. A platform alone is none, a map with places is one.
+func _counts() -> void:
+	for q: Array in [["last_stop", ["DISTRICT 1", "DISTRICT 2"], [0, 5]], ["short", ["DISTRICT 2", "DISTRICT 3"], [5, 10]]]:
+		game.run.by_hand = Art.read_json("res://district/%s.json" % q[0])
+		game.ride.over()
+		var names := []
+		var harder := []
+		_to_the_train()
+		var begins: Array = _harder()
+		for n in 2:
+			if n > 0:
+				_beside_it()
+			for i in 600:
+				seen()
+				if game.run.riding and _shines():
+					break
+			_to(70.0)
+			_out()
+			names.append(game.hud.arrived)
+			harder.append(_harder())
+		truth("behind a run that begins on %s.json comes %s, and all of it is %s rooms further on than it says itself (where she begins: %s)" % [q[0], " and then ".join(names), harder, begins],
+				names == q[1] and harder == q[2].map(func(k: int) -> Array: return [k]) and begins == [0] and game.run.legs == 2)
+		await get_tree().process_frame
+	game.run.by_hand = {}
+	game.start()
+
+
+func _harder() -> Array:
+	var all := []
+	for r: Room in game.level.rooms:
+		var k: int = game.run.far(r) - roundi(r.step)
+		if not all.has(k):
+			all.append(k)
+	return all
 
 
 # ------------------------------------------------------------------ where she is, and what she has
@@ -80,6 +120,10 @@ func _to_the_train() -> void:
 		if game.hud.iris >= 1.0:
 			break
 		seen()
+	_beside_it()
+
+
+func _beside_it() -> void:
 	var t: Room = game.level.rooms.filter(func(r: Room) -> bool: return r.data.has("train"))[0]
 	put(t, float(t.data.train[0]) + 4.0, t.left)
 	game._picture_to_her()
@@ -149,6 +193,7 @@ func _runs() -> void:
 	longest = 0.0
 	var into := 0.0                                         ## the longest tick in which something of the train was opened, in ms
 	var slowest := 99.0
+	var through := 99.0                                     ## the same on her way through the door
 	var waits := 0                                          ## ticks at the door before it was open
 	var same := true
 	var open_at := -1
@@ -170,6 +215,8 @@ func _runs() -> void:
 			if ran.ride > 30 and not game.ride.leaves():
 				slowest = minf(slowest, (hero.pos.x - hero.last.x) * 60.0)
 				waits += int(hero.pos.x > 76.9 and game.ride.open < Ride.AJAR)
+			if game.ride.leaves() and hero.deep > 0.0:
+				through = minf(through, Vector2(hero.pos.x - hero.last.x, hero.deep - hero.deep_last).length() * 60.0)
 			if open_at < 0 and game.ride.open >= Ride.AJAR:
 				open_at = ran.ride
 				ran.x = hero.pos.x
@@ -183,7 +230,7 @@ func _runs() -> void:
 	print("      from the doors to the dark %.1f s, dark %d ticks, in the train %.1f s, dark %d ticks. The door was open when she was at column %.1f" % [ran.doors / 60.0, ran.dark, ran.ride / 60.0, ran.again, ran.get("x", 0.0)])
 	print("      the longest tick in which something is opened: %.0f ms for the train, %.0f ms for the next district" % [into, longest])
 	truth("whoever only runs is through the train in %.1f s" % (ran.ride / 60.0), ran.ride > 120 and ran.ride < RUNNER * 60.0)
-	truth("  nothing slows her down (never under %.1f cells a second), and the door never makes her wait" % slowest, slowest > 9.0 and waits == 0)
+	truth("  nothing slows her down (never under %.1f cells a second, and %.1f through the door), and the door never makes her wait" % [slowest, through], slowest > 9.0 and through > 8.0 and waits == 0)
 	truth("  on the train she is as she was: life, flasks, weapons, marks and gold %s" % str(was), same)
 	truth("  and in the next district too, only that life and flasks are full: %s" % str(_hers()), _arrived() and _hers() == was and hero.hp == hero.hp_max and hero.flasks == 2)
 	truth("  the train counts once: %d, stop %d" % [game.run.legs, game.run.stop], game.run.legs == legs + 1 if by_map else (game.run.stop == (stop + 1) % game.run.stops.size()))
@@ -274,6 +321,8 @@ func _through_the_door() -> void:
 		var way := -1.0 if right else 1.0
 		var ticks := 0
 		var struck := false
+		var hides := []
+		var ahead := INF                                    # how far she reaches past the post when she steps behind the wall
 		for i in 400:
 			keys.x = way * (0.45 if "walk" in how else 1.0)
 			var past: float = game.ride.past() if game.run.riding else 0.0
@@ -296,13 +345,111 @@ func _through_the_door() -> void:
 				way = -way                                        # over it: back
 			seen()
 			keys.y = 0.0
+			if game.ride.leaves() and _shines():
+				hides.append(_hidden())
+				if hero.deep > Ride.POSTS.x and hero.deep_last <= Ride.POSTS.x:
+					ahead = _ahead()
 			if not game.run.riding and _shines():
 				ticks = i
 				break
 		keys.down = {}
 		keys.x = 0.0
 		truth("%s: she goes through it and is in the next district (%.1f s)" % [how, ticks / 60.0], ticks > 0 and _arrived() and _hers() == before)
+		truth("  and through the opening: nothing of her is to be seen on the wall beside it (%d ticks, %.2f cells), and nothing cut off before she is in it (%.2f)" % [hides.size(), hides.max() if hides else INF, ahead],
+				hides.size() > 8 and hides.max() < 0.001 and ahead < FOOT)
 		await get_tree().process_frame
+
+
+## Out of a jump that ends anywhere in the doorway. In its middle and a little past it she goes on as she came. Further on she turns round. In both her legs run the way
+## she goes, she keeps her pace, and nothing hides any of her as long as she stands before the wall.
+func _comes_down_in_it() -> void:
+	for right: bool in [false, true]:
+		var side := -1.0 if right else 1.0
+		var lands := []
+		var wrong := []
+		var turned := 0
+		for k in 24:
+			_aboard()
+			_to(70.0)
+			until(func() -> bool: return game.ride.open >= 1.0, 600)
+			var off := (4.3 if right else 5.5) - k * 0.08       # she jumps off so far before the middle, always with the same run-up: so she comes down 0.08 further on every time
+			hero.stand_at(Vector2(game.ride._middle(game.level.rooms[0]) - (off + (0.4 if right else 4.0)) * side, 13.0))
+			hero.dir = side
+			var land := NAN
+			var back := 0.0
+			var pace := INF
+			var ahead := INF
+			var hides := 0.0
+			for i in 400:
+				if not game.ride.leaves():
+					keys.x = side
+					if hero.grounded and not is_nan(off) and game.ride.past() * side > -off:
+						off = NAN
+						keys.once["jump"] = true
+						keys.down = {} if right else {"jump_held": true}      # a short one from there: she has little room to run
+				seen()
+				if not game.run.riding or not _shines() or (hero.grounded and not game.ride.leaves() and game.ride.past() * side > 1.5):
+					break                                       # she is out, or came down behind it
+				if game.ride.leaves():
+					keys.x = 0.0
+					if is_nan(land):
+						land = game.ride.past() * side
+						turned += int(game.ride.way != side)
+					hides = maxf(hides, _hidden())
+					if hero.deep > Ride.POSTS.x and hero.deep_last <= Ride.POSTS.x:
+						ahead = _ahead()
+					if hero.deep > 0.0:
+						if game.ride.way == side:               # who turns round slides on for a moment, as everywhere
+							back = maxf(back, (hero.last.x - hero.pos.x) * side)
+						pace = minf(pace, Vector2(hero.pos.x - hero.last.x, hero.deep - hero.deep_last).length() * 60.0)
+			keys.down = {}
+			keys.x = 0.0
+			if is_nan(land):
+				continue
+			lands.append(snappedf(land, 0.01))
+			if back > 0.001 or pace < (8.0 if land < Ride.ROOM - 0.1 else 5.0) or ahead > FOOT or hides > 0.001:
+				wrong.append([snappedf(land, 0.01), back, pace, ahead, hides])
+			await get_tree().process_frame
+		lands.sort()
+		var gap := 0.0
+		for i in range(1, lands.size()):
+			gap = maxf(gap, lands[i] - lands[i - 1])
+		truth("she comes down in the doorway%s, %d times from %.2f to %.2f past its middle: her legs run the way she goes, and nothing is cut off before she is in it. %d times she turns round %s" % [" from the right" if right else "", lands.size(), lands[0], lands[-1], turned, str(wrong)],
+				wrong.is_empty() and lands[0] < 0.0 and lands[-1] > 0.75 and gap < 0.25 and turned > 0 and turned < lands.size() / 2)
+
+
+## How far her drawing reaches past the post ahead of her, in cells of the picture. She steps behind the wall now: whatever is there goes out in one tick.
+func _ahead() -> float:
+	var ride: Ride = game.ride
+	var middle: Vector2 = game.cam + game.view * 0.5
+	hero.place(1.0)
+	ride.show_at(1.0, middle)
+	var box: Rect2 = hero.sprite.frame().dst
+	var reach := (box.end.x if hero.sprite.flip == (ride.way < 0.0) else -box.position.x) * hero.scale.x / Art.CELL
+	return reach - (ride._post(ride.way, middle.x) - hero.position.x / Art.CELL) * ride.way
+
+
+## How far she is to be seen beyond the opening on her way out, in cells of the picture: the opening is as wide as the door, both halves are in the wall, and the wall is
+## as thick as it is drawn. As long as she is before its front nothing may hide her, and from there on it does, on both sides.
+func _hidden() -> float:
+	var ride: Ride = game.ride
+	var door: Dictionary = game.level.rooms[0].data.marks.door
+	var middle: Vector2 = game.cam + game.view * 0.5
+	hero.place(1.0)
+	ride.show_at(1.0, middle)
+	var worst := 0.0
+	for side: float in [-1.0, 1.0]:
+		var half: Array = ride.halves[int(side > 0.0)][0]              # the half on this side, which is half as wide as the door
+		var inner: float = float(half[2]) + (0.0 if side > 0.0 else (float(door.to) - float(door.from)) * 0.5)
+		var post: float = door.to if side > 0.0 else door.from
+		worst = maxf(worst, (post - inner) * side)
+		var ends: float = ride.sees.y if side > 0.0 else ride.sees.x
+		if hero.deep <= Ride.POSTS.x:
+			worst = maxf(worst, 9.0 if is_finite(ends) else 0.0)
+		else:
+			for deep: float in [Ride.POSTS.x, Ride.POSTS.y]:
+				worst = maxf(worst, (ends - middle.x - (post - middle.x) * Scenery.FAR / (Scenery.FAR + deep)) * side)
+	return worst
 
 
 ## The key that begins again, in every part of the ride.

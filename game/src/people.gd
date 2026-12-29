@@ -27,11 +27,14 @@ const HELD := 400                     ## and so long at most it is held out
 const OPEN := 84                      ## so long Momo's iron hand is,
 const PAST := 2.0                     ## or until somebody who runs by is so far past her
 ## From this tick on such a move may be left for another. Those that are not here: always, if they go on for ever, and else when they are over
-const MAY := {"tap": 101, "greet": 20, "take": 16, "listen": 89, "strike": 40, "give": 11, "sorry": 12, "busy": 190, "knock": 132}
+const MAY := {"tap": 101, "greet": 20, "take": 16, "listen": 89, "strike": 40, "give": 11, "sorry": 12, "busy": 190}
 const WHOLE := {"nagi": ["greet"], "momo": ["greet"]}           ## these two finish it
 ## Here somebody listens, or looks through a glass. If she comes meanwhile it is cut short: from this tick to that it goes on at the third, where it looks the same
-const STILL := {"tap": [[6, 38, 98], [38, 90, 90]], "busy": [[47, 123, 123], [156, 184, 184]], "knock": [[61, 127, 127]]}
-const SKIPS := {"greet": {"momo": [12, 28]}}                     ## and this is left out always: Momo's hand would swing back first and be behind her
+const STILL := {"tap": [[6, 38, 98], [38, 90, 90]], "busy": [[47, 123, 123], [156, 184, 184]], "knock": [[17, 131, 131]]}
+## And from one move into the greeting: [from this tick on, there the greeting begins. -1: not now]. What was seen last is the drawing of the tick before. Momo's arm is up when she has knocked, and it stays up: what the greeting
+## does before that is left out. Three ticks of the knock are always seen in between, in them she straightens up
+const MEETS := {"knock": [[0, 0], [7, 37], [17, -1], [134, 37], [139, 42], [166, 47], [170, 9], [174, 0]]}
+const SKIPS := {"greet": {"momo": [12, 30]}}                     ## and this is left out always: Momo's hand would swing back first and be behind her
 const LEAVES_OFF := {"give": 13}      ## Kuri's open hand, and then he laughs ("greet", from this tick on) instead of what follows there
 const LAUGHS := 6
 const LEAVES := 17.0                  ## Nobody begins with anything while she comes running from no further away than this: he will be greeting her
@@ -123,6 +126,16 @@ func may(who: String) -> bool:
 	return s.clip.loop or (s.clip.name not in WHOLE.get(who, []) and s.time >= MAY.get(s.clip.name, s.clip.total))
 
 
+## On which tick the greeting can begin now, or -1.
+func meets(who: String) -> int:
+	var s: InkSprite = drawn[who]
+	var at := 0 if may(who) else -1
+	for q: Array in MEETS.get(s.clip.name, []):
+		if s.time >= q[0]:
+			at = q[1]
+	return at
+
+
 ## Somebody who listens or looks at something in peace is quicker about it.
 func hurries(who: String) -> void:
 	var s: InkSprite = drawn[who]
@@ -138,22 +151,35 @@ func beside(at: Vector2) -> bool:
 
 
 ## The player's hands. It is a key that shoots elsewhere, but never at one of them: beside them it stops, and as long as it is held down it does not begin again. Nagi nods
-## to her for it, and Momo waves.
+## to her for it, Momo waves, and Kuri laughs where it does not ask him for his work.
 func hands(pad: Pad) -> void:
 	grip = pad.take_held and (grip or beside(game.hero.pos))
 	if pad.take and grip and not led:
 		for q: Array in them:
-			if q[0] != "kuri" and absf(game.hero.pos.x - q[1].x) < CLOSE and does(q[0]) in ["near", "idle"]:
+			if absf(game.hero.pos.x - q[1].x) < CLOSE and does(q[0]) in ["near", "idle", "tap"] and not (q[0] == "kuri" and game.road and game.road.forge.minds()):
 				calls[q[0]] = true
 	if grip:
 		pad.shoot = false
 		pad.shoot_held = false
 
 
-## A named point of somebody's drawing, in cells of the level.
-func point(who: String, n: String) -> Vector2:
+## A named point of somebody, in cells of the level: as he is drawn just now, or on this tick of this move.
+func point(who: String, n: String, move := "", t := 0) -> Vector2:
 	var s: InkSprite = drawn[who]
-	return s.position / Art.CELL + s.anchor(n)
+	var p: Vector2 = _drawing(who, move, t).at[n]
+	return s.position / Art.CELL + (Vector2(-p.x if s.flip else p.x, p.y) if move else s.anchor(n))
+
+
+func _drawing(who: String, move: String, t: int) -> Art.Frame:
+	var s: InkSprite = drawn[who]
+	if move == "":
+		return s.frame()
+	var all := (s.clips[move] as Art.Clip).frames
+	for f: Art.Frame in all:
+		t -= f.ticks
+		if t < 0:
+			return f
+	return all[-1]
 
 
 ## Once every tick of the world, when she has taken her step.
@@ -206,11 +232,14 @@ func _greets(who: String, then := []) -> bool:
 	if not calls.get(who, false):
 		return false
 	hurries(who)
-	if not may(who):
+	var from := meets(who)
+	if from < 0:
 		return false
 	calls.erase(who)
 	greeted[who] = clock
 	play(who, ["greet"] + then)
+	if from > 0:
+		(drawn[who] as InkSprite).seek(from)
 	return true
 
 
@@ -307,13 +336,7 @@ func _heard(who: String, s: InkSprite, foot: Vector2) -> void:
 ## as he is drawn just now, or on this tick of this move.
 func lies(move := "", t := 0) -> Transform2D:
 	var s: InkSprite = drawn.kuri
-	var f := s.frame()
-	if move:
-		for one: Art.Frame in (s.clips[move] as Art.Clip).frames:
-			f = one
-			t -= one.ticks
-			if t < 0:
-				break
+	var f := _drawing("kuri", move, t)
 	var a: Vector2 = f.at.lay
 	var b: Vector2 = f.at.lay1
 	var way := Vector2(a.x - b.x, b.y - a.y)                    # he looks to the left

@@ -399,6 +399,14 @@ func _ready() -> void:
 	for p in [[11.0, 17.0, 14.5, 13.0], [18.0, 13.0, 23.6, 11.0], [36.0, 17.0, 36.0, 13.0], [38.0, 13.0, 40.6, 9.0], [47.0, 14.0, 49.0, 10.0]]:
 		truth("from row %d up to %d, %d" % [p[1], p[2], p[3]], _reach(p))
 
+	print("\n-- the long ones on her back trail behind her until she stands or turns")
+	for w: String in ["giant", "long", "whip"]:
+		h.take_up(w, true)
+		h.draw_arm(h.gun)
+		var o := _swaps(w)
+		truth("%-5s running, jumping twice, rolling and shooting: its end goes over to the other side %d times" % [w, o.y], o.y == 0 and o.x > 200)
+	h.take_up("katana", true)
+
 	print("\n-- peace until the first move")
 	main.start_at = Vector2.ZERO
 	main.start()
@@ -439,6 +447,34 @@ func _ready() -> void:
 
 	print("\n%s" % ("all good" if fails == 0 else "%d FAILED" % fails))
 	get_tree().quit(1 if fails > 0 else 0)
+
+
+## She runs, jumps, jumps again in the air, comes down, rolls and shoots, all in one go: how many ticks the weapon hangs on her back (Worn), and how often its lower end
+## changes from behind her to ahead of her or back.
+func _swaps(n: String) -> Vector2i:
+	var o := Vector2i.ZERO
+	var was := 0.0
+	var stood := 0                                                      ## it still swings back from how it hung while she stood
+	fresh(2.0)
+	for t in 230:
+		pad.x = 1.0
+		pad.jump = t in [30, 48, 150]
+		pad.jump_held = t in range(30, 70) or t in range(150, 156)
+		pad.dodge = t in [90, 185]
+		pad.shoot = t in [112, 160, 205]
+		step()
+		if h.worn.what != n:
+			continue
+		var end := cos(deg_to_rad(Worn.HANGS[n][0][1]) + h.worn.turn)
+		stood = 12 if h.grounded and absf(h.pos.x - h.last.x) < 0.01 else stood - 1
+		if stood > 0:
+			was = 0.0
+		elif absf(end) > 0.12:
+			o.y += int(was * end < 0.0)
+			was = end
+		o.x += 1
+	pad.clear()
+	return o
 
 
 ## Stands in front of an enemy and lets it wind up. Returns how long that took, and what it cost.

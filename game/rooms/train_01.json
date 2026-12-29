@@ -16,7 +16,7 @@
   ],
   "brakes": 50.5,
   "halt": ["train_halt", 60],
-  "slides": 1.10
+  "slides": 1.30
  },
  "people": {
   "nagi": [

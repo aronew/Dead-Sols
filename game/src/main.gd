@@ -231,7 +231,9 @@ func _read_args() -> void:
 				wide_at = Vector2(float(what.get_slice(",", 1)), float(what.get_slice(",", 2)))
 			"--near": near = float(what)                    # --near=1.3     a closer camera, for films
 			"--bare": hud.visible = false                   # no words or bars, for cover art
-			"--touch": Pad.holding = "touch"                # the web page adds this on phones; it brings its own buttons
+			"--touch":                                      # the web page adds this on phones; it brings its own buttons
+				Pad.holding = "touch"
+				Art.phone = true
 			"--calm": steady = true                         # the web page adds this when the system asks for less motion
 			"--trace": trace = true
 			"--finish":                                     # --finish=3    see what a weak machine would show, 0 to 3
@@ -393,7 +395,7 @@ func start(on := false, aboard := false) -> void:
 	stark = 0
 	hud.open_iris()
 	if on and not run.riding:
-		hud.show_arrival(Run.CALLED.get(Place.area, "") if run.stops else "DISTRICT %d" % (run.legs + 1))
+		hud.show_arrival(Run.CALLED.get(Place.area, "") if run.stops else "DISTRICT %d" % (run.behind() + 1))
 
 
 ## All of a sudden she is somewhere else: the picture is there at once, as if it had never been anywhere else.
@@ -1011,7 +1013,9 @@ func _cam_goal() -> Vector2:
 		y = minf(held, maxf(hero.pos.y + FEET * view.y - 2.5, ground_y))
 	if hero.vel.y > 0.1 and not hero.grounded:                 # on a long way down the door at the landing counts, not the height she is passing
 		foot.y = maxf(foot.y, _landing(6))
-	var x := clampf(level.kept_in(hero.pos.x + lead - view.x * 0.5, view.x, foot), 0.0, level.w - view.x)
+	var over := 4.5 if run.riding and Pad.holding == "touch" and hero.pos.x > 45.0 else 0.0      # past the end of the train, or on a phone its way out lies under the buttons
+	var on := lerpf(lead, maxf(lead, 1.9), smoothstep(66.0, 74.0, hero.pos.x)) if over > 0.0 else lead      # nor does the picture go back there when she looks back
+	var x := clampf(level.kept_in(hero.pos.x + on - view.x * 0.5 - over, view.x, foot) + over, 0.0, level.w - view.x + over)
 	return Vector2(road.clears(x, view.x) if road else x, clampf(y - FEET * view.y, ends.x, ends.y - view.y))
 
 

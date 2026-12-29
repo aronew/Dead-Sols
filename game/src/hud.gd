@@ -585,17 +585,19 @@ func keys(holding: String) -> Array:
 	return rows
 
 
-## One line of keys and what they do, in the middle of the picture.
-func _row(row: Array, half: float, y: float, e: float) -> void:
+## One line of keys and what they do, in the middle of the picture. dark: with a dark ground behind it, where there is a lot to be seen.
+func _row(row: Array, half: float, y: float, e: float, dark := 0.0) -> void:
 	var wide := -44.0
 	for r: Array in row:
 		for i in r.size() - 1:
 			wide += maxf(_wide(Art.ui_bold, r[i], 26) + 20.0, 36.0) + 5.0
 		wide += 7.0 + _wide(Art.ui_bold, r[r.size() - 1], 29) + 44.0
+	if dark > 0.0:
+		plate(Rect2(half - wide * 0.5 - 20.0, y - 38.0, wide + 40.0, 60.0), dark * e)
 	var bx := half - wide * 0.5
 	for r: Array in row:
 		for i in r.size() - 1:
 			bx += _key(Vector2(bx, y), r[i], e) + 5.0
 		var what: String = r[r.size() - 1]
-		_text(Art.ui_bold, Vector2(bx + 7, y + 1.0), what, 29, Color(Art.CREAM, e), false, 7)
+		_text(Art.ui_bold, Vector2(bx + 7, y + 1.0), what, 29, Color(Art.CREAM, e), false, 0 if dark > 0.0 else 7)
 		bx += 7.0 + _wide(Art.ui_bold, what, 29) + 44.0

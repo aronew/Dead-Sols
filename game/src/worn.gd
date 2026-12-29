@@ -1,7 +1,7 @@
 class_name Worn
 extends Node2D
 ## The one of her two weapons she does not use right now. It hangs across her back, behind her, the grip over her shoulder, and because it
-## is only tied on it follows every bend of her back a moment late.
+## is only tied on it follows every bend of her back a moment late. Where she runs with empty hands both of them hang there, one Worn for each.
 
 const C := Art.CELL
 ## For each weapon the pictures that show it, and for each picture: how steep it hangs (degrees, 90 is straight down), the spot on it that
@@ -20,14 +20,17 @@ const HANGS := {
 }
 const TRAILS := 160.0           ## on her knees it streams out behind her, nearly flat, like the ends of her sash,
 const SLIPS := 0.34             ## and a long one slips back through the strap, so its grip does not end up between her face and what she holds
+const TOUCHES := 1.5            ## one with more than that below the strap ends at the floor even when she stands up straight: it always trails behind her
 const SLIM := ["katana", "twin", "long", "whip"]                  ## their end is narrow
 const SWINGS := {"laser": 0.10, "smg": 0.10, "double": 0.10}      ## how far it swings out behind her when she bends forward; a sword hangs loosely
 
 var hero: Hero
+var too := false                ## this is the other one: only there while her hands are empty (Hero._slings)
 var what := ""                  ## the weapon that hangs there now
 var turn := 0.0                 ## how far it has turned with her back,
 var turning := 0.0              ## and how fast it still turns
 var dir := 1.0
+var side := 0                   ## a long one that ends at the floor: 1 its end is ahead of her, -1 behind her. It stays there until she stands or turns
 var slips := 0.0                ## 0 to 1: how far it has slipped back
 var spec := {}
 var pictures := {}
@@ -36,8 +39,9 @@ var plus := 0                   ## how far it has been worked on, and which look
 var kind := 0
 
 
-func _init(h: Hero) -> void:
+func _init(h: Hero, too_ := false) -> void:
 	hero = h
+	too = too_
 	spec = Art.read_json("res://art/arms/arms.json")
 	skin.shader = InkSprite.SHADER
 	material = skin
@@ -45,14 +49,16 @@ func _init(h: Hero) -> void:
 
 
 func tick() -> void:
-	var a := hero.gun if hero.slung else hero.arm.on_her_back()
-	var n := a.name if a and a != hero.lent else ""
+	var a := _hers()
+	var n := a.name if a else ""
 	visible = n != ""
 	if not visible:
 		what = n
 		return
 	var back := _back()
 	var lean := atan2(back.x, -back.y)
+	if what != n or dir != hero.dir or (hero.state == Hero.S.MOVE and hero.grounded and absf(hero.pos.x - hero.last.x) < 0.01):
+		side = 0
 	var kneels: bool = hero.sprite.clip.name == "low" or (hero.sprite.clip.name == "slide" and hero.sprite.index < 5)
 	slips = lerpf(slips, 1.0 if kneels else 0.0, 0.30) if kneels or slips > 0.01 else 0.0
 	var fall := clampf((hero.pos.y - hero.last.y) * 1.1, -0.16, 0.30)       # falling, its lower end lifts
@@ -78,6 +84,16 @@ func tick() -> void:
 	queue_redraw()
 
 
+## What is to hang here.
+func _hers() -> Arm:
+	var a := hero.arm.on_her_back()
+	if a == hero.lent:
+		a = null
+	if not hero.slung:
+		return null if too else a
+	return (hero.arm if a else null) if too else (a if a else hero.arm)
+
+
 func _lit(p: int, k: int) -> void:
 	if p == plus and k == kind:
 		return
@@ -88,20 +104,23 @@ func _lit(p: int, k: int) -> void:
 		Edge.colours(skin, plus, kind)
 
 
-## A long one does not go through the floor when she kneels: its end slides along it instead.
+## A long one does not go through the floor: its end slides along it instead, and stays on the side it is on. There is no room for it to get past her feet to the other one,
+## so it does not do that in the air either.
 func _over_the_floor(n: String, back: Vector2, goal: float) -> float:
-	var gap := 0.0 if hero.grounded else hero.floor_gap()
-	if gap > 2.5:
-		return goal
 	var h: Array = HANGS[n][0]
+	var way := wrapf(deg_to_rad(h[1]) + goal, -PI * 0.5, PI * 1.5)
+	if side != 0:
+		way = minf(way, PI * 0.5 - 0.02) if side > 0 else maxf(way, PI * 0.5 + 0.02)
+	var gap := 0.0 if hero.grounded else hero.floor_gap()
 	var s: Dictionary = spec[h[0]]
 	var long: float = (s.size[0] - s.grip[0]) / s.px - _held(h)
 	var high: float = gap - hero.sprite.anchor("hips", Vector2(0, -1.0)).y - back.y * h[3]
-	var way := wrapf(deg_to_rad(h[1]) + goal, -PI, PI)
-	if long * sin(way) < high - 0.05:
-		return goal
-	var most := asin(clampf((high - 0.05) / long, 0.0, 1.0))
-	return (most if way < PI * 0.5 - 0.15 else PI - most) - deg_to_rad(h[1])
+	if gap <= 2.5 and long * sin(way) > high - 0.05:
+		if side == 0:
+			side = 1 if way < PI * 0.5 - 0.15 and long < TOUCHES else -1
+		var most := asin(clampf((high - 0.05) / long, 0.0, 1.0))
+		way = most if side > 0 else PI - most
+	return way - deg_to_rad(h[1])
 
 
 ## The same in the slide, where her back is so low that every hand's breadth counts: how far behind her back it hangs, how thick its end

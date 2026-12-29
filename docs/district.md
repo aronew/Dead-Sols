@@ -59,7 +59,7 @@ One map takes one to three seconds.
 | `node tools/plan/maps.js prove 4 --earn=tramwash` | the same map as long as the knee slide is not hers |
 | `node tools/plan/maps.js plan FILE` | proves a map that was laid by hand, like `game/district/short.json` |
 | `godot --path game -- --map=17` | plays this map; `--map=new` another one in every run, `--map=4,13,30` one of these |
-| `godot --path game -- --plan=res://district/short.json --map=4,13` | every run begins with this map laid by hand, and those of `--map` come after the train. `last_stop.json` is only the platform with the train |
+| `godot --path game -- --plan=res://district/short.json --map=4,13` | every run begins with this map laid by hand, and those of `--map` come after the train. `last_stop.json` is only the platform with the train, and that is no district: the first one comes after it |
 | `godot --path game -- --map=4 --earn=slide` | she begins without the knee slide: the first small room is the tram wash until it is hers |
 
 `FILE=other.json` in front of a command takes another file than `game/district/maps.json`.
@@ -164,7 +164,7 @@ The platform is the last room of a map, and the train on it is a piece, `carriag
 - **It rolls on as long as she likes.** It still gathers speed when the picture opens. Nothing pushes her, and nothing in there has to be done.
 - **Who only runs is through in eight seconds.** Before the last coach it brakes: what hangs leans forward, a lit platform slides in behind the red door, and the two halves of the door go apart. It is open when she gets there. Nobody has to press anything: in the doorway she runs out by herself. If she turns round, the train stands there with its door open.
 - **She is the same when she gets off:** gold, weapons and their marks. Life and flasks are only filled at the station of the next district. The key for a new run works everywhere in it.
-- **It is no district.** `run.legs` goes up once per train, when she has got off. There is no small map, no teleporter and no enemy, and no dice are thrown: with the same seed the same map follows.
+- **It is no district.** `run.legs` goes up once per train, when she has got off. How many districts lie behind her says `run.behind()`: as many, or one less if the run began on a map that is nothing but a platform (`last_stop.json`). There is no small map, no teleporter and no enemy, and no dice are thrown: with the same seed the same map follows.
 - **Where it stands is worked out when the brakes take hold:** never so that a mast of the line outside is in front of the door (`MASTS` in `ride.gd`).
 
 `--rooms=train` begins in it, with `--map=30` as part of a run, and `--ride=0` leaves it out: then the train leads straight into the next district. How such a room is built stands in [rooms.md](rooms.md), under "A room that rides".
@@ -183,7 +183,7 @@ When she uses a teleporter, the same map comes to the middle of the picture, lar
 
 ## How strong they are
 
-In the normal run they get stronger every four rooms. In a district the `step` of a room says how far along the road it is, and every train she has taken adds five. In the small rooms and the crossings nobody waits for her, but for the tram wash.
+In the normal run they get stronger every four rooms. In a district the `step` of a room says how far along the road it is, and every district she has behind her adds five. In the small rooms and the crossings nobody waits for her, but for the tram wash.
 
 ## Tests
 
@@ -198,7 +198,7 @@ godot --headless --path game --fixed-fps 60 res://tests/train.tscn -- --map=30,1
 godot --headless --path game --fixed-fps 60 res://tests/train.tscn -- --stops=harbour,platform/towers,platform --only=none
 ```
 
-The ride: how long somebody takes who only runs, a minute of standing about, turning round after the brakes, nine ways to come to the red door, the key for a new run in every part of it, and what she has before and after. `--wild=10` rides ten more times with random keys.
+The ride: how long somebody takes who only runs, a minute of standing about, turning round after the brakes, nine ways to come to the red door, jumps that end anywhere in it, the key for a new run in every part of it, and what she has before and after. `--wild=10` rides ten more times with random keys.
 
 ```bash
 godot --headless --path game --fixed-fps 60 res://tests/plan.tscn -- --map=new

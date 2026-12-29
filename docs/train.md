@@ -14,8 +14,8 @@ She stands a few steps before the train at the end of map 30.
 
 - **She never has to do anything, and she never has to wait.** No door opens for a key, nobody stops her, nothing counts down. Who only runs is through in about eight seconds, and the red door is open when she gets there. Who wants to stay can stay as long as she likes.
 - **Whoever runs past is asked nothing.** Kuri only answers when she has come to a stand and holds no direction. The three greet a runner all the same: Nagi lifts a glass, Kuri laughs, Momo holds up her iron hand until she is past.
-- **The key which uses things does not shoot at them.** Close to one of the three (`People.CLOSE`) it is a greeting: Nagi and Momo nod or wave back. The key that only shoots still shoots there, as everywhere.
-- **She points nothing at anybody.** As long as she stands in the train her weapon hangs down. The giant sword lies on her shoulder and the whip is rolled up, so they stay as they are. When she runs, the red SMG goes onto her back and the sword into her hand. If Kuri has the sword just then, her hands are empty.
+- **The key which uses things does not shoot at them.** Close to one of the three (`People.CLOSE`) it is a greeting: Nagi and Momo nod or wave back, and so does Kuri where he is not asked for his work. The key that only shoots still shoots there, as everywhere.
+- **She points nothing at anybody.** As long as she stands in the train her weapon hangs down, both blades of the twins too. The giant sword lies on her shoulder as ever, and the end of the whip lies on the floor. What she would hold out ahead of her at a run goes onto her back: the red SMG, the laser cannon and the motor sword (`Hero.POINTS`). For one of the two guns she takes the sword into her hand. If that is the motor sword, or if Kuri has it just then, her hands are empty.
 - **Only Kuri has something to sell so far.** At Nagi's and Momo's there is no key to press, no price and no promise. Their work comes later.
 - **Each of them says who they are once in a run,** small and quiet, over their heads. At Kuri's the name goes before the words of the key come, never both together. On a phone only the name stands there, larger.
 - **The light inside never changes.** It is as warm at noon as at midnight, no lamp blinks, and nothing looks like a clock. Only what one sees through the windows has the hour and the weather of the run. The moon and the disc of the sun stay away while she rides: they would flash in one window after the other.
@@ -35,7 +35,7 @@ Nobody makes the same jest twice in eight seconds, and nobody begins with anythi
 
 The room `train_01` is 87 columns long. She comes in on the left, in the last bit of the coach she has boarded. Then the bar (its warm brown and blue), the forge (grey wall, fire) and the engine (mint green, a small sun behind glass), each with a light of its own around the one who works there. A red line on the floor leads through all of it to the red door, and goes on outside.
 
-At column 50.5 the train begins to brake. Lamps and signs lean forward, and a lit platform slides in behind the door. The door opens when the train stands: a small jerk, then softly. In the doorway she runs out by herself, into the picture and away behind the wall, and the picture closes after her.
+At column 50.5 the train begins to brake. Lamps and signs lean forward, and a lit platform slides in behind the door. The door opens when the train stands: a small jerk, then softly. Both halves go into the wall altogether. In the doorway she runs out by herself, as fast as she came, into the picture and away behind the wall, and the picture closes after her. If she comes down in it out of a jump, she goes in where she lands. If she lands too close to the far post, she turns round and goes out the other way (`ROOM` in `ride.gd`). On a phone the picture goes 4.5 cells further there, past the nose of the train, so that the door does not lie under the buttons, and it stays there when she looks back (`over` in `Main._cam_goal`).
 
 What passes outside are three strips of the city and a canal. Near by there are only masts, piers and wires, so nothing flickers.
 
@@ -46,7 +46,8 @@ What passes outside are three strips of the city and a canal. Near by there are 
 | `game/src/ride.gd` | The ride: how fast it goes, when it brakes, the door, and how she runs out |
 | `game/src/people.gd` | The three: whom they greet and when, what they do alone, what one hears, their names. `play("momo", ["greet", "offer"])` tells somebody what to do, `led = true` stops everything they do by themselves |
 | `game/src/forge.gd`, `game/src/choice.gd` | Kuri's trade and its two cards, see [gold.md](gold.md) |
-| `game/src/hero.gd` | `lowers`: the weapon hangs down while she stands. `_slings`: the red SMG goes onto her back while she runs |
+| `game/src/hero.gd` | `lowers`: the weapon hangs down while she stands. `_slings`: what points ahead goes onto her back while she runs |
+| `game/src/worn.gd` | What hangs on her back: one `Worn` as everywhere, and `worn_too` for the second weapon while her hands are empty |
 | `game/src/edge.gdshaderinc` | `without`: takes the katana out of her drawings, for the run with empty hands |
 | `game/src/hours.gd` | `rides`: neither moon nor sun in the windows |
 | `game/src/run.gd` | `boards` says whether she is in the train, `riding` that she is |
@@ -68,7 +69,9 @@ How a room that rides is built stands in [rooms.md](rooms.md), under "A room tha
 | `--rooms=train --at=20,13` | with or without a map: at Nagi's. 44.3 is Kuri's anvil, 69.4 is Momo |
 | `--ride=0` | leaves the ride out |
 | `--bot=run` | she runs through it by herself |
+| `--hour=19` | a run that begins at dusk, as on the page. The day goes on from there, and it rains as it always does in the beginning |
 | `--hour=20 --weather=1 --still` | an evening in the rain that stays one |
+| `--touch` | as on a phone: the drawings of the three at half their size |
 
 ```bash
 godot --headless --path game --fixed-fps 60 res://tests/train.tscn -- --map=30,13 --seed=4 --only=none
@@ -78,18 +81,22 @@ godot --headless --path game --fixed-fps 60 res://tests/forge.tscn -- --map=30 -
 godot --headless --path game --fixed-fps 60 res://tests/kuri.tscn
 ```
 
-The first two ride: how long a runner takes, that she is never pushed and never waits, and that she gets off as she got on. `people` checks that the drawings of the three are complete, walks past them, stops, waits, presses the key and goes on. `forge` is Kuri's trade. `kuri` looks at the drawings and the times of his work. To look at all of Momo's moves in a window: `res://tests/momo.tscn -- --rooms=train --at=69.4,13 --only=none`.
+The first two ride: how long a runner takes, that she is never pushed and never waits, that nothing of her is to be seen on the wall beside the door, that nothing of her is cut off before she is in it, wherever in the doorway she comes down, and that she gets off as she got on. `people` checks that each of her weapons is to be seen once and only once, whatever she does, with every sword and every gun. It checks that the drawings of the three are complete, walks past them, stops, waits, presses the key and goes on, and comes running at every single moment of Momo's knocking. `forge` is Kuri's trade. `kuri` looks at the drawings and the times of his work. To look at all of Momo's moves in a window: `res://tests/momo.tscn -- --rooms=train --at=69.4,13 --only=none`.
 
 ## Easily done wrong
 
 - **Where she can be greeted, she can also be running.** Whatever somebody does for her has to be over, or to look right, when she is already past. `SOONER` lets a greeting begin earlier the faster she comes.
-- **What is still going on is cut short where the drawings fit.** `STILL` and `SKIPS` in `people.gd` name the ticks from which a move can go on somewhere else without a leap. New drawings mean new numbers there.
+- **What is still going on is cut short where the drawings fit.** `STILL` and `SKIPS` in `people.gd` name the ticks from which a move can go on somewhere else without a leap, and `MEETS` where a greeting begins that comes out of another move: Momo's iron arm is up when she has knocked, so it stays up. New drawings mean new numbers there.
+- **Where a thing was drawn is not where it is drawn now.** The three take their step last in a tick. Whoever wants a point of theirs before that asks for the drawing which will be seen: `point("kuri", "face", "strike", 14)`. The star under his hammer once stood in his face because of that.
+- **What nobody plays is not read.** Three figures with all their drawings are 270 MB of picture memory, and a phone throws a page out for less. The moves the game does not play yet (Kuri listens, Momo takes something and feeds the engine, Nagi's tray is taken from) lie on pages of their own (`LATE` in `art/ink/pack.py`). They are read when somebody plays one of them, at once, and that is only good for looking at it. When the game begins to play such a move, take it out of `LATE` and pack the figure again. On a phone (`Art.phone`) the pages of the three are read at half their size: a phone's picture has about as many dots as that.
 - **A thing with a price asks only somebody who stands.** `Forge.hears` wants her to stand and to hold no direction. The cards stay shut for a key pressed on the run.
 - **Do not brake a train that stands.** `Ride._brakes` works out a way that is longer than nothing, and does not come back from nothing.
 - **A name does not lie on a pipe.** `People.HEAD` says where each name stands. Look at it by day as well.
 - **What shines outside moves.** Anything bright in the sky passes behind the panes and the wall between them, and so it blinks. That is why moon and sun stay away (`Hours.rides`).
 - **The colours in there are rows of their own** (`ride_...` in the palette of the station). They have one look for the day and one for the night, close together, so nobody sees them change.
 - **The katana can only be taken out of a drawing where nothing of her lies behind it.** That is so in the run. In the first drawings of a start, a turn and a stop the blade lies over her leg, so `_slings` leaves them out.
+- **The wall beside the door hides her from its front on, and not before** (`Ride._hides`). As long as she is on the floor of the train nothing of her is cut off, also where her foot is before the post. Behind the front the frame cuts her at its inner edge, from the floor to the top. The wall's front and its back stand at two depths (`POSTS`, as `train_parts.py` builds it), and the one that takes more away counts. So her way has to bring her into the opening before she gets there: the test asks for it. Nothing red may stick out of the frame when the door is open: she would go through it. So `"slides"` in the room's file is as much as one half is wide.
+- **The twins have a drawing of their own to stand with,** the eighth of `heal`. In the seventh the second blade is stuck in the floor, and that belongs to the drink.
 - **A test that has to stay in the train** needs `Hands.walks_on = false`, or its player walks out through the door.
 
 ## Make it again

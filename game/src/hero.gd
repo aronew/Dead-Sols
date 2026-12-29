@@ -24,9 +24,9 @@ const DODGE_PUSH := 0.1066
 const PERFECT := 15             # a hit dodged in the first quarter second counts as perfect
 const HEAL_TICKS := 40
 const LOWERED := "heal"          # her drawing with a weapon hanging down in her hand is the last one of this,
-const CALM := ["katana", "twin", "long", "motor"]     ## and these swords hang down in it as well. The giant one lies on her shoulder anyhow, and the whip is rolled up
+const CALM := ["katana", "twin", "long", "motor"]     ## and these swords hang down in it as well. The giant one lies on her shoulder anyhow, and the whip on the floor
 const CALMS := 10                ## so many ticks after a blow she is calm again
-const POINTS := "smg"            ## the only weapon she holds out ahead of her while she runs
+const POINTS := ["smg", "laser", "motor"]            ## the weapons she holds out ahead of her while she runs
 const RALLY := 0.8              # this much of a wound can be won back
 const RALLY_HIT := 0.12         # by every blow that lands, as a share of its damage
 const RALLY_FADE := 0.133       # life per tick that is lost for good, after RALLY_WAIT ticks
@@ -88,12 +88,13 @@ var gun: Arm = null
 var arm: Arm = sword            ## the one of the two that is in her hands
 var coming: Array[Arm] = [null, null]      ## another sword and another gun that are being fetched
 var lent: Arm = null            ## the one of the two that the smith has (Forge): neither in her hands nor on her back
-var slung := false              ## she runs with empty hands, and her gun is on her back (_slings)
+var slung := false              ## she runs with empty hands, and what she had in them is on her back (_slings)
 var sprite := InkSprite.new()
 var sash := Sash.new()
 var behind := Node2D.new()      ## for what the game draws of a weapon itself: behind her,
 var before := Node2D.new()      ## and before her
-var worn := Worn.new(self)      ## the weapon on her back
+var worn := Worn.new(self)      ## the weapon on her back,
+var worn_too := Worn.new(self, true)     ## and next to it the one she had in her hands (_slings)
 
 var state := S.MOVE
 var st := 0                     ## ticks in this state
@@ -183,6 +184,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_child(wake)
+	add_child(worn_too)
 	add_child(worn)
 	for t in tails:
 		add_child(t)
@@ -374,6 +376,7 @@ func carried_by(d: float) -> void:
 	if arm.on_her_back():
 		arm.on_her_back().stowed()
 	worn.tick()
+	worn_too.tick()
 	for t in tails:
 		t.goes_along(Vector2(d, 0))
 	_threads()
@@ -480,6 +483,7 @@ func tick() -> void:
 	if other:
 		other.stowed()
 	worn.tick()
+	worn_too.tick()
 	_threads()
 	game.fx.lit = {}
 
@@ -1947,13 +1951,14 @@ func lowers(a: Arm) -> bool:
 	return (a.is_gun or a.name in CALM) and game.run.riding and a.clip("idle", true) == "idle"
 
 
-## And she does not run about in there with a gun held out ahead of her. It goes onto her back, and her sword is in her hand. If the smith has that just now her hands are
-## empty: these are the drawings with the katana, and the blade is taken out of them. In the first drawings of a start, a turn and a stop it lies over her leg. They are left out.
+## And she does not run about in there with one held out ahead of her. The gun goes onto her back, and her sword is in her hand. If the smith has that just now, or if
+## it would point ahead as well, her hands are empty and everything she has is on her back. These are the drawings with the katana, and the blade is taken out of them.
+## In the first drawings of a start, a turn and a stop it lies over her leg. They are left out.
 func _slings() -> void:
 	var n := sprite.clip.name
-	var on: bool = arm.name == POINTS and game.run.riding and state == S.MOVE and grounded and n in ["run_start", "run", "turn", "run_stop"] \
-		and shoot_buf <= 0 and not pad.shoot and not pad.shoot_held and arm.get("firing") == 0 and arm.get("pull") == 0
-	if on and lent != sword:
+	var on: bool = arm.name in POINTS and game.run.riding and state == S.MOVE and grounded and n in ["run_start", "run", "turn", "run_stop"] \
+		and shoot_buf <= 0 and not pad.shoot and not pad.shoot_held and not arm.get("firing") and not arm.get("pull")
+	if on and lent != sword and not sword.name in POINTS:
 		draw_arm(sword)
 		on = false
 	if on:

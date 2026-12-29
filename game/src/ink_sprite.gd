@@ -232,6 +232,8 @@ func set_flash(c: Color, amount: float) -> void:
 
 func _draw() -> void:
 	var f := frame()
+	if f.tex == null:
+		Art.brings(f)
 	var high := squash.y * (1.0 + _drawn.y)
 	draw_set_transform_matrix(Transform2D(tilt, Vector2.ZERO) * Transform2D(Vector2(-squash.x if flip else squash.x, 0.0), Vector2(-_drawn.x * high, high), jolt))
 	var draws: Callable = draw_texture_rect_region if bent == Vector3.ZERO else _draw_bent
