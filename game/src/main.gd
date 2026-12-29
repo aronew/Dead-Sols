@@ -24,6 +24,7 @@ var run := Run.new()
 var stage := SubViewport.new()
 var world := Node2D.new()
 var actors := Node2D.new()
+var people := People.new()             ## those who live on the train
 var shade := Node2D.new()
 var fx := Fx.new()
 var marks := Marks.new()              ## what lies on the floor and says where it will hurt
@@ -44,9 +45,11 @@ var cases: Cases                      ## the cases with a weapon in them: those 
 var secrets: Array[Secret] = []       ## the hidden rooms of this run,
 var dens: Array[Den] = []             ## those behind its low holes,
 var lesson := Lesson.new()            ## and the signs over these: the move she needs there, and how she gets it
-var train := Train.new()              ## the one at the end of it, if there is one
+var train := Train.new()              ## the one at the end of it, if there is one,
+var ride := Ride.new()                ## and what goes on in it while it takes her to the next
 
 var view := Vector2(HIGH * 16.0 / 9.0, HIGH)
+var wide_at := Vector2.INF
 var near := 1.0                      ## films may stand closer (--near)
 var cam := Vector2.ZERO               ## top left corner of the picture, in cells
 var cam_last := Vector2.ZERO
@@ -84,8 +87,9 @@ var farthest := 0                     ## the last room of this run she has been 
 var best := 0                         ## and of all runs since the game was opened
 var cleared := {}                     ## the rooms with nobody left in them
 var ending := 0
-var goes_on := false                  ## the picture closes because she walks on into another district (Run.stops)
-var to_open: Array = []               ## what of that one has not been opened yet: [name, what the game calls it]
+var goes_on := false                  ## the picture closes because she goes on: into the train, out of it, or on foot into another district
+var to_open: Array = []               ## what of the next one has not been opened yet: [name, what the game calls it],
+var looked := false                   ## and whether that has been found out
 var beat := 0                         ## the ticks of the world: they stand still when it does
 var striker: Mob                      ## whose turn it is to strike, or whose it was last
 var lands := -APART                   ## the beat of the last blow, or of one that is on its way,
@@ -126,7 +130,7 @@ func _ready() -> void:
 	_read_args()
 	Place.area = run.area()
 	hours.open(Place.area)
-	if not (run.layout or run.which):                               # a district opens what its map needs when it is laid out
+	if not (run.layout or run.which or run.boards(false, false)):   # a district opens what its map needs when it is laid out, and so does the train
 		for n in run.places():
 			scenery.prepare(n)
 		for q: Array in run.pieces():
@@ -141,7 +145,7 @@ func _ready() -> void:
 	stage.add_child(world)
 	scenery.show_film(stage.get_texture())
 	pictures.open(self)
-	for n: Node2D in [shade, marks, fx.trail, birds, leaves, gore.behind, behind, actors, before, fx, gore]:
+	for n: Node2D in [shade, marks, fx.trail, birds, leaves, gore.behind, behind, people, actors, before, fx, gore]:
 		world.add_child(n)
 	shade.draw.connect(_draw_shadows)
 	shade.material = Pen.FLAT
@@ -162,7 +166,9 @@ func _ready() -> void:
 	add_child(top)
 	hud.game = self
 	train.game = self
-	if run.layout or run.which:
+	ride.game = self
+	people.game = self
+	if run.layout or run.which or run.riding:
 		road = Road.new()
 		_with_cases(road)
 		road.open()
@@ -202,6 +208,7 @@ func _read_args() -> void:
 				for q in what.split("/"):
 					run.stops.append(q.split(","))
 				run.visit(run.stop)
+			"--ride": run.with_ride = what != "0"           # --ride=0   a train leads straight into the next district, without the way through it
 			"--stop":                                       # --stop=1   begins with the second of them
 				run.stop = int(what)
 				if run.stops:
@@ -219,6 +226,9 @@ func _read_args() -> void:
 			"--plus": worked = clampi(int(what), 0, 2)      # --plus=2   both of them have been worked on: 1 for +, 2 for ++
 			"--look": Edge.look = clampi(int(what), -1, 2)  # --look=1   and all of them look like this then, 0 to 2
 			"--gold": wealth = int(what)                    # --gold=900   in a district: so much gold she begins with
+			"--wide":                                       # --wide=64,43.3,8.6   the camera so far away, and what it looks at. With --near
+				Scenery.away = float(what.get_slice(",", 0))
+				wide_at = Vector2(float(what.get_slice(",", 1)), float(what.get_slice(",", 2)))
 			"--near": near = float(what)                    # --near=1.3     a closer camera, for films
 			"--bare": hud.visible = false                   # no words or bars, for cover art
 			"--touch": Pad.holding = "touch"                # the web page adds this on phones; it brings its own buttons
@@ -293,8 +303,8 @@ func _hides(r: Room, dice: int) -> void:
 		dens.append(Den.new(self, r))
 
 
-## on: she comes by train into the next district and keeps what she carries.
-func start(on := false) -> void:
+## on: she comes into the next district and keeps what she carries. aboard: into the train that takes her there.
+func start(on := false, aboard := false) -> void:
 	for m in mobs:
 		m.queue_free()
 	mobs.clear()
@@ -315,6 +325,7 @@ func start(on := false) -> void:
 	gore.clear()
 	birds.birds.clear()
 	leaves.leaves.clear()
+	people.clear(not on)
 	for q in secrets:
 		q.leave()
 	secrets.clear()
@@ -336,29 +347,40 @@ func start(on := false) -> void:
 	for q: Array in to_open:                                       # asked for a new run in the dark between two districts
 		scenery.prepare(q[0], q[1])
 	to_open.clear()
+	looked = false
 	if not on:
 		run.legs = 0
-	var dice := next_dice(false)
-	thrown = 0
-	run.begin(dice)
-	if seed_:
-		hours.rng.seed = seed_
-	if run.layout:
-		_build(dice, on)
-	while run.layout.is_empty() and level.rooms.size() < 3 and _add_room():
-		pass
+	if run.boards(on, aboard):
+		_build(0, on)
+		ride.begin()
+	else:
+		ride.over()
+		var dice := next_dice(false)
+		thrown = 0
+		run.begin(dice)
+		if seed_:
+			hours.rng.seed = seed_
+		if run.layout:
+			_build(dice, on)
+		while run.layout.is_empty() and level.rooms.size() < 3 and _add_room():
+			pass
 	Art.call_for(due.map(func(q: Array) -> String: return q[1].kind), true, true)
 	while not due.is_empty() and level.rooms[due[0][0]].step < 1.0:      # in a district the others come while she is on her way
 		_next_due()
-	hero.spawn(level.rooms[0].begin() if start_at == Vector2.ZERO or on else start_at)
+	var at := level.rooms[0].begin() if start_at == Vector2.ZERO or on else start_at
+	if on and run.riding:                                          # she only goes on through the train: her life and her flasks are full again where she gets out
+		hero.stand_at(at)
+		hero.dir = 1.0
+	else:
+		hero.spawn(at)
 	here = level.room_at(hero.pos)
 	if cases:
 		cases.enters(level.rooms[here])
 	for s in stand + fight:
-		var at := hero.pos + Vector2(float(s.get_slice(":", 1)), 0)
+		var spot := hero.pos + Vector2(float(s.get_slice(":", 1)), 0)
 		var kind := s.get_slice(":", 0)
-		var m := make(kind, at - Vector2(0, 3.5) if kind in Run.AIR else Vector2(at.x, level.floor_below(at.x, at.y - 1.0)))
-		m.dir = -signf(at.x - hero.pos.x)
+		var m := make(kind, spot - Vector2(0, 3.5) if kind in Run.AIR else Vector2(spot.x, level.floor_below(spot.x, spot.y - 1.0)))
+		m.dir = -signf(spot.x - hero.pos.x)
 		m.meek = s in stand
 		m.gold = 0 if m.meek else Gold.WORTH.get(kind, 0)
 	clear_time = 0
@@ -370,7 +392,7 @@ func start(on := false) -> void:
 	goes_on = false
 	stark = 0
 	hud.open_iris()
-	if on:
+	if on and not run.riding:
 		hud.show_arrival(Run.CALLED.get(Place.area, "") if run.stops else "DISTRICT %d" % (run.legs + 1))
 
 
@@ -409,10 +431,13 @@ func _build(dice: int, on: bool) -> void:
 			var given := Array(arms).filter(func(n: String) -> bool: return n in all)
 			hero.take_up(given[-1] if given else ("smg" if k == 1 else "katana"), true, k == 0, worked)
 	lifts = run.lay(level)
-	road.begin(dice, on)
+	if road:
+		road.begin(dice, on)
 	hers.follow(level)
 	bare.follow(level, true)
-	scenery.only_these(run.scenes(level))
+	scenery.only_these(run.scenes(level), run.riding and road != null)
+	for r in level.rooms:
+		people.settle(r)
 	var order := level.rooms.duplicate()
 	order.sort_custom(func(a: Room, b: Room) -> bool: return a.step < b.step)
 	for r: Room in order:
@@ -434,6 +459,7 @@ func _add_room() -> bool:
 	bare.follow(level, true)
 	var i := level.rooms.size() - 1
 	birds.settle(r)
+	people.settle(r)
 	leaves.settle(r)
 	_hides(r, run.rng.seed)
 	for e: Dictionary in run.foes(r, i):
@@ -576,6 +602,9 @@ func _input(e: InputEvent) -> void:
 			next_arm(Arm.SWORDS if at.x < hud.card(1).position.x - 6.0 else Arm.GUNS)
 		elif cases:
 			cases.tapped(at)
+	elif e is InputEventMouseButton and road and road.forge.open:
+		if e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			road.forge.tapped((e as InputEventMouse).position, false)
 	elif e is InputEventMouse and road and road.ports.choosing:          # on the open map a mouse points at where to go
 		var at := (e as InputEventMouse).position
 		if e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
@@ -622,17 +651,20 @@ func _physics_process(_d: float) -> void:
 	else:
 		pad.read()
 		if Input.is_action_just_pressed("restart"):
-			if road:                                           # another district: it is opened in the dark, and what she had is gone
-				road.gold.spill(hero.pos + Gold.HEART)
+			if road or run.riding:                             # another district: it is opened in the dark, and what she had is gone
 				ending = mini(ending, SHUT) if ending > 0 else SHUT
+				goes_on = false
 				slow_left = 0                                  # or the picture would be shut before the number is down
 				frozen = 0
-				if road.ports.choosing:
+				if road:
+					road.gold.spill(hero.pos + Gold.HEART)
+				if road and road.ports.choosing:
 					road.ports.stays()
 			else:
 				restart()
 	if cases:
 		cases.hands(pad)
+	people.hands(pad)
 	if trace and ticks % 300 == 0:
 		note("is at %.2f, %.2f in room %d" % [hero.pos.x - level.rooms[here].at.x, hero.pos.y - level.rooms[here].at.y, here])
 		for m in mobs:
@@ -651,12 +683,14 @@ func _physics_process(_d: float) -> void:
 	if frozen <= 0:
 		zoom += (1.0 - zoom) * 0.085
 	if ending > 0:
-		if ending > 1 or (_opens_next() if goes_on else road == null or road.opens_next(false)):
+		if ending > 1 or _opens_next():
 			ending -= 1
 		if ending == SHUT - 1:
 			hud.close_iris()
 		if ending == 0 and goes_on:
-			start(true)
+			var aboard := _boards()
+			run.legs += int(road != null and not aboard)
+			start(true, aboard)
 		elif ending == 0:
 			restart()
 	if frozen > 0:
@@ -689,13 +723,17 @@ func _world_tick() -> void:
 		m.last = m.pos
 	_things()
 	train.tick(level.rooms[here])
+	if run.riding:
+		ride.tick()
 	if cases:
 		cases.tick()
-	if road == null and train.gone == Train.DARK:
+	if train.gone == Train.DARK:
 		_go_on()
 	var rides := train.rides()
 	if rides:
 		train.carry(level.rooms[here])
+	elif ride.leaves():
+		ride.carry()
 	elif road and road.ports.busy():
 		road.ports.carry()
 	else:
@@ -730,6 +768,7 @@ func _world_tick() -> void:
 	gore.body_tick()
 	birds.tick(hero, Rect2(cam, view))
 	leaves.tick(hero)
+	people.tick()
 	for q in secrets:
 		q.tick()
 	for q in dens:
@@ -755,9 +794,10 @@ func _world_tick() -> void:
 	_keep_her()
 	if left_in(here) == 0:
 		clear_time += 1
-	var roof := 0.4 if level.folds(hero.pos.x) and level.sheltered(hero.pos + Vector2(0, -1)) else 1.0
+	var roof := 0.4 if level.folds(hero.pos.x) and level.sheltered(hero.pos + Vector2(0, -1)) else (Ride.INSIDE if run.riding else 1.0)
 	outside = lerpf(outside, Den.WET if dens.any(func(q: Den) -> bool: return q.inside) else roof, 0.035)
 	Sfx.rain(hours.rain * outside)
+	Sfx.plays(not run.riding)
 	gore.stains.storeys = level.folds(hero.pos.x)
 	gore.stains.rinse(hours.rain / 45.0)                       # in the rain a pool is washed away within two minutes
 	if hero.grounded:
@@ -811,24 +851,44 @@ func _enter(i: int) -> void:
 	gore.forget(level.rooms[maxi(i - 2, 0)].at.x)
 
 
-## She leaves this district, on foot or by train: the picture closes, and the next of Run.stops opens. Where there is none, a new run begins.
+## She leaves this district, on foot or by train, or she leaves the train: the picture closes, and then the next one opens. Where there is none, a new run begins.
 func _go_on() -> void:
-	if not goes_on:
-		goes_on = not run.stops.is_empty()
+	if ending == 0:                                            # unless somebody wants to begin again
+		goes_on = road != null or not run.stops.is_empty()
 		ending = SHUT
 
 
-## The picture is dark: another district is opened, one thing in every tick. Returns whether all of it is there.
+## A train has left with her, and there is a way through it before the next district comes.
+func _boards() -> bool:
+	return train.rides() and run.with_ride
+
+
+## The picture is dark: what comes next is opened, one thing in every tick. Each of them takes a moment, and while she still ran about the picture would stand
+## still for it. Returns whether all of it is there.
 func _opens_next() -> bool:
-	if to_open.is_empty():
+	if not looked:
+		looked = true
+		to_open = _what_next()
+	elif not to_open.is_empty():
+		var q: Array = to_open.pop_front()
+		scenery.prepare(q[0], q[1])
+	return to_open.is_empty()
+
+
+## What that is, [name, what the game calls it]: the train, the next district, or the first one of a new run.
+func _what_next() -> Array:
+	if goes_on and _boards():
+		return run.in_train()
+	if road:
+		return run.needs(next_dice(goes_on), run.legs + 1 if goes_on else 0)      # a new run begins without any train behind her
+	if not goes_on and not run.riding:                         # and all of it is still there, unless the train has taken its place
+		return []
+	if goes_on:
 		run.visit(run.stop + 1)
 		Place.area = run.area()
 		hours.open(Place.area)
 		scenery.leave()
-		to_open = Array(run.places()).map(func(n: String) -> Array: return [n, n]) + run.pieces() + scenery.common_places()
-	var q: Array = to_open.pop_front()
-	scenery.prepare(q[0], q[1])
-	return to_open.is_empty()
+	return Array(run.places()).map(func(n: String) -> Array: return [n, n]) + run.pieces() + scenery.common_places()
 
 
 ## At every fourth gate she gets her strength back.
@@ -1028,11 +1088,15 @@ func _process(delta: float) -> void:
 	var at := cam_last.lerp(cam, alpha) + kick_at
 	var seen := view / k
 	at = focus - (focus - at) / k                     # the focus of a punch stays where it is on screen
+	if wide_at != Vector2.INF:
+		at = wide_at - seen * 0.5
 	world.scale = Vector2.ONE * k
 	world.position = -at * C * k
 	pictures.show_at(alpha)
 	for l in lifts:
 		l.shown = lerpf(l.last, l.y, alpha)
+	if run.riding:
+		ride.show_at(alpha, at + seen * 0.5)
 	if to_open.is_empty():                             # else it is dark, and the next district is only half there
 		Place.her = Vector2(hero.pos.x, Scenery.ZERO - hero.pos.y)
 		scenery.look(at, seen, delta * (0.0 if frozen > 0 else rate))
@@ -1040,7 +1104,10 @@ func _process(delta: float) -> void:
 	scenery.stark(0 if stark <= 0 else (2 if stark > stark_dark else 1))
 	scenery.hush(hush)
 	var tint: Color = hours.tint
+	if run.riding:
+		tint = Color(1.0, 0.975, 0.935)                # inside the train the lamps are always on
 	actors.modulate = tint
+	people.modulate = tint
 	get_tree().set_group("shines", "self_modulate", Color(1.0 / tint.r, 1.0 / tint.g, 1.0 / tint.b))    # what is light itself is not darkened by the night
 	birds.modulate = actors.modulate
 	birds.show_at(alpha, Rect2(at, seen))
@@ -1071,11 +1138,15 @@ func _draw_shadows() -> void:
 	for l in lifts:                                   # it goes with the lift under her
 		if l.over(hero.pos.x) and l.y > hero.pos.y - 0.05:
 			rides = l.shown - l.y
+	if hero.deep > 0.0:                               # and with her into the picture
+		rides = hero.position.y / C - hero.pos.y
 	if hero.visible:
-		_shadow(hero.position, hero.pos, 0.60, hers, rides)
+		_shadow(hero.position, hero.pos, clampf(ride.room_for(hero.position.x / C), 0.0, 0.60 * hero.scale.x), hers, rides)
 	for m in mobs:
 		if awake(m):
 			_shadow(m.position, m.pos, m.shadow, level)
+	for q: Array in people.them:
+		_shadow(q[1] * C, q[1], People.WIDE[q[0]], level)
 
 
 ## A flat dark ellipse right under the feet; it shrinks as the body rises.
@@ -1432,7 +1503,7 @@ func hero_died() -> void:
 	if road:
 		road.gold.spill(hero.pos + Gold.HEART)
 		road.at_hand = null                                # her hands take nothing any more, also while the picture stands still
-		road.bench.at_hand = null
+		road.forge.leaves()
 	slow(60, 0.30)
 	impact(4)
 	punch(0.12, hero.pos + Vector2(0, -1.0))

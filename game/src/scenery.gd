@@ -5,6 +5,10 @@ extends Node3D
 ## Every room is drawn only in its own strip of the picture. The joint is always behind the front of a thick wall, so nobody sees it.
 
 const FAR := 16.0                   ## from the camera to that sheet, in cells
+var rode := 0.0                     ## so far the train she is in has come: cells the world outside has gone by ("rides" in the room's file). Ride says so,
+var pace := 1.0                     ## and how fast it goes just now: 1 as its file says, 0 it stands
+var halts := INF                    ## and how far it will have come when it stands at a platform. INF: it rides on
+static var away := FAR              ## films of a whole place stand further back (--wide)
 const FACE := 1.5                   ## how far the floors of the rooms reach before the hero. Their joint is cut there
 const PIER := 2.25                  ## half the width of the wall between two rooms (art/blender/pier.py)
 const ZERO := 17.0                  ## the row of the level that is height 0 in here
@@ -14,6 +18,7 @@ const ROOFS := 8
 const CITY := 350.0                 ## the far city repeats after so many cells
 const TOWN_WITH := 0.55             ## in a district it goes up and down with her that far, so that high up there are still towers and one feels how high one is
 const TOWN_EYE := 4.4               ## the height of the eye at which it stands as it was drawn
+const AFAR := 60.0                  ## and so far to the side nobody sees it yet
 const SIGHT := 9.6                  ## so far over and under the middle of the picture one sees what lies a few cells behind the hero
 
 var camera := Camera3D.new()
@@ -73,11 +78,13 @@ func _init() -> void:
 func warm_up() -> void:
 	for q: String in ["water.gdshader", "glow.gdshader", "holo.gdshader", "holo_depth.gdshader", "paint.gdshader", "mist.gdshader"]:
 		var n := Place.over_all(Place.painted(q), 0)
+		n.position.x = -1000.0                                   # it is drawn wherever it is, and there nobody sees it
 		add_child(n)
 		get_tree().create_timer(1.0).timeout.connect(n.queue_free)
 	for p: Place in stock.values():
 		for m in p.covers:
 			var n := Place.over_all(m.duplicate(), 0)
+			n.position.x = -1000.0
 			add_child(n)
 			get_tree().create_timer(1.0).timeout.connect(n.queue_free)
 
@@ -97,12 +104,15 @@ func show_stains(t: Texture2D) -> void:
 		_tell(n[0], n[1])
 
 
-## Opens all of these, [name, what the game calls it], and closes every place, crossing and wall that is not among them.
-func only_these(list: Array) -> void:
+## Opens all of these, [name, what the game calls it], and closes every place, crossing and wall that is not among them. only_through: she is in the train from one
+## district to the next, and what every district has again stays open meanwhile, unseen: the first station, and the pieces the others are put together from.
+func only_these(list: Array, only_through := false) -> void:
 	var named := {}
 	for q: Array in list:
 		named[q[1]] = true
 	for n: String in stock.keys():
+		if only_through and (n == Run.FIRST.get_slice("_", 0) or n.get_slice(" ", 1).is_valid_int()):
+			continue
 		if not named.has(n) and not (n.begins_with("city ") or n == "clouds" or n.begins_with("gate ")):
 			seen.erase(stock[n])
 			(stock[n] as Place).queue_free()
@@ -185,8 +195,8 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 	clock += delta
 	if Engine.get_frames_drawn() % 3 == 0:
 		day.show()
-	camera.position = Vector3(at.x + view.x * 0.5, ZERO - at.y - view.y * 0.5, FAR)
-	camera.fov = rad_to_deg(2.0 * atan(view.y * 0.5 / FAR))
+	camera.position = Vector3(at.x + view.x * 0.5, ZERO - at.y - view.y * 0.5, away)
+	camera.fov = rad_to_deg(2.0 * atan(view.y * 0.5 / away))
 	_tell("view", view)
 	var here: Array[Place] = []
 	roofs = []
@@ -221,6 +231,21 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 				p.scale = Vector3.ONE if its else q[4]
 				p.under(port if its else Vector2(1e6, 0.0))
 				own.append(p)
+		if r.data.has("rides"):                                   # a train that rides: strips of the world outside glide by, one after the other, and come again
+			var strips: Array = r.data.rides.strips
+			var long: float = r.data.rides.long
+			for i in strips.size():
+				var p := _spare(strips[i])
+				if p:
+					var round_ := long * strips.size()
+					var from := camera.position.x - 0.5 * (round_ + long)
+					p.position = Vector3(from + fposmod(r.at.x + i * long - rode - from, round_), ZERO - r.at.y - r.ground, 0)
+					own.append(p)
+			var x: float = r.at.x + float(r.data.rides.halt[1]) + halts - rode
+			var there := _spare(r.data.rides.halt[0]) if x < camera.position.x + AFAR else null      # the platform comes along like everything else outside
+			if there:
+				there.position = Vector3(x, ZERO - r.at.y - r.ground, 0)
+				own.append(there)
 		theirs[r.index] = own
 		var ends := Vector2(r.at.x + PIER - 0.05 if strip.x > -9.0 and not level.built(r, 0) else -1e6, r.at.x + r.w - PIER + 0.05 if strip.y < 9.0 and not level.built(r, 1) else 1e6)
 		for p in own:
@@ -268,6 +293,7 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 	for i in rain.size():
 		rain_sheets[i].visible = day.rain > 0.01
 		rain[i].set_shader_parameter("clock", clock)
+		rain[i].set_shader_parameter("lean", lerpf(0.085, 0.55, pace) if level.rooms.any(func(r: Room) -> bool: return r.data.has("rides")) else 0.085)
 		rain[i].set_shader_parameter("amount", day.rain * RAIN[i][5])
 	if day.rain > 0.01:
 		_roofs(roofs, view)
@@ -353,10 +379,11 @@ func _far_away(town: Vector2) -> Array[Place]:
 		var i := level.room_at(Vector2(x, 0))
 		var r := level.rooms[i]
 		lift = lerpf(_foot(i - 1), _foot(i), smoothstep(0.0, 1.0, (x - r.at.x) / r.w))
-	var first := floori((x - 40.0) / CITY)
-	for n in range(first, floori((x + 280.0) / CITY) + 1 if town.x < town.y else first):
+	var gone := fposmod(rode, 2.0 * CITY)
+	var first := floori((x + gone - 40.0) / CITY)
+	for n in range(first, floori((x + gone + 280.0) / CITY) + 1 if town.x < town.y else first):
 		var p: Place = stock["city %d" % posmod(n, 2)]
-		p.position = Vector3(n * CITY, lift, 0)
+		p.position = Vector3(n * CITY - gone, lift, 0)
 		p.only(town)
 		out.append(p)
 	var c: Place = stock["clouds"]

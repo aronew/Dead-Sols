@@ -1,14 +1,13 @@
 class_name Train
 extends RefCounted
 ## The train at the end of a district. Whoever stands in it long enough has boarded: its doors shut, it pulls away with her, and the picture
-## closes after it. What comes next is for others to say: Road opens another district map, Main the next of Run.stops. A room has one when its
-## file says from which column to which it is: "train".
+## closes after it. Then she is in it (Ride), and what comes after the ride is for Main to say (_what_next). A room has one when its file says from
+## which column to which it is: "train".
 
 const BOARD := 40                     ## so long she has to be in it before its doors shut
 const ROLLS := 20                     ## ticks from the doors to the first jerk,
 const PULL := 0.0017                  ## and how hard it pulls away
-const DARK := 78                      ## when the picture closes after it,
-const ON := 112                       ## and when the next district may begin
+const DARK := 78                      ## and when the picture closes after it
 
 var game: Node
 var stands := 0                       ## ticks she has been in it
@@ -28,6 +27,8 @@ func rides() -> bool:
 ## r: the room she is in.
 func tick(r: Room) -> void:
 	var hero: Hero = game.hero
+	if r.data.has("train"):
+		game.ride.comes()
 	if gone < 0:
 		var x := hero.pos.x - r.at.x
 		stands = stands + 1 if r.data.has("train") and hero.grounded and x > float(r.data.train[0]) and x < float(r.data.train[1]) and hero.state != Hero.S.DEAD else 0

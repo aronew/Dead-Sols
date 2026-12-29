@@ -12,6 +12,7 @@ var held := {}                    ## sounds that go on for as long as something 
 var quiet := 0                   ## ticks for which the world holds its breath
 var depth := -26.0                ## and how far rain and music drop, in decibels
 var hushed := 0.0
+var tune := 0.0                  ## how far the music alone has gone away: on the train there is none
 
 
 func _ready() -> void:
@@ -31,7 +32,8 @@ func _ready() -> void:
 			"soles", "guard", "streak", "home", "salute", "taut", "needle", "stick", "tug", "free", "splinter", "heel",
 			"crowbar", "palms", "clamp", "porcelain", "cleave", "pulse", "panel", "seal", "scatter", "strap", "downpour", "boards", "prise", "crate", "peg", "unhook", "shingles",
 			"knees_wet", "knees_dry", "bamboo", "slides", "pole", "reaps", "snapped", "knock", "lightfall", "snuff", "kindle", "clatter",
-			"call", "dive", "unveil", "wing", "starter", "tube", "slats", "indoors", "anvil", "ting"]:
+			"call", "dive", "unveil", "wing", "starter", "tube", "slats", "indoors", "anvil", "ting",
+			"joint", "brakes", "halt", "door", "glasses", "tap", "iron", "servo"]:
 		streams[n] = Art.sound("res://sound/%s.wav" % n)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
@@ -130,7 +132,17 @@ func _physics_process(_d: float) -> void:
 	quiet = maxi(quiet - 1, 0)
 	hushed = move_toward(hushed, depth if quiet > 0 else 0.0, 6.0 if quiet > 0 else 1.5)
 	if bed:
-		bed.volume_db = -9.0 + hushed
+		bed.volume_db = -9.0 + hushed + tune
+
+
+## The music comes or goes, within two or three seconds. Called every tick.
+func plays(on: bool) -> void:
+	var to := 0.0 if on else -50.0
+	if tune == to:
+		return
+	tune = move_toward(tune, to, 0.3)
+	if bed:
+		bed.volume_db = -9.0 + hushed + tune
 
 
 ## The rain follows the hour: 1 is a downpour, 0 is a dry day.

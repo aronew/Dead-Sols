@@ -183,6 +183,8 @@ if a.out:
                 else:
                     for o in apart:
                         o.hide_render = True
+                    if os.path.exists(file(i, "body")):                        # it may be the same file as a neighbour's, from the last time
+                        os.remove(file(i, "body"))
                     sc.render.filepath = file(i, "body")
                     bpy.ops.render.render(write_still=True)
                     for o in apart:

@@ -16,6 +16,7 @@ func truth(what: String, yes: bool) -> void:
 func _ready() -> void:
 	game = load("res://main.tscn").instantiate()
 	add_child(game)
+	game.run.with_ride = false                                # the ride from one to the next has a test of its own (train.gd)
 	for k in 20:
 		await get_tree().physics_frame
 	var run: Run = game.run

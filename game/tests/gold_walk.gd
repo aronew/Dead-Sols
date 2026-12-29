@@ -42,16 +42,16 @@ func hero_died() -> void:
 	super()
 
 
-func start(on := false) -> void:
+func start(on := false, aboard := false) -> void:
 	var sum := road.gold.purse.has if road else 0
 	var arms_ := [Arm.named(hero.sword, hero.sword.plus), Arm.named(hero.gun, hero.gun.plus)] if hero.sword and hero.gun else []
 	if on:
-		_says("at the train")
+		_says("at the train" if aboard else "through the train")
 		for p in road.gold.pieces:
 			sum += p.worth if p.hers else 0
-	super(on)
+	super(on, aboard)
 	if on:
-		truth("she gets out of train %d with her %d gold and her %s: %d, %s, %s" % [run.legs, sum, " and ".join(arms_), road.gold.purse.has, Arm.named(hero.sword, hero.sword.plus), Arm.named(hero.gun, hero.gun.plus)],
+		truth("she gets %s train %d with her %d gold and her %s: %d, %s, %s" % ["on" if aboard else "out of", run.legs + int(aboard), sum, " and ".join(arms_), road.gold.purse.has, Arm.named(hero.sword, hero.sword.plus), Arm.named(hero.gun, hero.gun.plus)],
 				road.gold.purse.has == sum and arms_ == [Arm.named(hero.sword, hero.sword.plus), Arm.named(hero.gun, hero.gun.plus)])
 	brought = road.gold.purse.has
 	lost = 0

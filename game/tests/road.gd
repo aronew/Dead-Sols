@@ -11,10 +11,11 @@ class Hands extends Bot:
 	var dodge := false
 	var attack := false
 	var holds := 0                                        ## so many ticks it stays down
+	var walks_on := true                                  ## in the train she walks on by herself, out at its door
 
 	func fill(pad: Pad) -> void:
 		pad.clear()
-		pad.x = x
+		pad.x = 1.0 if walks_on and game.run.riding else x
 		pad.y = y
 		pad.dodge = dodge
 		dodge = false
@@ -563,18 +564,20 @@ func _ready() -> void:
 		hero.hp = 40.0
 		hero.flasks = 0
 		var from := hero.pos.x
-		seen(Train.ON - 2)
+		seen(Train.DARK + 24)
 		if hero.pos.x < from + 4.0 or game.run.legs != i:
 			truth("ride %d: she rides away with it, %.1f cells" % [i, hero.pos.x - from], false)
 		if i == 0:
 			game.scenery.look(game.cam, game.view, 1.0 / 60.0)
 			var foot := t.at.x + float(t.data.port[0])
 			truth("the train has gone %.1f cells, and the teleporter stands where it stood" % t.shift, t.shift > 4.0 and game.scenery.theirs[t.index].any(func(p: Place) -> bool: return absf(p.position.x - foot) < 0.01))
-		var waits := 0
-		while game.run.legs == i and waits < 90:                      # its places are opened now, one in every tick, while the picture is dark
+		var dark := 0
+		for n in 1200:                                                # its places are opened now, one in every tick, while the picture is dark. In between she walks through the train
+			if game.run.legs > i:
+				break
 			seen()
-			waits += 1
-		waited = maxi(waited, waits)
+			dark = dark + 1 if game.hud.iris < 0.02 else 0
+			waited = maxi(waited, dark)
 		if game.run.legs != i + 1 or game.here != 0 or game.train.rides() or hero.sword.name != sword or hero.gun.name != gun:
 			truth("ride %d: the next district, and she still has what she carries" % i, false)
 		if hero.hp < hero.hp_max or hero.flasks < 2:
@@ -592,7 +595,7 @@ func _ready() -> void:
 	truth("%d trains taken, %d different maps, she keeps %s and %s" % [rides, maps.size(), sword, gun], game.run.legs == rides and hero.sword.name == sword and hero.gun.name == gun)
 	truth("a train and a small room do not count as places", walked)
 	truth("the places of the next district are opened in the dark (in the light: %d)" % in_light, in_light == 0)
-	print("      the longest tick of a change took %.0f ms, the next district came after %d dark ticks at the most; places that are open %s; nodes %s" % [longest, waited, str(stock), str(nodes)])
+	print("      the longest tick of a change took %.0f ms, the picture was dark for %d ticks at the most; places that are open %s; nodes %s" % [longest, waited, str(stock), str(nodes)])
 	truth("nothing piles up: %s places are open that the map does not need" % str(more), more.max() == more.min() and more.max() <= 2 and nodes[-1] < nodes[0] * 1.5)
 	# ---- a new run while she is on her way, and with the map open
 	for k in 3:

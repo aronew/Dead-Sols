@@ -54,6 +54,7 @@ func _ready() -> void:
 					total += ticks
 	game = load("res://main.tscn").instantiate()
 	add_child(game)
+	game.run.with_ride = false                                # this is about the way through a district
 	game.smooth.done = true
 	var keys := Keys.new()
 	keys.by = self

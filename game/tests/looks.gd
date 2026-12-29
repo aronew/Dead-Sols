@@ -1,4 +1,4 @@
-extends "res://tests/bench.gd"
+extends "res://tests/forge.gd"
 ## Which light a weapon has that has been worked on: that goes by the weapon (Edge.WEARS), wherever it is seen, and whatever she has carried before it.
 ##   godot --headless --path game --fixed-fps 60 res://tests/looks.tscn -- --map=30 --seed=32
 ##   ... --look=1                         the same with one look for all of them
@@ -17,11 +17,11 @@ func _ready() -> void:
 	game = (load("res://main.tscn") as PackedScene).instantiate()
 	add_child(game)
 	game.set_physics_process(false)
-	hands = Both.new()
+	hands = both
 	hands.game = game
 	game.bot = hands
 	hero = game.hero
-	bench = game.road.bench
+	forge = game.road.forge
 	purse = game.road.gold.purse
 	var asked := Array(OS.get_cmdline_user_args()).filter(func(a: String) -> bool: return a.begins_with("--look="))
 	truth("every weapon has its look: %s" % str(Edge.WEARS), Edge.WEARS == AGREED and Edge.WEARS.size() == (Arm.SWORDS + Arm.GUNS).size() and (Arm.SWORDS + Arm.GUNS).all(func(n: String) -> bool: return AGREED.has(n)))
@@ -35,7 +35,7 @@ func _ready() -> void:
 	_shoots()
 	_threads()
 	await _shop()
-	_smith()
+	await _smith()
 	await _falls()
 	await _rides()
 	print("\n%s" % ("all good" if fails == 0 else "%d FAILED" % fails))
@@ -54,7 +54,7 @@ func says(what: String) -> void:
 
 ## This material shows this weapon as it is. plus: 0 has no light at all.
 func light(where: String, m: ShaderMaterial, n: String, plus: int) -> void:
-	var on := m.shader in [Edge.SHADER, Bench.LOOK] and int(m.get_shader_parameter("plus")) > 0
+	var on := m.shader in [Edge.SHADER, Edge.SHINE] and int(m.get_shader_parameter("plus")) > 0
 	if on != (plus > 0):
 		wrong.append("%s: %s with %d is %s" % [where, n, plus, "lit" if on else "dark"])
 	elif on and not (int(m.get_shader_parameter("look")) == of(n) and int(m.get_shader_parameter("plus")) == plus and _is(m.get_shader_parameter("e_vivid"), VIVID[of(n)])):
@@ -228,7 +228,8 @@ func _threads() -> void:
 		var other := "katana" if gun else "laser"
 		give(other if gun else n, 0 if gun else 2, n if gun else other, 2 if gun else 0)
 		var a: Arm = hero.gun if gun else hero.sword
-		put(bench.spots[0].room, 5.0, bench.spots[0].at.y - bench.spots[0].room.at.y)
+		var flat: Room = game.level.rooms.filter(func(q: Room) -> bool: return q.role == "train")[0]
+		put(flat, 5.0, flat.left)
 		hero.draw_arm(a)
 		var had := 0
 		for i in 240:
@@ -310,31 +311,36 @@ func _lies(f: Road.Find, n: String, plus: int) -> void:
 		light("in the case", p.material, n, plus)
 
 
-# ------------------------------------------------------------------ the bench
+# ------------------------------------------------------------------ at the smith's
 func _smith() -> void:
+	game.start(true, true)
+	both.walks_on = false
+	step(2)
 	for n: String in Arm.SWORDS + Arm.GUNS:
 		var gun: bool = n in Arm.GUNS
 		var other: String = (["katana", "giant", "twin"] if gun else ["laser", "double", "smg"])[(AGREED[n] + 1) % 3]
 		give(other if gun else n, 0, n if gun else other, 0)
-		fresh(gun, 900)
-		(hero.sword if gun else hero.gun).plus = 2
-		var s := spot(gun)
-		var a := hero.gun if gun else hero.sword
-		hero.draw_arm(a)
-		step(20)
+		await fresh(900, [2, 0] if gun else [0, 2])
+		var a := arm(gun)
 		for plus: int in [1, 2]:
+			until(func() -> bool: return forge.at_hand, 200)
+			opens(gun)
+			looks("the smith looks at %s" % n)
+			for p in forge.pics:
+				light("in his hands", p.material, n, plus - 1)
 			press(2)
 			if a.plus != plus or hero.lent != a:
 				wrong.append("she does not pay for %s" % n)
 			looks("the smith has %s" % n)
-			until(func() -> bool: return s.t >= Bench.HIT + Bench.WHITE, 90)
-			for p in s.pics:
-				light("on the bench", p.material, n, plus)
+			until(func() -> bool: return forge.work >= Forge.HIT + Forge.WHITE, 90)
+			for p in forge.pics:
+				light("on the anvil", p.material, n, plus)
 			until(func() -> bool: return hero.lent == null, 90)
 			step(3)
-			looks("%s comes from the bench" % n)
-			until(func() -> bool: return bench.at_hand == s, 200)
-	says("on the bench and out of it, all nine")
+			looks("%s comes from the smith" % n)
+	says("in his hands, on the anvil and out of it, all nine")
+	game.start(true)
+	alone()
 
 
 # ------------------------------------------------------------------ all of it is gone

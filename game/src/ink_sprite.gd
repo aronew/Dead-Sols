@@ -46,6 +46,7 @@ var _beats := 0
 var plus := 0           ## how far what she carries has been worked on: its edge has a light of its own then (Edge),
 var beside := -1        ## the same of a second weapon that is in the drawing (a sword she puts on her back). -1: there is none
 var kinds := Vector2i.ZERO                ## and which look the two of them have (Edge.kind). All three are set by lit
+var gone := false       ## the weapon is taken out of the drawing: her hand is empty. The same lit does that
 
 const MESH := Vector2i(16, 10)            ## so many pieces a drawing that bends is cut into
 
@@ -75,28 +76,30 @@ func play(n: String, restart := false) -> void:
 
 
 ## Its material with or without the light of a weapon. All at once, and with the drawings it is for, or a set would learn how its weapon lies for nothing.
-func lit(worked: int, looks: Vector2i, second := -1) -> void:
-	if worked == plus and looks == kinds and second == beside:
+func lit(worked: int, looks: Vector2i, second := -1, without := false) -> void:
+	if worked == plus and looks == kinds and second == beside and without == gone:
 		return
 	plus = worked
 	kinds = looks
 	beside = second
+	gone = without
 	var m := material as ShaderMaterial
-	var on := plus > 0 or beside > 0
+	var on := plus > 0 or beside > 0 or gone
 	m.shader = Edge.SHADER if on else SHADER
 	if on:
 		Edge.learn(who)
 		Edge.colours(m, plus, kinds.x, kinds.y)
 		m.set_shader_parameter("beside", beside)
+		m.set_shader_parameter("gone", gone)
 	queue_redraw()
 
 
 ## Other drawings of the same figure, such as with another weapon in her hands: she goes on where she was. what: the name of it in there.
-## worked, looks: the light of that weapon.
-func swap(set_name: String, what: String, worked := 0, looks := Vector2i.ZERO) -> void:
+## worked, looks: the light of that weapon. without: and that weapon is not there.
+func swap(set_name: String, what: String, worked := 0, looks := Vector2i.ZERO, without := false) -> void:
 	who = set_name
 	clips = Art.sets[set_name]
-	lit(worked, looks)
+	lit(worked, looks, -1, without)
 	if plus > 0:
 		Edge.learn(who)
 	var at := time
@@ -235,9 +238,11 @@ func _draw() -> void:
 	var over: Array = [] if f.runs.is_empty() else f.runs[turn % f.runs.size()]
 	var on := f.dst
 	var from := f.src
-	if plus > 0 or beside > 0:
+	if plus > 0 or beside > 0 or gone:
 		var m := material as ShaderMaterial
 		Edge.dress(m, f.get_meta("edge", []))
+		if gone:
+			m.set_shader_parameter("hilt", Edge.hilt("katana"))
 		Edge.paper(m, f.src, f.dst)
 		Edge.paper(m, over[1] if over else Rect2(), over[2] if over else Rect2(), true)
 		m.set_shader_parameter("edge_mask", f.get_meta("mask", null))

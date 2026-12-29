@@ -1,40 +1,40 @@
-"""The carriage at the end of the line: a railway coach, cut open towards the viewer.
+"""The last coach of the train, as it stands at the platform: cut open towards the viewer.
 
-It is not a room but a piece of the platform: its left end is x = 0, its floor z = 0, and it is 24 long; the nose reaches a little further.
-The game puts it on the track and lets it leave to the right. One walks in from the left without a step. The rails lie at z = -1.2.
+It is not a room but a piece of the platform: its left end is x = 0, its floor z = 0. The game puts it on the track and lets it leave to the right. One walks
+in from the left without a step. The rails lie at z = -1.2. At END is a wall with a shut door, and behind it the coach goes on, out of the picture: that is
+where the ride begins (train.py, whose x = 0 is this wall). What stands behind it here stands at the same place there.
 """
 import math
 import os
-import random
 import sys
 
 from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from parts import letters, stroke
+from parts import stroke
 from place_kit import RIM, Place, arc, circle, rect, rounded
 
 S = Place("carriage", seed=71, palette="station")
 S.wide(24)
 
 FRONT, BACK = -1.5, 2.6                                    # the cut, and the far wall
-END = 22.9                                                 # here the driver's cab begins
+END = 22.9                                                 # the wall with the shut door,
+LONG = 33.0                                                # and so far the coach is built behind it. Nobody ever sees that end
 CEIL, ROOF, SILL = 4.6, 5.0, -0.5
 RAIL = -1.2
 LINE = (0.42, 1.18)                                        # the red line on the floor: from here to here into the picture
-R = random.Random(5)
 
 WALL, GLOW, WOOD, SEAT, BRASS, RED = "rail_wall", "rail_glow", "theatre_board", "store_seat", "theatre_gold", "hall_red"
-WINDOWS = [(2.95, 5.75), (6.15, 8.95), (13.05, 15.85), (16.25, 19.05)]
-DOORS = [(0.62, 2.12, 1), (9.75, 12.25, 2), (19.85, 21.45, 1)]      # from, to, how many leaves
-BENCHES = [(2.65, 9.25), (12.75, 19.35)]
-POSTS = [2.5, 9.4, 12.6, 19.5]
+WINDOWS = [(2.95, 5.75), (6.15, 8.95), (13.05, 15.85), (16.25, 19.05), (END + 2.95, END + 5.75), (END + 6.15, END + 8.95)]
+DOORS = [(0.62, 2.12, 1), (9.75, 12.25, 2), (19.85, 21.45, 1), (END + 0.62, END + 2.12, 1)]      # from, to, how many leaves
+BENCHES = [(2.65, 9.25), (12.75, 19.35), (END + 2.65, END + 9.25)]
+POSTS = [2.5, 9.4, 12.6, 19.5, END + 2.5, END + 9.4]
+SEAMS = [4.7 * i for i in range(1, 8)]                      # of the plates outside
 LOW, HIGH = 1.58, 3.34                                     # the windows
 # the top of the roof, across: how deep, how high. One can get up there, so it is level where she runs and only swells a little behind her
 TOP = [(FRONT + 0.3, ROOF), (0.15, ROOF), (0.55, ROOF + 0.045), (1.0, ROOF + 0.07), (1.5, ROOF + 0.06), (2.0, ROOF + 0.01), (2.45, ROOF - 0.08), (BACK + 0.2, ROOF - 0.20)]
-HOOD = 24.2                                                # and here the nose begins to fall
 
-S.dry(-0.3, 24, 4.7, -8, 2.7)
+S.dry(-0.3, LONG, 4.7, -8, 2.7)
 
 
 def panes():
@@ -59,31 +59,29 @@ def wide_of(q):
 # ================================================================== the body
 def body():
     with S.part("floor", floor=1, sun=0) as p:
-        p.slab([(0, FRONT), (END, FRONT), (END, BACK), (0, BACK)], 0, -SILL, top=WOOD, side="train", lip="lip", rim="train_frame")
-        p.mark(rect(0, END, -0.47, -0.31), FRONT, RED)
-        for x in (4.7, 9.4, 14.1, 18.8):
+        p.slab([(0, FRONT), (LONG, FRONT), (LONG, BACK), (0, BACK)], 0, -SILL, top=WOOD, side="train", lip="lip", rim="train_frame")
+        p.mark(rect(0, LONG, -0.47, -0.31), FRONT, RED)
+        for x in SEAMS:
             p.wire([(x, FRONT - 0.01, -RIM), (x, FRONT - 0.01, SILL)], 0.5)
-    with S.part("floor at the wall of the cab", floor=1, sun=0, line=0) as p:      # the rim runs all round: here the wall stands on it
-        p.poly([(END - RIM - 0.02, FRONT + RIM, 0.002), (END + 0.02, FRONT + RIM, 0.002), (END + 0.02, BACK, 0.002), (END - RIM - 0.02, BACK, 0.002)], WOOD)
     with S.part("rim of the floor", sun=0, line=0, cast=0) as p:         # a floor lets what lies just behind it shine through its rim: here the wheels, when the picture climbs with her to the roof
-        p.poly([(0, FRONT - 0.002, 0.002 - RIM), (END - 0.26, FRONT - 0.002, 0.002 - RIM), (END - 0.26, FRONT + RIM - 0.002, 0.002), (RIM, FRONT + RIM - 0.002, 0.002)], "lip")       # it stops short of the post at the cab
+        p.poly([(0, FRONT - 0.002, 0.002 - RIM), (LONG, FRONT - 0.002, 0.002 - RIM), (LONG, FRONT + RIM - 0.002, 0.002), (RIM, FRONT + RIM - 0.002, 0.002)], "lip")
     with S.part("lines of the floor", floor=1, sun=0, line=0.5) as p:
-        p.poly([(0, LINE[0], 0.006), (END, LINE[0], 0.006), (END, LINE[1], 0.006), (0, LINE[1], 0.006)], RED)
+        p.poly([(0, LINE[0], 0.006), (LONG, LINE[0], 0.006), (LONG, LINE[1], 0.006), (0, LINE[1], 0.006)], RED)
         p.poly([(RIM, FRONT + RIM, 0.005), (RIM + 0.30, FRONT + RIM, 0.005), (RIM + 0.30, 1.0, 0.005), (RIM, 1.0, 0.005)], "ferry_steel")       # beside it the narrow gap to the platform stays open
         for x in (RIM + 0.10, RIM + 0.20):
             p.wire([(x, FRONT + RIM, 0.009), (x, 1.0, 0.009)], 0.7)
     with S.part("roof") as p:
-        q = [(0, 4.12), (0.20, 4.12)] + arc((0.20, 4.12), (0.20, CEIL), (0.75, CEIL), 6)[1:] + [(END, CEIL), (END, ROOF), (0.30, ROOF)] + arc((0.30, ROOF), (0, ROOF), (0, ROOF - 0.30), 5)[1:]
+        q = [(0, 4.12), (0.20, 4.12)] + arc((0.20, 4.12), (0.20, CEIL), (0.75, CEIL), 6)[1:] + [(LONG, CEIL), (LONG, ROOF), (0.30, ROOF)] + arc((0.30, ROOF), (0, ROOF), (0, ROOF - 0.30), 5)[1:]
         p.extrude(q, "xz", FRONT, FRONT + 0.3, "train", side="train_frame", sides=["train_frame"] * 9 + ["train_roof"] * (len(q) - 9))
-        p.mark(rect(0.0, END, 4.70, 4.78), FRONT, RED)
-        p.box(0.28, 24.0, FRONT - 0.07, FRONT, ROOF - 0.10, ROOF + 0.02, "lip", skip="k")
-        for x in (4.7, 9.4, 14.1, 18.8):
+        p.mark(rect(0.0, LONG, 4.70, 4.78), FRONT, RED)
+        p.box(0.28, LONG, FRONT - 0.07, FRONT, ROOF - 0.10, ROOF + 0.02, "lip", skip="k")
+        for x in SEAMS:
             p.wire([(x, FRONT - 0.01, CEIL), (x, FRONT - 0.01, ROOF - 0.1)], 0.5)
         p.extrude(TOP + [(BACK + 0.2, CEIL + 0.1), (FRONT + 0.3, CEIL + 0.1)], "yz", 0.2, 0.6, "train_top")      # not a floor: it has to hide the frame of the open end
     with S.part("top of the roof", floor=1) as p:
-        p.extrude(TOP + [(BACK + 0.2, CEIL + 0.1), (FRONT + 0.3, CEIL + 0.1)], "yz", 0.6, HOOD, "train_top")
+        p.extrude(TOP + [(BACK + 0.2, CEIL + 0.1), (FRONT + 0.3, CEIL + 0.1)], "yz", 0.6, LONG, "train_top")
     with S.part("cooling boxes") as p:
-        for x in (4.0, 14.7):
+        for x in (4.0, 14.7, END + 3.4):
             p.extrude(rounded(x, x + 4.2, 5.10, 5.92, 0.16, 4, "cd"), "xz", 0.6, 2.0, "train_top", side="train_roof")
             p.box(x - 0.1, x + 4.3, 0.55, 2.05, 5.0, 5.16, "train_low")
             for k in range(2):
@@ -104,9 +102,9 @@ def body():
 def under():
     """What it stands on: two bogies, the boxes between them, and the dark behind."""
     with S.part("dark under the floor", cast=0) as p:
-        p.box(1.9, 23.8, 0.2, 2.3, -1.14, SILL + 0.02, "under", skip="t")
+        p.box(1.9, LONG, 0.2, 2.3, -1.14, SILL + 0.02, "under", skip="t")
     with S.part("bogies") as p:
-        for c in (4.1, 19.7):
+        for c in (4.1, 19.7, END + 6.6):
             for x in (c - 1.2, c + 1.2):
                 p.cyl((x, -0.78, RAIL + 0.44), (x, -0.92, RAIL + 0.44), 0.44, "far_rail", 22, cap="train_frame")
                 for r in (0.34, 0.12):
@@ -117,16 +115,12 @@ def under():
             for x in (c - 0.22, c + 0.22):
                 p.cyl((x, -1.16, -0.92), (x, -1.16, -0.54), 0.09, "train_frame", 8)
     with S.part("boxes under the floor") as p:
-        for a, b, z, m in ((7.0, 8.9, -0.98, "train_low"), (9.2, 10.3, -0.90, "train_frame"), (12.4, 14.9, -1.0, "train_low"), (15.2, 16.4, -0.86, "train_frame")):
+        for a, b, z, m in ((7.0, 8.9, -0.98, "train_low"), (9.2, 10.3, -0.90, "train_frame"), (12.4, 14.9, -1.0, "train_low"), (15.2, 16.4, -0.86, "train_frame"), (END + 1.2, END + 3.6, -0.98, "train_low")):
             p.box(a, b, -1.24, -0.12, z, SILL + 0.02, m, skip="tk")
             p.wire([(a + 0.12, -1.25, z + 0.1), (b - 0.12, -1.25, z + 0.1), (b - 0.12, -1.25, SILL - 0.06), (a + 0.12, -1.25, SILL - 0.06), (a + 0.12, -1.25, z + 0.1)], 0.45)
         p.cyl((10.6, -0.95, -0.80), (12.1, -0.95, -0.80), 0.21, "train_frame", 12)
         for x in (10.95, 11.75):
             p.box(x - 0.04, x + 0.04, -1.19, -0.75, -1.03, SILL, "train_low", skip="tk")
-        for x in (23.4,):                                   # a step under the driver's door
-            p.box(x - 0.24, x + 0.24, -1.3, -1.0, -0.98, -0.92, "train_low")
-            for q in (x - 0.2, x + 0.2):
-                p.box(q - 0.025, q + 0.025, -1.2, -1.14, -0.95, SILL, "train_low", skip="t")
 
 
 # ================================================================== inside
@@ -134,19 +128,19 @@ def shell():
     """Far wall, ceiling and the two ends."""
     holes = panes()
     with S.part("far wall", sun=0, line=0.8) as p:
-        p.extrude([rect(0.2, END + 0.1, 0, 3.62)] + holes, "xz", BACK, BACK + 0.16, WALL, side="train_frame")
-        spots = [0.3] + [q for a, b, _ in DOORS for q in (a - 0.1, b + 0.1)] + [END]
+        p.extrude([rect(0.2, LONG, 0, 3.62)] + holes, "xz", BACK, BACK + 0.16, WALL, side="train_frame")
+        spots = [0.3] + [q for a, b, _ in DOORS for q in (a - 0.1, b + 0.1)] + [LONG]
         for a, b in zip(spots[::2], spots[1::2]):            # wood up to the windows
             p.box(a, b, BACK - 0.04, BACK, 0, 1.42, WOOD, skip="kb")
             p.box(a, b, BACK - 0.08, BACK, 1.42, 1.50, BRASS, skip="k")
-        for q in holes[:4]:
+        for q in holes[:len(WINDOWS)]:
             a, b = wide_of(q)
             p.extrude([rounded(a - 0.10, b + 0.10, LOW - 0.08, HIGH + 0.09, 0.37, 5), q], "xz", BACK - 0.06, BACK, WOOD, side=WOOD)
             p.box(a, b, BACK + 0.05, BACK + 0.12, 2.84, 2.91, "train_frame", skip="lr")
             for x in (a + 0.5, b - 0.5):
                 p.box(x - 0.09, x + 0.09, BACK + 0.02, BACK + 0.05, 2.90, 2.97, BRASS, skip="k")
     with S.part("doors in the far wall", sun=0, line=0.8) as p:
-        rest = holes[4:]
+        rest = holes[len(WINDOWS):]
         for a, b, n in DOORS:
             w = (b - a) / n
             for i in range(n):
@@ -160,22 +154,23 @@ def shell():
             p.box(a - 0.12, b + 0.12, 2.08, 2.12, 3.52, 3.58, BRASS, skip="k")
     with S.part("ceiling", sun=0, line=0.7) as p:
         q = [cove(i / 7) for i in range(8)]
-        p.extrude(q + [(BACK + 0.16, CEIL), (BACK + 0.16, 3.62)], "yz", 0.2, END + 0.1, GLOW, smooth=True)
-        p.box(0.3, END + 0.1, FRONT + 0.3, 1.56, CEIL, CEIL + 0.08, GLOW, skip="t")
-        p.box(0.3, END, BACK - 0.05, BACK, 3.57, 3.64, BRASS, skip="k")
+        p.extrude(q + [(BACK + 0.16, CEIL), (BACK + 0.16, 3.62)], "yz", 0.2, LONG, GLOW, smooth=True)
+        p.box(0.3, LONG, FRONT + 0.3, 1.56, CEIL, CEIL + 0.08, GLOW, skip="t")
+        p.box(0.3, LONG, BACK - 0.05, BACK, 3.57, 3.64, BRASS, skip="k")
         for x in POSTS:
             p.wire([(x, a - 0.008, b - 0.008) for a, b in q] + [(x, FRONT + 0.3, CEIL - 0.008)], 0.6)
     with S.part("lamps", sun=0, line=0.6) as p:              # two lines of light, let into the ceiling. They run from end to end without a joint: caps or arms would hang there like hooks
         for y in (-0.72, 1.30):
-            p.box(0.2, END + 0.08, y - 0.13, y + 0.13, CEIL - 0.05, CEIL, BRASS, skip="tlr")
-            p.box(0.2, END + 0.08, y - 0.085, y + 0.085, CEIL - 0.09, CEIL - 0.05, "vend_glow", skip="tlr")
+            for a, b in ((0.2, END + 0.08), (END + 0.13, LONG)):
+                p.box(a, b, y - 0.13, y + 0.13, CEIL - 0.05, CEIL, BRASS, skip="tlr")
+                p.box(a, b, y - 0.085, y + 0.085, CEIL - 0.09, CEIL - 0.05, "vend_glow", skip="tlr")
     turn = Matrix.Translation((END, 0, 0)) @ Matrix.Rotation(-math.pi / 2, 4, "Z")
-    with S.part("wall of the cab", sun=0, line=0.8) as p:
+    with S.part("wall with the shut door", sun=0, line=0.8) as p:
         p.box(END, END + 0.12, FRONT + 0.16, BACK + 0.1, 0, CEIL, WALL)
         p.move = turn                                       # u runs from the far wall towards the viewer
         p.mark(rect(-2.6, 1.34, 0, 1.42), 0, WOOD); p.mark(rect(-2.6, 1.34, 1.42, 1.50), 0, BRASS)
         p.mark(rect(-0.62, 0.62, 0.03, 3.56), 0, WOOD, 0.012)
-        p.mark(rounded(-0.34, 0.34, 1.62, 3.10, 0.14, 4), 0, "pane", 0.02)
+        p.mark(rounded(-0.34, 0.34, 1.62, 3.10, 0.14, 4), 0, "pane_lit", 0.02)
         for a, b, c, d in ((-0.62, 0.62, 0.03, 3.56), (-0.38, 0.38, 0.26, 1.2)):
             p.wire([(a, -0.025, c), (a, -0.025, d), (b, -0.025, d), (b, -0.025, c)], 0.7)
         p.mark(rect(0.40, 0.47, 1.0, 1.5), 0, BRASS, 0.03)
@@ -243,10 +238,11 @@ def things():
     """Luggage somebody left, posters, the map of the line over the middle door."""
     with S.part("luggage", sun=0, line=0.75) as p:
         z = 3.70
-        p.extrude(rounded(3.35, 4.45, z, z + 0.58, 0.10, 3), "xz", 2.02, 2.42, "hall_teal")
-        for x in (3.62, 4.12):
-            p.box(x, x + 0.07, 2.00, 2.02, z, z + 0.58, WOOD, skip="k")
-        p.box(3.74, 4.06, 2.0, 2.04, z + 0.58, z + 0.66, WOOD)
+        for a in (3.35, END + 3.35):
+            p.extrude(rounded(a, a + 1.1, z, z + 0.58, 0.10, 3), "xz", 2.02, 2.42, "hall_teal")
+            for x in (a + 0.27, a + 0.77):
+                p.box(x, x + 0.07, 2.00, 2.02, z, z + 0.58, WOOD, skip="k")
+            p.box(a + 0.39, a + 0.71, 2.0, 2.04, z + 0.58, z + 0.66, WOOD)
         p.extrude(rounded(17.0, 18.35, z, z + 0.50, 0.07, 3), "xz", 2.02, 2.42, WOOD)
         for x in (17.25, 18.0):
             p.box(x, x + 0.08, 2.0, 2.02, z, z + 0.50, "wood_dark", skip="k")
@@ -290,76 +286,13 @@ def light():
     with S.part("light inside", sun=0, line=0, cast=0) as p:
         for a, b in BENCHES:
             p.poly([(a, 1.62, 0.010), (b, 1.62, 0.010), (b, BACK, 0.010), (a, BACK, 0.010)], "hall_shade")
-        p.poly([(0.4, -0.95, 0.009), (END, -0.95, 0.009), (END, 0.45, 0.009), (0.4, 0.45, 0.009)], "store_beam")
+        p.poly([(0.4, -0.95, 0.009), (LONG, -0.95, 0.009), (LONG, 0.45, 0.009), (0.4, 0.45, 0.009)], "store_beam")
         p.poly([(-0.02, FRONT + RIM, 0.014), (-0.02, 0.98, 0.014), (-3.1, 1.75, 0.014), (-2.5, FRONT + RIM, 0.014)], "hall_pool")      # falls out of the open end on the platform
-        for q in panes()[:4]:                               # the glass
+        for q in panes()[:len(WINDOWS)]:                               # the glass
             a, b = wide_of(q)
             for u, w in ((0.35, 0.42), (0.95, 0.14)):
                 x = a + (b - a) * 0.42 + u
                 p.mark([(x - 0.95, LOW + 0.04), (x - 0.95 + w, LOW + 0.04), (x + w, 2.82), (x, 2.82)], BACK + 0.10, "palmhouse_glare")
-
-
-# ================================================================== the driver's end
-NOSE = [(25.7, SILL)] + arc((25.7, SILL), (26.62, SILL), (26.72, 0.7), 7)[1:] + arc((26.72, 0.7), (26.80, 1.35), (26.25, 2.55), 6)[1:] + arc((26.25, 2.55), (25.12, ROOF), (23.95, ROOF), 10)[1:]
-
-
-def nose(z):
-    """How far the nose reaches at this height, above the chin."""
-    q = [a for a in NOSE if a[1] >= 0.2]
-    for (x0, z0), (x1, z1) in zip(q, q[1:]):
-        if z0 <= z <= z1:
-            return x0 + (x1 - x0) * (z - z0) / (z1 - z0)
-    return q[0][0] if z < q[0][1] else q[-1][0]
-
-
-def soft(pts, r, n=4):
-    """A closed outline with round corners."""
-    out = []
-    for i, b in enumerate(pts):
-        ends = []
-        for o in (pts[i - 1], pts[(i + 1) % len(pts)]):
-            long = math.hypot(o[0] - b[0], o[1] - b[1])
-            ends.append((b[0] + (o[0] - b[0]) * r / long, b[1] + (o[1] - b[1]) * r / long))
-        out += arc(ends[0], b, ends[1], n)
-    return out
-
-
-def cab():
-    side = [(END, SILL)] + NOSE + [(END, ROOF)]
-    low, high = 1.92, 3.5
-    glass = soft([(24.52, low), (nose(low) - 0.46, low), (nose(high) - 0.46, high), (24.52, high)], 0.12)
-    door = rounded(23.35, 24.05, low, high, 0.12, 4)
-    with S.part("cab") as p:
-        p.extrude([side, glass, door], "xz", FRONT, FRONT + 0.14, "train", side="train_frame")
-        p.extrude([(max(a, END + 0.14), min(max(b, 0.02), 4.2)) for a, b in side], "xz", 0.02, BACK, "train", side="train_roof")
-        p.box(END, HOOD, FRONT + 0.14, FRONT + 0.3, CEIL, ROOF, "train_top", skip="k")
-        p.mark([(END, -0.47), (25.6, -0.47)] + arc((25.6, -0.47), (26.55, -0.46), (26.68, 0.7), 7)[1:] + arc((26.69, 1.12), (25.9, -0.31), (24.3, -0.31), 10) + [(END, -0.31)], FRONT, RED)
-        p.mark(rect(END, 24.5, 4.70, 4.78), FRONT, RED)
-        zs = [1.92 + 1.86 * i / 8 for i in range(9)]          # the windscreen runs round to the side
-        p.mark([(nose(z) - 0.03, z) for z in zs] + [(nose(z) - 0.24, z) for z in zs[::-1]], FRONT, "pane")
-        q = rect(23.18, 24.22, 0.04, 4.3); p.wire([(a, FRONT - 0.01, b) for a, b in q + q[:1]], 0.8)
-        p.box(24.32, 24.38, FRONT - 0.10, FRONT - 0.05, 0.9, 2.6, BRASS)
-        p.box(23.95, 24.12, FRONT - 0.03, FRONT, 1.45, 1.53, "train_low", skip="k")
-        p.box(END - 0.10, END + 0.02, FRONT - 0.02, FRONT + 0.2, -RIM, ROOF - 0.1, "train_frame")
-        p.extrude([(24.55, SILL + 0.02), (26.0, SILL + 0.02), (25.72, -0.94), (24.85, -0.94)], "xz", FRONT + 0.12, FRONT + 0.3, "train_low")
-        p.box(25.7, 26.95, -0.2, 0.2, -0.78, -0.56, "train_low")
-    with S.part("hood") as p:                               # over the driver the roof comes down in one curve
-        u = [q for q in NOSE if q[1] > 3.0 and q[0] > HOOD + 0.05]
-        a, b = u[-1], NOSE[NOSE.index(u[-1]) + 1]
-        u.append((HOOD, a[1] + (b[1] - a[1]) * (a[0] - HOOD) / (a[0] - b[0])))
-        w = [(FRONT + 0.14, 0.0)] + [(y, z - ROOF) for y, z in TOP[1:]]
-        for (x0, z0), (x1, z1) in zip(u, u[1:]):            # from the front of the train backwards
-            for (y0, h0), (y1, h1) in zip(w, w[1:]):
-                p.poly([(x1, y0, z1 + h0), (x0, y0, z0 + h0), (x0, y1, z0 + h1)], "train_roof"); p.poly([(x1, y0, z1 + h0), (x0, y1, z0 + h1), (x1, y1, z1 + h1)], "train_roof")
-    with S.part("inside the cab", sun=0, line=0.7) as p:
-        zs = [1.4 + 2.3 * i / 6 for i in range(7)]
-        p.extrude([(23.05, 1.4)] + [(nose(z) - 0.45, z) for z in zs] + [(23.05, 3.7)], "xz", FRONT + 0.86, FRONT + 0.9, "window_shade")
-        p.extrude([(25.15, 1.4), (26.1, 1.4), (26.1, 2.12), (25.45, 2.28), (25.15, 2.12)], "xz", FRONT + 0.4, FRONT + 0.8, "train_low")
-        p.extrude(rounded(24.62, 24.9, 1.4, 2.7, 0.1, 3, "cd"), "xz", FRONT + 0.4, FRONT + 0.8, "train_low")
-    with S.part("head lamp", sun=0) as p:
-        p.extrude(rounded(26.22, 26.64, 1.30, 1.53, 0.1, 4), "xz", FRONT - 0.04, FRONT + 0.05, "lamp", side="train_frame")
-    with S.part("number of the train", reads=1, line=0.5) as p:
-        letters(p, "12", 24.72, 0.72, 0.52, FRONT, "lip", 0.17)
 
 
 body()
@@ -368,7 +301,6 @@ shell()
 furniture()
 things()
 light()
-cab()
 
 if __name__ == "__main__":
     S.save()

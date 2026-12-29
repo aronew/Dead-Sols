@@ -5,7 +5,7 @@
  ],
  [
   "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside, a canal that mirrors the city and a multi-storey car park whose ramps turn back twice. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
-  "Dead Sols: gold, a playable test of what enemies leave behind in a 2D action roguevania that looks like a cel-animated anime film. A swordswoman with a red sash cuts down guards and machines in a rainy city, and their gold flies to her. It buys one weapon of two out of a case, and at a workbench before the train it makes the sword and the gun she carries stronger. When she dies, all of it is gone. The city is laid out anew every run. Six swords, three guns, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
+  "Dead Sols: gold, a playable test of what enemies leave behind in a 2D action roguevania that looks like a cel-animated anime film. A swordswoman with a red sash cuts down guards and machines in a rainy city, and their gold flies to her. It buys one weapon of two out of a case, and on the train a smith makes the sword and the gun she carries stronger for it. When she dies, all of it is gone. The city is laid out anew every run. Six swords, three guns, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
  ],
  [
   "    <h1>Dead Sols</h1>\n",
@@ -13,7 +13,7 @@
  ],
  [
   "    <p id=\"say\" role=\"status\"></p>\n",
-  "    <p id=\"say\" role=\"status\"></p>\n    <p>Defeat enemies, and their gold comes to you. A weapon in a case costs 200. Where there are two, you get one. At the workbench before the train, gold makes sword and gun stronger<span class=\"more\">, and each lights up in its own colour</span>. You keep it all on the train. When you die, all is gone.</p>\n"
+  "    <p id=\"say\" role=\"status\"></p>\n    <p>Defeat enemies, and their gold comes to you. A weapon in a case costs 200. Where there are two, you get one. On the train, Kuri the smith makes sword and gun stronger for gold<span class=\"more\">, and each lights up in its own colour</span>. You keep it all on the train. When you die, all is gone.</p>\n"
  ],
  [
   "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",
@@ -21,7 +21,7 @@
  ],
  [
   "Tap the two weapon cards for another sword or gun.",
-  "With Use you buy or take a weapon, upgrade it at the workbench and open the map of a teleporter. On the map, tap where you want to go."
+  "With Use you buy or take a weapon, open the map of a teleporter, and have a weapon made stronger on the train. On the map, tap where you want to go."
  ],
  [
   "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n",

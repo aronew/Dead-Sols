@@ -34,8 +34,8 @@ void vertex() {
 			w *= 0.68;
 		}
 	}
-	deep = a.z + 16.0;
 	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	deep = spot.z;
 	// a touch nearer than the faces it belongs to
 	float pull = 1.0 - 0.0075;
 	vec4 p = PROJECTION_MATRIX * vec4(a * pull, 1.0);

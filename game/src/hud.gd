@@ -120,7 +120,9 @@ func _process(delta: float) -> void:
 		game.road.ports.nod = move_toward(game.road.ports.nod, 0.0, delta * 2.6)
 		port_shown = move_toward(port_shown, 1.0 if game.road.ports.usable() and not game.road.ports.choosing else 0.0, delta * 8.0)
 	var m := veil.material as ShaderMaterial
-	m.set_shader_parameter("centre", game.on_screen(h.position / Art.CELL + Vector2(0, -1.1)) / size)
+	var at := h.position / Art.CELL
+	at.x -= maxf(0.6 - game.ride.room_for(at.x), 0.0) * game.ride.way        # it closes on the door by which she has left the train
+	m.set_shader_parameter("centre", game.on_screen(at + Vector2(0, -1.1)) / size)
 	m.set_shader_parameter("shape", size.x / size.y)
 	m.set_shader_parameter("iris", iris * iris)
 	m.set_shader_parameter("hurt", game.hurt_flash)
@@ -238,7 +240,7 @@ func _card(i: int, a: Arm) -> void:
 	var room := box.size * 0.5 - Vector2(8, 5 if loads.is_empty() else 8)
 	var k := minf(room.x / (half.x * way.x - half.y * way.y), room.y / (half.y * way.x - half.x * way.y))
 	var middle := box.get_center() - Vector2(0, 0 if loads.is_empty() else 7)
-	var worked := Edge.of(a) - int(a == game.hero.lent)           # as long as the smith has it, it is what it was
+	var worked: int = Edge.of(a) - (game.road.forge.owes(a) if game.road else 0)      # as long as the smith works on it, it is what it was
 	marks.set_meta("on_%d" % i, [box.position, worked])
 	marks.modulate.a = _under_map()
 	marks.queue_redraw()
@@ -296,14 +298,16 @@ func _draw() -> void:
 	var where := "ROOM %d" % (game.here + 1)
 	var tw := _wide(Art.ui_bold, where, 30)
 	var low := 52.0
-	if game.road:                                                   # in a district the map says where she is
+	if game.run.riding:                                             # there are no rooms on the train
+		pass
+	elif game.road:                                                 # in a district the map says where she is
 		tw = -20.0
 		low = SmallMap.EDGE.y + game.road.plan.cells.y * game.road.plan.k + 40.0
 		if game.road.plan.grown == 0.0:
 			game.road.plan.draw(self)
 	else:
 		_text(Art.ui_bold, Vector2(edge - tw, 62), where, 30, Art.CREAM, false, 6)
-	for i in game.left_in(game.here):
+	for i in game.left_in(game.here) if not game.run.riding else 0:
 		var p := Vector2(edge - tw - 24 - i * 21, low)
 		draw_circle(p, 8.0, Art.INK, true, -1.0, true)
 		draw_circle(p, 5.2, RED, true, -1.0, true)
@@ -327,7 +331,9 @@ func _draw() -> void:
 		said_left = minf(said_left, 0.25)                    # one name at a time: the one she has taken makes room
 	if game.road and h.state != Hero.S.DEAD:
 		_tags()
-		game.road.bench.tells(self)
+		game.road.forge.tells(self)
+	for who: String in game.people.told:
+		_introduces(who, game.people)
 	if game.lesson.said > 0.0:
 		_teaches(game.lesson)
 	if port_shown > 0.0 and game.road.ports.at_hand:
@@ -429,6 +435,22 @@ func tag(at: Vector2, price: int, e: float) -> void:
 	purse.price(self, at + Vector2(-wide * 0.5, 11.0), price, 30, e, purse.has >= price)
 
 
+## Who that is, small and quiet, over somebody she comes near for the first time. A phone is small: there only the name, and larger.
+func _introduces(who: String, people: People) -> void:
+	if not people.drawn.has(who) or people.told[who] >= People.TOLD:
+		return
+	var t := float(people.told[who])
+	var e := smoothstep(0.0, 14.0, t) * smoothstep(0.0, 24.0, People.TOLD - t) * smoothstep(0.6, 1.0, iris)      # not in the dark when she has gone on
+	if game.road and who == "kuri":
+		e *= 1.0 - maxf(game.road.forge.shown, game.road.forge.choice.shown)
+	var touch := Pad.holding == "touch"
+	var at: Vector2 = game.on_screen(people.drawn[who].position / Art.CELL + Vector2(People.HEAD[who].x, -People.HEAD[who].y))
+	at.y -= 8.0 - 6.0 * (1.0 - e)
+	_text(Art.title_font, at + Vector2(0, 0.0 if touch else -26.0), People.NAMES[who][0], 70 if touch else 46, Color(Art.CREAM, e), true, 14 if touch else 9)
+	if not touch:
+		_text(Art.ui_bold, at, People.NAMES[who][1], 25, Color(Art.CREAM, e), true, 7)
+
+
 ## Under a sign that has just come on: what she can do now, and how. In the style of the words over a case. If she cannot see it yet they stand at the side
 ## of the picture where it hangs.
 const HOW := {"slide": {"keys": ["S", "while you run"], "pad": ["DOWN", "while you run"], "touch": ["", "pull the stick down while you run"]}}
@@ -457,7 +479,7 @@ func _teaches(l: Lesson) -> void:
 	_text(Art.ui_bold, Vector2(at.x - line * 0.5 + kw, at.y + 108.0), how[1], 31, Color(Art.CREAM, e), false, 0)
 
 
-## One line of such words, piece by piece: ["key", what it does] for the key that takes a weapon, uses a teleporter and pays the smith, ["price", how much,
+## One line of such words, piece by piece: ["key", what it does] for the key that takes a weapon, uses a teleporter and asks the smith, ["price", how much,
 ## whether she has it], ["says", something] or ["warns", something she must not miss]. at: the middle of it. On a phone only the page of a district has a
 ## button for that key. Elsewhere one taps these words, and there one can.
 func _line(at: Vector2, line: Array, e: float) -> void:

@@ -6,6 +6,8 @@ extends RefCounted
 
 const DIR := "res://art/edge/"
 const SHADER := preload("res://src/ink_edge.gdshader")
+const SHINE := preload("res://src/edge_shine.gdshader")        ## the same for a weapon that lies or floats somewhere by itself
+const PX := 288.0                     ## pixels of a picture of res://art/arms in one cell
 const GROW := 12.0                    ## so much paper more around a drawing, in pixels of the stage
 ## Its colours: the light itself, the colour of it, what lies in its shade, and the pale one around it. air: what a swing leaves in the air for a while,
 ## for + and for ++: the crescent, its inner half, and one more line along its outer side.
@@ -100,6 +102,12 @@ static func lies(plate: String, how := Transform2D(Vector2.RIGHT, Vector2.UP, Ve
 	var g := Vector2(m.g[0], m.g[1])
 	return [Vector4(inv.x.x * px, inv.y.x * px, -inv.x.y * px, -inv.y.y * px), Vector2(inv.origin.x * px, -inv.origin.y * px) + g,
 		Vector4(m.r[0], m.r[1], m.r[2], m.r[3]), Vector3(g.x + m.span[0] * px, g.x + m.span[1] * px, m.shut)]
+
+
+## Where the grip of a weapon is on its map.
+static func hilt(plate: String) -> Vector2:
+	read()
+	return Vector2(spec.maps[plate].g[0], spec.maps[plate].g[1])
 
 
 ## What a swing of it leaves in the air. Nothing if nobody has worked on it.
@@ -202,6 +210,26 @@ static func alone(m: ShaderMaterial, plate: String, size: Vector2, grip: Vector2
 	paper(m, Rect2(Vector2.ZERO, size), Rect2(-grip / px * Art.CELL, size / px * Art.CELL))
 
 
+## Where the grip is in this picture of res://art/arms.
+static func grip(n: String) -> Vector2:
+	var q: Array = Art.read_json("res://art/arms/arms.json")[n].grip
+	return Vector2(q[0], q[1])
+
+
+## How such a picture looks by itself, over a case (Cases) or at the smith's (Forge): with the light of its edge. rim: a pale one around it, as over a case. A light can
+## run along it from the hilt to the tip and leave the new edge behind it: "band", 0 to 1.
+static func lit(n: String, plus: int, gun: bool, rim_ := true) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = SHINE
+	m.set_shader_parameter("wide", (13.0 if gun else 8.0) if rim_ else 0.0)      # a thin blade with a broad rim is only a bar
+	m.set_shader_parameter("line", 4.0 if rim_ else 2.0)
+	m.set_shader_parameter("room", 50.0 if plus > 1 else 0.0)
+	colours(m, plus, kind(n))
+	alone(m, n.trim_suffix("_bare"), Art.picture("res://art/arms/%s.png" % n).get_size(), grip(n), PX, 1.8 if rim_ else 1.4)
+	m.set_shader_parameter("band", 1.0 if plus else 0.0)
+	return m
+
+
 ## A picture with so much paper more around it (in pixels of the stage): [where it goes, which part of the page].
 static func grown(dst: Rect2, src: Rect2) -> Array[Rect2]:
 	return [dst.grow(GROW), src.grow(GROW * src.size.x / dst.size.x)]
@@ -231,7 +259,7 @@ class Sign extends Node2D:
 		picture = t
 		var s: Dictionary = Art.read_json("res://art/arms/arms.json")[n]
 		Edge.colours(material, p, Edge.kind(n))
-		Edge.alone(material, n, t.get_size(), Vector2(s.grip[0], s.grip[1]), s.px, clampf(83.0 / (k * s.px), 1.0, 2.2))
+		Edge.alone(material, n.trim_suffix("_bare"), t.get_size(), Vector2(s.grip[0], s.grip[1]), s.px, clampf(83.0 / (k * s.px), 1.0, 2.2))
 		queue_redraw()
 
 	func _draw() -> void:

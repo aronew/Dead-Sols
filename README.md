@@ -13,7 +13,8 @@ One hero, six swords, three guns, six kinds of enemy, and they slowly get strong
 - **[docs/rooms.md](docs/rooms.md)**: how rooms become a level, and how to add one
 - **[docs/run.md](docs/run.md)**: the plan for one whole run, with districts, bosses, the train, gold and sols. Only parts of it exist, on test pages
 - **[docs/district.md](docs/district.md)**: a test page beside the game, where the places lie above and beside each other. One road winds through them to a train, side ways lead to a weapon to take, and teleporters save the way back
-- **[docs/gold.md](docs/gold.md)**: what enemies leave behind in such a district, what it buys, and the workbench before the train
+- **[docs/train.md](docs/train.md)**: the inside of the train between two districts, and the three who live there
+- **[docs/gold.md](docs/gold.md)**: what enemies leave behind in such a district, what it buys, and what Kuri does for it on the train
 - **[docs/market.md](docs/market.md)**: a test level in plain blocks, with rooms three storeys tall. It stands beside the game
 - **[docs/look.md](docs/look.md)**: the rules that keep the art looking like one hand drew it
 - **[docs/concepts/weapons](docs/concepts/weapons/README.md)**: the drawings her weapons began as
@@ -73,9 +74,9 @@ She carries one sword and one gun. The one she isn't using hangs on her back. Al
 | How an enemy fights | Its own small file in `game/src`, for example `riot.gd` |
 | How a room looks | Open its file in `art/source`, for example `market.blend`, add or change models, then `bash art/place.sh market` |
 | How the test page lays out a district | The lists and rules at the top of `tools/plan/maps.js`. See [docs/district.md](docs/district.md) |
-| What gold an enemy has on him, and what things cost | `WORTH` in `game/src/gold.gd`, `PRICE` in `game/src/road/road.gd` and in `game/src/bench.gd`. See [docs/gold.md](docs/gold.md) |
+| What gold an enemy has on him, and what things cost | `WORTH` in `game/src/gold.gd`, `PRICE` in `game/src/road/road.gd` and in `game/src/forge.gd`. See [docs/gold.md](docs/gold.md) |
 | The colours of an hour, in all rooms | `game/art/station/palette.json`, then `python3 art/hours.py station` |
-| The light of another area | `art/areas/NAME.json`, then `python3 art/area.py NAME`. See [docs/look.md](docs/look.md#another-area) |
+| The light of another area | `art/areas/NAME.json`, then `python3 art/area.py NAME` (after new rows in the station's file: `python3 art/area.py NAME lent`). See [docs/look.md](docs/look.md#another-area) |
 | A drawing, by hand | `python3 art/krita/krita_step.py open hero idle`, paint in Krita, save, then the same with `send` |
 | A pose or a whole move | See [docs/path.md](docs/path.md#a-new-move) |
 | A sound | `python3 tools/make_sounds.py hit1` |
@@ -137,19 +138,21 @@ The first checks what the enemies share: blows that travel, marks on the floor, 
 
 ```bash
 godot --headless --path game --fixed-fps 60 res://tests/gold.tscn -- --map=30 --seed=32
-godot --headless --path game --fixed-fps 60 res://tests/bench.tscn -- --map=30 --seed=32
+godot --headless --path game --fixed-fps 60 res://tests/forge.tscn -- --map=30 --seed=32 --rooms=train --only=none
+godot --headless --path game --fixed-fps 60 res://tests/train.tscn -- --map=30,13 --seed=4 --only=none
+godot --headless --path game --fixed-fps 60 res://tests/people.tscn -- --rooms=train --only=none
 godot --headless --path game --fixed-fps 60 res://tests/harder.tscn
 godot --headless --path game --fixed-fps 60 res://tests/looks.tscn -- --map=30 --seed=32
 godot --headless --path game --fixed-fps 60 res://tests/purse.tscn -- --map=30 --seed=32
 ```
 
-These are for a district: the gold and the cases, the smith's workbench, that a weapon from there hits harder in every way it has and has the light that belongs to it wherever it is seen, and the books of a whole run.
+These are for a district: the gold and the cases, Kuri's trade on the train, the ride itself, the three who live there, that a weapon from Kuri hits harder in every way it has and has the light that belongs to it wherever it is seen, and the books of a whole run.
 
 ```bash
 godot --path game -- --bot
 ```
 
-A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--sword=whip --gun=laser` gives her these weapons, `--bot=arms` goes through every move of the sword and `--bot=guns` of the gun. `--bot=gunner` plays whole runs with the gun, `--bot=my/steps.json` plays the steps in a file, and `--near=1.3 --bare` films it from closer, without words. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round. `--map=new` plays a district, a new one every run, and `--map=17` always this one. `--stops=harbour,harbour~/towers,towers~` plays the rooms of several districts, one district after the other, and `--stop=1` begins with the second. In a district (`--map=`) `--gold=900` gives her gold and `--plus=2` two weapons from the smith's bench, `--bot=run` goes straight to the train and `--bot=seek` takes every find on the way that it can pay.
+A bot plays the game by itself. `--bot=tour` shows every move, `--bot=duel` answers every blow with the cut, `--bot=clumsy` misses half the warnings, `--bot=run` runs from room to room. `--sword=whip --gun=laser` gives her these weapons, `--bot=arms` goes through every move of the sword and `--bot=guns` of the gun. `--bot=gunner` plays whole runs with the gun, `--bot=my/steps.json` plays the steps in a file, and `--near=1.3 --bare` films it from closer, without words. `--hour=18` starts at six in the evening, `--weather=1` keeps it raining, `--seed=7` always plans the same run, and `--rooms=yard,market~` plays only these rooms, the market the other way round. `--map=new` plays a district, a new one every run, and `--map=17` always this one. `--stops=harbour,harbour~/towers,towers~` plays the rooms of several districts, one district after the other, and `--stop=1` begins with the second. `--rooms=train` begins in the train that runs between them, and `--ride=0` leaves the ride out. In a district (`--map=`) `--gold=900` gives her gold and `--plus=2` two weapons Kuri has already worked on, `--bot=run` goes straight to the train and `--bot=seek` takes every find on the way that it can pay.
 
 ## Build for the browser
 

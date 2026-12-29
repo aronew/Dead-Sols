@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . art/find_tools.sh
-who=${1:?who to render: hero, tech, drone, riot, wire, press, archer, orb, spare, runner, bailiff, cantor, thug, after, ronin, duelist, rack, rackhand, marshal, clerk, porter, widow, ferryman, keeper or keeperlamp}
+who=${1:?who to render: hero, tech, drone, riot, wire, press, archer, orb, spare, runner, bailiff, cantor, thug, after, ronin, duelist, rack, rackhand, marshal, clerk, porter, widow, ferryman, keeper, keeperlamp, nagi, kuri or momo}
 paper=
 case $who in                         # the part of the world that is rendered, in cells: left, bottom, right, top
   hero_*) win=-1.75,-0.55,1.75,2.95; paper=-3.5,-1.5,3.5,4.4 ;;      # her body, and room for the weapon that is laid in
@@ -36,6 +36,9 @@ case $who in                         # the part of the world that is rendered, i
   widow)  win=-1.35,-0.30,1.35,2.25 ;;   # inked straight from the model; what she holds of the beam is drawn too
   ferryman) win=-2.2,-0.3,3.8,3.75 ;;   # the pole: far behind him, far ahead, straight up
   keeper) win=-1.4,-0.3,1.9,3.5 ;;      # the hook goes far up; the lantern is not in the picture
+  nagi)   win=-0.85,-0.15,1.25,2.75 ;;   # who keeps the bar on the train; the tray comes far forward
+  kuri)   win=-1.05,-0.15,2.05,2.60 ;;   # he kneels; the hammer goes far up behind his head
+  momo)   win=-2.0,-0.3,2.3,3.75 ;;     # her iron hand: far behind her, far ahead, straight up
   keeperlamp) win=-0.4,-1.0,0.4,0.2 ;;   # what hangs on her hook: art/ink/machine.py, then art/ink/pack.py
   *)      win=-3.0,-0.9,3.0,3.4 ;;
 esac

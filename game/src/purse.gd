@@ -69,20 +69,21 @@ func draw(on: Hud, at: Vector2) -> void:
 	var k := 1.2 if Pad.holding == "touch" else 1.0           # a phone is small, and there is no key under the cards there
 	at.x += sin(nod * TAU * 1.5) * 13.0 * nod
 	var jump := sin(pop * PI)
-	sign_at(on, at + Vector2(MARK * 0.5 * k, -3.0 * jump), MARK * k * (1.0 + 0.16 * jump), up, -0.16 * jump)
 	var t := str(roundi(shown))
 	var size := roundi(46 * k)
+	on.plate(Rect2(at.x - 12.0 * k, at.y - 29.0 * k, (MARK + 12.0) * k + 11.0 + on._wide(Art.title_font, "0".repeat(t.length()), size) + 14.0 * k, 58.0 * k), 0.72 * up)      # or it is lost before a bright sign
+	sign_at(on, at + Vector2(MARK * 0.5 * k, -3.0 * jump), MARK * k * (1.0 + 0.16 * jump), up, -0.16 * jump)
 	on._text(Art.title_font, at + Vector2(MARK * k + 11.0, 17.0 * k), t, size, Color(Art.CREAM, up), false, 13)      # so much ink around it that it stands before a bright wall too
 	if left > 0 and row > 0 and has > row:                    # with the first ones the number itself says it
 		var e := up * minf(left / 14.0, 1.0)
 		on._text(Art.ui_bold, at + Vector2(MARK * k + 26.0 + on._wide(Art.title_font, t, size), 15.0 * k), "+%d" % row, roundi(30 * k), Color(Art.CREAM, e), false, 11)
 
 
-## A price as it is written over a case: the sign and the number. Returns how wide it is. e: how far it is there, 0 to 1.
-func price(on: Hud, at: Vector2, n: int, size: int, e: float, enough := true) -> float:
+## A price as it is written over a case: the sign and the number. Returns how wide it is. e: how far it is there, 0 to 1. col: on a bright card it is written in ink.
+func price(on: Hud, at: Vector2, n: int, size: int, e: float, enough := true, col := Art.CREAM) -> float:
 	var m := size * 1.12
 	sign_at(on, at + Vector2(m * 0.5, -size * 0.36), m, e * (1.0 if enough else 0.55))
-	on._text(Art.title_font, at + Vector2(m + size * 0.20, 0), str(n), size, Color(Art.CREAM if enough else SHORT, e), false, 0)
+	on._text(Art.title_font, at + Vector2(m + size * 0.20, 0), str(n), size, Color(col if enough else SHORT, e * col.a), false, 0)
 	return price_wide(on, n, size)
 
 

@@ -536,7 +536,10 @@ def one(job):
         if spec.get("bolder"):
             out[cv2.dilate((out == 1).astype(np.uint8), disc(spec["bolder"])) > 0] = 1
         if "mend" in spec:                                     # slips of the image model that only this character has
-            out = importlib.import_module(spec["mend"]).mend(out, clip, i, mt["anchors"][i], win, px * FINE, list(spec["colours"]))
+            own = importlib.import_module(spec["mend"])
+            if hasattr(own, "source"):                         # it reads the drawing itself once more, finer than label() does
+                own.source(cell, M, (fw, fh), clip, i, spec)
+            out = own.mend(out, clip, i, mt["anchors"][i], win, px * FINE, list(spec["colours"]))
         if spec["only_body"]:
             arm.keep(f"{ROOT}/art/paintover/{who}/body", f"{clip}_{i:02d}", out, win)
             continue

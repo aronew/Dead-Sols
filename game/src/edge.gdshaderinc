@@ -33,6 +33,9 @@ uniform vec3 e_pale2 : source_color = vec3(1.0);
 uniform float beat = 0.0;
 uniform float coarse = 1.0;                 // how many times thicker the light is than on her, for a picture that is drawn smaller
 
+uniform bool gone = false;                  // she holds nothing: the weapon is taken out of the drawing (Hero.slung)
+uniform vec2 hilt = vec2(0.0);              // where its grip is on the map
+
 const float RIM = 1.5 / 144.0;              // how wide the ink around a weapon is
 const float FAR_ = 0.2;
 
@@ -54,6 +57,17 @@ float wob(float x, float s) {
 	float f = x - i;
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(fract(sin(i * 91.7 + s) * 437.5), fract(sin((i + 1.0) * 91.7 + s) * 437.5), f) * 2.0 - 1.0;
+}
+
+// Her hand is empty. From the fist to the point of the blade nothing is left, and where the guard was the fist has its line.
+void without(vec2 at, inout vec4 c) {
+	vec2 q = (vec2(dot(lay_m[0].xy, at), dot(lay_m[0].zw, at)) + lay_t[0] - hilt) / 144.0;       // in cells from the grip: x to the point, y down
+	bool guard = q.x < 0.14;
+	if (q.x > 0.055 && q.y > (guard ? -0.13 : -0.16) && q.y < (guard ? 0.13 : 0.075)) {
+		c.a = 0.0;
+	} else if (q.x > 0.039 && q.x <= 0.055 && abs(q.y) < 0.075) {
+		c.rgb = vec3(0.047, 0.063, 0.086);
+	}
 }
 
 // worked: how far it has been worked on (plus). drawn: the drawing as it is, before the hour of the day falls on it.

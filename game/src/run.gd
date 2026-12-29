@@ -6,7 +6,7 @@ extends RefCounted
 const FIRST := "station_01"
 const ROOMS := ["yard", "steps", "canal", "roofs", "bridge", "market", "decks"]
 const EARNED := "tramwash"            ## where she gets the slide, if she begins without it
-const SMITHY := "smithy"              ## the platform of a district: the same place, with the smith's workbench on it (Bench)
+const TRAIN := "train"                ## the small moving train she walks through between two districts (Ride)
 const PART := 4                       ## after so many rooms everybody is one step stronger, and she is healed
 const RANGED := ["archer", "wire"]    ## those who strike from afar: only a few at once
 const CALLED := {"harbour": "HARBOUR OF LIGHT", "towers": "WHITE TOWERS", "oldtown": "OLD TOWN", "village": "RIVER VILLAGE"}
@@ -28,13 +28,15 @@ var legs := 0                         ## how many trains she has taken since the
 var asked := ""                       ## for captures: the colours of this area, whatever the rooms say
 var stops: Array[PackedStringArray] = []      ## for test pages: several districts one after the other, each with the rooms of it that are shown. It may end at the train: "platform"
 var stop := 0                         ## which of them she is in
+var riding := false                   ## she is in the train now, not in any of them,
+var with_ride := true                 ## and that is where every train at the end of a district takes her first (--ride=0: straight on)
 
 
 ## The area this run is in: its colours, its sky, its far city (Place.area). All rooms of a run belong to the same one.
 func area() -> String:
 	if asked:
 		return asked
-	if layout or which:
+	if by_hand or which:
 		return "station"
 	return Room.new(full(fixed[0] if fixed.size() > 0 and fixed[0] != "..." else FIRST)).data.get("area", "station")
 
@@ -76,10 +78,23 @@ func pieces() -> Array:
 	var out: Array = []
 	for n: String in _names():
 		var r := Room.new(full(n))
-		for q: Array in r.pieces + Lesson.scenes(r) + Bench.scenes(r) + ([["gate_on"]] if r.data.has("train") else []) + ([["case"], ["case_open"]] if r.data.has("secret") or r.data.has("den") else []):
+		for q: Array in r.pieces + Lesson.scenes(r) + ([["gate_on"]] if r.data.has("train") else []) + ([["case"], ["case_open"]] if r.data.has("secret") or r.data.has("den") else []):
 			if not out.any(func(o: Array) -> bool: return o[0] == q[0]):
 				out.append([q[0], "%s 0" % q[0]])
 	return out
+
+
+## The scenery of the train, so that it can be opened beforehand: [name, what the game calls it].
+func in_train() -> Array:
+	var r := Room.new(full(TRAIN))
+	return [[r.data.place, r.data.place]] + (r.pieces.map(func(q: Array) -> String: return q[0]) + r.data.rides.strips + [r.data.rides.halt[0]]).map(func(n: String) -> Array: return [n, "%s 0" % n])
+
+
+## Is she in the train now? on: she comes from another district, or out of the train. aboard: she has just taken it. With --rooms=train a run begins in it,
+## and if there is no other place to go to it goes on in it.
+func boards(on: bool, aboard: bool) -> bool:
+	riding = aboard or (fixed == PackedStringArray([TRAIN]) and not (on and (which or by_hand)))
+	return riding
 
 
 func begin(seed_: int) -> void:
@@ -150,7 +165,7 @@ func needs(seed_: int, trains: int) -> Array:
 		if e.has("name"):
 			var r := Room.new(full(e.name))
 			out.append([r.data.place, r.data.place])
-			for q: Array in Lesson.scenes(r) + Bench.scenes(r):
+			for q: Array in Lesson.scenes(r):
 				out.append([q[0], "%s 0" % q[0]])
 			continue
 		for q: Array in _crossing(map, e.cross).pieces:
@@ -162,10 +177,9 @@ func needs(seed_: int, trains: int) -> Array:
 	return out
 
 
-## The rooms of a map. The platform at its end is the one with the bench. As long as the slide is not hers, the first small one without a big find is the tram
-## wash: there she gets it.
+## The rooms of a map. As long as the slide is not hers, the first small one without a big find is the tram wash: there she gets it.
 func _rooms(map: Dictionary) -> Array:
-	var all: Array = map.get("rooms", []).map(func(e: Dictionary) -> Dictionary: return e.merged({"name": SMITHY + ("~" if (e.name as String).ends_with("~") else "")}, true) if e.get("role", "") == "train" else e)
+	var all: Array = map.get("rooms", [])
 	var small := all.filter(func(e: Dictionary) -> bool: return e.get("role", "") == "find" and not e.get("big", false))
 	if Moves.has("slide") or small.is_empty():
 		return all
@@ -184,6 +198,9 @@ func _in_common(a: Dictionary, b: Dictionary) -> float:
 ## Puts all rooms of the map into the level, joins them and builds their walls. On the road every wall has a sign with a train and an arrow.
 func lay(level: Level) -> Array[Lift]:
 	var lifts: Array[Lift] = []
+	if riding:
+		level.add(Room.new(full(TRAIN)))
+		return lifts
 	var towers := 0
 	for e: Dictionary in _rooms(layout):
 		var r: Room
@@ -201,6 +218,10 @@ func lay(level: Level) -> Array[Lift]:
 		r.role = e.get("role", "road")
 		r.step = float(e.get("step", 0))
 		r.data.merge({"big": e.get("big", false)})
+		if e.has("begin"):                                       # a map laid by hand can say how far into its first room she begins (--plan),
+			r.data.spawn = [e.begin, r.left]
+		if layout.rooms.size() == 1:                              # and where there is no other place a teleporter leads nowhere
+			r.data.erase("port")
 		level.put(r)
 	for l: Array in layout.links:
 		var art := "gate_side"
@@ -231,8 +252,11 @@ func scenes(level: Level) -> Array:
 	for r in level.rooms:
 		if r.data.place:
 			out.append([r.data.place, r.data.place])
+		if r.data.has("rides"):
+			for n: String in r.data.rides.strips + [r.data.rides.halt[0]]:
+				count[n] = 1
 		var here := {}
-		for q: Array in r.pieces + Lesson.scenes(r):                 # what moves at the bench is among its pieces by now (Bench.begin)
+		for q: Array in r.pieces + Lesson.scenes(r):
 			here[q[0]] = here.get(q[0], 0) + 1
 			count[q[0]] = mini(2, maxi(count.get(q[0], 0), here[q[0]]))      # a piece that comes again further up may be in the picture together with the first one
 	for g in level.gates:

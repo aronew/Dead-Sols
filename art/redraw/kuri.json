@@ -1,0 +1,435 @@
+{
+ "about": "The layout sheets, the words that go with them, and how the finished drawings are cleaned up. Every drawing of him is on a sheet once; whatever moves while it stands (breath, laugh, the weapon he weighs) is that drawing bent, see mend_kuri.py. The hammer and the five handles in his back are exact shapes and laid on by mend_kuri.py: the sheets show a fist round a short piece of a handle, and a smooth back. idle is on no sheet: it is the picture he was made from (fitted with half the hairline). Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells. A \"/\" in a sheet begins a new row (layout.py packs it closely). The second picture is the model sheet without the five handles and with only a short piece of the hammer.",
+ "mirror": false,
+ "px_per_cell": 345,
+ "sheets": {
+  "meet": "greet:0,greet:2,greet:6,greet:8 / take:0,take:3,take:6,take:9 / listen:0,sorry:0,sorry:4,sorry:6",
+  "work": "listen:7,listen:10,listen:12,greet:21,strike:0 / strike:2,strike:3,strike:5,strike:6 / strike:8,strike:13,give:0,give:4"
+ },
+ "words": {
+  "rough": "mannequin poses of one big, heavy, gentle craftsman who sits on his heels at his work",
+  "looks": "a big, broad, soft and gentle grown man, a smith, drawn exactly as in image 2 and with the SAME face in every drawing: a completely bald round head without any hair, a smooth round forehead, a small straight nose, a small shy mouth, a small dark eye, one short thick dark brow above each eye, a small round ear with one small dark shape inside, a full chin, a thick short neck. No beard, no glasses, no wrinkles. He wears plain closed dark work clothes: a dark grey-brown work shirt with a short stand-up collar, both sleeves rolled up in one wide cuff just above the elbow, a broad cloth sash of the same colour round the waist, wide trousers of the same colour, heavy dark boots. Forearms and hands are bare, broad and strong; every hand has exactly four fingers and one thumb. On his back lies one large curved plate of dark iron like the shell of a turtle, from the back of the neck down to the hips, a little lighter and greyer than the clothes, with a few flat pale brown patches of rust along its upper edge. There is one small pale worn mark on the near sleeve and one on the near thigh, nothing else on the clothes. Clean the rough shapes: round the knobbly elbows, cuffs and knees into calm full curves, give the hands proper knuckles and nails as in image 2, and draw ear, eye and brow as in image 2. In every drawing both knees, both shins and both boots lie flat on the floor exactly where they lie in image 1",
+  "props": "NOTHING sticks out of the iron plate: it is smooth, without handles, hilts, knives, swords, tools or spikes. There is NO hammer anywhere. Where the hand FARTHER from the viewer is a closed fist in image 1, it is closed round one short, straight, dark piece of a round handle, of which only a very short end is seen on each side of the fist, just as long as in image 1 and never longer. Where that hand is open in image 1 it is open and empty, and where it is hidden behind the body it stays hidden. The hand NEARER to the viewer is always empty. No gloves, no apron, no hat, no bag, no table, no anvil, no fire.",
+  "points": "the head, shoulders, waist, elbows, hands, knees, boots and the outline of the iron plate",
+  "motion": {
+   "meet": "are twelve quiet moments of a shy, friendly craftsman who sits on his heels and is visited at his work. Top row, from the left, he greets somebody: in the first the chin is lowered for a moment, he looks down, the near hand lies flat on his thigh; in the second he has straightened up, the chin raised, the eyes wide open, brows up, pleasantly surprised, the near hand still on his thigh; in the third he holds the near hand up in front of his chest, open, as a small shy wave, and looks ahead with a smile; in the fourth he bows the head a little and smiles broadly and shyly, the eye closed to a small happy arc, the near arm bent, the fingertips at the side of his collar. In all four of the top row the far hand is the fist round the short piece of handle, held in front of the chest. Middle row, from the left, he is handed something long and heavy that is NOT drawn; there is no fist and no piece of handle in this row, both hands are open and empty: in the first he sits upright, leaning back a little, the near forearm level in front of him, the hand half open, the far arm hidden behind the body; in the second he has risen a little from his heels and leans forward, both arms stretched out ahead, both palms up, one hand behind the other; in the third he is bent lower, as if a heavy parcel had just been laid on his two palms, the eye wide open, the lips pressed together; in the fourth he sits on his heels again, both palms up in front of him, the head bowed over them, the eyelid lowered, a calm careful smile. Bottom row, from the left: in the first he leans far forward from the hips to put that long thing down, the near hand low with the palm up, the far hand farther ahead with the palm down, both open and empty; the other three are one slow, sorry shake of the head: body, shoulders, both arms and hands are exactly the same in all three, the shoulders sunk, the near hand lying on the thigh with the open palm up, the far hand the fist round the short piece of handle; only the head differs: in the second drawing of the row it is seen from the side and looks down, the inner end of the brow raised, the corner of the mouth down; in the third the head is turned towards the viewer, a three-quarter view with both eyes and both brows, the inner ends of the brows raised, the corners of the mouth down; in the fourth the head is turned a little away from the viewer, so that mostly the ear, the cheek and the back of the bald head are seen",
+   "work": "show thirteen moments of a smith at work, who sits on his heels and strikes with a hammer that is NOT drawn. The far hand is the fist round the short piece of handle in all thirteen, except in the third of the bottom row, where it is hidden behind the body. Top row, from the left, he listens to a piece of iron: in the first he leans forward, the near hand braced on his thigh, the far fist held out ahead at the height of his chin, he looks down ahead of him with a small smile; in the second he is bent lower and tilts his head sideways, the face turned to the viewer, both eyes open, the far fist just beyond the crown of his head; in the third his head lies completely on its side, the crown of the bald head to the RIGHT and the chin to the LEFT, one ear on top, the whole face towards the viewer, both eyes closed to small happy arcs, a contented smile, the far fist above the crown; in the fourth he sits up again, the near hand on his thigh, the fist in front of his chest, a friendly look ahead; in the fifth he leans forward and takes aim, the near hand flat with the palm down ahead of him, the far fist just beyond it, the brow firm. Middle row, from the left, the hammer blow: in the first he lifts the far fist to the height of his forehead, the near hand held out flat ahead; in the second he has risen high from his heels, upright and leaning back a little, the far fist high up behind his bald head, the near arm stretched out ahead with spread fingers; the third is a drawing of pure force: the whole body thrown forward, the far fist high up ahead of the head, the near arm flung back behind the sash with the hand half closed; in the fourth the blow has landed: the back round, the head down, the eye squeezed shut, the lips pressed together, the far fist low ahead of him, the near hand braced on his thigh. Bottom row, from the left: in the first he comes up a little from the blow, the far fist ahead at the height of his chin; the second is the second and heavier blow: he has dropped back onto his heels, the back still rounder, the head deep between the shoulders, the eye shut, the far fist low ahead close to his forehead; in the third he sits up and offers something: the near arm stretched out ahead, the open palm up, the face friendly, the brow raised; in the fourth he makes a small thankful bow with head and shoulders, the eye closed, the near hand on his thigh, the far fist close in front of his sash"
+  }
+ },
+ "ground": "#aab8af",
+ "ink": [
+  "#131313",
+  "#0c1016"
+ ],
+ "exact": {
+  "tanglow0": {
+   "colour": "#322c2b",
+   "line": 0,
+   "over": 0.03
+  },
+  "glint0": {
+   "colour": "#7f6c62",
+   "line": 0,
+   "over": 0.03
+  },
+  "tanglow1": {
+   "colour": "#322c2b",
+   "line": 0,
+   "over": 0.03
+  },
+  "glint1": {
+   "colour": "#7f6c62",
+   "line": 0,
+   "over": 0.03
+  },
+  "tanglow2": {
+   "colour": "#322c2b",
+   "line": 0,
+   "over": 0.03
+  },
+  "glint2": {
+   "colour": "#7f6c62",
+   "line": 0,
+   "over": 0.03
+  },
+  "tanglow3": {
+   "colour": "#322c2b",
+   "line": 0,
+   "over": 0.03
+  },
+  "glint3": {
+   "colour": "#7f6c62",
+   "line": 0,
+   "over": 0.03
+  },
+  "tanglow4": {
+   "colour": "#322c2b",
+   "line": 0,
+   "over": 0.03
+  },
+  "glint4": {
+   "colour": "#7f6c62",
+   "line": 0,
+   "over": 0.03
+  },
+  "tang0": {
+   "colour": "#564b48",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "guard0": {
+   "colour": "#5e5352",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "wrap0": {
+   "colour": "#f4c71e",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "wraplow0": {
+   "colour": "#c49c1c",
+   "line": 0,
+   "over": 0.03
+  },
+  "turns0": {
+   "colour": "#6b4a10",
+   "line": 0,
+   "over": 0.04
+  },
+  "knob0": {
+   "colour": "#5e5352",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "tang1": {
+   "colour": "#564b48",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "guard1": {
+   "colour": "#5e5352",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "wrap1": {
+   "colour": "#f4c71e",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "wraplow1": {
+   "colour": "#c49c1c",
+   "line": 0,
+   "over": 0.03
+  },
+  "turns1": {
+   "colour": "#6b4a10",
+   "line": 0,
+   "over": 0.04
+  },
+  "knob1": {
+   "colour": "#5e5352",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "tang2": {
+   "colour": "#564b48",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "stock2": {
+   "colour": "#5e5352",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "wrap2": {
+   "colour": "#f4c71e",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "wraplow2": {
+   "colour": "#c49c1c",
+   "line": 0,
+   "over": 0.03
+  },
+  "turns2": {
+   "colour": "#6b4a10",
+   "line": 0,
+   "over": 0.04
+  },
+  "pin2": {
+   "colour": "#322c2b",
+   "line": 0,
+   "over": 0.03
+  },
+  "tang3": {
+   "colour": "#564b48",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "guard3": {
+   "colour": "#5e5352",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "wrap3": {
+   "colour": "#f4c71e",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "wraplow3": {
+   "colour": "#c49c1c",
+   "line": 0,
+   "over": 0.03
+  },
+  "turns3": {
+   "colour": "#6b4a10",
+   "line": 0,
+   "over": 0.04
+  },
+  "knob3": {
+   "colour": "#5e5352",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "tang4": {
+   "colour": "#564b48",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "stock4": {
+   "colour": "#5e5352",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "wrap4": {
+   "colour": "#f4c71e",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "wraplow4": {
+   "colour": "#c49c1c",
+   "line": 0,
+   "over": 0.03
+  },
+  "turns4": {
+   "colour": "#6b4a10",
+   "line": 0,
+   "over": 0.04
+  },
+  "pin4": {
+   "colour": "#322c2b",
+   "line": 0,
+   "over": 0.03
+  },
+  "butt": {
+   "colour": "#564b48",
+   "line": 1.5,
+   "over": 0.02
+  },
+  "hammer": {
+   "colour": "#5e5352",
+   "line": 1.5,
+   "over": 0.03
+  },
+  "hammerlow": {
+   "colour": "#322c2b",
+   "line": 0,
+   "over": 0.03
+  },
+  "hammerrust": {
+   "colour": "#8a7264",
+   "line": 0,
+   "over": 0.03
+  },
+  "lid": {
+   "colour": "#e2a474",
+   "line": 0,
+   "over": 0.6
+  },
+  "lash": {
+   "colour": "#0c1016",
+   "line": 0.4,
+   "over": 0.6
+  }
+ },
+ "holds": [
+  {
+   "part": "butt",
+   "to": "hammer",
+   "wrist": "wristF",
+   "model": "skinF",
+   "far": 0.45,
+   "hand": [
+    -0.046,
+    0.014
+   ],
+   "round": 0.15,
+   "rows": [
+    "skin",
+    "skin_shade"
+   ],
+   "edge": 0.03
+  }
+ ],
+ "fine": [
+  "skin",
+  "skin_shade",
+  "eye",
+  "white",
+  "brow",
+  "rust"
+ ],
+ "loose": [],
+ "hairline": 5,
+ "scale": 1.0,
+ "seen": {
+  "meet": {"skin": "#e6aa7b", "skin_shade": "#8e6248", "cloth": "#4a413e", "cloth_shade": "#221f1d", "shell": "#4d4442", "shell_shade": "#2a2624", "rust": "#846a5d", "boot": "#48403d", "boot_shade": "#221f1d"},
+  "work": {"skin": "#dfa479", "skin_shade": "#8e6248", "cloth": "#4b4340", "cloth_shade": "#262322", "shell": "#4f4643", "shell_shade": "#272423", "rust": "#8a7063", "boot": "#4a4240", "boot_shade": "#262322"}
+ },
+ "mend": "mend_kuri",
+ "colours": {
+  "skin": [
+   "#e2a474",
+   "#e2a474",
+   [
+    "arm",
+    "head",
+    "ear*",
+    "neck",
+    "skin*",
+    "ff*",
+    "fn*",
+    "thumb*",
+    "lidskin*"
+   ],
+   0.08
+  ],
+  "skin_shade": [
+   "#96603f",
+   "#936045",
+   [
+    "arm",
+    "head",
+    "ear*",
+    "neck",
+    "skin*",
+    "ff*",
+    "fn*",
+    "thumb*",
+    "lidskin*",
+    "inner*"
+   ],
+   0.08
+  ],
+  "cloth": [
+   "#4a413f",
+   "#4a413f",
+   [
+    "cloth*",
+    "sleeve*",
+    "torso",
+    "collar",
+    "cuff*",
+    "band*",
+    "calf*",
+    "sash",
+    "pad"
+   ],
+   0.14
+  ],
+  "cloth_shade": [
+   "#282423",
+   "#282423",
+   [
+    "cloth*",
+    "sleeve*",
+    "torso",
+    "collar",
+    "cuff*",
+    "band*",
+    "calf*",
+    "sash",
+    "pad"
+   ],
+   0.18
+  ],
+  "shell": [
+   "#534c4c",
+   "#534c4c",
+   [
+    "shell"
+   ],
+   0.06
+  ],
+  "shell_shade": [
+   "#322e2e",
+   "#332e2e",
+   [
+    "shell"
+   ],
+   0.08
+  ],
+  "boot": [
+   "#49403e",
+   "#49403e",
+   [
+    "boot*",
+    "sole*"
+   ],
+   0.06
+  ],
+  "boot_shade": [
+   "#262221",
+   "#262221",
+   [
+    "boot*",
+    "sole*"
+   ],
+   0.06
+  ],
+  "rust": [
+   "#8a7264",
+   "#8a7264",
+   [
+    "shell",
+    "rust*",
+    "mark*"
+   ],
+   0.06
+  ],
+  "stub": [
+   "#564b48",
+   "#564b48",
+   [
+    "tang"
+   ],
+   0.04
+  ],
+  "brow": [
+   "#3d3531",
+   "#3d3531",
+   [
+    "brow*"
+   ],
+   0.04
+  ],
+  "eye": [
+   "#1d1718",
+   "#1d1718",
+   [
+    "eye*"
+   ],
+   0.03
+  ],
+  "white": [
+   "#e8ded4",
+   "#e8ded4",
+   [
+    "white*",
+    "eye*"
+   ],
+   0.03
+  ]
+ }
+}

@@ -13,6 +13,7 @@ var hands: ShaderMaterial               ## of its clock, if it has one
 var steps := PackedVector4Array()       ## rings on the wet floor
 var step_next := 0
 var wheels: Array = []                  ## parts that turn: [node, radians a second], or ride: and how far to the right and up, and how long that takes. -1 - n: it belongs to lift n. Two more, rest and start: it goes one way only
+var swings: Array = []                  ## and those that hang and sway: [node, how much to the side for one cell of length, seconds, where in its swing it begins, how far it leans just now, how fast that changes]
 var figures: Array[Figure] = []         ## drawings that stand in it: light, and people in paint that walk
 var mirrored: Array[Figure] = []        ## the lights among them that its wet floors show, six at most
 var glowing := false                    ## whether light stands in its air
@@ -35,6 +36,7 @@ var gone := 0.0                         ## how much of it is away: 0 nothing, 1 
 static var area := "station"            ## the area this run is in: everything that was painted in the colours of the station wears its colours
 static var her := Vector2(-1e6, 0)     ## where her feet are, in cells, up is positive: some drawings wait for her (figure.gd)
 static var run := 0                    ## how often she has begun: then they wait again
+static var lean := 0.0                 ## where what hangs wants to: to the right (above 0) in a train that brakes, to the left while it gathers speed (Ride)
 static var cut := {}                   ## the shaders for what can go away, by the file they are made from
 
 const SEEN := 1                         ## the layer of what the camera sees
@@ -52,7 +54,10 @@ func open(what: String) -> void:
 	for p: Array in head.parts:
 		part[p[0]] = raw.slice(int(p[1]), int(p[1]) + int(p[2]))
 	var whose: String = what if head.own else (area if head.palette == "station" else head.palette)
-	var pal := _colours("res://art/%s/palette.bin" % whose, (head.rows as Array).size() * 4)
+	var colours := "res://art/%s/palette.bin" % whose
+	if whose == area and head.palette == "station" and FileAccess.file_exists("res://art/%s/lent.bin" % area):
+		colours = "res://art/%s/lent.bin" % area             # all rows the station has today, in the light of this area (art/area.py): its own picture may have fewer
+	var pal := _colours(colours, (head.rows as Array).size() * 4)
 	town = bool(head.get("city", true))
 	var solid := _look("place.gdshader")
 	walls = solid
@@ -62,7 +67,7 @@ func open(what: String) -> void:
 		falls.set_shader_parameter("fall_stroke", (head.rows as Array).find("fall_shade"))
 	var far := is_far(what)                             # open water shows these too
 	var calm := float(head.get("calm", 1.0))            # still water shows everything that is there, its lines too
-	var both := SEEN | DEEP if head.has("pool") and calm < 1.0 else SEEN
+	var both := SEEN | DEEP if head.has("pool") and calm < 1.0 or head.has("mirrored") else SEEN
 	var all := _fill(part, "solid", solid)
 	if all:
 		all.layers = both
@@ -134,6 +139,10 @@ func open(what: String) -> void:
 			glow.render_priority = -1
 			_fill(part, "wheel%d_sky" % wheels.size(), glow, hub)
 		_ink(part, "wheel%d_ink" % wheels.size(), int(order.get("wheel%d_ink" % wheels.size(), 0)), hub)
+		if t.size() == 6:                                   # it hangs there and sways: how much, in how many seconds, where it begins
+			swings.append([hub, float(t[3]), float(t[4]), float(t[5]), 0.0, 0.0])
+			wheels.append([hub, 0.0])
+			continue
 		wheels.append([hub, -deg_to_rad(t[3])] + ([hub.position, Vector3(t[4], t[5], 0), float(t[6])] if t.size() > 4 else []) + t.slice(7))
 	if head.has("figures"):
 		_drawings(head, part, dir + "glow.png")
@@ -530,6 +539,13 @@ func look(delta: float, clock: float) -> void:
 		elif w.size() > 2:              # there, a rest of eight seconds, back, and a rest again
 			var t := pingpong(clock, w[4] + 8.0) - 4.0
 			w[0].position = w[2] + w[3] * smoothstep(0.0, 1.0, clampf(t / w[4], 0.0, 1.0))
+	for s: Array in swings:              # leaning, not turning: so a whole row of straps can be one shape, whatever hangs next to each other
+		var t: float = clock * TAU / s[2] + s[3]
+		if lean != 0.0 or absf(s[4]) + absf(s[5]) > 0.0005:      # it goes there like a pendulum, and swings on when nothing pulls at it any more
+			for k in ceili(delta * 120.0):
+				s[5] += ((lean - s[4]) * 30.0 - s[5] * 3.0) / 120.0
+				s[4] += s[5] / 120.0
+		(s[0] as Node3D).basis = Basis(Vector3(1, 0, 0), Vector3(s[1] * (0.7 * sin(t) + 0.3 * sin(2.3 * t + 1.0)) - s[4], 1, 0), Vector3(0, 0, 1))
 	for f in figures:
 		f.look(clock)
 	if mirrored.any(func(f: Figure) -> bool: return f.says.has("goes")):

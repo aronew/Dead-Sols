@@ -11,6 +11,7 @@
 #   GAME=district web/build.sh  builds the test page of a district that is laid out anew every run (--map=new, docs/district.md). Result: game/export/district
 #   GAME=holes web/build.sh     the same with a short map of its own first (--plan=), on which she earns a move (--earn=). Result: game/export/holes
 #   GAME=gold web/build.sh      the same with full maps only, the first run always on the same one (--first=), for what gold is good for. Result: game/export/gold
+#   GAME=train web/build.sh     the same, but every run begins beside the train (--plan=), with some gold (--gold=), for the ride and those who live there. Result: game/export/train
 #   PACK=1                     goes with any of these: the pictures, sounds and fonts travel in a few big files instead of some 250 small ones
 # What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg, and more pictures for it in web/NAME/.
 # The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
@@ -55,8 +56,7 @@ numbers, plan, earns = (re.search(q, words) for q in (r"--map=([\w,]+)", r"--pla
 if numbers and numbers[1] != "new":                       # only some of them: the others stay at home
     maps["maps"] = [m for m in maps["maps"] if str(m["id"]) in numbers[1].split(",")]
 mine = maps["maps"] * bool(numbers) + ([json.load(open(f"{g}/{plan[1]}"))] if plan else [])
-smithy = re.search(r'const SMITHY := "(\w+)"', run)[1]    # the platform at the end of a map is the one with the bench (run.gd)
-laid = {smithy + "~" * r["name"].endswith("~") if r["role"] == "train" else r["name"] for m in mine for r in m["rooms"] if "name" in r}
+laid = {r["name"] for m in mine for r in m["rooms"] if "name" in r}
 if earns:                                                 # and the place where she earns a move, for each small room it can stand in for (run.gd)
     first = [min((r for r in m["rooms"] if r["role"] == "find" and not r.get("big")), key=lambda r: r["step"], default=None) for m in mine]
     laid |= {re.search(r'const EARNED := "(\w+)"', run)[1] + "~" * r["name"].endswith("~") for r in first if r}
@@ -64,8 +64,14 @@ if mine and (plan or numbers[1] != "new"):
     maps["crossings"] = {k: v for k, v in maps["crossings"].items() if any(r.get("cross") == k for m in mine for r in m["rooms"])}
 if laid:
     known = " ".join(laid)
+says = lambda names: [json.load(open(f)) for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json")]
+# where a train takes her on, she rides in it: the inside of it, the strips of the world outside and the platform where it stops ("rides"), and those who live there ("people")
+ride = set() if market else {r for r in every if any("rides" in d for d in says([r]))}
+if any("train" in d for d in says(every & set(re.findall(r"[a-z]+", known)))):
+    known += " " + " ".join(ride)
+    laid |= ride if laid else set()
 rooms = every - set(re.findall(r"[a-z]+", known))
-bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for d in [json.load(open(f))] for q in d.get("pieces", []) + ([["gate_on"]] if "train" in d else []) + ([["bench_hammer"], ["bench_press"]] if "bench" in d else []) + [[f"{s[0]}_{how}{way}"] for s in d.get("signs", []) if isinstance(s[0], str) for how in ("on", "off") for way in ("", "_flip")] + ([["case"], ["case_open"]] if "secret" in d or "den" in d else [])}      # the way to a train has its own sign, a low hole the one of its move, and a hidden room a case
+bits = lambda names: {q[0] for n in names for f in glob.glob(f"{g}/rooms/{n}_*.json") for d in [json.load(open(f))] for q in d.get("pieces", []) + ([["gate_on"]] if "train" in d else []) + [[f"{s[0]}_{how}{way}"] for s in d.get("signs", []) if isinstance(s[0], str) for how in ("on", "off") for way in ("", "_flip")] + ([["case"], ["case_open"]] if "secret" in d or "den" in d else []) + [[s] for s in d.get("rides", {}).get("strips", []) + d.get("rides", {}).get("halt", [])[:1]]}      # the way to a train has its own sign, a low hole the one of its move, and a hidden room a case
 shafts = {q[0] for c in maps["crossings"].values() for q in c["pieces"]}
 of_maps = shafts | {q.replace("park_", "fest_") for q in shafts} | {"case", "case_open", "capsule", "capsule_on", "capsule_left", "capsule_right", "capsule_left_front", "capsule_right_front"} | {d for d in os.listdir(f"{g}/art") if d.startswith(("gate_", "hint_", "sign_"))}      # every other lift tower is a store for festival floats (run.gd)
 pieces = of_maps | bits(every) | {d for d in os.listdir(f"{g}/art") if d.startswith(("park_", "fest_"))}      # what no map asks for as well, so that it stays at home
@@ -79,8 +85,11 @@ who = lambda d: {k for e in d.get("spots", []) + ([d["guard"]] if earns and "gua
 met = set() if market else {k for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json") for k in who(json.load(open(f)))}
 stays |= foes - met
 stays |= {b for a, b in re.findall(r'"(\w+)": "(\w+)"', re.search(r"const WITH := \{(.*?)\}", open(f"{g}/src/art.gd").read())[1]) if a in foes - met}      # and the layer that belongs to him
+folk = lambda names: {w for d in says(names) for w in d.get("people", {})}
+stays |= folk(every) - (set() if market else folk(every - rooms))
 print("enemies of single districts:", ", ".join(sorted(foes & met)) or "none")
 silent = {"coin.wav", "chest.wav"} | (set() if laid else {"gold.wav", "tink.wav", "short.wav"}) | ({"rumble.wav"} if not laid and not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
+silent |= set() if folk(every - rooms) else {f"{n}.wav" for n in ("rolling", "joint", "roof_rain", "brakes", "halt", "door", "glasses", "tap", "iron", "servo", "hearth", "engine")}      # what one hears in the train and nowhere else
 print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
 # the colours and the far city of an area stay at home when none of its rooms is on the page
 here = {json.load(open(f)).get("area", "station") for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")}
@@ -119,7 +128,7 @@ def squeeze(f):
     if im.mode not in ("RGB", "RGBA"):
         im = im.convert("RGBA" if "transparency" in im.info or "A" in im.mode else "RGB")
     parts = {f"{dst}.webp": im}
-    if "/hero_" in os.path.dirname(f) or os.path.basename(os.path.dirname(f)) in foes:
+    if "/hero_" in os.path.dirname(f) or os.path.basename(os.path.dirname(f)) in foes | folk(every):
         parts = {f"{dst}.{i}.webp": im.crop((0, y, im.width, min(y + STRIP, im.height))) for i, y in enumerate(range(0, im.height, STRIP))}
     for name, part in parts.items():
         part.save(name, "WEBP", lossless=True, quality=100, method=5, exact=True)

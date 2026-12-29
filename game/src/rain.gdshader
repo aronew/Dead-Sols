@@ -14,7 +14,7 @@ uniform vec2 roofs_deep[8];                 // from, to
 uniform vec2 roofs_part[8];                 // the strip of the picture that belongs to its room
 uniform sampler2D open : filter_nearest, repeat_disable, hint_default_white;     // of a tall level: where the rain gets to, a pixel for every cell
 uniform vec4 open_box = vec4(0.0);          // from x, from height, how wide, how high. Without it there is no such picture
-const float LEAN = 0.085;
+uniform float lean = 0.085;                 // how far it slants: a train that rides meets it
 
 void vertex() {
 	vec4 p = PROJECTION_MATRIX * VIEW_MATRIX * vec4(CAMERA_POSITION_WORLD.xy, -deep, 1.0);
@@ -29,7 +29,7 @@ void fragment() {
 	for (int layer = 0; layer < 2; layer++) {
 		float id = float(layer) * 31.0 + deep;
 		float w = gap * (1.0 + 0.6 * float(layer));
-		float u = (at.x - at.y * LEAN) / w + float(layer) * 0.37;
+		float u = (at.x - at.y * lean) / w + float(layer) * 0.37;
 		float col = floor(u);
 		float speed = 27.0 * (0.92 + 0.16 * hash(vec2(col, id)));
 		float period = stroke * (6.0 + 3.0 * hash(vec2(col, id + 3.0)));
@@ -44,7 +44,7 @@ void fragment() {
 	}
 	for (int i = 0; i < 8; i++) {
 		if (roofs[i].w > 0.5 && SCREEN_UV.x > roofs_part[i].x && SCREEN_UV.x < roofs_part[i].y && at.y < roofs[i].z && deep > roofs_deep[i].x && deep < roofs_deep[i].y) {
-			float x = at.x + (roofs[i].z - at.y) * LEAN;       // where this stroke came past the roof
+			float x = at.x + (roofs[i].z - at.y) * lean;       // where this stroke came past the roof
 			if (x > roofs[i].x && x < roofs[i].y) {
 				a = 0.0;
 			}

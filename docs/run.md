@@ -1,6 +1,6 @@
 # One run (a plan)
 
-**This is a proposal, and not all of it is agreed.** What is agreed, wanted or open stands in the [design document](gdd.md), and that one counts. Built so far, on test pages only: the layout of one district, the teleporters, train rides between districts, and the first place of three districts. This page describes what one run looks like from the first station to the last boss, and what makes the next run worth starting. Open decisions are at the end. Every number is a first value to try, not a result.
+**This is a proposal, and not all of it is agreed.** What is agreed, wanted or open stands in the [design document](gdd.md), and that one counts. Built so far, on test pages only: the layout of one district, the teleporters, train rides between districts with Nagi, Kuri and Momo on board ([train.md](train.md)), and the first place of three districts. This page describes what one run looks like from the first station to the last boss, and what makes the next run worth starting. Open decisions are at the end. Every number is a first value to try, not a result.
 
 ## The line
 

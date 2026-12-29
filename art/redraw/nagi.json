@@ -1,0 +1,350 @@
+{
+ "about": "The layout sheets, the words that go with them, and how the finished drawings are cleaned up. The tray is an exact shape and laid on by fit.py; the sheets show a plain one (part salver), so that the hand lies under it as it should, and mend_nagi.py takes the drawn one away again. The glasses are in no drawing: the game puts them on the points glass0, glass1, glass2, and into her fingers at the point pinch, behind the drawing. The sheets show the 23 drawings of the clip sheet (art/render.sh nagi sheet); every drawing in the game is laid together and bent out of them: fit.py nagi stand and offer, nagi_read.py (takes each one apart into hair, legs, body and head), mend_nagi.py (nagi_bends.json, from art/blender/bends_nagi.py), then pack.py nagi. The row seen: what a colour came out as on each sheet, measured, so that both sheets end up with the same ones. Colour rows: as drawn, in the game, the parts of the 3D figure it belongs to, how far from that part it may appear, in cells. A \"/\" in a sheet begins a new row (layout.py packs it closely). The second picture is hers with the three glasses taken off the tray.",
+ "mirror": false,
+ "px_per_cell": 372,
+ "sheets": {
+  "stand": "sheet:0-5 / sheet:6-11",
+  "offer": "sheet:12-17 / sheet:18-22"
+ },
+ "words": {
+  "rough": "mannequin poses of one tall woman with very long hair who carries a small tray",
+  "looks": "correct anatomy of a tall, slim, upright, elegant grown woman who keeps the bar on a night train: calm, sure of herself, friendly and a little amused. Her poses are those of a waiter at work, matter-of-fact and dignified. She is drawn exactly as in image 2, with the SAME face, the same clothes and the same proportions in every drawing: a slim face with a straight nose, a small closed mouth, light blue eyes under calm lids, thin brows, one ear, never pointed; very long straight light blue hair with a straight fringe that ends just over the eyes, one narrow lock in front of the ear, and all the rest falling down behind her back to below the belt, cut off bluntly at the ends. The hair has exactly the outline it has in image 1, also where it swings; it is light blue, dark blue where its inner side is seen, with a few long dark blue folds, never single thin hairs. She wears a white shirt with an open collar and wide sleeves rolled up to just above the elbow, a black waistcoat with two round grey buttons that ends just above the belt, a plain black skirt with a black belt and a square grey buckle, dark tights, and plain black boots that reach up over the knees, with a high straight block heel; long white gloves up to the elbow, with exactly ONE light blue band round each forearm. Both hands are slim gloved hands with five fingers each, four fingers and a thumb, never more and never fewer. Few large folds, no small wrinkles, no patterns.",
+  "props": "The tray: on the open hand FARTHER from the viewer, the one held out in front of her, lies exactly ONE small flat dark tray, seen exactly from the side, so that it is only a thin straight dark bar. It is perfectly level in every drawing, as long and as thin as in image 1 and in exactly the same place, and it is EMPTY: no glass, no bottle, no cup and no cloth on it in any drawing. The palm and the four fingers of that hand lie flat under it. The hand NEARER to the viewer is always EMPTY: it holds no glass and nothing else. Where it rests on her hip in image 1, four fingers lie side by side in front and the thumb is hidden behind; where it is in front of her, its fingers are placed as in image 1, and the space between them stays empty.",
+  "points": "the head, shoulders, waist, elbows, hands, knees, heels, the ends of the hair and both ends of the tray",
+  "motion": {
+   "stand": "stand quietly on the spot, the feet the same in all twelve drawings. Top row, from the left: the first stands at rest, seen exactly from the side, the near hand on her hip, looking straight ahead with open eyes; the second is the same with the head lowered a very little and the eyes SHUT; in the third she looks up and the head begins to turn towards the viewer, eyes open, a half smile; in the fourth head and chest are turned a little towards the viewer, the chin raised, a half smile, the tray lifted slightly; the fifth stands at rest like that, the head turned a little towards the viewer and tilted a little to one side, the half smile; the sixth looks straight ahead and down at the tray again, the near hand just leaving the hip, the elbow behind her. Bottom row, from the left, six moments in which the near hand reaches for something very small on the tray, lifts it, looks at it and puts it back, but the thing itself is NOT drawn: in the first the near forearm crosses in front of her at the height of the waistcoat, fingers forward; in the second the near hand reaches over the near end of the tray, the fingers half closed, the eyes on it; in the third the hand is raised above the tray, the elbow bent; in the fourth it is held up in front of her at the height of the eyes, the fingers half closed, and she looks at it with the chin raised; in the fifth it is there still, the wrist turned, so that the forefinger and the thumb point up, the head tilted a little, a half smile; in the sixth the hand has come down over the near end of the tray and is open, the five fingers spread, a half smile",
+   "offer": "hold the tray out to somebody in front of her and take it back. The near hand rests on her hip in all eleven drawings, the back is straight, the half smile stays. Top row, from the left: in the first she stands upright and draws the tray a little towards her, just below shoulder height, the eyes on it; in the second she begins a small step forward with the far foot, the far knee bent, its heel off the ground; in the third the far heel touches the ground in front of her, the tray is on its way forward and down, the hair trails behind; in the fourth both feet are on the ground, the far one a little ahead, the tray at the height of her belt; in the fifth she leans forward a little like a polite waiter, the back straight, the far arm stretched forward and down, the tray at its lowest, the heel of the near foot a little off the ground; the sixth holds it out calmly, the head a little higher and tilted to one side, looking ahead. Bottom row, from the left: in the first she still holds the tray out, and looks at it; in the second she straightens up and nods, the head bowed, the eyes SHUT, the tray coming back up; in the third the far foot steps back, the far knee bent, the head still bowed, the eyes SHUT, the tray half way between belt and shoulder; in the fourth she stands upright with the feet together, the chin raised, the eyes open, the head turned a little towards the viewer, the hair hanging straight down; in the fifth she stands at rest like that, and all her hair swings out behind her to the left"
+  }
+ },
+ "ground": "#a6b3ab",
+ "ink": [
+  "#0b0c0f",
+  "#0c1016"
+ ],
+ "exact": {
+  "tray": {
+   "colour": "#17171a",
+   "line": 1.5,
+   "over": 0.075
+  },
+  "rim": {
+   "colour": "#3a3a40",
+   "line": 0,
+   "over": 0.075
+  }
+ },
+ "fine": [
+  "skin",
+  "skin_shade",
+  "band",
+  "band_shade",
+  "iris",
+  "white",
+  "lip",
+  "button",
+  "belly"
+ ],
+ "loose": [
+  "hair",
+  "fringe",
+  "lock",
+  "fold",
+  "inside",
+  "brow"
+ ],
+ "mend": "mend_nagi",
+ "hairline": 9,
+ "scale": 1.0,
+ "colours": {
+  "hair": [
+   "#5fb6f6",
+   "#5fb6f6",
+   [
+    "hair",
+    "fringe",
+    "lock",
+    "fold",
+    "inside",
+    "brow"
+   ],
+   0.16
+  ],
+  "hair_shade": [
+   "#215d94",
+   "#215d94",
+   [
+    "hair",
+    "fringe",
+    "lock",
+    "fold",
+    "inside",
+    "brow"
+   ],
+   0.16
+  ],
+  "skin": [
+   "#fde2d3",
+   "#fde2d3",
+   [
+    "skin",
+    "ear",
+    "neck",
+    "breast"
+   ],
+   0.06
+  ],
+  "skin_shade": [
+   "#cfa596",
+   "#cfa596",
+   [
+    "skin",
+    "ear",
+    "neck",
+    "breast",
+    "belly"
+   ],
+   0.06
+  ],
+  "belly": [
+   "#fde2d3",
+   "#fde2d3",
+   [
+    "belly"
+   ],
+   0.05
+  ],
+  "shirt": [
+   "#eceaf0",
+   "#eceaf0",
+   [
+    "shirt",
+    "collar",
+    "sleeve",
+    "sleeveF",
+    "cuff",
+    "cuffF"
+   ],
+   0.07
+  ],
+  "shirt_shade": [
+   "#a5a7bc",
+   "#a5a7bc",
+   [
+    "shirt",
+    "collar",
+    "sleeve",
+    "sleeveF",
+    "cuff",
+    "cuffF"
+   ],
+   0.07
+  ],
+  "glove": [
+   "#efebea",
+   "#efebea",
+   [
+    "glove",
+    "gloveF"
+   ],
+   0.06
+  ],
+  "glove_shade": [
+   "#aca8aa",
+   "#aca8aa",
+   [
+    "glove",
+    "gloveF"
+   ],
+   0.06
+  ],
+  "band": [
+   "#3fa5ee",
+   "#3fa5ee",
+   [
+    "band",
+    "bandF"
+   ],
+   0.035
+  ],
+  "band_shade": [
+   "#256fa6",
+   "#256fa6",
+   [
+    "band",
+    "bandF"
+   ],
+   0.035
+  ],
+  "vest": [
+   "#2a282b",
+   "#2a282b",
+   [
+    "vest"
+   ],
+   0.08
+  ],
+  "vest_shade": [
+   "#161518",
+   "#161518",
+   [
+    "vest"
+   ],
+   0.08
+  ],
+  "skirt": [
+   "#252426",
+   "#252426",
+   [
+    "skirt",
+    "slit"
+   ],
+   0.08
+  ],
+  "skirt_shade": [
+   "#131215",
+   "#131215",
+   [
+    "skirt",
+    "slit"
+   ],
+   0.08
+  ],
+  "belt": [
+   "#1e1d1f",
+   "#1e1d1f",
+   [
+    "belt"
+   ],
+   0.03
+  ],
+  "tights": [
+   "#735e5d",
+   "#735e5d",
+   [
+    "tights",
+    "tightsF",
+    "slit"
+   ],
+   0.05
+  ],
+  "tights_shade": [
+   "#4e4141",
+   "#4e4141",
+   [
+    "tights",
+    "tightsF",
+    "slit"
+   ],
+   0.05
+  ],
+  "boot": [
+   "#39383d",
+   "#39383d",
+   [
+    "boot",
+    "bootF"
+   ],
+   0.08
+  ],
+  "boot_shade": [
+   "#19181b",
+   "#19181b",
+   [
+    "boot",
+    "bootF"
+   ],
+   0.08
+  ],
+  "button": [
+   "#7d7c80",
+   "#7d7c80",
+   [
+    "button",
+    "buckle"
+   ],
+   0.03
+  ],
+  "iris": [
+   "#3c92c8",
+   "#3c92c8",
+   [
+    "iris"
+   ],
+   0.025
+  ],
+  "white": [
+   "#f6edeb",
+   "#f6edeb",
+   [
+    "white",
+    "iris",
+    "eye"
+   ],
+   0.02
+  ],
+  "lip": [
+   "#d98f86",
+   "#d98f86",
+   [
+    "lip"
+   ],
+   0.02
+  ],
+  "tray": [
+   "#17171a",
+   "#17171a",
+   [
+    "salver"
+   ],
+   0.05
+  ]
+ },
+ "seen": {
+  "stand": {
+   "hair": "#69b3ee",
+   "hair_shade": "#2c618d",
+   "skin": "#e8d8cf",
+   "skin_shade": "#a18c86",
+   "belly": "#e9d2c8",
+   "shirt": "#dcdadf",
+   "shirt_shade": "#8b8c9b",
+   "glove": "#edecec",
+   "glove_shade": "#b0b0b4",
+   "band": "#5faeee",
+   "band_shade": "#2b6491",
+   "vest": "#2e2c2c",
+   "vest_shade": "#161515",
+   "skirt": "#2e2c2c",
+   "skirt_shade": "#1a1919",
+   "belt": "#343333",
+   "tights": "#6e615e",
+   "tights_shade": "#4b4342",
+   "boot": "#4b4a4b",
+   "boot_shade": "#222120",
+   "button": "#75716f"
+  },
+  "offer": {
+   "hair": "#69b7f6",
+   "hair_shade": "#2b5f93",
+   "skin": "#fadac9",
+   "skin_shade": "#a3887d",
+   "belly": "#fadac9",
+   "shirt": "#e2e1e7",
+   "shirt_shade": "#8c8d9f",
+   "glove": "#eeeded",
+   "glove_shade": "#b9babe",
+   "band": "#5cb1f6",
+   "band_shade": "#2a6193",
+   "vest": "#333231",
+   "vest_shade": "#1f1e1d",
+   "skirt": "#2d2c2b",
+   "skirt_shade": "#212020",
+   "belt": "#353434",
+   "tights": "#786461",
+   "tights_shade": "#554646",
+   "boot": "#474649",
+   "boot_shade": "#222120",
+   "button": "#7a797b"
+  }
+ }
+}

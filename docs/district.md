@@ -59,7 +59,7 @@ One map takes one to three seconds.
 | `node tools/plan/maps.js prove 4 --earn=tramwash` | the same map as long as the knee slide is not hers |
 | `node tools/plan/maps.js plan FILE` | proves a map that was laid by hand, like `game/district/short.json` |
 | `godot --path game -- --map=17` | plays this map; `--map=new` another one in every run, `--map=4,13,30` one of these |
-| `godot --path game -- --plan=res://district/short.json --map=4,13` | every run begins with this map laid by hand, and those of `--map` come after the train |
+| `godot --path game -- --plan=res://district/short.json --map=4,13` | every run begins with this map laid by hand, and those of `--map` come after the train. `last_stop.json` is only the platform with the train |
 | `godot --path game -- --map=4 --earn=slide` | she begins without the knee slide: the first small room is the tram wash until it is hers |
 
 `FILE=other.json` in front of a command takes another file than `game/district/maps.json`.
@@ -89,6 +89,7 @@ One map takes one to three seconds.
 - **x, y:** where the top left cell of a room lies in the map.
 - **role:** `road`, `cross`, `side` (the great place beside the road), `find` (a small room; `big`: with the big find), `train`.
 - **step:** how many places of the road lie before it. A crossing, and what hangs at it, has the step of the place before it plus one half. The game reads from it how strong the enemies are.
+- **begin:** only in a map laid by hand, in its first room: how far into it she begins. Without it she stands at the left end.
 - **links:** `[room, door, room, door, "road" or "side", way]`. For a place door 0 is the left one and door 1 the right one, for a crossing it is the number in its `doors`. way: 1 if this joint is walked to the right on the way to the train or to the find, -1 to the left.
 
 The ways for the test player lie in `game/tests/ways`: `map_17.json` leads to the train from everywhere, `map_17_1.json`, `_2` and `_3` lead to the finds in the order of the road, and `map_17_tour.json` lists these goals. A way is `{"column,row": next step}`, with the steps of `tools/ways.js`.
@@ -127,7 +128,7 @@ At the end of every side way stands a case, and in the great one two. A case ope
 
 The number keys for other weapons are off in a district, or there would be nothing to find.
 
-**A weapon out of a case costs gold,** and where two stand side by side she gets only one of them. On the platform a workbench makes the sword and the gun she carries stronger. All of that stands in [gold.md](gold.md).
+**A weapon out of a case costs gold,** and where two stand side by side she gets only one of them. On the train Kuri makes the sword and the gun she carries stronger. All of that stands in [gold.md](gold.md).
 
 It is all in `game/src/road/road.gd`. A room with a find says where: `"find": [17.3, 10]`, the column and the row of the floor. The cases are pieces like any other, `art/blender/case.py` and `case_open.py`.
 
@@ -156,11 +157,23 @@ It is all in `game/src/road/ports.gd`. A room says where one stands: `"port": [2
 
 ## The train
 
-The platform is the last room of a map, and the train on it is a piece, `carriage`. Its floor belongs to the room. `"train": [27.2, 50]` are the columns in which she counts as aboard, all of the open carriage. After a moment in there the doors shut, the train pulls away with her, and the next district begins at its station: another map, stronger enemies, life and flasks full. She keeps what she carries. Once the doors are shut nobody can hurt her. The ride itself is `game/src/train.gd`. It works wherever a room has a `train`, also without a map: see `--stops=` in [look.md](look.md#another-area).
+The platform is the last room of a map, and the train on it is a piece, `carriage`. Its floor belongs to the room. `"train": [27.2, 50]` are the columns in which she counts as aboard, all of the open carriage. After a moment in there the doors shut and the train pulls away with her (`game/src/train.gd`). Once the doors are shut nobody can hurt her. The picture closes, and opens again inside the moving train.
+
+**The ride** (`game/src/ride.gd`, the room `train_01`) is what lies between two districts: she walks through the coaches, past Nagi, Kuri and Momo, and gets off through the red door at the far end. What it is like in there stands in [train.md](train.md). It works wherever a room has a `train`, also without a map: see `--stops=` in [look.md](look.md#another-area).
+
+- **It rolls on as long as she likes.** It still gathers speed when the picture opens. Nothing pushes her, and nothing in there has to be done.
+- **Who only runs is through in eight seconds.** Before the last coach it brakes: what hangs leans forward, a lit platform slides in behind the red door, and the two halves of the door go apart. It is open when she gets there. Nobody has to press anything: in the doorway she runs out by herself. If she turns round, the train stands there with its door open.
+- **She is the same when she gets off:** gold, weapons and their marks. Life and flasks are only filled at the station of the next district. The key for a new run works everywhere in it.
+- **It is no district.** `run.legs` goes up once per train, when she has got off. There is no small map, no teleporter and no enemy, and no dice are thrown: with the same seed the same map follows.
+- **Where it stands is worked out when the brakes take hold:** never so that a mast of the line outside is in front of the door (`MASTS` in `ride.gd`).
+
+`--rooms=train` begins in it, with `--map=30` as part of a run, and `--ride=0` leaves it out: then the train leads straight into the next district. How such a room is built stands in [rooms.md](rooms.md), under "A room that rides".
+
+The next district begins at its station: another map, stronger enemies, life and flasks full. She keeps what she carries.
 
 When she dies, a run begins again in a new district, with the katana and the red SMG.
 
-The places of the next district are opened while the picture is dark, one in every tick (`Road.opens_next`), after a ride, after a death and after the key for a new run. Each of them takes a moment, and while she still ran about on the platform the picture would stand still for it.
+Places are only opened while the picture is dark, one in every tick (`_opens_next` in `main.gd`): the inside of the train after the doors have shut, and the next district after the ride, after a death and after the key for a new run. Each of them takes a moment, and while she still ran about the picture would stand still for it. The drawings of the three who live on the train are read bit by bit while she is on the platform (`Ride.comes`), and put away when she has got off. While she rides, what every district has again (its station and the pieces its places are put together from) stays open, unseen: so the next one is there as fast as without the train.
 
 ## The small map
 
@@ -181,6 +194,13 @@ godot --headless --path game --fixed-fps 60 res://tests/road.tscn -- --map=new -
 This one takes every find, goes with every teleporter, back from the dead ends and over the map, rides thirty trains, dies in between, and checks what she carries, what lies in the cases and what the small map shows.
 
 ```bash
+godot --headless --path game --fixed-fps 60 res://tests/train.tscn -- --map=30,13 --seed=4 --only=none --wild=10
+godot --headless --path game --fixed-fps 60 res://tests/train.tscn -- --stops=harbour,platform/towers,platform --only=none
+```
+
+The ride: how long somebody takes who only runs, a minute of standing about, turning round after the brakes, nine ways to come to the red door, the key for a new run in every part of it, and what she has before and after. `--wild=10` rides ten more times with random keys.
+
+```bash
 godot --headless --path game --fixed-fps 60 res://tests/plan.tscn -- --map=new
 ```
 
@@ -197,7 +217,7 @@ node tools/plan/way.js 17
 godot --headless --path game --fixed-fps 60 --quit-after 14000 -- --map=17 --bot=run --only=none --trace
 ```
 
-The test player goes straight to the train. `--bot=seek` takes every find on the way and comes back with the teleporters, `--bot=play` does that too and fights.
+The test player goes straight to the train, through it and on into the next district. `--bot=seek` takes every find on the way and comes back with the teleporters, `--bot=play` does that too and fights.
 
 ```bash
 godot --headless --path game --fixed-fps 60 res://tests/wild.tscn -- --map=17 --seed=3 --scenes=40 --foes

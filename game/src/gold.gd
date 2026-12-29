@@ -46,7 +46,8 @@ const SIGHT := 12.0                   ## what lies no further away than this com
 const DEEP := 3.5                     ## what falls so far below her, or below him who lost it, turns round
 const LOST := 15.0                    ## and what is further away than this while it flies has arrived: she took a teleporter
 const PAYS := 6                       ## ticks a plate needs from her into a case,
-const PAID := 12                      ## and until all of them are in. They leave her as fast as at the bench (Bench.POURS)
+const POURS := 5.0                    ## one after the other leaves her, all of them in so many,
+const PAID := 12                      ## and until all of them are in
 const LIFTS_OFF := 5                  ## ticks it rises before it sets off
 const TOP := 0.95                     ## cells a tick at most. She runs 0.164, slides 0.26, falls 0.33
 const HEART := Vector2(0, -1.0)       ## where it goes to, from her feet
@@ -239,7 +240,7 @@ func spill(at: Vector2) -> void:
 		burst(at, sum, game.hero.pos.y)
 
 
-## She pays: a few plates pour from her into that spot, as they do onto the smith's bed (Bench), and all of them are there after PAID ticks. What they are worth has
+## She pays: a few plates pour from her into that spot, and all of them are there after PAID ticks. What they are worth has
 ## already left her purse. wide: how broad the opening is.
 func pay_out(to: Vector2, sum: int, wide := 0.0) -> void:
 	var n := clampi(sum / 25, 4, 12)
@@ -249,7 +250,7 @@ func pay_out(to: Vector2, sum: int, wide := 0.0) -> void:
 		p.to = to + Vector2(wide * (fposmod(0.1 + i * 0.618, 1.0) - 0.5), 0)
 		p.by = Vector2(lerpf(p.from.x, p.to.x, 0.5), minf(p.from.y, p.to.y) - 0.65 - 0.13 * (i * 3 % 5))
 		p.hers = true
-		p.t = -floori(Bench.POURS * i / n)
+		p.t = -floori(POURS * i / n)
 		p.off = 0
 		p.pose = i                                             # every other one is heard
 		p.deep_v = 0.0

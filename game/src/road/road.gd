@@ -1,7 +1,7 @@
 class_name Road
 extends Cases
 ## What a district has besides its places: cases with a weapon in them at the ends of its side ways, the gold to pay for them (Gold), teleporters (Ports), the
-## smith's workbench (Bench), and the train at the end of its road, which takes her on to the next district. Only there when the run has a map (Run.layout,
+## smith on the train that comes after it (Forge), and the train at the end of its road, which takes her on to the next district. Only there when the run has a map (Run.layout,
 ## docs/district.md).
 
 const APART := 2.7                    ## two cases of one find stand so far to each side of its middle
@@ -11,24 +11,22 @@ var been := {}                        ## the rooms she has been in since this di
 var plan := SmallMap.new()
 var ports := Ports.new()
 var gold := Gold.new()
-var bench := Bench.new()
+var forge := Forge.new()              ## what the smith on the train does for her
 var places := 0                       ## and how many places in this whole run: neither crossings nor the small rooms count
-var ahead: Array = []                 ## what the next district needs and is not open yet
-var looked := false                   ## that has been found out
 
 
 func _init() -> void:
 	super()
 	plan.road = self
 	add_child(ports)
-	add_child(bench)
+	add_child(forge)
 	add_child(gold)
 
 
 ## Once, when everything else is there.
 func open() -> void:
 	gold.open(game)
-	bench.game = game
+	forge.open_for(game)
 	Edge.read()
 
 
@@ -36,8 +34,6 @@ func open() -> void:
 func begin(seed_: int, on: bool) -> void:
 	empty()
 	been.clear()
-	ahead.clear()
-	looked = false
 	if not on:
 		places = 0
 	rng.seed = seed_
@@ -61,7 +57,7 @@ func begin(seed_: int, on: bool) -> void:
 	for f in finds:
 		f.price = PRICE
 	gold.begin(on, game.wealth)
-	bench.begin()
+	forge.begin()
 	ports.game = game
 	ports.begin()
 	plan.measure()
@@ -77,19 +73,20 @@ func tick() -> void:
 	for a: Arm in [hero.sword, hero.gun]:                      # long before she can pay for it the light knows how it will lie on what she carries
 		if a and not Edge.learns(a.art):
 			break
+	if game.run.riding:                                        # and how the katana lies in her drawings: it may have to be taken out of them (Hero._slings)
+		Edge.learns("hero")
 	ports.tick()
-	bench.tick()
+	forge.tick()
 	if ports.at_hand or ports.busy():                          # one thing at a time: what she stands in comes before what stands beside it
 		at_hand = null
-	_leaves()
 
 
 ## Does she stand before something that has a price?
 func asks() -> bool:
-	return (at_hand != null and at_hand.price > 0) or (bench.at_hand != null and bench.price(bench.at_hand) > 0)
+	return (at_hand != null and at_hand.price > 0) or forge.asks_for_gold()
 
 
-## The player's hands: what lies in the case at hand is taken with a key of its own, and the same key uses the teleporter she stands in and pays the smith.
+## The player's hands: what lies in the case at hand is taken with a key of its own, and the same key uses the teleporter she stands in, asks the smith and pays him.
 ## It is a key that shoots elsewhere, but never beside one of them, and the button on a phone never does.
 func hands(pad: Pad) -> void:
 	if ports.choosing:                                         # time stands still while the map is open
@@ -97,6 +94,13 @@ func hands(pad: Pad) -> void:
 		grip = pad.take_held
 		pad.clear()
 		game.frozen = maxi(game.frozen, 2)
+		return
+	if forge.open:                                             # and at the smith's it goes on, but her keys only choose
+		var way := forge.reads(pad)
+		grip = pad.take_held
+		var on := pad.x
+		pad.clear()
+		pad.x = way if forge.open or forge.work == 0 else on
 		return
 	if ports.quiet > 0:
 		ports.quiet -= 1
@@ -110,17 +114,17 @@ func hands(pad: Pad) -> void:
 			pad.clear()
 			game.frozen = maxi(game.frozen, 2)
 		_grips(pad)
-	elif pad.take and bench.at_hand:
-		bench.take()
+	elif forge.hears(pad):
+		forge.asks()
 		grip = true
-		_grips(pad)
+		pad.clear()
 	else:
 		super(pad)
 
 
-## Is there a case, a teleporter or the workbench close by?
+## Is there a case, a teleporter or the smith close by?
 func beside(at: Vector2) -> bool:
-	return super(at) or bench.beside(at) or ports.all.any(func(p: Ports.Port) -> bool: return _close(at, p.at))
+	return super(at) or forge.beside(at) or ports.all.any(func(p: Ports.Port) -> bool: return _close(at, p.at))
 
 
 ## She comes into a room of the district.
@@ -128,7 +132,7 @@ func enters(r: Room) -> void:
 	var fresh := not been.has(r.index)
 	been.get_or_add(r.index, Vector2(game.hero.pos.x, game.hero.pos.x))
 	super(r)
-	if not fresh or r.crossing or r.role in ["find", "train"]:
+	if not fresh or r.crossing or r.role in ["find", "train"] or game.run.riding:
 		return
 	places += 1
 	game.farthest = maxi(game.farthest, places - 1)
@@ -143,45 +147,26 @@ func tapped(at: Vector2, finger := true) -> void:
 		ports.tapped(at, finger)
 	elif finger and ports.usable() and Rect2(game.on_screen(ports.at_hand.at) + Vector2(-190, -500 - Hud.LIFT), Vector2(380, 520 + Hud.LIFT)).has_point(at):
 		ports.use()
-	elif finger and bench.at_hand and Rect2(game.on_screen(bench.at_hand.at) + Vector2(-150, -360), Vector2(300, 380)).merge(bench.at_hand.words.grow(12.0)).has_point(at):
-		bench.take()
+	elif forge.open:
+		forge.tapped(at, finger)
+	elif finger and forge.at_hand and Rect2(game.on_screen(forge.anvil) + Vector2(-110, -200), Vector2(330, 220)).merge(forge.words.grow(12.0)).has_point(at):
+		forge.asks()
 	else:
 		super(at, finger)
-
-
-# ------------------------------------------------------------------ the train
-func _leaves() -> void:
-	if game.train.gone == Train.DARK:
-		game.hud.close_iris()
-	if game.train.gone >= Train.ON and game.ending == 0 and opens_next(true):   # unless somebody wants to begin again
-		game.run.legs += 1
-		game.start(true)
-
-
-## The places of the next district are opened while the picture is dark, one in every tick. Each of them takes a moment, and while she still ran
-## about the picture would stand still for it. Says whether all of them are open.
-func opens_next(by_train: bool) -> bool:
-	if not looked:
-		looked = true
-		ahead = game.run.needs(game.next_dice(by_train), game.run.legs + 1 if by_train else 0)      # a new run begins without any train behind her
-	elif not ahead.is_empty():
-		var q: Array = ahead.pop_front()
-		game.scenery.prepare(q[0], q[1])
-	return ahead.is_empty()
 
 
 # ------------------------------------------------------------------ drawn on the sheet of the characters, behind them
 func show_at(part: float, tint: Color, seen: Rect2) -> void:
 	super(part, tint, seen)
 	ports.show_at(tint)
-	bench.show_at(part, tint, seen)
+	forge.show_at(part)
 	gold.show_at(part, seen, tint)
 
 
 func warm_up() -> void:
 	super()
 	_once(Edge.SHADER)
-	_once(Bench.LOOK)
+	_once(Edge.SHINE)
 	for bent: Vector3 in [Vector3.ZERO, Vector3(0.05, 0.0, 0.0)]:      # she herself with ++, upright and bent (InkSprite): that needs a program of its own
 		var her := InkSprite.new()
 		add_child(her)
@@ -189,9 +174,9 @@ func warm_up() -> void:
 		her.lit(2, Vector2i.ZERO)
 		her.bent = bent
 		_unseen(her)
-	var lies := Sprite2D.new()                                     # and what hangs over the bench
+	var lies := Sprite2D.new()                                     # and what lies on the anvil
 	lies.texture = Art.picture("res://art/arms/giant.png")
-	lies.material = Bench.lit("giant", 2, false)
+	lies.material = Edge.lit("giant", 2, false, false)
 	add_child(lies)
 	_unseen(lies)
 	for where: Node in [self, game.hud]:                            # what hangs on her back, and the card in the corner

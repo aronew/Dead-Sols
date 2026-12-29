@@ -96,7 +96,11 @@ void fragment() {
 	vec4 halo = vec4(0.0);
 	vec3 drawn = c.rgb;
 	c *= tint;
-	light_of_edge(plus, UV / TEXTURE_PIXEL_SIZE, spot, drawn, c, halo, edge_mask, UV);
+	if (gone) {
+		without((UV / TEXTURE_PIXEL_SIZE - page.xy) * fine + paper, c);
+	} else {
+		light_of_edge(plus, UV / TEXTURE_PIXEL_SIZE, spot, drawn, c, halo, edge_mask, UV);
+	}
 #else
 	c *= tint;
 #endif

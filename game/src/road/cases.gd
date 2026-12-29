@@ -127,7 +127,7 @@ func _hold(f: Find, n: String, plus := 0) -> void:
 		var p := Sprite2D.new()
 		p.texture = Art.picture("res://art/arms/%s.png" % PICTURE.get(n, n))
 		p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		p.material = Bench.lit(PICTURE.get(n, n), plus, f.what.is_gun) if plus else look
+		p.material = Edge.lit(PICTURE.get(n, n), plus, f.what.is_gun) if plus else look
 		p.visible = false
 		add_child(p)
 		f.pics.append(p)

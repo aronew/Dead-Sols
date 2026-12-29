@@ -12,7 +12,7 @@ extends RefCounted
 ## --bot=run runs through one room after the other and fights nobody, to see that every door can be reached. In a district: straight to the train.
 ## --bot=seek does the same in a district, but goes to every find first, takes what is there and comes back with the teleporter. So do play, gunner and clumsy.
 ## --bot=duel walks up to one enemy after the other, waits for the blow and answers it with the cut straight through.
-## In a district it buys one of the weapons it finds, takes whatever costs nothing, and spends the rest at the smith's bench: first on its sword. Only
+## In a district it buys one of the weapons it finds, takes whatever costs nothing, and spends the rest with the smith on the train: first on its sword. Only
 ## --bot=seek buys whatever it can pay.
 ## It only presses buttons a player could press, and it reads the same warnings.
 
@@ -262,6 +262,11 @@ func _travel(pad: Pad, h: Hero) -> void:
 	if not h.grounded:                                  # over an edge: on, all the way down. That is how the ways were tried
 		pad.x = going
 		return
+	if game.run.riding:                                 # through the train, and out at its door
+		if not _upgrades(pad, h):
+			pad.x = 1.0 if not game.ride.stands() or game.ride.past() < 0.0 else -1.0
+			going = pad.x
+		return
 	var lift := _lift()
 	if lift and lift.vel != 0.0:
 		_carried(pad, h, lift)
@@ -275,6 +280,10 @@ func _travel(pad: Pad, h: Hero) -> void:
 		r = Room.new()
 		r.name = _leg()
 		r.w = 100000
+	elif r.data.has("train"):                             # rooms in a row that end at a train: into it
+		pad.x = 1.0
+		going = 1.0
+		return
 	if not ways.has(r.name):
 		var file := "res://tests/ways/%s.json" % r.name.replace("_01~", "_flip").replace("_01", "")
 		ways[r.name] = Art.read_json(file) if ResourceLoader.exists(file) else {}
@@ -392,21 +401,35 @@ func _wants(f: Road.Find) -> bool:
 	return f.price == 0 or (f.price <= game.road.gold.purse.has and (script_name == "seek" or not bought))
 
 
-## At the workbench before the train: it has its sword worked on as long as it can pay, and then its gun.
+## On the train: it stops at the smith's and has its sword worked on as long as it can pay, and then its gun. As long as this says true it is busy with him.
 func _upgrades(pad: Pad, h: Hero) -> bool:
-	if script_name == "run" or h.state != Hero.S.MOVE or not h.grounded:
+	if script_name == "run" or game.road == null or not game.people.drawn.has("kuri") or game.ride.leaves():
 		return false
-	var bench: Bench = game.road.bench
-	for s in bench.spots:
-		if s.room.index != game.here or s.what != h.carries(s.gun) or bench.price(s) == 0 or bench.price(s) > game.road.gold.purse.has:
-			continue
-		if bench.at_hand == s:
-			pad.take = press_wait == 0
-			press_wait = 12 if pad.take else press_wait
-		elif absf(s.at.x - h.pos.x) > 0.6:
-			_go_to(pad, h, s.at.x)
+	var forge: Forge = game.road.forge
+	if forge.work >= 0 or forge.held != null and not forge.open:      # it waits until it is hers again. A player need not
 		return true
-	return false
+	var has: int = game.road.gold.purse.has
+	var gun := forge.price(false) == 0 or forge.price(false) > has
+	if forge.price(gun) == 0 or forge.price(gun) > has:
+		if forge.open and press_wait == 0:
+			pad.dodge = true
+			press_wait = 12
+		return forge.open
+	if forge.open:
+		if press_wait == 0 and forge.open_t > Forge.EARLY:
+			if forge.gun != gun:
+				pad.x = 1.0 if gun else -1.0
+			else:
+				pad.take = true
+			press_wait = 12
+	elif forge.at_hand:
+		pad.take = press_wait == 0
+		press_wait = 12 if pad.take else press_wait
+	elif h.state != Hero.S.MOVE or not h.grounded:
+		return false
+	elif forge.foot != Vector2.INF and absf(forge.anvil.x - Forge.STANDS - h.pos.x) > 0.6:
+		_go_to(pad, h, forge.anvil.x - Forge.STANDS)
+	return true
 
 
 ## In the room where a move is to be earned: to the one who has it, and then a moment of patience. Not for ever: he may be somewhere it does not get to.

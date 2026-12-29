@@ -16,6 +16,8 @@ var clouds := 1.0                   ## how grey the sky is
 var rain := 1.0
 var wet := 1.0                      ## the floors. They dry slowly and never quite
 var still := false                  ## for pictures: the time stands
+var rides := false                  ## She is in the train. The roofs that fly past close by would hide the sun and the moon and bare them again, several times a second, and
+                                    ## a light that comes and goes is a sign of something here. So neither of them stands in its windows
 var rng := RandomNumberGenerator.new()
 var lines := {}
 var skies: Array = []               ## of every column: four colours from the top of the picture to its foot
@@ -129,7 +131,9 @@ func show() -> void:
 	var dark := night()
 	var late := fposmod(time - 19.0, 24.0)
 	var moon := Vector2(-7.0 + 1.2 * late, -2.5 + 7.1 * sin(PI * clampf(late / 10.6, 0.0, 1.0)))
-	_tell("day_sun", Vector4(sun.x, sun.y, lerpf(2.3, 1.5, smoothstep(0.0, 7.0, sun.y)), (1.0 - at.z) * float(lines.get("sun", 1.0)) * (1.0 if dark < 0.97 else -smoothstep(0.97, 1.0, dark))))
+	if rides:                                                  # no disc and no rings of the sun, only its glow, and no moon
+		moon.y = -99.0
+	_tell("day_sun", Vector4(sun.x, sun.y, -5.0 if rides else lerpf(2.3, 1.5, smoothstep(0.0, 7.0, sun.y)), (1.0 - at.z) * float(lines.get("sun", 1.0)) * (1.0 if dark < 0.97 else -smoothstep(0.97, 1.0, dark))))
 	_tell("day_air", Vector4(rain, wet, moon.x, moon.y))
 	var sky := _colours(skies)
 	for i in 4:

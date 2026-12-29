@@ -41,7 +41,7 @@ The short list. Everything here is explained further down.
 | Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued |
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird is on a TEST PAGE |
-| The inside of the train, with Nagi, Kuri and Momo in it | BEING BUILT (28 Dec). Kuri makes weapons stronger for gold. What Nagi pours and what Momo sells is still open |
+| The inside of the train, with Nagi, Kuri and Momo in it | TEST PAGE (29 Dec, how it works: [train.md](train.md)). Kuri makes weapons stronger for gold. What Nagi pours and what Momo sells is still open |
 | Enemies drop gold, weapon stands cost it (sword **or** gun), and it makes a weapon stronger for this run | on a TEST PAGE (28 Dec) |
 | Enemies drop sols | WANTED |
 | Things bought with sols that stay for good | WANTED |
@@ -89,20 +89,20 @@ The short list. Everything here is explained further down.
 
 ## The train
 
-The passthrough room between two districts, AGREED. She boards, walks past the people, and leaves through the door at the far end into the next district. Riding from one district to the next works: TEST PAGE. The inside is AGREED (28 Dec): one train of several carriages, first the red bench, then Nagi's bar, Kuri's forge and Momo's engine, and a red door at the far end. It is BEING BUILT with its people.
+The passthrough room between two districts, AGREED. She boards, walks past the people, and leaves through the door at the far end into the next district. Riding from one district to the next works: TEST PAGE. The inside is AGREED (28 Dec): one train of several carriages, first the red bench, then Nagi's bar, Kuri's forge and Momo's engine, and a red door at the far end. It is built with its people: TEST PAGE, how it works: [train.md](train.md).
 
 | Who | What for | Status |
 |---|---|---|
-| **Momo**, engineer with pink hair and a huge machine arm | takes sols and feeds them to the train's engine, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | picture made, her uses WANTED |
-| **Kuri**, gentle smith with weapons in his iron back | takes gold, makes the sword or gun in her hand stronger for this run, or sells another one | picture made, his uses WANTED |
-| **Nagi**, bartender with long blue hair | free: three drinks, take one, a mutation or buff for this run | picture made, her uses WANTED |
+| **Momo**, engineer with pink hair and a huge machine arm | takes sols and feeds them to the train's engine, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | lives in the train, TEST PAGE. Her uses WANTED |
+| **Kuri**, gentle smith with weapons in his iron back | takes gold, makes the sword or gun in her hand stronger for this run, or sells another one | makes both stronger, TEST PAGE ([gold.md](gold.md)). That he sells one: WANTED |
+| **Nagi**, bartender with long blue hair | free: three drinks, take one, a mutation or buff for this run | lives in the train, TEST PAGE. Her uses WANTED |
 | Better weapons turn up more often, after a boss | paid in sols: at Momo's, or at a blacksmith of its own? | OPEN |
 
 **Who these people are:** we work out names, uses and what an image model has to be told; the author makes the pictures. The words for each stand in [people.md](../drafts/train/people.md).
 
 ## Gold and sols
 
-**Gold is on a TEST PAGE** (28 Dec, how it works: [gold.md](gold.md)): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). All three [looks for upgraded blades](../drafts/gold/blades.jpg) go in, and the weapon decides which one it gets ([all nine as they are in the game](../drafts/gold/finished.jpg)): **violet**, a longer edge made of light, for what cuts clean (katana, long katana, laser cannon); **dark blue** steel for what hits hard (giant sword, motor sword, double-barrel); **lime**, only the tip, for what is fast (twin blades, whip sword, red SMG). Which weapon has which look is AGREED. More pictures: [the workbench on the train platform](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train. How sols work in detail is still being talked through, and nothing of them gets built before that.
+**Gold is on a TEST PAGE** (28 Dec, how it works: [gold.md](gold.md)): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). All three [looks for upgraded blades](../drafts/gold/blades.jpg) go in, and the weapon decides which one it gets ([all nine as they are in the game](../drafts/gold/finished.jpg)): **violet**, a longer edge made of light, for what cuts clean (katana, long katana, laser cannon); **dark blue** steel for what hits hard (giant sword, motor sword, double-barrel); **lime**, only the tip, for what is fast (twin blades, whip sword, red SMG). Which weapon has which look is AGREED. More pictures: [the workbench that stood on the platform before Kuri took over its work](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train. How sols work in detail is still being talked through, and nothing of them gets built before that.
 
 | | Gold | Sols |
 |---|---|---|
@@ -216,7 +216,8 @@ Nobody has decided these, and a finished game needs them:
 | **One district** ([district.md](district.md)) | winding roads, lifts, teleporters, weapons in cases, the six newer city places |
 | **Harbour, white towers and old town** ([look.md](look.md#another-area)) | the first place of three districts, with train rides between them. The new enemies come here |
 | **The low way** ([district.md](district.md)) | the knee slide, how she earns it, and the first low hole |
-| **Gold** ([gold.md](gold.md)) | what enemies leave behind, what it buys, the workbench before the train, and the three looks of stronger weapons |
+| **Gold** ([gold.md](gold.md)) | what enemies leave behind, what it buys, what Kuri does for it, and the three looks of stronger weapons |
+| **The train** ([train.md](train.md)) | the ride between two districts, with Nagi, Kuri and Momo. It begins at the train |
 | **Plain market** ([market.md](market.md)) | an early try in plain blocks, with chests and gold that buys nothing. Found confusing; replaced by the first page |
 
 ## How we work

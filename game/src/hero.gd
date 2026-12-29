@@ -23,6 +23,10 @@ const DODGE_WAIT := 22
 const DODGE_PUSH := 0.1066
 const PERFECT := 15             # a hit dodged in the first quarter second counts as perfect
 const HEAL_TICKS := 40
+const LOWERED := "heal"          # her drawing with a weapon hanging down in her hand is the last one of this,
+const CALM := ["katana", "twin", "long", "motor"]     ## and these swords hang down in it as well. The giant one lies on her shoulder anyhow, and the whip is rolled up
+const CALMS := 10                ## so many ticks after a blow she is calm again
+const POINTS := "smg"            ## the only weapon she holds out ahead of her while she runs
 const RALLY := 0.8              # this much of a wound can be won back
 const RALLY_HIT := 0.12         # by every blow that lands, as a share of its damage
 const RALLY_FADE := 0.133       # life per tick that is lost for good, after RALLY_WAIT ticks
@@ -83,7 +87,8 @@ var sword := Arm.make("katana")
 var gun: Arm = null
 var arm: Arm = sword            ## the one of the two that is in her hands
 var coming: Array[Arm] = [null, null]      ## another sword and another gun that are being fetched
-var lent: Arm = null            ## the one of the two that lies on the smith's bench (Bench): neither in her hands nor on her back
+var lent: Arm = null            ## the one of the two that the smith has (Forge): neither in her hands nor on her back
+var slung := false              ## she runs with empty hands, and her gun is on her back (_slings)
 var sprite := InkSprite.new()
 var sash := Sash.new()
 var behind := Node2D.new()      ## for what the game draws of a weapon itself: behind her,
@@ -166,6 +171,8 @@ var looks_at := {}              ## which ones she has seen before: x of their le
 var asks := 0                   ## ticks a roll at it, or down at it, still counts as a wish to look in
 var lets := {}                  ## those who stood right behind it: they do not stop her
 var wake := Wake.new()          ## the water or the dust behind her
+var deep := 0.0                 ## how far into the picture she has gone, in cells: only through the door of the train (Ride),
+var deep_last := 0.0            ## and a tick before
 var tails: Array[Lightline] = [Lightline.new(), Lightline.new()]          ## the thread of light at the end of what is in her hand (two blades: two)
 
 
@@ -211,6 +218,9 @@ func spawn(at: Vector2) -> void:
 func stand_at(at: Vector2) -> void:
 	pos = at
 	last = at
+	deep = 0.0
+	deep_last = 0.0
+	scale = Vector2.ONE
 	vel = Vector2.ZERO
 	bump = Vector2.ZERO
 	grounded = true
@@ -376,7 +386,7 @@ func _hands_free() -> bool:
 
 ## Changes hands: the drawings change with the weapon, the movement goes on.
 func draw_arm(a: Arm) -> void:
-	if a == lent:                                               # she reaches for it while it still lies on the bench, or flies to her: it is hers at once
+	if a == lent:                                               # she reaches for it while he still has it, or it flies to her: it is hers at once
 		lent = null
 	if arm == a and sprite.who == a.art:
 		return
@@ -484,6 +494,9 @@ func _carries() -> void:
 
 ## The light of what she has in her hands. While she puts the double-barrel away her sword is in the same drawing.
 func _lights() -> void:
+	if slung:
+		sprite.lit(0, Vector2i.ZERO, -1, true)
+		return
 	sprite.lit(Edge.of(arm), _looks(), Edge.of(sword) if _has_both() else -1)
 
 
@@ -498,7 +511,7 @@ func _has_both() -> bool:
 ## None in a swing, which leaves a light of its own, and none while she puts one weapon away and takes the other.
 func _threads() -> void:
 	var at := sprite.frame().at
-	var none := state in [S.ATTACK, S.SLAM, S.CUT] or _has_both()
+	var none := state in [S.ATTACK, S.SLAM, S.CUT] or _has_both() or slung
 	var plus := 0 if none else Edge.of(arm)
 	var spins := state == S.DODGE or sprite.clip.name == "flip"           # it goes round and round her then
 	for l: Lift in game.lifts:
@@ -1819,7 +1832,7 @@ func _heal() -> void:
 # ------------------------------------------------------------------ which drawing to show
 func _animate() -> void:
 	sprite.rate = 1.0
-	sprite.breathing = state == S.MOVE and grounded and sprite.clip.name == "idle"
+	sprite.breathing = state == S.MOVE and grounded and sprite.clip.name in ["idle", LOWERED]
 	tumble = maxi(tumble - 1, 0) if grounded else 0
 	var blink := safe > 0 and state != S.DEAD and state != S.HURT and safe % 10 < 4
 	var flat := Color(Art.CREAM, 0.0)
@@ -1858,6 +1871,7 @@ func _animate() -> void:
 			var t := arm.goes_on_from(own, sprite.time % sprite.clip.total if sprite.clip.loop else sprite.time)
 			sprite.play(own, true)
 			sprite.seek(t)
+	_slings()
 
 
 ## Which of the moves that everybody has she is in: a weapon can show it with drawings of its own.
@@ -1874,7 +1888,7 @@ func _show(n: String, restart := false) -> void:
 func _moves() -> void:
 	var n := _doing()
 	if grounded:
-		var speed := absf(pos.x - last.x) * 60.0 / 9.86
+		var speed := Vector2(pos.x - last.x, deep - deep_last).length() * 60.0 / 9.86
 		if pad.x != 0.0 and wall == 0:
 			if n == "roll" or n == "mantle" or (slid <= 1 and n == "slide"):
 				var tip := sprite.anchor("tip", Vector2.ZERO)
@@ -1895,7 +1909,8 @@ func _moves() -> void:
 					step_index = sprite.index
 					if step_index == 1 or step_index == 9:
 						Sfx.play("wet" if level.wet(pos) else "step", -17.0, randf_range(0.92, 1.1))
-						game.fx.kick_up(pos + Vector2(dir * 0.32, 0), -dir * 0.4, 0.22)
+						if deep == 0.0:
+							game.fx.kick_up(pos + Vector2(dir * 0.32, 0), -dir * 0.4, 0.22)
 		else:
 			if n == "run" or n == "turn":
 				sprite.play("run_stop")
@@ -1904,7 +1919,13 @@ func _moves() -> void:
 				if n == "flick" and sprite.time == 9:
 					_flick()
 				if sprite.finished():
-					_show("flick" if n == "rush" and wet_blade and arm.flick and not game.close_by(pos, 7.0) else "idle")
+					if lowers(arm):
+						_lowers()
+					else:
+						_show("flick" if n == "rush" and wet_blade and arm.flick and not game.close_by(pos, 7.0) else "idle")
+			elif lowers(arm):
+				if n != LOWERED and (arm.is_gun or n != "idle" or sprite.time >= CALMS):
+					_lowers()
 			elif n != "idle":
 				_show("idle")
 			elif arm.flick and sprite.time > (16 if wet_blade else 460) and (wet_blade or (level.wet(pos) and game.raining())) and not game.close_by(pos, 9.0):
@@ -1919,6 +1940,36 @@ func _moves() -> void:
 			sprite.play("apex")
 		else:
 			sprite.play("fall")
+
+
+## Among the people on the train she points nothing at anybody: as long as she stands there and does nothing with it, it hangs down in her hand.
+func lowers(a: Arm) -> bool:
+	return (a.is_gun or a.name in CALM) and game.run.riding and a.clip("idle", true) == "idle"
+
+
+## And she does not run about in there with a gun held out ahead of her. It goes onto her back, and her sword is in her hand. If the smith has that just now her hands are
+## empty: these are the drawings with the katana, and the blade is taken out of them. In the first drawings of a start, a turn and a stop it lies over her leg. They are left out.
+func _slings() -> void:
+	var n := sprite.clip.name
+	var on: bool = arm.name == POINTS and game.run.riding and state == S.MOVE and grounded and n in ["run_start", "run", "turn", "run_stop"] \
+		and shoot_buf <= 0 and not pad.shoot and not pad.shoot_held and arm.get("firing") == 0 and arm.get("pull") == 0
+	if on and lent != sword:
+		draw_arm(sword)
+		on = false
+	if on:
+		if not slung:
+			sprite.swap("hero", n, 0, Vector2i.ZERO, true)
+		var first: int = {"run": 0, "run_stop": 1}.get(n, 2)
+		while sprite.index < first:
+			sprite.seek(sprite.time + 1)
+	elif slung and sprite.who != arm.art:
+		sprite.swap(arm.art, n, Edge.of(arm), _looks())
+	slung = on
+
+
+func _lowers() -> void:
+	sprite.play(LOWERED, true)
+	sprite.seek(sprite.clip.total - 1)
 
 
 ## The rain comes off the blade in one arc.

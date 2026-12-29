@@ -352,8 +352,38 @@ func _foes() -> void:
 
 
 # ------------------------------------------------------------------ what she has paid for
-func _spot(gun: bool) -> Bench.Spot:
-	return game.road.bench.spots.filter(func(s: Bench.Spot) -> bool: return s.gun == gun)[0]
+## Into the train behind this district, in front of Kuri's anvil. His trade has a test of its own (tests/forge.gd): here it is only in the books.
+func _to_kuri() -> void:
+	game.start(true, true)
+	alone()
+	step(2)
+	var forge: Forge = game.road.forge
+	hero.spawn(Vector2(forge.anvil.x - Forge.STANDS, forge.foot.y))
+	hands.walks_on = false
+	step(2)
+
+
+## The next step for this one, if she can pay for it. Whether she could.
+func _better(gun: bool) -> bool:
+	var forge: Forge = game.road.forge
+	var a := hero.carries(gun)
+	var was := a.plus
+	until(func() -> bool: return forge.at_hand, 200)
+	_takes()
+	step(Forge.EARLY + 1)
+	if forge.open and forge.gun != gun:
+		hands.x = 1.0 if gun else -1.0
+		step(3)
+		hands.x = 0.0
+		step(2)
+	if forge.open and forge.gun == gun:
+		_takes()
+	until(func() -> bool: return not forge.agreed and forge.work < 0, 300)
+	if forge.open:
+		hands.dodge = true
+		step(2)
+	until(func() -> bool: return forge.held == null and hero.lent == null, 200)
+	return a.plus > was
 
 
 ## A whole run on paper: what lies where, what it costs, what she carries, how far each thing has been worked on, and how much gold she has.
@@ -433,7 +463,8 @@ func _goes_to(f: Road.Find) -> bool:
 	return _before(f)
 
 
-## She walks to and fro between all cases and the bench as nobody ever would, and takes, pays and swaps whatever comes. After each time everything is as it stands in the books.
+## She walks to and fro between all cases as nobody ever would, and takes, pays and swaps whatever comes, and now and then one of hers has been worked on meanwhile. After
+## each time everything is as it stands in the books. Then she takes the train, and Kuri works for her as long as he can.
 func _books() -> void:
 	var dice := RandomNumberGenerator.new()
 	for round in 2:
@@ -449,13 +480,10 @@ func _books() -> void:
 			gold.purse.has = books.has
 			var said := ""
 			if dice.randf() < 0.3:
-				var s := _spot(dice.randf() < 0.5)
-				said = "bench, %s" % ("gun" if s.gun else "sword")
-				put(s.room, s.at.x - s.room.at.x, s.at.y - s.room.at.y)
-				if not until(func() -> bool: return road.bench.at_hand == s, 300):
-					wrong.append([n, said, "is not offered"])
-				books.betters(s.gun)
-				_takes()
+				var a := hero.carries(dice.randf() < 0.5)
+				said = "%s is worked on" % a.name
+				a.plus = mini(a.plus + 1, 2)
+				books.mine[int(a.is_gun)][1] = a.plus
 			else:
 				var f: Road.Find = road.finds[dice.randi_range(0, road.finds.size() - 1)]
 				if books.shut.has(f):
@@ -482,17 +510,41 @@ func _books() -> void:
 				if books.differ():
 					wrong.append([n, said, "a while later", books.differ()])
 					break
-		truth("ninety times she pays, takes, swaps or has something made better, and all of it is as it should be: %s %s" % [books.says, "" if wrong.is_empty() else str(wrong.slice(0, 4))], wrong.is_empty() and books.says.values().all(func(v: int) -> bool: return v > 0))
+		truth("ninety times she pays, takes, swaps or has something made better, and all of it is as it should be: %s %s" % [books.says, "" if wrong.is_empty() else str(wrong.slice(0, 4))], wrong.is_empty() and books.says.buys > 0 and books.says.refused > 0 and books.says.swaps > 0)
 		for k in 2:
 			await holds(k, books.mine[k][0])
 		game.start(true)
 		alone()
 		step(30)
-		truth("the train: she has %s and %s, as before, and %d gold" % [books.mine[0], books.mine[1], gold.purse.has], hero.sword.name == books.mine[0][0] and hero.sword.plus == books.mine[0][1] and hero.gun.name == books.mine[1][0] and hero.gun.plus == books.mine[1][1] and gold.purse.has == books.has)
+		await get_tree().process_frame
+		_to_kuri()
+		truth("the train: she has %s and %s, as before, and %d gold" % [books.mine[0], books.mine[1], gold.purse.has], _has(books))
+		for k in 2:                                                 # and both are plain again
+			hero.carries(k == 1).plus = 0
+			books.mine[k][1] = 0
+		var wanted := []
+		for n in 16:
+			books.has = [299, 300, 599, 600, 900][dice.randi_range(0, 4)]
+			gold.purse.has = books.has
+			var gun := dice.randf() < 0.5
+			var upgrades: int = books.says.upgrades
+			books.betters(gun)
+			if _better(gun) != (books.says.upgrades > upgrades) or not _has(books):
+				wanted.append([n, "gun" if gun else "sword", books.mine, books.has, gold.purse.has])
+			await get_tree().process_frame
+		truth("  and at Kuri's, sixteen times one of the two with this or that much gold: all of it is as in the books: %s %s" % [books.says, wanted], wanted.is_empty() and books.says.upgrades > 0 and books.says["no upgrade"] > 0 and books.says["nothing left to make better"] > 0)
+		hands.walks_on = true
+		game.start(true)
+		truth("  the next district: she has %s and %s, and %d gold" % [books.mine[0], books.mine[1], gold.purse.has], _has(books))
 		await get_tree().process_frame
 
 
-## A case or a bench as it was in the first minute, whatever has been bought there.
+## What she carries is what stands in the books.
+func _has(books: Books) -> bool:
+	return hero.sword.name == books.mine[0][0] and hero.sword.plus == books.mine[0][1] and hero.gun.name == books.mine[1][0] and hero.gun.plus == books.mine[1][1] and game.road.gold.purse.has == books.has
+
+
+## A case as it was in the first minute, whatever has been bought there.
 func _anew(f: Road.Find) -> void:
 	for q: Road.Find in ([f, f.other] if f.other else [f]):
 		q.price = Road.PRICE
@@ -502,16 +554,6 @@ func _anew(f: Road.Find) -> void:
 		q.wait = 0
 	var bag: Array = Arm.GUNS if f.what.is_gun else Arm.SWORDS
 	hero.take_up(bag.filter(func(n: String) -> bool: return n != f.what.name)[0], true, true, 0)
-
-
-func _at_bench(gun: bool, plus: int) -> Bench.Spot:
-	var s := _spot(gun)
-	hero.sword.plus = 0
-	hero.gun.plus = 0
-	(hero.gun if gun else hero.sword).plus = plus
-	put(s.room, s.at.x - s.room.at.x, s.at.y - s.room.at.y)
-	until(func() -> bool: return game.road.bench.at_hand == s, 300)
-	return s
 
 
 func _singles() -> Array:
@@ -538,15 +580,6 @@ func _keys() -> void:
 			_takes()
 			got.append([gold.purse.has, f.price])
 		truth("%s for 200: with 199, 200 and 399 gold she has %s left and it costs %s" % [f.what.name, got.map(func(q: Array) -> int: return q[0]), got.map(func(q: Array) -> int: return q[1])], got == [[199, 200], [0, 0], [199, 0]])
-	for gun: bool in [false, true]:
-		var got := []
-		for q: Array in [[0, 299], [0, 300], [1, 599], [1, 600], [2, 9000]]:
-			var s := _at_bench(gun, q[0])
-			gold.purse.has = q[1]
-			_takes()
-			got.append([gold.purse.has, s.what.plus])
-			step(120)
-		truth("the bench, her %s: with 299, 300, 599, 600 and at last 9000 gold: %s" % ["gun" if gun else "sword", got], got == [[299, 0], [0, 1], [599, 1], [0, 2], [9000, 2]])
 	# ---- the key stays down
 	for how: String in ["stays down", "is pressed in every tick"]:
 		for f: Road.Find in [_singles()[0], pair[0], pair[1]]:
@@ -560,21 +593,6 @@ func _keys() -> void:
 				step()
 			hands.holds = 0
 			truth("%s: the key %s for 400 ticks, and she has paid once: %d left%s" % [f.what.name, how, gold.purse.has, "" if f.other == null else ", and the other one is shut"], gold.purse.has == 800 and f.price == 0 and (f.other == null or f.other.shut > 0 and f.other.price == 200))
-		for gun: bool in [false, true]:
-			var s := _at_bench(gun, 0)
-			gold.purse.has = 2000
-			hands.take = true
-			hands.holds = 400 if how == "stays down" else 0
-			var first := 0
-			for t in 400:
-				hands.take = hands.take or how != "stays down"
-				step()
-				first = t if first == 0 and gold.purse.has < 1700 else first
-			hands.holds = 0
-			if how == "stays down":
-				truth("the bench, her %s: the key stays down for 400 ticks, and she has paid once: %d left" % ["gun" if gun else "sword", gold.purse.has], gold.purse.has == 1700 and s.what.plus == 1)
-			else:
-				truth("the bench, her %s: pressed in every tick + is hers, and ++ not before %d ticks later, and then no more: %d left" % ["gun" if gun else "sword", first, gold.purse.has], gold.purse.has == 1100 and s.what.plus == 2 and first > 90)
 	# ---- the real key, which shoots as well, and tells again and again that it is down
 	var f: Road.Find = pair.filter(func(q: Road.Find) -> bool: return not q.what.is_gun)[0]
 	_anew(f)
@@ -640,71 +658,9 @@ func _moments() -> void:
 			wrong.append([off, now])
 		await holds(k, hero.carries(k == 1).name)
 	truth("somebody hits her in any of the 14 ticks before she pays, in the same one or in the 14 after it: she has paid and has it, or neither %s" % str(wrong), wrong.is_empty())
-	wrong.clear()
-	for off in range(-14, 60, 3):
-		var s := _at_bench(true, 1)
-		gold.purse.has = 700
-		hero.hp = hero.hp_max
-		hero.safe = 0
-		if off <= 0:
-			hero.hurt(10.0, 1.0, hero.pos)
-			step(-off)
-			hands.take = true
-			step(1)
-		else:
-			hands.take = true
-			step(off)
-			hero.hurt(10.0, 1.0, hero.pos)
-		step(130)
-		if [gold.purse.has, hero.gun.plus] not in [[700, 1], [100, 2]] or off > 0 and hero.gun.plus != 2 or hero.lent != null or s.what != hero.gun:
-			wrong.append([off, gold.purse.has, hero.gun.plus])
-	truth("the same at the bench, and until he gives it back %s" % str(wrong), wrong.is_empty())
-	# ---- she takes a teleporter
-	var ports: Ports = road.ports
-	wrong.clear()
-	for off: int in [1, 5, 12, 14, 30, 50, 56]:
-		_at_bench(false, 0)
-		gold.purse.has = 900
-		var a: Ports.Port = ports.all.filter(func(p: Ports.Port) -> bool: return p.room == level.rooms[game.here])[0]
-		var b: Ports.Port = ports.all.filter(func(p: Ports.Port) -> bool: return p != a)[0]
-		_wakes(a, b)
-		hands.take = true
-		step(off)
-		hero.pos.x = a.at.x + 0.3
-		hero.last = hero.pos
-		ports._goes(a, b)
-		var n := 0
-		while ports.busy() and n < 300:
-			hands.take = true                                       # all the way she presses the same key
-			step()
-			n += 1
-		step(80)
-		if gold.purse.has != 600 or hero.sword.plus != 1 or hero.lent != null or hero.pos.distance_to(b.at) > 3.0:
-			wrong.append([off, gold.purse.has, hero.sword.plus, hero.lent])
-		if ports.choosing:
-			ports.stays()
-	truth("she pays at the bench and is gone by teleporter 1 to 56 ticks later, the key pressed all the way: + is hers, 600 left %s" % str(wrong), wrong.is_empty())
-	# ---- and the train
-	wrong.clear()
-	for off: int in [1, 5, 14, 30, 45, 56]:
-		_at_bench(false, 1)
-		gold.purse.has = 900
-		hands.take = true
-		step(off)
-		_at_train()
-		var n := 0
-		while game.run.legs == 0 and n < 900:
-			hands.take = true
-			seen()
-			n += 1
-		alone()
-		step(5)
-		if gold.purse.has != 300 or hero.sword.plus != 2 or hero.lent != null:
-			wrong.append([off, gold.purse.has, hero.sword.plus])
-		game.start()
-		alone()
-	truth("she pays 600 and stands in the train 1 to 56 ticks later, the key pressed all the way: ++ goes with her, 300 left %s" % str(wrong), wrong.is_empty())
 	# ---- she falls, or begins again
+	game.start()
+	alone()
 	for key: bool in [false, true]:
 		wrong.clear()
 		for off: int in [-20, -9, -3, -1, 0, 1, 3, 9]:
@@ -797,7 +753,7 @@ func _ends() -> void:
 			ports._goes(ports.all[0], ports.all[-1])
 			step(20)
 		elif "train" in how:
-			until(func() -> bool: return game.train.gone >= (0 if "doors" in how else Train.ON - 3), 300)
+			until(func() -> bool: return game.train.gone >= (0 if "doors" in how else Train.DARK - 3), 300)
 			_falls_here(hero.pos + Vector2(-3.0, 0))
 		else:
 			_falls_here(hero.pos + Vector2(3.0, 0))
@@ -837,7 +793,7 @@ func _ends() -> void:
 		_falls_here(hero.pos + Vector2(-9.0, 0), "press")
 		_falls_here(hero.pos + Vector2(-26.0, 0), "tech")               # and one far away, whose gold stays where it is
 		var n := 0
-		while game.run.legs == 0 and n < 900:
+		while game.run.legs == 0 and n < 2400:                          # and through the train, which she walks through by herself
 			seen()
 			n += 1
 		if gold.purse.has != 355 or not gold.pieces.is_empty():
@@ -881,7 +837,7 @@ func _maps() -> void:
 			var cases: bool = names.size() == road.finds.size() and not names.has(hero.sword.name) and not names.has(hero.gun.name) and road.finds.all(func(f: Road.Find) -> bool: return f.plus == 0 and f.price == (0 if _is_free(f) else 200))
 			all.append(fell)
 			truth("map %d, district %d: %d enemies, worth %d by the table, and they have lost %d. %d different weapons in cases, %d for nothing%s" % [id, legs + 1, placed, owed, fell, names.size(), road.finds.filter(_is_free).size(), "" if cases else ", BUT NOT AS IT SHOULD BE"],
-					placed == kinds.size() and fell == owed and _worth() + gold.purse.has == owed and cases and road.bench.spots.size() == 2)
+					placed == kinds.size() and fell == owed and _worth() + gold.purse.has == owed and cases)
 			await get_tree().process_frame
 	print("      from %d to %d gold in a district" % [all.min(), all.max()])
 	game.run.which = which
@@ -915,10 +871,11 @@ func _put_in(plus: int) -> int:
 	return [0, 300, 900][plus]
 
 
-## She is put down beside a case, the bench, a teleporter, the train or anywhere, with some gold and somebody who wants to kill her, and then any keys are pressed. In every
+## She is put down beside a case, on the train beside Kuri, beside a teleporter, the train or anywhere, with some gold and somebody who wants to kill her, and then any keys are pressed. In every
 ## tick all there is is worth as much as in the last one, and what those had who have just fallen.
 func _wild() -> void:
 	game.start()
+	hands.walks_on = false
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 9
 	var wrong := []
@@ -930,6 +887,9 @@ func _wild() -> void:
 		if game.road.ports.choosing:
 			game.road.ports.stays()
 		until(func() -> bool: return not game.train.rides() and not game.road.ports.busy(), 300)
+		if game.run.riding:
+			game.start(true)
+			alone()
 		var road: Road = game.road
 		for p: Ports.Port in road.ports.all:
 			_wakes(p, p)
@@ -940,9 +900,7 @@ func _wild() -> void:
 			0, 1:
 				var f: Road.Find = road.finds[dice.randi_range(0, road.finds.size() - 1)]
 				put(f.room, f.at.x - f.room.at.x, f.at.y - f.room.at.y)
-			2:
-				var s := _spot(dice.randf() < 0.5)
-				put(s.room, s.at.x - s.room.at.x, s.at.y - s.room.at.y)
+			2: _to_kuri()
 			3:
 				var p: Ports.Port = road.ports.all[dice.randi_range(0, road.ports.all.size() - 1)]
 				put(p.room, p.at.x - p.room.at.x, p.at.y - p.room.at.y)
@@ -954,7 +912,7 @@ func _wild() -> void:
 		gold.purse.gets([0, 60, 250, 400, 700][dice.randi_range(0, 4)])
 		hero.hp = [100.0, 12.0][dice.randi_range(0, 1)]
 		hero.safe = 0
-		for i in dice.randi_range(0, 2):
+		for i in 0 if where == 2 else dice.randi_range(0, 2):              # nobody fights on the train
 			var kind: String = ["tech", "drone", "wire", "riot"][dice.randi_range(0, 3)]
 			var m: Mob = game.make(kind, hero.pos + Vector2(dice.randf_range(-4.0, 4.0), -2.5 if kind == "drone" else 0.0))
 			m.gold = TABLE[kind]
@@ -998,13 +956,13 @@ func _wild() -> void:
 			away = game.road.ports.busy()
 			var now := _wealth()
 			if level.rooms[0] != r0:                                      # another district
-				if game.run.legs > legs:
+				if game.run.legs > legs or game.run.riding:
 					says.trains += 1
 					if now < has + better or now > was + fell:
 						wrong.append([n, t, "by train she had", has + better, "and has", now])
 				elif now != 0:
 					wrong.append([n, t, "a new run begins with", now])
-				says["comes back"] += int(game.run.legs <= legs)
+				says["comes back"] += int(game.run.legs <= legs and not game.run.riding)
 				alone()
 			elif now != was + fell:
 				wrong.append([n, t, "was", was, "fell", fell, "is", now])
@@ -1019,6 +977,7 @@ func _wild() -> void:
 	keys.x = 0.0
 	keys.y = 0.0
 	keys.down = {}
+	hands.walks_on = true
 	truth("sixty times any keys for 260 ticks, and in every tick the books are right: %s %s" % [says, "" if wrong.is_empty() else str(wrong.slice(0, 6))], wrong.is_empty() and says.values().all(func(v: int) -> bool: return v > 0))
 
 
@@ -1027,14 +986,6 @@ func _rare() -> void:
 	game.start()
 	alone()
 	var road: Road = game.road
-	# ---- she pays in the very tick in which it is offered, and no picture has been drawn in between, as when two ticks fall into one picture
-	var s := _at_bench(false, 0)
-	gold.purse.has = 300
-	hands.take = true
-	step(1)
-	truth("she pays before the words over the bench have been drawn once: they are there all the same, to fade: %s" % [s.says], s.what.plus == 1 and not s.says.is_empty())
-	s.says = ["", "", []] if s.says.is_empty() else s.says
-	step(120)
 	# ---- the key that begins again, right after the last one in a room has fallen, while everything still goes slowly
 	seen(60)
 	_wipe()
@@ -1058,19 +1009,6 @@ func _rare() -> void:
 	_takes()
 	truth("she lies there, and changes no weapons any more: %s was in the case, and is %s" % [lies, f.what.name], hero.state == Hero.S.DEAD and f.what.name == lies)
 	_begins_again()
-	# ---- a weapon out of a case whose drawings are not all there yet, and the smith already gives it back
-	alone()
-	s = _at_bench(false, 0)
-	hero.take_up("giant" if f.what.name != "giant" else "whip")
-	until(func() -> bool: return road.bench.at_hand == s and s.what == hero.coming[0], 200)
-	gold.purse.has = 300
-	_takes()
-	for t in 200:
-		if hero.coming[0] == null or hero.lent == null:
-			break
-		step()
-	truth("the smith gives her nothing back whose drawings are not there yet", hero.coming[0] == null or hero.arm != hero.coming[0])
-	await holds(0, hero.carries(false).name)
 	step(5)
 	await get_tree().process_frame
 

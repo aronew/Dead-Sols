@@ -45,7 +45,7 @@ func _init(h: Hero) -> void:
 
 
 func tick() -> void:
-	var a := hero.arm.on_her_back()
+	var a := hero.gun if hero.slung else hero.arm.on_her_back()
 	var n := a.name if a and a != hero.lent else ""
 	visible = n != ""
 	if not visible:
@@ -140,6 +140,19 @@ func _held(h: Array) -> float:
 func _back() -> Vector2:
 	var way := hero.sprite.anchor("neck", Vector2(0, -1.6)) - hero.sprite.anchor("hips", Vector2(0, -1.0))
 	return Vector2(way.x * hero.dir, way.y)
+
+
+## Where it hangs now: from cells of the weapon (0 its grip, x on to its tip, y up) to cells of the world. k: the first or the second one of two.
+func lies(k := 0) -> Transform2D:
+	var back := _back()
+	var h: Array = HANGS[what][mini(k, HANGS[what].size() - 1)]
+	var way := Vector2.from_angle(deg_to_rad(h[1]) + turn)
+	var up: Vector2 = Vector2(way.y, -way.x) * h[5]
+	var q := Transform2D(way, up, _strap(h, back) - way * _held(h))
+	for j in 3:
+		q[j].x *= hero.dir
+	q.origin += hero.pos
+	return q
 
 
 func _draw() -> void:

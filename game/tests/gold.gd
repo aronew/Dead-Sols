@@ -58,10 +58,10 @@ func _all_down(most := 600) -> int:
 
 
 # ------------------------------------------------------------------ without a road
-## Pages and runs without a district are what they were: no gold, no number, no price, no bench.
+## Pages and runs without a district are what they were: no gold, no number, no price, no smith.
 func _nothing() -> void:
 	step(30)
-	truth("there is no road here, and so nobody carries gold: %d enemies" % game.mobs.size(), game.road == null and game.mobs.size() > 0 and find_children("*", "Gold", true, false).is_empty() and find_children("*", "Bench", true, false).is_empty())
+	truth("there is no road here, and so nobody carries gold: %d enemies" % game.mobs.size(), game.road == null and game.mobs.size() > 0 and find_children("*", "Gold", true, false).is_empty() and find_children("*", "Forge", true, false).is_empty())
 	for m: Mob in game.mobs.duplicate():
 		m.sure = true
 		m.take(9999.0, 1.0, 0.1, 0.0, false, false)
@@ -494,7 +494,7 @@ func _train() -> void:
 	game._picture_to_her()
 	gold.burst(hero.pos + Vector2(-3.0, -1.0), 30, hero.pos.y)      # somebody has just fallen on the platform
 	var off := until(func() -> bool: return game.train.rides(), 90)
-	for i in Train.ON + 200:
+	for i in 1200:
 		seen()
 		if game.run.legs == 1:
 			break

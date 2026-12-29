@@ -1,0 +1,341 @@
+{
+ "about": "The layout sheets, the words for the image model, and how the finished drawings are cleaned up. The machine arm is in no drawing: it is an exact shape, rendered alone and laid over and behind the drawings by fit.py (steel, under). The sheets show a plain iron cap at that shoulder, so that the body ends there as it should; the machine covers the cap in every picture and fit.py wipes what looks out beside it. One drawing of the body serves many pictures, in which only the arm moves. Colour rows: as drawn, in the game, the parts of the 3D model it belongs to, how far from that part it may appear, in cells. A \"/\" in a sheet begins a new row (layout.py packs it closely). The second picture is the design without the machine arm.",
+ "mirror": false,
+ "sheets": {
+  "stand": "idle,knock:24-25,knock:30-31,greet:0-14,feed:0-2,feed:26-27,feed:36-39,back:5-13 / greet:15-19,offer,take,back:0-4",
+  "work": "knock:0-23,knock:26-29,feed:28-35 / feed:3-25"
+ },
+ "words": {
+  "rough": "mannequin poses of one grown woman, a mechanic",
+  "looks": "a strong, cheerful, cheeky grown woman of about thirty, a railway mechanic, drawn exactly as in image 2 and with the SAME face in every drawing: a side view of a face with a firm chin, a short straight nose, one large eye with a dark iris, a thick raspberry-red eyebrow, one ear, and one dark smear of soot on the cheek, two short strokes, never a beard and never a moustache. Raspberry-pink hair, chin-long, swept back in thick pointed tufts with sharp tips, with one short curl over the forehead. Brass goggles are pushed up on her forehead, over the hairline, never over the eyes: they have exactly TWO round dark lenses in two brass rings side by side, the nearer one large, of the farther one only as much as image 1 shows, and one brown leather strap that runs back over the hair. She wears a plain black sleeveless work shirt; a loose dark grey-brown mechanic's overall worn as trousers, its two long sleeves knotted round the hips, with a thick knot in front and the two sleeve ends hanging down; a brown leather belt with one large brown pouch on the near hip and one small brown pouch on the far hip; heavy dark work boots with thick ribbed soles. Clothes as in image 2 in every drawing, sturdy and practical. Few long folds, no small wrinkles, no patterns, no writing.",
+  "props": "She has only ONE arm in these drawings, the human one NEARER to the viewer, without a sleeve. Its hand is an ordinary human hand with exactly five fingers, four fingers and a thumb, never more and never fewer, and holds nothing. Where image 1 shows it on the hip, it rests there as in image 2, the fingers to the front. There is NO second arm: at the shoulder FARTHER from the viewer, in front of her, sits only one plain smooth round cap of dark iron, exactly as large and exactly where image 1 shows it, half hidden behind the black shirt; where image 1 shows no cap, it is hidden behind her and is not drawn. No arm, no hand, no sleeve, no machine, no joint, no cable grows out of that cap; the space in front of her is empty. She carries nothing: no tools, no weapon, no bag besides the two pouches.",
+  "points": "the head, the goggles, both shoulders, the elbow, the hand, the hips, the knees, the heels and the toes",
+  "motion": {
+   "stand": "stand in the same wide easy stance, the nearer boot behind and the farther boot ahead. Many of them differ only a little from their neighbours; these small differences are wanted and must stay. Top row, from the left: the first three are one slow breath, the near hand on the hip, a wide grin with closed white teeth, the shoulders a little higher from one to the next while hips and boots stay where they are; the fourth stands tallest, the hand on the hip, the chin up, laughing with an open mouth; the fifth takes a swing: she sits back on the rear leg, the farther boot tipped up on its heel, the near shoulder turned to the front so that it hides the front of the shirt and the cap, the near arm bent at a right angle, the forearm level in front of her waist, the hand hanging loosely from the wrist, grinning; the sixth throws her weight ahead onto the farther leg, the rear heel off the ground, the near arm flung out behind her with a loose hand, the hair blown back, laughing with an open mouth; the seventh stands still again, the shoulders back, the hand low on the hip, laughing, the hair still flying up behind. Bottom row, from the left, in all six the near hand is on the hip and both boots stand flat: the first two stand upright and grin; the third leans ahead a little with the elbow pushed back, the head bowed, the mouth closed, looking down at the empty space in front of her; the fourth has come up halfway and grins; the fifth leans ahead again with the head a little bowed, narrows her eyes and grins; the sixth stands tall, the shoulders back, the chin up, laughing with an open mouth",
+   "work": "show strong movement with the whole body and good weight on the boots. Top row, from the left: the first leans back, the hand on the hip, the farther boot tipped up on its heel, a small smile with closed lips; the second throws herself forward onto the farther leg, the rear heel high off the ground, the near arm flung out straight behind her with a loose fist, grinning; the third stands upright again, the hand on the hip, grinning; the fourth and the fifth bend ahead with the rear leg stretched and its heel off the ground, and listen: the near hand is open and held up behind the ear, all five fingers together, the elbow pointing back, the head turned a little towards the viewer, so that both round lenses of the goggles are seen; in the fourth her eyes are closed and she smiles, in the fifth her eyes are wide open and her mouth is small and round with surprise; the sixth stands upright and proud, both boots flat, the near arm bent upwards in front of her with a closed fist at the height of the chin, the eyes closed, laughing with an open mouth. Bottom row, from the left: the first takes a long swing back: she sits back on the rear leg, the farther boot tipped up high on its heel, the near shoulder turned to the front so that the cap is hidden, the near arm stretched straight ahead, the forefinger pointing ahead and the other fingers curled, a small smile; the second lunges ahead, the upper body bent forward, the weight on the farther leg, the elbow pulled back and the near hand closed in front of the belt, grinning; the third comes up out of it, the rear heel high, the near arm swung down and out behind her, the hair blown back, laughing with an open mouth; the fourth is stretched tall on the toes of both boots, both heels off the ground, leaning back a little, the near arm stretched out behind her at the height of the shoulder, laughing with an open mouth; the fifth lands on both boots with bent knees, the upper body leaning ahead, the near arm hanging down behind the hip, the hair thrown up behind her, grinning"
+  }
+ },
+ "ground": "#a6b3ab",
+ "ink": [
+  "#0b0c0f",
+  "#0c1016"
+ ],
+ "exact": {},
+ "steel": {
+  "under": true,
+  "rows": [
+   "cap",
+   "cap_shade"
+  ],
+  "clear": 0.04,
+  "like": [],
+  "parts": {
+   "iron_*": [
+    "#4e4747",
+    "#262324"
+   ],
+   "worn_*": [
+    "#8a766b",
+    "#5e5049"
+   ],
+   "gap_*": [
+    "#1d1a1b",
+    "#1d1a1b"
+   ],
+   "pink_*": [
+    "#e5496b",
+    "#982646"
+   ],
+   "gold_*": [
+    "#e2a54d",
+    "#e2a54d"
+   ],
+   "copper_*": [
+    "#8d604a",
+    "#5e3f31"
+   ]
+  }
+ },
+ "fine": [
+  "white",
+  "mouth",
+  "brow",
+  "brass",
+  "brass_shade",
+  "smudge",
+  "strap"
+ ],
+ "loose": [
+  "hair",
+  "lock"
+ ],
+ "hairline": 9,
+ "scale": 1.0,
+ "colours": {
+  "hair": [
+   "#e7486b",
+   "#e7486b",
+   [
+    "hair",
+    "lock"
+   ],
+   0.16
+  ],
+  "hair_shade": [
+   "#872844",
+   "#872844",
+   [
+    "hair",
+    "lock"
+   ],
+   0.16
+  ],
+  "skin": [
+   "#ef9871",
+   "#ef9871",
+   [
+    "skin",
+    "ear",
+    "neck",
+    "arm",
+    "hand"
+   ],
+   0.06
+  ],
+  "skin_shade": [
+   "#864b3b",
+   "#864b3b",
+   [
+    "skin",
+    "ear",
+    "neck",
+    "arm",
+    "hand"
+   ],
+   0.06
+  ],
+  "smudge": [
+   "#4e3f34",
+   "#4e3f34",
+   [
+    "smudge"
+   ],
+   0.05
+  ],
+  "brow": [
+   "#a13e52",
+   "#a13e52",
+   [
+    "brow"
+   ],
+   0.05
+  ],
+  "white": [
+   "#e9e4e1",
+   "#e9e4e1",
+   [
+    "white",
+    "teeth"
+   ],
+   0.03
+  ],
+  "mouth": [
+   "#8c3a3a",
+   "#8c3a3a",
+   [
+    "red"
+   ],
+   0.05
+  ],
+  "brass": [
+   "#c6934e",
+   "#c6934e",
+   [
+    "brass"
+   ],
+   0.03
+  ],
+  "brass_shade": [
+   "#896349",
+   "#896349",
+   [
+    "brass"
+   ],
+   0.03
+  ],
+  "lens": [
+   "#332e2e",
+   "#332e2e",
+   [
+    "lens"
+   ],
+   0.02
+  ],
+  "strap": [
+   "#613c32",
+   "#613c32",
+   [
+    "strap"
+   ],
+   0.03
+  ],
+  "top": [
+   "#2e292b",
+   "#2e292b",
+   [
+    "top"
+   ],
+   0.07
+  ],
+  "cloth": [
+   "#423b3e",
+   "#423b3e",
+   [
+    "cloth",
+    "clothF",
+    "tied",
+    "knot",
+    "slA",
+    "slB"
+   ],
+   0.08
+  ],
+  "dark": [
+   "#1e1b1c",
+   "#1e1b1c",
+   [
+    "top",
+    "cloth",
+    "clothF",
+    "tied",
+    "knot",
+    "slA",
+    "slB",
+    "boot",
+    "bootF",
+    "sole",
+    "soleF",
+    "belt",
+    "bag",
+    "bagF",
+    "lens",
+    "iris",
+    "lash"
+   ],
+   0.08
+  ],
+  "leather": [
+   "#60514b",
+   "#60514b",
+   [
+    "bag",
+    "bagF",
+    "flap",
+    "stud",
+    "belt"
+   ],
+   0.05
+  ],
+  "leather_shade": [
+   "#3a312e",
+   "#3a312e",
+   [
+    "bag",
+    "bagF",
+    "flap",
+    "stud",
+    "belt"
+   ],
+   0.05
+  ],
+  "boot": [
+   "#35302f",
+   "#35302f",
+   [
+    "boot",
+    "bootF"
+   ],
+   0.06
+  ],
+  "sole": [
+   "#3c3534",
+   "#3c3534",
+   [
+    "sole",
+    "soleF"
+   ],
+   0.04
+  ],
+  "cap": [
+   "#5b5252",
+   "#5b5252",
+   [
+    "cap"
+   ],
+   0.06
+  ],
+  "cap_shade": [
+   "#2e2a2b",
+   "#2e2a2b",
+   [
+    "cap"
+   ],
+   0.05
+  ]
+ },
+ "seen": {
+  "stand": {
+   "brow": "#7f0a30",
+   "white": "#f4f0ee",
+   "hair": "#de4063",
+   "hair_shade": "#73203a",
+   "skin": "#ed9b77",
+   "skin_shade": "#834b3e",
+   "brass": "#b5853f",
+   "brass_shade": "#56401f",
+   "lens": "#1e1d1d",
+   "strap": "#4d2d24",
+   "top": "#2c2627",
+   "cloth": "#3f383b",
+   "dark": "#1a1516",
+   "leather": "#60514b",
+   "leather_shade": "#332b29",
+   "boot": "#2e2929",
+   "sole": "#312c2c",
+   "cap": "#574d4d",
+   "cap_shade": "#2c2627"
+  },
+  "work": {
+   "brow": "#e04a5e",
+   "white": "#f4ece8",
+   "hair": "#e84d67",
+   "hair_shade": "#7b2a3e",
+   "skin": "#eda07b",
+   "skin_shade": "#8b594b",
+   "brass": "#eaae53",
+   "brass_shade": "#6f5135",
+   "lens": "#1d1e1d",
+   "strap": "#573c36",
+   "top": "#332e2e",
+   "cloth": "#4a4040",
+   "dark": "#201d1d",
+   "leather": "#67584e",
+   "leather_shade": "#443b38",
+   "boot": "#383432",
+   "sole": "#3c3836",
+   "cap": "#605853",
+   "cap_shade": "#332e2e"
+  }
+ },
+ "mend": "mend_momo",
+ "sliver": {
+  "skin": 1,
+  "skin_shade": 1,
+  "hair": 1,
+  "hair_shade": 1,
+  "cloth": 1,
+  "leather": 1,
+  "leather_shade": 1,
+  "boot": 1
+ }
+}

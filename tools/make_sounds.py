@@ -749,7 +749,7 @@ def short():
 
 
 def anvil():
-    """The hammer of the workbench comes down on a blade, once. A D sharp enough to sit over the music."""
+    """Kuri's hammer comes down on a blade, once. A D sharp enough to sit over the music."""
     body = pad(tock(0.16, 96, 0.045), low(noise(0.05), 1400) * env(int(.05 * SR), .0004, .009) * 0.9)
     click = band(noise(0.012), 3000, 9500) * env(int(.012 * SR), .0002, .0025)
     return room(pad(bell(0.85, 1174.66, ANVIL, 0.20) * 0.62, body, click * 0.6), 0.55, 0.16, 6000)
@@ -763,6 +763,122 @@ def ting():
 SOUNDS.update(gold=by_itself(7, gold), tink=by_itself(37, tink), short=by_itself(51, short), anvil=by_itself(7, anvil), ting=by_itself(22, ting))
 CLEAR = ["call", "tube"]                      # nothing is driven here: they are as pure as they are made
 SOFT = {"gold": 1.0, "anvil": 1.2, "ting": 1.2}                      # and these only a little, or a clear note gets rough
+
+
+# ------------------------------------------------------------------ the ride. All of it is soft and far under the rest: the train is the calm room
+def rolling():
+    """Heavy wheels under a wooden floor. Warm and low, and it breathes a little."""
+    d = 4.2; t = T(d); w = lambda n, p: np.sin(2 * np.pi * n / (d - 0.4) * t + p)      # whole waves in what remains of it when the ends meet
+    x = low(low(noise(d), 105), 170) * 2.3 * (1 + 0.16 * w(3, 0) + 0.10 * w(7, 1))
+    x += low(band(noise(d), 150, 460, 2), 700) * 0.86 * (1 + 0.25 * w(5, 2)) + low(band(noise(d), 600, 1300, 2), 1800) * 0.16 * (1 + 0.4 * w(4, 0.5))
+    x += 0.05 * w(round(54.0 * (d - 0.4)), 0) * (1 + 0.3 * w(3, 2))
+    return loop(x, 0.4)
+
+
+def joint():
+    """One pair of wheels goes over the gap between two rails, far below the floor. The game lets two follow each other, as fast as the train goes."""
+    d = 0.24; n = int(d * SR)
+    return room(pad(sweep(d, 190, 84, 0.4) * env(n, .003, .024) * 0.5, low(band(noise(d), 170, 620), 900) * env(n, .002, .020) * 5.0, bell(d, 311, STEEL, 0.017) * 0.30), 0.45, 0.14, 1500)
+
+
+def roof_rain():
+    """Rain on a roof of tin, heard from inside where it is warm: no hiss, only a dull drumming, and single drops in it."""
+    L, f = 7.0, 0.5
+    x = band(noise(L), 240, 1000, 1) * 0.42 + low(noise(L), 210) * 0.5
+    for _ in range(1500):
+        d = 0.022 + 0.02 * rng.random(); k = int(d * SR); i = rng.integers(0, len(x) - k)
+        x[i:i + k] += (sweep(d, rng.uniform(260, 760), rng.uniform(190, 400)) * 0.8 + low(noise(d), 1200)[:k] * 0.7) * env(k, .0012, .006) * rng.uniform(0.10, 0.75) ** 2 * 3.0
+    return loop(low(x, 1900), f)
+
+
+def brakes():
+    """Long and low: the blocks lie against the wheels, the steel sings a little, lower and lower."""
+    d = 1.95; t = T(d); u = t / d
+    e = np.interp(u, [0, .22, .75, .97, 1], [0, .85, 1, .5, 0]) ** 1.2
+    f = 236 * (1 - 0.42 * u ** 1.5); p = 2 * np.pi * np.cumsum(f * (1 + 0.004 * np.sin(2 * np.pi * 5.1 * t))) / SR
+    x = (np.sin(p) + 0.42 * np.sin(2.02 * p + 1) + 0.12 * np.sin(3.98 * p)) * 0.16 * (0.7 + 0.3 * low(noise(d), 24) / 0.03).clip(0, 1.4)
+    rub = band(noise(d), 170, 900, 1) * (1 + 0.45 * np.sin(2 * np.pi * np.cumsum(23 * (1 - 0.8 * u)) / SR))
+    return room((x + rub * 0.62 + low(noise(d), 130) * 1.4) * e, 0.7, 0.16, 1800)
+
+
+def halt():
+    """It stands: the couplings close up, and the air goes out of the brakes."""
+    d = 0.95; n = int(d * SR)
+    air = moving_band(noise(d), 1900, 700, 0.9, 0.7) * np.interp(T(d), [0, .05, .16, .55, .95], [0, .25, 1, .22, 0])
+    return room(pad(sweep(0.3, 112, 48, 0.4) * env(int(.3 * SR), .003, .05) * 0.9, low(noise(0.2), 480) * env(int(.2 * SR), .003, .028) * 1.7, bell(0.3, 277, STEEL, 0.030) * 0.16, at(low(air, 2400) * 1.0, 0.05)), 0.7, 0.18, 1900)
+
+
+def door():
+    """The bolt, a breath of air, two leaves that roll apart, and the soft end of their way."""
+    d = 0.46; n = int(d * SR)
+    roll = low(noise(d), 520) * (1 + 0.5 * np.sin(2 * np.pi * 31 * T(d))) * np.interp(T(d), [0, .06, .30, .42, .46], [0, 1, .8, .3, 0])
+    air = band(noise(d), 700, 3000, 1) * np.interp(T(d), [0, .03, .14, .46], [0, 1, .35, 0])
+    return room(pad(tock(0.09, 415, 0.010) * 0.7, bell(0.14, 640, STEEL, 0.016) * 0.12, at(roll * 1.5 + air * 0.42, 0.045),
+                    at(pad(low(noise(0.12), 330) * env(int(.12 * SR), .002, .024) * 2.1, tock(0.10, 262, 0.014) * 0.5), 0.42)), 0.6, 0.16, 2600)
+
+
+SOUNDS.update(rolling=by_itself(61, rolling), joint=by_itself(62, joint), roof_rain=by_itself(63, roof_rain), brakes=by_itself(64, brakes), halt=by_itself(65, halt), door=by_itself(66, door))
+LOOPS += ["rolling", "roof_rain"]
+SOFT.update(rolling=1.0, roof_rain=1.0, brakes=1.0, halt=1.1, door=1.2)
+
+
+# ------------------------------------------------------------------ those who live in it. One hears them from nearby, and only softly
+def hearth():
+    """The fire in Kuri's hearth: a slow flutter, and a crack of wood now and then."""
+    d, f = 6.4, 0.4; t = T(d); w = lambda n, p: np.sin(2 * np.pi * n / (d - f) * t + p)
+    x = low(noise(d), 190) * 2.4 * (1 + 0.30 * w(9, 0) + 0.22 * w(23, 1) + 0.14 * w(41, 2)) + band(noise(d), 260, 900, 1) * 0.13 * (1 + 0.5 * w(13, 1))
+    x = loop(x, f)
+    for _ in range(46):                                           # small ones, and a few that are heard
+        big = rng.random() ** 3; k = 0.012 + 0.03 * big; n = int(k * SR); i = rng.integers(0, len(x) - n)
+        x[i:i + n] += band(noise(k), 700, 3600 - 1400 * big)[:n] * env(n, .0004, .0020 + .007 * big) * (0.35 + 1.25 * big)
+    return x
+
+
+def small_engine():
+    """The engine Momo looks after: it is small and in good order. Two soft beats to a turn, a valve between them, and warm iron that hums."""
+    turn, turns = 1.2, 4
+    d = turn * turns; t = T(d); w = lambda hz: np.sin(2 * np.pi * round(hz * d) / d * t)
+    x = 0.10 * w(73.4) + 0.05 * w(110.2) + 0.022 * w(220.1)
+    def put(y, s):
+        i = (int(s * SR) + np.arange(len(y))) % len(x)
+        np.add.at(x, i, y)
+    for k in range(turns):
+        for part, hard in ((0.0, 1.0), (0.5, 0.7)):
+            s = (k + part) * turn
+            put((sweep(0.22, 92, 54, 0.4) * env(int(.22 * SR), .008, .045) * 0.95 + low(noise(0.22), 520) * env(int(.22 * SR), .005, .026) * 1.7) * hard, s)
+            put(bell(0.10, 523 if part else 494, STEEL, 0.016) * 0.13 * hard, s + 0.02)
+        n = int(.34 * SR)
+        put(low(band(noise(0.34), 500, 2600, 1), 2600) * np.interp(np.arange(n) / n, [0, .25, 1], [0, 1, 0]) * 0.36, (k + 0.22) * turn)
+    return x
+
+
+def glasses():
+    """Two of Nagi's glasses touch. Thin, high and short."""
+    g = [(1, 1, 1, 0), (2.32, .5, .6, 1), (4.25, .22, .3, 2), (6.63, .08, .2, .5)]
+    return room(pad(bell(0.34, 2489, g, 0.060), at(bell(0.30, 2960, g, 0.045) * 0.55, 0.034), band(noise(0.004), 4000, 9000) * env(int(.004 * SR), .0002, .0008) * 0.15), 0.45, 0.12, 6500)
+
+
+def tap():
+    """Kuri tries his anvil with the small hammer: the same note as when he works, and hardly any weight behind it."""
+    return room(pad(bell(0.75, 1174.66, ANVIL, 0.17) * 0.6, tock(0.05, 210, 0.012) * 0.35, band(noise(0.006), 2500, 7000) * env(int(.006 * SR), .0002, .0014) * 0.25), 0.55, 0.16, 5200)
+
+
+def iron():
+    """Knuckles of iron on a boiler that has water in it."""
+    return room(pad(bell(0.42, 196, [(1, 1, 1, 0), (1.52, .6, .7, 1), (2.31, .45, .5, 2), (3.7, .22, .3, .5), (6.1, .10, .15, 1)], 0.075), tock(0.04, 880, 0.006) * 0.35, low(noise(0.05), 700) * env(int(.05 * SR), .0004, .009) * 0.9), 0.6, 0.2, 2400)
+
+
+def servo():
+    """An iron hand opens: a small motor that is well oiled, and the soft stop at its end."""
+    d = 0.26; t = T(d); u = t / d
+    p = 2 * np.pi * np.cumsum(330 + 210 * np.sin(np.pi * u) ** 0.8) / SR
+    x = (np.sin(p) + 0.30 * np.sin(2 * p + 1) + 0.10 * np.sin(5 * p)) * np.interp(u, [0, .12, .8, 1], [0, 1, .7, 0]) * 0.5
+    return room(pad(low(x, 1500), at(pad(tock(0.05, 520, 0.007) * 0.5, low(noise(0.04), 600) * env(int(.04 * SR), .0005, .008)), 0.25)), 0.4, 0.12, 2200)
+
+
+SOUNDS.update(hearth=by_itself(71, hearth), engine=by_itself(72, small_engine), glasses=by_itself(73, glasses), tap=by_itself(74, tap), iron=by_itself(75, iron), servo=by_itself(76, servo))
+LOOPS += ["hearth", "engine"]
+SOFT.update(hearth=1.0, engine=1.0, glasses=1.0, tap=1.0, iron=1.0, servo=1.0)
 
 
 def pluck(f, d, bright=0.5):

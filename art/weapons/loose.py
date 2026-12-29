@@ -19,7 +19,7 @@ OUT = f"{ROOT}/game/art/arms"
 SS = 4
 WHAT = {n: 288 for n in ("whip_plate", "whip_tip", "magazine", "casing", "shell",                     # pixels per cell
                          "katana_shut", "giant", "twin", "long_closed", "whip_shut", "motor", "laser", "smg", "double")}
-BARE = {"katana_bare": "katana", "long_bare": "long"}                                            # out of their sheaths, for the smith's bench (bench.gd)
+BARE = {"katana_bare": "katana", "long_bare": "long"}                                            # out of their sheaths, for the anvil on the train (game/src/forge.gd)
 
 
 def picture(name, px):

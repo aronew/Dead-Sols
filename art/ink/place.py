@@ -634,7 +634,7 @@ def turn_round(V, owner, L, S, obs, says):
     for ob in obs:
         if ob["turn"]:
             t = ob["turn"]
-            ob["turn"] = [wide - t[0], *t[1:3], -t[3]] + ([-t[4], *t[5:]] if len(t) > 4 else [])
+            ob["turn"] = [wide - t[0], *t[1:3], -t[3]] + ([-t[4], *t[5:]] if len(t) > 6 else t[4:])
     says["roofs"] = [[wide - r[1], wide - r[0], *r[2:]] for r in says["roofs"]]
     says["edges"] = [[[wide - q[0], *q[1:]] for q in e] for e in says["edges"]]
     if "spouts" in says:

@@ -461,7 +461,7 @@ class Place:
         """How wide the room is. With it, art/place.sh also makes the same place the other way round: <name>_flip."""
         self.says["wide"] = cells
 
-    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None, tuck=0, only="", hang=0.0, cover=0):
+    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None, tuck=0, only="", hang=0.0, cover=0, swing=None):
         """fog: 0 to 1, how far it sinks into the sky colour. line: weight of its outlines. sun=0: indoors, lit from above.
         cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it.
         floor=2: you can jump up through it, so all of it is drawn behind the hero.
@@ -480,6 +480,8 @@ class Place:
         lift=0 and turn=(x, depth, height, speed): it does not ride along, but goes round that point while the lift moves, speed in degrees for
         every cell the lift rises. With hang= as well it is a rope, so many cells long, that hangs from that point down to the lift: it gets
         shorter as the lift comes up.
+        swing=(height, how much, seconds, start): it hangs at that height and sways to the left and right without end, for one cell of its length by so
+        much. All straps of a rack can be one part.
         cover=1: it hides a secret place ("secret" in the room's file). While she is inside it goes away in strokes of a broad brush, with its lines, the
         shadow it throws, and what water shows of it, and comes back when she has left. So build all of what is behind it, and with sun=0: once a
         front wall is away nothing else keeps the sun out. It has to stand still. Several parts can be covers, they go as one."""
@@ -490,6 +492,8 @@ class Place:
             how.update(turn=[0.0] * 4 + [float(q) for q in ride], cast=0, sun=0)
         if goes:
             how.update(turn=[0.0] * 4 + self._way(goes), cast=0, sun=0)
+        if swing:
+            how.update(turn=[0.0, 0.0, *[float(q) for q in swing]], cast=0, sun=0)
         if only:
             how.update(only=self._only(name, only))
         if lift is not None:
@@ -651,6 +655,10 @@ class Place:
         if calm is not None and calm < 1:
             self.says["calm"] = float(calm)
         self.says["pool"] = [x0, x1, height, deep]
+
+    def over_water(self):
+        """This place stands beside a room with open water: the water there shows it, all of it, its ink lines too. Build nothing under the water."""
+        self.says["mirrored"] = 1
 
     def mist(self, y, low, top, row, much, x0=-120.0, x1=220.0, seed=1, cut=0.35, only=""):
         """A soft sheet of mist at the depth y, thick at its foot (height low) and gone at about top, in the colour of a row of the palette. much: how

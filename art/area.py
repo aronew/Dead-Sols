@@ -5,6 +5,13 @@
 Reads art/areas/AREA.json, writes game/art/AREA/palette.json, the same kind of file as the station's, and from it palette.bin and day.json
 (art/hours.py). The first rows are the station's, in the same order, so every place that was painted in its colours can also stand here.
 
+  python3 art/area.py harbour lent
+
+The rows of its own come right behind those the station had at that time, and places know their colours by number. So when the station gets new rows, all
+places of the area would have to be built again to make room for them. Instead every area has a second picture, lent.bin: all rows the station has today, in
+the light of this area. The game takes that one for whatever was painted in the station's colours. With "lent" only this picture is made, and nothing else changes.
+Colours of the station that begin with ride_ are the inside of the train: its lamps are the same everywhere, so no area puts its light on them.
+
   hours     the hours of this area, any number. The first is the one its picture was painted at. Every one has
     name
     take      the hour of the station it starts from ("Rain night")
@@ -35,6 +42,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, f"{ROOT}/art")
+import hours as painter  # noqa: E402
 from hours import at_hour, back, lab, named, stops, through  # noqa: E402
 
 STILL = ["#808080", 0, 0, 1]                                 # changes nothing
@@ -70,7 +78,8 @@ def main():
         g = {**{w: STILL for w in WORDS}, **h.get("like", {})}
         own, rows = h.get("own", {}), {}
         for n in base["colours"]:
-            row = at_hour(n, four(then[n][h["take"]]), g, lamps)
+            row = four(then[n][h["take"]])
+            row = row if n.startswith("ride_") else at_hour(n, row, g, lamps)
             for k in own:
                 if named(n, [k]):
                     row = own[k] + row[len(own[k]):]
@@ -79,6 +88,13 @@ def main():
         if lost:
             raise SystemExit(f"{h['name']}: no row called {', '.join(lost)}")
         all_rows[h["name"]] = rows
+    folder = f"{ROOT}/game/art/{area}"
+    os.makedirs(folder, exist_ok=True)
+    then = [{"name": names[0]}, *({"name": n, "grade": {**{w: STILL for w in WORDS}, "own": all_rows[n]}} for n in names[1:])]
+    painter.bake({"lights": base["lights"], "evening": base["evening"], "day": me["day"], "colours": all_rows[names[0]], "hours": then}, f"{folder}/lent.bin")
+    if sys.argv[2:] == ["lent"]:
+        print(area + ":", len(base["colours"]), "rows of the station in its light")
+        return
     lists = {k: list(base[k]) for k in ("painted_on", "lights", "wet", "soaks")}
     evening = dict(base["evening"])
     for n, r in me.get("rows", {}).items():
@@ -111,13 +127,10 @@ def main():
     unknown = {n for line in me["day"].values() for _, n in line} - set(names)
     if unknown:
         raise SystemExit(f"day: no hour called {', '.join(unknown)}")
-    folder = f"{ROOT}/game/art/{area}"
-    os.makedirs(folder, exist_ok=True)
     text = json.dumps(pal, ensure_ascii=False)
     with open(f"{folder}/palette.json", "w") as f:
         f.write(text)
     sys.argv = ["hours.py", area]
-    import hours as painter
     painter.main()
     day = json.load(open(f"{folder}/day.json"))
     day.update({k: me[k] for k in ("stay", "sun") if k in me})
