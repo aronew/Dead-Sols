@@ -168,7 +168,7 @@ A bot plays the game by itself, from the station on through one room after anoth
 web/build.sh
 ```
 
-The result is `game/export/page`, a folder any web host can serve. The game begins as soon as the city and the train are there. What only one of the areas behind them needs comes while she plays (`oldtown.1.json` and so on), and `game/src/later.gd` opens it when she gets there. `GAME=district web/build.sh` builds the test page of a district instead. The script turns the pictures into WebP, which carries the same pixels in half the size, so it needs Python with `pillow`. Windows and Linux builds are set up in Godot under Project, Export; the Windows build has never been started.
+The result is `game/export/page`, a folder any web host can serve. The game begins as soon as the city and the train are there. What only one of the areas behind them needs comes while she plays (`oldtown.1.json` and so on), and `game/src/later.gd` opens it when she gets there. With `SPLIT=1 PACK=1` all of it travels in a few dozen files, zipped inside, the engine too: the game then begins after about 135 MB. `GAME=district web/build.sh` builds the test page of a district instead. The script turns the pictures into WebP, which carries the same pixels in half the size, so it needs Python with `pillow`. Windows and Linux builds are set up in Godot under Project, Export; the Windows build has never been started.
 
 ## Folders
 

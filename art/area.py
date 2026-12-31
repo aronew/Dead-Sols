@@ -8,7 +8,7 @@ Reads art/areas/AREA.json, writes game/art/AREA/palette.json, the same kind of f
   python3 art/area.py harbour lent
 
 The rows of its own come right behind those the station had at that time, and places know their colours by number. So when the station gets new rows, all
-places of the area would have to be built again to make room for them. Instead every area has a second picture, lent.bin: all rows the station has today, in
+places of the area would have to be built again to make room for them. So it keeps those it was made with, and every area has a second picture, lent.bin: all rows the station has today, in
 the light of this area. The game takes that one for whatever was painted in the station's colours. With "lent" only this picture is made, and nothing else changes.
 Colours of the station that begin with ride_ are the inside of the train: its lamps are the same everywhere, so no area puts its light on them.
 
@@ -95,8 +95,13 @@ def main():
     if sys.argv[2:] == ["lent"]:
         print(area + ":", len(base["colours"]), "rows of the station in its light")
         return
-    lists = {k: list(base[k]) for k in ("painted_on", "lights", "wet", "soaks")}
-    evening = dict(base["evening"])
+    # The places of an area know their colours by number, so the rows it was painted with stay where they are. Whatever the station has got since then is only in lent.bin.
+    # If all of it is to come in (and every place and the far city of this area are built again after it): python3 art/area.py AREA anew
+    old = list(json.load(open(f"{folder}/palette.json"))["colours"]) if os.path.exists(f"{folder}/palette.json") and sys.argv[2:] != ["anew"] else []
+    keep = set(old[:next((i for i, n in enumerate(old) if n not in base["colours"]), len(old))]) or set(base["colours"])
+    all_rows = {h: {n: row for n, row in rows.items() if n in keep} for h, rows in all_rows.items()}
+    lists = {k: [n for n in base[k] if n in keep] for k in ("painted_on", "lights", "wet", "soaks")}
+    evening = {n: v for n, v in base["evening"].items() if n in keep}
     for n, r in me.get("rows", {}).items():
         wrong = [k for k in r if k not in ("kind", "evening", *names)]
         have = [h for h in names if h in r]

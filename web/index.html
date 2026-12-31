@@ -111,7 +111,7 @@ kbd + kbd { margin-left: -4px }
   const $ = id => document.getElementById(id);
   const FILES = /*FILES*/{ "engine.wasm": 1 }/*END*/;       // every file and its size, filled in by web/build.sh
   const WHOLE = /*WHOLE*/0/*END*/;                          // how large the pack is that the game is made of
-  const LATER = /*LATER*/{}/*END*/;                         // what comes while she plays already: area -> its files, and how many bytes of its pack are in each
+  const LATER = /*LATER*/{}/*END*/;                         // what comes while she plays already: area -> its files, how many bytes of its pack are in each, and how many when it is zipped
   const touch = matchMedia('(pointer: coarse)').matches;
   const canvas = $('canvas'), play = $('play'), label = play.querySelector('span'), say = $('say');
   const total = Object.values(FILES).reduce((a, b) => a + b, 0), mb = n => Math.round(n / 1048576);
@@ -135,12 +135,22 @@ kbd + kbd { margin-left: -4px }
     const all = new Blob(parts);
     if (name.endsWith('.wasm')) { got[name] = all; return; }
     if (name.startsWith('game/')) { const b = new Uint8Array(await all.arrayBuffer()); put(name.slice(5), b.length, to => to.set(b)); }
-    else for (const [path, text] of Object.entries(JSON.parse(await all.text()))) {
-      const [code] = text, b = enc.encode(Array.isArray(text) ? code : text);
-      if (Array.isArray(text)) put(path, b.length / 4 * 3 - (code.endsWith('==') ? 2 : code.endsWith('=') ? 1 : 0), to => unpack(to)(b));
-      else put(path, b.length, to => to.set(b));
-    }
+    else await open(JSON.parse(await all.text()), name);
     got[name] = true;                                          // it lies in the pack now
+  }
+  // What lies in such a file: a text as it is, [base64], or [base64 of it zipped, how many bytes it really has]. Under the name "" there is a whole file of that kind once more.
+  const bytes = code => { const b = enc.encode(code), to = new Uint8Array(b.length / 4 * 3 - (code.endsWith('==') ? 2 : code.endsWith('=') ? 1 : 0)); unpack(to)(b); return to; };
+  const unzip = b => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')));
+  async function open(files, name) {
+    for (const [path, what] of Object.entries(files)) {
+      const [code, size] = Array.isArray(what) ? what : [];
+      files[path] = null;                                      // let go of it as soon as it has been read
+      if (path.endsWith('.wasm')) got[path] = await unzip(bytes(code)).blob();
+      else if (path === '') await open(JSON.parse(await unzip(bytes(code)).text()), name);
+      else if (size) { const from = put(path, size, () => {}); pack.set(new Uint8Array(await unzip(bytes(code)).arrayBuffer()), from); }
+      else if (code) { const b = bytes(code); put(path, b.length, to => to.set(b)); }
+      else { const b = enc.encode(what); put(path, b.length, to => to.set(b)); }
+    }
   }
   // A few at a time: browsers queue the rest anyway, and big files should not starve.
   async function fetchAll() {
@@ -156,8 +166,10 @@ kbd + kbd { margin-left: -4px }
   const put = (path, size, fill) => {
     need(at + size);
     fill(pack.subarray(at, at + size));
-    rows.push([enc.encode(path), at, size]);
+    const from = at;
+    rows.push([enc.encode(path), from, size]);
     at = (at + size + 15) & ~15;
+    return from;
   };
   // base64, a piece at a time and straight to where it belongs. Says how many bytes there are by now
   const SIX = new Uint8Array(256).fill(64);
@@ -213,6 +225,7 @@ kbd + kbd { margin-left: -4px }
     play.className = '';
     try {
       const missing = Engine.getMissingFeatures({ threads: false });
+      if (!window.DecompressionStream) missing.push('DecompressionStream');
       if (missing.length) throw new Error('This browser is missing ' + missing.join(', ') + '.');
       await fetchAll();
       play.disabled = false;
@@ -284,7 +297,7 @@ kbd + kbd { margin-left: -4px }
   const TRIES = 5, SILENT = 20000, rest = ms => new Promise(on => setTimeout(on, ms));
   function bringLater(engine) {
     const areas = Object.entries(LATER).map(([name, files]) => ({ name, size: files.reduce((n, f) => n + f[1], 0), left: files.length, stuck: 0, pack: null, files: [], said: '' }));
-    const todo = areas.flatMap(a => { let at = 0; return a.files = LATER[a.name].map(([name, size]) => ({ a, name, size, at: (at += size) - size, came: 0, failed: 0 })); });
+    const todo = areas.flatMap(a => { let at = 0; return a.files = LATER[a.name].map(([name, size, small]) => ({ a, name, size, small, at: (at += size) - size, came: 0, failed: 0 })); });
     const hand = (path, buffer) => { try { engine.copyToFS('/later/' + path, buffer); } catch (e) { todo.length = 0; } };      // the game is over
     const tell = () => {
       for (const a of areas) {
@@ -298,18 +311,28 @@ kbd + kbd { margin-left: -4px }
       try {
         const r = await fetch(f.name, { signal: stop.signal, priority: 'low' });
         if (!r.ok || !r.body) throw new Error(f.name + ' answered ' + r.status);
-        const reader = r.body.getReader(), more = unpack((f.a.pack ||= new Uint8Array(f.a.size)).subarray(f.at, f.at + f.size));
+        const zipped = new Uint8Array(f.small), reader = r.body.getReader(), more = unpack(zipped);
         for (;;) {
           const { done, value } = await reader.read();
           clearTimeout(silent);
           if (done) break;
           for (let i = 0; i < value.length; i += 65536) {
-            f.came = more(value.subarray(i, i + 65536));
+            f.came = Math.floor(0.99 * f.size * more(value.subarray(i, i + 65536)) / f.small);
             if (performance.now() - since > 2) { await rest(8); since = performance.now(); }
           }
           silent = wait();
         }
-        if (f.came !== f.size) throw new Error(f.name + ' is not whole');
+        const to = (f.a.pack ||= new Uint8Array(f.a.size)).subarray(f.at, f.at + f.size), whole = unzip(zipped).body.getReader();
+        let n = 0;
+        for (;;) {
+          const { done, value } = await whole.read();
+          if (done) break;
+          to.set(value, n);
+          n += value.length;
+          if (performance.now() - since > 2) { await rest(8); since = performance.now(); }
+        }
+        f.came = n;
+        if (n !== f.size) throw new Error(f.name + ' is not whole');
       } catch (e) {
         f.came = 0;
         throw e;

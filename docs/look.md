@@ -60,7 +60,7 @@ An area is a district with a light of its own: other colours, another sky, anoth
 - **Hours of its own.** The first one is the picture the area was made from. Each starts from an hour of the station and is moved from there: the tint of the light and of the shade, how pale the distance looks, how dark the ink is. Any row can be painted by hand on top.
 - **Colours of its own.** Signs, holograms, a pale plaster. Their names begin with the name of the area.
 - **Its own time.** An area can stay at the hour and in the weather it looks best in. The light still glides, slowly, between two hours that lie close together.
-- **The station's colours in its light.** `NAME/palette.*` begins with the rows the station had when the area was made. When the station gets new rows, run `python3 art/area.py NAME lent` for all four: it writes them in the light of each area to `NAME/lent.bin`, and no place has to be built again.
+- **The station's colours in its light.** `NAME/palette.*` begins with the rows the station had when the area was made. `art/area.py` leaves them as they are, because the places know their colours by number, so rows for a new place can be added at the end at any time. When the station gets new rows, run `python3 art/area.py NAME lent` for all four: it writes them in the light of each area to `NAME/lent.bin`, and no place has to be built again.
 - **Its own far city.** `NAME_city`, `NAME_clouds` and `NAME_gate` take the place of the station's as soon as they exist.
 
 A room says where it belongs with `"area": "NAME"`. Rooms that were painted in the station's colours can stand in any area, and wear its light there. To see that without changing a room:

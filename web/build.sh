@@ -12,7 +12,8 @@
 #   GAME=holes web/build.sh     the same with a short map of its own first (--plan=), on which she earns a move (--earn=). Result: game/export/holes
 #   GAME=gold web/build.sh      the same with full maps only, the first run always on the same one (--first=), for what gold is good for. Result: game/export/gold
 #   GAME=train web/build.sh     the same, but every run begins beside the train, and two short districts come before the whole ones (--plan=), with some gold (--gold=) and every drink there is (--bar=all), for the ride and those who live there. Result: game/export/train
-#   PACK=1                     goes with any of these: the pictures, sounds and fonts travel in a few big files instead of some 250 small ones
+#   PACK=1                     goes with any of these: the pictures, sounds and fonts travel in a few big files instead of some 250 small ones, and whatever gets smaller that way
+#                              is zipped inside them, the engine too. That is a quarter less to load
 # Without GAME it is the run as it is meant (run.gd: ROUTE), through all its areas. The page waits only for what the city and the train need. What nobody but one of the
 # other areas needs is a pack of its own, cut into files (oldtown.1.json and so on), and the page fetches it while she plays already (LATER in web/index.html, src/later.gd).
 # What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg, and more pictures for it in web/NAME/.
@@ -51,7 +52,7 @@ cp "web/$([ "$what" = page ] && echo cover || echo "$what").jpg" "$out/cover.jpg
 { echo "Dead Sols runs on Godot Engine and uses the font Saira Condensed. Their licences:"
   for l in web/GODOT-LICENSE.txt game/fonts/SairaCondensed-LICENSE.txt; do printf '\n\n----------\n\n'; cat "$l"; done; } > "$out/licences.txt"
 python3 - "$out" "$what" "$raw/later.json" <<'P'
-import base64, glob, json, os, re, shutil, struct, sys
+import base64, glob, gzip, json, os, re, shutil, struct, sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageChops
 out, g, market = sys.argv[1], "game", sys.argv[2] == "market"
@@ -195,7 +196,7 @@ with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 1)) as ex:
     list(ex.map(squeeze, sorted(f for d in art for f in seen(d))))
 
 # The packs that come later are made here, as the page makes the one of the game (web/index.html): it only has to put the pieces side by side while they arrive, and nothing
-# stands still for that. A piece is a JSON file with one text in it: 6 MB of the pack
+# stands still for that. A piece is a JSON file with one text in it: 6 MB of the pack, zipped
 PIECE = 6000000
 pieces_ = {}
 for a in later:
@@ -212,15 +213,24 @@ for a in later:
     pieces_[a] = []
     for n, at in enumerate(range(0, len(whole), PIECE), 1):
         with open(f"{out}/{a}.{n}.json", "w") as f:
-            json.dump(base64.b64encode(whole[at:at + PIECE]).decode(), f)
-        pieces_[a].append([f"{a}.{n}.json", len(whole[at:at + PIECE])])
+            small_ = gzip.compress(whole[at:at + PIECE], 9, mtime=0)
+            json.dump(base64.b64encode(small_).decode(), f)
+        pieces_[a].append([f"{a}.{n}.json", len(whole[at:at + PIECE]), len(small_)])
 json.dump(pieces_, open(sys.argv[3], "w"))
 
 # PACK=1: what every page shares goes first, so that those files are the same on all of them; the places have files of their own. None of them gets
-# larger than a host takes: only the scripts and the rooms stay in game.json
+# larger than a host takes: only the scripts and the rooms stay in game.json, all of them zipped together under the name "". What lies zipped in a file says how large it really is: [text, bytes]
 if os.environ.get("PACK"):
-    models = {f: v for f, v in files.items() if isinstance(v, list)}
-    json.dump({f: v for f, v in files.items() if f not in models}, open(f"{out}/game.json", "w"), indent=0)
+    zipped = lambda b: [base64.b64encode(gzip.compress(b, 9, mtime=0)).decode(), len(b)]
+
+
+    def travels(b):
+        plain, small_ = base64.b64encode(b).decode(), zipped(b)
+        return small_ if len(small_[0]) < 0.97 * len(plain) else [plain]
+
+
+    models = {f: travels(base64.b64decode(v[0])) for f, v in files.items() if isinstance(v, list)}
+    json.dump({"": zipped(json.dumps({f: v for f, v in files.items() if f not in models}).encode())}, open(f"{out}/game.json", "w"), indent=0)
     small = sorted([os.path.relpath(f, f"{out}/game") for f in glob.glob(f"{out}/game/**/*", recursive=True) if os.path.isfile(f)] + list(models))
     place = lambda f: f.startswith("art/") and f.split("/")[1] in PLACES
     part, size, n = {}, 0, 0
@@ -230,22 +240,24 @@ if os.environ.get("PACK"):
             json.dump(part, open(f"{out}/game.{n}.json", "w"), indent=0)
             part, size = {}, 0
         if f:
-            part[f] = models.get(f) or [base64.b64encode(open(f"{out}/game/{f}", "rb").read()).decode()]
+            part[f] = models.get(f) or travels(open(f"{out}/game/{f}", "rb").read())
             size += len(part[f][0])
     shutil.rmtree(f"{out}/game")
 P
 # writes the file list with sizes into the page, for the loading bar
 index() { python3 - "$out" "$what" "$raw/later.json" <<'P'
-import glob, json, os, re, sys
+import base64, glob, gzip, json, os, re, sys
 out = sys.argv[1]
 sizes = {os.path.relpath(f, out): os.path.getsize(f) for f in sorted(glob.glob(f"{out}/**/*", recursive=True)) if os.path.isfile(f)}
-need = {k: v for k, v in sizes.items() if k.startswith("game") or k.endswith(".wasm")}
+need = {k: v for k, v in sizes.items() if k.startswith("game") or k.endswith(".wasm") or re.fullmatch(r"engine\.\d\.json", k)}
 page = open("web/index.html").read()
 if sys.argv[2] != "page":                                 # the same page with other words
     for old, new in json.load(open(f"web/{sys.argv[2]}.json")):
         assert page.count(old) == 1, old
         page = page.replace(old, new)
-inside = [(k, len(v[0]) * 3 // 4 - v[0][-2:].count("=") if isinstance(v, list) else len(v.encode())) for f in need if re.fullmatch(r"game(\.\d+)?\.json", f) for k, v in json.load(open(f"{out}/{f}")).items()] + [(k[5:], v) for k, v in need.items() if k.startswith("game/")]
+size = lambda v: len(v.encode()) if isinstance(v, str) else v[1] if len(v) > 1 else len(v[0]) * 3 // 4 - v[0][-2:].count("=")
+opened = lambda k, v: json.loads(gzip.decompress(base64.b64decode(v[0]))).items() if k == "" else [(k, v)]
+inside = [(n, size(q)) for f in need if re.fullmatch(r"game(\.\d+)?\.json", f) for k, v in json.load(open(f"{out}/{f}")).items() for n, q in opened(k, v)] + [(k[5:], v) for k, v in need.items() if k.startswith("game/")]
 whole = 112 + 4 + sum((n + 15) // 16 * 16 + 40 + len(k.encode()) for k, n in inside)      # the pack the page makes of them (web/index.html: put)
 for name, what in {"FILES": need, "WHOLE": whole, "LATER": json.load(open(sys.argv[3]))}.items():
     assert page.count(f"/*{name}*/") == 1, name
@@ -264,5 +276,17 @@ if [ -n "${SPLIT:-}" ]; then
   fi
   wasm-split "${has[@]/#/--enable-}" --profile=web/engine.profile --no-placeholders --import-namespace=primary --export-prefix=% \
     "$raw/index.wasm" -o1 "$out/engine.wasm" -o2 "$out/engine.2.wasm"
+  index
+fi
+if [ -n "${PACK:-}" ]; then
+  python3 - "$out" <<'P'
+import base64, gzip, json, os, sys
+for n, name in enumerate(("engine.wasm", "engine.2.wasm"), 1):
+    f = f"{sys.argv[1]}/{name}"
+    if os.path.exists(f):
+        b = open(f, "rb").read()
+        json.dump({name: [base64.b64encode(gzip.compress(b, 9, mtime=0)).decode(), len(b)]}, open(f"{sys.argv[1]}/engine.{n}.json", "w"))
+        os.remove(f)
+P
   index
 fi
