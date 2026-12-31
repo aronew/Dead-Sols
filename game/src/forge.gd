@@ -666,11 +666,15 @@ func _says(on: Hud, e: float) -> void:
 		on.tag(over, costs.min(), e)
 		return
 	var line := [["key", "make a weapon stronger"]]
-	var wide := on._line_wide(line) + 44.0
+	var k := 40.0 / 29.0 if Pad.holding == "touch" else 1.0           # on a phone as large as the same words over Nagi
+	var box := Vector2(on._line_wide(line) + 44.0, 60.0)
+	var wide := box.x * k
 	var at: Vector2 = game.on_screen(anvil + Vector2(0.1, -3.3))      # over his name, which stands there the first time
-	words = Rect2(clampf(at.x, wide * 0.5 + 16.0, on.size.x - wide * 0.5 - 16.0) - wide * 0.5, at.y - 30.0, wide, 60.0)
-	on.plate(words, 0.82 * e)
-	on._line(words.position + Vector2(wide * 0.5, 40.0), line, e)
+	words = Rect2(clampf(at.x, wide * 0.5 + 16.0, on.size.x - wide * 0.5 - 16.0) - wide * 0.5, at.y + 30.0 - box.y * k, wide, box.y * k)
+	on.draw_set_transform(words.position, 0.0, Vector2(k, k))
+	on.plate(Rect2(Vector2.ZERO, box), 0.82 * e)
+	on._line(Vector2(box.x * 0.5, 40.0), line, e)
+	on.draw_set_transform(Vector2.ZERO)
 
 
 ## How much harder it hits.

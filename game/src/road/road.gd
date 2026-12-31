@@ -45,8 +45,9 @@ func begin(seed_: int, on: bool) -> void:
 		var x := float(r.data.find[0])
 		var row := float(r.data.find[1])
 		if r.data.get("big", false):
+			var apart := float(r.data.find[3]) if r.data.find.size() > 3 else APART      # where there is less room for them, the map says how far
 			for i in 2:
-				_put(r, x + (i * 2 - 1) * APART, row, bags[i], _higher(r.data.find))
+				_put(r, x + (i * 2 - 1) * apart, row, bags[i], _higher(r.data.find))
 			var two := finds.filter(func(f: Find) -> bool: return f.room == r)
 			if two.size() == 2:
 				two[0].other = two[1]

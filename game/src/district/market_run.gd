@@ -15,6 +15,10 @@ var number := -1                          ## which plan it is
 var wants := -1                           ## for captures and tests: always this one
 
 
+func its_own() -> bool:
+	return true
+
+
 func area() -> String:
 	return "station"
 

@@ -193,7 +193,7 @@ func ring(at: Vector2, deep := 0.0) -> void:
 ## at: the top left corner of the picture, in cells of the level. view: how many cells it shows.
 func look(at: Vector2, view: Vector2, delta: float) -> void:
 	clock += delta
-	if Engine.get_frames_drawn() % 3 == 0:
+	if Engine.get_frames_drawn() % 3 == 0 or not RenderingServer.render_loop_enabled:      # between the pictures of a film nothing is drawn, and the light goes on all the same
 		day.show()
 	camera.position = Vector3(at.x + view.x * 0.5, ZERO - at.y - view.y * 0.5, away)
 	camera.fov = rad_to_deg(2.0 * atan(view.y * 0.5 / away))

@@ -4,51 +4,51 @@
   "<title>Dead Sols: gold</title>"
  ],
  [
-  "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside, a canal that mirrors the city and a multi-storey car park whose ramps turn back twice. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
+  "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, as far as she gets before she dies. Every run begins in a rainy city that is laid out anew. Then a small train takes her on: to an old town under a glowing tiger, a harbour of light, white towers and a river village on stilts, each with enemies of its own, and back into the city. Enemies leave gold, which buys a weapon out of a case. On the train a bartender pours one of three drinks that changes how she fights, and a smith makes her sword and her gun stronger. The day goes by slowly while she runs: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
   "Dead Sols: gold, a playable test of what enemies leave behind in a 2D action roguevania that looks like a cel-animated anime film. A swordswoman with a red sash cuts down guards and machines in a rainy city, and their gold flies to her. It buys one weapon of two out of a case, and on the train a smith makes the sword and the gun she carries stronger for it. When she dies, all of it is gone. The city is laid out anew every run. Six swords, three guns, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
  ],
  [
-  "    <h1>Dead Sols</h1>\n",
-  "    <h1>Dead Sols</h1>\n    <p>Gold: take it, spend it, lose it</p>\n"
+  "    <p>One run: how far do you get?</p>\n",
+  "    <p>Gold: take it, spend it, lose it</p>\n"
  ],
  [
-  "    <p id=\"say\" role=\"status\"></p>\n",
-  "    <p id=\"say\" role=\"status\"></p>\n    <p>Defeat enemies, and their gold comes to you. A weapon in a case costs 200. Where there are two, you get one. On the train, Kuri the smith makes sword and gun stronger for gold<span class=\"more\">, and each lights up in its own colour</span>. You keep it all on the train. When you die, all is gone.</p>\n"
+  "    <p>Fight through the city for gold and take the train to the next district<span class=\"more\">: Old Town, the River Village, the Harbour of Light, the White Towers</span>. On board Nagi pours a drink that changes how you fight, and Kuri makes your weapons stronger. When you die, all of it is gone.</p>\n",
+  "    <p>Defeat enemies, and their gold comes to you. A weapon in a case costs 200. Where there are two, you get one. On the train, Kuri the smith makes sword and gun stronger for gold<span class=\"more\">, and each lights up in its own colour</span>. You keep it all on the train. When you die, all is gone.</p>\n"
  ],
  [
-  "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",
+  "      <li><kbd>E</kbd>buy, take a drink, upgrade, use a teleporter</li>\n",
   "      <li><kbd>E</kbd>buy, upgrade, use a teleporter</li>\n"
  ],
  [
-  "Tap the two weapon cards for another sword or gun.",
+  "With Use you buy a weapon, open the map of a teleporter, and open Nagi's cards and Kuri's: tap one to mark it, and again to take it.",
   "With Use you buy or take a weapon, open the map of a teleporter, and have a weapon made stronger on the train. On the map, tap where you want to go."
- ],
- [
-  "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n",
-  "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n  <button class=\"small\" data-key=\"KeyE\" style=\"right:112px;bottom:170px;--c:#f0b357\">Use</button>\n"
- ],
- [
-  "KeyF: 'f' }",
-  "KeyF: 'f', KeyE: 'e', KeyI: 'i' }"
- ],
- [
-  "press('KeyS', y > 30);",
-  "press('KeyS', y > 30); press('KeyI', y < -30);"
  ],
  [
   "touch && '--touch', ",
   "'--map=4,13,30,38,44,53,59,63,69,71,75,79,85', '--first=30', touch && '--touch', "
  ],
  [
-  "url(cover.jpg) 46% 42% / cover",
+  "url(cover.jpg) 50% 72% / cover",
   "url(cover.jpg) 50% 100% / cover"
  ],
  [
-  "#top { background-position: 44% 100% }",
+  "#top { background-position: 96% 100% }",
   "#top { background-position: 60% 100%; background-size: auto 122% }"
  ],
  [
-  "#top { min-height: 190px; background-position: 42% 84% }",
+  "#top { min-height: 122px; padding-bottom: 34px; background-position: 50% 84% } .more { display: none }",
   "#top { min-height: 122px; padding-bottom: 34px; background-position: 50% 96% } .more { display: none }"
+ ],
+ [
+  "      <li><kbd>S</kbd>slide on your knees, while you run, once you have earned it</li>\n",
+  "      <li><kbd>S</kbd>slide on your knees, while you run</li>\n"
+ ],
+ [
+  "      <li><kbd>R</kbd>begin again</li>\n",
+  ""
+ ],
+ [
+  "Once the slide is yours, pull the stick down quickly while you run.",
+  "While you run, pull the stick down quickly to slide on your knees."
  ]
 ]

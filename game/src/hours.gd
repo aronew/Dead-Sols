@@ -27,13 +27,23 @@ var at := Vector3.ZERO              ## the column under a clear sky, the one und
 var tint := Color.WHITE             ## the light the characters stand in
 var stark: Array[Color] = []        ## the four colours of a flash frame
 var stay := {}                      ## of an area that keeps its time: "from" one hour "to" another in so many "minutes", its "weather", and how bright its "sun" is
+var mine: Array = []                ## the time and the weather of an area whose day goes by, from when she left it: there it goes on when she comes back
 var told := Vector2(-1, -1)         ## for pictures and test pages: the hour it begins at, and the weather that stays. They win over those of the area
 
 
 ## The day of an area. Whoever makes one opens it before anything else.
 func open(area: String) -> void:
+	if lines and (lines.get("stay", {}) as Dictionary).is_empty():      # not stay: an hour that is told has emptied that
+		mine = [time, falling, left, clouds, rain, wet]
 	lines = Art.read_json("res://art/%s/day.json" % area)
 	stay = lines.get("stay", {})
+	if stay.is_empty() and mine:
+		time = mine[0]
+		falling = mine[1]
+		left = mine[2]
+		clouds = mine[3]
+		rain = mine[4]
+		wet = mine[5]
 	skies.clear()
 	starks.clear()
 	tints.clear()

@@ -13,6 +13,8 @@
 #   GAME=gold web/build.sh      the same with full maps only, the first run always on the same one (--first=), for what gold is good for. Result: game/export/gold
 #   GAME=train web/build.sh     the same, but every run begins beside the train, and two short districts come before the whole ones (--plan=), with some gold (--gold=) and every drink there is (--bar=all), for the ride and those who live there. Result: game/export/train
 #   PACK=1                     goes with any of these: the pictures, sounds and fonts travel in a few big files instead of some 250 small ones
+# Without GAME it is the run as it is meant (run.gd: ROUTE), through all its areas. The page waits only for what the city and the train need. What nobody but one of the
+# other areas needs is a pack of its own, cut into files (oldtown.1.json and so on), and the page fetches it while she plays already (LATER in web/index.html, src/later.gd).
 # What such a page says and shows in place of the usual is in web/NAME.json (old words, new words) and web/NAME.jpg, and more pictures for it in web/NAME/.
 # The page ships the game as plain files (pictures, sounds, fonts, and in one JSON the scripts and the models of the places)
 # and packs them in memory. Its pictures travel as lossless WebP: exactly the same pixels, less than half the size (needs Pillow).
@@ -25,15 +27,17 @@ rm -rf "$out"; mkdir -p "$out" "$raw"; touch game/export/.gdignore
 godot --headless --path game --export-release "Web" export/web/index.html > "$raw/export.log" 2>&1 || { tail -20 "$raw/export.log"; exit 1; }
 cp "$raw/index.js" "$out/engine.js"
 # Every shape the game draws gets new numbers from the engine, some 1000 in every picture, and it keeps a list as long as the highest of them: some 100 MB
-# more with every minute, until a phone throws the page out. So the numbers of shapes that are gone are given out again
+# more with every minute, until a phone throws the page out. So the numbers of shapes that are gone are given out again.
+# And a file that the page hands to it is kept as it is, not copied: the pack of the game is large, and for a moment it would be there twice
 python3 - "$out/engine.js" <<'P'
 import sys
 js = open(sys.argv[1]).read()
 for old, new in (("getNewId:table=>{", "getNewId:table=>{if(table.gone&&table.gone.length)return table.gone.pop();"),
                  ("GL.buffers[id]=null;", "GL.buffers[id]=null;(GL.buffers.gone=GL.buffers.gone||[]).push(id);"),
-                 ("GLctx.deleteVertexArray(GL.vaos[id]);", "if(GL.vaos[id])(GL.vaos.gone=GL.vaos.gone||[]).push(id);GLctx.deleteVertexArray(GL.vaos[id]);")):
+                 ("GLctx.deleteVertexArray(GL.vaos[id]);", "if(GL.vaos[id])(GL.vaos.gone=GL.vaos.gone||[]).push(id);GLctx.deleteVertexArray(GL.vaos[id]);"),
+                 ("FS.writeFile(path,new Uint8Array(buffer))", "FS.writeFile(path,new Uint8Array(buffer),{canOwn:true})")):
     if js.count(old) != 1:
-        raise SystemExit(f"web/build.sh: the engine's own script is another one than before, `{old}` is in it {js.count(old)} times. See how it gives out and forgets numbers now, and mend these three lines")
+        raise SystemExit(f"web/build.sh: the engine's own script is another one than before, `{old}` is in it {js.count(old)} times. See how it gives out and forgets numbers and takes files now, and mend these lines")
     js = js.replace(old, new)
 open(sys.argv[1], "w").write(js)
 P
@@ -46,8 +50,8 @@ cp "web/$([ "$what" = page ] && echo cover || echo "$what").jpg" "$out/cover.jpg
 # the engine and the fonts ask for their licences to travel with them
 { echo "Dead Sols runs on Godot Engine and uses the font Saira Condensed. Their licences:"
   for l in web/GODOT-LICENSE.txt game/fonts/SairaCondensed-LICENSE.txt; do printf '\n\n----------\n\n'; cat "$l"; done; } > "$out/licences.txt"
-python3 - "$out" "$what" <<'P'
-import base64, glob, json, os, re, shutil, sys
+python3 - "$out" "$what" "$raw/later.json" <<'P'
+import base64, glob, json, os, re, shutil, struct, sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageChops
 out, g, market = sys.argv[1], "game", sys.argv[2] == "market"
@@ -60,17 +64,20 @@ PLACES = {"gate", *every, *(r + "_flip" for r in every)}
 run = open(f"{g}/src/run.gd").read()
 words = "" if sys.argv[2] in ("page", "market") else open(f"web/{sys.argv[2]}.json").read()
 known = re.search(r"const ROOMS := \[(.*?)\]", run)[1] + re.search(r'const FIRST := "([a-z]+)_', run)[1]
+# a page that asks for nothing else plays the run as it is meant, through all its areas (main.gd: _read_args)
+through = [] if market or re.search(r"--(?:rooms|stops|map|plan)=", words) else re.findall(r'"(\w+)"', re.search(r"const ROUTE := \[(.*?)\]", run)[1])
 if words:
     asked = "".join(re.findall(r"--(?:rooms|stops)=[\w~,./]+", words))
     known = asked if asked and "..." not in asked else known + asked      # a list without "..." never comes to the usual rooms
 # a district (--map=, --plan=): the places its maps name, each the way round it stands there, and what they are joined with. Other pages have none of that
 maps = json.load(open(f"{g}/district/maps.json")) if os.path.exists(f"{g}/district/maps.json") else {"maps": [], "crossings": {}}
-numbers, plans, earns = (re.search(q, words) for q in (r"--map=([\w,]+)", r"--plan=([\w/.:,]+)", r"--earn=(\w+)"))
+numbers, plans, earns = (re.search(q, words + " --map=new --earn=slide" * bool(through)) for q in (r"--map=([\w,]+)", r"--plan=([\w/.:,]+)", r"--earn=(\w+)"))
 plans = [f.removeprefix("res://") for f in plans[1].split(",")] if plans else []      # those laid by hand, one behind the other
 if numbers and numbers[1] != "new":                       # only some of them: the others stay at home
     maps["maps"] = [m for m in maps["maps"] if str(m["id"]) in numbers[1].split(",")]
 mine = maps["maps"] * bool(numbers) + [json.load(open(f"{g}/{f}")) for f in plans]
-laid = {r["name"] for m in mine for r in m["rooms"] if "name" in r}
+areas = [m for m in json.load(open(f"{g}/district/areas.json"))["maps"] if m["area"] in through] if through else []      # the maps of the run that are not the city
+laid = {r["name"] for m in mine + areas for r in m["rooms"] if "name" in r}
 if earns:                                                 # and the place where she earns a move, for each small room it can stand in for (run.gd)
     first = [min((r for r in m["rooms"] if r["role"] == "find" and not r.get("big")), key=lambda r: r["step"], default=None) for m in mine]
     laid |= {re.search(r'const EARNED := "(\w+)"', run)[1] + "~" * r["name"].endswith("~") for r in first if r}
@@ -113,8 +120,25 @@ print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
 here = {json.load(open(f)).get("area", "station") for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")}
 away = {os.path.basename(f)[:-5] for f in glob.glob("art/areas/*.json")} - here
 art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d not in stays and (laid or d not in ("signs", "gold", "edge")) and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in away]
+# What only one of the areas behind the city needs comes later, in a pack of its own, while she plays: its places, its colours, its city, its clouds, its gate, its enemies and
+# their sounds. What two of them need comes with the start, so that it travels once. The scripts and the rooms are small, and the game asks for them all the time: they stay
+LAYER = dict(re.findall(r'"(\w+)": "(\w+)"', re.search(r"const WITH := \{(.*?)\}", open(f"{g}/src/art.gd").read())[1]))
+of = {r: says([r])[0].get("area", "station") for r in every - rooms}
+wants = {}
+for r, area in of.items():
+    lives = {k for d in says([r]) for k in who(d)} & foes
+    wants.setdefault(area, set()).update({r, r + "_flip"}, bits([r]), lives, {LAYER[k] for k in lives if k in LAYER}, folk([r]), {d for d in art if re.sub("_(city|clouds|gate)$", "", d) == area})
+late = {a: {d for d in wants[a] if d in art and not any(d in w for b, w in wants.items() if b != a)} for a in through if a != "station"}
+scripts = {f: open(f).read() for f in glob.glob(f"{g}/src/**/*.gd", recursive=True) if os.path.basename(f) != "sfx.gd"}      # that one names them all
+for a in late:
+    theirs = {f"{g}/src/{k}.gd" for k in late[a] & foes}
+    heard = {os.path.basename(f): {q for q, t in scripts.items() if f'"{os.path.basename(f)[:-4]}"' in t} for f in glob.glob(f"{g}/sound/*.wav")}
+    late[a] |= {f"sound/{f}" for f, by in heard.items() if by and by <= theirs}
+goes = {d: a for a in late for d in late[a]}
+if late:
+    print("comes later:", "; ".join(f"{a} with {', '.join(sorted(late[a] & foes))}, {sum(d.startswith('sound/') for d in late[a])} sounds" for a in late))
 SKY = ["art/station/day.json", "art/station/palette.bin"] if market else []      # the colours of the day and of the far city, which every place shares
-for pat in ("src/*.gd", "src/arms/*.gd", f"src/drinks/{'*' if pours else 'drink'}.gd", "src/road/*.gd", "src/*.gdshader", "src/road/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json", *(["district/maps.json"] if laid else []), *plans)), *(f"art/{d}/*.json" for d in art)):
+for pat in ("src/*.gd", "src/arms/*.gd", f"src/drinks/{'*' if pours else 'drink'}.gd", "src/road/*.gd", "src/*.gdshader", "src/road/*.gdshader", "src/*.gdshaderinc", *(("src/district/*.gd", "districts/*.json") if market else ("src/district/lift.gd", "rooms/*.json", *(["district/maps.json"] if laid else []), *(["district/areas.json"] if areas else []), *plans)), *(f"art/{d}/*.json" for d in art)):
     text += [os.path.relpath(f, g) for f in sorted(glob.glob(f"{g}/{pat}")) if not (pat == "rooms/*.json" and os.path.basename(f).rsplit("_", 1)[0] in rooms)]
 files = {t: open(f"{g}/{t}").read() for t in text + [f for f in SKY if f.endswith(".json")]}
 if laid and (plans or numbers[1] != "new"):
@@ -125,10 +149,17 @@ if market:
 files[CLASSES] = re.sub(r"\{[^{}]*\}(, )?", lambda m: m[0] if re.search(r'"path": "res://([^"]*)"', m[0])[1] in files else "", files[CLASSES]).replace(", ]", "]")
 for f in sorted([f for d in art for f in glob.glob(f"{g}/art/{d}/*.bin")] + [f"{g}/{f}" for f in SKY if f.endswith(".bin")]):          # many hosts refuse .bin files, so these travel as text
     files[os.path.relpath(f, g)] = [base64.b64encode(open(f, "rb").read()).decode()]
+later = {a: {} for a in late}
+for f in [f for f in files if f.startswith("art/") and f.split("/")[1] in goes]:
+    text_ = files.pop(f)
+    later[goes[f.split("/")[1]]][f] = base64.b64decode(text_[0]) if isinstance(text_, list) else text_.encode()
 json.dump(files, open(f"{out}/game.json", "w"), indent=0)
 for pat in ("icon.png", "sound/*.wav", "sound/*.ogg", "fonts/*.woff"):
     for f in sorted(glob.glob(f"{g}/{pat}")):
         if (not market and os.path.basename(f) in silent) or os.path.basename(f) in undrunk:
+            continue
+        if f"sound/{os.path.basename(f)}" in goes:
+            later[goes[f"sound/{os.path.basename(f)}"]][os.path.relpath(f, g)] = open(f, "rb").read()
             continue
         dst = f"{out}/game/{os.path.relpath(f, g)}"
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -154,8 +185,36 @@ def squeeze(f):
             raise SystemExit(f"{name} is not the same picture as {f}")
 
 
+def seen(d):
+    """The pictures of a set. On the page of the run without the pages of those on the train that hold what nobody plays (art/ink/pack.py: LATE)."""
+    j = json.load(open(f"{g}/art/{d}/{d}.json")) if through and d in folk(every) else {}
+    return [f for f in glob.glob(f"{g}/art/{d}/*.png") if os.path.basename(f) not in j.get("pages", [])[int(j.get("late", 99)):]]
+
+
 with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 1)) as ex:
-    list(ex.map(squeeze, sorted(f for d in art for f in glob.glob(f"{g}/art/{d}/*.png"))))
+    list(ex.map(squeeze, sorted(f for d in art for f in seen(d))))
+
+# The packs that come later are made here, as the page makes the one of the game (web/index.html): it only has to put the pieces side by side while they arrive, and nothing
+# stands still for that. A piece is a JSON file with one text in it: 6 MB of the pack
+PIECE = 6000000
+pieces_ = {}
+for a in later:
+    for d in late[a]:
+        for f in glob.glob(f"{out}/game/art/{d}/*") if "/" not in d else []:
+            later[a][os.path.relpath(f, f"{out}/game")] = open(f, "rb").read()
+        shutil.rmtree(f"{out}/game/art/{d}", ignore_errors=True)
+    body, rows = bytearray(), b""
+    for f, data in sorted(later[a].items()):
+        name = f.encode()
+        rows += struct.pack("<I", len(name)) + name + struct.pack("<QQ16xI", len(body), len(data), 0)
+        body += data + bytes(-len(data) % 16)
+    whole = b"GDPC" + struct.pack("<5IQQ72x", 3, 4, 7, 0, 2, 112, 112 + len(body)) + body + struct.pack("<I", len(later[a])) + rows
+    pieces_[a] = []
+    for n, at in enumerate(range(0, len(whole), PIECE), 1):
+        with open(f"{out}/{a}.{n}.json", "w") as f:
+            json.dump(base64.b64encode(whole[at:at + PIECE]).decode(), f)
+        pieces_[a].append([f"{a}.{n}.json", len(whole[at:at + PIECE])])
+json.dump(pieces_, open(sys.argv[3], "w"))
 
 # PACK=1: what every page shares goes first, so that those files are the same on all of them; the places have files of their own. None of them gets
 # larger than a host takes: only the scripts and the rooms stay in game.json
@@ -176,7 +235,7 @@ if os.environ.get("PACK"):
     shutil.rmtree(f"{out}/game")
 P
 # writes the file list with sizes into the page, for the loading bar
-index() { python3 - "$out" "$what" <<'P'
+index() { python3 - "$out" "$what" "$raw/later.json" <<'P'
 import glob, json, os, re, sys
 out = sys.argv[1]
 sizes = {os.path.relpath(f, out): os.path.getsize(f) for f in sorted(glob.glob(f"{out}/**/*", recursive=True)) if os.path.isfile(f)}
@@ -186,10 +245,14 @@ if sys.argv[2] != "page":                                 # the same page with o
     for old, new in json.load(open(f"web/{sys.argv[2]}.json")):
         assert page.count(old) == 1, old
         page = page.replace(old, new)
-page = re.sub(r"/\*FILES\*/.*?/\*END\*/", lambda m: json.dumps(need, indent=1).replace("\n", ""), page, flags=re.S)
+inside = [(k, len(v[0]) * 3 // 4 - v[0][-2:].count("=") if isinstance(v, list) else len(v.encode())) for f in need if re.fullmatch(r"game(\.\d+)?\.json", f) for k, v in json.load(open(f"{out}/{f}")).items()] + [(k[5:], v) for k, v in need.items() if k.startswith("game/")]
+whole = 112 + 4 + sum((n + 15) // 16 * 16 + 40 + len(k.encode()) for k, n in inside)      # the pack the page makes of them (web/index.html: put)
+for name, what in {"FILES": need, "WHOLE": whole, "LATER": json.load(open(sys.argv[3]))}.items():
+    assert page.count(f"/*{name}*/") == 1, name
+    page = re.sub(rf"/\*{name}\*/.*?/\*END\*/", lambda m: json.dumps(what), page, flags=re.S)
 open(f"{out}/index.html", "w").write(page)
 sizes["index.html"] = len(page)
-print(f"{len(sizes)} files, {sum(sizes.values()) / 1048576:.1f} MB; largest {max(sizes.values()) / 1048576:.1f} MB")
+print(f"{len(sizes)} files, {sum(sizes.values()) / 1048576:.1f} MB; largest {max(sizes.values()) / 1048576:.1f} MB; the game begins after {sum(need.values()) / 1048576:.1f} MB")
 P
 }
 index

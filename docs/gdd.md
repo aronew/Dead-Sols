@@ -31,21 +31,15 @@ The short list. Everything here is explained further down.
 
 | | Status |
 |---|---|
-| The sixteen new enemies, four for each new district | all sixteen on a TEST PAGE |
-| A strict rule that only one enemy of a group strikes at a time | TEST PAGE |
-| One real run in the main game: winding districts with lifts and teleporters, gold, weapons in cases, the train with its people and drinks, the knee slide, six more city places, four new districts with their enemies | BEING BUILT (approved 29 Dec) |
 | A whole run: 3 districts, boss, 2 districts, boss, 1 district, last boss | AGREED |
 | Three bosses | AGREED. The author has pictures, we look at them together later |
-| Every level of every district. Each new one has one place so far | AGREED |
-| The river village | its first place is on a TEST PAGE |
-| Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued |
+| Every level of every district. Each of the four new ones has one place so far, so a visit there is short | AGREED |
+| Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued. Until then the knee slide has to be earned again whenever the page is loaded |
 | Music and sound effects at the level of a big game | WANTED |
-| Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, the white bird is on a TEST PAGE |
-| The inside of the train, with Nagi, Kuri and Momo in it | TEST PAGE (29 Dec, how it works: [train.md](train.md)). Kuri makes weapons stronger for gold, Nagi pours a drink on each of the first three rides ([drinks.md](drinks.md)). What Momo sells is still open |
-| Enemies drop gold, weapon stands cost it (sword **or** gun), and it makes a weapon stronger for this run | on a TEST PAGE (28 Dec) |
+| Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, two hidden rooms are IN THE GAME |
+| Momo's shop on the train: what she sells, and for how many sols | OPEN |
 | Enemies drop sols | WANTED |
 | Things bought with sols that stay for good | WANTED |
-| Mutations and buffs: Nagi's fifteen drinks | AGREED as they are (29 Dec), on the train's TEST PAGE so far. How they work: [drinks.md](drinks.md) |
 | A super that clears a crowd | WANTED, three pictures to choose from |
 | Two skills besides sword and gun | OPEN, chosen once, not confirmed |
 | How she grows during a run | OPEN |
@@ -56,53 +50,53 @@ The short list. Everything here is explained further down.
 
 **A run** is how far she gets before she dies. It begins at the station and ends with her death, or with the last boss beaten.
 
-**Now, IN THE GAME:** the station, then hand-built rooms in a new order every run, without an end. Enemies slowly get stronger. A cleared room fills a flask, and every four rooms she is healed. No gold, no choices, no goal, nothing kept.
+**Now, IN THE GAME** (31 Dec, how it is put together: [run.md](run.md#the-run-as-it-is-in-the-game)): the station and a district of the city that is laid out anew every time, then Old Town, the River Village, the Harbour of Light and the White Towers, with a ride on the train between every two of them. Behind the towers the city comes again, laid out differently, and everything goes round once more, with stronger enemies, until she dies. Gold buys weapons and makes them stronger, Nagi pours a drink on each of the first three rides, and in the first city she earns the knee slide. No bosses, no sols, nothing saved yet.
 
 **The aim, AGREED:** 3 districts → boss 1 → 2 districts → boss 2 → 1 district → last boss. A train ride lies between the districts. Dying ends the run.
 
-- **How a district is laid out, AGREED:** by the rules of the roguevania generator, with its four types (mixed, long halls, towers, tight cells) and three sizes. Rooms are built by hand; the generator arranges them. The rules stand in [district.md](district.md). One district works this way: **TEST PAGE**.
+- **How a district is laid out, AGREED:** by the rules of the roguevania generator, with its four types (mixed, long halls, towers, tight cells) and three sizes. Rooms are built by hand; the generator arranges them. The rules stand in [district.md](district.md). The city works this way: IN THE GAME.
 - **Maze-like, not a real maze, AGREED:** the road winds, splits and turns back, but one always knows the direction. Only a clear way would be boring, a real maze confusing.
-- **Nobody walks back, AGREED:** a dead end, or a long way back, ends in a teleporter. She always chooses on the map where to go. **TEST PAGE**
-- **Up and down:** jumps, long drops and ways that turn back are IN THE GAME, lifts on a TEST PAGE. No ladders, few stairs.
-- **Secret places, AGREED:** every district hides some. Five ways lead to them: a white bird that flies into a wall, a floor where the lift does not stop, a missing voice in the music, water that runs into a crack, and a mirror that shows a lamp nobody sees. [secrets.md](secrets.md) has each of them. How many there are and what lies inside is still a proposal. The white bird is built in the palm house, on a **TEST PAGE**, and was found there by a player whom nobody had told where to look.
+- **Nobody walks back, AGREED:** a dead end, or a long way back, ends in a teleporter. She always chooses on the map where to go. IN THE GAME
+- **Up and down:** jumps, long drops, ways that turn back and lifts, IN THE GAME. No ladders, few stairs.
+- **Secret places, AGREED:** every district hides some. Five ways lead to them: a white bird that flies into a wall, a floor where the lift does not stop, a missing voice in the music, water that runs into a crack, and a mirror that shows a lamp nobody sees. [secrets.md](secrets.md) has each of them. How many there are and what lies inside is still a proposal. The white bird is in the palm house, IN THE GAME, and was found there by a player whom nobody had told where to look.
 - **Platforms** are easy to notice, but never shout.
 - **Two districts to choose from** at some stops, as in Dead Cells: WANTED.
-- **What she starts with:** only the katana, everything else found or bought. OPEN, a proposal.
-- Which district comes when is OPEN. A proposal stands in [run.md](run.md).
+- **What she starts with:** katana and red SMG, IN THE GAME. Only the katana, and everything else found or bought: OPEN, a proposal.
+- Which district comes when is OPEN. The order in the game is a first one: from day into dusk and night and out into a pale day again, and from the easier enemies to the harder ones. Proposals stand in [run.md](run.md).
 
 ## Districts
 
 | District | Its places | Status |
 |---|---|---|
 | **The city** | station, yard, street of stairs, canal, rooftops, bridge, market, car park | IN THE GAME |
-| | department store, moon theatre, car ferry, aquarium, storm drain, palm house | TEST PAGE |
-| | lift towers, a block of flats to fall through, four small rooms with a find, the train platform | TEST PAGE |
-| **Harbour of Light** | the first one | TEST PAGE |
-| **White Towers** | the first one | TEST PAGE |
-| **Old Town** | the first one | TEST PAGE |
-| **River village** at night, inspired by the stilt houses of Fenghuang | the first one ([plan](../drafts/village/plan.md)) | TEST PAGE |
+| | department store, moon theatre, car ferry, aquarium, storm drain, palm house | IN THE GAME |
+| | lift towers, a block of flats to fall through, four small rooms with a find, the tram wash, the train platform | IN THE GAME |
+| **Harbour of Light** | the first one | IN THE GAME |
+| **White Towers** | the first one | IN THE GAME |
+| **Old Town** | the first one | IN THE GAME |
+| **River village** at night, inspired by the stilt houses of Fenghuang | the first one ([plan](../drafts/village/plan.md)) | IN THE GAME |
 | Snow mountain, bamboo forest, neon city, highway market | ideas with pictures | OPEN |
 
-- **Light and colours of its own:** every new district has them, TEST PAGE. How that is done: [look.md](look.md#another-area).
-- **Enemies of its own:** every new district has its four, TEST PAGE. Some of the city's six stand there too.
+- **Light and colours of its own:** every new district has them, IN THE GAME. How that is done: [look.md](look.md#another-area).
+- **Enemies of its own:** every new district has its four, IN THE GAME. Some of the city's six stand there too.
 - The light drifts slowly. The city goes through a whole day, the other districts drift between two hours of their own. Light never changes as an event, and there is no clock that does anything.
 
 ## The train
 
-The passthrough room between two districts, AGREED. She boards, walks past the people, and leaves through the door at the far end into the next district. Riding from one district to the next works: TEST PAGE. The inside is AGREED (28 Dec): one train of several carriages, first the red bench, then Nagi's bar, Kuri's forge and Momo's engine, and a red door at the far end. It is built with its people: TEST PAGE, how it works: [train.md](train.md).
+The passthrough room between two districts, AGREED. She boards, walks past the people, and leaves through the door at the far end into the next district. Riding from one district to the next is IN THE GAME. The inside is AGREED (28 Dec): one train of several carriages, first the red bench, then Nagi's bar, Kuri's forge and Momo's engine, and a red door at the far end. It is built with its people, IN THE GAME. How it works: [train.md](train.md).
 
 | Who | What for | Status |
 |---|---|---|
-| **Momo**, engineer with pink hair and a huge machine arm | takes sols and feeds them to the train's engine, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | lives in the train, TEST PAGE. Her uses WANTED |
-| **Kuri**, gentle smith with weapons in his iron back | takes gold, makes the sword or gun in her hand stronger for this run, or sells another one | makes both stronger, TEST PAGE ([gold.md](gold.md)). That he sells one: WANTED |
-| **Nagi**, bartender with long blue hair | free: on each of the first three rides three drinks, a Bold, a Cool and a Strange one. She takes one, and it changes how she fights for the rest of the run | lives in the train, TEST PAGE. Her [fifteen drinks](drinks.md) stay as they are, all of them (AGREED, 29 Dec): nine are there from the start, six will be unlocked at Momo's. On the test page all fifteen come |
+| **Momo**, engineer with pink hair and a huge machine arm | takes sols and feeds them to the train's engine, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | lives in the train, IN THE GAME. Her uses WANTED |
+| **Kuri**, gentle smith with weapons in his iron back | takes gold, makes the sword or gun in her hand stronger for this run, or sells another one | makes both stronger, IN THE GAME ([gold.md](gold.md)). That he sells one: WANTED |
+| **Nagi**, bartender with long blue hair | free: on each of the first three rides three drinks, a Bold, a Cool and a Strange one. She takes one, and it changes how she fights for the rest of the run | IN THE GAME. Her [fifteen drinks](drinks.md) stay as they are, all of them (AGREED, 29 Dec): nine are there from the start, six will be unlocked at Momo's. Until Momo has a shop all fifteen come |
 | Better weapons turn up more often, after a boss | paid in sols: at Momo's, or at a blacksmith of its own? | OPEN |
 
 **Who these people are:** we work out names, uses and what an image model has to be told; the author makes the pictures. The words for each stand in [people.md](../drafts/train/people.md).
 
 ## Gold and sols
 
-**Gold is on a TEST PAGE** (28 Dec, how it works: [gold.md](gold.md)): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). All three [looks for upgraded blades](../drafts/gold/blades.jpg) go in, and the weapon decides which one it gets ([all nine as they are in the game](../drafts/gold/finished.jpg)): **violet**, a longer edge made of light, for what cuts clean (katana, long katana, laser cannon); **dark blue** steel for what hits hard (giant sword, motor sword, double-barrel); **lime**, only the tip, for what is fast (twin blades, whip sword, red SMG). Which weapon has which look is AGREED. More pictures: [the workbench that stood on the platform before Kuri took over its work](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train. How sols work in detail is still being talked through, and nothing of them gets built before that.
+**Gold is IN THE GAME** (how it works: [gold.md](gold.md)): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). All three [looks for upgraded blades](../drafts/gold/blades.jpg) go in, and the weapon decides which one it gets ([all nine as they are in the game](../drafts/gold/finished.jpg)): **violet**, a longer edge made of light, for what cuts clean (katana, long katana, laser cannon); **dark blue** steel for what hits hard (giant sword, motor sword, double-barrel); **lime**, only the tip, for what is fast (twin blades, whip sword, red SMG). Which weapon has which look is AGREED. More pictures: [the workbench that stood on the platform before Kuri took over its work](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train. How sols work in detail is still being talked through, and nothing of them gets built before that.
 
 | | Gold | Sols |
 |---|---|---|
@@ -117,14 +111,14 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 **OPEN:** whether gold also comes from purses and bosses, and all numbers for sols. An older proposal with more rules stands in [run.md](run.md#sols-and-gold). The newer, simpler one:
 
-- gold: as it is on the test page, see above
+- gold: as it is in the game, see above
 - sols: 1 to 3 for each enemy, about 100 in a district
 
 ## The hero
 
 **IN THE GAME**
 
-- **Moves:** run, two jumps, ledge pull-up, long leap, slam, roll. The knee slide is AGREED and stays: tried on a test page, and sliding is fun for its own sake.
+- **Moves:** run, two jumps, ledge pull-up, long leap, slam, roll. The knee slide is one of them once she has earned it in the tram wash, and sliding is fun for its own sake.
 - **A roll at the last moment** slows time, and the next cut goes straight through.
 - **Fighting pays a little already:** striking back quickly wins back lost life (a share of what the blow has really cost him, never more than 15), and a kill makes her faster.
 - **Also:** swords strike arrows and hooks out of the air; a flask to heal.
@@ -133,7 +127,7 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 |---|---|
 | **A super** that fills with kills and clears a crowd: *One Cut*, *Dead Sun* or *Red Storm* ([pictures](../drafts/supers)) | WANTED. Which one first? |
 | **New moves earned for good**, on top of all she can do today. Each one opens ways and districts that were closed before, as runes do in Dead Cells | AGREED |
-| **Knee Slide**: a fast, low slide. Opens low holes in walls | The slide itself is AGREED (27 Dec): tried on the test page with every weapon, and it is fun. How she earns it is AGREED too (28 Dec): she beats a stray Sweep Runner in a tram wash, the dark sign over the low way lights up, and the slide is hers for good. The first low hole is a half-shut shutter under the Rooftops, with a lantern workshop and a weapon behind it. Both on a **TEST PAGE** of their own, where she begins without the slide ([pictures](../drafts/moves/slide_holes_built.jpg)). Later: the Bridge and Old Town |
+| **Knee Slide**: a fast, low slide. Opens low holes in walls | IN THE GAME. How she earns it (AGREED, 28 Dec): she beats a stray Sweep Runner in a tram wash, the dark sign over the low way lights up, and the slide is hers for good. The first low hole is a half-shut shutter under the Rooftops, with a lantern workshop and a weapon behind it. ([pictures](../drafts/moves/slide_holes_built.jpg)). Later: the Bridge and Old Town |
 | **Red Line**: she throws her sash. It pulls light enemies to her, and her to heavy ones and to hooks. Opens hatches with a hook | AGREED |
 | **Wall Run**: she runs up a wall and kicks off it. Opens high doors | AGREED |
 | From whom she earns each move, which buttons they use and where the closed ways are: [proposal](../drafts/moves/plan.md) | OPEN |
@@ -143,16 +137,12 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 ## Weapons
 
-- **IN THE GAME:** she carries one sword and one gun. Swords: katana, giant sword, twin blades, long katana, whip sword, motor sword. Guns: laser cannon, red SMG, double-barrel. For now every weapon can be taken at any time with a key. How they were designed: [the weapon drawings](concepts/weapons/README.md).
-- **TEST PAGE:** a stronger red SMG: big flames and bolts, a shaking picture, a fuller sound, and enemies that jerk and spray. A shot does 9 instead of 6.5. The other two guns shake longer.
-- **TEST PAGE:** weapons lie in cases at the ends of side ways, free of charge.
-- **AGREED:** weapons are found or bought, not picked with a key.
+- **IN THE GAME:** she carries one sword and one gun. Swords: katana, giant sword, twin blades, long katana, whip sword, motor sword. Guns: laser cannon, red SMG, double-barrel. She begins with katana and red SMG and finds or buys the others: they lie in cases at the ends of side ways and beside the trains. How they were designed: [the weapon drawings](concepts/weapons/README.md).
+- **The red SMG**, stronger since 27 Dec: big flames and bolts, a shaking picture, a fuller sound, and enemies that jerk and spray. A shot does 9 instead of 6.5. The other two guns shake longer.
 
 ## Enemies
 
-**IN THE GAME:** Riot Shell, Wire Jack, Press Walker, Reed Archer, Hollow Tech, Lens Drone.
-
-**TEST PAGE:** Sparehand, Socket Thug, Backstreet Ronin and Rackmother in Old Town; Prism Orb, Gate Bailiff, Glass Duelist and Continuity Clerk in White Towers; Sweep Runner, Afterimage, Relay Cantor and Signal Marshal in the Harbour of Light; Eave Widow, Pole Ferryman, Drowned Porter and Lantern Keeper in the River Village. Pictures and how each one fights: [drafts/enemies](../drafts/enemies).
+**IN THE GAME:** Riot Shell, Wire Jack, Press Walker, Reed Archer, Hollow Tech, Lens Drone in the city. Sparehand, Socket Thug, Backstreet Ronin and Rackmother in Old Town; Prism Orb, Gate Bailiff, Glass Duelist and Continuity Clerk in White Towers; Sweep Runner, Afterimage, Relay Cantor and Signal Marshal in the Harbour of Light; Eave Widow, Pole Ferryman, Drowned Porter and Lantern Keeper in the River Village. Pictures and how each one fights: [drafts/enemies](../drafts/enemies).
 
 | District | Name on the author's sheet | Enemies (last one: elite) | What they are about |
 |---|---|---|---|
@@ -169,9 +159,9 @@ In the river village each of the four has a floor of its own: the Widow hangs ov
 - Light alone never hurts. Whatever hurts shows it first.
 - White Towers: the Bailiff controls how she comes closer, the Orb makes her move. There is always a way out within reach.
 - Old Town: the Thug protects the Patch Vendor, so one has to choose whom to strike first. A Sparehand joins later, against players who stand still.
-- One enemy of a group strikes at a time. This is our addition, not the author's, and has to be judged when it is played. **TEST PAGE**
-- The first one of a kind she meets in a run always gets to show its blow: it notices her sooner and is harder to interrupt, and nobody else who is new joins in meanwhile unless she goes to him. Our addition. **TEST PAGE**
-- Small shots do less from far away, and less to some of the new enemies while they are on their feet. Our addition. **TEST PAGE**
+- One enemy of a group strikes at a time. This is our addition, not the author's, and has to be judged when it is played. IN THE GAME
+- The first one of a kind she meets in a run always gets to show its blow: it notices her sooner and is harder to interrupt, and nobody else who is new joins in meanwhile unless she goes to him. Our addition, IN THE GAME
+- Small shots do less from far away, and less to some of the new enemies while they are on their feet. Our addition, IN THE GAME
 
 **OPEN**
 
@@ -210,6 +200,8 @@ Nobody has decided these, and a finished game needs them:
 - the final name; Dead Sols is a working title
 
 ## The test pages
+
+Everything on them but the plain market is in the main game since 31 Dec. The pages stay as they were on the day they were made.
 
 | Page | What it is for |
 |---|---|

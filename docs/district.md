@@ -2,7 +2,7 @@
 
 One district is a map: finished places lie beside, above and below each other, and one road winds up, down and back through them to a train. Between the places stand **crossings**, narrow shafts with doors at different heights. At every crossing one way is the road, and one leads aside to a dead end with something to find.
 
-It is a test page beside the normal game, to find out how a district should be laid out. `godot --path game -- --map=new` plays it. The normal run has nothing of it.
+The city is laid out like this in every run ([run.md](run.md#the-run-as-it-is-in-the-game)). `godot --path game -- --map=new` plays nothing but such districts of the city, one after the other.
 
 The maps are not made while the game runs. A planner tries all there are, proves that she can walk each one with her real jumps, and keeps the hundred best in one file. The game takes one of them for every run.
 
@@ -56,8 +56,9 @@ One map takes one to three seconds.
 | `node tools/plan/maps.js list` | a line for each map, and how often everything comes |
 | `python3 tools/plan/draw.py 17 out.png` | draws a map; `1,2,3 out.png` draws a sheet of several |
 | `node tools/plan/way.js 17` | writes the ways of a map for the test player |
+| `node tools/plan/way.js 17 --earn=tramwash` | the same as long as the knee slide is not hers. In the run as it is meant the test player needs these too |
 | `node tools/plan/maps.js prove 4 --earn=tramwash` | the same map as long as the knee slide is not hers |
-| `node tools/plan/maps.js plan FILE` | proves a map that was laid by hand, like `game/district/short.json` |
+| `node tools/plan/maps.js plan FILE` | proves a map that was laid by hand, like `game/district/short.json`, or several in one file, like those of the other areas in `game/district/areas.json` |
 | `godot --path game -- --map=17` | plays this map; `--map=new` another one in every run, `--map=4,13,30` one of these |
 | `godot --path game -- --plan=res://district/last_stop.json,res://district/short.json,res://district/short_2.json --map=4,13` | every run begins with these maps laid by hand, one after the other with a train between them, and those of `--map` come after the last of them (without `--map` they come round again). `last_stop.json` is only the platform with the train, and that is no district: the first one comes after it |
 | `godot --path game -- --map=4 --earn=slide` | she begins without the knee slide: the first small room is the tram wash until it is hers |
@@ -90,6 +91,8 @@ One map takes one to three seconds.
 - **role:** `road`, `cross`, `side` (the great place beside the road), `find` (a small room; `big`: with the big find), `train`.
 - **step:** how many places of the road lie before it. A crossing, and what hangs at it, has the step of the place before it plus one half. The game reads from it how strong the enemies are.
 - **begin:** only in a map laid by hand, in its first room: how far into it she begins. Without it she stands at the left end.
+- **open:** also only there: the first room has no wall of the city at its left end. It begins as it was painted, and she can go back until she is one cell from the edge of the picture. Her shots, blood and splinters fly on from there, out of the picture. All maps of the areas have it.
+- **find, birds:** also only there: what the file of the room says about its cases and its pigeons, said again for this map. The last platform of an area has both, `"find": [21.75, 13, 0, 2.3]`: two cases between the bench and the train, 2.3 to the left and to the right of that column, and no pigeons before them.
 - **links:** `[room, door, room, door, "road" or "side", way]`. For a place door 0 is the left one and door 1 the right one, for a crossing it is the number in its `doors`. way: 1 if this joint is walked to the right on the way to the train or to the find, -1 to the left.
 
 The ways for the test player lie in `game/tests/ways`: `map_17.json` leads to the train from everywhere, `map_17_1.json`, `_2` and `_3` lead to the finds in the order of the road, and `map_17_tour.json` lists these goals. A way is `{"column,row": next step}`, with the steps of `tools/ways.js`.
@@ -130,7 +133,7 @@ The number keys for other weapons are off in a district, or there would be nothi
 
 **A weapon out of a case costs gold,** and where two stand side by side she gets only one of them. On the train Kuri makes the sword and the gun she carries stronger. All of that stands in [gold.md](gold.md).
 
-It is all in `game/src/road/road.gd`. A room with a find says where: `"find": [17.3, 10]`, the column and the row of the floor. The cases are pieces like any other, `art/blender/case.py` and `case_open.py`.
+It is all in `game/src/road/road.gd`. A room with a find says where: `"find": [17.3, 10]`, the column and the row of the floor. A third number lifts the words over the weapon by so much, where the ceiling is low. A fourth says how far each of two cases stands from that column, where there is less room than usual. The cases are pieces like any other, `art/blender/case.py` and `case_open.py`.
 
 ## The tram wash, and low holes
 
@@ -177,13 +180,13 @@ Places are only opened while the picture is dark, one in every tick (`_opens_nex
 
 ## The small map
 
-`game/src/road/small_map.gd` draws the corner of the picture like the plan of a railway: a line for every place she has been in, from door to door, and it grows while she walks. A short pale end is a way she has not taken. The train is on it from the start, so she always knows where the road leads. A small upright mark is a teleporter that is awake, and at a dead end a gold square stands in its place as long as something is left to take there.
+`game/src/road/small_map.gd` draws the corner of the picture like the plan of a railway: a line for every place she has been in, from door to door, and it grows while she walks. A short pale end is a way she has not taken. The train is on it from the start, so she always knows where the road leads. A short district is drawn a little larger, so that its line does not end up under the train. A small upright mark is a teleporter that is awake, and at a dead end a gold square stands in its place as long as something is left to take there.
 
 When she uses a teleporter, the same map comes to the middle of the picture, large. A red dot with the tag YOU is where she stands, and the one she would go to has a gold ring. Three pale dashes are the beginning of a way she has not taken. There it also shows the round pictures that hang over the doors (`game/art/signs`, cut out of pictures of `hint_NAME`): at the end of every side way, and on the line of a great place beside the road. A gold square on such a picture is a weapon she has left there. The round sign of a low hole stands on the line of its place once she has seen it: dark as long as she cannot get in, lit when she can, gone when she has taken what lies behind it. In the corner a small gold square stands for it once it is lit. `SmallMap.arrange` finds the spots for the pictures and the tag, all together, so that none lies on another, on a teleporter, on the train or on a line.
 
 ## How strong they are
 
-In the normal run they get stronger every four rooms. In a district the `step` of a room says how far along the road it is, and every district she has behind her adds five. In the small rooms and the crossings nobody waits for her, but for the tram wash.
+They get stronger every four places. The `step` of a room says how far along the road it is, and every district she has behind her adds some more: in the run eight for the city and one for each of the other areas (`WEIGHS` and `LIGHT` in `game/src/run.gd`), with `--map` alone five. In the small rooms and the crossings nobody waits for her, but for the tram wash.
 
 ## Tests
 

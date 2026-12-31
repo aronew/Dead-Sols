@@ -22,7 +22,7 @@ function room(name) {
 const shaft = (key, c) => ({ name: key, w: c.grid[0].length, h: c.grid.length, grid: c.grid, doors: c.doors, lifts: c.lifts, ct: c.cam_top, cb: c.cam_bottom, top: Math.min(0, c.cam_top), bottom: Math.max(c.grid.length, c.cam_bottom), crossing: true });
 
 /** All rooms of a map where they lie. */
-const lay = (map, crossings) => map.rooms.map(e => Object.assign(e.cross ? shaft(e.cross, crossings[e.cross]) : room(e.name), { x: e.x, y: e.y, role: e.role, big: e.big }));
+const lay = (map, crossings) => map.rooms.map(e => Object.assign(e.cross ? shaft(e.cross, crossings[e.cross]) : room(e.name), { x: e.x, y: e.y, role: e.role, big: e.big, open: e.open }, e.find && { find: e.find })).map((r, i) => (map.rooms[i].begin === undefined ? r : Object.assign(r, { spawn: [map.rooms[i].begin, r.doors[0][1]] })));
 
 // ------------------------------------------------------------------ what lies in what
 const BESIDE = 4, CLOSED = 6, AWAY = 30;      // free columns: beside every end, behind the closed end of a small room, behind the train
@@ -47,14 +47,14 @@ function badly(R, links) {
 
 // ------------------------------------------------------------------ the ground
 /** One grid for all of it, as the game has it: a wall two cells thick at every end of a room where it has a door, with a way through where that door leads on;
- *  above a room its top row goes on up to the ground of the room that lies over it; what belongs to nobody is solid. */
+ *  at the left end of a room that the map leaves open ("open") it is one cell. Above a room its top row goes on up to the ground of the room that lies over it; what belongs to nobody is solid. */
 function ground(R, links) {
   const W = Math.max(...R.map(r => r.x + r.w)), H = Math.max(...R.map(r => r.y + r.h)), open = R.map(() => new Set());
   for (const [a, da, b, db] of links) { open[a].add(da); open[b].add(db); }
   R.forEach((r, i) => {
     r.cells = r.grid.map((row, y) => {
       const c = [...row];
-      for (const side of [0, 1]) if (r.crossing || r.doors.some(d => d[0] === side && d[1] >= 0)) for (const x of side ? [r.w - 1, r.w - 2] : [0, 1]) {
+      for (const side of [0, 1]) if (r.crossing || r.doors.some(d => d[0] === side && d[1] >= 0)) for (const x of side ? [r.w - 1, r.w - 2] : r.open ? [0] : [0, 1]) {
         c[x] = '#'; r.doors.forEach((d, k) => { if (d[0] === side && open[i].has(k) && y >= d[1] - DOOR && y < d[1]) c[x] = '.'; });
       }
       return c;
@@ -81,7 +81,7 @@ const rides = g => { const all = riding(g); return (x, y) => all(x, y).map(([to,
 function walk(map, crossings, slide = true) {
   const R = lay(map, crossings), g = Object.assign(ground(R, map.links), { slide }), s = R[0], z = R[R.length - 1];
   const begin = [s.x + s.spawn[0], s.y + s.spawn[1]], train = [z.x + z.w - 6, z.y + z.doors[0][1]];
-  const finds = R.filter(r => r.role === 'find').map(r => [r.x + Math.floor(r.find[0]), r.y + r.find[1], !!r.big]);
+  const finds = R.filter((r, i) => r.role === 'find' || map.rooms[i].find).map(r => [r.x + Math.floor(r.find[0]), r.y + r.find[1], !!r.big]);
   const dens = R.filter(r => r.den).map(r => [r.x + Math.floor(r.den.find[0]), r.y + r.den.find[1]]);
   return { map, R, g, begin, train, finds, dens, e: explore(g, [begin], rides(g)) };
 }

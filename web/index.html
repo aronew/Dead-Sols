@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dead Sols</title>
-<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside, a canal that mirrors the city and a multi-storey car park whose ramps turn back twice. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
+<meta name="claude:search" content="Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, as far as she gets before she dies. Every run begins in a rainy city that is laid out anew. Then a small train takes her on: to an old town under a glowing tiger, a harbour of light, white towers and a river village on stilts, each with enemies of its own, and back into the city. Enemies leave gold, which buys a weapon out of a case. On the train a bartender pours one of three drinks that changes how she fights, and a smith makes her sword and her gun stronger. The day goes by slowly while she runs: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>
 @font-face { font-family: "Saira Condensed"; src: url(SairaCondensed-500.woff) format("woff"); font-weight: 500; font-display: swap }
@@ -19,7 +19,7 @@ button:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px }
 /* cover */
 #cover { --side: max(20px, 5vmin); position: fixed; inset: 0; display: flex; flex-direction: column; overflow: auto; background: var(--ink); clip-path: circle(150% at 48% 48%); transition: clip-path .7s cubic-bezier(.6, 0, .9, .4) }
 #cover.open { clip-path: circle(0% at 48% 48%); pointer-events: none }
-#top { flex: 1 0 auto; min-height: 260px; padding-block: max(18px, 4.5vmin) 60px; background: url(cover.jpg) 46% 42% / cover; border-bottom: 6px solid var(--ink) }
+#top { flex: 1 0 auto; min-height: 260px; padding-block: max(18px, 4.5vmin) 60px; background: url(cover.jpg) 50% 72% / cover; border-bottom: 6px solid var(--ink) }
 h1 { margin: 0; width: max-content; max-width: 100%; font: 800 clamp(64px, 19vmin, 210px)/.82 "Saira Condensed", "Arial Narrow", sans-serif; letter-spacing: -.005em; text-transform: uppercase; -webkit-text-stroke: .085em var(--ink); paint-order: stroke fill }
 h1::after { content: ""; display: block; height: .058em; margin-top: .13em; background: var(--red); box-shadow: 0 0 0 max(2px, .012em) var(--ink) }
 h1 + p { margin: .5em 0 0; font-weight: 600; font-size: clamp(19px, 3.5vmin, 36px); -webkit-text-stroke: .24em var(--ink); paint-order: stroke fill }
@@ -55,9 +55,9 @@ kbd + kbd { margin-left: -4px }
 #full { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: 10px; width: 44px; height: 44px; opacity: .45; display: none }
 #full:hover { opacity: 1 }
 #full svg { width: 22px; height: 22px; fill: none; stroke: var(--cream); stroke-width: 2.5 }
-@media (max-aspect-ratio: 3/4) { #top { background-position: 44% 100% } }
+@media (max-aspect-ratio: 3/4) { #top { background-position: 96% 100% } }
 @media (pointer: coarse) { .keys { display: none } .phone { display: block } #full { display: none !important } }
-@media (max-height: 420px) { #top { min-height: 190px; background-position: 42% 84% } h1 { font-size: 70px } #play { height: 58px } }
+@media (max-height: 420px) { #top { min-height: 122px; padding-bottom: 34px; background-position: 50% 84% } .more { display: none } h1 { font-size: 70px } #play { height: 58px } }
 @media (max-width: 560px) { li { font-size: 18px } ul { gap: 9px 18px } }
 @media (prefers-reduced-motion: reduce) { #cover, #play i { transition: none } }
 </style>
@@ -71,34 +71,37 @@ kbd + kbd { margin-left: -4px }
   <button data-key="KeyJ" style="right:104px;bottom:86px">Strike</button>
   <button data-key="KeyL" style="right:188px;bottom:102px;--c:#e0705c">Shoot</button>
   <button data-key="Space" style="right:22px;bottom:22px">Jump</button>
+  <button class="small" data-key="KeyE" style="right:112px;bottom:170px;--c:#f0b357">Use</button>
 </div>
 <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
 <main id="cover">
   <div id="top">
     <h1>Dead Sols</h1>
+    <p>One run: how far do you get?</p>
   </div>
   <div id="foot">
     <button id="play" disabled><i></i><span>Loading</span></button>
     <p id="say" role="status"></p>
+    <p>Fight through the city for gold and take the train to the next district<span class="more">: Old Town, the River Village, the Harbour of Light, the White Towers</span>. On board Nagi pours a drink that changes how you fight, and Kuri makes your weapons stronger. When you die, all of it is gone.</p>
     <ul class="keys">
       <li><kbd>A</kbd><kbd>D</kbd>run</li>
       <li><kbd>Space</kbd>jump, twice</li>
       <li><kbd>J</kbd>strike, or hold it</li>
       <li><kbd>L</kbd>shoot, or hold it</li>
-      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>
-      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>
+      <li><kbd>E</kbd>buy, take a drink, upgrade, use a teleporter</li>
       <li><kbd>K</kbd>roll through a blow</li>
       <li><kbd>K</kbd><kbd>Space</kbd>roll, then leap far</li>
       <li><kbd>K</kbd><kbd>J</kbd>roll late, then cut straight through</li>
-      <li><kbd>S</kbd>slide on your knees, while you run</li>
+      <li><kbd>S</kbd>slide on your knees, while you run, once you have earned it</li>
       <li><kbd>S</kbd><kbd>J</kbd>slam, in the air</li>
       <li><kbd>S</kbd><kbd>Space</kbd>drop through boards and car roofs</li>
       <li><kbd>F</kbd>heal</li>
+      <li><kbd>R</kbd>begin again</li>
       <li><kbd>M</kbd>sound</li>
       <li><kbd>N</kbd>flash frames</li>
       <li>A gamepad works too.</li>
     </ul>
-    <p class="phone">Best with the phone held sideways. The buttons appear when you start. While you run, pull the stick down quickly to slide on your knees. Tap the two weapon cards for another sword or gun.</p>
+    <p class="phone">Best with the phone held sideways. The buttons appear when you start. Once the slide is yours, pull the stick down quickly while you run. With Use you buy a weapon, open the map of a teleporter, and open Nagi's cards and Kuri's: tap one to mark it, and again to take it.</p>
   </div>
 </main>
 <script src="engine.js"></script>
@@ -106,6 +109,8 @@ kbd + kbd { margin-left: -4px }
 {
   const $ = id => document.getElementById(id);
   const FILES = /*FILES*/{ "engine.wasm": 1 }/*END*/;       // every file and its size, filled in by web/build.sh
+  const WHOLE = /*WHOLE*/0/*END*/;                          // how large the pack is that the game is made of
+  const LATER = /*LATER*/{}/*END*/;                         // what comes while she plays already: area -> its files, and how many bytes of its pack are in each
   const touch = matchMedia('(pointer: coarse)').matches;
   const canvas = $('canvas'), play = $('play'), label = play.querySelector('span'), say = $('say');
   const total = Object.values(FILES).reduce((a, b) => a + b, 0), mb = n => Math.round(n / 1048576);
@@ -126,7 +131,15 @@ kbd + kbd { margin-left: -4px }
       play.style.setProperty('--p', Math.min(1, loaded / total));
       label.textContent = `Loading ${mb(loaded)} of ${mb(total)} MB`;
     }
-    got[name] = new Blob(parts, { type: r.headers.get('content-type') || '' });
+    const all = new Blob(parts);
+    if (name.endsWith('.wasm')) { got[name] = all; return; }
+    if (name.startsWith('game/')) { const b = new Uint8Array(await all.arrayBuffer()); put(name.slice(5), b.length, to => to.set(b)); }
+    else for (const [path, text] of Object.entries(JSON.parse(await all.text()))) {
+      const [code] = text, b = enc.encode(Array.isArray(text) ? code : text);
+      if (Array.isArray(text)) put(path, b.length / 4 * 3 - (code.endsWith('==') ? 2 : code.endsWith('=') ? 1 : 0), to => unpack(to)(b));
+      else put(path, b.length, to => to.set(b));
+    }
+    got[name] = true;                                          // it lies in the pack now
   }
   // A few at a time: browsers queue the rest anyway, and big files should not starve.
   async function fetchAll() {
@@ -134,35 +147,54 @@ kbd + kbd { margin-left: -4px }
     await Promise.all(Array.from({ length: 10 }, async () => { while (names.length) await fetchPart(names.shift()); }));
   }
 
-  // Godot reads its project from one pack. Build it here from the plain files: pictures, sounds, fonts, and what is in game.json: scripts as text, models as base64.
-  // (A page made with PACK=1 has its pictures, sounds and fonts in game.1.json and so on as well.)
-  const bytes = text => { const s = atob(text), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i); return b; };
-  async function makePack() {
-    const enc = new TextEncoder(), files = [];
-    for (const name in got) if (/^game(\.\d+)?\.json$/.test(name)) for (const [path, text] of Object.entries(JSON.parse(await got[name].text()))) files.push([path, Array.isArray(text) ? bytes(text[0]) : enc.encode(text)]);
-    for (const name in got) if (name.startsWith('game/')) files.push([name.slice(5), new Uint8Array(await got[name].arrayBuffer())]);
-    let at = 112;                                              // the header is 112 bytes
-    const rows = files.map(([path, data]) => { const r = { name: enc.encode(path), data, at }; at = (at + data.length + 15) & ~15; return r; });
-    const out = new Uint8Array(at + 4 + rows.reduce((n, r) => n + 40 + r.name.length, 0)), v = new DataView(out.buffer);
-    const u32 = (p, n) => v.setUint32(p, n, true);             // sizes are 64-bit; the upper half stays zero
-    out.set(enc.encode('GDPC'));
+  // Godot reads its project from one pack. It is made here while the files arrive: pictures, sounds, fonts, and what is in game.json: scripts as text, models as base64.
+  // (A page made with PACK=1 has its pictures, sounds and fonts in game.1.json and so on as well.) Each file is let go as soon as it lies in there: nothing of it is held twice.
+  const enc = new TextEncoder();
+  let pack = new Uint8Array(WHOLE), at = 112, rows = [];       // the header is 112 bytes
+  const need = n => { if (n > pack.length) { const more = new Uint8Array(n * 1.2); more.set(pack); pack = more; } };
+  const put = (path, size, fill) => {
+    need(at + size);
+    fill(pack.subarray(at, at + size));
+    rows.push([enc.encode(path), at, size]);
+    at = (at + size + 15) & ~15;
+  };
+  // base64, a piece at a time and straight to where it belongs. Says how many bytes there are by now
+  const SIX = new Uint8Array(256).fill(64);
+  enc.encode('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/').forEach((c, i) => { SIX[c] = i; });
+  const unpack = to => {
+    let bits = 0, n = 0, i = 0;
+    return from => {
+      for (let k = 0; k < from.length; k++) {
+        const six = SIX[from[k]];
+        if (six === 64) continue;                              // no letter of it: the quotes of the file, and the = at its end
+        bits = bits << 6 | six;
+        n += 6;
+        if (n >= 8) { n -= 8; to[i++] = bits >> n; }
+      }
+      return i;
+    };
+  };
+  function makePack() {
+    need(at + 4 + rows.reduce((n, r) => n + 40 + r[0].length, 0));
+    const v = new DataView(pack.buffer), u32 = (p, n) => v.setUint32(p, n, true);             // sizes are 64-bit; the upper half stays zero
+    pack.set(enc.encode('GDPC'));
     [3, 4, 7, 0, 2].forEach((n, i) => u32(4 + i * 4, n));      // pack format 3, Godot 4.7, offsets count from the header
     u32(24, 112); u32(32, at);
     let p = at;
     u32(p, rows.length); p += 4;
-    for (const r of rows) {
-      out.set(r.data, r.at);
-      u32(p, r.name.length); out.set(r.name, p + 4); p += 4 + r.name.length;
-      u32(p, r.at - 112); u32(p + 8, r.data.length); p += 36;
+    for (const [name, from, size] of rows) {
+      u32(p, name.length); pack.set(name, p + 4); p += 4 + name.length;
+      u32(p, from - 112); u32(p + 8, size); p += 36;
     }
-    return out;
+    const whole = pack.buffer;
+    pack = rows = null;
+    return whole;
   }
-  // The engine asks for its files by name; hand it what is already here.
+  // The engine asks for itself by name; hand it what is already here.
   const realFetch = window.fetch;
   window.fetch = function (what, how) {
     const name = String(what && what.url || what).split('/').pop();
     if (name === 'engine.wasm' && got[name]) return Promise.resolve(new Response(got[name], { headers: { 'Content-Type': 'application/wasm' } }));
-    if (name === 'game.pck') return makePack().then(b => new Response(b));
     return realFetch.apply(this, arguments);
   };
   // The engine can come in two halves (see web/build.sh). The second one plugs itself into the first.
@@ -226,6 +258,8 @@ kbd + kbd { margin-left: -4px }
       try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { /* not allowed here */ }
     }
     const engine = new Engine({ canvas, executable: 'engine', mainPack: 'game.pck', canvasResizePolicy: 2, focusCanvas: true, args: ['--', touch && '--touch', matchMedia('(prefers-reduced-motion: reduce)').matches && '--calm'].filter(Boolean), fileSizes: {}, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });
+    const preload = engine.preloadFile;
+    engine.preloadFile = (name, path) => preload.call(engine, makePack(), path);      // it would fetch the pack, and hold it three times over on the way
     try {
       await engine.startGame();
     } catch (e) {
@@ -234,11 +268,71 @@ kbd + kbd { margin-left: -4px }
       say.textContent = e && e.message || String(e);
       return;
     }
+    for (const name in got) delete got[name];                  // the engine runs, and the pack is its own now
+    bringLater(engine);
     $('cover').classList.add('open');
     setTimeout(() => $('cover').remove(), 900);
     if (touch) { $('touch').style.display = 'block'; } else if (document.fullscreenEnabled) { $('full').style.display = 'block'; }
     canvas.focus();
     setTimeout(watchSpeed, 14000);            // the game itself gives up some finish first; this comes after
+  }
+
+  // ---- What only one of the areas behind the city needs comes while she plays: a few files at a time, each area a pack of its own. The game looks for it when she gets there (later.gd).
+  // A piece is put where it belongs while it arrives, and never for more than a moment at once, so the picture does not stand still for it. What fails is asked for again, after
+  // longer and longer pauses. After TRIES of them the game is told that this area cannot be had just now, and it stays in the city. It may still come after that.
+  const TRIES = 5, SILENT = 20000, rest = ms => new Promise(on => setTimeout(on, ms));
+  function bringLater(engine) {
+    const areas = Object.entries(LATER).map(([name, files]) => ({ name, size: files.reduce((n, f) => n + f[1], 0), left: files.length, stuck: 0, pack: null, files: [], said: '' }));
+    const todo = areas.flatMap(a => { let at = 0; return a.files = LATER[a.name].map(([name, size]) => ({ a, name, size, at: (at += size) - size, came: 0, failed: 0 })); });
+    const hand = (path, buffer) => { try { engine.copyToFS('/later/' + path, buffer); } catch (e) { todo.length = 0; } };      // the game is over
+    const tell = () => {
+      for (const a of areas) {
+        const now = a.stuck ? 'stuck' : String(Math.floor(100 * a.files.reduce((n, f) => n + f.came, 0) / a.size));
+        if (now !== a.said) hand(a.name, enc.encode(a.said = now).buffer);
+      }
+    };
+    const piece = async f => {
+      const stop = new AbortController(), wait = () => setTimeout(() => stop.abort(), SILENT);
+      let silent = wait(), since = performance.now();
+      try {
+        const r = await fetch(f.name, { signal: stop.signal, priority: 'low' });
+        if (!r.ok || !r.body) throw new Error(f.name + ' answered ' + r.status);
+        const reader = r.body.getReader(), more = unpack((f.a.pack ||= new Uint8Array(f.a.size)).subarray(f.at, f.at + f.size));
+        for (;;) {
+          const { done, value } = await reader.read();
+          clearTimeout(silent);
+          if (done) break;
+          for (let i = 0; i < value.length; i += 65536) {
+            f.came = more(value.subarray(i, i + 65536));
+            if (performance.now() - since > 2) { await rest(8); since = performance.now(); }
+          }
+          silent = wait();
+        }
+        if (f.came !== f.size) throw new Error(f.name + ' is not whole');
+      } catch (e) {
+        f.came = 0;
+        throw e;
+      } finally { clearTimeout(silent); }
+    };
+    const bring = async () => {
+      while (todo.length) {
+        const f = todo.shift(), a = f.a;
+        try {
+          await piece(f);
+        } catch (e) {
+          if (++f.failed % TRIES) { await rest(1000 * 2 ** (f.failed % TRIES)); todo.unshift(f); continue; }
+          if (f.failed === TRIES) a.stuck++;
+          todo.push(f);                                        // the others first
+          await rest(15000);
+          continue;
+        }
+        if (f.failed >= TRIES) a.stuck--;
+        if (--a.left === 0) { hand(a.name + '.pck', a.pack.buffer); a.pack = null; }
+      }
+    };
+    tell();
+    const says = setInterval(tell, 500);
+    Promise.all([bring(), bring(), bring()]).then(() => { clearInterval(says); tell(); });
   }
   $('full').onclick = async () => {
     try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch (e) { $('full').style.display = 'none'; }
@@ -246,7 +340,7 @@ kbd + kbd { margin-left: -4px }
   };
 
   // ---- thumbs: every button presses a key
-  const KEY = { Space: ' ', KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyK: 'k', KeyL: 'l', KeyG: 'g', KeyF: 'f' };
+  const KEY = { Space: ' ', KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyK: 'k', KeyL: 'l', KeyG: 'g', KeyF: 'f', KeyE: 'e', KeyI: 'i' };
   const down = {};
   const press = (code, on) => {
     if (!!down[code] === on) return;
@@ -275,7 +369,7 @@ kbd + kbd { margin-left: -4px }
   const steer = (x, y, t) => {
     const slant = slants(x, y, t);
     if (slant) press('KeyG', true);                                      // before S comes, and gone only after it
-    press('KeyA', x < -14); press('KeyD', x > 14); press('KeyS', y > 30);
+    press('KeyA', x < -14); press('KeyD', x > 14); press('KeyS', y > 30); press('KeyI', y < -30);
     if (!slant) press('KeyG', false);
     const l = Math.hypot(x, y) || 1, k = Math.min(1, 40 / l);
     nub.style.transform = `translate(${x * k}px, ${y * k}px)`;

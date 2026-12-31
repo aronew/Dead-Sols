@@ -4,7 +4,7 @@
 //   node tools/plan/maps.js make [100]    new maps: tries every road there is, chooses so many good and different ones, proves them, writes game/district/maps.json
 //   node tools/plan/maps.js prove [7,12]  walks through the maps in the file once more, all or these: after every change of a room
 //   node tools/plan/maps.js prove [7,12] --earn=tramwash    the same as she finds them while she still lacks a move: this room stands in place of the first small one
-//   node tools/plan/maps.js plan FILE …   walks through a map laid by hand in a file of its own (--plan=FILE in the game). It need not look like ours, but everything else has to hold
+//   node tools/plan/maps.js plan FILE …   walks through a map laid by hand in a file of its own (--plan=FILE in the game), or through several in one file (game/district/areas.json). It need not look like ours, but everything else has to hold
 //   node tools/plan/maps.js crossings     builds the crossings in the file anew and leaves the maps as they are: after a change of crossing.js
 //   node tools/plan/maps.js list          a line for each map, and what the numbers come to
 //   node tools/plan/maps.js lines 7,12    her way through these maps as strokes: draw.py asks for them
@@ -369,7 +369,7 @@ async function main(args) {
   if (what === 'lines') { const b = book(); console.log(JSON.stringify(Object.fromEntries((await all('lines', some(b), { crossings: b.crossings })).map(r => [r.id, r])))); return; }
   if (what === 'crossings') { const b = book(); b.crossings = shafts(b.maps); fs.writeFileSync(P.FILE, JSON.stringify(b) + '\n'); console.log(`${Object.keys(b.crossings).length} crossings built anew. Now prove the maps`); return; }
   if (what === 'plan') {
-    for (const f of [arg, ...more]) { const m = JSON.parse(fs.readFileSync(f)), r = prove(m, m.crossings || book().crossings, false); console.log(f, r.wrong.length ? 'WRONG: ' + r.wrong.join('; ') : 'good', `the road takes ${r.secs?.toFixed(1)} seconds, ${r.spots} spots, ${r.low} more with the slide`); process.exitCode ||= +(r.wrong.length > 0); }
+    for (const f of [arg, ...more]) for (const m of [JSON.parse(fs.readFileSync(f))].flatMap(q => q.maps || q)) { const r = prove(m, m.crossings || book().crossings, false); console.log(f, m.id ?? '', r.wrong.length ? 'WRONG: ' + r.wrong.join('; ') : 'good', `the road takes ${r.secs?.toFixed(1)} seconds, ${r.spots} spots, ${r.low} more with the slide`); process.exitCode ||= +(r.wrong.length > 0); }
     return;
   }
   if (what !== 'prove') { console.log('make, prove, plan, crossings, list or lines: see the head of this file'); process.exit(2); }

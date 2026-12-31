@@ -37,12 +37,21 @@ func _ready() -> void:
 			"call", "dive", "unveil", "wing", "starter", "tube", "slats", "indoors", "anvil", "ting",
 			"joint", "brakes", "halt", "door", "glasses", "tap", "iron", "servo",
 			"clink", "glass_up", "swallow", "whirl", "hop", "springs", "featherlight", "curl", "chaser", "shadow"]:
-		streams[n] = Art.sound("res://sound/%s.wav" % n)
+		streams[n] = null
+	fills()
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Game"
 		add_child(p)
 		pool.append(p)
+
+
+## Reads all that are there and have not been read. On the web page some come later (Later).
+func fills() -> void:
+	for n: String in streams:
+		var file := "res://sound/%s.wav" % n
+		if streams[n] == null and (ResourceLoader.exists(file) or FileAccess.file_exists(file)):
+			streams[n] = Art.sound(file)
 
 
 func play(n: String, db := -6.0, pitch := 1.0) -> void:

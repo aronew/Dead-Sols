@@ -25,6 +25,8 @@ var gates: Array[Gate] = []         ## the walls between the rooms
 var stands := {}                    ## the cells in which a wall of light stands right now (wall.gd): solid for everybody, as long as it stands
 var shut := {}                      ## the cells of a hidden room (secret.gd): solid for all who ask this level. She, what she throws and what flies off anybody ask others (Main.hers, bare)
 var holes: Array[Dictionary] = []   ## the low holes: from column x0 to x1 (not included) over the floor row they are open one cell high. Only she gets through, on her knees
+var past := Vector2i.ZERO           ## a map may leave its left end open (Run.lay): as far as this column nobody stands there. But over this row blood, splinters and her shots fly on, out of the picture
+var hers := false                   ## this is the ground as she knows it, and as her shots do (follow)
 var tall := false                   ## several floors lie over each other everywhere, not only in the rooms that say so
 
 
@@ -55,6 +57,7 @@ func clear() -> void:
 	grid = PackedByteArray()
 	w = 0
 	rows = 0
+	past = Vector2i.ZERO
 	tall = false
 
 
@@ -145,6 +148,8 @@ func _gates() -> void:
 				l.append([r.at.y + int(d[1]), art.trim_suffix("_flip") + face + turned, "hint_" + (leads.data.place as String).trim_suffix("_flip") if art == "gate_side" else ""])
 			if l.is_empty() and not r.crossing and not r.doors.any(func(d: Array) -> bool: return d[0] == side and d[1] >= 0 and d[2] < 0):
 				continue                                       # an end without a door: the place closes itself off
+			if l.is_empty() and not r.walled & (side + 1):
+				continue                                       # nor where the map leaves it open (Run.lay)
 			ends += Vector2(-0.5, 0.5)                     # no further than its own places see: more would stick out in the picture of another one
 			l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 			if l.is_empty():
@@ -189,6 +194,13 @@ func follow(l: Level, bare := false) -> void:
 	w = l.w
 	rows = l.rows
 	grid = l.grid
+	past = l.past
+	hers = not bare
+	if bare and past.y > 0:                                   # they would burst in the open air, and so close to the edge of the picture that is seen
+		grid = grid.duplicate()
+	for y in past.y if bare else 0:
+		for x in past.x:
+			grid[y * w + x] = grid[y * w + past.x - 1] & STOREY
 	tall = l.tall
 	holes = l.holes
 	slants = l.slants if bare else l.slants.duplicate()
@@ -437,12 +449,17 @@ func sees(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
+## Does it stop something straight at this point? What she shoots flies on where nobody goes (past).
+func stops(p: Vector2) -> bool:
+	return inside(p) and not (hers and p.x < past.x and p.y < past.y)
+
+
 ## How far something straight gets from here before it meets the ground. way: its direction, length 1. INF: it does not, that far.
 func reaches(from: Vector2, way: Vector2, far: float) -> float:
 	var d := 0.0
 	while d < far:
-		if inside(from + way * d):
-			while d > 0.0 and inside(from + way * d):
+		if stops(from + way * d):
+			while d > 0.0 and stops(from + way * d):
 				d -= 0.04
 			return maxf(d, 0.0)
 		d += 0.2

@@ -47,9 +47,11 @@ func meets_wall() -> bool:
 	return true
 
 
-## There has to be something for both her feet: nobody kicks off a kerb.
+## There has to be something for both her feet: nobody kicks off a kerb, nor off the air where a map leaves its end open.
 func _is_wall() -> bool:
 	var cx := floori(hero.pos.x + (hero.half + 0.1) * hero.wall)
+	if hero.level.past.y > 0 and cx < hero.level.past.x:
+		return false
 	return hero.level.solid(cx, floori(hero.pos.y - 0.6)) and hero.level.solid(cx, floori(hero.pos.y - 1.2))
 
 

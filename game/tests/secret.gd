@@ -73,7 +73,7 @@ func _ready() -> void:
 	var with := (game.level.rooms as Array[Room]).filter(func(r: Room) -> bool: return r.data.has("secret"))
 	truth("%d of %d rooms hide another one" % [with.size(), game.level.rooms.size()], game.secrets.size() == with.size())
 	if with.is_empty():
-		truth("where nothing is hidden there is no bird, no case and no closed cell, unless a den lies behind a low hole", not game.world.get_children().any(func(n: Node) -> bool: return n is Secret) and (not game.dens.is_empty() or (game.cases == null and game.level.shut.is_empty() and not game.world.get_children().any(func(n: Node) -> bool: return n is Cases))))
+		truth("where nothing is hidden there is no bird, no closed cell but in the low holes, and no case but those of the district, unless a den lies behind a low hole", not game.world.get_children().any(func(n: Node) -> bool: return n is Secret) and (not game.dens.is_empty() or (game.cases == game.road and game.level.shut.size() == _low_cells() and not game.world.get_children().any(func(n: Node) -> bool: return n is Cases and n != game.road))))
 	else:
 		_nowhere_else(with)
 		for r: Room in with:
@@ -86,14 +86,18 @@ func _ready() -> void:
 	get_tree().quit(1 if fails else 0)
 
 
+## Nobody but her gets through a low hole, whether something lies behind it or not.
+func _low_cells() -> int:
+	return game.level.holes.reduce(func(n: int, q: Dictionary) -> int: return n + int(q.x1 - q.x0), 0)
+
+
 func _nowhere_else(with: Array) -> void:
-	var cells := 0
+	var cells := _low_cells()
 	for r: Room in with:
 		var b: Array = r.data.secret.box
 		cells += int((b[1] - b[0]) * (b[3] - b[2]))
 	for d: Den in game.dens:                                        # nor does anybody else get into what lies behind a low hole
-		var hole := Den.hole_of(d.room)
-		cells += (ceili(d.box.end.x) - floori(d.box.position.x)) * (ceili(d.box.end.y) - floori(d.box.position.y)) + int(hole[1] - hole[0])
+		cells += (ceili(d.box.end.x) - floori(d.box.position.x)) * (ceili(d.box.end.y) - floori(d.box.position.y))
 	truth("only the inside of these is closed to everybody else (%d cells), with the holes to them, and there is one case in each" % cells, game.level.shut.size() == cells and game.hers.shut.is_empty() and game.bare.shut.is_empty() and (game.cases == game.road or game.cases.finds.size() == with.size() + game.dens.size()))
 
 

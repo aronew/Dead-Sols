@@ -8,7 +8,8 @@ extends RefCounted
 ## squares hang on these. A low way she has seen has its own round sign, dark or lit as it hangs there, until she has taken what lies behind it.
 
 const BOX := Vector2(336, 132)        ## at most so large, in pixels
-const MOST := 0.86                    ## and at most so many pixels for a cell
+const MOST := 0.86                    ## and at most so many pixels for a cell,
+const LEAST := 212.0                  ## but a short district is still so wide there, as wide as most of the others: any less, and its line would hide under the train
 const EDGE := Vector2(52, 40)         ## from the corner of the picture to it
 const LARGE := Vector2(1440, 500)     ## and at most so large in the middle,
 const LARGE_MOST := 4.4
@@ -72,7 +73,7 @@ func measure() -> void:
 			all = Rect2(p, Vector2.ZERO) if all == Rect2() else all.expand(p)
 	origin = all.position
 	cells = Vector2(maxf(all.size.x, 1.0), maxf(all.size.y, 1.0))
-	k = minf(MOST, minf(BOX.x / cells.x, BOX.y / cells.y))
+	k = minf(maxf(MOST, LEAST / cells.x), minf(BOX.x / cells.x, BOX.y / cells.y))
 	grown = 0.0
 
 
@@ -143,10 +144,10 @@ func _ends(r: Room) -> Array[Vector2]:
 	var x: float = r.begin().x
 	if r.data.has("port") and r.data.has("find"):
 		x = r.at.x + float(r.data.port[0])
+	elif r.data.has("train"):                                      # that is where it leads, whatever else stands there
+		x = r.at.x + (float(r.data.train[0]) + float(r.data.train[1])) * 0.5
 	elif r.data.has("find"):
 		x = r.at.x + float(r.data.find[0])
-	elif r.data.has("train"):
-		x = r.at.x + (float(r.data.train[0]) + float(r.data.train[1])) * 0.5
 	elif r.role != "road" or r.data.get("spawn") == null:
 		x = r.at.x + r.w * 0.5
 	out.append(Vector2(x, r.begin().y - 1.0 if r.data.has("spawn") else y))
@@ -418,7 +419,7 @@ func draw(hud: Hud) -> float:
 	var b := box(hud)
 	var lines := _lines(_stub(b, u))
 	if grown < 1.0:                                                   # or its lines get lost between pipes and signs. The large one has the dark behind it
-		hud.plate(b.grow(20.0), 0.66 * (1.0 - grown))
+		hud.plate(b.grow(20.0).merge(Rect2(train_spot(hud) - Vector2(20.0, 20.0), Vector2(40.0, 47.0))), 0.66 * (1.0 - grown))      # in a flat district the train is the lowest thing on it
 	for pass_ in 2:
 		for l: Array in lines:
 			var from := spot(hud, l[0])

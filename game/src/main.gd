@@ -224,7 +224,11 @@ func _read_args() -> void:
 					run.by_hand = Array(what.split(",")).map(func(f: String) -> Dictionary: return Art.read_json(f))
 					run.layout = run.by_hand[0]
 			"--map": run.which = what                       # --map=new   a district with another map every time, or the number of one, or of several: 4,13,24
+			"--route": run.route = Run.ROUTE if what == "all" else what.split(",")      # --route=harbour,village   the real run, but through these areas. all: as it is without this, for use together with --map or --first
 			"--first": run.first = int(what)                # --first=30   the map of the very first run, one of those of --map
+			"--legs":                                       # --legs=4   every run begins after so many trains: in the area that comes then, and everybody as strong as there. She has nothing but what --sword, --plus, --gold and --drinks say
+				run.ahead = maxi(int(what), 0)
+				run.legs = run.ahead
 			"--earn": Moves.earn(what)                      # --earn=slide   she begins without this move, and gets it on her way
 			"--area": run.asked = what                      # --area=harbour   everything in the colours of this area
 			"--seed": seed_ = int(what)                     # --seed=7   always the same run
@@ -265,6 +269,11 @@ func _read_args() -> void:
 				film = Vector2i(int(part[1].get_slice("-", 0)), int(part[1].get_slice("-", 1).get_slice("/", 0)))
 				film_step = maxi(int(part[1].get_slice("/", 1)), 1) if "/" in part[1] else 1
 				RenderingServer.render_loop_enabled = false
+	if run.route or not (run.fixed or run.stops or run.which or run.by_hand or run.its_own()):      # nothing else is asked for: the run as it is meant. The market in plain blocks has one of its own
+		run.sets_out(run.route if run.route else Run.ROUTE)
+		drinks.all = true                                      # all there are, until somebody sells her the later ones
+		if not OS.get_cmdline_user_args().has("--earn="):    # --earn=   she has every move
+			Moves.earn("slide")
 
 
 ## A program for the graphics card is built when something is first drawn with it, and the picture stands still for that moment.
@@ -353,7 +362,8 @@ func start(on := false, aboard := false) -> void:
 	bare.clear()
 	lifts.clear()
 	train.begin()
-	farthest = 0
+	if not (on and road):                                          # in a district the places of the whole run count (Road.enters)
+		farthest = 0
 	cleared.clear()
 	if not on:
 		met.clear()
@@ -362,8 +372,13 @@ func start(on := false, aboard := false) -> void:
 	to_open.clear()
 	looked = false
 	if not on:
-		run.legs = 0
+		run.legs = run.ahead
+		run.instead.clear()
 		drinks.begins()
+		drinks.ride = run.legs
+	if run.route and run.area() != Place.area:                 # it has not been opened in the dark (_what_next)
+		_comes_to(run.area())
+		scenery.prepare_common()
 	if run.boards(on, aboard):
 		_build(0, on)
 		ride.begin()
@@ -410,7 +425,7 @@ func start(on := false, aboard := false) -> void:
 	stark = 0
 	hud.open_iris()
 	if on and not run.riding:
-		hud.show_arrival(Run.CALLED.get(Place.area, "") if run.stops else "DISTRICT %d" % (run.behind() + 1))
+		hud.show_arrival(Run.CALLED.get(Place.area, "") if run.stops or run.route else "DISTRICT %d" % (run.behind() + 1))
 
 
 ## All of a sudden she is somewhere else: the picture is there at once, as if it had never been anywhere else.
@@ -452,7 +467,7 @@ func _build(dice: int, on: bool) -> void:
 		road.begin(dice, on)
 	hers.follow(level)
 	bare.follow(level, true)
-	scenery.only_these(run.scenes(level), run.riding and road != null)
+	scenery.only_these(run.scenes(level), run.riding and road != null and run.area_after(run.legs + 1) == Place.area)      # in another area nothing of this one is needed again
 	for r in level.rooms:
 		people.settle(r)
 	var order := level.rooms.duplicate()
@@ -673,6 +688,8 @@ func _physics_process(_d: float) -> void:
 		if Input.is_action_just_pressed("restart"):
 			if road or run.riding:                             # another district: it is opened in the dark, and what she had is gone
 				ending = mini(ending, SHUT) if ending > 0 else SHUT
+				if goes_on:                                    # what is being opened in the dark is for the next district: it asks once more
+					looked = false
 				goes_on = false
 				slow_left = 0                                  # or the picture would be shut before the number is down
 				frozen = 0
@@ -891,6 +908,8 @@ func _boards() -> bool:
 ## The picture is dark: what comes next is opened, one thing in every tick. Each of them takes a moment, and while she still ran about the picture would stand
 ## still for it. Returns whether all of it is there.
 func _opens_next() -> bool:
+	if not looked and _awaits():
+		return false
 	if not looked:
 		looked = true
 		to_open = _what_next()
@@ -900,20 +919,47 @@ func _opens_next() -> bool:
 	return to_open.is_empty()
 
 
+## On the web page the area she is on her way to may not have arrived yet: then the picture stays dark, and a line says how far it is. If it cannot be had, another district of the
+## city comes in its place.
+func _awaits() -> bool:
+	var next := run.legs + 1
+	var where := run.area_after(next) if run.route and goes_on and not _boards() else "station"
+	if where == "station" or Later.here(where):
+		return false
+	var part := Later.part(where)
+	if part >= 0:
+		hud.waits("%s is on its way: %d %%" % [Run.CALLED[where], part])
+		return true
+	note("%s has not come: the city goes on" % where)
+	run.instead[next] = true
+	return false
+
+
 ## What that is, [name, what the game calls it]: the train, the next district, or the first one of a new run.
 func _what_next() -> Array:
 	if goes_on and _boards():
 		return run.in_train()
 	if road:
-		return run.needs(next_dice(goes_on), run.legs + 1 if goes_on else 0)      # a new run begins without any train behind her
+		var trains := run.legs + 1 if goes_on else run.ahead    # a new run begins without any train behind her
+		var needs := run.needs(next_dice(goes_on), trains)
+		if run.route:
+			if run.area_after(trains) != Place.area:
+				_comes_to(run.area_after(trains))
+			needs.append_array(scenery.common_places())        # what is open already stays as it is
+		return needs
 	if not goes_on and not run.riding:                         # and all of it is still there, unless the train has taken its place
 		return []
 	if goes_on:
 		run.visit(run.stop + 1)
-		Place.area = run.area()
-		hours.open(Place.area)
-		scenery.leave()
+		_comes_to(run.area())
 	return Array(run.places()).map(func(n: String) -> Array: return [n, n]) + run.pieces() + scenery.common_places()
+
+
+## Another area: its light, its sky, and nothing left of the one before.
+func _comes_to(area: String) -> void:
+	Place.area = area
+	hours.open(area)
+	scenery.leave()
 
 
 ## At every fourth gate she gets her strength back.

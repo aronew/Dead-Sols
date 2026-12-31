@@ -4,55 +4,47 @@
   "<title>Dead Sols: the train</title>"
  ],
  [
-  "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, against six kinds of machine and guard, from a rainy train station through a yard between apartment blocks, wooden rooftops, a market street under the railway, a stone bridge by a waterfall, a street of stairs up a hillside, a canal that mirrors the city and a multi-storey car park whose ramps turn back twice. The hand-built rooms are shuffled into a new level every run, and the day goes by slowly while you play: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
+  "Dead Sols, a playable browser game: a fast 2D action roguevania that looks like a cel-animated anime film, with thin ink lines and flat colour. A swordswoman with a red sash runs, double jumps, rolls through blows and fights with six swords and three guns, each with its own moves, as far as she gets before she dies. Every run begins in a rainy city that is laid out anew. Then a small train takes her on: to an old town under a glowing tiger, a harbour of light, white towers and a river village on stilts, each with enemies of its own, and back into the city. Enemies leave gold, which buys a weapon out of a case. On the train a bartender pours one of three drinks that changes how she fights, and a smith makes her sword and her gun stronger. The day goes by slowly while she runs: rain and sun, dusk, night and dawn. Also known as a side-scrolling hack and slash platformer or roguelite prototype.",
   "Dead Sols: the train, a playable test of the ride between two districts and of the drinks that are poured there, in a 2D action roguevania that looks like a cel-animated anime film. A swordswoman with a red sash boards a small train over a canal and walks through it at dusk, in the rain, while the lit windows of the city glide past: a warm bar with a round bright window and a tray with three drinks, each of which changes how she fights, a forge in which a smith makes the sword or the gun she carries stronger for gold, an engine with a small sun behind glass. Then a red door opens onto a lit platform, and a rainy city follows that is laid out anew every run. Six swords, three guns, rain, dusk and night. Also known as a side-scrolling hack and slash platformer or roguelite prototype."
  ],
  [
-  "    <h1>Dead Sols</h1>\n",
-  "    <h1>Dead Sols</h1>\n    <p>The train, and what Nagi pours</p>\n"
+  "    <p>One run: how far do you get?</p>\n",
+  "    <p>The train, and what Nagi pours</p>\n"
  ],
  [
-  "    <p id=\"say\" role=\"status\"></p>\n",
-  "    <p id=\"say\" role=\"status\"></p>\n    <p>Board the train beside you and stop at the bar. On each of the first three rides Nagi pours: take one of three drinks, for free, and it changes how you fight until you die<span class=\"more\">. Two short districts come first, so the next glass is soon there</span>. Kuri, at the anvil, makes your sword or your gun stronger for gold<span class=\"more\">, and you have 350 to begin with. Momo's engine comes later</span>. When you die<span class=\"keys\"> or press R</span>, you begin again beside this train, and Nagi pours others.</p>\n"
+  "    <p>Fight through the city for gold and take the train to the next district<span class=\"more\">: Old Town, the River Village, the Harbour of Light, the White Towers</span>. On board Nagi pours a drink that changes how you fight, and Kuri makes your weapons stronger. When you die, all of it is gone.</p>\n",
+  "    <p>Board the train beside you and stop at the bar. On each of the first three rides Nagi pours: take one of three drinks, for free, and it changes how you fight until you die<span class=\"more\">. Two short districts come first, so the next glass is soon there</span>. Kuri, at the anvil, makes your sword or your gun stronger for gold<span class=\"more\">, and you have 350 to begin with. Momo's engine comes later</span>. When you die<span class=\"keys\"> or press R</span>, you begin again beside this train, and Nagi pours others.</p>\n"
  ],
  [
-  "      <li><kbd>1</kbd>to<kbd>6</kbd>other swords</li>\n      <li><kbd>7</kbd>to<kbd>9</kbd>other guns</li>\n",
+  "      <li><kbd>E</kbd>buy, take a drink, upgrade, use a teleporter</li>\n",
   "      <li><kbd>E</kbd>take a drink, make a weapon stronger, buy, use a teleporter</li>\n"
  ],
  [
-  "      <li><kbd>M</kbd>sound</li>\n",
-  "      <li><kbd>R</kbd>begin again</li>\n      <li><kbd>M</kbd>sound</li>\n"
- ],
- [
-  "Tap the two weapon cards for another sword or gun.",
+  "With Use you buy a weapon, open the map of a teleporter, and open Nagi's cards and Kuri's: tap one to mark it, and again to take it.",
   "With Use you open Nagi's cards, and Kuri's: tap one to mark it, and again to take it. Use also buys a weapon in a case and opens the map of a teleporter."
- ],
- [
-  "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n",
-  "  <button data-key=\"Space\" style=\"right:22px;bottom:22px\">Jump</button>\n  <button class=\"small\" data-key=\"KeyE\" style=\"right:112px;bottom:170px;--c:#f0b357\">Use</button>\n"
- ],
- [
-  "KeyF: 'f' }",
-  "KeyF: 'f', KeyE: 'e', KeyI: 'i' }"
- ],
- [
-  "press('KeyS', y > 30);",
-  "press('KeyS', y > 30); press('KeyI', y < -30);"
  ],
  [
   "touch && '--touch', ",
   "'--plan=res://district/last_stop.json,res://district/short.json,res://district/short_2.json', '--map=4,13,30,38,44,53,59,63,69,71,75,79,85', '--bar=all', '--gold=350', '--hour=19', touch && '--touch', "
  ],
  [
-  "url(cover.jpg) 46% 42% / cover",
+  "url(cover.jpg) 50% 72% / cover",
   "url(cover.jpg) 50% 74% / cover"
  ],
  [
-  "#top { background-position: 44% 100% }",
+  "#top { background-position: 96% 100% }",
   "#top { background-position: 46% 100%; background-size: auto 118% }"
  ],
  [
-  "#top { min-height: 190px; background-position: 42% 84% }",
+  "#top { min-height: 122px; padding-bottom: 34px; background-position: 50% 84% } .more { display: none }",
   "#top { min-height: 122px; padding-bottom: 34px; background-position: 50% 64% } .more { display: none }"
+ ],
+ [
+  "      <li><kbd>S</kbd>slide on your knees, while you run, once you have earned it</li>\n",
+  "      <li><kbd>S</kbd>slide on your knees, while you run</li>\n"
+ ],
+ [
+  "Once the slide is yours, pull the stick down quickly while you run.",
+  "While you run, pull the stick down quickly to slide on your knees."
  ]
 ]

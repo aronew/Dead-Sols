@@ -30,6 +30,8 @@ var said_more := ""             ## and a smaller line under it
 var pop := PackedFloat32Array([0, 0, 0, 0, 0])      ## a lamp jumps when it is hit
 var life_last := 100.0
 var said := ""                  ## a short answer to a key such as M
+var awaited := ""               ## a line in the dark: what has to arrive on the web page before the picture opens,
+var awaits := Vector2.ZERO      ## for how many seconds that has gone on, and for how many the line still stands if nobody asks for it again
 var said_left := 0.0
 var beside := 0.0               ## on a phone: which side of the sign its words stand on. It does not change as long as they are there
 
@@ -64,6 +66,12 @@ func say(what: String) -> void:
 	said = what
 	said_more = ""
 	said_left = 1.6
+
+
+## Called every tick for as long as something is waited for.
+func waits(what: String) -> void:
+	awaited = what
+	awaits.y = 0.3
 
 
 ## What she has just taken up, and what is special about it. plus: how far it has been worked on.
@@ -106,6 +114,7 @@ func _process(delta: float) -> void:
 	for i in 2:
 		arms_shown[i] = move_toward(arms_shown[i], 0.0, delta * 2.6)
 	said_left = maxf(said_left - delta, 0.0)
+	awaits = Vector2(awaits.x + delta, awaits.y - delta) if awaits.y > 0.0 else Vector2.ZERO
 	filled = maxf(filled - delta, 0.0)
 	var quiet: bool = game.fought and game.left_in(game.here) == 0 and game.clear_time > 45 and game.clear_time < 210 and game.ending == 0 \
 		and not game.level.rooms[game.here].data.has("earns")          # there something better comes
@@ -355,10 +364,14 @@ func _draw() -> void:
 		var key: String = {"keys": "J", "pad": "X", "touch": "STRIKE"}[Pad.holding]
 		var at: Vector2 = game.on_screen(h.target.middle())
 		_key(at - Vector2(maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0) * 0.5, 82.0), key, 1.0)
+	if awaits.y > 0.0:                                                  # quietly, and not at all when it only takes a moment
+		_text(Art.ui_bold, Vector2(half, 560), awaited, 32, Color(Art.CREAM, 0.7 * smoothstep(0.4, 1.0, awaits.x)), true, 0)
 	if h.state == Hero.S.DEAD and game.ending < 130:
 		var e := clampf((130 - game.ending) / 22.0, 0, 1)
 		var n: int = game.farthest + 1
 		var what := ("%d PLACE" if n == 1 else "%d PLACES") if game.road else "ROOM %d"
+		if game.run.route:                                             # and where that was: not Place.area, in the dark that is the next one already
+			_text(Art.ui_bold, Vector2(half, 178), Run.CALLED.get(game.run.area(), ""), 44, Color(Art.CREAM, e), true, 9)
 		_text(Art.title_font, Vector2(half, 330), what % n, 170, Color(Art.CREAM, e), true, 16)
 		_text(Art.ui_bold, Vector2(half, 384), "your best run so far" if game.farthest >= game.best else ("your best run: %d places" if game.road else "your best run: room %d") % (game.best + 1), 36, Color(Art.CREAM, e), true, 8)
 	if game.road and game.road.plan.grown > 0.0:
@@ -426,7 +439,7 @@ func _tags() -> void:
 			if absf(game.hero.pos.x - f.at.x) < Cases.TOUCH and absf(game.hero.pos.y - f.at.y) < 1.6:
 				_note(at + Vector2(0, -196.0), "you took the other one", 27, clampf((f.shut - 30) / 10.0, 0.0, 1.0))
 		elif f.shut < 0 and f != game.road.at_hand and f.up > 14:
-			tag(at + Vector2(0, -37.0), f.price, clampf((f.up - 14) / 9.0, 0.0, 1.0))
+			tag(at + Vector2(0, -37.0), f.price, clampf((f.up - 14) / 9.0, 0.0, 1.0) * smoothstep(0.6, 1.0, iris))      # not in the dark when the train has left with her
 
 
 ## A price by itself, small. at: the middle of it.
@@ -452,7 +465,9 @@ func _introduces(who: String, people: People) -> void:
 	at.y -= 8.0 - 6.0 * (1.0 - e)
 	_text(Art.title_font, at + Vector2(0, 0.0 if touch else -26.0), People.NAMES[who][0], 70 if touch else 46, Color(Art.CREAM, e), true, 14 if touch else 9)
 	if not touch:
-		_text(Art.ui_bold, at, People.NAMES[who][1], 25, Color(Art.CREAM, e), true, 7)
+		var wide := _wide(Art.ui_bold, People.NAMES[who][1], 25)
+		plate(Rect2(at.x - wide * 0.5 - 13.0, at.y - 24.0, wide + 26.0, 34.0), 0.75 * e)      # it may stand on a lamp or on pipes
+		_text(Art.ui_bold, at, People.NAMES[who][1], 25, Color(Art.CREAM, e), true, 0)
 
 
 ## Under a sign that has just come on: what she can do now, and how. In the style of the words over a case. If she cannot see it yet they stand at the side
@@ -585,7 +600,7 @@ func keys(holding: String) -> Array:
 	if rows and not Moves.has("slide"):                             # what she has yet to earn is not among her keys
 		rows[0] = rows[0].filter(func(r: Array) -> bool: return not (r[-1] as String).begins_with("slide"))
 	if game.road and rows.size() > 1:                               # there other weapons have to be found
-		rows[1] = rows[1].slice(0, 3) + [["E" if holding == "keys" else "Y", "buy, upgrade, use a teleporter"]]
+		rows[1] = rows[1].slice(0, 3) + [["E" if holding == "keys" else "Y", "buy, drink, upgrade, teleport"]]
 	return rows
 
 

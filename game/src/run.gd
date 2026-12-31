@@ -9,7 +9,10 @@ const EARNED := "tramwash"            ## where she gets the slide, if she begins
 const TRAIN := "train"                ## the small moving train she walks through between two districts (Ride)
 const PART := 4                       ## after so many rooms everybody is one step stronger, and she is healed
 const RANGED := ["archer", "wire"]    ## those who strike from afar: only a few at once
-const CALLED := {"harbour": "HARBOUR OF LIGHT", "towers": "WHITE TOWERS", "oldtown": "OLD TOWN", "village": "RIVER VILLAGE"}
+const ROUTE := ["station", "oldtown", "village", "harbour", "towers"]      ## the areas a run leads through, a train after each. Behind the last of them it goes round again, laid out anew and harder
+const CALLED := {"station": "THE CITY", "harbour": "HARBOUR OF LIGHT", "towers": "WHITE TOWERS", "oldtown": "OLD TOWN", "village": "RIVER VILLAGE"}
+const WEIGHS := {"station": 8}        ## everybody is so many rooms further on once a district of this area lies behind her,
+const LIGHT := 1                      ## and so many for one of the others, which have a single place each so far
 const AIR := ["drone", "orb", "cantor"]         ## those who fly
 
 var rng := RandomNumberGenerator.new()
@@ -25,17 +28,47 @@ var by_hand: Array = []               ## maps laid by hand (--plan): every run b
 var layout := {}                      ## the map of this run, if it is a district: its rooms and where they lie, and which doors lead to which
 var drawn: Array = []                 ## the maps that came last
 var legs := 0                         ## how many trains she has taken since the run began
+var ahead := 0                        ## for captures and tests: every run begins as if she had taken so many already (--legs)
 var asked := ""                       ## for captures: the colours of this area, whatever the rooms say
 var stops: Array[PackedStringArray] = []      ## for test pages: several districts one after the other, each with the rooms of it that are shown. It may end at the train: "platform"
 var stop := 0                         ## which of them she is in
 var riding := false                   ## she is in the train now, not in any of them,
+var route: PackedStringArray = []     ## the real run: the areas it leads through, one train after the other (ROUTE, or --route). A district of the city is one of the maps, the others are laid by hand in game/district/areas.json
+var areas: Array = []                 ## the maps in there: each has its "area", and there are several of every one, the place in it turned the other way round
+var instead := {}                     ## the trains that take her to another district of the city, because the area whose turn it is has not arrived on the page (Later): trains taken -> true
 var with_ride := true                 ## and that is where every train at the end of a district takes her first (--ride=0: straight on)
 
 
-## The area this run is in: its colours, its sky, its far city (Place.area). All rooms of a run belong to the same one.
+## The run as it is meant: through all these areas. Only what has not been asked for otherwise is set.
+func sets_out(through: Array) -> void:
+	for a: String in through:
+		if not CALLED.has(a):
+			push_error("there is no area called %s: the run leads past it" % a)
+	route = PackedStringArray(through.filter(func(a: String) -> bool: return CALLED.has(a)))
+	if which == "":
+		which = "new"
+
+
+## Does it lead her a way of its own, whatever is asked for? The market in plain blocks does (district/market_run.gd). It is not named here, because the web page has nothing of it.
+func its_own() -> bool:
+	return false
+
+
+## The area she is in after so many trains, on a run that leads through several.
+func area_after(trains: int) -> String:
+	return asked if asked else (_leads(trains) if route else area())
+
+
+func _leads(trains: int) -> String:
+	return "station" if instead.has(trains) else route[trains % route.size()]
+
+
+## The area this run is in: its colours, its sky, its far city (Place.area). All rooms of a district belong to the same one.
 func area() -> String:
 	if asked:
 		return asked
+	if route:
+		return area_after(legs)
 	if by_hand or which:
 		return "station"
 	return Room.new(full(fixed[0] if fixed.size() > 0 and fixed[0] != "..." else FIRST)).data.get("area", "station")
@@ -53,8 +86,8 @@ func visit(n: int) -> void:
 ## All rooms a run without a map can have.
 func _names() -> Array:
 	var names := Array(fixed)
-	if names.is_empty():
-		names = [FIRST]
+	if names.is_empty() or names[0] == "...":                     # it begins there all the same (next)
+		names.push_front(FIRST)
 	names.erase("again")
 	if fixed.is_empty() or fixed[-1] == "...":
 		names.erase("...")
@@ -114,15 +147,19 @@ func map_for(seed_: int, trains: int) -> Dictionary:
 	if _laid(trains):
 		return _laid(trains)
 	_book()
+	var where := _leads(trains) if route else "station"
+	var had := drawn.filter(func(m: Dictionary) -> bool: return m.get("area", "station") == where)      # what she has seen of this area
 	var all: Array = maps.maps
-	if which != "new":
+	if where != "station":
+		all = _own(where)
+	elif which != "new":
 		var these := which.split(",")
 		all = all.filter(func(m: Dictionary) -> bool: return these.has(str(int(m.id))))
 		if all.is_empty():
 			push_error("there is no map %s in district/maps.json: it may be any of them now" % which)
 			which = "new"
 			all = maps.maps
-	if first and drawn.is_empty():
+	if first and where == "station" and had.is_empty():
 		var one := all.filter(func(m: Dictionary) -> bool: return m.id == first)
 		if one.is_empty():
 			push_error("--first=%d is none of the maps of --map=%s: it begins with any of these now" % [first, which])
@@ -132,11 +169,13 @@ func map_for(seed_: int, trains: int) -> Dictionary:
 	dice.seed = seed_
 	var out := {}
 	var best := INF
-	for k in 6 if all.size() > 1 else 1:
-		var m: Dictionary = all[dice.randi_range(0, all.size() - 1)]
+	var few := all.size() <= 6                                    # so few are all looked at, or it could be the last one again
+	var from := dice.randi_range(0, all.size() - 1) if few else 0
+	for k in mini(6, all.size()):
+		var m: Dictionary = all[(from + k) % all.size() if few else dice.randi_range(0, all.size() - 1)]
 		var same := 0.0
-		for j in mini(2, drawn.size()):
-			same += (100.0 if drawn[-1 - j].id == m.id else _in_common(drawn[-1 - j], m)) / (j + 1.0)
+		for j in mini(2, had.size()):
+			same += (100.0 if had[-1 - j].id == m.id else _in_common(had[-1 - j], m)) / (j + 1.0)
 		if same < best:
 			best = same
 			out = m
@@ -152,6 +191,13 @@ func _laid(trains: int) -> Dictionary:
 func _book() -> void:
 	if maps.is_empty():
 		maps = Art.read_json("res://district/maps.json")
+
+
+## The maps of an area that is not the city.
+func _own(where: String) -> Array:
+	if areas.is_empty():
+		areas = Art.read_json("res://district/areas.json").maps
+	return areas.filter(func(m: Dictionary) -> bool: return m.area == where)
 
 
 func _crossing(map: Dictionary, what: String) -> Dictionary:
@@ -223,11 +269,16 @@ func lay(level: Level) -> Array[Lift]:
 		r.role = e.get("role", "road")
 		r.step = float(e.get("step", 0))
 		r.data.merge({"big": e.get("big", false)})
+		if e.has("find"):                                        # the map says where in this room a case stands
+			r.data.find = e.find
+		if e.has("birds"):                                       # and where its birds sit, so that none of them sits before one
+			r.data.birds = e.birds
 		if e.has("begin"):                                       # a map laid by hand can say how far into its first room she begins (--plan),
 			r.data.spawn = [e.begin, r.left]
-		if layout.rooms.size() == 1:                              # and where there is no other place a teleporter leads nowhere
-			r.data.erase("port")
 		level.put(r)
+	var ports := level.rooms.filter(func(r: Room) -> bool: return r.data.has("port"))
+	if ports.size() == 1:                                         # where there is no other one a teleporter leads nowhere
+		ports[0].data.erase("port")
 	for l: Array in layout.links:
 		var art := "gate_side"
 		if l.size() < 5 or l[4] == "road":
@@ -238,6 +289,11 @@ func lay(level: Level) -> Array[Lift]:
 		level.rooms[int(l[2])].join(int(l[3]), int(l[0]), art)
 	for r in level.rooms:
 		for side in 2:
+			if side == 0 and layout.rooms[r.index].has("open"):   # a map laid by hand can say that a place begins there as it was painted, without the wall of the city
+				for y in r.h:                                 # she does not come nearer to the edge of the picture than this
+					r.cells[y * r.w] = 1
+				level.past = Vector2i(r.at.x + 1, r.at.y + r.left)
+				continue
 			if r.crossing or r.doors.any(func(d: Array) -> bool: return d[0] == side and d[1] >= 0):
 				r.wall(side == 1)
 		lifts.append_array(r.set_lifts())
@@ -333,6 +389,8 @@ func behind() -> int:
 
 ## How far on in the run a room of a district is, in rooms.
 func far(r: Room) -> int:
+	if route:
+		return range(legs).reduce(func(n: int, i: int) -> int: return n + int(WEIGHS.get(_leads(i), LIGHT)), roundi(r.step))
 	return roundi(r.step) + behind() * 5
 
 

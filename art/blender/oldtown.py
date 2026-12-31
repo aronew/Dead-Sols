@@ -1513,6 +1513,7 @@ def yard():
                 p.box(a + 0.16, b - 0.16, q - 0.04, q, c, d, O + "crate_b", skip="klr")
             k = 1 if a < 50 else -1; m, w = (a + b) / 2, 0.58; p.extrude([(m - k * w, 0.17), (m - k * (w - 0.18), 0.17), (m + k * w, 1.70), (m + k * (w - 0.18), 1.70)], "xz", q - 0.035, q, O + "crate_b", back=False)
             p.bolts([(c, d) for c in (a + 0.08, b - 0.08) for d in (0.09, 1.80)], q - 0.045, 0.02); specks(p, r, a + 0.2, b - 0.2, 0.3, 1.6, q - 0.004, O + "crate_d", 6, 0.05); damp(p, r, a, b, 0.0, 0.13, q - 0.047, O + "crate_d", False)
+    with S.part("number on the crate", cast=0, reads=1, line=0.85) as p:       # a number is not to be read in a mirror
         letters(p, "2", [49.36], 0.86, 0.42, -1.366, O + "crate_ink", 0.13)
     with S.part("tarpaulin over the crates", floor=1, line=0.85) as p:
         q = -1.56; p.box(48.96, 52.04, q, 1.26, 1.94, 2.0, O + "tarp_e", front=O + "deck_lip", top=O + "tarp_t")
@@ -1536,9 +1537,11 @@ def yard():
         for c in (52.0, 54.8):
             for z in (0.32, 3.72):
                 p.mark(rect(c + 0.05, c + 0.15, z + 0.05, z + 0.15), -1.42, O + "hole")
-        p.box(53.0, 53.95, -1.40, -1.37, 1.72, 2.66, O + "sign_frame"); p.box(53.03, 53.92, -1.415, -1.40, 1.75, 2.63, O + "sign", skip="k"); letters(p, "3", [53.47], 1.88, 0.62, -1.42, O + "red_p", 0.17); specks(p, r, 53.1, 53.85, 1.8, 2.55, -1.418, O + "sign_drip", 5, 0.03)
+        p.box(53.0, 53.95, -1.40, -1.37, 1.72, 2.66, O + "sign_frame"); p.box(53.03, 53.92, -1.415, -1.40, 1.75, 2.63, O + "sign", skip="k"); specks(p, r, 53.1, 53.85, 1.8, 2.55, -1.418, O + "sign_drip", 5, 0.03)
         rust_spot(p, r, 52.52, 3.28, 0.5, 0.5, -1.375, "box_r"); rust_spot(p, r, 54.36, 1.0, 0.62, 0.5, -1.375, "box_r", 3); rust_spot(p, r, 52.8, 0.74, 0.5, 0.2, -1.375, "box_r", 0); rust_spot(p, r, 54.5, 3.5, 0.36, 0.22, -1.375, "box_r", 1); runs(p, r, 52.0, 55.0, 3.72, -1.43, O + "box_d", 9, 0.3, 0.05); runs(p, r, 52.2, 54.8, 3.70, -1.374, O + "box_d", 9, 1.3, 0.08)
         moss(p, r, 52.0, 55.0, 0.0, -1.44, 4, 0.2)
+    with S.part("number of the container", cast=0, reads=1, line=0.8) as p:
+        letters(p, "3", [53.47], 1.88, 0.62, -1.42, O + "red_p", 0.17)
     # ---------------------------------------------------------- the planks up to the roof
     top = lambda x: 7 - (x - 46) / 2
     with S.part("planks", floor=1, line=0.85) as p:

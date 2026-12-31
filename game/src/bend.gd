@@ -78,7 +78,7 @@ func through(game: Node) -> void:
 	while pts.size() < 400:
 		grow()
 		var p := pts[pts.size() - 1]
-		if game.hers.inside(p):
+		if game.hers.stops(p):
 			ends = long()
 			return
 		if (not edges.has_point(p) and (there or long() > 30.0)) or game.swallowed(pts[pts.size() - 2], way, step) < INF:
@@ -109,6 +109,6 @@ func _arrives(game: Node) -> bool:
 		if there:
 			return true
 		var a := pts[pts.size() - 2]
-		if game.hers.inside(pts[pts.size() - 1]) or game.hers.inside(a.lerp(pts[pts.size() - 1], 0.5)) or game.swallowed(a, way, step) < INF:
+		if game.hers.stops(pts[pts.size() - 1]) or game.hers.stops(a.lerp(pts[pts.size() - 1], 0.5)) or game.swallowed(a, way, step) < INF:
 			return false
 	return false

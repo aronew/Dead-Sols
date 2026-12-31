@@ -36,7 +36,7 @@ def pier():
     X = lambda px, y=0.9: own(px, 0, y, PIER)[0]
     Z = lambda py, y=0.9: own(0, py, y, PIER)[1]
     LEFT, TOP, LOW = -6.0, 20.0, -8.4
-    with S.part("pier") as p:
+    with S.part("pier", when=1) as p:
         def q(mat, *ps):
             p.poly(ps, mat)
         xu, yu, xl, yl = X(195), 1.785, X(218), 1.97                      # the right edge of its front above and below, and how deep the side goes that turns to us
@@ -62,7 +62,7 @@ def pier():
         q(H + "pier_side", G(196, 304), G(196, 272), P(196, 272, 0.9), P(196, 304, 0.9))
         q(H + "pier_low", G(196, 272), P(284, 348, 1.9), P(231, 304, yu), P(195, 272))
         q(H + "pier_low", (LEFT, yf, G(0, 304)[2]), G(196, 304), P(196, 300), (LEFT, 0.9, zo))
-    with S.part("panels of the pier", cast=0) as p:
+    with S.part("panels of the pier", when=1, cast=0) as p:
         def plate(px0, px1, py0, py1, mat, y0, y1=0.9):
             x0, z1 = P(px0, py0, y0)[0], P(px0, py0, y0)[2]
             x1, z0 = P(px1, py1, y0)[0], P(px1, py1, y0)[2]
@@ -71,7 +71,7 @@ def pier():
         plate(-60, 29, 233, 298, H + "pier_b", 0.5); plate(-60, 22, -260, 232, H + "pier_dark", 0.8)
         plate(101, 111, 306, 344, H + "pier_low", 0.32, 0.42); plate(36, 98, 317, 344, H + "pier_dark", 0.38, 0.42)
         plate(36, 100, 383, 417, H + "pier", 0.36, 0.42)
-    with S.part("seams of the pier", cast=0) as p:
+    with S.part("seams of the pier", when=1, cast=0) as p:
         L = lambda y, w, *ps: p.wire([(q[0], y - 0.012, q[2]) for q in (P(a, b, y) for a, b in ps)], w)
         L(0.9, 0.8, (112, 165), (195, 165)); L(0.9, 0.8, (0, 497), (218, 497)); L(0.9, 0.7, (145, 497), (145, 539)); L(0.9, 0.7, (54, 480), (54, 497))
         L(0.9, 0.7, (0, 570), (32, 570)); L(0.9, 0.5, (11, 571), (11, 722)); L(0.9, 0.8, (0, 723), (32, 723)); L(0.9, 0.8, (145, 727), (218, 727)); L(0.9, 0.5, (186, 728), (186, 780)); L(0.9, 0.4, (146, 780), (218, 780))
@@ -80,7 +80,7 @@ def pier():
         def side(w, *ps):                                                 # on the sides that turn to us: a point is given by how far it is from the front edge
             p.wire([(xu + (own(231, 0, yu, PIER)[0] - xu) * t + 0.006, 0.9 + (yu - 0.9) * t - 0.01, z) for t, z in ps], w)
         side(0.9, (0, Z(165)), (1, Z(190, yu)))
-    with S.part("stains on the pier", cast=0) as p:
+    with S.part("stains on the pier", when=1, cast=0) as p:
         r = random.Random(71)
         for px, py, y, hang, w in ((118, 170, 0.70, 1.6, 0.03), (128, 300, 0.86, 0.0, 0.0), (150, 166, 0.88, 2.2, 0.035), (171, 166, 0.88, 1.1, 0.025), (186, 166, 0.88, 1.7, 0.03), (52, 168, 0.70, 0.9, 0.03), (78, 168, 0.70, 1.4, 0.025),
                                    (24, 310, 0.40, 1.2, 0.03), (118, 310, 0.40, 0.9, 0.03), (168, 310, 0.40, 1.5, 0.035), (182, 310, 0.40, 0.7, 0.025), (70, 390, 0.34, 0.35, 0.02), (90, 390, 0.34, 0.5, 0.02),
@@ -91,13 +91,13 @@ def pier():
         for px, py, y in ((116, 172, 0.70), (116, 284, 0.70), (38, 172, 0.70), (106, 172, 0.70), (38, 284, 0.70), (106, 284, 0.70), (150, 505, 0.88), (212, 505, 0.88), (150, 718, 0.88), (212, 718, 0.88), (8, 505, 0.88), (28, 505, 0.88), (28, 564, 0.88), (8, 578, 0.88), (28, 578, 0.88), (6, 312, 0.40), (190, 312, 0.40), (190, 412, 0.40), (110, 412, 0.40), (6, 412, 0.40)):
             q_ = P(px, py, y)
             p.mark(circle(q_[0], q_[2], 0.032, 8), y - 0.006, H + "pier_black")
-    with S.part("cable on the pier", cast=0) as p:
+    with S.part("cable on the pier", when=1, cast=0) as p:
         q_ = [P(212, 166, 0.86), P(212, 260, 0.86), P(212, 268, 0.86)]
         x, zt, zl_ = P(205, 0, 0.84)[0], 19.0, Z(500, 0.84)
         p.tube(bend([(X(150, 0.86), 0.86, Z(516, 0.86)), (X(208, 0.86), 0.86, Z(516, 0.86)), (X(208, 0.86), 0.86, -7.9)], 0.12, 5), 0.015, H + "pier_dark", 6)
         for py in (560, 640, 720):
             p.box(X(208, 0.86) - 0.05, X(208, 0.86) + 0.05, 0.82, 0.9, Z(py, 0.86) - 0.03, Z(py, 0.86) + 0.03, H + "steel")
-    with S.part("door of the pier") as p:
+    with S.part("door of the pier", when=1) as p:
         y = 1.12
         x0, x1, z0, z1 = X(42, y), X(136, y), -0.02, Z(551, y)
         p.box(d0, d0 + 0.10, 0.84, y, 0, dz, H + "frame"); p.box(d1 - 0.10, d1, 0.84, y, 0, dz, H + "frame"); p.box(d0, d1, 0.84, y, dz - 0.10, dz, H + "frame")
@@ -108,16 +108,16 @@ def pier():
         p.box(a, b, y - 0.05, y, c, d, H + "steel_b"); p.cyl((0.5 * (a + b), y - 0.07, d - 0.12), (0.5 * (a + b), y - 0.05, d - 0.12), 0.022, H + "pier_black", 10); p.box(a + 0.03, b - 0.03, y - 0.12, y - 0.09, c + 0.05, c + 0.24, H + "steel_b"); p.box(a + 0.045, b - 0.045, y - 0.09, y - 0.05, c + 0.2, c + 0.24, H + "steel_b")
         for za, zb in ((585, 568), (788, 770)):
             p.box(X(41, y), X(47, y), y - 0.03, y, Z(za, y), Z(zb, y), H + "steel_b")
-    with S.part("lamp over the door") as p:
+    with S.part("lamp over the door", when=1) as p:
         a, b, c, d = X(58, 0.7), X(138, 0.7), Z(527, 0.7), Z(507, 0.7)
         p.extrude([rounded(a, b, c, d, 0.07), rounded(a + 0.05, b - 0.05, c + 0.045, d - 0.045, 0.05)], "xz", 0.80, 0.9, H + "frame")
-    with S.part("tube of the lamp over the door", line=0, sun=0, cast=0) as p:
+    with S.part("tube of the lamp over the door", when=1, line=0, sun=0, cast=0) as p:
         p.extrude([rounded(a + 0.05, b - 0.05, c + 0.045, d - 0.045, 0.05)], "xz", 0.815, 0.9, H + "lamp_near", side=H + "lamp_near")
-    with S.part("light of the lamp over the door", line=0, cast=0, sun=0) as p:
+    with S.part("light of the lamp over the door", when=1, line=0, cast=0, sun=0) as p:
         for i in range(11):
             g = 0.03 + 0.045 * i
             p.mark(rounded(a - g, b + g, c - g * 1.5, d + g * 0.7, min(0.25, g + 0.02)), 0.888 - i * 0.002, H + "glow_c")
-    with S.part("stripes on the corner", cast=0) as p:
+    with S.part("stripes on the corner", when=1, cast=0) as p:
         at = lambda t, z: (xl + (sl - xl) * t + 0.012, 0.9 + (yl - 0.9) * t - 0.012, z)
         za, zb, zc_, zd = Z(727), Z(663), Z(733, yl), Z(671, yl)
         lo, hi = (lambda t: za + (zc_ - za) * t), (lambda t: zb + (zd - zb) * t)
@@ -140,7 +140,7 @@ def pier():
                     break
             if len(q) > 2:
                 p.poly([(lambda c_: (c_[0] + 0.003, c_[1] - 0.003, c_[2]))(at(t, lo(t) + (hi(t) - lo(t)) * h)) for t, h in q], H + "hazard")
-    with S.part("pipes of the pier") as p:
+    with S.part("pipes of the pier", when=1) as p:
         for px, py, y in ((129, 351, 0.30), (161, 380, 0.22)):
             x, z = X(px, y), Z(py, y)
             p.tube(bend([(x, y, 17.0), (x, y, z), (LEFT, y, z)], 0.40, 8), 0.074, H + "copper", 14)
