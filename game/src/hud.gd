@@ -360,7 +360,7 @@ func _draw() -> void:
 		_text(Art.ui_bold, Vector2(half, 976 - up), said_more, 31, Color(Art.CREAM, e), true, 0)
 	elif said_left > 0.0:
 		_text(Art.ui_bold, Vector2(half, size.y - 40), said, 34, Color(Art.CREAM, clampf(said_left * 4.0, 0.0, 1.0)), true, 8)
-	if is_instance_valid(h.target) and h.cuts_done < 3:             # until it has been learned
+	if is_instance_valid(h.target) and h.cuts_done < 3 and h.state != Hero.S.DEAD:             # until it has been learned
 		var key: String = {"keys": "J", "pad": "X", "touch": "STRIKE"}[Pad.holding]
 		var at: Vector2 = game.on_screen(h.target.middle())
 		_key(at - Vector2(maxf(_wide(Art.ui_bold, key, 26) + 20.0, 36.0) * 0.5, 82.0), key, 1.0)
@@ -472,7 +472,7 @@ func _introduces(who: String, people: People) -> void:
 
 ## Under a sign that has just come on: what she can do now, and how. In the style of the words over a case. If she cannot see it yet they stand at the side
 ## of the picture where it hangs.
-const HOW := {"slide": {"keys": ["S", "while you run"], "pad": ["DOWN", "while you run"], "touch": ["", "pull the stick down while you run"]}}
+const HOW := {"slide": {"keys": ["S", "while you run"], "pad": ["DOWN", "while you run"], "touch": ["", "pull the stick down quickly while you run"]}}
 
 func _teaches(l: Lesson) -> void:
 	var name: String = Lesson.NAMES[l.by.move]

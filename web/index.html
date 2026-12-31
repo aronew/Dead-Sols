@@ -57,6 +57,7 @@ kbd + kbd { margin-left: -4px }
 #full svg { width: 22px; height: 22px; fill: none; stroke: var(--cream); stroke-width: 2.5 }
 @media (max-aspect-ratio: 3/4) { #top { background-position: 96% 100% } }
 @media (pointer: coarse) { .keys { display: none } .phone { display: block } #full { display: none !important } }
+@media (max-height: 600px) { #top { min-height: 206px; padding-bottom: 44px } h1 { font-size: 84px } }
 @media (max-height: 420px) { #top { min-height: 122px; padding-bottom: 34px; background-position: 50% 84% } .more { display: none } h1 { font-size: 70px } #play { height: 58px } }
 @media (max-width: 560px) { li { font-size: 18px } ul { gap: 9px 18px } }
 @media (prefers-reduced-motion: reduce) { #cover, #play i { transition: none } }
