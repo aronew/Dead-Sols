@@ -47,6 +47,7 @@ cp "$raw/index.audio.position.worklet.js" "$out/engine.audio.position.worklet.js
 cp "$raw/index.wasm" "$out/engine.wasm"
 cp game/fonts/*.woff "$out/"
 cp "web/$([ "$what" = page ] && echo cover || echo "$what").jpg" "$out/cover.jpg"
+[ "$what" != page ] || cp web/thumb.jpg "$out/"          # the small picture of the page in a list of pages
 [ ! -d "web/$what" ] || cp "web/$what"/*.jpg "$out/"
 # the engine and the fonts ask for their licences to travel with them
 { echo "Dead Sols runs on Godot Engine and uses the font Saira Condensed. Their licences:"
@@ -251,6 +252,8 @@ out = sys.argv[1]
 sizes = {os.path.relpath(f, out): os.path.getsize(f) for f in sorted(glob.glob(f"{out}/**/*", recursive=True)) if os.path.isfile(f)}
 need = {k: v for k, v in sizes.items() if k.startswith("game") or k.endswith(".wasm") or re.fullmatch(r"engine\.\d\.json", k)}
 page = open("web/index.html").read()
+if not os.path.exists(f"{out}/thumb.jpg"):
+    page = page.replace('<link rel="artifact-thumbnail" href="thumb.jpg">\n', "")
 if sys.argv[2] != "page":                                 # the same page with other words
     for old, new in json.load(open(f"web/{sys.argv[2]}.json")):
         assert page.count(old) == 1, old
