@@ -451,7 +451,7 @@ def main():
                 continue
             P, A = fills[lit[o] if o in lit and r["mat"] in sky else wheel[o] if o in hub else patch if r["mat"] in sky else "wet" if r["soaked"] or r["mat"] in wet and r["n"][2] > (0.85 if r["ob"]["floor"] else 0.99) else "air_solid" if whose else "solid"]
             P.append(pts[tri[:, ::-1].ravel()])              # the game wants them clockwise
-            A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + 4 * r["soaked"])), (tri.size, 1)))
+            A.append(np.tile(np.float32((r["mat"] * 4 + t, r["ob"]["fog"] + 2 * near + 4 * bool(r["soaked"] or r["ob"].get("clean") and P is fills.get("solid", (None,))[0]))), (tri.size, 1)))
     # ---- lines. Those in front of the hero are kept apart, they are drawn after the characters.
     E, EF, EW, EO = z["E"], z["EF"], z["EW"], z["EO"]
     first = {o: rows.index(names[mat[np.nonzero(owner == o)[0][0]]]) for o in np.unique(owner)}

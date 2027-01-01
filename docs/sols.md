@@ -45,12 +45,12 @@ godot --path game -- --map=30 --rooms=train --shop= --sols=80
 | | Sols on the whole map | What the test player brings to the train |
 |---|---|---|
 | City | 86 to 114, 98 on average (all maps) | 84 to 91 |
-| Old Town | 11 to 14 | 12 or 13 |
-| River Village | 10 to 15 | 3 to 13 |
-| Harbour of Light | 9 to 13 | 9 to 13 |
-| White Towers | 10 to 15 | 10 to 15 |
+| Old Town | 56 to 66 | 54 to 66 |
+| River Village | 68 to 82 | 50 to 78 |
+| Harbour of Light | 54 to 62 | 50 to 62 |
+| White Towers | 60 to 72 | 52 to 72 |
 
-Once round through all five areas is some 145 on the maps and some 125 in her hand. Everything together costs 1570. Whoever always comes as far as the first train has it after 18 runs, whoever gets round once after 13. The first run pays for the third flask and half of what comes next.
+The four areas behind the first train have two places each, and every enemy there has twice as many. Once round through all five is some 355 on the maps and some 330 in her hand. Everything together costs 1570: whoever always comes as far as the first train has it after 18 runs, whoever gets round once every time after 5. The first run pays for the third flask and half of what comes next.
 
 A hundred sols in the air take a tick 0.09 ms on average and 0.21 ms at most.
 

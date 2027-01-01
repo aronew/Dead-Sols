@@ -257,3 +257,5 @@ func _turn_round() -> void:
 			e.dir = -float(e.dir)
 		if e.has("post"):
 			e.post = wide - 1 - float(e.post)
+		if e.has("keeps"):
+			e.keeps = [wide - float(e.keeps[1]), wide - float(e.keeps[0])]

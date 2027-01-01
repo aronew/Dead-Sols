@@ -129,6 +129,10 @@ func follow() -> void:
 			want = 0.0
 
 
+func may_go(way: float) -> bool:
+	return super(way) and not (post < INF and (pos.x - post) * way > GUARDS)
+
+
 ## So far it is from him to a wall ahead, at the height of his fist.
 func _room() -> float:
 	var eye := pos + Vector2(0, -1.25)

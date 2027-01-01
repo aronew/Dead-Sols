@@ -19,6 +19,7 @@ const CITY := 350.0                 ## the far city repeats after so many cells
 const TOWN_WITH := 0.55             ## in a district it goes up and down with her that far, so that high up there are still towers and one feels how high one is
 const TOWN_EYE := 4.4               ## the height of the eye at which it stands as it was drawn
 const AFAR := 60.0                  ## and so far to the side nobody sees it yet
+const BOTH := 20.0                   ## so near to a wall between two places the moon goes over from where the one has it to where the other does
 const SIGHT := 9.6                  ## so far over and under the middle of the picture one sees what lies a few cells behind the hero
 
 var camera := Camera3D.new()
@@ -202,6 +203,7 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 	roofs = []
 	in_use.clear()
 	theirs.clear()
+	var town := Vector2(9, -9)          # the city only stands behind the rooms that do not hide it behind hills
 	for r in level.rooms:
 		var strip := Vector2(_strip(r.at.x + _past(r, 0), view.x) if _ends(r, 0) else -9.0, _strip(r.at.x + r.w + _past(r, 1), view.x) if _ends(r, 1) else 9.0)
 		if strip.x >= 1.0 or strip.y <= 0.0:
@@ -251,14 +253,13 @@ func look(at: Vector2, view: Vector2, delta: float) -> void:
 		for p in own:
 			p.only(strip, ends)
 			here.append(p)
+			if p.town and (p == own[0] or not stock.has(r.data.place)):      # the room says so, not a case that stands in it
+				town = Vector2(minf(town.x, strip.x), maxf(town.y, strip.y))
 			for q: Array in p.roofs:
 				roofs.append([q[0] + p.position.x, q[1] + p.position.x, q[2] + p.position.y, q[3], q[4], strip])
 		for q: Array in r.data.get("roofs", []):                  # of a crossing: [from column, to column, row, from how deep, to how deep]
 			roofs.append([r.at.x + float(q[0]), r.at.x + float(q[1]), ZERO - r.at.y - float(q[2]), float(q[3]), float(q[4]), strip])
-	var town := Vector2(9, -9)          # the city only stands behind the rooms that do not hide it behind hills
-	for p in here:
-		if p.town:
-			town = Vector2(minf(town.x, p.strip.x), maxf(town.y, p.strip.y))
+	_one_sky(view)
 	var lake: Place = null              # the room in the picture that has open water
 	for p in here:
 		if p.pool < INF and (not lake or p.strip.y - p.strip.x > lake.strip.y - lake.strip.x):
@@ -330,6 +331,11 @@ func common_places() -> Array:
 		return [own if FileAccess.file_exists("res://art/%s/place.bin" % own) else n[0], n[1]])
 
 
+## Has this area a wall of its own with the way through between two places? Then it stands on all its joints, before the platform too, in place of the concrete of the city.
+static func has_gate(area: String) -> bool:
+	return FileAccess.file_exists("res://art/%s_gate/place.bin" % area)
+
+
 func prepare_common() -> void:
 	for n: Array in common_places():
 		prepare(n[0], n[1])
@@ -365,6 +371,33 @@ func _walls() -> Array[Place]:
 			roofs.append([g.x - 2.3, g.x + 2.3, p.position.y + 4.0, -1.55, 1.6, Vector2(-9, 9)])
 		out.append(p)
 	return out
+
+
+## The moon over the village and the globe of the white towers belong to all of their area, and each place has them where its own picture wants them. At the
+## wall between two places one would see both at once. So while that wall can be seen both are drawn in one and the same spot, which goes over from where the one
+## place has it to where the other does: a moon that comes along with her, and passes behind the wall.
+func _one_sky(view: Vector2) -> void:
+	var by := {}                                                  # the place, and how far its moon is drawn from where it was built
+	for i in level.rooms.size():
+		var p: Place = stock.get(level.rooms[i].data.place)
+		if p == null or p.sky == Vector3.INF:
+			continue
+		by[p] = by.get(p, Vector3(0, 0, 1))
+		var next: Place = stock.get(level.rooms[i + 1].data.place) if i + 1 < level.rooms.size() else null
+		if next == null or not p.like(next):
+			continue
+		var joint := float(level.rooms[i + 1].at.x)
+		var away_ := absf(camera.position.x - joint)
+		var at: Array = [level.rooms[i], level.rooms[i + 1]].map(func(r: Room) -> Vector3: return Vector3(r.at.x, ZERO - r.at.y - r.ground, 0) + (stock[r.data.place] as Place).sky)
+		if away_ > BOTH or at.any(func(q: Vector3) -> bool: return absf(q.x - joint) * FAR / (FAR - q.z) > view.x * 0.5):
+			continue                                               # of the two one is out of the picture before the other comes into it
+		var t := smoothstep(joint - BOTH, joint + BOTH, camera.position.x)
+		var spot: Vector3 = at[0].lerp(at[1], t)
+		var high := lerpf(p.sky_high(), next.sky_high(), t)
+		by[p] = Vector3(spot.x - at[0].x, spot.y - at[0].y, high / p.sky_high())
+		by[next] = Vector3(spot.x - at[1].x, spot.y - at[1].y, high / next.sky_high())
+	for p: Place in by:
+		p.push_sky(by[p])
 
 
 ## Towers, clouds, the moon. The city stands still while the hero climbs, so height can be felt; along the next room it follows.

@@ -4,6 +4,8 @@ render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabl
 // place_kit.py). Everything else is flat and hard; this is only air.
 #include "res://src/look.gdshaderinc"
 uniform float clock = 0.0;
+uniform int moon_glow = -1;  // the row of the light round the moon of this area, and how far the moon is drawn from where it was built
+uniform vec2 moon_by = vec2(0.0);
 varying flat vec2 k;         // palette entry, how dense
 varying vec4 a;              // mist: how far from its left and right end, height, seed. A glow: from -1 to 1
 varying flat vec4 b;         // mist: its foot, its top, how torn, and the kind: 0 mist, 1 a glow, 2 clouds
@@ -15,6 +17,9 @@ void vertex() {
 	a = CUSTOM0;
 	b = CUSTOM1;
 	along = VERTEX.x;
+	if (moon_glow >= 0 && VERTEX.z < -60.0 && int(UV.x + 0.5) >> 2 == moon_glow) {
+		VERTEX.xy += moon_by;
+	}
 	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 }

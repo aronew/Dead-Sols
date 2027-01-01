@@ -1,6 +1,6 @@
 class_name Later
 extends RefCounted
-## On the web page the run begins as soon as the city and the train are there. What only one of the other areas needs, its place, its sky, its enemies and their sounds, comes
+## On the web page the run begins as soon as the city and the train are there. What only one of the other areas needs, its two places, its sky, its enemies and their sounds, comes
 ## while she plays. The page puts it down as a pack of its own when all of it has arrived, and says beside it how far it is (web/index.html: bringLater). Here it is looked for,
 ## and opened when she is about to go there: the picture is dark then. Everywhere else the whole game is there from the start, and nothing of this ever happens.
 

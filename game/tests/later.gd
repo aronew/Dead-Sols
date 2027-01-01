@@ -83,7 +83,7 @@ func _waits_and_goes_on() -> void:
 	packer.add_file("res://later_note.txt", AT + "note")
 	packer.flush()
 	var ticks: int = await _arrives()
-	truth("it has come: %d ticks later she is there" % ticks, ticks >= 0 and Place.area == "oldtown" and game.level.rooms[0].name.begins_with("oldtown") and game.run.legs == 1)
+	truth("it has come: %d ticks later she is there" % ticks, ticks >= 0 and Place.area == "oldtown" and game.level.rooms[0].bare() in ["oldtown", "bathhouse"] and game.run.legs == 1)
 	truth("  its pack is open", FileAccess.get_file_as_string("res://later_note.txt") == "here" and not "oldtown" in Later.lacks)
 	await _ticks(40)
 	truth("  the line is gone, and the picture opens", game.hud.awaits.y <= 0.0 and game.hud.iris > 0.0)
@@ -95,10 +95,10 @@ func _cannot_be_had() -> void:
 	await _leaves()
 	var ticks: int = await _arrives()
 	truth("the harbour cannot be had: %d ticks later she is in another district of the city" % ticks, ticks >= 0 and Place.area == "station" and game.run.layout.get("area", "station") == "station" and game.run.legs == 2)
-	truth("  as strong as after the two: step %d" % game.run.far(game.level.rooms[0]), game.run.far(game.level.rooms[0]) == 9)
+	truth("  as strong as after the two: step %d" % game.run.far(game.level.rooms[0]), game.run.far(game.level.rooms[0]) == 10)
 	await _leaves()
 	await _arrives()
-	truth("  it goes on, a city further: step %d" % game.run.far(game.level.rooms[0]), Place.area == "station" and game.run.legs == 3 and game.run.far(game.level.rooms[0]) == 17)
+	truth("  it goes on, a city further: step %d" % game.run.far(game.level.rooms[0]), Place.area == "station" and game.run.legs == 3 and game.run.far(game.level.rooms[0]) == 18)
 
 
 func _begins_again() -> void:

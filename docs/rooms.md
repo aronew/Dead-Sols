@@ -53,9 +53,13 @@ Write `"folded": true` into the file of such a room. Then a slope only matters t
 
 `"own_gate": 1` for the left end, 2 for the right one, 3 for both: the thick wall of the city does not stand on that joint, the place closes itself. It is seen as far as 2.25 cells beyond its last column, measured on the plane 1.5 before her. So let a post or a corner stand there, its front on that plane, its end just inside the cut, 98.2 in a room 96 wide: then it closes the place for every eye. Give `None` for that end to `S.doors()`. Pigeons keep away from such a joint by themselves. In a district, at a crossing, the field does nothing.
 
+### The gate of an area
+
+`AREA_gate` is a place like `gate_on`: column 0 is the joint, height 0 the floor. The two places end there on the plane 1.5 before her, and the gate has to hide that cut from every eye. So its back wall lies 1.3 behind her, shut all the way and 2.72 wide to either side, and over the passage, from 4 cells up, stands a front 1.8 before her. Nothing may reach further to the side than that: the next place may have a counter with a cook there. The shadow of the city's wall is painted on the floors of the places themselves, so a gate of other measures would leave it behind. `art/blender/area_gate.py` has what all four share. Only use the rows of the station and those the area was made with.
+
 ### Lifts
 
-A lift goes by itself between two floors. It comes when she is near, waits until she stands on it, and takes her along, twelve cells a second. She can step off on the way, drop through it, or jump into the shaft while it is still coming. Only she uses it: for everybody else the shaft is an edge like any other.
+A lift goes by itself between two floors. It comes when she is near, waits until she stands on it, and takes her along, twelve cells a second. She can step off on the way, drop through it, or jump into the shaft while it is still coming. Only she uses it: for everybody else the shaft is an edge like any other. But no blow carries anybody over this one while he stands on his feet, he stops there as at a wall. Who gets into the shaft all the same, in the air, dies at the bottom and counts, or she would look for him for ever.
 
 - **In the room's file:** `"lifts": [[25, 29, 8, 16]]` is a shaft from column 25 up to but not including 29, between the floors in row 8 and row 16. In the grid the shaft is `.` all the way, with solid ground at its foot and a solid floor beside it at the top. Such a room counts as `folded`. With more rows behind the four, `[8, 14, 11, 29, 23]`, it also stops for a moment at each of these floors on its way.
 - **Out of order:** a lift that is the way up in the turned room can be a way back nobody needs in the room as it is drawn. `"lifts_off": [0]` makes the first lift of the list stand still at its foot there. Let the drawing say so: a gate shut across it, a dark call box (`when=1`).
@@ -66,6 +70,8 @@ A lift goes by itself between two floors. It comes when she is near, waits until
   ```bash
   godot --headless --path game --fixed-fps 60 res://tests/roomlifts.tscn -- --rooms=lifttest,lifttest~
   ```
+
+  With `--edges` it only pushes enemies at the shafts and drops some of them in: a quarter of a minute for a room.
 
 ### A hidden room
 
@@ -185,7 +191,7 @@ A small room has only one door, `left`, and its last three columns are solid. Ev
 
 6. **Fill it.** Add about fifteen `spots` for enemies, and ten groups of `birds`. `leaves` lets a few leaves come down from a tree: its x, the row of its crown, how wide it is, and how many at a time.
 
-   A spot says where, and `who` suits it. Three more words help to introduce an enemy that only this place has: `"must": true` always fills the spot, `"alone": 13` keeps everybody else thirteen columns away (within seven rows above and below; `"rows": 4` makes that four), and `"turned": false` uses the spot only when the room is not turned round (`true`: only when it is). The first one she meets should be alone. `"guest": true` is for somebody who belongs to one who is met alone, and may stand near him all the same. Without `"stay"` whoever waits walks up and down his whole floor long before she comes: `"stay": 3` keeps him within three cells of the spot, so the picture you had in mind is still there when she arrives.
+   A spot says where, and `who` suits it. Three more words help to introduce an enemy that only this place has: `"must": true` always fills the spot, `"alone": 13` keeps everybody else thirteen columns away (within seven rows above and below; `"rows": 4` makes that four), and `"turned": false` uses the spot only when the room is not turned round (`true`: only when it is). The first one she meets should be alone. `"guest": true` is for somebody who belongs to one who is met alone, and may stand near him all the same. Without `"stay"` whoever waits walks up and down his whole floor long before she comes: `"stay": 3` keeps him within three cells of the spot, so the picture you had in mind is still there when she arrives. `"keeps": [25, 37]` is a fence, in the columns of the room as it was drawn: he never leaves it, not on his own run and not by a blow. Use it beside a lift or a long drop.
 
    The Eave Widow hangs: write the row of the *floor*, and she looks for the ground above it by herself. It has to be solid, four to eight rows over the floor and at least three columns long, and there has to be room to step aside. She never drops over a lift, at an edge or within two columns of a door.
 7. **Press everything.** This one presses keys at random all over the room, with enemies around her, and tells where she gets stuck or into the ground:

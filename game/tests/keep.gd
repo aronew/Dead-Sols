@@ -8,6 +8,7 @@ extends "res://tests/journey.gd"
 ##        ends     dying, the key for a new run, --new, and an older copy of a run that is over
 ##        shop     sols, plans, jars, the rack, the third flask, and the gold that outlives her
 ##        broken   every broken text there can be
+##        before   runs that were left before the maps of the areas got other numbers (tests/left)
 ##        quick    how long the writing takes
 ##   ... --area=harbour --seed=5 --times=12     for plays: the area it begins in, other dice, and how often it is taken away
 ## The file is written over.
@@ -35,7 +36,7 @@ func _ready() -> void:
 		print("FAIL  it needs a file of its own: --keep=/tmp/keep.json")
 		get_tree().quit(1)
 		return
-	var all := {"moments": _moments, "plays": _plays, "hundred": _hundred, "ends": _ends_, "shop": _shop, "broken": _broken, "quick": _quick}
+	var all := {"moments": _moments, "plays": _plays, "hundred": _hundred, "ends": _ends_, "shop": _shop, "broken": _broken, "before": _before, "quick": _quick}
 	for p in parts:
 		truth("there is a part called %s" % p, all.has(p))
 	for p: String in all:
@@ -651,6 +652,41 @@ func _broken() -> void:
 	old.close()
 	await _begins()
 	truth("half a file, and the one before beside it: that one counts", _hers()[4] == 777)
+
+
+# ------------------------------------------------------------------ from before a change to the maps
+## Runs as they were left when every area had two maps, 201 to 208. Under those numbers other maps lie now. In a district such a run is over, as if she
+## had fallen. In the train nothing of the old map is left that could be another way: she goes on, and gets out in the next area.
+func _before() -> void:
+	var harbour := FileAccess.get_file_as_string("res://tests/left/harbour.json")
+	var train := FileAccess.get_file_as_string("res://tests/left/train.json")
+	var long_ago := func(text: String, area: String, map: int, legs: int) -> String:
+		for q: Array in [[["run", "area"], area], [["run", "parts", "run", "map"], map], [["run", "parts", "run", "drawn"], [30, 201, 203, 205, 207].slice(0, legs) + [map]], [["run", "parts", "run", "legs"], legs],
+				[["run", "parts", "gold", "has"], 120]]:
+			text = _with(text, q[0], q[1])
+		return text
+	var all := {"harbour, 204": harbour, "old town, 201": long_ago.call(harbour, "oldtown", 201, 1), "old town, 202": long_ago.call(harbour, "oldtown", 202, 1), "river village, 203": long_ago.call(harbour, "village", 203, 2),
+		"white towers, 208": long_ago.call(harbour, "towers", 208, 4), "harbour, and its number is one of the harbour again": long_ago.call(harbour, "harbour", 217, 3), "a number that is gone": long_ago.call(harbour, "harbour", 299, 3)}
+	for how: String in all:
+		var old: Dictionary = JSON.parse_string(all[how]).run
+		_writes(all[how])
+		await _begins()
+		seen(200)
+		var now := _written()
+		truth("%s: it is over, and a new one has begun in the city with nothing she had (%s)" % [how, now.run.says], game.kept.id != old.id and now.ended.has(old.id) and now.run.id == game.kept.id and run.legs == 0 and not run.riding and Place.area == CITY and _plain() and road.sols.purse.has == 0 and hero.state == Hero.S.MOVE)
+	# ---- in the train
+	for how: Array in [["after the city", train, 0], ["after the harbour, 204", long_ago.call(train, "harbour", 204, 3), 3], ["after the white towers, 208", long_ago.call(train, "towers", 208, 4), 4]]:
+		var old: Dictionary = JSON.parse_string(how[1]).run
+		_writes(how[1])
+		await _begins()
+		truth("in the train %s: she goes on with it, %d gold, %d sols, %s" % [how[0], road.gold.purse.has, road.sols.purse.has, hero.gun.name], game.kept.id == old.id and run.riding and run.legs == how[2] and road.gold.purse.has == int(old.parts.gold.has) and road.sols.purse.has == 23
+				and Array(road.sols.plans) == ["whip"] and hero.gun.name == "double")
+		game.kept.now()
+		truth("  and it is written down as it was: %s" % _written().run.says, _written().run.id == old.id and _written().run.parts.run.riding)
+		_rides_on()
+		seen(200)
+		truth("  she gets out in the next area: %s, map %d" % [Place.area, int(run.layout.get("id", 0))], run.legs == how[2] + 1 and Place.area == Run.ROUTE[(how[2] + 1) % Run.ROUTE.size()] and run.layout.get("area", CITY) == Place.area and hero.state == Hero.S.MOVE)
+		await _leaves("there")
 
 
 ## The text with another thing in this place. null: with nothing there.

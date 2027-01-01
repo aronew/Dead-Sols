@@ -2779,6 +2779,1488 @@
    "Rain night": [
     "#6fe0ea1c"
    ]
+  },
+  "stacks_blue": {
+   "Rain night": [
+    "#1f3a57",
+    "#172b40",
+    "#0d1825",
+    "#070d15"
+   ]
+  },
+  "stacks_blue_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#192e46"
+   ]
+  },
+  "stacks_blue_p": {
+   "kind": "painted",
+   "Rain night": [
+    "#26476a"
+   ]
+  },
+  "stacks_petrol": {
+   "Rain night": [
+    "#1d4550",
+    "#15333b",
+    "#0c1d22",
+    "#070d15"
+   ]
+  },
+  "stacks_petrol_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#173740"
+   ]
+  },
+  "stacks_petrol_p": {
+   "kind": "painted",
+   "Rain night": [
+    "#235462"
+   ]
+  },
+  "stacks_wine": {
+   "Rain night": [
+    "#4d2a35",
+    "#391f27",
+    "#201216",
+    "#070d15"
+   ]
+  },
+  "stacks_wine_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#3e222a"
+   ]
+  },
+  "stacks_wine_p": {
+   "kind": "painted",
+   "Rain night": [
+    "#5e3341"
+   ]
+  },
+  "stacks_ochre": {
+   "Rain night": [
+    "#6a5236",
+    "#4e3d28",
+    "#2d2217",
+    "#070d15"
+   ]
+  },
+  "stacks_ochre_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#55422b"
+   ]
+  },
+  "stacks_ochre_p": {
+   "kind": "painted",
+   "Rain night": [
+    "#816442"
+   ]
+  },
+  "stacks_grey": {
+   "Rain night": [
+    "#39434f",
+    "#2a323a",
+    "#181c21",
+    "#070d15"
+   ]
+  },
+  "stacks_grey_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#2e363f"
+   ]
+  },
+  "stacks_grey_p": {
+   "kind": "painted",
+   "Rain night": [
+    "#465260"
+   ]
+  },
+  "stacks_f_blue": {
+   "Rain night": [
+    "#0b2241",
+    "#021025",
+    "#000311",
+    "#000003"
+   ]
+  },
+  "stacks_f_blue_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#061730"
+   ]
+  },
+  "stacks_f_petrol": {
+   "Rain night": [
+    "#0b313e",
+    "#021b23",
+    "#000a0f",
+    "#000003"
+   ]
+  },
+  "stacks_f_petrol_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#06232e"
+   ]
+  },
+  "stacks_f_wine": {
+   "Rain night": [
+    "#371622",
+    "#23080e",
+    "#140000",
+    "#000003"
+   ]
+  },
+  "stacks_f_wine_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#2b0d15"
+   ]
+  },
+  "stacks_f_ochre": {
+   "Rain night": [
+    "#523d22",
+    "#37230e",
+    "#231100",
+    "#000003"
+   ]
+  },
+  "stacks_f_ochre_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#412d15"
+   ]
+  },
+  "stacks_f_grey": {
+   "Rain night": [
+    "#222d3e",
+    "#131923",
+    "#08090f",
+    "#000003"
+   ]
+  },
+  "stacks_f_grey_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#19202e"
+   ]
+  },
+  "stacks_f_deep": {
+   "Rain night": [
+    "#00112a",
+    "#000414",
+    "#000003",
+    "#000003"
+   ]
+  },
+  "stacks_f_deep_r": {
+   "kind": "painted",
+   "Rain night": [
+    "#00091d"
+   ]
+  },
+  "stacks_haze": {
+   "kind": "clear",
+   "Rain night": [
+    "#4d8fbbff"
+   ]
+  },
+  "stacks_haze_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#3576a5ff"
+   ]
+  },
+  "stacks_f_cloth": {
+   "Rain night": [
+    "#978f83",
+    "#6e6866",
+    "#363840",
+    "#000003"
+   ]
+  },
+  "stacks_f_cloth_b": {
+   "Rain night": [
+    "#436879",
+    "#2b495d",
+    "#142636",
+    "#000003"
+   ]
+  },
+  "stacks_f_cloth_c": {
+   "Rain night": [
+    "#944936",
+    "#6b322c",
+    "#361b23",
+    "#000003"
+   ]
+  },
+  "stacks_f_awning": {
+   "Rain night": [
+    "#23555d",
+    "#143a43",
+    "#07202a",
+    "#000003"
+   ]
+  },
+  "stacks_f_awning_b": {
+   "Rain night": [
+    "#143a43",
+    "#0b2831",
+    "#07202a",
+    "#000003"
+   ]
+  },
+  "stacks_f_top": {
+   "Rain night": [
+    "#30506b",
+    "#1e3850",
+    "#05162f",
+    "#000003"
+   ]
+  },
+  "stacks_f_lane": {
+   "Rain night": [
+    "#010f24",
+    "#000819",
+    "#000211",
+    "#000003"
+   ]
+  },
+  "stacks_f_steel": {
+   "Rain night": [
+    "#000819",
+    "#00000d",
+    "#000003",
+    "#000003"
+   ]
+  },
+  "stacks_f_steel_b": {
+   "Rain night": [
+    "#061a30",
+    "#000e20",
+    "#00000d",
+    "#000003"
+   ]
+  },
+  "stacks_f_in": {
+   "kind": "light",
+   "Rain night": [
+    "#f3ae6b"
+   ]
+  },
+  "stacks_f_in_b": {
+   "kind": "light",
+   "Rain night": [
+    "#c98554"
+   ]
+  },
+  "stacks_f_in_dim": {
+   "kind": "light",
+   "Rain night": [
+    "#895d44"
+   ]
+  },
+  "stacks_f_shape": {
+   "kind": "light",
+   "Rain night": [
+    "#362f36"
+   ]
+  },
+  "stacks_f_lamp": {
+   "kind": "light",
+   "Rain night": [
+    "#ffe5a7"
+   ]
+  },
+  "stacks_f_pool": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc98a3c"
+   ]
+  },
+  "stacks_f_pool_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc98a1e"
+   ]
+  },
+  "stacks_crane": {
+   "Rain night": [
+    "#2b3a4b",
+    "#212d3b",
+    "#121a25",
+    "#070d15"
+   ]
+  },
+  "stacks_crane_b": {
+   "Rain night": [
+    "#384a5e",
+    "#2a384a",
+    "#141d29",
+    "#070d15"
+   ]
+  },
+  "stacks_crane_low": {
+   "Rain night": [
+    "#1a2533",
+    "#141d29",
+    "#0d141d",
+    "#070d15"
+   ]
+  },
+  "stacks_crane_stain": {
+   "kind": "painted",
+   "Rain night": [
+    "#222f3d"
+   ]
+  },
+  "stacks_crane_paint": {
+   "kind": "painted",
+   "Rain night": [
+    "#a57f43"
+   ]
+  },
+  "stacks_crane_ink": {
+   "kind": "painted",
+   "Rain night": [
+    "#151c26"
+   ]
+  },
+  "stacks_crane_pale": {
+   "kind": "painted",
+   "Rain night": [
+    "#8e9aa0"
+   ]
+  },
+  "stacks_deck": {
+   "kind": "wet",
+   "Rain night": [
+    "#46566d",
+    "#334358",
+    "#18273a",
+    "#070d15"
+   ]
+  },
+  "stacks_top": {
+   "kind": "wet",
+   "Rain night": [
+    "#3f5570",
+    "#2e4159",
+    "#16222f",
+    "#070d15"
+   ]
+  },
+  "stacks_timber": {
+   "Rain night": [
+    "#6f5540",
+    "#503f33",
+    "#241f20",
+    "#070d15"
+   ]
+  },
+  "stacks_plate": {
+   "Rain night": [
+    "#2a3543",
+    "#1e2733",
+    "#10171f",
+    "#070d15"
+   ]
+  },
+  "stacks_plate_b": {
+   "Rain night": [
+    "#364353",
+    "#273240",
+    "#141b25",
+    "#070d15"
+   ]
+  },
+  "stacks_dark": {
+   "Rain night": [
+    "#121a24",
+    "#0e151e",
+    "#0a1018",
+    "#070d15"
+   ]
+  },
+  "stacks_black": {
+   "Rain night": [
+    "#0a1018",
+    "#080d14",
+    "#070b11",
+    "#070d15"
+   ]
+  },
+  "stacks_rail": {
+   "Rain night": [
+    "#1b2532",
+    "#151d28",
+    "#0d131c",
+    "#070d15"
+   ]
+  },
+  "stacks_c_hot": {
+   "kind": "light",
+   "Rain night": [
+    "#f0c283"
+   ]
+  },
+  "stacks_c_wall_a": {
+   "kind": "light",
+   "Rain night": [
+    "#c18f60"
+   ]
+  },
+  "stacks_c_wall_b": {
+   "kind": "light",
+   "Rain night": [
+    "#9d704e"
+   ]
+  },
+  "stacks_c_wall": {
+   "kind": "light",
+   "Rain night": [
+    "#77553f"
+   ]
+  },
+  "stacks_c_wall_d": {
+   "kind": "light",
+   "Rain night": [
+    "#503b33"
+   ]
+  },
+  "stacks_c_wall_e": {
+   "kind": "light",
+   "Rain night": [
+    "#352a2a"
+   ]
+  },
+  "stacks_c_roof": {
+   "kind": "light",
+   "Rain night": [
+    "#a87c55"
+   ]
+  },
+  "stacks_c_roof_b": {
+   "kind": "light",
+   "Rain night": [
+    "#7d5b43"
+   ]
+  },
+  "stacks_c_floor": {
+   "Rain night": [
+    "#75604d",
+    "#584839",
+    "#241f20",
+    "#070d15"
+   ]
+  },
+  "stacks_c_tread": {
+   "kind": "painted",
+   "Rain night": [
+    "#5e4c3e"
+   ]
+  },
+  "stacks_c_bar_b": {
+   "kind": "light",
+   "Rain night": [
+    "#5a4438"
+   ]
+  },
+  "stacks_c_ink": {
+   "kind": "light",
+   "Rain night": [
+    "#171418"
+   ]
+  },
+  "stacks_c_lamp": {
+   "kind": "light",
+   "Rain night": [
+    "#fff4d4"
+   ]
+  },
+  "stacks_c_warm": {
+   "kind": "light",
+   "Rain night": [
+    "#e9b375"
+   ]
+  },
+  "stacks_c_dim": {
+   "kind": "light",
+   "Rain night": [
+    "#a77c57"
+   ]
+  },
+  "stacks_c_low": {
+   "kind": "light",
+   "Rain night": [
+    "#6f5444"
+   ]
+  },
+  "stacks_c_shape": {
+   "kind": "light",
+   "Rain night": [
+    "#2d2629"
+   ]
+  },
+  "stacks_c_shape_b": {
+   "kind": "light",
+   "Rain night": [
+    "#4a3a35"
+   ]
+  },
+  "stacks_c_paper_b": {
+   "kind": "light",
+   "Rain night": [
+    "#c9b592"
+   ]
+  },
+  "stacks_c_screen": {
+   "kind": "light",
+   "Rain night": [
+    "#8fe6ea"
+   ]
+  },
+  "stacks_c_screen_b": {
+   "kind": "light",
+   "Rain night": [
+    "#2e7f8d"
+   ]
+  },
+  "stacks_c_screen_d": {
+   "kind": "light",
+   "Rain night": [
+    "#123543"
+   ]
+  },
+  "stacks_c_red": {
+   "kind": "light",
+   "Rain night": [
+    "#c4493f"
+   ]
+  },
+  "stacks_glass": {
+   "kind": "clear",
+   "Rain night": [
+    "#a6dbe60d"
+   ]
+  },
+  "stacks_glass_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#d6f2f61c"
+   ]
+  },
+  "stacks_drop": {
+   "kind": "clear",
+   "Rain night": [
+    "#cfeef4a0"
+   ]
+  },
+  "stacks_glow": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc98a26"
+   ]
+  },
+  "stacks_glow_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc98a12"
+   ]
+  },
+  "stacks_wash": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffce9134"
+   ]
+  },
+  "stacks_beam_red": {
+   "kind": "clear",
+   "Rain night": [
+    "#ff94781a"
+   ]
+  },
+  "stacks_beam_red_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#ff94780d"
+   ]
+  },
+  "stacks_beam_blue": {
+   "kind": "clear",
+   "Rain night": [
+    "#6fe0ea18"
+   ]
+  },
+  "stacks_beam_blue_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#6fe0ea0c"
+   ]
+  },
+  "stacks_edge_red": {
+   "kind": "clear",
+   "Rain night": [
+    "#ff957ac0"
+   ]
+  },
+  "stacks_edge_blue": {
+   "kind": "clear",
+   "Rain night": [
+    "#7fe0eca8"
+   ]
+  },
+  "stacks_edge_pale": {
+   "kind": "clear",
+   "Rain night": [
+    "#8fc6e690"
+   ]
+  },
+  "stacks_on_red": {
+   "kind": "clear",
+   "Rain night": [
+    "#ff8a6c60"
+   ]
+  },
+  "stacks_on_blue": {
+   "kind": "clear",
+   "Rain night": [
+    "#5fd6e44c"
+   ]
+  },
+  "stacks_on_warm": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffc88468"
+   ]
+  },
+  "stacks_on_hot": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffe0a8a0"
+   ]
+  },
+  "stacks_cold_low": {
+   "kind": "clear",
+   "Rain night": [
+    "#bfe9ee14"
+   ]
+  },
+  "stacks_red_deep": {
+   "kind": "light",
+   "Rain night": [
+    "#8f2f33"
+   ]
+  },
+  "stacks_red_mid": {
+   "kind": "light",
+   "Rain night": [
+    "#c9493f"
+   ]
+  },
+  "stacks_red_light": {
+   "kind": "light",
+   "Rain night": [
+    "#f3e3c8"
+   ]
+  },
+  "stacks_red_line": {
+   "kind": "light",
+   "Rain night": [
+    "#ffd9a8"
+   ]
+  },
+  "stacks_blue_deep": {
+   "kind": "light",
+   "Rain night": [
+    "#1f6076"
+   ]
+  },
+  "stacks_blue_mid": {
+   "kind": "light",
+   "Rain night": [
+    "#3a97a8"
+   ]
+  },
+  "stacks_blue_light": {
+   "kind": "light",
+   "Rain night": [
+    "#e6f1e6"
+   ]
+  },
+  "stacks_blue_line": {
+   "kind": "light",
+   "Rain night": [
+    "#d5fbf6"
+   ]
+  },
+  "stacks_h_wood": {
+   "Rain night": [
+    "#8a6545",
+    "#684d39",
+    "#2b2424",
+    "#070d15"
+   ]
+  },
+  "stacks_leaf": {
+   "Rain night": [
+    "#2f5a4a",
+    "#204238",
+    "#12282a",
+    "#070d15"
+   ]
+  },
+  "stacks_leaf_b": {
+   "Rain night": [
+    "#1c3d36",
+    "#152e2c",
+    "#0e2022",
+    "#070d15"
+   ]
+  },
+  "stacks_earth": {
+   "Rain night": [
+    "#2a2322",
+    "#1d191a",
+    "#120f12",
+    "#070d15"
+   ]
+  },
+  "stacks_cloth_a": {
+   "Rain night": [
+    "#8b8577",
+    "#676359",
+    "#2c2a2c",
+    "#070d15"
+   ]
+  },
+  "stacks_cloth_b": {
+   "Rain night": [
+    "#33506a",
+    "#26405a",
+    "#182636",
+    "#070d15"
+   ]
+  },
+  "stacks_cloth_c": {
+   "Rain night": [
+    "#7c4038",
+    "#5b3231",
+    "#2a1d20",
+    "#070d15"
+   ]
+  },
+  "stacks_awning": {
+   "Rain night": [
+    "#2b5a63",
+    "#1f434c",
+    "#122a33",
+    "#070d15"
+   ]
+  },
+  "stacks_white": {
+   "kind": "painted",
+   "Rain night": [
+    "#9aa6a8"
+   ]
+  },
+  "stacks_white_low": {
+   "kind": "painted",
+   "Rain night": [
+    "#56636c"
+   ]
+  },
+  "stacks_f_white": {
+   "kind": "painted",
+   "Rain night": [
+    "#83939e"
+   ]
+  },
+  "stacks_c_metal": {
+   "Rain night": [
+    "#4a4746",
+    "#373534",
+    "#292726",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_metal_b": {
+   "Rain night": [
+    "#6a6059",
+    "#4e4742",
+    "#3a3531",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_metal_d": {
+   "Rain night": [
+    "#302f32",
+    "#242325",
+    "#1a1a1c",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_metal_d_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#302f32"
+   ]
+  },
+  "stacks_c_metal_t": {
+   "Rain night": [
+    "#a08a70",
+    "#766653",
+    "#584c3e",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_metal_t_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#a08a70"
+   ]
+  },
+  "stacks_c_seat": {
+   "Rain night": [
+    "#6d3034",
+    "#512426",
+    "#3c1a1d",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_seat_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#6d3034"
+   ]
+  },
+  "stacks_c_seat_b": {
+   "Rain night": [
+    "#8f4540",
+    "#6a332f",
+    "#4f2623",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_seat_d_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#44232a"
+   ]
+  },
+  "stacks_c_wood": {
+   "Rain night": [
+    "#8c6343",
+    "#684932",
+    "#4d3625",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_wood_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#8c6343"
+   ]
+  },
+  "stacks_c_wood_b": {
+   "Rain night": [
+    "#b07f54",
+    "#825e3e",
+    "#61462e",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_wood_b_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#b07f54"
+   ]
+  },
+  "stacks_c_wood_d": {
+   "Rain night": [
+    "#5c4233",
+    "#443126",
+    "#33241c",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_wood_d_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#5c4233"
+   ]
+  },
+  "stacks_c_bar": {
+   "Rain night": [
+    "#2b272b",
+    "#201d20",
+    "#181518",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_green": {
+   "Rain night": [
+    "#5d8258",
+    "#456041",
+    "#334830",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_green_b": {
+   "Rain night": [
+    "#3a5a48",
+    "#2b4335",
+    "#203228",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_cloth": {
+   "Rain night": [
+    "#3a5a74",
+    "#2b4356",
+    "#203240",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_cloth_b": {
+   "Rain night": [
+    "#294359",
+    "#1e3242",
+    "#172531",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_coat": {
+   "Rain night": [
+    "#c08d3f",
+    "#8e682f",
+    "#6a4e23",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_coat_b_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#8d6632"
+   ]
+  },
+  "stacks_c_paper": {
+   "Rain night": [
+    "#ecdfc2",
+    "#afa590",
+    "#827b6b",
+    "#1b1319"
+   ]
+  },
+  "stacks_c_paper_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#ecdfc2"
+   ]
+  },
+  "stacks_p_a": {
+   "kind": "light",
+   "Rain night": [
+    "#8a9a7c"
+   ]
+  },
+  "stacks_p_b": {
+   "kind": "light",
+   "Rain night": [
+    "#667c6a"
+   ]
+  },
+  "stacks_p_c": {
+   "kind": "light",
+   "Rain night": [
+    "#465c55"
+   ]
+  },
+  "stacks_p_d": {
+   "kind": "light",
+   "Rain night": [
+    "#2c3d40"
+   ]
+  },
+  "stacks_q_a": {
+   "kind": "light",
+   "Rain night": [
+    "#7f9aa0"
+   ]
+  },
+  "stacks_q_b": {
+   "kind": "light",
+   "Rain night": [
+    "#567482"
+   ]
+  },
+  "stacks_q_c": {
+   "kind": "light",
+   "Rain night": [
+    "#365263"
+   ]
+  },
+  "stacks_q_d": {
+   "kind": "light",
+   "Rain night": [
+    "#233849"
+   ]
+  },
+  "stacks_skin": {
+   "kind": "light",
+   "Rain night": [
+    "#cf946c"
+   ]
+  },
+  "stacks_skin_d": {
+   "kind": "light",
+   "Rain night": [
+    "#96654e"
+   ]
+  },
+  "stacks_hair": {
+   "kind": "light",
+   "Rain night": [
+    "#1f1c22"
+   ]
+  },
+  "stacks_apron": {
+   "kind": "light",
+   "Rain night": [
+    "#3b5a74"
+   ]
+  },
+  "stacks_apron_d": {
+   "kind": "light",
+   "Rain night": [
+    "#284257"
+   ]
+  },
+  "stacks_shirt": {
+   "kind": "light",
+   "Rain night": [
+    "#d6c7a6"
+   ]
+  },
+  "stacks_shirt_d": {
+   "kind": "light",
+   "Rain night": [
+    "#9d8d77"
+   ]
+  },
+  "stacks_b_green": {
+   "kind": "light",
+   "Rain night": [
+    "#5b8160"
+   ]
+  },
+  "stacks_b_red": {
+   "kind": "light",
+   "Rain night": [
+    "#ab4c3f"
+   ]
+  },
+  "stacks_b_blue": {
+   "kind": "light",
+   "Rain night": [
+    "#3d6a82"
+   ]
+  },
+  "stacks_b_cream": {
+   "kind": "light",
+   "Rain night": [
+    "#dccaa4"
+   ]
+  },
+  "stacks_b_amber": {
+   "kind": "light",
+   "Rain night": [
+    "#c68d47"
+   ]
+  },
+  "stacks_lan_hot": {
+   "kind": "light",
+   "Rain night": [
+    "#ffc08c"
+   ]
+  },
+  "stacks_lan": {
+   "kind": "light",
+   "Rain night": [
+    "#e56a4e"
+   ]
+  },
+  "stacks_lan_d": {
+   "kind": "light",
+   "Rain night": [
+    "#a8413b"
+   ]
+  },
+  "stacks_koi_red": {
+   "Rain night": [
+    "#b0443c",
+    "#84322f",
+    "#3c1d22",
+    "#070d15"
+   ]
+  },
+  "stacks_koi_blue": {
+   "Rain night": [
+    "#35768c",
+    "#275a6e",
+    "#14303f",
+    "#070d15"
+   ]
+  },
+  "stacks_koi_cream": {
+   "Rain night": [
+    "#b8ad96",
+    "#8a8374",
+    "#3a3a3c",
+    "#070d15"
+   ]
+  },
+  "stacks_koi_red_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#7c2c2c"
+   ]
+  },
+  "stacks_koi_blue_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#1f4a5d"
+   ]
+  },
+  "stacks_koi_cream_q": {
+   "kind": "painted",
+   "Rain night": [
+    "#cfc4a8"
+   ]
+  },
+  "stacks_koi_ink": {
+   "kind": "painted",
+   "Rain night": [
+    "#16181f"
+   ]
+  },
+  "stacks_f_ship": {
+   "Rain night": [
+    "#546679",
+    "#3b4b5f",
+    "#192942",
+    "#000003"
+   ]
+  },
+  "stacks_f_ship_b": {
+   "Rain night": [
+    "#344458",
+    "#243244",
+    "#0d1a2c",
+    "#000003"
+   ]
+  },
+  "stacks_f_ship_d": {
+   "kind": "painted",
+   "Rain night": [
+    "#0b1526"
+   ]
+  },
+  "stacks_tin": {
+   "Rain night": [
+    "#5f6c78",
+    "#46525e",
+    "#1e2731",
+    "#070d15"
+   ]
+  },
+  "stacks_rust": {
+   "Rain night": [
+    "#7a4f36",
+    "#5b3b2c",
+    "#2a1f1e",
+    "#070d15"
+   ]
+  },
+  "stacks_bamboo": {
+   "Rain night": [
+    "#75704a",
+    "#565437",
+    "#25261f",
+    "#070d15"
+   ]
+  },
+  "stacks_pine": {
+   "Rain night": [
+    "#2c5548",
+    "#1f3e38",
+    "#10262a",
+    "#070d15"
+   ]
+  },
+  "stacks_pine_b": {
+   "Rain night": [
+    "#3f6f58",
+    "#2c5146",
+    "#17312f",
+    "#070d15"
+   ]
+  },
+  "stacks_bark": {
+   "Rain night": [
+    "#4b3c34",
+    "#362c29",
+    "#1a1718",
+    "#070d15"
+   ]
+  },
+  "stacks_steam": {
+   "kind": "clear",
+   "Rain night": [
+    "#dcecf02c"
+   ]
+  },
+  "stacks_steam_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#dcecf018"
+   ]
+  },
+  "stacks_sod": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffbf7a2c"
+   ]
+  },
+  "stacks_sod_b": {
+   "kind": "clear",
+   "Rain night": [
+    "#ffbf7a14"
+   ]
+  },
+  "stacks_water": {
+   "kind": "light",
+   "Rain night": [
+    "#1b3f57"
+   ]
+  },
+  "stacks_water_b": {
+   "kind": "light",
+   "Rain night": [
+    "#2c5f78"
+   ]
+  },
+  "stacks_wall_red": {
+   "kind": "light",
+   "Rain night": [
+    "#dd7f60"
+   ]
+  },
+  "stacks_wall_red_b": {
+   "kind": "light",
+   "Rain night": [
+    "#f2b08c"
+   ]
+  },
+  "stacks_wall_blue": {
+   "kind": "light",
+   "Rain night": [
+    "#5fb0b4"
+   ]
+  },
+  "stacks_wall_blue_b": {
+   "kind": "light",
+   "Rain night": [
+    "#b2e0d8"
+   ]
+  },
+  "stacks_x_a": {
+   "kind": "light",
+   "Rain night": [
+    "#8fa9ac"
+   ]
+  },
+  "stacks_x_b": {
+   "kind": "light",
+   "Rain night": [
+    "#647e88"
+   ]
+  },
+  "stacks_f_shape_b": {
+   "kind": "light",
+   "Rain night": [
+    "#5a4b49"
+   ]
+  },
+  "stacks_f_drape": {
+   "kind": "light",
+   "Rain night": [
+    "#a46f4c"
+   ]
+  },
+  "stacks_f_coat": {
+   "kind": "painted",
+   "Rain night": [
+    "#0b1529"
+   ]
+  },
+  "stacks_f_coat_b": {
+   "kind": "painted",
+   "Rain night": [
+    "#283d55"
+   ]
+  },
+  "stacks_f_skin": {
+   "kind": "painted",
+   "Rain night": [
+    "#c28a69"
+   ]
+  },
+  "stacks_f_umb": {
+   "kind": "painted",
+   "Rain night": [
+    "#b05042"
+   ]
+  },
+  "stacks_f_umb_b": {
+   "kind": "painted",
+   "Rain night": [
+    "#702d31"
+   ]
+  },
+  "stacks_f_line": {
+   "kind": "painted",
+   "Rain night": [
+    "#000314"
+   ]
+  },
+  "stacks_wall_red_d": {
+   "kind": "light",
+   "Rain night": [
+    "#b5614b"
+   ]
+  },
+  "stacks_wall_red_k": {
+   "kind": "light",
+   "Rain night": [
+    "#8a4b39"
+   ]
+  },
+  "stacks_wall_blue_d": {
+   "kind": "light",
+   "Rain night": [
+    "#3f8188"
+   ]
+  },
+  "stacks_wall_blue_k": {
+   "kind": "light",
+   "Rain night": [
+    "#2b5f66"
+   ]
+  },
+  "stacks_blue_k": {
+   "kind": "light",
+   "Rain night": [
+    "#123440"
+   ]
+  },
+  "stacks_red_k": {
+   "kind": "light",
+   "Rain night": [
+    "#4a1a1c"
+   ]
+  },
+  "stacks_sea": {
+   "kind": "light",
+   "Rain night": [
+    "#102c44"
+   ]
+  },
+  "stacks_sea_b": {
+   "kind": "light",
+   "Rain night": [
+    "#1c4560"
+   ]
+  },
+  "stacks_sea_d": {
+   "kind": "light",
+   "Rain night": [
+    "#0a1b2c"
+   ]
+  },
+  "stacks_weed": {
+   "kind": "painted",
+   "Rain night": [
+    "#1b3530"
+   ]
+  },
+  "stacks_weed_b": {
+   "kind": "painted",
+   "Rain night": [
+    "#234236"
+   ]
+  },
+  "stacks_tide": {
+   "kind": "painted",
+   "Rain night": [
+    "#121b25"
+   ]
+  },
+  "stacks_lift_floor": {
+   "Rain night": [
+    "#554135",
+    "#3f322b",
+    "#1e1a1b",
+    "#070d15"
+   ]
+  },
+  "stacks_shade_low": {
+   "kind": "clear",
+   "Rain night": [
+    "#0a101878"
+   ]
+  },
+  "stacks_sea_w": {
+   "kind": "light",
+   "Rain night": [
+    "#7a664f"
+   ]
+  },
+  "stacks_sea_h": {
+   "kind": "light",
+   "Rain night": [
+    "#c4945f"
+   ]
+  },
+  "stacks_sea_r": {
+   "kind": "light",
+   "Rain night": [
+    "#8b4f4e"
+   ]
+  },
+  "stacks_sea_rh": {
+   "kind": "light",
+   "Rain night": [
+    "#d27c68"
+   ]
+  },
+  "stacks_sea_c": {
+   "kind": "light",
+   "Rain night": [
+    "#2b6a7e"
+   ]
+  },
+  "stacks_sea_p": {
+   "kind": "light",
+   "Rain night": [
+    "#6f9db4"
+   ]
   }
  }
 }

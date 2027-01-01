@@ -4307,6 +4307,1204 @@
    "Lamps": [
     "#ffd08a06"
    ]
+  },
+  "bathhouse_tile": {
+   "Lamps": [
+    "#a58c70",
+    "#69585a",
+    "#4e4143",
+    "#15120f"
+   ]
+  },
+  "bathhouse_tile_g": {
+   "Lamps": [
+    "#355855",
+    "#24403f",
+    "#1b2f2f",
+    "#070b0b"
+   ]
+  },
+  "bathhouse_tile_gb": {
+   "kind": "painted",
+   "Lamps": [
+    "#3e6661",
+    "#2b4a48",
+    "#203735",
+    "#080d0d"
+   ]
+  },
+  "bathhouse_tile_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#977e66",
+    "#604f50",
+    "#473a3b",
+    "#14100d"
+   ]
+  },
+  "bathhouse_tile_e": {
+   "kind": "painted",
+   "Lamps": [
+    "#b39a7c",
+    "#74625c",
+    "#564944",
+    "#171410"
+   ]
+  },
+  "bathhouse_tile_off": {
+   "kind": "painted",
+   "Lamps": [
+    "#6b564a",
+    "#463a37",
+    "#342b29",
+    "#0e0b0a"
+   ]
+  },
+  "bathhouse_tile_low": {
+   "kind": "painted",
+   "Lamps": [
+    "#7b6858",
+    "#504443",
+    "#3b3232",
+    "#100e0b"
+   ]
+  },
+  "bathhouse_wall_e": {
+   "Lamps": [
+    "#6f5d52",
+    "#4b4042",
+    "#382f31",
+    "#0e0c0b"
+   ]
+  },
+  "bathhouse_rim": {
+   "Lamps": [
+    "#dcc19a",
+    "#97806c",
+    "#705f50",
+    "#1d1914"
+   ]
+  },
+  "bathhouse_wet_tile": {
+   "Lamps": [
+    "#6f655c",
+    "#4a4346",
+    "#373234",
+    "#0e0d0c"
+   ]
+  },
+  "bathhouse_kerb": {
+   "Lamps": [
+    "#34504d",
+    "#243939",
+    "#1b2a2a",
+    "#070a0a"
+   ]
+  },
+  "bathhouse_kerb_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#28403d",
+    "#1c2e2e",
+    "#152222",
+    "#050808"
+   ]
+  },
+  "bathhouse_wood": {
+   "Lamps": [
+    "#6e4527",
+    "#452a1b",
+    "#331f14",
+    "#0e0905"
+   ]
+  },
+  "bathhouse_wood_p": {
+   "kind": "painted",
+   "Lamps": [
+    "#7d5230",
+    "#4e3121",
+    "#3a2418",
+    "#100b06"
+   ]
+  },
+  "bathhouse_wood_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#4f2f1b",
+    "#331f14",
+    "#26170f",
+    "#0a0604"
+   ]
+  },
+  "bathhouse_post": {
+   "Lamps": [
+    "#4a2e1e",
+    "#2e1d15",
+    "#221510",
+    "#0a0604"
+   ]
+  },
+  "bathhouse_beam": {
+   "Lamps": [
+    "#291a15",
+    "#1b120f",
+    "#140d0b",
+    "#050303"
+   ]
+  },
+  "bathhouse_beam_e": {
+   "kind": "painted",
+   "Lamps": [
+    "#5d3c28",
+    "#3b271c",
+    "#2c1d15",
+    "#0c0805"
+   ]
+  },
+  "bathhouse_ceil": {
+   "Lamps": [
+    "#1c1315",
+    "#140e10",
+    "#0f0a0c",
+    "#040203"
+   ]
+  },
+  "bathhouse_m_a": {
+   "kind": "painted",
+   "Lamps": [
+    "#352d4d",
+    "#2b243e",
+    "#231e32",
+    "#0c0a10"
+   ]
+  },
+  "bathhouse_m_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#45365a",
+    "#362b47",
+    "#2c2239",
+    "#0e0b12"
+   ]
+  },
+  "bathhouse_m_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#5e405f",
+    "#49324b",
+    "#3a283c",
+    "#130d13"
+   ]
+  },
+  "bathhouse_m_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#794a5b",
+    "#5e3a48",
+    "#492e3a",
+    "#160e12"
+   ]
+  },
+  "bathhouse_m_e": {
+   "kind": "painted",
+   "Lamps": [
+    "#905c4f",
+    "#6f473f",
+    "#563733",
+    "#1a1111"
+   ]
+  },
+  "bathhouse_m_f": {
+   "kind": "painted",
+   "Lamps": [
+    "#9e724e",
+    "#79573f",
+    "#5d4433",
+    "#1c1411"
+   ]
+  },
+  "bathhouse_m_sun": {
+   "kind": "painted",
+   "Lamps": [
+    "#dcc18e",
+    "#a5906b",
+    "#7c6c51",
+    "#231e1a"
+   ]
+  },
+  "bathhouse_m_cloud": {
+   "kind": "painted",
+   "Lamps": [
+    "#a16f63",
+    "#7b554e",
+    "#5f423e",
+    "#1d1414"
+   ]
+  },
+  "bathhouse_m_cloud_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#6f4767",
+    "#563850",
+    "#432c40",
+    "#150e14"
+   ]
+  },
+  "bathhouse_m_far": {
+   "kind": "painted",
+   "Lamps": [
+    "#5c4266",
+    "#483350",
+    "#392940",
+    "#120d14"
+   ]
+  },
+  "bathhouse_m_mount": {
+   "kind": "painted",
+   "Lamps": [
+    "#3a375d",
+    "#2f2c49",
+    "#26233b",
+    "#0d0b13"
+   ]
+  },
+  "bathhouse_m_mount_l": {
+   "kind": "painted",
+   "Lamps": [
+    "#544469",
+    "#423552",
+    "#352b41",
+    "#100e14"
+   ]
+  },
+  "bathhouse_m_mount_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#313052",
+    "#282641",
+    "#211f35",
+    "#0b0b12"
+   ]
+  },
+  "bathhouse_m_snow": {
+   "kind": "painted",
+   "Lamps": [
+    "#a58e87",
+    "#7d6c67",
+    "#605250",
+    "#1d1819"
+   ]
+  },
+  "bathhouse_m_snow_s": {
+   "kind": "painted",
+   "Lamps": [
+    "#776581",
+    "#5c4d64",
+    "#483c4e",
+    "#161318"
+   ]
+  },
+  "bathhouse_m_hill": {
+   "kind": "painted",
+   "Lamps": [
+    "#313557",
+    "#282a45",
+    "#212237",
+    "#0b0b12"
+   ]
+  },
+  "bathhouse_m_hill_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#292e4b",
+    "#22253c",
+    "#1d1e30",
+    "#0a0a10"
+   ]
+  },
+  "bathhouse_m_lake": {
+   "kind": "painted",
+   "Lamps": [
+    "#8a595c",
+    "#6a4549",
+    "#52363a",
+    "#191113"
+   ]
+  },
+  "bathhouse_m_lake_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#a4785f",
+    "#7d5c4b",
+    "#60473c",
+    "#1d1613"
+   ]
+  },
+  "bathhouse_m_lake_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#4e3f5f",
+    "#3d314b",
+    "#31273c",
+    "#100d13"
+   ]
+  },
+  "bathhouse_m_pine": {
+   "kind": "painted",
+   "Lamps": [
+    "#21273c",
+    "#1c2031",
+    "#191a29",
+    "#09090e"
+   ]
+  },
+  "bathhouse_m_pine_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#293448",
+    "#232939",
+    "#1e222f",
+    "#0a0b0f"
+   ]
+  },
+  "bathhouse_m_boat": {
+   "kind": "painted",
+   "Lamps": [
+    "#202234",
+    "#1c1c2b",
+    "#191824",
+    "#09080c"
+   ]
+  },
+  "bathhouse_m_sail": {
+   "kind": "painted",
+   "Lamps": [
+    "#a79387",
+    "#7f7068",
+    "#615651",
+    "#1d1a19"
+   ]
+  },
+  "bathhouse_m_shore": {
+   "kind": "painted",
+   "Lamps": [
+    "#272b42",
+    "#212235",
+    "#1c1c2c",
+    "#0a090f"
+   ]
+  },
+  "bathhouse_glaze": {
+   "Lamps": [
+    "#6b5a70",
+    "#473d4c",
+    "#352d38",
+    "#0e0c0f"
+   ]
+  },
+  "bathhouse_dusk": {
+   "kind": "light",
+   "Lamps": [
+    "#a585ae"
+   ]
+  },
+  "bathhouse_dusk_b": {
+   "kind": "light",
+   "Lamps": [
+    "#c394a4"
+   ]
+  },
+  "bathhouse_dusk_c": {
+   "kind": "light",
+   "Lamps": [
+    "#7f6f9f"
+   ]
+  },
+  "bathhouse_enamel": {
+   "Lamps": [
+    "#3f6457",
+    "#2a433c",
+    "#1f322c",
+    "#080d0b"
+   ]
+  },
+  "bathhouse_steel": {
+   "Lamps": [
+    "#6d7780",
+    "#454c56",
+    "#333840",
+    "#0e0f11"
+   ]
+  },
+  "bathhouse_brass": {
+   "Lamps": [
+    "#c08d43",
+    "#7f5b30",
+    "#5e4324",
+    "#191209"
+   ]
+  },
+  "bathhouse_steam": {
+   "kind": "clear",
+   "Lamps": [
+    "#d8c2c470"
+   ]
+  },
+  "bathhouse_steam_g": {
+   "kind": "clear",
+   "Lamps": [
+    "#a9d8bc70"
+   ]
+  },
+  "bathhouse_steam_w": {
+   "kind": "clear",
+   "Lamps": [
+    "#f0c79a70"
+   ]
+  },
+  "bathhouse_beam_v": {
+   "kind": "clear",
+   "Lamps": [
+    "#cdb8ee0e"
+   ]
+  },
+  "bathhouse_beam_g": {
+   "kind": "clear",
+   "Lamps": [
+    "#a0ffc012"
+   ]
+  },
+  "bathhouse_beam_w": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffcf8c0c"
+   ]
+  },
+  "bathhouse_rip_g": {
+   "kind": "clear",
+   "Lamps": [
+    "#a6f2c088"
+   ]
+  },
+  "bathhouse_rip_v": {
+   "kind": "clear",
+   "Lamps": [
+    "#e6a9b878"
+   ]
+  },
+  "bathhouse_rip_w": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffcf92b4"
+   ]
+  },
+  "bathhouse_rip_d": {
+   "kind": "clear",
+   "Lamps": [
+    "#3a385078"
+   ]
+  },
+  "bathhouse_shade": {
+   "kind": "clear",
+   "Lamps": [
+    "#0d0a1450"
+   ]
+  },
+  "bathhouse_puff_a": {
+   "kind": "clear",
+   "Lamps": [
+    "#dccbd844"
+   ]
+  },
+  "bathhouse_puff_b": {
+   "kind": "clear",
+   "Lamps": [
+    "#ecdce04c"
+   ]
+  },
+  "bathhouse_puff_c": {
+   "kind": "clear",
+   "Lamps": [
+    "#fff2ec58"
+   ]
+  },
+  "bathhouse_tint": {
+   "kind": "clear",
+   "Lamps": [
+    "#1c25583c"
+   ]
+  },
+  "bathhouse_beam_h": {
+   "kind": "clear",
+   "Lamps": [
+    "#b4ffcf26"
+   ]
+  },
+  "bathhouse_shine": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffe6d010"
+   ]
+  },
+  "bathhouse_evening": {
+   "kind": "clear",
+   "Lamps": [
+    "#d6bdf038"
+   ]
+  },
+  "bathhouse_st_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#39434f"
+   ]
+  },
+  "bathhouse_st_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#6c7a86"
+   ]
+  },
+  "bathhouse_st_light": {
+   "kind": "light",
+   "Lamps": [
+    "#b9c6c6"
+   ]
+  },
+  "bathhouse_st_line": {
+   "kind": "light",
+   "Lamps": [
+    "#11151b"
+   ]
+  },
+  "bathhouse_st_red": {
+   "kind": "light",
+   "Lamps": [
+    "#b8402f"
+   ]
+  },
+  "bathhouse_sk_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#8a4a34"
+   ]
+  },
+  "bathhouse_sk_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#b9724e"
+   ]
+  },
+  "bathhouse_sk_light": {
+   "kind": "light",
+   "Lamps": [
+    "#e0a06f"
+   ]
+  },
+  "bathhouse_sk_line": {
+   "kind": "light",
+   "Lamps": [
+    "#24130e"
+   ]
+  },
+  "bathhouse_tw_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#a59aa0"
+   ]
+  },
+  "bathhouse_tw_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#e4dccf"
+   ]
+  },
+  "bathhouse_tw_line": {
+   "kind": "light",
+   "Lamps": [
+    "#3a3036"
+   ]
+  },
+  "bathhouse_ha_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#2b2a33"
+   ]
+  },
+  "bathhouse_ha_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#6f6c74"
+   ]
+  },
+  "bathhouse_ha_light": {
+   "kind": "light",
+   "Lamps": [
+    "#a8a4a6"
+   ]
+  },
+  "bathhouse_brick": {
+   "Lamps": [
+    "#6c3d31",
+    "#432824",
+    "#321e1b",
+    "#0e0806"
+   ]
+  },
+  "bathhouse_brick_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#79473a",
+    "#4b2e29",
+    "#38221e",
+    "#100908"
+   ]
+  },
+  "bathhouse_brick_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#5a3228",
+    "#392220",
+    "#2a1918",
+    "#0c0605"
+   ]
+  },
+  "bathhouse_soot": {
+   "kind": "painted",
+   "Lamps": [
+    "#3a2824",
+    "#271b1a",
+    "#1d1413",
+    "#080505"
+   ]
+  },
+  "bathhouse_boiler": {
+   "Lamps": [
+    "#3e4648",
+    "#282d31",
+    "#1e2124",
+    "#080909"
+   ]
+  },
+  "bathhouse_boiler_e": {
+   "kind": "painted",
+   "Lamps": [
+    "#79807c",
+    "#4d5252",
+    "#393d3d",
+    "#101110"
+   ]
+  },
+  "bathhouse_fire": {
+   "kind": "light",
+   "Lamps": [
+    "#ff9a3a"
+   ]
+  },
+  "bathhouse_fire_h": {
+   "kind": "light",
+   "Lamps": [
+    "#ffe2a0"
+   ]
+  },
+  "bathhouse_fire_d": {
+   "kind": "light",
+   "Lamps": [
+    "#c9481f"
+   ]
+  },
+  "bathhouse_fire_p": {
+   "kind": "clear",
+   "Lamps": [
+    "#ff8a3a16"
+   ]
+  },
+  "bathhouse_fire_f": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffa04a40"
+   ]
+  },
+  "bathhouse_coal": {
+   "Lamps": [
+    "#211e25",
+    "#15131a",
+    "#100e13",
+    "#040405"
+   ]
+  },
+  "bathhouse_coal_e": {
+   "kind": "painted",
+   "Lamps": [
+    "#4b4552",
+    "#302c37",
+    "#242129",
+    "#0a090b"
+   ]
+  },
+  "bathhouse_stone": {
+   "Lamps": [
+    "#54504a",
+    "#36343a",
+    "#28262b",
+    "#0b0a0a"
+   ]
+  },
+  "bathhouse_deck": {
+   "Lamps": [
+    "#8a7766",
+    "#574b4b",
+    "#403838",
+    "#120f0d"
+   ]
+  },
+  "bathhouse_sheet": {
+   "Lamps": [
+    "#e2d6ca",
+    "#978a9c",
+    "#706673",
+    "#1d1c1a"
+   ]
+  },
+  "bathhouse_indigo": {
+   "Lamps": [
+    "#355285",
+    "#233457",
+    "#1a2640",
+    "#070b11"
+   ]
+  },
+  "bathhouse_indigo_f": {
+   "kind": "painted",
+   "Lamps": [
+    "#294069",
+    "#1c2946",
+    "#151e34",
+    "#05080e"
+   ]
+  },
+  "bathhouse_red": {
+   "Lamps": [
+    "#b23a30",
+    "#74272a",
+    "#561d1f",
+    "#170806"
+   ]
+  },
+  "bathhouse_red_f": {
+   "kind": "painted",
+   "Lamps": [
+    "#8c2b28",
+    "#5a1e24",
+    "#43161b",
+    "#120605"
+   ]
+  },
+  "bathhouse_front": {
+   "Lamps": [
+    "#b9ad93",
+    "#726864",
+    "#544d4a",
+    "#181613"
+   ]
+  },
+  "bathhouse_front_b": {
+   "Lamps": [
+    "#3f6d6c",
+    "#294648",
+    "#1e3435",
+    "#080e0e"
+   ]
+  },
+  "bathhouse_pane": {
+   "kind": "light",
+   "Lamps": [
+    "#f3b765"
+   ]
+  },
+  "bathhouse_pane_b": {
+   "kind": "light",
+   "Lamps": [
+    "#ffd894"
+   ]
+  },
+  "bathhouse_pane_c": {
+   "kind": "light",
+   "Lamps": [
+    "#cf8b44"
+   ]
+  },
+  "bathhouse_noren": {
+   "Lamps": [
+    "#2a4b80",
+    "#1b2f55",
+    "#14233f",
+    "#050a11"
+   ]
+  },
+  "bathhouse_kana": {
+   "kind": "painted",
+   "Lamps": [
+    "#eadcbf",
+    "#948678",
+    "#6e6359",
+    "#1e1d19"
+   ]
+  },
+  "bathhouse_kana_l": {
+   "kind": "light",
+   "Lamps": [
+    "#fff0cf"
+   ]
+  },
+  "bathhouse_sign_l": {
+   "kind": "light",
+   "Lamps": [
+    "#e9efd0"
+   ]
+  },
+  "bathhouse_sign_k": {
+   "kind": "light",
+   "Lamps": [
+    "#1d5a58"
+   ]
+  },
+  "bathhouse_cloth_l": {
+   "kind": "light",
+   "Lamps": [
+    "#f7f0e4"
+   ]
+  },
+  "bathhouse_cloth_b": {
+   "kind": "light",
+   "Lamps": [
+    "#3f5f96"
+   ]
+  },
+  "bathhouse_cloth_bd": {
+   "kind": "light",
+   "Lamps": [
+    "#2b416e"
+   ]
+  },
+  "bathhouse_cloth_rd": {
+   "kind": "light",
+   "Lamps": [
+    "#842a26"
+   ]
+  },
+  "bathhouse_wood_d2": {
+   "Lamps": [
+    "#5f3b22"
+   ]
+  },
+  "bathhouse_tr_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#2a2a36"
+   ]
+  },
+  "bathhouse_tr_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#40404f"
+   ]
+  },
+  "bathhouse_tr_light": {
+   "kind": "light",
+   "Lamps": [
+    "#5d5c6e"
+   ]
+  },
+  "bathhouse_tr_line": {
+   "kind": "light",
+   "Lamps": [
+    "#14131b"
+   ]
+  },
+  "bathhouse_wh_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#8d8a96"
+   ]
+  },
+  "bathhouse_wh_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#bdb8bc"
+   ]
+  },
+  "bathhouse_wh_light": {
+   "kind": "light",
+   "Lamps": [
+    "#e6dfd8"
+   ]
+  },
+  "bathhouse_wh_line": {
+   "kind": "light",
+   "Lamps": [
+    "#2c2833"
+   ]
+  },
+  "bathhouse_brass_d": {
+   "kind": "light",
+   "Lamps": [
+    "#7f5b30"
+   ]
+  },
+  "bathhouse_brass_l": {
+   "kind": "light",
+   "Lamps": [
+    "#c99a4e"
+   ]
+  },
+  "bathhouse_so_deep": {
+   "kind": "light",
+   "Lamps": [
+    "#8a8290"
+   ]
+  },
+  "bathhouse_so_mid": {
+   "kind": "light",
+   "Lamps": [
+    "#c9bfbd"
+   ]
+  },
+  "bathhouse_fire_w": {
+   "kind": "clear",
+   "Lamps": [
+    "#ffa04a2c"
+   ]
+  },
+  "bathhouse_mortar": {
+   "kind": "painted",
+   "Lamps": [
+    "#5c514d"
+   ]
+  },
+  "bathhouse_mortar_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#3f3635"
+   ]
+  },
+  "bathhouse_man_l": {
+   "kind": "light",
+   "Lamps": [
+    "#a9661f"
+   ]
+  },
+  "bathhouse_hz_brick": {
+   "Lamps": [
+    "#776169",
+    "#55464f",
+    "#42363e",
+    "#3c2e35"
+   ]
+  },
+  "bathhouse_hz_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#816b71",
+    "#5d4d55",
+    "#483b43",
+    "#3c2e35"
+   ]
+  },
+  "bathhouse_hz_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#6c5760",
+    "#4d3f48",
+    "#3b3038",
+    "#3c2e35"
+   ]
+  },
+  "bathhouse_hz_soot": {
+   "kind": "painted",
+   "Lamps": [
+    "#604e58",
+    "#453943",
+    "#352b33",
+    "#3c2e35"
+   ]
+  },
+  "bathhouse_hz_stove": {
+   "Lamps": [
+    "#7c6257",
+    "#573f3a",
+    "#43302d",
+    "#34231f"
+   ]
+  },
+  "bathhouse_hz_st_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#876b5e"
+   ]
+  },
+  "bathhouse_hz_st_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#6f564c"
+   ]
+  },
+  "bathhouse_yw": {
+   "Lamps": [
+    "#8b7b73",
+    "#62544f",
+    "#4b403d",
+    "#2c2422"
+   ]
+  },
+  "bathhouse_yw_off": {
+   "kind": "painted",
+   "Lamps": [
+    "#74594f"
+   ]
+  },
+  "bathhouse_under_t": {
+   "Lamps": [
+    "#191210",
+    "#130e0c",
+    "#0f0b0a",
+    "#060404"
+   ]
+  },
+  "bathhouse_coal2": {
+   "Lamps": [
+    "#484551",
+    "#312f39",
+    "#26242c",
+    "#100e13"
+   ]
+  },
+  "bathhouse_coal2_m": {
+   "kind": "painted",
+   "Lamps": [
+    "#5b5765"
+   ]
+  },
+  "bathhouse_coal2_e": {
+   "kind": "painted",
+   "Lamps": [
+    "#817d8b"
+   ]
+  },
+  "bathhouse_ash_a": {
+   "kind": "light",
+   "Lamps": [
+    "#26150f"
+   ]
+  },
+  "bathhouse_ash_b": {
+   "kind": "light",
+   "Lamps": [
+    "#4c2217"
+   ]
+  },
+  "bathhouse_ash_c": {
+   "kind": "light",
+   "Lamps": [
+    "#6f321a"
+   ]
+  },
+  "bathhouse_ember": {
+   "kind": "light",
+   "Lamps": [
+    "#b85d26"
+   ]
+  },
+  "bathhouse_smoke_a": {
+   "kind": "clear",
+   "Lamps": [
+    "#c6afd81e"
+   ]
+  },
+  "bathhouse_smoke_b": {
+   "kind": "clear",
+   "Lamps": [
+    "#c6afd834"
+   ]
+  },
+  "bathhouse_smoke_c": {
+   "kind": "clear",
+   "Lamps": [
+    "#cdb9dd46"
+   ]
+  },
+  "bathhouse_root": {
+   "kind": "painted",
+   "Lamps": [
+    "#2b221b"
+   ]
+  },
+  "bathhouse_arch_r": {
+   "Lamps": [
+    "#4f483c",
+    "#37322a",
+    "#28241e",
+    "#0d0c0a"
+   ]
+  },
+  "bathhouse_arch_b": {
+   "kind": "painted",
+   "Lamps": [
+    "#43322a"
+   ]
+  },
+  "bathhouse_arch_c": {
+   "kind": "painted",
+   "Lamps": [
+    "#37281f"
+   ]
+  },
+  "bathhouse_arch_d": {
+   "kind": "painted",
+   "Lamps": [
+    "#543f34"
+   ]
+  },
+  "bathhouse_cul_d": {
+   "kind": "light",
+   "Lamps": [
+    "#12140f"
+   ]
+  },
+  "bathhouse_cul_w": {
+   "kind": "light",
+   "Lamps": [
+    "#22403f"
+   ]
+  },
+  "bathhouse_cul_l": {
+   "kind": "light",
+   "Lamps": [
+    "#4a7570"
+   ]
+  },
+  "bathhouse_knot_b": {
+   "Lamps": [
+    "#4366a4",
+    "#2b416e",
+    "#1d2c4b",
+    "#070b11"
+   ]
+  },
+  "bathhouse_knot_w": {
+   "Lamps": [
+    "#f0e6da",
+    "#a99aac",
+    "#756b78",
+    "#1d1c1a"
+   ]
+  },
+  "bathhouse_knot_r": {
+   "Lamps": [
+    "#c64a3c",
+    "#822d2e",
+    "#5e2022",
+    "#170806"
+   ]
   }
  }
 }

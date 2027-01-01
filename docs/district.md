@@ -59,6 +59,7 @@ One map takes one to three seconds.
 | `node tools/plan/way.js 17 --earn=tramwash` | the same as long as the knee slide is not hers. In the run as it is meant the test player needs these too |
 | `node tools/plan/maps.js prove 4 --earn=tramwash` | the same map as long as the knee slide is not hers |
 | `node tools/plan/maps.js plan FILE` | proves a map that was laid by hand, like `game/district/short.json`, or several in one file, like those of the other areas in `game/district/areas.json` |
+| `node tools/plan/areas.js` | lays the maps of the other areas: the two places of each in both orders, each of them both ways round, and the platform behind them. Proves them and writes the file. `node tools/plan/areas.js harbour` only those of this one |
 | `godot --path game -- --map=17` | plays this map; `--map=new` another one in every run, `--map=4,13,30` one of these |
 | `godot --path game -- --plan=res://district/last_stop.json,res://district/short.json,res://district/short_2.json --map=4,13` | every run begins with these maps laid by hand, one after the other with a train between them, and those of `--map` come after the last of them (without `--map` they come round again). `last_stop.json` is only the platform with the train, and that is no district: the first one comes after it |
 | `godot --path game -- --map=4 --earn=slide` | she begins without the knee slide: the first small room is the tram wash until it is hers |
@@ -123,6 +124,8 @@ Beside the door that leads aside a crossing keeps six columns free for its telep
 
 Between two rooms stands a wall, 4.5 cells thick, with a gate through it at every door (`art/blender/pier.py`). There are three gates: `gate_on` for the road, `gate_side` for a way that leads aside, `gate_wall` where there is no door. Each comes in three materials, so that one can tell the buildings apart: concrete at the parking tower and between two places, brick (`_b`) at the block of flats, plaster (`_c`) at the store for floats (`FACES` in `level.gd`).
 
+The other areas have a gate of their own, `AREA_gate` ([look.md](look.md#another-area)). It stands between their two places and between the last one and the platform. The way always goes on to the right there, so one gate does for both.
+
 Over a gate of the road hangs a sign with a train and an arrow. **Over a gate that leads aside hangs a round lit sign with a picture of what is behind it,** a palm leaf for the palm house, a key for the room with the keys: `hint_NAME`, one for every place that can hang at a crossing. `Level._gates` puts all of them in.
 
 ## What there is to find
@@ -186,7 +189,7 @@ When she uses a teleporter, the same map comes to the middle of the picture, lar
 
 ## How strong they are
 
-They get stronger every four places. The `step` of a room says how far along the road it is, and every district she has behind her adds some more: in the run eight for the city and one for each of the other areas (`WEIGHS` and `LIGHT` in `game/src/run.gd`), with `--map` alone five. In the small rooms and the crossings nobody waits for her, but for the tram wash.
+They get stronger every four places. The `step` of a room says how far along the road it is, and every district she has behind her adds some more: in the run eight for the city and two for each of the other areas (`WEIGHS` and `LIGHT` in `game/src/run.gd`), with `--map` alone five. In the small rooms and the crossings nobody waits for her, but for the tram wash.
 
 ## Tests
 

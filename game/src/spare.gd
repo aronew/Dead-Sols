@@ -150,7 +150,7 @@ func follow() -> void:
 		if turn == 0:
 			turn_round()
 	elif turn == 0 and not (ready_to_strike() and begin()):
-		prowl(absf(d), keep + (1.3 * game.ahead_of(self) if game.company(self) else 0.0))
+		prowl(absf(d), keep + (QUEUE * game.ahead_of(self) if game.company(self) else 0.0))
 
 
 func begin() -> bool:

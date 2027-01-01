@@ -140,6 +140,12 @@ godot --headless --path game --fixed-fps 60 res://tests/turns.tscn -- --fights=5
 The first checks what the enemies share: blows that travel, marks on the floor, whose turn it is. The second lets groups of them fight her and counts their blows in ten seconds.
 
 ```bash
+godot --headless --path game --fixed-fps 60 res://tests/apart.tscn -- --bot=play --who --only_maps=30,206
+```
+
+Whether one can tell them apart: the test player goes through these maps, and it counts in how many steps two of them stand in one spot, how often they step to and fro, and whether making room ever takes somebody off his floor. Without `--only_maps=` it takes ten maps, and `--part=1/2` is the first half of them.
+
+```bash
 godot --headless --path game --fixed-fps 60 res://tests/gold.tscn -- --map=30 --seed=32
 godot --headless --path game --fixed-fps 60 res://tests/forge.tscn -- --map=30 --seed=32 --rooms=train --only=none
 godot --headless --path game --fixed-fps 60 res://tests/train.tscn -- --map=30,13 --seed=4 --only=none
@@ -158,6 +164,12 @@ godot --headless --path game --fixed-fps 60 res://tests/journey.tscn
 ```
 
 The whole run, through all its areas and round again: whether every district is the one whose places were opened in the dark, whole and in its own colours, whether she keeps what is hers from train to train, and whether a new run begins in the city wherever she dies and whenever R is pressed. Four minutes; `-- --part=maps,days,starts,rounds,dies,again` takes only some of its parts.
+
+```bash
+godot --headless --path game --fixed-fps 60 res://tests/areas.tscn -- --in=village --bot=play
+```
+
+The test player through every map of an area, with everybody there: whether it reaches the train, in how many seconds, with how much gold and how much life it has lost. `--part=2/3` takes the second third of the maps, `--only_maps=209,213` only these, `--passes=3` walks each three times, and `--bot=clumsy` shows how a middling player fares.
 
 ```bash
 godot --path game -- --rooms=... --bot

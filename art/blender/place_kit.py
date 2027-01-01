@@ -461,7 +461,7 @@ class Place:
         """How wide the room is. With it, art/place.sh also makes the same place the other way round: <name>_flip."""
         self.says["wide"] = cells
 
-    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None, tuck=0, only="", hang=0.0, cover=0, swing=None):
+    def part(self, name, fog=0.0, line=1.0, sun=1, cast=1, floor=0, draw=1, reads=0, when=0, turn=None, ride=None, lift=None, goes=None, tuck=0, only="", hang=0.0, cover=0, swing=None, clean=0):
         """fog: 0 to 1, how far it sinks into the sky colour. line: weight of its outlines. sun=0: indoors, lit from above.
         cast=0: throws no shadow. floor=1: its top is walked on, so feet are drawn over it.
         floor=2: you can jump up through it, so all of it is drawn behind the hero.
@@ -482,6 +482,7 @@ class Place:
         shorter as the lift comes up.
         swing=(height, how much, seconds, start): it hangs at that height and sways to the left and right without end, for one cell of its length by so
         much. All straps of a rack can be one part.
+        clean=1: blood and oil never stay on it. For painted people who look on, and for fine figures on a roof: they would turn red from head to foot.
         cover=1: it hides a secret place ("secret" in the room's file). While she is inside it goes away in strokes of a broad brush, with its lines, the
         shadow it throws, and what water shows of it, and comes back when she has left. So build all of what is behind it, and with sun=0: once a
         front wall is away nothing else keeps the sun out. It has to stand still. Several parts can be covers, they go as one."""
@@ -502,6 +503,8 @@ class Place:
             if turn or ride or goes or lift is not None or only:
                 raise SystemExit(f"{name}: a part with cover=1 stands still, and water and air show it alike")
             how.update(cover=1)
+        if clean:
+            how.update(clean=1)
         return Part(self, name, **how)
 
     @staticmethod

@@ -11,28 +11,33 @@ godot --path game
 | Leg | District | Its light | Its map |
 |---|---|---|---|
 | 1 | the city | rain and sun, the day goes by | one of the hundred in `game/district/maps.json`, another one every time |
-| 2 | Old Town | dusk | `game/district/areas.json`: its one place, the platform behind it |
+| 2 | Old Town | dusk | `game/district/areas.json`: its two places and the platform behind them, in either order and each of them either way round: eight maps |
 | 3 | River Village | night, mist | the same |
 | 4 | Harbour of Light | blue night, rain | the same |
 | 5 | White Towers | pale day | the same |
-| 6 and on | the city again, and so on | where the day was when she left | another map. The four areas stand the other way round |
+| 6 and on | the city again, and so on | where the day was when she left | another map. In the four areas the other place comes first, and both stand the other way round |
 
 - **Between every two of them she rides**, and life and flasks are full again where she gets out. On the first three rides Nagi pours, on every ride Kuri works for gold and Momo for sols ([sols.md](sols.md)).
 - **The city begins without the knee slide.** The first small room beside its road is the tram wash, and there she earns it. It stays hers for good, and a run that was left can be gone on with ([saving.md](saving.md)).
-- **Every platform behind one of the four areas has two cases:** a sword and a gun, one of them for 200 gold.
-- **Everybody gets stronger with every place.** `WEIGHS` and `LIGHT` in `game/src/run.gd` say how many places a district counts for that lies behind her: eight for the city, one for each of the others, which are short. Measured with a test player at four levels of skill: of 100 life a middling one loses about 40 in Old Town, 25 to 45 in the village, 65 in the harbour and 80 to 125 in the towers (with flasks). The Gate Bailiff is where a beginner falls, a good player gets back into the city.
+- **Every platform behind one of the four areas has two cases:** a sword and a gun, one of them for 200 gold. A third one, for 200 gold as well, stands in the newer one of its two places, beside the road.
+- **An area has no teleporters.** They are there to spare her the way back from a dead end, and here nothing lies aside: both places are road from one door to the other, and all three cases stand beside it.
+- **Everybody gets stronger with every place.** `WEIGHS` and `LIGHT` in `game/src/run.gd` say how many places a district counts for that lies behind her: eight for the city, two for each of the others, which have two places each. Measured with the test player of `areas.tscn`, eight to sixteen visits to each: a middling one loses about 165 life in Old Town, 130 in the village, 175 in the harbour and 140 in the towers, more than a whole bar, but she has two flasks, and whoever strikes back at once wins part of it back. It fell once in Old Town, three times in the harbour and nowhere else. A good one loses 15 to 40 and fell nowhere. From train to train it takes about 80 seconds in Old Town and 90 to 95 in each of the others, and there are about 250 to 280 gold in each.
 - **The run ends when she dies.** The picture says in which district, how many places she has seen, and how many she saw in her best run.
 
 | To change | Do this |
 |---|---|
 | Which areas come, and in which order | `ROUTE` in `game/src/run.gd` |
-| A map of an area, or one more | `game/district/areas.json`, then `node tools/plan/maps.js plan game/district/areas.json` and `node tools/plan/way.js game/district/areas.json` |
+| The places of an area, and where the case with a weapon stands in one of them | `AREAS` and `FINDS` in `tools/plan/areas.js`, then `node tools/plan/areas.js` and `node tools/plan/way.js game/district/areas.json`. The first lays all maps anew, proves them and writes `game/district/areas.json`, the second writes the ways of the test player |
+| The gate between two places of an area | `art/blender/AREA_gate.py`, see [look.md](look.md#another-area) |
 | Begin somewhere else | `--route=harbour,village`; `--route=all --map=30` begins on this map of the city; `--earn=` gives her every move |
 | Rooms one behind the other, as before there were districts | `--rooms=...` |
 
 ```bash
 godot --headless --path game --fixed-fps 60 res://tests/journey.tscn
+godot --headless --path game --fixed-fps 60 res://tests/areas.tscn -- --bot=play --in=oldtown
 ```
+
+The second one sends the test player through all eight maps of an area, with everybody who waits there, each as strong as in a real run. `--bot=clumsy --passes=3` counts how often a middling player falls, how long the way takes and how much gold there is.
 
 ## The line
 
@@ -53,7 +58,7 @@ Three districts and a boss, two districts and a boss, one district and the last 
 - Inside a district the light only drifts slowly. The big change comes with the train.
 - With eight districts on six stops, two stops have a choice. The **river village** would be the ninth, and has no stop in this table yet. A tenth and eleventh idea would give the stops of acts 2 and 3 a second way too.
 - "Who is met most" was written before the sixteen new enemies. Old town, harbour, white towers and the river village get [their own](gdd.md#enemies).
-- How many places a visit has grows with the run: about 6, then 9, then 12. All of them are built by hand. The city has 14 with the station; harbour, white towers and old town have one each, the others none. So every new one starts small and grows. The three boss places come on top.
+- How many places a visit has grows with the run: about 6, then 9, then 12. All of them are built by hand. The city has 14 with the station; harbour, white towers, old town and the river village have two each, the others none. So every new one starts small and grows. The three boss places come on top.
 
 ## How a district is laid out
 

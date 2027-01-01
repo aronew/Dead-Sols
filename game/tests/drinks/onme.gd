@@ -56,8 +56,10 @@ func _swords() -> void:
 			nods[0] = nods[0] or t.main.drinks.nod("onme") > 0.0
 			for a in m: a.cooldown = 99)
 		var d := m.map(func(a: Mob) -> float: return snappedf(a.pos.x - t.h.pos.x, 0.01))
+		var at := d.duplicate()                                  # whoever the blow has thrown up comes down behind the one who slides past under him
+		at.sort()
 		var hurt := m.filter(func(a: Mob) -> bool: return a.hp < 5000.0).size()
-		t.truth("%s: from -5.5, -3.6, 3.4 and 5 cells they come to %s, and it hurts %d of them" % [n, d, hurt], d[1] < -0.5 and d[1] > -1.9 and d[2] > 0.5 and d[2] < 1.9 and d[0] < d[1] and d[0] > -2.9 and d[3] > d[2] and d[3] < 2.9)
+		t.truth("%s: from -5.5, -3.6, 3.4 and 5 cells they come to %s, and it hurts %d of them" % [n, d, hurt], at[1] < -0.5 and at[1] > -1.9 and at[2] > 0.5 and at[2] < 1.9 and at[0] < at[1] and at[0] > -2.9 and at[3] > at[2] and at[3] < 2.9)
 		t.truth("  and the glass nods", nods[0])
 
 

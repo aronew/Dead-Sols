@@ -3929,6 +3929,245 @@
    "Haze": [
     "#daffffb0"
    ]
+  },
+  "atrium_wing_d": {
+   "Haze": [
+    "#51667a"
+   ]
+  },
+  "atrium_wing_e": {
+   "Haze": [
+    "#efe2c6"
+   ]
+  },
+  "atrium_wing_l": {
+   "Haze": [
+    "#6d8296"
+   ]
+  },
+  "atrium_wing_i": {
+   "Haze": [
+    "#22303f"
+   ]
+  },
+  "atrium_glass": {
+   "Haze": [
+    "#2d4658",
+    "#2d4658",
+    "#2d4658",
+    "#1f3344"
+   ]
+  },
+  "atrium_glass_b": {
+   "Haze": [
+    "#35505f",
+    "#35505f",
+    "#35505f",
+    "#1f3344"
+   ]
+  },
+  "atrium_glass_c": {
+   "Haze": [
+    "#3f5d6d",
+    "#3f5d6d",
+    "#3f5d6d",
+    "#1f3344"
+   ]
+  },
+  "atrium_sheen": {
+   "Haze": [
+    "#d8ecf22c"
+   ],
+   "kind": "clear"
+  },
+  "atrium_beam": {
+   "Haze": [
+    "#fff4e220"
+   ],
+   "kind": "clear"
+  },
+  "atrium_beam_b": {
+   "Haze": [
+    "#fff4e212"
+   ],
+   "kind": "clear"
+  },
+  "atrium_room": {
+   "Haze": [
+    "#f0dab0",
+    "#f0dab0",
+    "#f0dab0",
+    "#5a5348"
+   ]
+  },
+  "atrium_room_d": {
+   "Haze": [
+    "#d2b78c",
+    "#d2b78c",
+    "#d2b78c",
+    "#5a5348"
+   ]
+  },
+  "atrium_room_l": {
+   "Haze": [
+    "#fff1cd"
+   ],
+   "kind": "light"
+  },
+  "atrium_oak": {
+   "Haze": [
+    "#dcc3a4",
+    "#dcc3a4",
+    "#dcc3a4",
+    "#5d4f48"
+   ]
+  },
+  "atrium_oak_d": {
+   "Haze": [
+    "#c7a987",
+    "#c7a987",
+    "#c7a987",
+    "#4c403b"
+   ]
+  },
+  "atrium_oak_l": {
+   "Haze": [
+    "#f3e0c0",
+    "#f3e0c0",
+    "#f3e0c0",
+    "#8a7358"
+   ]
+  },
+  "atrium_leaf": {
+   "Haze": [
+    "#8bb79b",
+    "#8bb79b",
+    "#8bb79b",
+    "#2a4a42"
+   ]
+  },
+  "atrium_leaf_b": {
+   "Haze": [
+    "#659a83",
+    "#659a83",
+    "#659a83",
+    "#2a4a42"
+   ]
+  },
+  "atrium_leaf_c": {
+   "Haze": [
+    "#467666",
+    "#467666",
+    "#467666",
+    "#2a4a42"
+   ]
+  },
+  "atrium_leaf_d": {
+   "Haze": [
+    "#31574f",
+    "#31574f",
+    "#31574f",
+    "#1d3833"
+   ]
+  },
+  "atrium_bark": {
+   "Haze": [
+    "#cfc8cf",
+    "#a7a5b8",
+    "#8c8ca2",
+    "#3a3d4a"
+   ]
+  },
+  "atrium_floor": {
+   "Haze": [
+    "#ddd2ce",
+    "#b1adbd",
+    "#7c7d90",
+    "#2b2f3a"
+   ]
+  },
+  "atrium_floor_b": {
+   "Haze": [
+    "#cbc1c2",
+    "#a19fb1",
+    "#7c7d90",
+    "#2b2f3a"
+   ]
+  },
+  "atrium_ramp": {
+   "Haze": [
+    "#efe5e1",
+    "#b4b0bd",
+    "#7c7d90",
+    "#2b2f3a"
+   ]
+  },
+  "atrium_desk_n": {
+   "Haze": [
+    "#6b6f80",
+    "#6b6f80",
+    "#6b6f80",
+    "#3a3f4e"
+   ]
+  },
+  "atrium_room_s": {
+   "Haze": [
+    "#dcc297",
+    "#dcc297",
+    "#dcc297",
+    "#8a7358"
+   ]
+  },
+  "atrium_court": {
+   "Haze": [
+    "#35515f"
+   ]
+  },
+  "atrium_court_b": {
+   "Haze": [
+    "#3c5969"
+   ]
+  },
+  "atrium_bark_d": {
+   "Haze": [
+    "#8c8ca2",
+    "#8c8ca2",
+    "#8c8ca2",
+    "#3a3d4a"
+   ]
+  },
+  "atrium_ink": {
+   "Haze": [
+    "#24403b",
+    "#24403b",
+    "#24403b",
+    "#24403b"
+   ]
+  },
+  "atrium_glow_d": {
+   "Haze": [
+    "#4f5b64"
+   ]
+  },
+  "atrium_glow_m": {
+   "Haze": [
+    "#5d6666"
+   ]
+  },
+  "atrium_glow": {
+   "Haze": [
+    "#6b7068"
+   ]
+  },
+  "atrium_glow_l": {
+   "Haze": [
+    "#7f8872"
+   ]
+  },
+  "atrium_glow_w": {
+   "Haze": [
+    "#a9b6b4"
+   ]
   }
  }
 }

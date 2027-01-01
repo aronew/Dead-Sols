@@ -12,7 +12,7 @@ const RANGED := ["archer", "wire"]    ## those who strike from afar: only a few 
 const ROUTE := ["station", "oldtown", "village", "harbour", "towers"]      ## the areas a run leads through, a train after each. Behind the last of them it goes round again, laid out anew and harder
 const CALLED := {"station": "THE CITY", "harbour": "HARBOUR OF LIGHT", "towers": "WHITE TOWERS", "oldtown": "OLD TOWN", "village": "RIVER VILLAGE"}
 const WEIGHS := {"station": 8}        ## everybody is so many rooms further on once a district of this area lies behind her,
-const LIGHT := 1                      ## and so many for one of the others, which have a single place each so far
+const LIGHT := 2                      ## and so many for one of the others, which have two places each
 const AIR := ["drone", "orb", "cantor"]         ## those who fly
 
 var rng := RandomNumberGenerator.new()
@@ -34,7 +34,7 @@ var stops: Array[PackedStringArray] = []      ## for test pages: several distric
 var stop := 0                         ## which of them she is in
 var riding := false                   ## she is in the train now, not in any of them,
 var route: PackedStringArray = []     ## the real run: the areas it leads through, one train after the other (ROUTE, or --route). A district of the city is one of the maps, the others are laid by hand in game/district/areas.json
-var areas: Array = []                 ## the maps in there: each has its "area", and there are several of every one, the place in it turned the other way round
+var areas: Array = []                 ## the maps in there: each has its "area", and there are eight of every one: each of its two places first, and each of them both ways round (tools/plan/areas.js)
 var wash := false                     ## this district was laid out while she still lacked the slide: one of its rooms is the tram wash
 var made_of := 0                      ## a number that says what there is in this district (Keep.signs)
 var again := {}                       ## as long as the district she has left is laid out once more (Keep): its map, and whether it had the wash
@@ -156,13 +156,14 @@ func map_for(seed_: int, trains: int) -> Dictionary:
 	var all: Array = maps.maps
 	if where != "station":
 		all = _own(where)
-	elif which != "new":
+	if which != "new":                                            # only those that were asked for. In an area that none of them belongs to it may be any
 		var these := which.split(",")
-		all = all.filter(func(m: Dictionary) -> bool: return these.has(str(int(m.id))))
-		if all.is_empty():
+		var asked_for := all.filter(func(m: Dictionary) -> bool: return these.has(str(int(m.id))))
+		if not asked_for.is_empty():
+			all = asked_for
+		elif where == "station" and not (route and _all_areas().any(func(m: Dictionary) -> bool: return these.has(str(int(m.id))))):
 			push_error("there is no map %s in district/maps.json: it may be any of them now" % which)
 			which = "new"
-			all = maps.maps
 	if first and where == "station" and had.is_empty():
 		var one := all.filter(func(m: Dictionary) -> bool: return m.id == first)
 		if one.is_empty():
@@ -173,9 +174,9 @@ func map_for(seed_: int, trains: int) -> Dictionary:
 	dice.seed = seed_
 	var out := {}
 	var best := INF
-	var few := all.size() <= 6                                    # so few are all looked at, or it could be the last one again
+	var few := all.size() <= 8                                    # so few are all looked at, or it could be the last one again
 	var from := dice.randi_range(0, all.size() - 1) if few else 0
-	for k in mini(6, all.size()):
+	for k in all.size() if few else 6:
 		var m: Dictionary = all[(from + k) % all.size() if few else dice.randi_range(0, all.size() - 1)]
 		var same := 0.0
 		for j in mini(2, had.size()):
@@ -199,9 +200,13 @@ func _book() -> void:
 
 ## The maps of an area that is not the city.
 func _own(where: String) -> Array:
+	return _all_areas().filter(func(m: Dictionary) -> bool: return m.area == where)
+
+
+func _all_areas() -> Array:
 	if areas.is_empty():
 		areas = Art.read_json("res://district/areas.json").maps
-	return areas.filter(func(m: Dictionary) -> bool: return m.area == where)
+	return areas
 
 
 func _crossing(map: Dictionary, what: String) -> Dictionary:
@@ -242,8 +247,11 @@ func _rooms(map: Dictionary) -> Array:
 	return all.map(func(e: Dictionary) -> Dictionary: return e.merged({"name": EARNED + ("~" if (e.name as String).ends_with("~") else "")}, true) if e == one else e)
 
 
-## How many places two maps share.
+## How many places two maps share. Those of an area all have the same ones: there it counts how many come at the same point of the way again, and how many stand the same way round.
 func _in_common(a: Dictionary, b: Dictionary) -> float:
+	if b.has("area"):
+		var names := [a, b].map(func(m: Dictionary) -> Array: return m.rooms.filter(func(e: Dictionary) -> bool: return e.role == "road").map(func(e: Dictionary) -> String: return e.name))
+		return range(names[0].size()).filter(func(i: int) -> bool: return names[0][i].trim_suffix("~") == names[1][i].trim_suffix("~")).size() + names[1].filter(func(n: String) -> bool: return n in names[0]).size()
 	var had := {}
 	for e: Dictionary in a.rooms:
 		had[str(e.get("name", "")).trim_suffix("~")] = true
@@ -290,10 +298,11 @@ func lay(level: Level) -> Array[Lift]:
 	var ports := level.rooms.filter(func(r: Room) -> bool: return r.data.has("port"))
 	if ports.size() == 1:                                         # where there is no other one a teleporter leads nowhere
 		ports[0].data.erase("port")
+	var own := Scenery.has_gate(layout.get("area", "station"))     # an area with a wall of its own between its places: the road always goes to the right there
 	for l: Array in layout.links:
 		var art := "gate_side"
 		if l.size() < 5 or l[4] == "road":
-			art = "gate_on" if l.size() < 6 or int(l[5]) > 0 else "gate_on_flip"
+			art = "gate" if own else ("gate_on" if l.size() < 6 or int(l[5]) > 0 else "gate_on_flip")
 			var from := level.rooms[int(l[0])]
 			from.onward = from.doors[int(l[1])][0]
 		level.rooms[int(l[0])].join(int(l[1]), int(l[2]), art)
@@ -413,6 +422,7 @@ func far(r: Room) -> int:
 ## alone, and stands near him all the same. One with "turned" is only there when
 ## the room stands the other way round (true), or only as it was drawn (false). "post": the column of somebody whom that one protects.
 ## "stay": so many cells he paces to either side of the spot, or he may be anywhere on his floor when she comes.
+## "keeps": from which to which column he may go at all, in the columns of the room as it was drawn.
 func foes(r: Room, i: int) -> Array:
 	var spots: Array = r.data.get("spots", []).filter(func(e: Dictionary) -> bool: return i == 0 or not _at_the_door(r, e))
 	var many := clampi(roundi(r.worth() * lerpf(0.60, 0.95, minf(i / 12.0, 1.0))), mini(4, spots.size()), spots.size())
@@ -443,6 +453,8 @@ func foes(r: Room, i: int) -> Array:
 			out[-1].post = e.post
 		if e.has("stay"):                              # he paces so many cells to either side, no further
 			out[-1].stay = e.stay
+		if e.has("keeps"):                             # he never leaves these columns: a lift or a long drop begins there
+			out[-1].keeps = e.keeps
 	if r.data.has("guard") and _lacks(r.data.get("earns", "")):      # he has what she still lacks, and is there until she has it
 		var g: Dictionary = r.data.guard
 		out.append({"kind": g.who, "x": float(g.x) - 0.5, "y": g.row, "tier": 0.0, "guards": g.home})

@@ -331,7 +331,7 @@ func _hammered() -> void:
 				5: all.also = ["shoot", "jump", "heal"][rng.randi_range(0, 2)]
 				6, 7: hands.x = [-1.0, 0.0, 1.0][rng.randi_range(0, 2)]
 				8, 9, 10: hands.x = 0.0
-			if absf(hero.pos.x - momo.foot.x) > 9.0 and hero.state == Hero.S.MOVE and hero.grounded:
+			if momo.foot != Vector2.INF and absf(hero.pos.x - momo.foot.x) > 9.0 and hero.state == Hero.S.MOVE and hero.grounded:
 				hero.spawn(Vector2(momo.foot.x - 3.0, momo.foot.y))
 			step()
 			if purse.has + paid() != 260 or momo.them.size() > 5:

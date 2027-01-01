@@ -69,12 +69,12 @@ func _opens(how := Callable()) -> void:
 func _maps() -> void:
 	var book: Array = Art.read_json("res://district/maps.json").maps
 	var own: Array = Art.read_json("res://district/areas.json").maps
-	truth("%d maps of the city, and of every other area one for each way round its place stands" % book.size(), book.size() > 50 and Run.ROUTE.all(func(a: String) -> bool: return a == CITY or own.filter(func(m: Dictionary) -> bool: return m.area == a).size() == 2))
+	truth("%d maps of the city, and of every other area eight: its two places in both orders, each both ways round" % book.size(), book.size() > 50 and Run.ROUTE.all(_has_all.bind(own)))
 	var ids := {}
 	for m: Dictionary in book + own:
 		ids[int(m.id)] = ids.get(int(m.id), 0) + 1
 	truth("no two maps have the same number", ids.values().max() == 1)
-	var wrong := {"another map than the one whose places were opened in the dark": 0, "a map of another area": 0, "the same city twice in a row": 0, "the same way round twice in a row": 0, "other places than the map has": 0}
+	var wrong := {"another map than the one whose places were opened in the dark": 0, "a map of another area": 0, "the same city twice in a row": 0, "the same map of an area twice in a row": 0, "the same place the same way round on the same spot as the time before": 0, "other places than the map has": 0}
 	var cities := {}
 	for s in RUNS:
 		var r := Run.new()
@@ -93,7 +93,9 @@ func _maps() -> void:
 				r.begin(dice)
 				wrong["another map than the one whose places were opened in the dark"] += int(r.layout != map)
 				wrong["a map of another area"] += int(r.layout.get("area", CITY) != Run.ROUTE[k % 5] or where != Run.ROUTE[k % 5])
-				wrong["the same city twice in a row" if where == CITY else "the same way round twice in a row"] += int(not before.is_empty() and before[-1] == r.layout)
+				wrong["the same city twice in a row" if where == CITY else "the same map of an area twice in a row"] += int(not before.is_empty() and before[-1] == r.layout)
+				if where != CITY and before:
+					wrong["the same place the same way round on the same spot as the time before"] += int(range(2).any(func(i: int) -> bool: return before[-1].rooms[i].name == r.layout.rooms[i].name))
 				var level := Level.new()
 				if s % 20 == 0:
 					r.lay(level)
@@ -111,10 +113,10 @@ func _maps() -> void:
 	for k in 11:
 		far.legs = k
 		says.append(far.far(room))
-	truth("so many rooms further on is everybody after each train: %s" % str(says), says == [0, 8, 9, 10, 11, 12, 20, 21, 22, 23, 24])
+	truth("so many rooms further on is everybody after each train: %s" % str(says), says == [0, 8, 10, 12, 14, 16, 24, 26, 28, 30, 32])
 	room.step = 3.0
 	far.legs = 6
-	truth("and in the district itself one with every room", far.far(room) == 23)
+	truth("and in the district itself one with every room", far.far(room) == 27)
 	truth("every train of a run through all areas counts as a district", range(11).all(func(k: int) -> bool: far.legs = k; return far.behind() == k))
 	for how: Array in [["new", ""], ["13", ""], ["", "short"], ["new", "last_stop"]]:       # and without a route nothing is as it is there
 		var r := Run.new()
@@ -150,6 +152,17 @@ func _maps() -> void:
 	one.legs = 5
 	one.begin(10)
 	truth("--first=30 --map=4,30: it begins with 30, and the second time the city is the other one (%d, %d)" % [begins, int(one.layout.id)], begins == 30 and int(one.layout.id) == 4)
+
+
+## Every area but the city has all the maps its two places can make: both orders, and each of them both ways round.
+func _has_all(area: String, own: Array) -> bool:
+	if area == CITY:
+		return true
+	var names := {}
+	for m: Dictionary in own.filter(func(q: Dictionary) -> bool: return q.area == area):
+		var two: Array = m.rooms.slice(0, 2).map(func(r: Dictionary) -> String: return String(r.name))
+		names[" ".join(PackedStringArray(two))] = m.rooms.size() == 3 and m.rooms[2].name == "platform" and String(two[0]).trim_suffix("~") != String(two[1]).trim_suffix("~")
+	return names.size() == 8 and names.values().all(func(q: bool) -> bool: return q)
 
 
 # ------------------------------------------------------------------ the day of the city
@@ -264,7 +277,7 @@ func _rounds() -> void:
 		if maps.has(where):
 			truth("  not the map it had the last time (%d)" % maps[where], maps[where] != int(run.layout.id))
 		maps[where] = int(run.layout.id)
-		var strong: int = k / 5 * 12 + [0, 8, 9, 10, 11][k % 5]                 # eight for the city and one for every other area behind her
+		var strong: int = k / 5 * 16 + [0, 8, 10, 12, 14][k % 5]                # eight for the city and two for every other area behind her
 		var many: int = game.due.size() + game.mobs.size()
 		truth("  %d enemies, and all of them are %d rooms further on" % [many, strong], many > 0 and _strong(strong))
 		if where == CITY and city:

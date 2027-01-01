@@ -33,7 +33,7 @@ The short list. Everything here is explained further down.
 |---|---|
 | A whole run: 3 districts, boss, 2 districts, boss, 1 district, last boss | AGREED |
 | Three bosses | AGREED. The author has pictures, we look at them together later |
-| Every level of every district. Each of the four new ones has one place so far, so a visit there is short | AGREED |
+| Every level of every district. Each of the four newer ones has two places so far, in an order that changes from run to run | AGREED |
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, two hidden rooms are IN THE GAME |
 | More that sols buy: skills, mutations, outfits, a backpack, recycling | WANTED. Momo has twelve things so far |
@@ -47,7 +47,7 @@ The short list. Everything here is explained further down.
 
 **A run** is how far she gets before she dies. It begins at the station and ends with her death, or with the last boss beaten.
 
-**Now, IN THE GAME** (31 Dec, how it is put together: [run.md](run.md#the-run-as-it-is-in-the-game)): the station and a district of the city that is laid out anew every time, then Old Town, the River Village, the Harbour of Light and the White Towers, with a ride on the train between every two of them. Behind the towers the city comes again, laid out differently, and everything goes round once more, with stronger enemies, until she dies. Gold buys weapons and makes them stronger, Nagi pours a drink on each of the first three rides, and in the first city she earns the knee slide. Sols from every enemy buy things at Momo's that stay for good, and a run can be left and continued. No bosses yet.
+**Now, IN THE GAME** (31 Dec, how it is put together: [run.md](run.md#the-run-as-it-is-in-the-game)): the station and a district of the city that is laid out anew every time, then Old Town, the River Village, the Harbour of Light and the White Towers, two places each, with a ride on the train between every two of them. Behind the towers the city comes again, laid out differently, and everything goes round once more, with stronger enemies, until she dies. Gold buys weapons and makes them stronger, Nagi pours a drink on each of the first three rides, and in the first city she earns the knee slide. Sols from every enemy buy things at Momo's that stay for good, and a run can be left and continued. No bosses yet.
 
 **The aim, AGREED:** 3 districts → boss 1 → 2 districts → boss 2 → 1 district → last boss. A train ride lies between the districts. Dying ends the run.
 
@@ -68,10 +68,10 @@ The short list. Everything here is explained further down.
 | **The city** | station, yard, street of stairs, canal, rooftops, bridge, market, car park | IN THE GAME |
 | | department store, moon theatre, car ferry, aquarium, storm drain, palm house | IN THE GAME |
 | | lift towers, a block of flats to fall through, four small rooms with a find, the tram wash, the train platform | IN THE GAME |
-| **Harbour of Light** | the first one | IN THE GAME |
-| **White Towers** | the first one | IN THE GAME |
-| **Old Town** | the first one | IN THE GAME |
-| **River village** at night, inspired by the stilt houses of Fenghuang | the first one ([plan](../drafts/village/plan.md)) | IN THE GAME |
+| **Harbour of Light** | the quay with the great figure of light; the container yard with the two giant carps | IN THE GAME |
+| **White Towers** | the airfield with the globe; the glass hall with the long fall past six floors | IN THE GAME |
+| **Old Town** | the rusty roofs with the walking tiger; the bath house where the tiger lies in the water | IN THE GAME |
+| **River village** at night, inspired by the stilt houses of Fenghuang | the stilt houses ([plan](../drafts/village/plan.md)); the covered bridge, with a night market that is only there in the water under it | IN THE GAME |
 | Snow mountain, bamboo forest, neon city, highway market | ideas with pictures | OPEN |
 
 - **Light and colours of its own:** every new district has them, IN THE GAME. How that is done: [look.md](look.md#another-area).

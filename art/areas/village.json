@@ -5413,6 +5413,828 @@
    "Misty day": [
     "#5a2420ff"
    ]
+  },
+  "rainbridge_sand_a": {
+   "kind": "painted",
+   "Still night": [
+    "#70423e",
+    "#4c2c2b",
+    "#302022",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#9b6e6a",
+    "#715251",
+    "#524344",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_sand_b": {
+   "kind": "painted",
+   "Still night": [
+    "#683c39",
+    "#462828",
+    "#2d1d20",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#916764",
+    "#6b4d4d",
+    "#4f3f42",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_sand_c": {
+   "kind": "painted",
+   "Still night": [
+    "#5f3634",
+    "#402526",
+    "#291b1e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#875f5d",
+    "#64494a",
+    "#4a3c3f",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_sand_d": {
+   "kind": "painted",
+   "Still night": [
+    "#53302f",
+    "#392123",
+    "#25191d",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#795756",
+    "#5c4446",
+    "#463a3e",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_sand_joint": {
+   "kind": "painted",
+   "Still night": [
+    "#35211f",
+    "#271819",
+    "#1b1316",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#574442",
+    "#47393a",
+    "#3a3235",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_sand_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#8a5a4e",
+    "#5f3d38",
+    "#3c2829",
+    "#5f3d38"
+   ],
+   "Misty day": [
+    "#ba8b7f",
+    "#886762",
+    "#604d4d",
+    "#886762"
+   ]
+  },
+  "rainbridge_sand_sh": {
+   "kind": "painted",
+   "Still night": [
+    "#57322f",
+    "#3b2224",
+    "#261a1e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#7e5a57",
+    "#5e4648",
+    "#473b3f",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_wet_a": {
+   "kind": "painted",
+   "Still night": [
+    "#432b2f",
+    "#302023",
+    "#21171b",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#685155",
+    "#524346",
+    "#41373b",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_wet_b": {
+   "kind": "painted",
+   "Still night": [
+    "#39262b",
+    "#2a1c21",
+    "#1d1519",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#5d4a4f",
+    "#4b3e43",
+    "#3c3538",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_wet_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#5f4344",
+    "#432f32",
+    "#2c2024",
+    "#432f32"
+   ],
+   "Misty day": [
+    "#896e6f",
+    "#695558",
+    "#4e4246",
+    "#695558"
+   ]
+  },
+  "rainbridge_ring_a": {
+   "Still night": [
+    "#946153",
+    "#66423b",
+    "#3f292a",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c59386",
+    "#906d66",
+    "#634e4f",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_ring_b": {
+   "Still night": [
+    "#87574c",
+    "#5d3b36",
+    "#3a2628",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b6877c",
+    "#86645f",
+    "#5e4a4c",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_ring_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#bd8a7a",
+    "#835b50",
+    "#513734",
+    "#835b50"
+   ],
+   "Misty day": [
+    "#f7c5b6",
+    "#b28b81",
+    "#785f5c",
+    "#b28b81"
+   ]
+  },
+  "rainbridge_shade": {
+   "kind": "clear",
+   "Still night": [
+    "#120d1a5c"
+   ],
+   "Misty day": [
+    "#120d1a5c"
+   ]
+  },
+  "rainbridge_shade_b": {
+   "kind": "clear",
+   "Still night": [
+    "#120d1a38"
+   ],
+   "Misty day": [
+    "#120d1a38"
+   ]
+  },
+  "rainbridge_vault_a": {
+   "kind": "light",
+   "Still night": [
+    "#4d3135",
+    "#4d3135",
+    "#4d3135",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#74585c",
+    "#74585c",
+    "#74585c",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_vault_b": {
+   "kind": "light",
+   "Still night": [
+    "#432b30",
+    "#432b30",
+    "#432b30",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#685156",
+    "#685156",
+    "#685156",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_vault_c": {
+   "kind": "light",
+   "Still night": [
+    "#38252b",
+    "#38252b",
+    "#38252b",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#5c494f",
+    "#5c494f",
+    "#5c494f",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_vault_d": {
+   "kind": "light",
+   "Still night": [
+    "#2d1f27",
+    "#2d1f27",
+    "#2d1f27",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#4f4249",
+    "#4f4249",
+    "#4f4249",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_vault_e": {
+   "kind": "light",
+   "Still night": [
+    "#231a22",
+    "#231a22",
+    "#231a22",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#443b43",
+    "#443b43",
+    "#443b43",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_vault_rim": {
+   "kind": "light",
+   "Still night": [
+    "#6a5562",
+    "#6a5562",
+    "#6a5562",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#998491",
+    "#998491",
+    "#998491",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_vault_joint": {
+   "kind": "light",
+   "Still night": [
+    "#1b1419",
+    "#1b1419",
+    "#1b1419",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#3a3338",
+    "#3a3338",
+    "#3a3338",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_then_vault": {
+   "kind": "light",
+   "Still night": [
+    "#b9663c",
+    "#b9663c",
+    "#b9663c",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#eb9a71",
+    "#eb9a71",
+    "#eb9a71",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_then_vault_b": {
+   "kind": "light",
+   "Still night": [
+    "#8a4a32",
+    "#8a4a32",
+    "#8a4a32",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#b67860",
+    "#b67860",
+    "#b67860",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_then_vault_c": {
+   "kind": "light",
+   "Still night": [
+    "#5f342b",
+    "#5f342b",
+    "#5f342b",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#865c53",
+    "#865c53",
+    "#865c53",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_walk_a": {
+   "kind": "light",
+   "Still night": [
+    "#8c4636"
+   ],
+   "Misty day": [
+    "#b87464"
+   ]
+  },
+  "rainbridge_walk_a_d": {
+   "kind": "light",
+   "Still night": [
+    "#4d2a28"
+   ],
+   "Misty day": [
+    "#72504e"
+   ]
+  },
+  "rainbridge_walk_b": {
+   "kind": "light",
+   "Still night": [
+    "#45507e"
+   ],
+   "Misty day": [
+    "#747eab"
+   ]
+  },
+  "rainbridge_walk_b_d": {
+   "kind": "light",
+   "Still night": [
+    "#282d4c"
+   ],
+   "Misty day": [
+    "#4e5371"
+   ]
+  },
+  "rainbridge_walk_c": {
+   "kind": "light",
+   "Still night": [
+    "#746a4c"
+   ],
+   "Misty day": [
+    "#a39a7c"
+   ]
+  },
+  "rainbridge_walk_c_d": {
+   "kind": "light",
+   "Still night": [
+    "#443c30"
+   ],
+   "Misty day": [
+    "#6b6357"
+   ]
+  },
+  "rainbridge_then_a": {
+   "kind": "light",
+   "Still night": [
+    "#f58a34"
+   ],
+   "Misty day": [
+    "#ffc470"
+   ]
+  },
+  "rainbridge_then_b": {
+   "kind": "light",
+   "Still night": [
+    "#ffb457"
+   ],
+   "Misty day": [
+    "#fff499"
+   ]
+  },
+  "rainbridge_then_c": {
+   "kind": "light",
+   "Still night": [
+    "#d9682c"
+   ],
+   "Misty day": [
+    "#ff9d63"
+   ]
+  },
+  "rainbridge_then_dark": {
+   "kind": "light",
+   "Still night": [
+    "#321a22"
+   ],
+   "Misty day": [
+    "#543c44"
+   ]
+  },
+  "rainbridge_then_red": {
+   "kind": "light",
+   "Still night": [
+    "#c23a2a"
+   ],
+   "Misty day": [
+    "#ef6b5b"
+   ]
+  },
+  "rainbridge_then_red_b": {
+   "kind": "light",
+   "Still night": [
+    "#e8c08a"
+   ],
+   "Misty day": [
+    "#ffffce"
+   ]
+  },
+  "rainbridge_walk_dark": {
+   "kind": "light",
+   "Still night": [
+    "#201a2e"
+   ],
+   "Misty day": [
+    "#423c4f"
+   ]
+  },
+  "rainbridge_walk_light": {
+   "kind": "light",
+   "Still night": [
+    "#f2cf98"
+   ],
+   "Misty day": [
+    "#ffffdf"
+   ]
+  },
+  "rainbridge_then_sign": {
+   "kind": "light",
+   "Still night": [
+    "#ffb04e"
+   ],
+   "Misty day": [
+    "#ffef90"
+   ]
+  },
+  "rainbridge_then_plate": {
+   "kind": "light",
+   "Still night": [
+    "#5a2622"
+   ],
+   "Misty day": [
+    "#7f4c48"
+   ]
+  },
+  "rainbridge_then_shape": {
+   "kind": "light",
+   "Still night": [
+    "#c86c30"
+   ],
+   "Misty day": [
+    "#faa066"
+   ]
+  },
+  "rainbridge_then_shape_b": {
+   "kind": "light",
+   "Still night": [
+    "#9c4a28"
+   ],
+   "Misty day": [
+    "#c87857"
+   ]
+  },
+  "rainbridge_then_front": {
+   "kind": "light",
+   "Still night": [
+    "#8f4a2c"
+   ],
+   "Misty day": [
+    "#bb775a"
+   ]
+  },
+  "rainbridge_goods_a": {
+   "kind": "light",
+   "Still night": [
+    "#a8402f"
+   ],
+   "Misty day": [
+    "#d56f5f"
+   ]
+  },
+  "rainbridge_goods_b": {
+   "kind": "light",
+   "Still night": [
+    "#3f5a80"
+   ],
+   "Misty day": [
+    "#6e89ae"
+   ]
+  },
+  "rainbridge_goods_c": {
+   "kind": "light",
+   "Still night": [
+    "#5b6b45"
+   ],
+   "Misty day": [
+    "#899873"
+   ]
+  },
+  "rainbridge_goods_d": {
+   "kind": "light",
+   "Still night": [
+    "#3a2529"
+   ],
+   "Misty day": [
+    "#5e494d"
+   ]
+  },
+  "rainbridge_oil_a": {
+   "kind": "painted",
+   "Still night": [
+    "#c4543f",
+    "#8e3f36",
+    "#562a29",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#f58873",
+    "#ba6d64",
+    "#7c5150",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_oil_a_d": {
+   "kind": "painted",
+   "Still night": [
+    "#95403a",
+    "#682f30",
+    "#412225",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c16f69",
+    "#905859",
+    "#654649",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_oil_b": {
+   "kind": "painted",
+   "Still night": [
+    "#c3a577",
+    "#94795a",
+    "#58493f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#ffe2b5",
+    "#c8ad8f",
+    "#82736a",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_oil_b_d": {
+   "kind": "painted",
+   "Still night": [
+    "#98805f",
+    "#705b49",
+    "#463a36",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#cdb595",
+    "#9e8978",
+    "#6d615e",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_oil_c": {
+   "kind": "painted",
+   "Still night": [
+    "#5b7ca0",
+    "#445a78",
+    "#2b384c",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#91b2d5",
+    "#7388a6",
+    "#525f72",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_oil_c_d": {
+   "kind": "painted",
+   "Still night": [
+    "#465f7d",
+    "#35455e",
+    "#232d3d",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#768eac",
+    "#5f6f87",
+    "#485161",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_oil_band": {
+   "kind": "painted",
+   "Still night": [
+    "#e0cfae",
+    "#ab9a85",
+    "#665a52",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#fffff5",
+    "#e6d6c1",
+    "#948880",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_oil_band_d": {
+   "kind": "painted",
+   "Still night": [
+    "#a8987f",
+    "#7f7061",
+    "#4f4641",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#e2d3ba",
+    "#b1a394",
+    "#79706b",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_oil_in": {
+   "kind": "painted",
+   "Still night": [
+    "#4a3236",
+    "#35262b",
+    "#231a1f",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#71595d",
+    "#594a4f",
+    "#443b40",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_kite": {
+   "kind": "painted",
+   "Still night": [
+    "#d9cbb0",
+    "#a89b8c",
+    "#665d58",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#fffff6",
+    "#e4d7c8",
+    "#958c87",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_kite_d": {
+   "kind": "painted",
+   "Still night": [
+    "#b3a48c",
+    "#877a70",
+    "#544b49",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#f0e1ca",
+    "#bcafa5",
+    "#7f7674",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_kite_red": {
+   "kind": "painted",
+   "Still night": [
+    "#a8433a",
+    "#853a36",
+    "#4f2728",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#d6736a",
+    "#b06763",
+    "#744d4e",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_kite_blue": {
+   "kind": "painted",
+   "Still night": [
+    "#5a7398",
+    "#465a78",
+    "#2c384c",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#8fa7cb",
+    "#7589a6",
+    "#535f72",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_cloth": {
+   "kind": "painted",
+   "Still night": [
+    "#3a4562",
+    "#28304a",
+    "#1c2236",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#65708c",
+    "#4e566f",
+    "#3f4558",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_cloth_sh": {
+   "kind": "painted",
+   "Still night": [
+    "#2b3450",
+    "#1f263c",
+    "#171c2e",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#525b76",
+    "#434a5f",
+    "#383d4f",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_bale": {
+   "Still night": [
+    "#8d7558",
+    "#5f4f40",
+    "#3b322c",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#c0a88c",
+    "#8a7a6c",
+    "#605751",
+    "#0c0a10"
+   ]
+  },
+  "rainbridge_bale_hl": {
+   "kind": "painted",
+   "Still night": [
+    "#b59a74",
+    "#7b6751",
+    "#4b3f35",
+    "#0c0a10"
+   ],
+   "Misty day": [
+    "#efd5b0",
+    "#ab9782",
+    "#73675d",
+    "#0c0a10"
+   ]
   }
  }
 }

@@ -38,7 +38,8 @@ var ran_on := 0.0               ## how far it has slid
 var stuck_for := 0              ## ticks it has stood in somebody else
 var close_for := 0              ## ticks she has stood too near
 var far_for := 0                ## and too far away
-var asks := false               ## it guards a room and has not run at her yet
+var guard := false              ## it guards a room, and the way out of it
+var asks := false               ## and has not run at her yet
 var returns := false            ## it has run as far as its door and wants back at once, and no small blow holds it up
 var water := Node2D.new()       ## what its rings tear up from a wet floor, in front of it
 var torn_up := 0.0              ## and how much of it: less than 0 while it slides, then it goes ahead of it
@@ -84,6 +85,7 @@ func stands_guard(on: Vector2) -> void:
 	hp_max = LIFE
 	hp_shown = LIFE
 	power = 1.0
+	guard = true
 	asks = true
 	roams = 1.2
 	dir = -1.0 if bounds.y == INF else 1.0                  # it looks at the door
@@ -95,7 +97,7 @@ func debut() -> bool:
 
 ## Has she not come into its room yet?
 func at_the_door() -> bool:
-	return bounds != Vector2.ZERO and (hero.pos.x < bounds.x + DOOR or hero.pos.x > bounds.y - DOOR)
+	return guard and (hero.pos.x < bounds.x + DOOR or hero.pos.x > bounds.y - DOOR)
 
 
 ## Its rings race, and all that comes from the door glances off them.
@@ -170,11 +172,11 @@ func begin() -> bool:
 	var first := debut()
 	if gap > (FAR_FIRST if first else AWAY) or (not first and gap < NEAR - 1.5 and close_for < 40 and wall == 0 and not edge_ahead(-1.0)):
 		return false
-	var far := clear_run(dir, minf(maxf(gap * 1.9 + 0.6, 8.0), FAR if bounds == Vector2.ZERO else INSIDE), SHORT)      # so far that nobody runs out of it who only starts at the glint
+	var far := clear_run(dir, minf(maxf(gap * 1.9 + 0.6, 8.0), INSIDE if guard else FAR), SHORT)      # so far that nobody runs out of it who only starts at the glint
 	if far < LEAST or gap > far + BLOW.end.x:
 		return false
-	var all := clear_run(dir, 99.0, SHORT) if bounds != Vector2.ZERO else 0.0
-	if bounds != Vector2.ZERO and stopped == "wall":        # away from its door it does not stop before it is through its room
+	var all := clear_run(dir, 99.0, SHORT) if guard else 0.0
+	if guard and stopped == "wall":                         # away from its door it does not stop before it is through its room
 		far = all + 0.4
 	else:
 		far = _free_end(far, maxf(LEAST, gap + 1.0), 3.0)
@@ -376,7 +378,7 @@ func _brakes() -> void:
 
 ## Into something hard.
 func _crash() -> void:
-	var at := pos + Vector2(dir * 0.9, -0.5 if bounds == Vector2.ZERO else -1.25)      # the room it guards ends in a low hole: its rings hit the edge over it
+	var at := pos + Vector2(dir * 0.9, -1.25 if guard else -0.5)      # the room it guards ends in a low hole: its rings hit the edge over it
 	game.fx.star(at, 1.0)
 	game.fx.sparks(at, -dir, 10, 0.42, Fx.HOT)
 	game.fx.shards(at, -dir, 5, chips, 0.11)

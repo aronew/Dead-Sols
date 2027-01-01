@@ -7,6 +7,7 @@ extends Body
 const TRIP := 10.0             ## what it costs to be in the way of her knees
 const BONES := [["waist", "chest", 0.0], ["chest", "neck", 0.12], ["hipN", "kneeN", 0.16], ["shoulderN", "elbowN", 0.22], ["kneeN", "ankleN", 0.40]]
 const WOUNDS := 3
+const AT_EASE := ["patrol", "notice", "chase", "rest", "hover", "hunt", "cool"]      ## what it does when it does nothing of its own
 const BLEED := 1.4              ## what an open small cut costs, every twelve ticks
 const PRICKS := 42.0            ## so much from small shots together, and it flinches as it does at one blow
 
@@ -36,6 +37,8 @@ var gold := 0                   ## so much he has on him (Gold.WORTH)
 var sols := 0                   ## so many sols he loses (Sols.WORTH),
 var plan := ""                  ## and the plan he has in his belt (Sols.borne_by)
 var bar := 0                    ## ticks the life bar stays up
+var stood_on := INF             ## the row of the floor it stood on last
+var shoved := 0.0               ## so far it has just stepped aside for somebody else
 var dead := false               ## gone; the room may forget it
 var flies := false
 var machine := true
@@ -44,7 +47,7 @@ var power := 1.0                ## multiplies the damage of every attack; grows 
 var heavy := 1.0                ## divides knockback
 var chips := Color("e6dcc6")    ## what flies off it
 var home := Vector2.ZERO
-var bounds := Vector2.ZERO        ## of one who guards a room: from which column to which he may go. ZERO: wherever he likes. INF: on that side a wall ends his way
+var bounds := Vector2.ZERO        ## of one who guards a room or keeps to a piece of floor: from which column to which he may go. ZERO: wherever he likes. INF: on that side a wall ends his way
 var held := 0                   ## cut, and does not know it yet: it stands as it stood
 var sawed := 0                  ## something eats its way through it: it shakes from head to foot for that many ticks
 var meek := false               ## for captures and tests: it only stands there and never strikes
@@ -137,8 +140,13 @@ func winding_up() -> bool:
 	return false
 
 
-## From now on it guards this piece of floor, from the first column to the second. Nothing brings it out of there, not its own run and no blow.
+## From now on it guards this piece of floor and the way out of it, from the first column to the second.
 func stands_guard(on: Vector2) -> void:
+	keeps_to(on)
+
+
+## Nothing brings it out of these columns, not its own run and no blow.
+func keeps_to(on: Vector2) -> void:
 	var walled := func(x: float) -> bool: return level.solid(floori(x), floori(pos.y - 1.2))
 	bounds = Vector2(-INF if walled.call(on.x - 0.5) else on.x, INF if walled.call(on.y + 0.5) else on.y)
 
@@ -149,9 +157,47 @@ func strays(x: float) -> bool:
 
 
 func step_x(d: float) -> void:
+	var was := pos
 	super(d)
 	if bounds != Vector2.ZERO:
 		pos.x = clampf(pos.x, bounds.x + half, bounds.y - half)
+	if grounded and not flies and pos.x != was.x and _into_a_shaft(was):
+		pos = was
+		wall = signi(int(signf(d)))
+
+
+## Has this step brought its foot over the edge of a lift's shaft? Nobody but her has any business in there.
+func _into_a_shaft(was: Vector2) -> bool:
+	var foot := pos.x + signf(pos.x - was.x) * half
+	return game.lifts.any(func(l: Lift) -> bool:
+		return was.y > l.top - 0.1 and was.y < l.foot - 0.5 and l.in_shaft(foot, level) and not level.goes_on(was, foot))
+
+
+## Does it stand at ease, on its own feet or in the air?
+func at_ease() -> bool:
+	return held == 0 and (grounded or flies) and state in AT_EASE and not strikes()
+
+
+## Has a blow just driven it to where it is, on the floor or through the air? Then it is on its way anyhow, and a little more of it does not show. Heavy ones are not.
+func driven() -> bool:
+	return held == 0 and not flies and heavy < 3.0 and (state == "flinch" or (state == "stagger" and st < 24))
+
+
+## Does it make room for somebody who stands in it (main._spread)?
+func makes_room() -> bool:
+	return at_ease() or driven()
+
+
+## Can it go that way at all, and is that still its own piece of floor?
+func may_go(way: float) -> bool:
+	return flies or not strays(pos.x + way * (half + 0.25))
+
+
+## A small step aside. by: how far. It shows in the legs (Walker.legs).
+func shoved_by(by: float) -> void:
+	var was := pos.x
+	step_x(by)
+	shoved = pos.x - was
 
 
 ## Nobody of its kind has let go of a blow yet in this run. The first one gets to it: it notices her sooner, begins at once, and it takes more
@@ -262,6 +308,8 @@ func danger() -> Array:
 
 
 func tick() -> void:
+	if grounded:
+		stood_on = pos.y
 	st += 1
 	bar = maxi(bar - 1, 0)
 	flash = maxi(flash - 1, 0)

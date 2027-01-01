@@ -61,7 +61,9 @@ An area is a district with a light of its own: other colours, another sky, anoth
 - **Colours of its own.** Signs, holograms, a pale plaster. Their names begin with the name of the area.
 - **Its own time.** An area can stay at the hour and in the weather it looks best in. The light still glides, slowly, between two hours that lie close together.
 - **The station's colours in its light.** `NAME/palette.*` begins with the rows the station had when the area was made. `art/area.py` leaves them as they are, because the places know their colours by number, so rows for a new place can be added at the end at any time. When the station gets new rows, run `python3 art/area.py NAME lent` for all four: it writes them in the light of each area to `NAME/lent.bin`, and no place has to be built again.
-- **Its own far city.** `NAME_city`, `NAME_clouds` and `NAME_gate` take the place of the station's as soon as they exist.
+- **Its own far city.** `NAME_city` and `NAME_clouds` take the place of the station's as soon as they exist.
+- **Its own gate.** `NAME_gate` stands between two of its places and before the platform, in place of the thick wall of the city ([rooms.md](rooms.md#the-gate-of-an-area) says how it is measured). Old Town has a brick house on timbers with a rusty fire door pushed aside on its rail, the River Village dark boards on river stone under a small roof of tiles with horns, the Harbour a wet bulkhead of steel with a lamp on each side, the White Towers a slab of white stone with a line of light. Each has a lit window in its passage, so that nobody takes it for the end of the way.
+- **One sky.** The moon over the village and the amber globe over the towers belong to the whole area, and each place paints them where its picture wants them. Near a wall between two such places both draw them in one and the same spot (`_one_sky` in `game/src/scenery.gd`). The game knows the moon by its row, `NAME_moon`, and the globe as a solid drawing of light that stands still more than 40 cells behind her.
 
 A room says where it belongs with `"area": "NAME"`. Rooms that were painted in the station's colours can stand in any area, and wear its light there. To see that without changing a room:
 
@@ -69,14 +71,14 @@ A room says where it belongs with `"area": "NAME"`. Rooms that were painted in t
 godot --path game -- --rooms=decks --area=NAME
 ```
 
-Four areas have their first place:
+Four areas have two places each:
 
-| Area | Its light | Its first place |
-|---|---|---|
-| `harbour` | blue night and rain | under a skybridge, up through a glass hall, over a wet roof past a giant hologram, down to the quay |
-| `towers` | clear noon, later a golden afternoon | up a beam of light, past the small lantern that throws the great globe into the sky, down to an airfield |
-| `oldtown` | dusk | from the noodle bar over rusty roofs to the projector of the tiger, along a broken railway, down into the canal |
-| `village` | night, mist and a full moon | along a walk of planks, under the houses, up on a hoist to a mask carver's gallery, over the roofs, and one long leap down to a drowned road. In the water everybody is still there |
+| Area | Its light | Its first place | Its second place |
+|---|---|---|---|
+| `harbour` | blue night and rain | under a skybridge, up through a glass hall, over a wet roof past a giant hologram, down to the quay | `stacks`: along the beam of a crane and through its driver's cabin, two giant carps of light outside, back over the roofs of those who live in the containers, a long leap into the hold of a ship, and out over the quay |
+| `towers` | clear noon, later a golden afternoon | up a beam of light, past the small lantern that throws the great globe into the sky, down to an airfield | `atrium`: over still water into a hall, back up a hanging ramp, up the outer wall on a cleaner's platform, over the garden on the roof, and down a round shaft past a spiral of white wings to the pool |
+| `oldtown` | dusk | from the noodle bar over rusty roofs to the projector of the tiger, along a broken railway, down into the canal | `bathhouse`: over a long tin roof, down a hatch into a bath hall where the tiger lies in the water, past the boilers and out over the coal |
+| `village` | night, mist and a full moon | along a walk of planks, under the houses, up on a hoist to a mask carver's gallery, over the roofs, and one long leap down to a drowned road. In the water everybody is still there | `rainbridge`: a covered bridge on stone arches, three times: over its roofs, back through its street of shut stalls, and on below from pier to pier. In the water its market is open |
 
 A run has one area at a time. With `--stops=` the rooms of several areas follow each other. When the last room of a stop is `platform`, a train waits there, in the light of that area and before its city: it takes her on, the picture closes, and she rides on in it ([district.md](district.md#the-train)). When she gets off, everything of the area is put away, and the next one is opened in the dark. Without a train she walks on. `res://tests/stops.tscn` checks both ways, that each area comes in its own colours, and that nothing is left over, but leaves the ride out.
 

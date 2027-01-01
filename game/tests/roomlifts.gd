@@ -1,8 +1,9 @@
 extends "res://tests/lifts.gd"
 ## The lifts in the rooms of the main game: everything the market's test does with a lift (tests/lifts.gd), and what only happens here:
 ## rooms that come one after the other, turned rooms, starting over, how the picture follows, and enemies who know nothing of lifts.
-##   godot --headless --path game --fixed-fps 60 res://tests/roomlifts.tscn -- [--rooms=lifttest,lifttest~] [--wild=8]
-## Without --rooms it takes the test room, both ways round, and looks whether the web page has all the scripts for it.
+##   godot --headless --path game --fixed-fps 60 res://tests/roomlifts.tscn -- [--rooms=lifttest,lifttest~] [--wild=8] [--edges]
+## --edges: only whether an enemy can be pushed into a shaft, and what becomes of one who gets into it all the same.
+## Without --rooms it takes the test room, both ways round, and looks whether the web page has all the scripts for it. Three rooms at most in one call.
 
 const C := Art.CELL
 
@@ -26,6 +27,24 @@ func _ready() -> void:
 	keys.game = game
 	game.bot = keys
 	await get_tree().process_frame
+	var there: int = game.level.rooms.size()
+	if there < game.run.fixed.size():                      # the level begins with a few rooms, the others come while she walks
+		print("FAIL  only %d of the %d rooms are there: give it the others in a call of their own" % [there, game.run.fixed.size()])
+		get_tree().quit(1)
+		return
+	if "--edges" in OS.get_cmdline_user_args():
+		for r: Room in game.level.rooms:
+			for l: Lift in r.lifts:
+				room = r
+				lift = l
+				for side: float in [-1.0, 1.0]:
+					_over_the_edge(side)
+				_down_the_shaft()
+				await get_tree().process_frame
+				print("%s, columns %d to %d, rows %d to %d" % [room.name, lift.x0 - room.at.x, lift.x1 - room.at.x, lift.top - room.at.y, lift.foot - room.at.y])
+		print("%d pushed, %d dropped into a shaft: %s" % [pushed, dropped, "all good" if finds.is_empty() else "%d places to look at" % finds.size()])
+		get_tree().quit(0 if finds.is_empty() else 1)
+		return
 	_starts_over()
 	_same_ground()
 	if own:
@@ -50,6 +69,8 @@ func _ready() -> void:
 				for row: float in [lift.top, lift.foot]:
 					_beside_the_shaft(side, row)
 					await get_tree().process_frame
+				_over_the_edge(side)
+			_down_the_shaft()
 			print("%s, columns %d to %d, rows %d to %d: %d scenes, %d cuts straight through" % [room.name, lift.x0 - room.at.x, lift.x1 - room.at.x, lift.top - room.at.y, lift.foot - room.at.y, count - before, game.hero.cuts_done - cuts])
 	_all_the_way()
 	print("%d scenes with lifts in %d rooms, %d times off at a balcony: %s" % [count, game.level.rooms.size(), balconies, "all good" if finds.is_empty() else "%d places to look at" % finds.size()])
@@ -280,6 +301,91 @@ func _beside_the_shaft(side: float, row: float) -> void:
 		game.shots_in_air.clear()
 		m.dead = true
 		game._physics_process(1.0 / 60.0)
+
+
+## He stands at the edge, on his feet, and is pushed towards the shaft as hard as anybody is ever pushed, while the lift is there and while it is not: he stays on his floor.
+func _over_the_edge(side: float) -> void:
+	for row: float in lift.stops:
+		if row == lift.foot or not ground().solid(floori((lift.x0 if side < 0.0 else lift.x1 + 1) + side * 0.5), int(row)):
+			continue
+		for kind: String in ["tech", "wire", "press", "thug", "spare", "ronin", "duelist"]:
+			for there: bool in [true, false]:
+				_set_up(row if there else lift.foot)
+				var rim := float(lift.x0) if side < 0.0 else float(lift.x1 + 1)
+				if not _put(Vector2(rim + side * 3.0, row)):
+					return
+				var m: Mob = _puts(kind, Vector2(rim + side * 0.9, row))
+				for push: float in [0.05, 0.16, 0.36]:
+					m.bump.x = -side * push
+					_run(40, func(_t: int) -> bool: return false)
+					_want(m.alive() and absf(m.pos.y - row) < 0.6 and not lift.over(m.pos.x), "has a %s beside her who can be pushed into the shaft with %.2f (%.2f from its edge)" % [kind, push, (m.pos.x - rim) * side])
+				pushed += 1
+				_away_with(m)
+
+
+var pushed := 0
+var dropped := 0
+
+
+## He is in the air over it all the same: he dies at the bottom and counts, also when she is far away by then. Who only jumps or is thrown up down there lives, and so does who
+## walks through there.
+func _down_the_shaft() -> void:
+	var mid := (lift.x0 + lift.x1 + 1) * 0.5
+	for kind: String in ["tech", "spare", "wire", "riot"]:
+		for near: bool in [true, false]:
+			_set_up(lift.foot if near else lift.top)
+			if not _put(Vector2(mid, lift.y)) and not _put(Vector2(lift.x0 - 2.0, lift.foot)):
+				return
+			if not near:                                           # as far away as she can be: nobody here is awake any more
+				game.hero.pos.y = lift.top - 40.0
+				game.hero.last = game.hero.pos
+			var m: Mob = _puts(kind, Vector2(mid, lift.top))
+			m.room = room.index
+			m.stood_on = lift.top
+			m.pos.y = maxf(lift.top - 0.5, lift.foot - 14.0) if near else lift.top + 3.0      # so high that he is awake
+			m.grounded = false
+			m.go("flinch", "hurt")
+			var left: int = game.left_in(room.index)
+			_run(400, func(_t: int) -> bool:
+				if not near:
+					game.hero.pos.y = lift.top - 40.0
+					game.hero.vel = Vector2.ZERO
+				return m == null or not is_instance_valid(m) or m.dead)
+			_want(not is_instance_valid(m) or m.dead, "sees a %s fall into the shaft who does not die down there%s" % [kind, "" if near else ", while she is far away"])
+			_want(game.left_in(room.index) == left - 1, "sees a %s die in the shaft who does not count" % kind)
+			dropped += 1
+			_away_with(m)
+		_set_up(lift.top)
+		if not _put(Vector2(lift.x0 - 2.0, lift.foot)) and not _put(Vector2(lift.x1 + 3.0, lift.foot)):
+			continue
+		var m: Mob = _puts(kind, Vector2(mid, lift.foot))
+		_run(3, func(_t: int) -> bool: return false)
+		for k in 4:
+			m.vel.y = -0.31
+			m.grounded = false
+			_run(50, func(_t: int) -> bool: return false)
+		_want(is_instance_valid(m) and not m.dead, "sees a %s die who was only thrown up at the bottom of the shaft" % kind)
+		_away_with(m)
+
+
+func _puts(kind: String, at: Vector2) -> Mob:
+	var m: Mob = game.make(kind, at)
+	m.hp = 100000.0
+	m.hp_max = m.hp
+	m.meek = true
+	m.dir = signf(game.hero.pos.x - at.x)
+	m.grounded = true
+	_run(2, func(_t: int) -> bool: return false)
+	return m
+
+
+func _away_with(m: Mob) -> void:
+	for q in game.shots_in_air:
+		q.queue_free()
+	game.shots_in_air.clear()
+	if is_instance_valid(m) and not m.dead:
+		m.dead = true
+	game._physics_process(1.0 / 60.0)
 
 
 ## The test player goes through all the rooms by itself, on every lift its way knows, from the first door to the last.

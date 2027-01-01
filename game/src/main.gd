@@ -11,6 +11,10 @@ const AWAKE := 30.0                   ## enemies of other rooms do nothing while
 const NEAR_ROWS := 16.0               ## and those on another floor when that one is further away than this
 const SHUT := 35                      ## so many ticks before a new run the picture begins to close
 const APART := Hero.DODGE_TICKS + Hero.DODGE_WAIT      ## so many ticks lie between two of her rolls, and at least as many between the blows of two enemies
+const AIR := 0.75                     ## and so many cells of air between the bodies of two who stand beside each other
+const DEEPLY := 0.8                  ## nearer than that they are one picture: then they hurry
+const INSIDE := 0.6                   ## nearer than this part of it somebody does not stand beside him but in him
+const DEEP := 2.5                     ## who comes down in a lift's shaft so many rows below his own floor has fallen into it
 
 var rng := RandomNumberGenerator.new()
 var scenery := Scenery.new()
@@ -549,8 +553,10 @@ func _next_due() -> void:
 		m.set("post", level.rooms[one[0]].out(float(e.post) + 0.5, e.y).x)
 	if e.has("stay"):
 		m.set("roams", float(e.stay))
-	if e.has("guards"):                                      # from which to which column of his room
-		m.stands_guard(level.rooms[one[0]].out(float(e.guards[0]), 0.0).x * Vector2.RIGHT + level.rooms[one[0]].out(float(e.guards[1]), 0.0).x * Vector2.DOWN)
+	for what: String in ["guards", "keeps"]:                 # from which to which column of his room
+		if e.has(what):
+			var ends := Vector2(level.rooms[one[0]].out(float(e[what][0]), 0.0).x, level.rooms[one[0]].out(float(e[what][1]), 0.0).x)
+			m.stands_guard(ends) if what == "guards" else m.keeps_to(ends)
 
 
 func make(kind: String, at: Vector2) -> Mob:
@@ -570,6 +576,7 @@ func make(kind: String, at: Vector2) -> Mob:
 		fought = true
 		actors.add_child(m)
 		actors.move_child(m, 0)
+		m.place(1.0)                                         # it sleeps until she is near, and nobody places a sleeper: it would hang in the first corner of the level
 	return m
 
 
@@ -826,6 +833,7 @@ func _world_tick() -> void:
 	for m in mobs:
 		if not m.dead and awake(m):
 			m.tick()
+	_shafts()
 	for w in walls:
 		w.tick()
 	walls = walls.filter(func(w: Barrier) -> bool: return not w.over)
@@ -1026,18 +1034,32 @@ func left_in(i: int) -> int:
 	return n
 
 
-## Bodies of the same kind shoulder each other apart so a pack never becomes one silhouette. Only those who are awake: on a sleeper the
-## pushes would pile up, and it would be shot away as soon as it wakes.
+## The lifts are hers alone. An enemy stops at the edge of a shaft as at a wall (Mob.step_x). Whoever gets into it all the same, by a leap or through the
+## air, dies at the bottom as from her blow, and whoever falls out of sight in there does so too: nobody waits down there for ever.
+func _shafts() -> void:
+	for m in mobs:
+		if m.dead or m.flies or m.pos.y < m.stood_on + DEEP:
+			continue
+		for l in lifts:
+			if l.in_shaft(m.pos.x, level) and m.pos.y > l.top and m.pos.y < l.foot + 0.6 and ((m.grounded and m.pos.y > l.foot - 0.6) or not awake(m)):
+				var side := 1.0 if m.pos.x >= hero.pos.x else -1.0
+				m.die(side, m.middle(), Vector2(side * 0.4, -1.0).angle())
+				break
+
+
+## Two enemies keep so much distance from each other that one can read both: who stands where, and whose blow is coming.
+func apart(a: Mob, b: Mob) -> float:
+	return a.half + b.half + AIR
+
+
+## Whoever stands in somebody else makes room, a small step in every tick, and only on his own feet: nobody is moved out of a blow, a run, a leap or off his knees,
+## over an edge or off the piece of floor that is his. Two who walk up to her stop behind each other already (Walker.crowded): this is for what is left. Only those who
+## are awake: nobody sees a sleeper.
 func _spread() -> void:
-	var up := mobs.filter(awake)
+	var up := mobs.filter(func(m: Mob) -> bool: return not m.dead and awake(m) and not m.carries())
 	for i in up.size():
 		for k in range(i + 1, up.size()):
-			var a: Mob = up[i]
-			var b: Mob = up[k]
-			if a.flies == b.flies and absf(a.pos.y - b.pos.y) < 1.0 and absf(a.pos.x - b.pos.x) < 1.1:
-				var s := 0.012 * (1.0 if a.pos.x >= b.pos.x else -1.0)
-				a.bump.x += s
-				b.bump.x -= s
+			_makes_room(up[i], up[k])
 	# The hero and a walker lean off each other too, so a fight stays two silhouettes. Dodging still passes through.
 	if hero.state in [Hero.S.DODGE, Hero.S.MANTLE, Hero.S.SLAM, Hero.S.DEAD] or hero.passing() or (road and road.ports.busy()):
 		return
@@ -1049,7 +1071,62 @@ func _spread() -> void:
 		if room_left < 0.0:
 			var s := (1.0 if d >= 0.0 else -1.0) * minf(-room_left * 0.10, 0.05)
 			hero.step_x(s)
-			m.step_x(-s * (0.0 if m.armoured() or m.carries() else 0.8 / m.heavy))
+			if not (m.armoured() or m.carries()) and m.may_go(-signf(s)):
+				m.step_x(-s * 0.8 / m.heavy)
+
+
+func _makes_room(a: Mob, b: Mob) -> void:
+	var far := apart(a, b)
+	var off := b.pos.x - a.pos.x
+	var short := far - absf(off)
+	if a.flies != b.flies or a.held > 0 or b.held > 0 or short < 0.05 or absf(a.pos.y - b.pos.y) > 1.2 or not (a.flies or ((a.grounded or a.driven()) and (b.grounded or b.driven()))):
+		return
+	var one := a.makes_room()
+	var other := b.makes_room()
+	var way := 1.0 if off >= 0.0 else -1.0                     # to b
+	var first := _comes_first(a, b, one, other)
+	if first:                                                  # the other one goes behind him, or nobody sees the blow. They pass each other on their own feet
+		one = one and first == b
+		other = other and first == a
+		var to_her := hero.pos.x - first.pos.x
+		var before := ((b if first == a else a).pos.x - first.pos.x) * signf(to_her)
+		if before >= 0.0 and before < absf(to_her):
+			if before > far * INSIDE:
+				return
+			way = -signf(to_her) if first == a else signf(to_her)
+	one = one and a.may_go(-way) and not _wrong_way(a, -way)
+	other = other and b.may_go(way) and not _wrong_way(b, way)
+	var s := minf(short * 0.10, 0.05 if absf(off) > DEEPLY else 0.09)
+	if a.flies or a.driven() or b.driven():                     # those who fly are always on their way somewhere, and stronger
+		s *= 4.0 if a.flies else 2.0
+	var all := a.heavy + b.heavy
+	if one:
+		a.shoved_by(-way * s * (b.heavy / all if other else 1.0))
+	if other:
+		b.shoved_by(way * s * (a.heavy / all if one else 1.0))
+
+
+## Would a step that way bring him so near to her that the two lean off each other? And whoever is just thrown through the air only goes the way he is thrown.
+func _wrong_way(m: Mob, way: float) -> bool:
+	if m.flies:
+		return false
+	if not m.grounded and m.bump.x * way <= 0.0:
+		return true
+	var d := hero.pos.x - m.pos.x
+	return d * way > 0.0 and absf(d) < 0.72 + m.half and (not m.grounded or absf(m.pos.y - hero.pos.y) < 1.6)
+
+
+## Which of the two strikes, or is on his way to do so? null: neither, or it does not matter.
+func _comes_first(a: Mob, b: Mob, one: bool, other: bool) -> Mob:
+	if a.flies or (not one and not other):
+		return null
+	if one and other:
+		if not a.aware() or not b.aware():
+			return null
+		var up := steps_up(a)
+		return null if up == steps_up(b) else (a if up else b)
+	var busy := b if one else a
+	return busy if busy.strikes() else null
 
 
 func _fit() -> void:
@@ -1597,7 +1674,7 @@ func meets_another(m: Mob) -> bool:
 
 ## Could this one strike her in a moment?
 func _waits(m: Mob) -> bool:
-	return m.nearly_ready() and _fights(m) and (not m is Walker or (absf(m.pos.x - hero.pos.x) < (m as Walker).keep + 1.5 and (absf(m.pos.y - hero.pos.y) < 1.6 or m is Widow)))
+	return m.nearly_ready() and _fights(m) and (not m is Walker or (absf(m.pos.x - hero.pos.x) < (m as Walker).keep + 2.0 and (absf(m.pos.y - hero.pos.y) < 1.6 or m is Widow)))
 
 
 func _eager(m: Mob) -> float:

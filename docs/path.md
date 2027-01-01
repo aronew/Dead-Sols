@@ -46,7 +46,7 @@ An enemy of a single district also stands in `FOES` in `game/src/art.gd`. Then i
 
 What enemies share, so that no file has to do it again:
 
-- **Whose turn it is.** Only one of them strikes at a time, and she can always roll again before the next blow. `may_strike` and `takes_turn` in `game/src/main.gd`; `wind` in `game/src/walker.gd` asks by itself.
+- **Whose turn it is.** Only one of them strikes at a time, and she can always roll again before the next blow. `may_strike` and `takes_turn` in `game/src/main.gd`; `wind` in `game/src/walker.gd` asks by itself. Whoever walks up to her stops behind the one who stands there already (`crowded` in the same file), and only whose turn it is goes past him.
 - **A blow that travels with the body:** `carried` in `game/src/walker.gd`, and `clear_run`, which says beforehand how far it will get.
 - **Marks on the floor:** `game/src/marks.gd`. A dark shadow means something falls here, a red strip means something runs along here.
 

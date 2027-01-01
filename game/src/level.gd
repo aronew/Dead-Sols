@@ -72,7 +72,7 @@ func add(r: Room) -> void:
 		b.wall(true)
 		r.wall(false)
 		if not (built(b, 1) or built(r, 0)):
-			gates.append(Gate.new("gate_on" if r.data.has("train") else "gate", w, r.at.y + r.left))      # over the way to a train there is one on the sign
+			gates.append(Gate.new("gate_on" if r.data.has("train") and not Scenery.has_gate(Place.area) else "gate", w, r.at.y + r.left))      # over the way to a train there is one on the sign
 	put(r)
 	for cx in r.w:
 		owner.append(rooms.size() - 1)
@@ -184,7 +184,7 @@ func of(cx: int, cy: int) -> Room:
 
 
 ## This is the ground of another level as the hero knows it: the same rooms, and in them their lifts, as floors of boards that
-## move. Everybody else asks the other one and never hears of a lift.
+## move. Everybody else asks the other one and only knows the empty shaft: at its edge nobody can be pushed any further (Mob.step_x).
 ## bare: neither lifts nor walls of light. So ask blood, splinters and birds: nothing of them stays hanging in the air when such a wall is gone.
 func follow(l: Level, bare := false) -> void:
 	if not bare:

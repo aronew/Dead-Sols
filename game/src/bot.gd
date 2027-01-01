@@ -238,8 +238,10 @@ func _nearest(h: Hero) -> Mob:
 	return best
 
 
-## Too far away to bother, or on another floor.
+## Too far away to bother, or on another floor. Or she hangs at the end of her beam, out of reach, and comes no nearer: it goes on.
 func _far(m: Mob, h: Hero) -> bool:
+	if m is Widow and m.lurks and m.under_beam() and absf(m.pos.x - h.pos.x) > 1.6:
+		return true
 	return absf(m.pos.x - h.pos.x) > 11.0 or absf(m.pos.y - h.pos.y) > (4.5 if m.flies else 2.6) or not game.level.sees(h.pos + Vector2(0, -1.0), m.middle())
 
 
@@ -303,7 +305,9 @@ func _travel(pad: Pad, h: Hero) -> void:
 			out_to = -pad.x
 			pad.x = out_to
 		going = pad.x if pad.x != 0.0 else going
-	elif how.is_empty():                                # half over an edge: on, and down
+	elif how.is_empty():                                # half over an edge: on, and down. Or against a wall where the way never comes: back
+		if h.wall != 0 and signf(going) == signf(h.wall):
+			going = -going
 		pad.x = going
 	elif str(how[0]) == "lift":                         # ["lift", from column, to column, the row she wants to get to, on which side of it]
 		_takes(pad, h, lift, r.at.x + int(how[1]), r.at.x + int(how[2]) - 1, r.at.y + float(how[3]), float(how[4]))

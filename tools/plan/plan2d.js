@@ -13,7 +13,7 @@ function room(name) {
     d.grid = d.grid.map(r => [...r].reverse().map(c => other[c] || c).join('')); [d.left, d.right] = [d.right, d.left];
     d.lifts = (d.lifts || []).map(([a, b, ...c]) => [w - b, w - a, ...c]); if (d.find) d.find = [w - d.find[0], d.find[1]]; if (d.port) d.port = [w - d.port[0], d.port[1]];
     if (d.den) d.den.find = [w - d.den.find[0], d.den.find[1]];
-  }
+  } else d.lifts = (d.lifts || []).filter((q, k) => !(d.lifts_off || []).includes(k));      // out of order in the place as it is drawn
   const low = lowHoles(d, turned);
   const ct = d.cam_top ?? -3, cb = d.cam_bottom ?? h;
   return { name, w, h, grid: d.grid, doors: [[0, d.left ?? -1], [1, d.right ?? -1]], lifts: d.lifts || [], spawn: d.spawn, find: d.find, port: d.port, low, den: low.length ? d.den : undefined, ct, cb, top: Math.min(0, ct), bottom: Math.max(h, cb) };

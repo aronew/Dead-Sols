@@ -32,6 +32,9 @@ var cover: Array[MeshInstance3D] = []   ## what hides a secret place in it (cove
 var covers: Array[ShaderMaterial] = []  ## and their looks
 var cover_box := AABB()                 ## how far it reaches
 var gone := 0.0                         ## how much of it is away: 0 nothing, 1 all of it
+var sky := Vector3.INF                  ## where the one thing stands in its sky that the next place of the area may have as well: the moon, or a globe of light
+var globes: Array[Figure] = []          ## and the drawings it is made of, if it is light
+var pushed := Vector3(0, 0, 1)          ## how far from there it is drawn, and how many times as large
 
 static var area := "station"            ## the area this run is in: everything that was painted in the colours of the station wears its colours
 static var her := Vector2(-1e6, 0)     ## where her feet are, in cells, up is positive: some drawings wait for her (figure.gd)
@@ -146,6 +149,7 @@ func open(what: String) -> void:
 		wheels.append([hub, -deg_to_rad(t[3])] + ([hub.position, Vector3(t[4], t[5], 0), float(t[6])] if t.size() > 4 else []) + t.slice(7))
 	if head.has("figures"):
 		_drawings(head, part, dir + "glow.png")
+	_sky(head, part)
 	if head.has("pool"):
 		_open_water(head, part)
 	roofs = head.roofs
@@ -166,6 +170,53 @@ func open(what: String) -> void:
 		steps.append(Vector4(0, 0, 0, 9))
 	for m in looks:
 		m.set_shader_parameter("pal", pal)
+
+
+## Finds the moon of the area in it, or a solid thing of light that stands far away and stays there.
+func _sky(head: Dictionary, part: Dictionary) -> void:
+	for f in figures:
+		if f.says.light and f.says.solid and f.home.z < -40.0 and not f.says.has("goes"):
+			globes.append(f)
+			sky = globes[0].home
+	var moon: int = (head.rows as Array).find(area + "_moon")
+	if moon < 0 or globes or not part.has("solid_uv"):
+		return
+	var rows := (part.solid_uv as PackedByteArray).to_vector2_array()
+	var from := rows.find(Vector2(moon * 4, 0))
+	if from < 0:
+		return
+	var at := (part.solid_pos as PackedByteArray).to_vector3_array()
+	var box := AABB(at[from], Vector3.ZERO)
+	for i in range(from, rows.rfind(Vector2(moon * 4, 0)) + 1):
+		box = box.expand(at[i])
+	sky = box.get_center()
+	tell("moon", moon)
+	tell("moon_glow", (head.rows as Array).find(area + "_moon_glow"))
+
+
+## The same thing, however far from there it was built: then only one of two places shows it (scenery.gd: _one_sky).
+func like(p: Place) -> bool:
+	return sky != Vector3.INF and p.sky != Vector3.INF and globes.size() == p.globes.size() and absf(sky.z - p.sky.z) < 1.0 \
+		and (globes.is_empty() or globes[0].says.ids == p.globes[0].says.ids)
+
+
+## How large it was built there. All moons are the same one.
+func sky_high() -> float:
+	return float(globes[0].says.high) if globes else 1.0
+
+
+## Draws it so far from where it was built (x, y), and so many times as large (z).
+func push_sky(by: Vector3) -> void:
+	if by == pushed:
+		return
+	pushed = by
+	for f in globes:
+		f.position = f.home + Vector3(by.x, by.y, 0)
+		f.scale = Vector3.ONE * float(f.says.high) * by.z
+	if globes.is_empty():
+		tell("moon_by", Vector2(by.x, by.y))
+	elif mirrored:
+		_mirror_lights()
 
 
 ## The city and the clouds, of the station or of another area ("harbour_city").

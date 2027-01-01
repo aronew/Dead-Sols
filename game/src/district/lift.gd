@@ -72,6 +72,18 @@ func over(x: float) -> bool:
 	return x >= x0 and x < x1 + 1
 
 
+## Is this in its shaft? A gap beside it that is too narrow to stand in belongs to it, up to the next wall or floor.
+func in_shaft(x: float, level: Level) -> bool:
+	if over(x):
+		return true
+	var way := 1 if x > x1 else -1
+	var side := x1 + 1 if way > 0 else x0 - 1
+	var c := side
+	while absi(c - side) < 3 and not level.solid(c, int(top)):
+		c += way
+	return absi(c - side) < 3 and (floori(x) - c) * way < 0
+
+
 func tick(her: Hero) -> void:
 	last = y
 	if her.state == Hero.S.CUT and her.st < 8 and (on or over(her.pos.x)):

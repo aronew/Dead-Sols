@@ -176,7 +176,7 @@ func follow() -> void:
 	elif gap > far and _off_his_floor(gap):
 		pass
 	elif game.company(self) and not game.steps_up(self):
-		prowl(gap, keep + 0.6 if game.ahead_of(self) == 0 else OTHERS + 1.3 * (game.ahead_of(self) - 1))
+		prowl(gap, keep + 0.6 if game.ahead_of(self) == 0 else OTHERS + QUEUE * (game.ahead_of(self) - 1))
 	elif gap > far:
 		want = chase * (HURRY if shot_at > 0 and gap > keep + 0.6 else 1.0)
 	else:

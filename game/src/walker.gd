@@ -3,6 +3,8 @@ extends Mob
 ## Everybody on two legs: paces a platform, notices the hero, follows, and stops at every edge.
 ## Each kind adds its own attacks in act().
 
+const QUEUE := 1.7              ## so far one waits behind the other
+
 var walk := 0.0335              ## cells a tick on patrol: 2 a second
 var chase := 0.062              ## 3.7 a second once it has seen you
 var turn_time := 17             ## ticks it needs to turn round. That is the time to hit it from behind
@@ -74,11 +76,14 @@ func think() -> void:
 	if want != 0.0 and edge_ahead(signf(want)):              # before the step, not after it: or he creeps over the edge a hair at a time
 		want = 0.0
 		speed = 0.0
+	var behind: bool = want != 0.0 and state in ["patrol", "chase"] and crowded(signf(want) * dir)
+	if behind:
+		want = 0.0
 	speed = lerpf(speed, want, 0.18)
 	vel.x += speed * dir * (1.0 - FRICTION)
 	physics()
 	var shy: bool = game.calm and not meek and absf(hero.pos.x - pos.x) < 8.0 and signf(hero.pos.x - pos.x) == dir      # it leaves a player alone who is still reading
-	if state == "patrol" and turn == 0 and (wall != 0 or edge_ahead() or shy or (pos.x - home.x) * dir > roams):
+	if state == "patrol" and turn == 0 and (wall != 0 or edge_ahead() or shy or (pos.x - home.x) * dir > roams or (behind and not crowded(-dir))):
 		turn_round()
 	elif want != 0.0 and edge_ahead(signf(want)):
 		speed = 0.0
@@ -105,8 +110,34 @@ func follow() -> void:
 		want = chase
 
 
+## Is somebody in his way there? He stops behind him, so that there is always some air between the two. Only when it is his turn he goes past one who fights her too and
+## stands at ease, and that one past him. When he goes back from her those behind him make room. And he does not walk on in front of one who strikes or is just going past.
+func crowded(way: float) -> bool:
+	var back := way * (hero.pos.x - pos.x) < 0.0
+	for m: Mob in game.mobs:
+		var gap := (m.pos.x - pos.x) * way
+		if absf(gap) > 3.0 or m == self or m.flies or m.dead or not m.grounded or absf(m.pos.y - pos.y) > 1.2 or m.carries():
+			continue
+		var far: float = game.apart(self, m)
+		if gap >= far:
+			continue
+		if gap <= 0.0:
+			if not back and aware() and -gap < far * game.INSIDE and (m.strikes() or (m.at_ease() and m.aware() and game.steps_up(m))):
+				return true
+			continue
+		if not (m.at_ease() and m.aware() and aware() and (back or game.steps_up(self) or game.steps_up(m))) and not (back and gap < far * game.INSIDE and m.strikes()):
+			return true
+	return false
+
+
+func may_go(way: float) -> bool:
+	var x := pos.x + way * (half + 0.25)
+	var on := pos if grounded else Vector2(pos.x, level.floor_below(pos.x, pos.y))      # in the air: is there floor for him to come down on?
+	return not strays(x) and level.goes_on(on, x) and not _shaft(x) and not (state == "patrol" and (pos.x - home.x) * way > roams)
+
+
 ## Waits until it is his turn: out of reach, one behind the other, always on his feet. A few steps to her, a few back, a short stop.
-func prowl(gap: float, at: float = keep + 1.3 * game.ahead_of(self)) -> void:
+func prowl(gap: float, at: float = keep + QUEUE * game.ahead_of(self)) -> void:
 	var off := gap - at                                     # how much too far away he is
 	if off > 1.0:
 		want = chase
@@ -140,7 +171,9 @@ func legs() -> void:
 	elif state in ["patrol", "chase"]:
 		sway_to = speed * dir * 0.45
 	if state in ["patrol", "chase"]:
-		var moving := absf(pos.x - last.x)
+		var on := pos.x - last.x + shoved
+		var moving := absf(on)
+		shoved = 0.0
 		if turn > 0:
 			sprite.play("turn")
 			sprite.rate = float(sprite.clip.total) / turn_time
@@ -148,7 +181,7 @@ func legs() -> void:
 			sprite.play("idle")
 		else:
 			sprite.play("walk")
-			sprite.rate = clampf(moving / stride, 0.6, 2.4) * (-1.0 if (pos.x - last.x) * dir < 0.0 and speed < 0.0 else 1.0)      # backwards: the same steps the other way round
+			sprite.rate = clampf(moving / stride, 0.6, 2.4) * (-1.0 if on * dir < 0.0 and speed <= 0.0 else 1.0)      # backwards: the same steps the other way round
 	else:
 		sprite.rate = pace
 

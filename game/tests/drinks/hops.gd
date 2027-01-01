@@ -133,7 +133,7 @@ func run(t: Node) -> void:
 	t.h.pos.y = float(from[used][1]) - 1.2
 	d.hit(used, 1.0, t.h.sword)
 	t.truth("  but not from higher up", t.h.air_jumps == 0)
-	t.step(120)
+	t.step(60)                                              # a good while on her feet, and nobody has got to her yet
 	t.truth("on the floor they are all as new, and nothing is left at her heels", t.h.grounded and d.of("hops").get("from").is_empty() and d.of("hops").get("foam").get("age") == -1)
 
 	# A shot that was still on its way when she fell
