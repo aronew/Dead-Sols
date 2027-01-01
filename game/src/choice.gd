@@ -91,6 +91,15 @@ func _card(on: Hud, i: int, box: Rect2, k: float, e: float) -> void:
 	var mine := (i == 1) == gun
 	var some: bool = q[2] > 0
 	var ink := Color(Art.INK, e * (1.0 if mine else 0.82))
+	var at := paints(on, signs[i], q, box, k, e, mine, some, jump, down)
+	on._text(Art.ui_bold, at + Vector2(0, 155.0 * k), q[1], roundi(23 * k), ink, true, 0)
+	if some:
+		_price(on, at + Vector2(sin(forge.no * TAU * 1.5) * 14.0 * forge.no * k * float(mine), 194.0 * k), q, mine, k, e, ink)
+
+
+## A card with a weapon on it, and its name: the rack in the station uses the same (Pegs). Returns the middle of its upper edge.
+static func paints(on: Hud, sign: Edge.Sign, q: Array, box: Rect2, k: float, e: float, mine: bool, some: bool, jump: float, down: float) -> Vector2:
+	var ink := Color(Art.INK, e * (1.0 if mine else 0.82))
 	if mine:
 		var by := 1.0 + 0.045 * sin(jump * PI) - 0.05 * down
 		box = Rect2(box.get_center() - box.size * 0.5 * by - Vector2(0, 5.0 - 9.0 * down), box.size * by)
@@ -108,15 +117,13 @@ func _card(on: Hud, i: int, box: Rect2, k: float, e: float) -> void:
 	var way := Vector2.from_angle(-0.13)
 	var room := Vector2(box.size.x * 0.5 - 22.0 * k, 40.0 * k)
 	var s := minf(minf(room.x / (half.x * way.x - half.y * way.y), room.y / (half.y * way.x - half.x * way.y)), 0.52 * k)
-	signs[i].show_it(q[4], t, q[5], Vector2(x, y + 50.0 * k), way.angle(), s, Color(1, 1, 1, e * (1.0 if mine or some else 0.8)))
+	sign.show_it(q[4], t, q[5], Vector2(x, y + 50.0 * k), way.angle(), s, Color(1, 1, 1, e * (1.0 if mine or some else 0.8)))
 	# what it is then
 	var size := roundi(43 * k)
 	while on._wide(Art.title_font, q[0], size) > box.size.x - 30.0 * k:
 		size -= 1
 	on._text(Art.title_font, Vector2(x, y + 128.0 * k), q[0], size, ink, true, 0)
-	on._text(Art.ui_bold, Vector2(x, y + 155.0 * k), q[1], roundi(23 * k), ink, true, 0)
-	if some:
-		_price(on, Vector2(x + sin(forge.no * TAU * 1.5) * 14.0 * forge.no * k * float(mine), y + 194.0 * k), q, mine, k, e, ink)
+	return Vector2(x, y)
 
 
 ## The last line: the key on the marked one, the price, and what she has, or what is missing.

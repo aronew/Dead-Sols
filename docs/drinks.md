@@ -12,7 +12,7 @@ godot --path game -- --rooms=yard --drinks=pinwheel
 - **Three rides, three glasses.** On the first ride one of each mood: BOLD, COOL and STRANGE. On the second and the third any three she has not drunk. What has not been on a tray in this run comes first, and only when there is no more of that, one she has left comes back. From the fourth ride on Nagi only greets her.
 - **One or none.** Nobody stops her, asks her or lets her wait. Two of the same there never are.
 - **Until the run is over.** Trains and teleporters take nothing away. She falls, or begins again: all of it is gone.
-- **Nine from the start, six later.** Those marked `later` in the list are not served yet. `--bar=all` puts all fifteen on the bar.
+- **Nine from the start, six later.** Those marked `later` in the list Nagi pours when Momo has been paid for them, three at a time ([sols.md](sols.md)). `--bar=all` puts all fifteen on the bar.
 - **Two pairs never meet in one run:** Pinwheel and Upside Down, Barrel Roll and Swap Seats. If one of them has stood on a tray, the other one stays away.
 - **Without a gun** none is served that needs one. If a mood has nothing for her then, the first tray has two of another one.
 - **The dice of the run do not move.** The bar has its own, thrown from the number of the run and the ride: the same map with and without a bar is the same map.

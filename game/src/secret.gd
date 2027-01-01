@@ -223,7 +223,7 @@ func _gives(hero: Hero) -> void:
 	if filled < 0 or not inside:
 		return
 	filled -= 1
-	if filled == -1 and not given and hero.flasks < 2:
+	if filled == -1 and not given and hero.flasks < Shop.flasks():
 		given = true
 		hero.flasks += 1
 		game.fx.ring(hero.pos + Vector2(0, -1.0), 1.1, Fx.FOAM, 0.9, 14)

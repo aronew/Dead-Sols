@@ -159,7 +159,7 @@ func hands(pad: Pad) -> void:
 	grip = pad.take_held and (grip or beside(game.hero.pos))
 	if pad.take and grip and not led:
 		for q: Array in them:
-			if absf(game.hero.pos.x - q[1].x) < CLOSE and does(q[0]) in ["near", "idle", "tap"] and not (q[0] == "kuri" and game.road and game.road.forge.minds()) and not (q[0] == "nagi" and game.bar.minds()):
+			if absf(game.hero.pos.x - q[1].x) < CLOSE and does(q[0]) in ["near", "idle", "tap"] and not (q[0] == "kuri" and game.road and game.road.forge.minds()) and not (q[0] == "nagi" and game.bar.minds()) and not (q[0] == "momo" and game.road and game.road.boiler.minds()):
 				calls[q[0]] = true
 	if grip:
 		pad.shoot = false
@@ -318,6 +318,8 @@ func _kuri(s: InkSprite) -> void:
 
 
 func _momo(s: InkSprite) -> void:
+	if game.road and game.road.boiler.leads(s):                  # she has something to do for her
+		return
 	if s.clip.name == "offer":
 		var way: float = s.position.x / Art.CELL - game.hero.pos.x
 		var past: bool = absf(way) > PAST and (game.hero.pos.x - game.hero.last.x) * signf(way) < -RUNS
@@ -372,3 +374,15 @@ func _draw_glasses(on: Node2D, s: InkSprite) -> void:
 		on.draw_colored_polygon(PackedVector2Array([f.call(-1.0, 0.0), f.call(-1.0, 0.20), f.call(1.0, 0.20), f.call(1.0, 0.0)]), Color("9fb9c4"))
 		on.draw_colored_polygon(PackedVector2Array([f.call(-0.62, 0.26), f.call(-0.62, 0.9), f.call(-0.22, 0.9), f.call(-0.22, 0.26)]), Color("ffffff"))
 		on.draw_polyline(PackedVector2Array([f.call(-1.0, 1.0), f.call(-1.0, 0.0), f.call(1.0, 0.0), f.call(1.0, 1.0), f.call(-1.0, 1.0)]), Art.INK, 1.3, true)
+
+
+# ------------------------------------------------------------------ what is kept of it (Keep)
+## Whose name she has read already.
+func keeps() -> Dictionary:
+	return {"told": told.keys()}
+
+
+func takes(d: Dictionary) -> void:
+	for who: String in d.told:
+		if NAMES.has(who):
+			told[who] = TOLD

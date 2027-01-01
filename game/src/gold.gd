@@ -148,7 +148,8 @@ func begin(on: bool, first := 0) -> void:
 	if on:
 		settle()
 	else:
-		purse.empty(first)
+		purse.empty(maxi(first, Shop.left()))
+		Shop.rests(0)
 	spilt = false
 	pieces.clear()
 	ticks_.clear()
@@ -227,14 +228,15 @@ func _piece(at: Vector2, worth: int) -> Piece:
 
 
 ## She falls, or wants to begin again, and what she has carried bursts out of her like out of everybody else. Nobody picks it up, and the number beside her cards
-## runs down to nothing while the picture closes.
+## runs down to nothing while the picture closes, or to what Momo has built for her that outlives her.
 func spill(at: Vector2) -> void:
 	if spilt:
 		return
 	settle()
 	spilt = true
-	var sum := purse.has
-	purse.has = 0
+	var rest := Shop.rests(purse.has)
+	var sum := purse.has - rest
+	purse.has = rest
 	purse.left = 0
 	if sum > 0:
 		burst(at, sum, game.hero.pos.y)
@@ -329,7 +331,21 @@ func tick() -> void:
 
 ## Those in front of the blood step back behind everybody: for good after a moment or when they come down to the floor, and for as long as they pass her, whoever is
 ## about to strike, anything that flies at her, or a mark on another floor.
-func _look_out(her: Vector2) -> void:
+func _look_out(_her: Vector2) -> void:
+	var keep := minds()
+	for p in pieces:
+		if p.first and p.t > 0:
+			p.first = p.t < FIRST and p.hops == 0 and p.pos.y < p.low
+			p.over = p.first
+			for r in keep if p.first else []:
+				if r.has_point(p.pos):
+					p.over = false
+					break
+
+
+## The parts of the picture nothing may cover that somebody has lost: she, whoever is about to strike, what flies at her, and the marks on the floor.
+func minds() -> Array[Rect2]:
+	var her: Vector2 = game.hero.pos + HEART
 	var keep: Array[Rect2] = [game.hero.box().grow(0.35)]
 	for m: Mob in game.mobs:
 		if m.alive() and (m.strikes() or m.winding_up()) and m.pos.distance_to(her) < 16.0:
@@ -341,14 +357,7 @@ func _look_out(her: Vector2) -> void:
 	for q: Array in game.marks.round_:
 		for l: PackedVector2Array in q[0]:
 			keep.append(_round(l))
-	for p in pieces:
-		if p.first and p.t > 0:
-			p.first = p.t < FIRST and p.hops == 0 and p.pos.y < p.low
-			p.over = p.first
-			for r in keep if p.first else []:
-				if r.has_point(p.pos):
-					p.over = false
-					break
+	return keep
 
 
 static func _round(line: PackedVector2Array) -> Rect2:
@@ -617,3 +626,25 @@ func _draw_air(on: Node2D, over: bool) -> void:
 func _put(on: Node2D, at: Vector2, turn: float, big: Vector2, col: int, row: int) -> void:
 	on.draw_set_transform(at, turn, big)
 	on.draw_texture_rect_region(sheet, Rect2(-TILE * 0.25, -TILE * 0.25, TILE * 0.5, TILE * 0.5), Rect2(col * TILE, row * TILE, TILE, TILE))
+
+
+# ------------------------------------------------------------------ what is kept of it (Keep)
+## What is on its way to her she has already. What lies about lies there again: [its room, where, how much].
+func keeps() -> Dictionary:
+	var sum := purse.has
+	var lies := []
+	for p in pieces:
+		if p.hers:
+			sum += p.worth
+		else:
+			lies.append([p.room, snappedf(p.pos.x, 0.01), snappedf(p.pos.y, 0.01), p.worth])
+	return {"has": sum, "lies": lies}
+
+
+func takes(d: Dictionary) -> void:
+	purse.empty(maxi(int(d.has), 0))
+	pieces.clear()
+	for q: Array in d.lies:
+		var p := _piece(Vector2(q[1], q[2]), int(q[3]))
+		p.room = int(q[0])
+		p.foot = p.pos.y + DEEP

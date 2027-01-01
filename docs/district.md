@@ -137,7 +137,7 @@ It is all in `game/src/road/road.gd`. A room with a find says where: `"find": [1
 
 ## The tram wash, and low holes
 
-With `--earn=slide` she begins without her knee slide. **As long as it is not hers the first small room of the road is the tram wash.** A Sweep Runner guards it, and when he falls the round sign over the low shutter comes on: the slide is hers, for good, and the way to the teleporter leads under that shutter. In the next district the small room is there again that the map has at this place. It is the only small room in which anybody waits for her.
+With `--earn=slide` she begins without her knee slide. **As long as it is not hers the first small room of the road is the tram wash.** A Sweep Runner guards it, and when he falls the round sign over the low shutter comes on: the slide is hers, for good (in the run as it is meant: [saving.md](saving.md)), and the way to the teleporter leads under that shutter. In the next district the small room is there again that the map has at this place. It is the only small room in which anybody waits for her.
 
 **The Rooftops have a low hole,** where they stand as they are drawn: under a shutter of the arcade it goes into the workshop of a lantern maker, and there stands one more case. Whoever comes by without the slide sees the dark sign, and the map remembers it for her. What a low hole needs in the file of a room stands in [docs/rooms.md](rooms.md#low-holes).
 

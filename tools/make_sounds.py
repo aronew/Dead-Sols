@@ -1059,6 +1059,77 @@ SOUNDS.update(chaser=by_itself(91, chaser), shadow=by_itself(92, shadow))
 SOFT.update(chaser=1.0, shadow=1.0)
 
 
+# ---------------------------------------------------------------- sols, and what Momo builds for them (sols.gd, boiler.gd)
+HALO = [(1, 1, 1, 0), (2.0, .42, .8, .4), (3.0, .13, .5, 1), (1.004, .55, 1, 2)]                  # a rim of glass that is stroked: no knock, two notes so close together that they breathe
+
+
+def halo(d, f, comes, stays):
+    """One note of light: it swells where a plate of gold clicks."""
+    n = int(d * SR)
+    air = moving_band(noise(d), f * 2.2, f * 5.0, 3.0)[:n]
+    return bell(d, f, HALO, stays) * np.minimum(T(d) / comes, 1) ** 1.3 + air * env(n, comes, stays * 0.45) * 0.30
+
+
+def sol():
+    """A sol reaches her: a D. sols.gd plays it higher and higher."""
+    return room(halo(0.55, 587.33, 0.022, 0.12), 0.7, 0.22, 4800)
+
+
+def sols():
+    """The last one of many: they are all with her."""
+    return room(pad(halo(1.1, 587.33, 0.030, 0.26) * 0.7, at(halo(1.0, 880.0, 0.030, 0.24) * 0.6, 0.05), at(halo(1.0, 1318.5, 0.035, 0.24) * 0.42, 0.10)), 0.9, 0.24, 4800)
+
+
+def sols_gone():
+    """She has lost them. They rise out of her in one breath, and the notes sink and go dark, one after the other."""
+    d = 1.5; n = int(d * SR); u = T(d) / d
+    breath = moving_band(noise(d), 1900, 380, 1.3, 0.7)[:n] * np.interp(u, [0, .05, .3, 1], [0, 1, .5, 0]) ** 1.4 * 1.1
+    down = [(880.0, 0.02, .55), (698.46, 0.17, .52), (587.33, 0.34, .50), (440.0, 0.54, .46), (293.66, 0.80, .44)]
+    return room(pad(breath, *[at(halo(0.8, f, 0.030, 0.17) * v, t) for f, t, v in down]), 1.0, 0.26, 3200)
+
+
+def paper():
+    """A roll of stiff paper is taken up: it rustles, and it is tight enough to knock once."""
+    d = 0.24; n = int(d * SR)
+    grain = np.repeat(rng.random(int(d * 210) + 1) ** 2.6, SR // 210 + 1)[:n]
+    x = band(noise(d), 1500, 7600, 1) * low(grain, 500) * np.interp(T(d) / d, [0, .10, .5, 1], [0, 1, .6, 0])
+    return room(pad(x * 2.2, at(pad(tock(0.05, 410, 0.008) * 0.30, low(noise(0.03), 1200) * env(int(.03 * SR), .0004, .006) * 0.35), 0.045)), 0.35, 0.10, 4200)
+
+
+def pour():
+    """Sols run into a jar: small notes of glass that climb, closer and closer, over a stream that rises with them."""
+    d = 0.74; n = int(d * SR); u = T(d) / d
+    stream = moving_band(noise(d), 520, 1900, 2.4)[:n] * np.interp(u, [0, .12, .75, 1], [0, 1, .9, 0]) * 0.75
+    steps = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24]
+    notes = [at(pad(halo(0.30, 587.33 * 2 ** (s / 12), 0.006, 0.05) * 0.40, bell(0.16, 1174.66 * 2 ** (s / 12), PLATE, 0.022) * 0.13), 0.05 + 0.56 * (i / 10) ** 0.88) for i, s in enumerate(steps)]
+    return room(pad(stream, *notes), 0.6, 0.18, 5200)
+
+
+def jar_full():
+    """The jar is full and the thing is hers for good: iron shuts on glass, deep below something heavy comes to rest, and a chord opens over it."""
+    shut = pad(tock(0.10, 178, 0.026) * 0.9, bell(0.5, 392, [(1, 1, 1, 0), (1.52, .5, .7, 1), (2.31, .4, .5, 2), (3.7, .2, .3, .5)], 0.07) * 0.34, band(noise(0.014), 1800, 6800) * env(int(.014 * SR), .0003, .003) * 0.45)
+    low_ = sweep(0.75, 96, 58, 0.5) * env(int(.75 * SR), .006, .19) * 1.15
+    d = 2.1; t = T(d)
+    chord = sum(v * (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 1.003 * t + 1) + 0.22 * np.sin(4 * np.pi * f * t)) for f, v in ((293.66, .30), (440.0, .26), (587.33, .24), (880.0, .15), (1318.5, .08)))
+    chord = chord * np.minimum(t / 0.09, 1) ** 1.2 * np.exp(-np.maximum(t - 0.09, 0) / 0.55) * 0.62
+    ring = [at(bell(1.1, f, CHIME, 0.24) * v, s) for f, s, v in ((1174.66, 0.10, .20), (1760.0, 0.19, .18), (2349.3, 0.28, .13))]
+    return room(pad(shut, low_, at(chord, 0.05), *ring), 1.4, 0.24, 5200)
+
+
+def blaze():
+    """It falls into Momo's fire: a soft push of air, and the iron round it hums for a moment."""
+    d = 1.05; n = int(d * SR); u = T(d) / d
+    push = low(noise(d), 330) * np.interp(u, [0, .06, .25, 1], [0, 1, .45, 0]) ** 1.3 * 2.6 + moving_band(noise(d), 380, 1500, 1.1, 0.5)[:n] * np.interp(u, [0, .10, .32, 1], [0, 1, .3, 0]) ** 1.5 * 1.1
+    warm = (np.sin(2 * np.pi * 146.83 * T(d)) + 0.5 * np.sin(2 * np.pi * 220.0 * T(d) + 1)) * np.sin(np.pi * u) ** 1.6 * 0.20
+    crack = [at(band(noise(0.02), 900, 3800) * env(int(.02 * SR), .0004, .004) * v, s) for s, v in ((0.07, .5), (0.13, .28), (0.24, .34), (0.41, .16))]
+    return room(pad(push, warm, *crack), 0.7, 0.18, 2600)
+
+
+SOUNDS.update(sol=by_itself(141, sol), sols=by_itself(142, sols), sols_gone=by_itself(143, sols_gone), paper=by_itself(144, paper), pour=by_itself(145, pour), jar_full=by_itself(146, jar_full),
+              blaze=by_itself(147, blaze))
+SOFT.update(sol=1.0, sols=1.0, sols_gone=1.1, paper=1.1, pour=1.0, jar_full=1.1, blaze=1.1)
+
+
 def pluck(f, d, bright=0.5):
     """Karplus-Strong string, damped: a dry thumb-piano colour."""
     n = int(SR / f)

@@ -35,6 +35,11 @@ h1 + p { margin: .5em 0 0; font-weight: 600; font-size: clamp(19px, 3.5vmin, 36p
 #play.ready { color: var(--ink) }
 #play.ready span { font-weight: 800; font-size: 34px; line-height: 1; text-transform: uppercase }
 #play.ready:hover i { background: #fff }
+#left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px }
+#left[hidden] { display: none }
+#left p { margin: 0; font-weight: 600; font-size: 22px }
+#fresh { height: 40px; padding: 0 18px; border-radius: 8px; background: var(--deep); font-weight: 600; font-size: 20px }
+#fresh:hover { background: #35544d }
 #say, .phone { margin: 0 }
 #say:empty { display: none }
 ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 24px }
@@ -82,8 +87,9 @@ kbd + kbd { margin-left: -4px }
   </div>
   <div id="foot">
     <button id="play" disabled><i></i><span>Loading</span></button>
+    <div id="left" hidden><p></p><button id="fresh">New run</button></div>
     <p id="say" role="status"></p>
-    <p>Fight through the city for gold and take the train to the next district<span class="more">: Old Town, the River Village, the Harbour of Light, the White Towers</span>. On board Nagi pours a drink that changes how you fight, and Kuri makes your weapons stronger. When you die, all of it is gone.</p>
+    <p>Fight through the city for gold and take the train to the next district<span class="more">: Old Town, the River Village, the Harbour of Light, the White Towers</span>. On board Nagi pours a drink that changes how you fight, Kuri makes your weapons stronger for gold, and Momo builds things for sols. When you die all is gone but what Momo has built. Your run is kept when you close the page.</p>
     <ul class="keys">
       <li><kbd>A</kbd><kbd>D</kbd>run</li>
       <li><kbd>Space</kbd>jump, twice</li>
@@ -114,13 +120,15 @@ kbd + kbd { margin-left: -4px }
   const LATER = /*LATER*/{}/*END*/;                         // what comes while she plays already: area -> its files, how many bytes of its pack are in each, and how many when it is zipped
   const touch = matchMedia('(pointer: coarse)').matches;
   const canvas = $('canvas'), play = $('play'), label = play.querySelector('span'), say = $('say');
-  const total = Object.values(FILES).reduce((a, b) => a + b, 0), mb = n => Math.round(n / 1048576);
-  const got = {};
-  let loaded = 0;
+  const sizes = { ...FILES }, mb = n => Math.round(n / 1048576);
+  const got = {}, packs = {}, place = {};                   // packs: the areas of LATER that come with the start after all, place: where in them a file belongs
+  let loaded = 0, total = 0;
+  // What the game is asked for. Only the run as it is meant is kept (docs/saving.md): a page that asks for more than this neither reads nor writes anything
+  const asks = () => ({ args: ['--', touch && '--touch', matchMedia('(prefers-reduced-motion: reduce)').matches && '--calm'].filter(Boolean) });
 
   // ---- download everything first, so the bar tells the truth
   async function fetchPart(name) {
-    if (got[name]) { loaded += FILES[name]; return; }
+    if (got[name]) { loaded += sizes[name]; return; }
     const r = await fetch(name);
     if (!r.ok || !r.body) throw new Error(name + ' answered ' + r.status);
     const reader = r.body.getReader(), parts = [];
@@ -134,7 +142,8 @@ kbd + kbd { margin-left: -4px }
     }
     const all = new Blob(parts);
     if (name.endsWith('.wasm')) { got[name] = all; return; }
-    if (name.startsWith('game/')) { const b = new Uint8Array(await all.arrayBuffer()); put(name.slice(5), b.length, to => to.set(b)); }
+    if (place[name]) { const [to, small] = place[name], z = new Uint8Array(small); unpack(z)(new Uint8Array(await all.arrayBuffer())); to.set(new Uint8Array(await unzip(z).arrayBuffer())); }
+    else if (name.startsWith('game/')) { const b = new Uint8Array(await all.arrayBuffer()); put(name.slice(5), b.length, to => to.set(b)); }
     else await open(JSON.parse(await all.text()), name);
     got[name] = true;                                          // it lies in the pack now
   }
@@ -154,7 +163,9 @@ kbd + kbd { margin-left: -4px }
   }
   // A few at a time: browsers queue the rest anyway, and big files should not starve.
   async function fetchAll() {
-    const names = Object.keys(FILES).sort((a, b) => FILES[b] - FILES[a]);
+    const names = Object.keys(sizes).sort((a, b) => sizes[b] - sizes[a]);
+    total = names.reduce((n, name) => n + sizes[name], 0);
+    loaded = 0;
     await Promise.all(Array.from({ length: 10 }, async () => { while (names.length) await fetchPart(names.shift()); }));
   }
 
@@ -220,18 +231,22 @@ kbd + kbd { margin-left: -4px }
   };
   async function load() {
     say.textContent = '';
-    loaded = 0;
     play.disabled = true;
     play.className = '';
     try {
       const missing = Engine.getMissingFeatures({ threads: false });
       if (!window.DecompressionStream) missing.push('DecompressionStream');
       if (missing.length) throw new Error('This browser is missing ' + missing.join(', ') + '.');
-      await fetchAll();
+      for (;;) {
+        wants();
+        await fetchAll();
+        await Promise.race([asked, patience ||= rest(3500)]);      // what lies in the other store is only waited for as long as this
+        if (!wants()) break;                                   // a run was left elsewhere, in an area that is not here yet
+      }
       play.disabled = false;
       play.className = 'ready';
-      label.textContent = 'Play';
-      play.onclick = begin;
+      play.onclick = () => begin();
+      shows();
     } catch (e) {
       console.error(e);
       play.disabled = false;
@@ -240,6 +255,135 @@ kbd + kbd { margin-left: -4px }
       play.onclick = load;
     }
   }
+
+  // ---- What stays when she stops, and the run that was left (docs/saving.md). The game writes all of it as one text (keep.gd), and the page keeps it: in this browser, with the one
+  // before it beside it, and in the store of whoever shows this page, if there is one. That one is the same on every device. Whatever fails here is left out: the game goes on.
+  const FORM = 1, NAME = 'deadsols', MOST = 40, AGAIN = 15000, FRESH = 60000, rest = ms => new Promise(on => setTimeout(on, ms));
+  const soon = (it, ms) => Promise.race([it, rest(ms).then(() => { throw new Error('no answer'); })]);
+  const read = text => { try { const all = JSON.parse(text); return all && all.form >= 1 ? all : null; } catch (e) { return null; } };
+  const slot = (end = '') => { try { return localStorage.getItem(NAME + end) || ''; } catch (e) { return ''; } };
+  let laid = null;                                             // what this page has put there last: as long as it still lies there it need not be read again
+  const lays = all => {
+    try {
+      const text = JSON.stringify(all), had = slot();
+      if (text === had) return all;
+      if (had === laid || read(had)) localStorage.setItem(NAME + '.old', had);
+      localStorage.setItem(NAME, text);
+      laid = text;
+    } catch (e) { /* not in this browser, or it is full: then only the other store has it */ }
+    return all;
+  };
+  const both = (a, b) => {
+    if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+    if (Array.isArray(a) && Array.isArray(b)) return [...new Set([...a, ...b])];
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) || Array.isArray(b)) return a === undefined ? b : a;
+    return Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, both(a[k], b[k])]));
+  };
+  const over = (all, run) => !run || !run.id || typeof run.id !== 'string' || run.id in Object(all.ended);
+  // Two copies: of what stays for good nothing gets lost. Of the runs that were left the later one counts, and so does what the next one begins with. hers: the first copy comes from the game itself, and it knows best
+  const join = (a, b, hers) => {
+    if (!a || !b) return a || b;
+    const { run: one, next: then, ...mine } = a, { run: two, next: than, ...theirs } = b, all = both(mine, theirs);
+    all.next = [then, than].filter(q => q && typeof q === 'object').sort((p, q) => (q.at || 0) - (p.at || 0))[0] || {};
+    all.ended = Object.fromEntries(Object.entries(Object(all.ended)).sort((p, q) => q[1] - p[1]).slice(0, MOST));
+    const runs = [one, two].filter(run => !over(all, run));
+    all.run = (hers ? runs[0] : runs.sort((p, q) => q.at - p.at)[0]) || {};
+    return all;
+  };
+  let keeps = false, mine = null, begun = false, patience = null, asked = Promise.resolve();
+  let there = '', sure = -Infinity, shut = false, busy = false, last = -Infinity, timer = 0;      // there: what lies in the other store, sure: when that was found out
+  const door = async () => {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]), id = db && user && await user.id();
+    return id ? db.doc('data/users/' + id + '/keep') : null;
+  };
+  let doc = Promise.resolve(null);
+  async function pull() {
+    const snap = await soon((await doc).get(), 10000), old = snap.metadata && snap.metadata.fromCache, text = snap.exists && String(snap.data().text) || '', all = read(text);
+    if (all && all.form > FORM) { shut = true; return; }      // of a later game: it stays as it is
+    if (all) mine = lays(join(mine, all));
+    if (!old) { there = text; sure = performance.now(); }      // only what is certain may be written over
+  }
+  async function push() {
+    clearTimeout(timer);
+    timer = 0;
+    if (busy || shut || !mine || !await doc || busy) return;
+    busy = true;
+    last = performance.now();
+    try {
+      if (performance.now() - sure > FRESH) await pull();
+      const text = JSON.stringify(mine);
+      if (sure > 0 && !shut && text !== there) {
+        sure = -Infinity;                                      // until it has answered nobody knows what lies there
+        await soon((await doc).set({ text }), 10000);
+        there = text;
+        sure = performance.now();
+      }
+    } catch (e) { /* the next time */ }
+    busy = false;
+    if (!shut && JSON.stringify(mine) !== there) document.hidden && sure > 0 ? push() : plan();
+  }
+  const plan = () => { timer ||= setTimeout(push, Math.max(1000, last + AGAIN - performance.now())); };
+  const leaves = () => { try { window.deadsols.now(); } catch (e) { /* the game has not begun, or it is over */ } push(); };
+  function opens() {
+    const args = asks().args;
+    keeps = args.every(a => ['--', '--touch', '--calm'].includes(a)) || args.some(a => a.startsWith('--keep'));
+    if (!keeps) return;
+    mine = read(slot()) || read(slot('.old'));
+    window.deadsols = {
+      get text() { return mine ? JSON.stringify(mine) : slot(); },
+      write(text) { const all = read(text); if (all) { mine = lays(join(all, slot() === laid ? mine : join(mine, read(slot())), true)); plan(); } },
+      now: null                                                // the game puts something here that makes it write at once
+    };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) leaves(); else sure = -Infinity; });      // meanwhile she may have been on another device
+    for (const t of ['pagehide', 'beforeunload']) addEventListener(t, leaves);
+    if (window.claude && window.claude.use) {
+      doc = door().catch(() => null);
+      asked = doc.then(it => it && pull()).catch(() => { /* it is asked again before anything is written there */ });
+      asked.then(() => { if (!begun && play.className === 'ready') wants(true) ? load() : shows(); });
+    }
+    document.addEventListener('keydown', e => {
+      const way = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (begun || !(way && !fresh.hidden || ['Enter', ' '].includes(e.key) && document.activeElement === document.body)) return;
+      e.preventDefault();
+      way ? goes(way) : play.click();
+    });
+    requestAnimationFrame(pads);
+  }
+
+  // ---- the cover: Continue and New run if a run was left, and Play if not. The arrows of a keyboard or a gamepad go from the one to the other
+  const box = $('left'), fresh = $('fresh');
+  const left = () => mine && mine.form <= FORM && !over(mine, mine.run) ? mine.run : null;
+  const wants = look => {                                      // the area she is in has to be there before the picture opens
+    const area = (left() || {}).area;
+    if (!Object.hasOwn(LATER, area) || packs[area]) return false;
+    if (look) return true;
+    let at = 0;
+    packs[area] = new Uint8Array(LATER[area].reduce((n, f) => n + f[1], 0));
+    for (const [name, size, small] of LATER[area]) { place[name] = [packs[area].subarray(at, at += size), small]; sizes[name] = Math.ceil(small / 3) * 4 + 2; }
+    return true;
+  };
+  const shows = () => {
+    const run = left(), best = Object(mine && mine.best), n = (k, what) => `${k} ${what}${k === 1 ? '' : 's'}`;
+    label.textContent = run ? 'Continue' : 'Play';
+    box.firstChild.textContent = run ? (typeof run.says === 'string' ? run.says.slice(0, 60) : 'One run was left') : best.places > 1 ? 'Your best run: ' + n(best.places, 'place') + (best.trains > 0 ? ', ' + n(best.trains, 'train') : '') : '';
+    fresh.hidden = !run;
+    fresh.onclick = () => begin(true);
+    box.hidden = !box.firstChild.textContent;
+  };
+  const goes = way => (way > 0 && !fresh.hidden ? fresh : play).focus({ focusVisible: true });
+  let held = true;
+  const pads = () => {
+    if (begun) return;
+    let pad = null;
+    try { pad = [...navigator.getGamepads()].find(p => p && p.buttons.length > 15); } catch (e) { /* not on this page */ }
+    if (pad) {
+      const on = i => pad.buttons[i].pressed, way = on(13) || on(15) || pad.axes[1] > 0.6 ? 1 : on(12) || on(14) || pad.axes[1] < -0.6 ? -1 : 0, go = on(0) || on(9);
+      if (!held && go) (document.activeElement === fresh ? fresh : play).click();
+      else if (!held && way) goes(way);
+      held = go || way !== 0;
+    }
+    requestAnimationFrame(pads);
+  };
 
   // ---- keep the picture sharp but never bigger than the machine can fill
   const ratio = window.devicePixelRatio || 1;
@@ -265,15 +409,18 @@ kbd + kbd { margin-left: -4px }
   document.addEventListener('visibilitychange', () => { for (const s of sounds) (document.hidden ? s.suspend() : s.resume()).catch(() => { /* then with the next key */ }); });
 
   // ---- start
-  async function begin() {
-    play.disabled = true;
+  async function begin(anew) {
+    if (begun) return;
+    begun = true;
+    play.disabled = fresh.disabled = true;
     label.textContent = 'Starting';
     if (touch) {
       try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { /* not allowed here */ }
     }
-    const engine = new Engine({ canvas, executable: 'engine', mainPack: 'game.pck', canvasResizePolicy: 2, focusCanvas: true, args: ['--', touch && '--touch', matchMedia('(prefers-reduced-motion: reduce)').matches && '--calm'].filter(Boolean), fileSizes: {}, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });
+    const engine = new Engine({ canvas, executable: 'engine', mainPack: 'game.pck', canvasResizePolicy: 2, focusCanvas: true, args: [...asks().args, anew === true && '--new'].filter(Boolean), fileSizes: {}, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });
     const preload = engine.preloadFile;
     engine.preloadFile = (name, path) => preload.call(engine, makePack(), path);      // it would fetch the pack, and hold it three times over on the way
+    for (const area in packs) { preload.call(engine, packs[area].buffer, '/later/' + area + '.pck'); packs[area] = true; }
     try {
       await engine.startGame();
     } catch (e) {
@@ -294,9 +441,9 @@ kbd + kbd { margin-left: -4px }
   // ---- What only one of the areas behind the city needs comes while she plays: a few files at a time, each area a pack of its own. The game looks for it when she gets there (later.gd).
   // A piece is put where it belongs while it arrives, and never for more than a moment at once, so the picture does not stand still for it. What fails is asked for again, after
   // longer and longer pauses. After TRIES of them the game is told that this area cannot be had just now, and it stays in the city. It may still come after that.
-  const TRIES = 5, SILENT = 20000, rest = ms => new Promise(on => setTimeout(on, ms));
+  const TRIES = 5, SILENT = 20000;
   function bringLater(engine) {
-    const areas = Object.entries(LATER).map(([name, files]) => ({ name, size: files.reduce((n, f) => n + f[1], 0), left: files.length, stuck: 0, pack: null, files: [], said: '' }));
+    const areas = Object.entries(LATER).filter(([name]) => !packs[name]).map(([name, files]) => ({ name, size: files.reduce((n, f) => n + f[1], 0), left: files.length, stuck: 0, pack: null, files: [], said: '' }));
     const todo = areas.flatMap(a => { let at = 0; return a.files = LATER[a.name].map(([name, size, small]) => ({ a, name, size, small, at: (at += size) - size, came: 0, failed: 0 })); });
     const hand = (path, buffer) => { try { engine.copyToFS('/later/' + path, buffer); } catch (e) { todo.length = 0; } };      // the game is over
     const tell = () => {
@@ -430,6 +577,7 @@ kbd + kbd { margin-left: -4px }
   });
   document.addEventListener('contextmenu', e => e.preventDefault());
 
+  opens();
   load();
 }
 </script>

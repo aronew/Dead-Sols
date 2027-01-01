@@ -119,8 +119,12 @@ var fight: PackedStringArray = []     ## for captures: enemies next to her who b
 var seed_ := 0                        ## for captures: always the same run
 var arms: PackedStringArray = []
 var worked := 0                       ## for captures: what she begins with has been worked on so far: 1 for +, 2 for ++
-var wealth := 0                       ## and in a district she begins with so much gold
+var wealth := 0                       ## and in a district she begins with so much gold,
+var sols := 0                         ## and so many sols
 var thrown := 0                       ## the number the next run begins with, if it has been asked for already
+var kept := Keep.new()                ## what stays when the game is shut, and the run she can go on with (docs/saving.md)
+var fallen: Array[int] = []           ## those of this district who have fallen, by the number they were given when it was laid out: on going on they do not stand there again
+var began := 0.0                      ## the column she stands in when the picture opens
 
 
 func _ready() -> void:
@@ -132,6 +136,7 @@ func _ready() -> void:
 	add_child(scenery)
 	scenery.level = level
 	_read_args()
+	kept.opens(self)
 	Place.area = run.area()
 	hours.open(Place.area)
 	if not (run.layout or run.which or run.boards(false, false)):   # a district opens what its map needs when it is laid out, and so does the train
@@ -182,22 +187,26 @@ func _ready() -> void:
 	hero.pad = pad
 	actors.add_child(hero)
 	bar.open_for(self)
+	if Shop.begins(false) != hero.sword.name:
+		hero.take_up(Shop.begins(false), true)
 	for n in arms:
 		hero.take_up(n, true)
 	if hero.gun == null:
-		hero.take_up("smg", true, false)                            # on her back from the start
+		hero.take_up(Shop.begins(true), true, false)                            # on her back from the start
 	for a: Arm in [hero.sword, hero.gun]:
 		a.plus = worked
 	_fit()
 	get_window().size_changed.connect(_fit, CONNECT_DEFERRED)     # not in the middle of it: the window would lay the picture out for the old shape, squeezed between black edges
 	smooth.done = film.x >= 0 or not shots.is_empty() or OS.has_feature("movie")
-	start()
+	start(not kept.back.is_empty(), run.riding and not kept.back.is_empty())
 	_warm_up()
 	Sfx.music()
 
 
 func _read_args() -> void:
 	randomize()
+	Shop.on = false
+	Shop.tries = false
 	for a in OS.get_cmdline_user_args():
 		var what := a.get_slice("=", 1) if "=" in a else ""
 		match a.get_slice("=", 0):
@@ -236,6 +245,8 @@ func _read_args() -> void:
 			"--plus": worked = clampi(int(what), 0, 2)      # --plus=2   both of them have been worked on: 1 for +, 2 for ++
 			"--look": Edge.look = clampi(int(what), -1, 2)  # --look=1   and all of them look like this then, 0 to 2
 			"--gold": wealth = int(what)                    # --gold=900   in a district: so much gold she begins with
+			"--sols": sols = int(what)                      # --sols=80    and so many sols
+			"--shop": Shop.opens(what)                      # --shop=   Momo's shop as if nothing had been paid yet. --shop=flask_3,long,whip:20,plan:motor   these are hers, so much of this one is paid, and of that one she has only brought the plan. Nothing of it is kept
 			"--drinks": drinks.first = Drinks.known(what)   # --drinks=pinwheel,hops   she has drunk these from the start of every run
 			"--serve":                                      # --serve=pinwheel,chaser,double/hops   the tray of the first ride of a run is exactly this, that of the second the one behind the /
 				for q in what.split("/"):
@@ -271,7 +282,7 @@ func _read_args() -> void:
 				RenderingServer.render_loop_enabled = false
 	if run.route or not (run.fixed or run.stops or run.which or run.by_hand or run.its_own()):      # nothing else is asked for: the run as it is meant. The market in plain blocks has one of its own
 		run.sets_out(run.route if run.route else Run.ROUTE)
-		drinks.all = true                                      # all there are, until somebody sells her the later ones
+		Shop.on = true                                         # only what Momo has built for her is there
 		if not OS.get_cmdline_user_args().has("--earn="):    # --earn=   she has every move
 			Moves.earn("slide")
 
@@ -365,6 +376,7 @@ func start(on := false, aboard := false) -> void:
 	if not (on and road):                                          # in a district the places of the whole run count (Road.enters)
 		farthest = 0
 	cleared.clear()
+	fallen.clear()
 	if not on:
 		met.clear()
 	for q: Array in to_open:                                       # asked for a new run in the dark between two districts
@@ -394,12 +406,13 @@ func start(on := false, aboard := false) -> void:
 			_build(dice, on)
 		while run.layout.is_empty() and level.rooms.size() < 3 and _add_room():
 			pass
+	kept.puts_back()
 	bar.begin()
 	Art.call_for(due.map(func(q: Array) -> String: return q[1].kind), true, true)
-	while not due.is_empty() and level.rooms[due[0][0]].step < 1.0:      # in a district the others come while she is on her way
+	while not due.is_empty() and (level.rooms[due[0][0]].step < 1.0 or kept.near(due[0][0])):      # in a district the others come while she is on her way
 		_next_due()
-	var at := level.rooms[0].begin() if start_at == Vector2.ZERO or on else start_at
-	if on and run.riding:                                          # she only goes on through the train: her life and her flasks are full again where she gets out
+	var at := kept.spot(level.rooms[0].begin() if start_at == Vector2.ZERO or on else start_at)
+	if on and (run.riding or kept.back):                                       # she only goes on through the train: her life and her flasks are full again where she gets out
 		hero.stand_at(at)
 		hero.dir = 1.0
 		hero.rally = hero.hp                                       # the fight is over, and so is what she could have won back in it. Hot Sake would carry her past the door before it opens
@@ -415,8 +428,11 @@ func start(on := false, aboard := false) -> void:
 		m.dir = -signf(spot.x - hero.pos.x)
 		m.meek = s in stand
 		m.gold = 0 if m.meek else Gold.WORTH.get(kind, 0)
+		m.sols = 0 if m.meek else Sols.WORTH.get(kind, 0)
+		m.plan = road.sols.borne_by(kind) if road else ""
 	clear_time = 0
 	calm = start_at == Vector2.ZERO and fight.is_empty()
+	began = hero.pos.x
 	_picture_to_her()
 	frozen = 0
 	slow_left = 0
@@ -425,7 +441,8 @@ func start(on := false, aboard := false) -> void:
 	stark = 0
 	hud.open_iris()
 	if on and not run.riding:
-		hud.show_arrival(Run.CALLED.get(Place.area, "") if run.stops or run.route else "DISTRICT %d" % (run.behind() + 1))
+		hud.show_arrival(Run.CALLED.get(Place.area, "") if run.stops or run.route else "DISTRICT %d" % (run.behind() + 1), kept.back.is_empty())
+	kept.begins(on)
 
 
 ## All of a sudden she is somewhere else: the picture is there at once, as if it had never been anywhere else.
@@ -461,7 +478,7 @@ func _build(dice: int, on: bool) -> void:
 		for k in 2:
 			var all: Array = Arm.GUNS if k == 1 else Arm.SWORDS
 			var given := Array(arms).filter(func(n: String) -> bool: return n in all)
-			hero.take_up(given[-1] if given else ("smg" if k == 1 else "katana"), true, k == 0, worked)
+			hero.take_up(given[-1] if given else Shop.begins(k == 1), true, k == 0, worked)
 	lifts = run.lay(level)
 	if road:
 		road.begin(dice, on)
@@ -470,14 +487,16 @@ func _build(dice: int, on: bool) -> void:
 	scenery.only_these(run.scenes(level), run.riding and road != null and run.area_after(run.legs + 1) == Place.area)      # in another area nothing of this one is needed again
 	for r in level.rooms:
 		people.settle(r)
-	var order := level.rooms.duplicate()
-	order.sort_custom(func(a: Room, b: Room) -> bool: return a.step < b.step)
+	var order := run.in_order(level)
 	for r: Room in order:
 		birds.settle(r)
 		leaves.settle(r)
 		_hides(r, dice)
 		for e: Dictionary in run.foes(r, run.far(r)):
 			due.append([r.index, e])
+	for k in due.size():
+		due[k][1].no = k
+	run.made_of = Keep.signs(level, due)
 
 
 ## Builds the next room of the run behind the last one. Returns whether there was one.
@@ -516,12 +535,15 @@ func _next_due() -> void:
 	if m == null:
 		return
 	m.room = one[0]
+	m.no = e.get("no", -1)
 	m.power = 1.0 + 0.18 * e.tier
 	m.hp *= 1.0 + 0.12 * e.tier
 	m.hp_max = m.hp
 	m.hp_shown = m.hp
 	m.dir = float(e.get("dir", -1))
 	m.gold = Gold.WORTH.get(e.kind, 0)
+	m.sols = Sols.WORTH.get(e.kind, 0) * (Sols.FURTHER if run.legs > 0 else 1)
+	m.plan = road.sols.borne_by(e.kind) if road else ""
 	m.news = e.kind in Art.FOES                             # the older ones have nothing to show
 	if e.has("post"):
 		m.set("post", level.rooms[one[0]].out(float(e.post) + 0.5, e.y).x)
@@ -640,6 +662,9 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventMouseButton and road and road.forge.open:
 		if e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			road.forge.tapped((e as InputEventMouse).position, false)
+	elif e is InputEventMouseButton and road and (road.boiler.open or road.pegs.open):
+		if e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			road.tapped((e as InputEventMouse).position, false)
 	elif e is InputEventMouse and road and road.ports.choosing:          # on the open map a mouse points at where to go
 		var at := (e as InputEventMouse).position
 		if e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
@@ -680,12 +705,24 @@ func next_arm(which: Array) -> void:
 
 
 func _physics_process(_d: float) -> void:
+	_ticks()
+	kept.tick()
+
+
+## The game is shut, or on a phone somebody turns to something else.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED]:
+		kept.now()
+
+
+func _ticks() -> void:
 	ticks += 1
 	if bot:
 		bot.fill(pad)
 	else:
 		pad.read()
 		if Input.is_action_just_pressed("restart"):
+			kept.ends()
 			if road or run.riding:                             # another district: it is opened in the dark, and what she had is gone
 				ending = mini(ending, SHUT) if ending > 0 else SHUT
 				if goes_on:                                    # what is being opened in the dark is for the next district: it asks once more
@@ -695,6 +732,7 @@ func _physics_process(_d: float) -> void:
 				frozen = 0
 				if road:
 					road.gold.spill(hero.pos + Gold.HEART)
+					road.sols.spill(hero.pos + Gold.HEART)
 				if road and road.ports.choosing:
 					road.ports.stays()
 			else:
@@ -778,7 +816,7 @@ func _world_tick() -> void:
 		hero.tick()
 	if not calm:
 		hours.tick()
-	if calm and (pad.attack or absf(hero.pos.x - level.rooms[0].begin().x) > 1.5):
+	if calm and (pad.attack or absf(hero.pos.x - began) > 1.5):
 		calm = false
 	if not rides and level.room_at(hero.pos) != here:
 		_enter(level.room_at(hero.pos))
@@ -817,6 +855,7 @@ func _world_tick() -> void:
 	drinks.world()
 	if road:
 		road.gold.tick()                                       # when she has taken her step, and everybody has fallen who falls in this tick
+		road.sols.tick()
 	_spread()
 	for m in mobs:
 		if m.dead:
@@ -857,6 +896,7 @@ func _things() -> void:
 func _enter(i: int) -> void:
 	if road:
 		road.gold.comes_along(here)
+	kept.enters(i)
 	here = i
 	clear_time = 0
 	fought = left_in(i) > 0
@@ -966,7 +1006,7 @@ func _comes_to(area: String) -> void:
 func _rest() -> void:
 	hero.hp = hero.hp_max
 	hero.rally = hero.hp
-	hero.flasks = 2
+	hero.flasks = Shop.flasks()
 	fx.ring(hero.pos + Vector2(0, -1.0), 1.7, Fx.FOAM, 0.9, 18)
 	Sfx.play("drink", -4.0, 0.8)
 	hud.show_rest()
@@ -1571,6 +1611,8 @@ func note(what: String) -> void:
 
 func mob_died(m: Mob) -> void:
 	note("%s dies" % m.kind)
+	if m.no >= 0:
+		fallen.append(m.no)
 	hero.won(true, 0.0)
 	drinks.killed(m)
 	var last := m.room == here and left_in(here) == 0
@@ -1581,21 +1623,25 @@ func mob_died(m: Mob) -> void:
 		impact(4)
 		slow(40, 0.22)
 		if not cleared.has(here):                         # whoever fights gets a drink back
-			cleared[here] = hero.flasks < 2
-			hero.flasks = mini(hero.flasks + 1, 2)
+			cleared[here] = hero.flasks < Shop.flasks()
+			hero.flasks = mini(hero.flasks + 1, Shop.flasks())
 	lesson.fell(m)
 	if road:
 		road.gold.burst(m.middle(), m.gold, m.pos.y)
+		road.sols.rise(m)
 
 
 func hero_died() -> void:
 	note("hero dies")
+	kept.ends()
 	drinks.dropped()
 	bar.leaves()
 	if road:
 		road.gold.spill(hero.pos + Gold.HEART)
+		road.sols.spill(hero.pos + Gold.HEART)
 		road.at_hand = null                                # her hands take nothing any more, also while the picture stands still
 		road.forge.leaves()
+		road.boiler.leaves()
 	slow(60, 0.30)
 	impact(4)
 	punch(0.12, hero.pos + Vector2(0, -1.0))
@@ -1608,3 +1654,24 @@ func hero_died() -> void:
 func restart() -> void:
 	Place.run += 1
 	start()
+
+
+# ------------------------------------------------------------------ what is kept of it (Keep)
+func keeps() -> Dictionary:
+	return {"fallen": fallen.duplicate(), "cleared": cleared.keys().map(func(k: int) -> Array: return [k, cleared[k]]), "met": met.keys(),
+		"secrets": secrets.map(func(q: Secret) -> Array: return [q.been and q.filled < 0, q.given])}      # she has just come in: she comes in once more, and her flask is filled then
+
+
+## Whoever has fallen does not come again. All others stand at their places again. Those round her come first.
+func takes(d: Dictionary) -> void:
+	for k: float in d.fallen:
+		fallen.append(int(k))
+	due = due.filter(func(q: Array) -> bool: return not q[1].no in fallen)
+	for q: Array in d.cleared:
+		cleared[int(q[0])] = q[1]
+	for k: String in d.met:
+		met[k] = true
+	for i in mini(d.secrets.size(), secrets.size()):
+		secrets[i].been = d.secrets[i][0]
+		secrets[i].given = d.secrets[i][1]
+	due = due.filter(func(q: Array) -> bool: return kept.near(q[0])) + due.filter(func(q: Array) -> bool: return not kept.near(q[0]))

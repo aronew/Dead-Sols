@@ -362,3 +362,18 @@ func warm_up() -> void:
 	halo.position = Vector3(game.hero.pos.x, Scenery.ZERO - game.hero.pos.y, BEFORE)
 	pool.position = halo.position
 	_shine(0.0)
+
+
+# ------------------------------------------------------------------ what is kept of it (Keep)
+## The words she has not read yet, and which signs she has seen. Whether they are lit the moves say.
+func keeps() -> Dictionary:
+	return {"owes": owes, "used": used, "stood": stood, "seen": range(signs.size()).filter(func(i: int) -> bool: return signs[i].seen)}
+
+
+func takes(d: Dictionary) -> void:
+	owes = d.owes if Moves.has(d.owes) else ""
+	used = d.used
+	stood = int(d.stood)
+	for i: float in d.seen:
+		if i >= 0 and i < signs.size():
+			signs[int(i)].seen = true

@@ -12,21 +12,30 @@ var plan := SmallMap.new()
 var ports := Ports.new()
 var gold := Gold.new()
 var forge := Forge.new()              ## what the smith on the train does for her
+var sols := Sols.new()                ## the sols and the plans,
+var boiler := Boiler.new()            ## and what the engineer on the train builds for them
+var pegs := Pegs.new()                ## the rack in the station, where she chooses what she begins with
 var places := 0                       ## and how many places in this whole run: neither crossings nor the small rooms count
 
 
 func _init() -> void:
 	super()
 	plan.road = self
+	add_child(pegs)
 	add_child(ports)
 	add_child(forge)
 	add_child(gold)
+	add_child(sols)
+	add_child(boiler)
 
 
 ## Once, when everything else is there.
 func open() -> void:
 	gold.open(game)
+	sols.open(game)
 	forge.open_for(game)
+	boiler.open_for(game)
+	pegs.open_for(game)
 	Edge.read()
 
 
@@ -47,21 +56,33 @@ func begin(seed_: int, on: bool) -> void:
 		if r.data.get("big", false):
 			var apart := float(r.data.find[3]) if r.data.find.size() > 3 else APART      # where there is less room for them, the map says how far
 			for i in 2:
+				_fills(bags, i)
 				_put(r, x + (i * 2 - 1) * apart, row, bags[i], _higher(r.data.find))
 			var two := finds.filter(func(f: Find) -> bool: return f.room == r)
 			if two.size() == 2:
 				two[0].other = two[1]
 				two[1].other = two[0]
 		else:
+			if bags[1 - k].is_empty():
+				_fills(bags, k)
 			_put(r, x, row, bags[k] if not bags[k].is_empty() else bags[1 - k], _higher(r.data.find))
 			k = 1 - k
 	for f in finds:
 		f.price = PRICE
 	gold.begin(on, game.wealth)
+	sols.begin(on, game.sols)
 	forge.begin()
+	boiler.begin()
+	pegs.begin(on)
 	ports.game = game
 	ports.begin()
 	plan.measure()
+
+
+## As long as Momo has not built her the others there are only a few kinds, fewer than cases on some maps: then one of them lies there twice.
+func _fills(bags: Array, k: int) -> void:
+	if bags[k].is_empty():
+		bags[k] = _bags()[k]
 
 
 # ------------------------------------------------------------------ every tick
@@ -78,6 +99,8 @@ func tick() -> void:
 		Edge.learns("hero")
 	ports.tick()
 	forge.tick()
+	boiler.tick()
+	pegs.tick()
 	if ports.at_hand or ports.busy():                          # one thing at a time: what she stands in comes before what stands beside it
 		at_hand = null
 
@@ -103,6 +126,18 @@ func hands(pad: Pad) -> void:
 		pad.clear()
 		pad.x = way if forge.open or forge.work == 0 else on
 		return
+	if boiler.open:                                            # nor at the engineer's
+		var way := boiler.reads(pad)
+		grip = pad.take_held
+		pad.clear()
+		pad.x = way
+		return
+	if pegs.open:                                              # nor at the rack
+		var way := pegs.reads(pad)
+		grip = pad.take_held
+		pad.clear()
+		pad.x = way
+		return
 	if ports.quiet > 0:
 		ports.quiet -= 1
 		grip = pad.take_held                                   # and a key that goes down now does not shoot later
@@ -119,13 +154,21 @@ func hands(pad: Pad) -> void:
 		forge.asks()
 		grip = true
 		pad.clear()
+	elif boiler.hears(pad):
+		boiler.asks()
+		grip = true
+		pad.clear()
+	elif pegs.hears(pad):
+		pegs.asks()
+		grip = true
+		pad.clear()
 	else:
 		super(pad)
 
 
 ## Is there a case, a teleporter or the smith close by?
 func beside(at: Vector2) -> bool:
-	return super(at) or forge.beside(at) or ports.all.any(func(p: Ports.Port) -> bool: return _close(at, p.at))
+	return super(at) or forge.beside(at) or boiler.beside(at) or pegs.beside(at) or ports.all.any(func(p: Ports.Port) -> bool: return _close(at, p.at))
 
 
 ## She comes into a room of the district.
@@ -152,6 +195,10 @@ func tapped(at: Vector2, finger := true) -> void:
 		forge.tapped(at, finger)
 	elif finger and forge.at_hand and Rect2(game.on_screen(forge.anvil) + Vector2(-110, -200), Vector2(330, 220)).merge(forge.words.grow(12.0)).has_point(at):
 		forge.asks()
+	elif boiler.open or finger and boiler.touched(at):
+		boiler.tapped(at, finger)
+	elif pegs.open or finger and pegs.touched(at):
+		pegs.tapped(at, finger)
 	else:
 		super(at, finger)
 
@@ -159,9 +206,12 @@ func tapped(at: Vector2, finger := true) -> void:
 # ------------------------------------------------------------------ drawn on the sheet of the characters, behind them
 func show_at(part: float, tint: Color, seen: Rect2) -> void:
 	super(part, tint, seen)
+	pegs.show_at(part, tint)
 	ports.show_at(tint)
 	forge.show_at(part)
 	gold.show_at(part, seen, tint)
+	sols.show_at(part, seen, tint)
+	boiler.show_at(part)
 
 
 func warm_up() -> void:
@@ -189,3 +239,34 @@ func warm_up() -> void:
 		_unseen(card)
 		if where != self:
 			card.position = Vector2(100, 100)
+
+
+# ------------------------------------------------------------------ what is kept of it (Keep)
+## The places she has been to, and of every case: [what lies in it, how far that has been worked on, what it costs, whether it is hers, whether it has shut for good, whether it is
+## open, whether she has taken what there was to find].
+func keeps() -> Dictionary:
+	return {"places": places, "been": been.keys().map(func(k: int) -> Array: return [k, snappedf(been[k].x, 0.1), snappedf(been[k].y, 0.1)]),
+		"finds": finds.map(func(f: Find) -> Array: return [f.what.name, f.plus, f.price, f.hers, f.shut >= 0, f.t >= 0, f.taken])}
+
+
+func takes(d: Dictionary) -> void:
+	places = maxi(int(d.places), 0)
+	game.farthest = maxi(places - 1, 0)
+	game.best = maxi(game.best, game.farthest)
+	for q: Array in d.been:
+		been[int(q[0])] = Vector2(q[1], q[2])
+	for i in mini(d.finds.size(), finds.size()):
+		var f := finds[i]
+		var q: Array = d.finds[i]
+		_hold(f, q[0], clampi(int(q[1]), 0, 2))
+		f.price = maxi(int(q[2]), 0)
+		f.hers = q[3]
+		f.taken = q[6]
+		if q[5]:                                               # it is open, and what is in it floats over it
+			f.t = 200
+			f.up = 200
+			f.piece[0] = "case_open"
+		if q[4]:
+			f.shut = 100
+			f.up = 0
+			f.piece[0] = "case"

@@ -512,3 +512,18 @@ func _draw() -> void:
 			draw_colored_polygon(pts, q[1])
 			pts.append(pts[0])
 			draw_polyline(pts, q[1], 1.6, true)
+
+
+# ------------------------------------------------------------------ what is kept of it (Keep)
+## Those that are awake, from the left to the right.
+func keeps() -> Dictionary:
+	return {"awake": range(all.size()).filter(func(i: int) -> bool: return all[i].t >= 0)}
+
+
+func takes(d: Dictionary) -> void:
+	for i: float in d.awake:
+		if i >= 0 and i < all.size():
+			var p := all[int(i)]
+			p.t = 100
+			p.still[0] = "capsule_on"
+			_springs(p, 90)

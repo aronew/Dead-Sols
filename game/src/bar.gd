@@ -546,7 +546,7 @@ func _speaks(on: Hud) -> void:
 
 ## Where glass number i stands in the corner.
 static func corner(i: int) -> Vector2:
-	return SPOT + Vector2(NEXT * i, 0)
+	return SPOT + Vector2(NEXT * i + 27.0 * (Shop.flasks() - Shop.FLASKS), 0)
 
 
 ## What she has drunk in this run.

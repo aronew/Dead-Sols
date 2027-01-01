@@ -17,11 +17,11 @@ godot --path game
 | 5 | White Towers | pale day | the same |
 | 6 and on | the city again, and so on | where the day was when she left | another map. The four areas stand the other way round |
 
-- **Between every two of them she rides**, and life and flasks are full again where she gets out. On the first three rides Nagi pours, on every ride Kuri works for gold.
-- **The city begins without the knee slide.** The first small room beside its road is the tram wash, and there she earns it. She keeps it until the game is closed.
+- **Between every two of them she rides**, and life and flasks are full again where she gets out. On the first three rides Nagi pours, on every ride Kuri works for gold and Momo for sols ([sols.md](sols.md)).
+- **The city begins without the knee slide.** The first small room beside its road is the tram wash, and there she earns it. It stays hers for good, and a run that was left can be gone on with ([saving.md](saving.md)).
 - **Every platform behind one of the four areas has two cases:** a sword and a gun, one of them for 200 gold.
 - **Everybody gets stronger with every place.** `WEIGHS` and `LIGHT` in `game/src/run.gd` say how many places a district counts for that lies behind her: eight for the city, one for each of the others, which are short. Measured with a test player at four levels of skill: of 100 life a middling one loses about 40 in Old Town, 25 to 45 in the village, 65 in the harbour and 80 to 125 in the towers (with flasks). The Gate Bailiff is where a beginner falls, a good player gets back into the city.
-- **The run ends when she dies.** The picture says in which district, how many places she has seen, and how many she saw in her best run since the game was opened.
+- **The run ends when she dies.** The picture says in which district, how many places she has seen, and how many she saw in her best run.
 
 | To change | Do this |
 |---|---|
@@ -102,7 +102,7 @@ If she dies, she is back at the station. Gold, finds and unspent sols are gone. 
 
 ## Sols and gold
 
-Nothing here is agreed yet, least of all the numbers. A newer and simpler proposal stands in the [design document](gdd.md#gold-and-sols).
+What is in the game now stands in [gold.md](gold.md) and [sols.md](sols.md). This is the older plan with more in it, and nothing here is agreed.
 
 | Sols | |
 |---|---|

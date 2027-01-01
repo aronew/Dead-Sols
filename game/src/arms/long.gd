@@ -93,7 +93,7 @@ func _bare() -> bool:
 		Hero.S.SLAM: return true
 		Hero.S.SLAM_LAND: return hero.st < 23
 		Hero.S.CUT: return hero.st < 38
-		Hero.S.DODGE: return out and game.drinks.keeps(false)      # in the middle of a cut that goes on after the roll
+		Hero.S.DODGE: return out and game.drinks.goes_on(false)      # in the middle of a cut that goes on after the roll
 	return false
 
 

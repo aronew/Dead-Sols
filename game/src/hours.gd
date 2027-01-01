@@ -157,3 +157,25 @@ func _light(c: Color) -> Vector3:
 
 func _tell(what: String, how: Variant) -> void:
 	RenderingServer.global_shader_parameter_set(what, how)
+
+
+# ------------------------------------------------------------------ what is kept of it (Keep)
+func keeps() -> Dictionary:
+	return {"time": _short(time), "falling": falling, "left": _short(left), "clouds": _short(clouds), "rain": _short(rain), "wet": _short(wet), "mine": [mine.map(_short)] if mine else []}
+
+
+func takes(d: Dictionary) -> void:
+	if told.x < 0.0:
+		time = d.time
+	if told.y < 0.0:
+		falling = d.falling
+		left = d.left
+		clouds = d.clouds
+		rain = d.rain
+		wet = d.wet
+	mine = d.mine[0] if d.mine else []
+	settle()
+
+
+static func _short(q: Variant) -> Variant:
+	return snappedf(q, 0.001) if q is float else q

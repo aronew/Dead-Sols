@@ -339,7 +339,7 @@ func _asks() -> void:
 					Art.brings(f)
 				_says(f.tex and Rect2(Vector2.ZERO, f.tex.get_size()).encloses(f.src), "%s, %s: a drawing that is not on its page" % [who, m])
 	print("read only when it is wanted: %s, on %d pages" % [waits.keys(), Art.brought.size()])
-	_says(waits.size() == 5, "read later: %s" % [waits.keys()])
+	_says(waits.size() == 3, "read later: %s" % [waits.keys()])
 	for who: String in MOVES:
 		_says(people.drawn.has(who), "%s is not there" % who)
 		if not people.drawn.has(who):

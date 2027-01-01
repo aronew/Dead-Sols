@@ -23,6 +23,7 @@ const DODGE_WAIT := 22
 const DODGE_PUSH := 0.1066
 const PERFECT := 15             # a hit dodged in the first quarter second counts as perfect
 const HEAL_TICKS := 40
+const DRUNK := 26              ## and so many until it helps
 const LOWERED := "heal"          # her drawing with a weapon hanging down in her hand is the last one of this,
 const CALM := ["katana", "twin", "long", "motor"]     ## and these swords hang down in it as well. The giant one lies on her shoulder anyhow, and the whip on the floor
 const CALMS := 10                ## so many ticks after a blow she is calm again
@@ -162,7 +163,7 @@ var side := 0.0
 var was_down := false
 var left := 99                  ## ticks since she did something else than run and slide
 var fresh := 0                  ## ticks the slide still holds its speed
-var keeps := 0                  ## ticks it goes on fast because she has just taken somebody's feet away
+var spurred := 0                ## ticks it goes on fast because she has just taken somebody's feet away
 var stopper: Mob = null         ## who does not let her through
 var recoil := 0                 ## ticks she is still thrown back by him
 var poses: Array = []           ## how she comes off her knees in the air: one drawing a tick (RISES, SPRINGS),
@@ -211,7 +212,7 @@ func spawn(at: Vector2) -> void:
 	rally = hp
 	rally_wait = 0
 	flow = 0.0
-	flasks = 2
+	flasks = Shop.flasks()
 	safe = 0
 	edge = 0
 	dir = 1.0
@@ -1346,7 +1347,7 @@ func _try_slide(let_go := false) -> bool:
 	leap = 0.0
 	bump.x = 0.0
 	among = 0
-	keeps = 0
+	spurred = 0
 	tripped.clear()
 	_go(S.SLIDE)
 	rising = 0
@@ -1452,8 +1453,8 @@ func _speed() -> void:
 	else:
 		var fade := 0.0004 + SLIDE_FADE * (1.0 if down > -0.05 else 0.4) * maxf(slide / k - SLIDE_OVER, 0.0) + 0.006 * maxf(-down, 0.0)
 		slide = maxf(slide - fade * k - (0.012 if pad.x == -dir else 0.0), 0.0)
-	if keeps > 0:
-		keeps -= 1
+	if spurred > 0:
+		spurred -= 1
 		slide = maxf(slide, 0.19 * k)
 	if not hole.is_empty() and rising == 0:
 		if through:
@@ -1539,7 +1540,7 @@ func _goes_under(least := 0.0) -> void:
 		slide = maxf(slide - 0.0004 - SLIDE_FADE * maxf(slide / _pace() - SLIDE_OVER, 0.0) * _pace(), HOLE_PACE)
 	slide = maxf(slide, least)
 	fresh = 0
-	keeps = 0
+	spurred = 0
 	among = 0
 	rising = 0
 	bump = Vector2.ZERO
@@ -1696,7 +1697,7 @@ func _trip() -> void:
 			if tripped.is_empty():
 				game.freeze(3)
 			tripped[m] = true
-			keeps = 6
+			spurred = 6
 			m.trip(dir)
 
 
@@ -1921,7 +1922,7 @@ func _heal() -> void:
 	physics()
 	if _breaks_off():
 		return
-	if st == 26:
+	if st == DRUNK:
 		hp = minf(hp + hp_max * 0.6, hp_max)
 		rally = maxf(rally, hp)
 		game.fx.rays(pos + Vector2(0, -1.1), 1.2)
@@ -2087,3 +2088,24 @@ func _run_from(i: int) -> void:
 	_show("run", true)
 	sprite.seek(i * 2)
 	step_index = i
+
+
+# ------------------------------------------------------------------ what is kept of it (Keep)
+## Her life and what she carries. What she could still win back by striking is not: the fight is over. A flask she has only just put to her lips is still full.
+func keeps() -> Dictionary:
+	var blade := carries(false)
+	var other := carries(true)
+	return {"life": hp, "flasks": flasks + int(state == S.HEAL and st < DRUNK), "sword": [blade.name, blade.plus], "gun": [other.name if other else "", other.plus if other else 0], "shoots": arm.is_gun, "cuts": cuts_done}
+
+
+func takes(d: Dictionary) -> void:
+	for q: Array in [d.gun, d.sword] if not d.shoots else [d.sword, d.gun]:      # the one that was in her hands comes into them again
+		take_up(q[0], true, true, clampi(int(q[1]), 0, 2))
+	draw_arm(gun if d.shoots else sword)                        # she may have had it from the start
+	hp = clampf(d.life, 1.0, hp_max)
+	hp_shown = hp
+	rally = hp
+	rally_wait = 0
+	flow = 0.0
+	flasks = clampi(int(d.flasks), 0, Shop.flasks())
+	cuts_done = int(d.cuts)

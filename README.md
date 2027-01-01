@@ -15,6 +15,8 @@ One hero, six swords, three guns, twenty-two kinds of enemy, and they slowly get
 - **[docs/district.md](docs/district.md)**: how a district is laid out: places above and beside each other. One road winds through them to a train, side ways lead to a weapon to take, and teleporters save the way back
 - **[docs/train.md](docs/train.md)**: the inside of the train between two districts, and the three who live there
 - **[docs/gold.md](docs/gold.md)**: what enemies leave behind in such a district, what it buys, and what Kuri does for it on the train
+- **[docs/sols.md](docs/sols.md)**: what they also lose, and what Momo builds for it that stays when she falls
+- **[docs/saving.md](docs/saving.md)**: what stays when the game is shut, and how a run is left and gone on with
 - **[docs/drinks.md](docs/drinks.md)**: what Nagi serves on the first three rides of a run, what it changes, and how a new drink is made
 - **[docs/market.md](docs/market.md)**: a test level in plain blocks, with rooms three storeys tall. It stands beside the game
 - **[docs/look.md](docs/look.md)**: the rules that keep the art looking like one hand drew it
@@ -74,6 +76,7 @@ She carries one sword and one gun. The one she isn't using hangs on her back. Sh
 | How an enemy fights | Its own small file in `game/src`, for example `riot.gd` |
 | How a room looks | Open its file in `art/source`, for example `market.blend`, add or change models, then `bash art/place.sh market` |
 | How a district is laid out | The lists and rules at the top of `tools/plan/maps.js`. See [docs/district.md](docs/district.md) |
+| What Momo builds, and what it costs | `LIST` in `game/src/shop.gd`. How many sols an enemy has: `WORTH` in `game/src/sols.gd` |
 | What gold an enemy has on him, and what things cost | `WORTH` in `game/src/gold.gd`, `PRICE` in `game/src/road/road.gd` and in `game/src/forge.gd`. See [docs/gold.md](docs/gold.md) |
 | The colours of an hour, in all rooms | `game/art/station/palette.json`, then `python3 art/hours.py station` |
 | The light of another area | `art/areas/NAME.json`, then `python3 art/area.py NAME` (after new rows in the station's file: `python3 art/area.py NAME lent`). See [docs/look.md](docs/look.md#another-area) |

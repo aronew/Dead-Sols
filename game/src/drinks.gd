@@ -214,7 +214,7 @@ func serves() -> Array[String]:
 
 ## Could she have this one? A gun she has to have for some, and nobody drinks the same twice.
 func _fits(id: String) -> bool:
-	if has(id) or (LIST[id].later and not all) or (LIST[id].gun and game.hero.carries(true) == null):
+	if has(id) or (LIST[id].later and not all and not Shop.pours(id)) or (LIST[id].gun and game.hero.carries(true) == null):
 		return false
 	var other := never_with(id)
 	return other == "" or not (has(other) or _shown.has(other))
@@ -474,7 +474,7 @@ func passes(yes: bool) -> bool:
 	return yes
 
 
-func keeps(yes: bool) -> bool:
+func goes_on(yes: bool) -> bool:
 	for d in works:
 		yes = d.keeps(yes)
 	return yes
@@ -538,3 +538,25 @@ func bends(by: Arm, from: Vector2, way: Vector2, far: float) -> Bend:
 		if bend:
 			return bend
 	return null
+
+
+# ------------------------------------------------------------------ what is kept of it (Keep)
+## What she has drunk, what stands on the tray, and what still lies in the bags: so nobody gets another tray for leaving.
+func keeps() -> Dictionary:
+	return {"had": had.duplicate(), "ride": ride, "taken": taken if game.run.riding else "", "dealt": _dealt, "tray": _tray.duplicate(), "shown": _shown.keys(), "bags": MOODS.map(func(m: String) -> Array: return (_bags[m] as Array).duplicate()), "runs": _runs}
+
+
+func takes(d: Dictionary) -> void:
+	gone()
+	for id: String in d.had:
+		take(id)
+	ride = int(d.ride)
+	taken = d.taken
+	_dealt = d.dealt
+	_tray.assign(d.tray)
+	_shown.clear()
+	for id: String in d.shown:
+		_shown[id] = true
+	for i in mini(MOODS.size(), d.bags.size()):
+		_bags[MOODS[i]] = d.bags[i].filter(func(id: String) -> bool: return id in _all_of(MOODS[i]))
+	_runs = int(d.runs)

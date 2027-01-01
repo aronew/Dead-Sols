@@ -1,7 +1,7 @@
 class_name Moves
 extends RefCounted
-## Which of the moves that open closed ways are hers. What she has learned stays hers after a death and a new run, until the page is loaded again.
-## She has everything unless the game begins with --earn=slide: then that one has to be earned first.
+## Which of the moves that open closed ways are hers. What she has learned stays hers for good: after a death, in every new run, and when the game is opened again (Progress).
+## She has everything unless the game begins with --earn=slide, or as it is meant: then that one has to be earned first, once.
 
 static var hers := {"slide": true}
 
@@ -12,6 +12,9 @@ static func has(move: String) -> bool:
 
 static func learn(move: String) -> void:
 	hers[move] = true
+	if not move in Progress.moves:
+		Progress.moves.append(move)
+		Progress.changed()
 
 
 ## She begins without it.

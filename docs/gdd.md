@@ -34,12 +34,9 @@ The short list. Everything here is explained further down.
 | A whole run: 3 districts, boss, 2 districts, boss, 1 district, last boss | AGREED |
 | Three bosses | AGREED. The author has pictures, we look at them together later |
 | Every level of every district. Each of the four new ones has one place so far, so a visit there is short | AGREED |
-| Saving | AGREED as in Dead Cells: what sols bought stays, a run can be left and continued. Until then the knee slide has to be earned again whenever the page is loaded |
 | Music and sound effects at the level of a big game | WANTED |
 | Secret places in every district ([secrets.md](secrets.md)) | five ways to find them AGREED, two hidden rooms are IN THE GAME |
-| Momo's shop on the train: what she sells, and for how many sols | OPEN |
-| Enemies drop sols | WANTED |
-| Things bought with sols that stay for good | WANTED |
+| More that sols buy: skills, mutations, outfits, a backpack, recycling | WANTED. Momo has twelve things so far |
 | A super that clears a crowd | WANTED, three pictures to choose from |
 | Two skills besides sword and gun | OPEN, chosen once, not confirmed |
 | How she grows during a run | OPEN |
@@ -50,7 +47,7 @@ The short list. Everything here is explained further down.
 
 **A run** is how far she gets before she dies. It begins at the station and ends with her death, or with the last boss beaten.
 
-**Now, IN THE GAME** (31 Dec, how it is put together: [run.md](run.md#the-run-as-it-is-in-the-game)): the station and a district of the city that is laid out anew every time, then Old Town, the River Village, the Harbour of Light and the White Towers, with a ride on the train between every two of them. Behind the towers the city comes again, laid out differently, and everything goes round once more, with stronger enemies, until she dies. Gold buys weapons and makes them stronger, Nagi pours a drink on each of the first three rides, and in the first city she earns the knee slide. No bosses, no sols, nothing saved yet.
+**Now, IN THE GAME** (31 Dec, how it is put together: [run.md](run.md#the-run-as-it-is-in-the-game)): the station and a district of the city that is laid out anew every time, then Old Town, the River Village, the Harbour of Light and the White Towers, with a ride on the train between every two of them. Behind the towers the city comes again, laid out differently, and everything goes round once more, with stronger enemies, until she dies. Gold buys weapons and makes them stronger, Nagi pours a drink on each of the first three rides, and in the first city she earns the knee slide. Sols from every enemy buy things at Momo's that stay for good, and a run can be left and continued. No bosses yet.
 
 **The aim, AGREED:** 3 districts → boss 1 → 2 districts → boss 2 → 1 district → last boss. A train ride lies between the districts. Dying ends the run.
 
@@ -87,16 +84,18 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 | Who | What for | Status |
 |---|---|---|
-| **Momo**, engineer with pink hair and a huge machine arm | takes sols and feeds them to the train's engine, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | lives in the train, IN THE GAME. Her uses WANTED |
+| **Momo**, engineer with pink hair and a huge machine arm | takes sols and feeds them to the train's engine, unlocks things for good. Sols can be paid in parts, and what was paid stays paid | IN THE GAME with five jars and twelve things ([sols.md](sols.md)). More of them WANTED |
 | **Kuri**, gentle smith with weapons in his iron back | takes gold, makes the sword or gun in her hand stronger for this run, or sells another one | makes both stronger, IN THE GAME ([gold.md](gold.md)). That he sells one: WANTED |
-| **Nagi**, bartender with long blue hair | free: on each of the first three rides three drinks, a Bold, a Cool and a Strange one. She takes one, and it changes how she fights for the rest of the run | IN THE GAME. Her [fifteen drinks](drinks.md) stay as they are, all of them (AGREED, 29 Dec): nine are there from the start, six will be unlocked at Momo's. Until Momo has a shop all fifteen come |
+| **Nagi**, bartender with long blue hair | free: on each of the first three rides three drinks, a Bold, a Cool and a Strange one. She takes one, and it changes how she fights for the rest of the run | IN THE GAME. Her [fifteen drinks](drinks.md) stay as they are, all of them (AGREED, 29 Dec): nine are there from the start, six are unlocked at Momo's |
 | Better weapons turn up more often, after a boss | paid in sols: at Momo's, or at a blacksmith of its own? | OPEN |
 
 **Who these people are:** we work out names, uses and what an image model has to be told; the author makes the pictures. The words for each stand in [people.md](../drafts/train/people.md).
 
 ## Gold and sols
 
-**Gold is IN THE GAME** (how it works: [gold.md](gold.md)): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). All three [looks for upgraded blades](../drafts/gold/blades.jpg) go in, and the weapon decides which one it gets ([all nine as they are in the game](../drafts/gold/finished.jpg)): **violet**, a longer edge made of light, for what cuts clean (katana, long katana, laser cannon); **dark blue** steel for what hits hard (giant sword, motor sword, double-barrel); **lime**, only the tip, for what is fast (twin blades, whip sword, red SMG). Which weapon has which look is AGREED. More pictures: [the workbench that stood on the platform before Kuri took over its work](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train. How sols work in detail is still being talked through, and nothing of them gets built before that.
+**Gold is IN THE GAME** (how it works: [gold.md](gold.md)): 5 to 30 from each enemy, 200 for a weapon, 300 for a + (20 % more damage), 600 more for a ++ (40 %). All three [looks for upgraded blades](../drafts/gold/blades.jpg) go in, and the weapon decides which one it gets ([all nine as they are in the game](../drafts/gold/finished.jpg)): **violet**, a longer edge made of light, for what cuts clean (katana, long katana, laser cannon); **dark blue** steel for what hits hard (giant sword, motor sword, double-barrel); **lime**, only the tip, for what is fast (twin blades, whip sword, red SMG). Which weapon has which look is AGREED. More pictures: [the workbench that stood on the platform before Kuri took over its work](../drafts/gold/bench.jpg), [how gold drops and is spent](../drafts/gold/coins.jpg). Counted on 24 random maps: an ordinary first district holds about 900 gold, so somebody who fights has one weapon and a + by the first train.
+
+**Sols are IN THE GAME** (how they work: [sols.md](sols.md), [a sheet with pictures](../drafts/sols/sols_and_momo.jpg)): every enemy loses 1 to 3, and twice as many behind the first train, small black suns with a bright rim that rise out of whoever falls and come to her by themselves. Momo takes them on the train. Up to five jars stand before her, each for one thing, and whatever is poured in stays in, also when she falls. Twelve things: a third and a fourth flask, 200 or 500 gold that outlive her, four weapons (long katana, laser cannon, whip sword, motor sword), the last six of Nagi's drinks in two lots, and the first sword and the first gun of every run. A weapon can only be built once she has found its plan: one lies on the road of the first district, the others are carried by the Rackmother, the Signal Marshal and the Continuity Clerk. All numbers are first values.
 
 | | Gold | Sols |
 |---|---|---|
@@ -106,13 +105,10 @@ The passthrough room between two districts, AGREED. She boards, walks past the p
 
 - **An upgrade stays on the weapon it was paid for, AGREED:** a new find is a real choice between the strong old one and the new one.
 - **Weapons with a power of their own, WANTED:** the same katana can turn up with something extra, as the Blood Sword does in Dead Cells. It looks almost the same, is stronger in its own way, and works with other weapons. Bleeding is wanted for certain. A proposal with a rule for each weapon, six powers and six builds: [the weapon plan](../drafts/weapons/plan.md).
-- **What sols buy, WANTED:** from Momo weapons, skills, mutations and outfits, once she has found their blueprint; more flasks, a backpack, recycling, some gold that outlives her. After a boss, better weapons, from Momo or a blacksmith (OPEN).
+- **What sols will buy as well, WANTED:** skills, mutations and outfits, once she has found their blueprint; a backpack, recycling. After a boss, better weapons, from Momo or a blacksmith (OPEN).
 - **Why:** people should *want* to fight, and at a weapon stand they should have to choose.
 
-**OPEN:** whether gold also comes from purses and bosses, and all numbers for sols. An older proposal with more rules stands in [run.md](run.md#sols-and-gold). The newer, simpler one:
-
-- gold: as it is in the game, see above
-- sols: 1 to 3 for each enemy, about 100 in a district
+**OPEN:** whether gold also comes from purses and bosses, and whether the numbers for sols feel right: what each enemy loses, and what things cost. An older proposal with more rules stands in [run.md](run.md#sols-and-gold).
 
 ## The hero
 
@@ -181,11 +177,11 @@ WANTED. The aim: people should ask where they can get the soundtrack, as they di
 
 ## Saving
 
-AGREED: the game has to save. Today nothing is saved.
+**IN THE GAME**, as AGREED. How it works: [saving.md](saving.md).
 
-- **Stays for good, AGREED as in Dead Cells:** what was bought with sols, and how far she has ever got.
+- **Stays for good, as in Dead Cells:** what was bought with sols, the moves she has earned, the plans she has brought to Momo, and how far she has ever got.
 - **The start changes with it, WANTED:** the station she begins in looks different the further she has got, so the first run and a late one do not begin alike. How it changes is OPEN.
-- **Stopping in the middle of a run, AGREED as in Dead Cells:** one can leave a run and go on with it later with "Continue". It is a pause, not a save to go back to: dying still ends the run.
+- **Stopping in the middle of a run, as in Dead Cells:** one can leave a run and go on with it later with "Continue". She stands at the door by which she came into the place she was in. It is a pause, not a save to go back to: dying still ends the run.
 
 ## The story
 
@@ -255,5 +251,6 @@ How things get made stands in [path.md](path.md) for characters and weapons, and
 | 29 Dec | Nagi's fifteen drinks get built | each one changes how one plays, not only a number |
 | 29 Dec | All fifteen drinks stay as they were built | tried on the train's test page |
 | 29 Dec | Everything on the test pages becomes one run in the main game. Sound and music come after it | so far it is spread over separate pages |
+| 31 Dec | What is missing gets built: saving, sols, Momo's shop, and more places in the four newer districts. The bosses wait for the author's pictures | the whole run should have what was talked about |
 | 27 Dec | All five ways to find a secret place | each has a clue one can notice, and none needs hitting every wall |
 | 27 Dec | This document | to stay true to the plan and see what is missing |

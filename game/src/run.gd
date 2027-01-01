@@ -35,6 +35,9 @@ var stop := 0                         ## which of them she is in
 var riding := false                   ## she is in the train now, not in any of them,
 var route: PackedStringArray = []     ## the real run: the areas it leads through, one train after the other (ROUTE, or --route). A district of the city is one of the maps, the others are laid by hand in game/district/areas.json
 var areas: Array = []                 ## the maps in there: each has its "area", and there are several of every one, the place in it turned the other way round
+var wash := false                     ## this district was laid out while she still lacked the slide: one of its rooms is the tram wash
+var made_of := 0                      ## a number that says what there is in this district (Keep.signs)
+var again := {}                       ## as long as the district she has left is laid out once more (Keep): its map, and whether it had the wash
 var instead := {}                     ## the trains that take her to another district of the city, because the area whose turn it is has not arrived on the page (Later): trains taken -> true
 var with_ride := true                 ## and that is where every train at the end of a district takes her first (--ride=0: straight on)
 
@@ -133,8 +136,9 @@ func boards(on: bool, aboard: bool) -> bool:
 func begin(seed_: int) -> void:
 	rng.seed = seed_
 	if which or by_hand:
-		layout = map_for(seed_, legs)
+		layout = again.map if again else map_for(seed_, legs)
 		drawn.append(layout)
+	wash = _lacks("slide")
 	bag.clear()
 	turned.clear()
 	before = ["", ""]
@@ -232,7 +236,7 @@ func needs(seed_: int, trains: int) -> Array:
 func _rooms(map: Dictionary) -> Array:
 	var all: Array = map.get("rooms", [])
 	var small := all.filter(func(e: Dictionary) -> bool: return e.get("role", "") == "find" and not e.get("big", false))
-	if Moves.has("slide") or small.is_empty():
+	if not _lacks("slide") or small.is_empty():
 		return all
 	var one: Dictionary = small.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary: return b if float(b.get("step", 0)) < float(a.get("step", 0)) else a)
 	return all.map(func(e: Dictionary) -> Dictionary: return e.merged({"name": EARNED + ("~" if (e.name as String).ends_with("~") else "")}, true) if e == one else e)
@@ -244,6 +248,13 @@ func _in_common(a: Dictionary, b: Dictionary) -> float:
 	for e: Dictionary in a.rooms:
 		had[str(e.get("name", "")).trim_suffix("~")] = true
 	return b.rooms.filter(func(e: Dictionary) -> bool: return e.has("name") and had.has((e.name as String).trim_suffix("~"))).size()
+
+
+## The rooms in the order in which they come on the way: so they are filled.
+func in_order(level: Level) -> Array:
+	var out := level.rooms.duplicate()
+	out.sort_custom(func(a: Room, b: Room) -> bool: return a.step < b.step)
+	return out
 
 
 ## Puts all rooms of the map into the level, joins them and builds their walls. On the road every wall has a sign with a train and an arrow.
@@ -432,12 +443,50 @@ func foes(r: Room, i: int) -> Array:
 			out[-1].post = e.post
 		if e.has("stay"):                              # he paces so many cells to either side, no further
 			out[-1].stay = e.stay
-	if r.data.has("guard") and not Moves.has(r.data.get("earns", "")):      # he has what she still lacks, and is there until she has it
+	if r.data.has("guard") and _lacks(r.data.get("earns", "")):      # he has what she still lacks, and is there until she has it
 		var g: Dictionary = r.data.guard
 		out.append({"kind": g.who, "x": float(g.x) - 0.5, "y": g.row, "tier": 0.0, "guards": g.home})
 	return out
 
 
+## Is there still a room where she gets this move, and somebody who guards it?
+func _lacks(move: String) -> bool:
+	return again.wash if again else not Moves.has(move)
+
+
 ## Nobody waits right behind the door she comes through.
 func _at_the_door(r: Room, e: Dictionary) -> bool:
 	return r.doors.any(func(d: Array) -> bool: return (d[2] >= 0 if layout else d[0] == 0) and (float(e.x) if d[0] == 0 else r.w - 1 - float(e.x)) < 8.0 and absf(float(e.y) - d[1]) < 4.0)
+
+
+# ------------------------------------------------------------------ what is kept of it (Keep)
+## The map with this number, of the city or of another area. {}: there is none.
+func map_of(id: int) -> Dictionary:
+	_book()
+	if areas.is_empty():
+		areas = Art.read_json("res://district/areas.json").maps
+	for m: Dictionary in maps.maps + areas:
+		if int(m.id) == id:
+			return m
+	return {}
+
+
+func keeps() -> Dictionary:
+	return {"legs": legs, "dice": rng.seed, "map": int(layout.get("id", 0)), "drawn": drawn.slice(-2 * ROUTE.size()).map(func(m: Dictionary) -> int: return int(m.get("id", 0))), "instead": instead.keys(),
+		"wash": wash, "riding": riding, "sign": made_of}
+
+
+## She is about to go on in that district, or in the train behind it. The next one that is laid out is that one.
+func takes(d: Dictionary) -> void:
+	legs = int(d.legs)
+	riding = d.riding
+	wash = d.wash
+	instead.clear()
+	for k: float in d.instead:
+		instead[int(k)] = true
+	drawn = d.drawn.map(func(n: float) -> Dictionary: return map_of(int(n)))
+	layout = map_of(int(d.map))
+	again = {"map": layout, "wash": wash}
+	rng.seed = int(d.dice)
+	if not riding:
+		drawn.pop_back()                                       # it is laid out again, and comes last again

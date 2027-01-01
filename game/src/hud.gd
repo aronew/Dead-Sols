@@ -21,6 +21,7 @@ var veil := ColorRect.new()
 var clear_shown := 0.0
 var rest_shown := 0.0           ## that life and flasks are full again
 var filled := 0.0               ## and that one flask is, away from any fight (secret.gd)
+var rested := true                    ## and that has given her life and flasks back
 var arrived := ""                     ## and the district she has come to, if that is why
 var signs: Array[Edge.Sign] = [Edge.Sign.new(), Edge.Sign.new()]          ## the pictures on them, for a weapon that has been worked on
 var marks := Node2D.new()                                                 ## and over them + or ++
@@ -83,6 +84,7 @@ func tell(a: Arm, plus := 0) -> void:
 
 func show_rest() -> void:
 	rest_shown = 3.2
+	rested = true
 	arrived = ""
 
 
@@ -91,9 +93,10 @@ func fills() -> void:
 	filled = 2.6
 
 
-## She has come into another district, and the picture says which one it is.
-func show_arrival(where: String) -> void:
+## She has come into another district, and the picture says which one it is. rest: she has got everything back there. If she goes on with a run she left, she has not.
+func show_arrival(where: String, rest := true) -> void:
 	show_rest()
+	rested = rest
 	arrived = where
 
 
@@ -295,14 +298,21 @@ func _draw() -> void:
 		var shown := clampf((h.hp_shown - i * 20.0) / 20.0, 0.0, 1.0)
 		var jump := sin(pop[i] * PI * 3.0) * pop[i]
 		_lamp(Vector2(52 + i * 47, 52 - jump * 7.0), 16.0 * (1.0 + 0.22 * pop[i]), full, shown)
-	for i in 2:
+	for i in Shop.flasks():
 		_capsule(Vector2(52 + LAMPS * 47 + 6 + i * 27, 52), i < h.flasks)
 	game.bar.stands(self)
 	_card(0, h.sword)
 	if h.gun:
 		_card(1, h.gun)
 	if game.road:
-		game.road.gold.purse.draw(self, Vector2(card(1).end.x + 20.0, card(1).get_center().y))
+		var at := Vector2(card(1).end.x + 20.0, card(1).get_center().y)
+		var sols: Sols = game.road.sols
+		game.road.gold.purse.under = sols.purse.up > 0.0 or not sols.plans.is_empty()
+		game.road.gold.purse.draw(self, at)
+		at.x += game.road.gold.purse.wide(self)
+		sols.purse.under = true
+		sols.purse.draw(self, at)
+		sols.signs(self, at + Vector2(sols.purse.wide(self) - 4.0, 0))
 	# which room it is, and who is left in it
 	var edge := size.x - 48.0
 	var where := "ROOM %d" % (game.here + 1)
@@ -328,7 +338,8 @@ func _draw() -> void:
 		var e := clampf(rest_shown * 2.0, 0.0, 1.0) * clampf((3.2 - rest_shown) * 5.0, 0.0, 1.0)
 		if arrived:
 			_text(Art.title_font, Vector2(half, 250), arrived, 120, Color(Art.CREAM, e), true, 14)
-		_note(Vector2(half, 302 if arrived else 250), "life and flasks are full again", 38, e)
+		if rested:
+			_note(Vector2(half, 302 if arrived else 250), "life and flasks are full again", 38, e)
 	elif clear_shown > 0.0:
 		var e: float = ease(clear_shown, 0.4) * (1.0 - game.road.plan.grown if game.road else 1.0)      # nor does it shine through the open map
 		_text(Art.title_font, Vector2(half, 250), "ROOM CLEAR", 84, Color(Art.CREAM, e), true, 12)
@@ -342,6 +353,9 @@ func _draw() -> void:
 	if game.road and h.state != Hero.S.DEAD:
 		_tags()
 		game.road.forge.tells(self)
+		game.road.boiler.tells(self)
+		game.road.pegs.tells(self)
+		game.road.sols.tells(self)
 	game.bar.tells(self)
 	for who: String in game.people.told:
 		_introduces(who, game.people)
@@ -460,6 +474,8 @@ func _introduces(who: String, people: People) -> void:
 		e *= 1.0 - maxf(game.road.forge.shown, game.road.forge.choice.shown)
 	if who == "nagi":
 		e *= 1.0 - game.bar.talks()
+	if game.road and who == "momo":
+		e *= 1.0 - game.road.boiler.talks()
 	var touch := Pad.holding == "touch"
 	var at: Vector2 = game.on_screen(people.drawn[who].position / Art.CELL + Vector2(People.HEAD[who].x, -People.HEAD[who].y))
 	at.y -= 8.0 - 6.0 * (1.0 - e)

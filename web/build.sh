@@ -110,8 +110,8 @@ stays |= {b for a, b in re.findall(r'"(\w+)": "(\w+)"', re.search(r"const WITH :
 folk = lambda names: {w for d in says(names) for w in d.get("people", {})}
 stays |= folk(every) - (set() if market else folk(every - rooms))
 print("enemies of single districts:", ", ".join(sorted(foes & met)) or "none")
-silent = {"coin.wav", "chest.wav"} | (set() if laid else {"gold.wav", "tink.wav", "short.wav"}) | ({"rumble.wav"} if not laid and not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
-silent |= set() if folk(every - rooms) else {f"{n}.wav" for n in ("rolling", "joint", "roof_rain", "brakes", "halt", "door", "glasses", "tap", "iron", "servo", "hearth", "engine")}      # what one hears in the train and nowhere else
+silent = {"coin.wav", "chest.wav"} | (set() if laid else {"gold.wav", "tink.wav", "short.wav", "sol.wav", "sols.wav", "sols_gone.wav", "paper.wav"}) | ({"rumble.wav"} if not laid and not any('"lifts"' in open(f).read() for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")) else set())
+silent |= set() if folk(every - rooms) else {f"{n}.wav" for n in ("rolling", "joint", "roof_rain", "brakes", "halt", "door", "glasses", "tap", "iron", "servo", "hearth", "engine", "pour", "jar_full", "blaze")}      # what one hears in the train and nowhere else
 # the glasses, how she drinks from them and what a drink does stay at home where nobody pours
 pours = not market and ("nagi" in folk(every - rooms) or "--drinks=" in words)
 undrunk = set() if pours else {f"{n}.wav" for n in ("clink", "glass_up", "swallow", "aloft", "chaser", "cheers", "curl", "express", "featherlight", "hauled", "hop", "nospill", "sake", "shadow", "springs", "swapped", "whirl")}
@@ -120,7 +120,7 @@ print("not on this page:", ", ".join(sorted(rooms)) or "nothing")
 # the colours and the far city of an area stay at home when none of its rooms is on the page
 here = {json.load(open(f)).get("area", "station") for r in every - rooms for f in glob.glob(f"{g}/rooms/{r}_*.json")}
 away = {os.path.basename(f)[:-5] for f in glob.glob("art/areas/*.json")} - here
-art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d not in stays and (laid or d not in ("signs", "gold", "edge")) and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in away]
+art = [d for d in sorted(os.listdir(f"{g}/art")) if d not in (PLACES if market else ["plain"]) and d not in stays and (laid or d not in ("signs", "gold", "sols", "edge")) and d.removesuffix("_flip") not in rooms and re.sub("_(city|clouds|gate)$", "", d) not in away]
 # What only one of the areas behind the city needs comes later, in a pack of its own, while she plays: its places, its colours, its city, its clouds, its gate, its enemies and
 # their sounds. What two of them need comes with the start, so that it travels once. The scripts and the rooms are small, and the game asks for them all the time: they stay
 LAYER = dict(re.findall(r'"(\w+)": "(\w+)"', re.search(r"const WITH := \{(.*?)\}", open(f"{g}/src/art.gd").read())[1]))

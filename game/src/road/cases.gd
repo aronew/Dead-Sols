@@ -62,11 +62,11 @@ func empty() -> void:
 	at_hand = null
 
 
-## The swords and the guns she does not carry, each in an order of its own.
+## The swords and the guns there are for her (Shop) and she does not carry, each in an order of its own.
 func _bags() -> Array:
 	var hero: Hero = game.hero
 	var mine := [hero.sword.name, hero.gun.name if hero.gun else ""]
-	return [_mixed(Arm.SWORDS.filter(func(n: String) -> bool: return not n in mine)), _mixed(Arm.GUNS.filter(func(n: String) -> bool: return not n in mine))]
+	return [Arm.SWORDS, Arm.GUNS].map(func(all: Array) -> Array: return _mixed(Shop.weapons(all).filter(func(n: String) -> bool: return not n in mine)))
 
 
 ## One case in a room of this room that is shut off from it (secret.gd, den.gd), with a weapon that lies nowhere else yet, or with any if there is no such

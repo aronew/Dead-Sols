@@ -15,6 +15,8 @@ var row := 0                          ## what has come in a row,
 var left := 0                         ## and for how many ticks that is still said
 var up := 0.0                         ## how far the number is there at all: not before the first gold of a run, or the first price
 var picture := Art.picture("res://art/gold/mark.png")
+var under := false                    ## another number stands beside this one: then the sum of a row stands under it
+var place := Vector2.ZERO             ## the middle of its sign, in the picture
 
 
 ## With so much she begins: with nothing.
@@ -68,6 +70,7 @@ func draw(on: Hud, at: Vector2) -> void:
 		return
 	var k := 1.2 if Pad.holding == "touch" else 1.0           # a phone is small, and there is no key under the cards there
 	at.x += sin(nod * TAU * 1.5) * 13.0 * nod
+	place = at + Vector2(MARK * 0.5 * k, 0)
 	var jump := sin(pop * PI)
 	var t := str(roundi(shown))
 	var size := roundi(46 * k)
@@ -76,7 +79,13 @@ func draw(on: Hud, at: Vector2) -> void:
 	on._text(Art.title_font, at + Vector2(MARK * k + 11.0, 17.0 * k), t, size, Color(Art.CREAM, up), false, 13)      # so much ink around it that it stands before a bright wall too
 	if left > 0 and row > 0 and has > row:                    # with the first ones the number itself says it
 		var e := up * minf(left / 14.0, 1.0)
-		on._text(Art.ui_bold, at + Vector2(MARK * k + 26.0 + on._wide(Art.title_font, t, size), 15.0 * k), "+%d" % row, roundi(30 * k), Color(Art.CREAM, e), false, 11)
+		on._text(Art.ui_bold, at + (Vector2(MARK * k + 8.0, 57.0 * k) if under else Vector2(MARK * k + 26.0 + on._wide(Art.title_font, t, size), 15.0 * k)), "+%d" % row, roundi(30 * k), Color(Art.CREAM, e), false, 11)
+
+
+## How wide it is there, with its dark ground and the room behind it. It makes room as it comes.
+func wide(on: Hud) -> float:
+	var k := 1.2 if Pad.holding == "touch" else 1.0
+	return ((MARK + 26.0) * k + 11.0 + on._wide(Art.title_font, "0".repeat(str(roundi(shown)).length()), roundi(46 * k)) + 12.0) * up
 
 
 ## A price as it is written over a case: the sign and the number. Returns how wide it is. e: how far it is there, 0 to 1. col: on a bright card it is written in ink.

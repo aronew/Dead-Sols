@@ -28,7 +28,7 @@ import lay  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # Those who live on the train. What nobody plays yet, and what is never seen of a move (People: SKIPS, LEAVES_OFF), lies on pages of its own, behind the others. They are read
 # when such a drawing is to be seen, and not before (Art.brings): name -> move -> from this tick to that. And on a phone all of their pages are read at half their size.
-LATE = {"kuri": {"listen": (0, 999), "give": (13, 999)}, "momo": {"take": (0, 999), "feed": (0, 999), "greet": (12, 30)}, "nagi": {}}
+LATE = {"kuri": {"listen": (0, 999), "give": (13, 999)}, "momo": {"greet": (12, 30)}, "nagi": {}}
 ROUGH = dict(ink_rgb=(0x0c, 0x0f, 0x11), w_out=1.0, w_form=0.8, w_crease=0.4, color_lines=0.1, noise=0.1)
 
 

@@ -36,7 +36,7 @@ func _ready() -> void:
 			"nospill", "express", "sake",
 			"call", "dive", "unveil", "wing", "starter", "tube", "slats", "indoors", "anvil", "ting",
 			"joint", "brakes", "halt", "door", "glasses", "tap", "iron", "servo",
-			"clink", "glass_up", "swallow", "whirl", "hop", "springs", "featherlight", "curl", "chaser", "shadow"]:
+			"paper", "pour", "jar_full", "blaze", "clink", "glass_up", "swallow", "whirl", "hop", "springs", "featherlight", "curl", "chaser", "shadow"]:
 		streams[n] = null
 	fills()
 	for i in VOICES:

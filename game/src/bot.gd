@@ -263,7 +263,7 @@ func _travel(pad: Pad, h: Hero) -> void:
 		pad.x = going
 		return
 	if game.run.riding:                                 # through the train, and out at its door
-		if not _upgrades(pad, h):
+		if not _upgrades(pad, h) and not _feeds(pad, h):
 			pad.x = 1.0 if not game.ride.stands() or game.ride.past() < 0.0 else -1.0
 			going = pad.x
 		return
@@ -429,6 +429,36 @@ func _upgrades(pad: Pad, h: Hero) -> bool:
 		return false
 	elif forge.foot != Vector2.INF and absf(forge.anvil.x - Forge.STANDS - h.pos.x) > 0.6:
 		_go_to(pad, h, forge.anvil.x - Forge.STANDS)
+	return true
+
+
+## And then it stops at Momo's: all its sols go into her jars, first into the one that needs the least. As long as this says true it is busy with her.
+func _feeds(pad: Pad, h: Hero) -> bool:
+	if script_name == "run" or game.road == null or not game.people.drawn.has("momo") or game.ride.leaves():
+		return false
+	var momo: Boiler = game.road.boiler
+	var open := momo.them.filter(func(id: String) -> bool: return not Shop.is_dark(id))
+	if not momo.serves() or open.is_empty() or game.road.sols.purse.has == 0:
+		if momo.open and press_wait == 0:
+			pad.dodge = true
+			press_wait = 12
+		return momo.open
+	if momo.open:
+		if press_wait == 0 and momo.open_t > Boiler.EARLY and momo.won == "":
+			open.sort_custom(func(a: String, b: String) -> bool: return Shop.needs(a) < Shop.needs(b))
+			var to := momo.them.find(open[0])
+			if momo.marked != to:
+				pad.x = signf(to - momo.marked)
+			else:
+				pad.take = true
+			press_wait = 12
+	elif momo.at_hand:
+		pad.take = press_wait == 0
+		press_wait = 12 if pad.take else press_wait
+	elif h.state != Hero.S.MOVE or not h.grounded:
+		return false
+	elif momo.foot != Vector2.INF and absf(momo.foot.x - Boiler.STANDS - h.pos.x) > 0.6:
+		_go_to(pad, h, momo.foot.x - Boiler.STANDS)
 	return true
 
 
